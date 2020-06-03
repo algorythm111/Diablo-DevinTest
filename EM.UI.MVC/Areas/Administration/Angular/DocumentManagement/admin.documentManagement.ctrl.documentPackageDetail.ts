@@ -37,7 +37,8 @@
                 actionList: settings.company.contacts.ICallbackAction[],
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
-                categoryOptions: any
+                categoryOptions: any,
+                participantListGridOptions: any
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -176,7 +177,17 @@
                     ],
                     attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
                     title: "New Document Package",
-                    categoryOptions: []
+                    categoryOptions: [],
+                    participantListGridOptions: {
+                        columnDefs: [
+                            { field: "participantName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false},
+                            { field: "equityHolderId", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false},
+                            { field: "relationship", displayName: "RELATIONSHIP", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date",  },
+                            { field: "terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
+                            ]
+                    }
                 }
 
                 this.vm.documentsSection.open = true;
@@ -419,6 +430,7 @@
                         let docLink: IDocumentLink = { equityHolderId: value.id, participantName: value.firstName + value.lastName, relationship: value.equityHolderCompanyInfo.relationship, status: value.equityHolderCompanyInfo.status, hireDate: value.equityHolderCompanyInfo.hireDate, terminationDate: value.equityHolderCompanyInfo.terminationDate };
                         this.vm.package.docLinks.push(docLink);
                     });
+                    this.vm.participantListGridOptions.data = this.vm.package.docLinks;
                 });
 
                 //TODO(Dheeraj): REFINE THIS conditional placeholder
