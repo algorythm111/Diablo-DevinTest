@@ -1,1 +1,21 @@
-﻿<div ui-view="packageDetailView"></div>
+﻿
+<div class="row static-second-row">
+    <div class="col-sm-12">
+        <div class="row">
+            <div class="col-sm-12">
+                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                    <li role="presentation" ng-cloak>
+                        <a href="#" role="tab" ui-sref="DocumentPackageDetail.Summary" ui-sref-active="tab-title-active">Package Details</a>
+                    </li>
+                    <li role="presentation" ng-cloak>
+                        <a href="#" role="tab" ui-sref="DocumentPackageDetail.Template" ui-sref-active="tab-title-active">Package Document Templates</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="container static-header-view-container">
+    <div ui-view="packageDetailView"></div>
+</div>
