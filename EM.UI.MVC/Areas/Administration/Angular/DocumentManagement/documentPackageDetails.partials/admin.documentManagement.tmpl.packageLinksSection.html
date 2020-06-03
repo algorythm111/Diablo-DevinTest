@@ -37,7 +37,7 @@
                 <div class="col-sm-4">
                     <div class="pull-right">
                         Attach To 
-                        <div class="form form-group documentManagement-display-inline-block-no-pad" ng-if="ctrl.vm.package.type == 'Signature' || ctrl.vm.package.type == 'Distribution' ">
+                        <div class="form form-group documentManagement-display-inline-block-no-pad" ng-if="ctrl.vm.package.packageType == 'Signature' || ctrl.vm.package.packageType == 'Distribution' ">
                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
                                     ng-model="ctrl.vm.attachmentType"
                                     ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "
