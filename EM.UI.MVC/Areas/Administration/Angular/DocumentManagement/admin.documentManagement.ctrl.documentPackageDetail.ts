@@ -421,7 +421,7 @@
                     });
                 });
 
-                //TODO(Dheeraj): REFINE THIS - placeholder only
+                //TODO(Dheeraj): REFINE THIS conditional placeholder
                 if (this.vm.hasSigners && this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0) {
                     this.vm.newSigner = this.returnPlaceHolderSigner();
                     this.vm.newSigner.firstName = "PARTICIPANT SIGNER";
@@ -477,13 +477,15 @@
 
             //TODO(DocMgmt): Hardcoded until implemented
             private addDocLinks() {
-                //this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
-                if (this.vm.hasSigners && this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0) {
-                        this.vm.newSigner = this.returnPlaceHolderSigner();
-                        this.vm.newSigner.firstName = "PARTICIPANT SIGNER";
-                        this.vm.newSigner.ordinal = 1;
-                        this.vm.package.recipients.unshift(this.vm.newSigner);
-                    }
+                if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
+                    this.addEquityHolderDocumentLinkModal();
+                }
+                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Grants) {
+
+                }
+                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
+
+                }
             }
 
             private returnPlaceHolderSigner() {
@@ -512,7 +514,7 @@
                     this.vm.package.type = admin.documentManagement.recipients.PackageType.Signature;
                     this.vm.package.effectiveDate = null;
                     //change default assignment
-                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Participants;
+                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.EquityHolder;
                 }
                 else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.Distribution) {
                     if (this.vm.package.recipients.length > 0) {

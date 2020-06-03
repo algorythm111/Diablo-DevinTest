@@ -56,9 +56,9 @@
 
         //ATTACHMENT TYPES
         let attachmentTypeLookup = {};
-        attachmentTypeLookup[AttachmentType.Participants] = {
+        attachmentTypeLookup[AttachmentType.EquityHolder] = {
             description: "Participants",
-            enum: AttachmentType.Participants
+            enum: AttachmentType.EquityHolder
         }
 
         attachmentTypeLookup[AttachmentType.Grants] = {

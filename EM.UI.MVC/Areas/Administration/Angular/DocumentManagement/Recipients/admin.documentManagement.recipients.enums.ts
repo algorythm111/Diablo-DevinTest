@@ -27,7 +27,7 @@
     }
 
     const enum AttachmentType {
-        Participants = "Participants",
+        EquityHolder = "EquityHolder",
         Grants = "Grants",
         Plans = "Plans",
         PublicToPortalUsers = "PublicToPortalUsers",
