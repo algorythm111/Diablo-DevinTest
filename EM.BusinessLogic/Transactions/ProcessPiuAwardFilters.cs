@@ -5,13 +5,10 @@ using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.BusinessLogic.Transactions
 {
-    //TODO: Keeping this class in the same file. I will have to decide whether i need it later or not. Based on that I will move to a new file or delete it.
     public class ProcessPiuAwardFilters : BaseProcessPerfAwardFilters
     {
         public PiuEventType PerformanceEventType { get; set; }
 
-
-        //TODO: I an not sure whether this is needed right now. This might change
         public ProcessPerfAwardFilters ToProcessPerfAwardFilters() 
         {
             var awardFilters = new ProcessPerfAwardFilters
@@ -40,20 +37,6 @@ namespace EM.BusinessLogic.Transactions
                     throw new ArgumentOutOfRangeException();
             }
 
-            return awardFilters;
-        }
-
-        //TODO: Not used yet. Will remove later
-        public ProcessEventsFilters ToProcessEventsFilters()
-        {
-            var awardFilters = new ProcessEventsFilters();
-            awardFilters.TaxEventTypeCode = "NV";
-            awardFilters.IsUnsuspended = IsUnsuspended;
-            awardFilters.GrantNumber = PerfGrantNumber;
-            awardFilters.VestDateStart = VestBeginDate;
-            awardFilters.VestDateEnd = VestEndDate;
-            awardFilters.GrantDateStart = GrantDateStart;
-            awardFilters.GrantDateEnd = GrantDateEnd;
             return awardFilters;
         }
     }

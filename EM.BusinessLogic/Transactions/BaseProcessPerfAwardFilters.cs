@@ -3,7 +3,6 @@ using EM.BusinessLogic.Awards.Enums;
 
 namespace EM.BusinessLogic.Transactions
 {
-    //TODO: Not decided whether we need this for now keeping it. later i will move it to a new file or delete it.
     public class BaseProcessPerfAwardFilters
     {
         public PerformanceAwardType? PerformanceModel { get; set; }
