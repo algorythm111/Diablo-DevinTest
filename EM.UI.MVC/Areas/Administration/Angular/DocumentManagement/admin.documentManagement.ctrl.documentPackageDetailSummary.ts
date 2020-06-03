@@ -8,12 +8,20 @@
         ]);
 
         class DocumentPackageDetailSummaryController implements ng.IController {
+            vm: {
+                package: documentPackages.IPackageDto
+            };
+
             constructor(
                 setActions: (actions: settings.company.contacts.ICallbackAction[]) => void,
                 documentPackageService: documentPackages.IDocumentPackageService,
                 existingPackage: documentPackages.IPackageDto) {
+
                 setActions([]);
-                console.dir(existingPackage);
+
+                this.vm = {
+                    package: existingPackage
+                };
             }
         }
     })();
