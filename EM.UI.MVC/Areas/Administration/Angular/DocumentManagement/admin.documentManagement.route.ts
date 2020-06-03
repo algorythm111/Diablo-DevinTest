@@ -2,7 +2,7 @@
     angular.module('admin.documentManagement').config(routeConfig);
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-    function routeConfig($stateProvider, $urlRouterProvider) {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         // default route
         $urlRouterProvider.when('', 'DocumentLibrary');
@@ -25,5 +25,9 @@
                     currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES');
                 }
             })
+            .state("DocumentPackagesDetail", {
+                url: "/DocumentPackagesDetail",
+                templateUrl: "/"
+            });
     }
 })();
