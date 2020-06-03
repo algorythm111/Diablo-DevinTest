@@ -1,79 +1,43 @@
-﻿<div class="row" id="packageCreationId" ng-form="ctrl.vm.newPackageForm" role="form">
-    <div class="card card-default">
-        <div class="card-heading">
-            <div class="row">
-                <div class="col-sm-8">Document Package</div>
-            </div>
+﻿<div class="container-fluid title-bar-container">
+    <div class="row title-bar row static-first-row">
+        <div class="col-sm-4 pull-left">
+            <h1>
+                <a href="/em/Administration/DocumentManagement/Index#/DocumentPackages" class="disabled-gray">Document Management</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span class="ng-cloak">{{ctrl.vm.title}}</span>
+            </h1>
         </div>
-        <br />
-        <div class="card-body card-body-element-pad">
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageName">PACKAGE NAME</label>
-                        <input type="text"
-                               class="form-control input-sm"
-                               name="packageName"
-                               id="packageName"
-                               ng-model="ctrl.vm.package.name"
-                               element-modifier="inputValModifier"
-                               required />
-                    </div>
-                </div>
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageType">PACKAGE TYPE</label>
-                        <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                ng-model="ctrl.selection.packageTypeSelectedOption"
-                                element-modifier="inputValModifier"
-                                ng-options="value.enum as value.description for (key, value) in ctrl.docpackagesEnumDetailProvider.PackageTypeLookup | packageTypesFilter"
-                                ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
-                                required></select>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div ng-class="{'col-sm-8': ctrl.vm.hasSigners,'col-sm-4': !ctrl.vm.hasSigners}">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageDescription">DESCRIPTION</label>
-                        <input type="text"
-                               class="form-control input-sm"
-                               name="packageDescription"
-                               id="packageDescription"
-                               element-modifier="inputValModifier"
-                               ng-model="ctrl.vm.package.description" />
-                    </div>
-                </div>
-                <div class="col-sm-4" ng-if="ctrl.vm.package.packageType == 'Distribution'">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageEffectiveDate">EFFECTIVE DATE</label>
-                        <date-picker-input input-id="packageEffectiveDate"
-                                           input-name="packageEffectiveDate"
-                                           element-modifier="inputValModifier"
-                                           date-model="ctrl.vm.package.effectiveDate"></date-picker-input>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-sm-12">
-            <uib-accordion close-others="false">
-                <div class="row-spacer"></div>
-                <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.documentSection.html'"></ng-include>
-                <div class="row-spacer"></div>
-                <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.recipientsSection.html'"></ng-include>
-                <div class="row-spacer"></div>
-                <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.packageLinksSection.html'"></ng-include>
-            </uib-accordion>
+        <!-- actions -->
+        <div class="col-sm-2 pull-right">
+            <actions-dropdown action-list="ctrl.vm.actions" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
         </div>
 
     </div>
-    <!--This is a special bit of code to not disturb file input in other areas. Changing style of input type=file-->
-    <style>
-        input[type="file"] {
-            display: none;
-        }
-    </style>
+    <div class="row static-second-row">
+        <!-- alerts -->
+        <div class="col-sm-6 col-sm-offset-3 part-detail-message-wrapper">
+            <form-alert class="borderless"></form-alert>
+        </div>
+    </div>
+
+</div><!-- End title bar -->
+
+<div class="row-spacer"></div>
+<div class="row static-second-row" ng-if="!ctrl.vm.newPackage">
+    <div class="col-sm-12">
+        <div class="row">
+            <div class="col-sm-12">
+                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                    <li role="presentation" ng-cloak>
+                        <a href="#" role="tab" ui-sref="DocumentPackageDetail.Summary" ui-sref-active="tab-title-active">Package Details</a>
+                    </li>
+                    <li role="presentation" ng-cloak>
+                        <a href="#" role="tab" ui-sref="DocumentPackageDetail.Template" ui-sref-active="tab-title-active">Package Document Templates</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
 </div>
-
+<div ui-view="packageDetailView"></div>
