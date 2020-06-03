@@ -153,7 +153,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
                 });
             }
-
             public static IEnumerable<object[]> ExerciseAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.ExerciseAcceptance);
             public static IEnumerable<object[]> GrantAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.GrantAcceptance);
             public static IEnumerable<object[]> SecurityIssueSelectorData() => GetDocumentPackageSelectorData(PackageType.SecurityCertificate);
@@ -1022,7 +1021,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
 
             }
-
             private static IEnumerable<object[]> GetDocumentPackageSelectorData(PackageType packageType)
             {
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
@@ -1141,8 +1139,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
                 }, packageType);
             }
-
-
 
             [Theory]
             [MemberData(nameof(DistributionSelectorData))]
