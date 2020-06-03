@@ -30,10 +30,10 @@ namespace EM.BusinessLogic.Transactions
                 case PiuEventType.PIUBanking:
                     awardFilters.PerformanceEventType = Enums.PerformanceEventType.PerformanceBanking;
                     break;
-                case PiuEventType.PIUCashDistribution:
+                case PiuEventType.PIUPerformanceCash:
                     awardFilters.PerformanceEventType = Enums.PerformanceEventType.CpsuPayoutWithRelease;
                     break;
-                case PiuEventType.PIUStockDistribution:
+                case PiuEventType.PIUPerformanceStock:
                     awardFilters.PerformanceEventType = Enums.PerformanceEventType.VestWithRelease;
                     break;
                 default:
