@@ -289,32 +289,21 @@ namespace EM.Entities.Repositories
 
             return package.Id.Value;
         }
-        public T GetPackage<T>(decimal companyId, decimal id,
-            Expression<Func<DistributionPackageQuery, T>> distSelector,
-            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
-            Expression<Func<DocumentPackageQuery, T>> grantSelector,
-            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
-            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
-            Expression<Func<DocumentPackageQuery, T>> signatureSelector) where T : QueryResult
+
+        public T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer) where T : QueryResult
         {
-            T package = this.GetPackagesQuery(companyId, distSelector, exerciseSelector, grantSelector, securityCertificateSelector, seedCapitalSelector, signatureSelector)
+            T package = this.GetPackagesQuery(companyId, queryContainer)
                 .FirstOrDefault(t => t.Id == id);
 
             return package;
         }
 
         public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
-            Expression<Func<DistributionPackageQuery, T>> distSelector,
-            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
-            Expression<Func<DocumentPackageQuery, T>> grantSelector,
-            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
-            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
-            Expression<Func<DocumentPackageQuery, T>> signatureSelector,
+            IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter)
-            where T : QueryResult
+            Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult
         {
-            var query = this.GetPackagesQuery(companyId, distSelector, exerciseSelector, grantSelector, securityCertificateSelector, seedCapitalSelector, signatureSelector);
+            var query = this.GetPackagesQuery(companyId, queryContainer);
 
             foreach (Expression<Func<T, bool>> filter in filters)
             {
@@ -576,20 +565,15 @@ namespace EM.Entities.Repositories
         }
 
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
-            Expression<Func<DistributionPackageQuery, T>> distSelector,
-            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
-            Expression<Func<DocumentPackageQuery, T>> grantSelector,
-            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
-            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
-            Expression<Func<DocumentPackageQuery, T>> signatureSelector)
+            IDocumentPackageQueryContainer<T> queryContainer)
             where T : QueryResult
         {
-            var companyPackages = this.context.DOCUMENT_PACKAGES
+            IOrderedQueryable<DOCUMENT_PACKAGE> companyPackages = this.context.DOCUMENT_PACKAGES
                   .Where(p => p.COMPANYID == companyId && p.ISDELETED != "Y")
                   .OrderBy(p => p.DOCUMENTPACKAGEID);
 
             // Query to get distribution packages
-            var distPackages = companyPackages.OfType<DocumentPackageDistribution>()
+            IQueryable<T> distPackages = companyPackages.OfType<DocumentPackageDistribution>()
                 .Select(d => new DistributionPackageQuery()
                 {
                     CompanyId = d.COMPANYID,
@@ -610,7 +594,7 @@ namespace EM.Entities.Repositories
                     {
                         Status = (EnvelopeStatus)e.DocumentEnvelopeStatus
                     }).AsQueryable()
-                }).Select(distSelector);
+                }).Select(queryContainer.DistSelector);
 
             // General query to get shared properties
             Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> getSharedProperties = p => new DocumentPackageQuery()
@@ -636,19 +620,19 @@ namespace EM.Entities.Repositories
 
             // Query to get exercise acceptance package
             IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
-                    .Select(getSharedProperties).Select(exerciseSelector);
+                    .Select(getSharedProperties).Select(queryContainer.ExerciseSelector);
             // Query to get grant acceptance package
             IQueryable<T> grantPackages = companyPackages.OfType<DocumentPackageGrantAcceptance>()
-                    .Select(getSharedProperties).Select(grantSelector);
+                    .Select(getSharedProperties).Select(queryContainer.GrantSelector);
             // Query to get security certificate package
             IQueryable<T> securityCertPackages = companyPackages.OfType<DocumentPackageSecurityCertificate>()
-                    .Select(getSharedProperties).Select(securityCertificateSelector);
+                    .Select(getSharedProperties).Select(queryContainer.SecurityCertificateSelector);
             // Query to get seed capital package
             IQueryable<T> seedCapitalPackages = companyPackages.OfType<DocumentPackageSeedCapitalAcceptance>()
-                    .Select(getSharedProperties).Select(seedCapitalSelector);
+                    .Select(getSharedProperties).Select(queryContainer.SeedCapitalSelector);
             // Query to get signature package
             IQueryable<T> signaturePackages = companyPackages.OfType<DocumentPackageSignature>()
-                    .Select(getSharedProperties).Select(signatureSelector);
+                    .Select(getSharedProperties).Select(queryContainer.SignatureSelector);
 
             return distPackages
                 .Union(exercisePackages)

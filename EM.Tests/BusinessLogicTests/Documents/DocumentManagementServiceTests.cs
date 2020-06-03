@@ -1160,12 +1160,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Do<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.DistSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1196,12 +1191,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.ExerciseSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1232,12 +1222,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.GrantSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1268,12 +1253,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SecurityCertificateSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1304,12 +1284,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SeedCapitalSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1340,12 +1315,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SignatureSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1375,15 +1345,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 SortDTO sortDTO = null;
 
                 List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>> filters = null;
-
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(),
                     Arg.Do<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(f => filters = f),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1497,12 +1461,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Do<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>(s => sorter = s))
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
