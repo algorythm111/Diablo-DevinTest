@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Documents.Queries
         public string LastName { get; set; }
         public string EquityHolderCode { get; set; }
         public string Relationship { get; set; }
-        public string Status { get; set; }
+        public string EquityHolderStatus { get; set; }
         public DateTime? HireDate { get; set; }
         public DateTime? TerminationDate { get; set; }
         public IQueryable<LookupCategoryQuery> JobTitles { get; set; }

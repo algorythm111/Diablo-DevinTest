@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class LinkedEnvelopeQueryDTO
+    public class LinkedEquityHolderEnvelopeDTO
     {
         public string FirstName { get; set; }
         public string MiddleName { get; set; }
@@ -14,7 +14,7 @@ namespace EM.DTO.Documents
         public string EquityHolderCode { get; set; }
         public DateTime? HireDate { get; set; }
         public string Relationship { get; set; }
-        public string Status { get; set; }
+        public string EquityHolderStatus { get; set; }
         public string Department { get; set; }
         public string ExperienceGroup { get; set; }
         public string JobTitle { get; set; }

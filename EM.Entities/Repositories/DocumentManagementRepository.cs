@@ -429,7 +429,6 @@ namespace EM.Entities.Repositories
             ILinkedEquityHolderQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter)
-            where T : QueryResult
         {
             IQueryable<T> query = context.DOCUMENT_PACKAGES
                  .Where(p => p.DOCUMENTPACKAGEID == packageId && p.COMPANYID == companyId)
@@ -444,7 +443,7 @@ namespace EM.Entities.Repositories
                      LastName = e.EMS_EQUITYHOLDER.LASTNAME,
                      EquityHolderCode = e.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                      Relationship = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, DateTime.Now, "RELATIONSHIPTOCOMPANYCODE"),
-                     Status = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now, "RELATIONSHIPTOCOMPANYCODE"),
+                     EquityHolderStatus = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now, "RELATIONSHIPTOCOMPANYCODE"),
                      HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(e.EQUITYHOLDERID, "A", DateTime.Now),
                      TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(e.EQUITYHOLDERID, DateTime.Now),
                      JobTitles = e.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG

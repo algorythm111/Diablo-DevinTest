@@ -361,7 +361,6 @@
     <Compile Include="Documents\Queries\EnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\ILinkedEquityHolderEnvelopeQueryContainer.cs" />
     <Compile Include="Documents\Queries\LinkedEquityHolderQuery.cs" />
-    <Compile Include="Documents\Queries\QueryResult.cs" />
     <Compile Include="Documents\Queries\RecipientQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />

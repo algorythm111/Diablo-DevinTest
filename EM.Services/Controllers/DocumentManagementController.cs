@@ -13,6 +13,7 @@ using System.Net.Http;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.com.netsuite.webservices;
 
 namespace EM.Services.Controllers
 {
@@ -68,6 +69,20 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(package);
         }
 
+        [HttpGet]
+        [Route("packages/{id:int}/linkedEquityHolders")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        public HttpResponseMessage GetLinkedEquityHolders(int packageId, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopes(this.SessionVars.CompanyID,
+                packageId,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(data, totalRecords: totalCount);
+        }
 
 
         [HttpDelete]

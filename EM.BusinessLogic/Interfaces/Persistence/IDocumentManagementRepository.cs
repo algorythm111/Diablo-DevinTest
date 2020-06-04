@@ -44,8 +44,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult;
-        T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer) where T : QueryResult;
+            Func<IQueryable<T>, IQueryable<T>> sorter);
+        T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
@@ -63,7 +63,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int page,
             ILinkedEquityHolderQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter)
-            where T : QueryResult;
+            Func<IQueryable<T>, IQueryable<T>> sorter);
     }
 }
