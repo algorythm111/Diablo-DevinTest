@@ -3,18 +3,30 @@
     interface ISigner {
         firstName: string,
         lastName: string,
-        role: string,
-        authentication: string,
+        role: recipients.SignerRole,
+        authentication: recipients.AuthenticationType,
         email: string,
         phone: string,
         ordinal: number,
         isPlaceHolderSigner: boolean,
         isDistributionGroupSigner: boolean,
         isParticipantContact: boolean,
-        type: string,
+        type: recipients.SignerSource,
         entityId: number,
-        dynamicType: string,
+        dynamicType: recipients.RecipientDynamicType,
         links: IDocumentLink[]
+    }
+
+    interface IDocumentLink {
+        participantName: string,
+        equityHolderId: number,
+        relationship: string,
+        status: string,
+        hireDate: string | Date,
+        terminationDate: string | Date,
+        entityId: number,
+        Id: number,
+        type: string
     }
 
     //TODO(DocMgmt): Make this generic and update all consumers

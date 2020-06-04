@@ -42,7 +42,7 @@
                 title: string,
                 categoryOptions: any,
                 participantListGridOptions: any,
-                selectedRows: IDocumentLink[],
+                selectedRows: recipients.IDocumentLink[],
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -507,8 +507,8 @@
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
 
-                            angular.forEach(result, (value, key) => {
-                                let docLink: IDocumentLink = {
+                        angular.forEach(result, (value: IEquityHolder, key) => {
+                            let docLink: recipients.IDocumentLink = {
                                     equityHolderId: value.id,
                                     participantName: value.firstName + value.lastName,
                                     relationship: value.equityHolderCompanyInfo.relationship,
