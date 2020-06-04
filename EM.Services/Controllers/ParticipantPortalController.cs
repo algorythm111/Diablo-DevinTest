@@ -205,7 +205,7 @@ namespace EM.Services.Controllers
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
 
-            var result = _longSharesRepository.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
+            var result = _longSharesRepository.CancelLongShareSaleOrderByParticipant(orderId, equityHolderId, companyId, role);
             return Request.CreateResponse(result);
         }
 
