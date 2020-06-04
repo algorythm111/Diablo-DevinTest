@@ -224,8 +224,10 @@ namespace EM.Entities.BackgroundJobs
                         .Distinct()
                         .ToArray();
 
-                    var companyIds = GetCompaniesPendingDepositNotifications(batchLotIds);
-                    BackgroundJob.Enqueue<ILongSharesBackgroundJobs>(x => x.SendBeginProcessingNotification(companyIds));
+                    var lotIds = GetLotsPendingProcessingNotification(batchLotIds);
+                    // TODO insert pending processing notification lot event records
+                    
+                    BackgroundJob.Enqueue<ILongSharesBackgroundJobs>(x => x.SendBeginProcessingNotification());
 
                 }
                 catch (Exception ex)
@@ -235,16 +237,19 @@ namespace EM.Entities.BackgroundJobs
             }
         }
 
-        public void SendBeginProcessingNotification(decimal[] companyIds)
+        public void SendBeginProcessingNotification()
         {
-            if (companyIds == null || !companyIds.Any())
+            Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = null;
+            // TODO pull companyIds from lots pending processing notification. Assert retries
+
+            if (companyPendingLotsLkp == null || !companyPendingLotsLkp.Any())
             {
                 return;
             }
 
             var partIssuerQry = this.dbContext.PARTINT_ISSUERS
                 .AsNoTracking()
-                .Where(pi => companyIds.Contains(pi.COMPANYID))
+                .Where(pi => companyPendingLotsLkp.Keys.Contains(pi.COMPANYID))
                 .Select(pi => new
                 {
                     pi.PARTNERID,
@@ -279,7 +284,7 @@ namespace EM.Entities.BackgroundJobs
                     })
                 .ToList();
 
-            var companyTickerLkp = this.companyRepository.GetTickerSymbols(companyIds);
+            var companyTickerLkp = this.companyRepository.GetTickerSymbols(companyPendingLotsLkp.Keys.ToArray());
             foreach (var partner in partners)
             {
                 // Get the ParnerDictionary records for Long Shares
@@ -294,6 +299,11 @@ namespace EM.Entities.BackgroundJobs
 
                 foreach (decimal companyId in partner.CompanyIds)
                 {
+                    if (!companyPendingLotsLkp.TryGetValue(companyId, out EMS_LONG_SHARES_EVENT_LOG[] events))
+                    {
+                        continue;
+                    }
+
                     companyTickerLkp.TryGetValue(companyId, out string tickerSymbol);
                     if (string.IsNullOrEmpty(tickerSymbol))
                     {
@@ -305,17 +315,26 @@ namespace EM.Entities.BackgroundJobs
                         var processingTask = partnerApiClient.BeginProcessingNotification(tickerSymbol);
                         processingTask.ConfigureAwait(false);
                         processingTask.Wait();
-                        if (!processingTask.Result)
+                        if (processingTask.Result)
                         {
-                            // TODO retries??
+                            // TODO complete events
+                        }
+                        else
+                        {
+                            HandleErrorResult(events);
                         }
                     }
                     catch (Exception ex)
                     {
                         Log.Error($"Failed to send BeginProcessingNotification for {tickerSymbol}", ex);
-                        // TODO retires?
+                        HandleErrorResult(events);
                     }
                 }
+            }
+
+            void HandleErrorResult(EMS_LONG_SHARES_EVENT_LOG[] events)
+            {
+                // TODO bump retry count, Error out event log entry if max is reached
             }
         }
 
@@ -335,7 +354,7 @@ namespace EM.Entities.BackgroundJobs
         /// <param name="esppLotSource"></param>
         /// <param name="requestedLotEventStatus"></param>
         /// <returns></returns>
-        public virtual decimal[] GetCompaniesPendingDepositNotifications(decimal[] batchLotIds)
+        public virtual decimal[] GetLotsPendingProcessingNotification(decimal[] batchLotIds)
         {
             string lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             string lotRsSaleEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
@@ -343,7 +362,7 @@ namespace EM.Entities.BackgroundJobs
             string rsLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.RSRelease);
             string esppLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.ESPP);
 
-            ILookup<decimal, ILookup<decimal, bool>> companyIdsLkp = this.dbContext.EMS_LONG_SHARES_EVENT_LOG
+            return this.dbContext.EMS_LONG_SHARES_EVENT_LOG
                 .AsNoTracking()
                 .Where(el =>
                     batchLotIds.Contains(el.LOTID) &&
@@ -351,20 +370,12 @@ namespace EM.Entities.BackgroundJobs
                     (el.EVENTTYPE == lotDepositEventType || el.EVENTTYPE == lotRsSaleEventType))
                 .Select(el => new
                 {
-                    CompanyId = el.EMS_LONG_SHARES_LOT.COMPANYID ?? 0,
-                    LotId = el.LOTID,
-                    EventType = el.EVENTTYPE,
+                    el.LOTID,
                     HasCompleted = el.EVENTSTATUS == requestedLotEventStatus
                 })
-                .GroupBy(x => x.CompanyId)
-                .ToLookup(grp => grp.Key, grp => grp.ToLookup(x => x.LotId, x => x.HasCompleted));
-
-            // any company with any lot that has all target events requested/completed
-            return companyIdsLkp
-                .Where(ckvp =>
-                    ckvp.Any(lotKvp =>
-                        lotKvp.Any(lotEvents => lotEvents.All(completed => completed))))
-                .Select(ckvp => ckvp.Key)
+                .GroupBy(x => x.LOTID)
+                .Where(grp => grp.All(x => x.HasCompleted))
+                .Select(grp => grp.Key)
                 .ToArray();
         }
 

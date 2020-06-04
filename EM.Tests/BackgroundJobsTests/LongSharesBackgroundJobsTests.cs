@@ -52,9 +52,10 @@ namespace EM.Tests.BackgroundJobsTests
                 1000509     // 108791 non-STC RS Error
             };
 
-            decimal[] actual = ((LongSharesBackgroundJobs)LongSharesBackgroundJobs).GetCompaniesPendingDepositNotifications(batchLotIds);
-            Assert.Single(actual);
-            Assert.Equal(156950, actual[0]);
+            decimal[] actual = ((LongSharesBackgroundJobs)LongSharesBackgroundJobs).GetLotsPendingProcessingNotification(batchLotIds);
+            Assert.Equal(2, actual.Length);
+            Assert.Contains(actual, x => x == 121);
+            Assert.Contains(actual, x => x == 161);
         }
 
         [Fact]
@@ -62,8 +63,7 @@ namespace EM.Tests.BackgroundJobsTests
         public void SendBeginProcessingNotification()
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var batchLotIds = new decimal[] { 108791 };
-            LongSharesBackgroundJobs.SendBeginProcessingNotification(batchLotIds);
+            LongSharesBackgroundJobs.SendBeginProcessingNotification();
         }
 
         [Fact]
