@@ -127,10 +127,10 @@ namespace EM.Tests
         public IGrantAcceptancePackageCreateValidator GrantAcceptanceCreateValidator => _container.GetInstance<IGrantAcceptancePackageCreateValidator>();
         public IGrantAcceptancePackageUpdateValidator GrantAcceptanceUpdateValidator => _container.GetInstance<IGrantAcceptancePackageUpdateValidator>();
         public IPackageDeleteValidator PackageDeleteValidator => _container.GetInstance<IPackageDeleteValidator>();
+        public ILongSharesBackgroundJobs LongSharesBackgroundJobs => _container.GetInstance<ILongSharesBackgroundJobs>();
         public ISecurityCertificatePackageCreateValidator SecurityCertificatePackageCreateValidator => _container.GetInstance<ISecurityCertificatePackageCreateValidator>();
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _container.GetInstance<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _container.GetInstance<ISignaturePackageCreateValidator>();
-        public ILongSharesBackgroundJobs LongSharesBackgroundJobs => _container.GetInstance<ILongSharesBackgroundJobs>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
