@@ -99,8 +99,8 @@
 
     export enum TaxEventType {
         RSAPSSRSP83bElection = "RSA, PSS, RSP 83(b) Election",
-        CPSUNormalVestingWithPayout = "CPSU - Normal Vesting w/ Payout",
-        CRSUNormalVestingWithPayout = "CRSU - Normal Vesting w/ Payout",
+        CPSUNormalVestingWithPayout = "Cash Payout Performance Based",
+        CRSUNormalVestingWithPayout = "Cash Payout Time Based",
         NormalVestingWithRelease = "Normal Vesting w/ Release",
         VestingWithDeferral = "Vesting w/ Deferral",
         DeferredRelease = "Deferred Release",
