@@ -37,6 +37,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
+        PackageDTO GetPackageSummary(int companyId, int packageId);
         ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId);
         (List<PackageDTO> pageData, int filterCount) GetPackages(int companyID, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);

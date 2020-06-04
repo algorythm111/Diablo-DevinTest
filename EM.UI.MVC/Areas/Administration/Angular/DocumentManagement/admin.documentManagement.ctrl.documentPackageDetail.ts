@@ -1,47 +1,39 @@
 ﻿namespace admin.documentManagement {
     (function () {
         angular.module("admin.documentManagement").controller("adminDocumentPackageDetailController", [
+            "$timeout",
             "$state",
             "$window",
-            "$timeout",
-            ($state, $window, $timeout) => new DocumentPackageDetailController($state, $window, $timeout)
+            ($timeout, $state, $window) => new DocumentPackageDetailController($timeout, $state, $window)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
-            constructor($state: ng.ui.IStateService,
-                $window: ng.IWindowService,
-                $timeout: ng.ITimeoutService) {
-                let sections = $window.location.href.split('/');
-                let newPackage = this.newPackage(sections);
+            constructor($timeout: ng.ITimeoutService,
+                $state: ng.ui.IStateService,
+                $window: ng.IWindowService) {
 
-                let routed = $window.location.href.indexOf('#') > 0;
+                let route = $window.location.href;
 
                 $timeout(1).then(() => {
-                    if (routed) {
+                    if (route.indexOf('#') > 0) {
                         return;
                     }
-                    if (newPackage) {
+
+                    let sections = route.split('/');
+                    let index = sections.lastIndexOf("DocumentPackageDetails");
+
+                    if (index == sections.length - 1) {
                         $state.go("DocumentPackageDetail.Template");
+                        return;
                     }
-                    else {
+
+                    if (isNaN(parseInt(sections[index + 1]))) {
+                        $state.go("DocumentPackageDetail.Template");
+                    } else {
                         $state.go("DocumentPackageDetail.Summary");
                     }
+
                 });
-            }
-
-            private newPackage(sections: string[]): boolean {
-                let index = sections.lastIndexOf("DocumentPackageDetails");
-                if (sections.length == index) {
-                    return true; // No id value after details portion indicates new package
-                }
-
-                let packageId: number = parseInt(sections[index + 1]);
-                if (isNaN(packageId) || packageId <= 0) {
-                    return true;
-                }
-
-                // Id > 0 so looking for details
-                return false;
             }
         }
     })();

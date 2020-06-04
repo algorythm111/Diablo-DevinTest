@@ -1,6 +1,6 @@
-﻿<div class="container-fluid title-bar-container">
+﻿<div class="container-fluid title-bar-container documentPackageDetail">
     <div class="row title-bar row static-first-row">
-        <div class="col-sm-4 pull-left">
+        <div class="col-sm-10 pull-left">
             <h1>
                 <a href="/em/Administration/DocumentManagement/Index#/DocumentPackages" class="disabled-gray">Document Management</a>
                 <i class="fa fa-angle-right disabled-gray"></i>
@@ -13,31 +13,31 @@
         </div>
 
     </div>
-    <div class="row static-second-row">
+    <div class="row static-third-row">
         <!-- alerts -->
         <div class="col-sm-6 col-sm-offset-3 part-detail-message-wrapper">
             <form-alert class="borderless"></form-alert>
+        </div>
+    </div>
+    <div class="row static-second-row-tall" ng-if="!ctrl.vm.newPackage">
+        <div class="col-sm-12">
+            <div class="row">
+                <div class="col-sm-12">
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-cloak>
+                            <a href="#" role="tab" ui-sref="DocumentPackageDetail.Summary" ui-sref-active="tab-title-active">Package Summary</a>
+                        </li>
+                        <li role="presentation" ng-cloak>
+                            <a href="#" role="tab" ui-sref="DocumentPackageDetail.Template" ui-sref-active="tab-title-active">Package Details</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
         </div>
     </div>
 
 </div><!-- End title bar -->
 
 <div class="row-spacer"></div>
-<div class="row static-second-row" ng-if="!ctrl.vm.newPackage">
-    <div class="col-sm-12">
-        <div class="row">
-            <div class="col-sm-12">
-                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                    <li role="presentation" ng-cloak>
-                        <a href="#" role="tab" ui-sref="DocumentPackageDetail.Summary" ui-sref-active="tab-title-active">Package Details</a>
-                    </li>
-                    <li role="presentation" ng-cloak>
-                        <a href="#" role="tab" ui-sref="DocumentPackageDetail.Template" ui-sref-active="tab-title-active">Package Document Templates</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-    </div>
-</div>
 <div ui-view="packageDetailView"></div>
