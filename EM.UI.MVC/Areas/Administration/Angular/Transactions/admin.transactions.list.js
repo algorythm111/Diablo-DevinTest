@@ -48,8 +48,8 @@
             'Deferred Release',
             'PSU Performance Payment',
             'RSA, PSS, RSP 83(b) Election',
-            'CRSU - Normal Vesting w/ Payout',
-            'CPSU - Normal Vesting w/ Payout',
+            'Cash Payout Time Based',
+            'Cash Payout Performance Based',
             'Dividend Payout - DIVI',
             'Dividend Payout - OI',
             'RSU/ DSU -  Retirement Eligibility Date',
@@ -58,9 +58,6 @@
         ];
         if (vm.showPIU) {
             fixedAwardTypes.push("PIU");
-            fixedEventTypes.push("PIU Distribution");
-            fixedEventTypes.push("PIU Cash Distribution");
-            fixedEventTypes.push("PIU Stock Distribution");
         }
         var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
 
