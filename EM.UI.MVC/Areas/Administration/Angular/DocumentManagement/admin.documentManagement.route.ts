@@ -2,11 +2,11 @@
     angular.module('admin.documentManagement').config(routeConfig);
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-    function routeConfig($stateProvider, $urlRouterProvider) {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         // default route
         $urlRouterProvider.when('', 'DocumentLibrary');
-
+        let detailActions: settings.company.contacts.ICallbackAction[] = [];
         $stateProvider
             .state('DocumentLibrary',
                 {
@@ -25,5 +25,74 @@
                     currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES');
                 }
             })
+            .state("DocumentPackageDetail", {
+                url: "/DocumentPackageDetail",
+                templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html',
+                controller: "adminDocumentPackageDetailContainerController as ctrl",
+                onEnter: function () {
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                },
+                resolve: {
+                    getActions: [() => (): settings.company.contacts.ICallbackAction[] => detailActions],
+                    package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
+                }
+            })
+            .state("DocumentPackageDetail.Template", {
+                url: "/TemplateDetail",
+                views: {
+                    "packageDetailView@DocumentPackageDetail": {
+                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html',
+                        controller: 'adminDocumentPackageDetailTemplateController as ctrl',
+                        resolve: {
+                            setActions: [() => (actions: settings.company.contacts.ICallbackAction[]) => {
+                                while (detailActions.pop()) { }
+                                actions.forEach(a => detailActions.push(a));
+                            }],
+                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
+                        }
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                }
+            })
+            .state("DocumentPackageDetail.Summary", {
+                url: "/SummaryDetail",
+                views: {
+                    "packageDetailView@DocumentPackageDetail": {
+                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailSummary.html',
+                        controller: 'adminDocumentPackageDetailSummaryController as ctrl',
+                        resolve: {
+                            setActions: [() => (actions: settings.company.contacts.ICallbackAction[]) => {
+                                while (detailActions.pop()) { }
+                                actions.forEach(a => detailActions.push(a));
+                            }],
+                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
+                        }
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                }
+            })
+            ;
+
+        function getPackage($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.IDocumentPackageService):
+            ng.IPromise<admin.documentManagement.documentPackages.IPackageDto> {
+            let sections = $window.location.href.split('/');
+            let index = sections.lastIndexOf("DocumentPackageDetails");
+            if (sections.length == index) {
+                return null; // No id value after details portion indicates new package
+            }
+
+            let packageId: number = parseInt(sections[index + 1]);
+            if (isNaN(packageId) || packageId <= 0) {
+                return null;
+            }
+
+            // Id > 0 so looking for details
+            return documentPackageService.getPackageSummary(packageId)
+                .then(r => r.data);
+        }
     }
 })();
