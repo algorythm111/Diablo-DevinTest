@@ -141,12 +141,16 @@
             // 'E' cannot be combined with any other filter except with 'I'
             // 'Z' cannot be combined with any other filter except with 'I'
             // 'C', 'R', 'S', 'I' can be combined in any combination.
+            // 'K' cannot be combined with any other filter
             // vm.filterConfig.filter contains the current filters checked in the multiselect.
             // vm.filtersChecked contains the filters from the last time this function was called.
             if (vm.filterConfig.filter.length > 1) {
                 var justChecked = vm.filterConfig.filter.filter(function (f) { return vm.filtersChecked.indexOf(f) < 0; });
                 if (justChecked.length > 0) {
-                    if (justChecked.some(function (f) { return f.id === 'I'; })) {
+                    if (justChecked.some(function (f) { return f.id === 'K'; })) {
+                        vm.filterConfig.filter = justChecked.filter(function (f) { return f.id === 'K'; });
+                    }
+                    else if (justChecked.some(function (f) { return f.id === 'I'; })) {
                         vm.filterConfig.filter = vm.getAllowedFilterCombinations(vm.filterConfig.filter, vm.filterConfig.filter);
                     }
                     else {
@@ -166,26 +170,55 @@
                 filterCombinations = currentFilters.filter(function (f) { return f.id === 'Z' || f.id === 'I'; });
             }
             else {
-                filterCombinations = currentFilters.filter(function (f) { return f.id !== 'E' && f.id !== 'Z'; });
+                filterCombinations = currentFilters.filter(function (f) { return f.id !== 'E' && f.id !== 'Z' && f.id !== 'K'; });
             }
             return filterCombinations;
         };
 
-        // only TXT is avail for Type I && S, Type II has both TXT & CSV formats avail
+        // only TXT is avail for S, Type I and II has both TXT & CSV formats avail
         vm.onFilterTypeChange = function () {
-            //if (vm.filterConfig.type === "I" || vm.filterConfig.type === "S") {
             if (vm.filterConfig.type === "S") {
                 vm.lists.formatList = [
                     { id: "TXT", label: "TXT" }
                 ];
                 vm.filterConfig.format = "TXT";
+
+                vm.lists.filterList = [
+                    { id: "E", label: "Active Enrollments" },
+                    { id: "Z", label: "New Enrollments" },
+                    { id: "S", label: "Changed Elections" },
+                    { id: "C", label: "Withdraw with Purchase" },
+                    { id: "R", label: "Withdraw with Refund" },
+                    { id: "I", label: "Ineligible Participants" },
+                    { id: "K", label: "25K Limit Reached" }
+                ];
+
             } else {
                 vm.lists.formatList = [
                     { id: "TXT", label: "TXT" },
                     { id: "CSV", label: "CSV" }
                 ];
+
+                if (vm.filterConfig.type === "I") {
+                    vm.lists.filterList = [
+                        { id: "E", label: "Active Enrollments" },
+                        { id: "Z", label: "New Enrollments" },
+                        { id: "S", label: "Changed Elections" },
+                        { id: "C", label: "Withdraw with Purchase" },
+                        { id: "R", label: "Withdraw with Refund" }
+                    ];
+                } else {
+                    vm.lists.filterList = [
+                        { id: "E", label: "Active Enrollments" },
+                        { id: "Z", label: "New Enrollments" },
+                        { id: "S", label: "Changed Elections" },
+                        { id: "C", label: "Withdraw with Purchase" },
+                        { id: "R", label: "Withdraw with Refund" },
+                        { id: "I", label: "Ineligible Participants" }
+                    ];
+                }
             }
-        }
+        };
 
         // define the ids in the DDLs
         vm.lists.typeList = [
