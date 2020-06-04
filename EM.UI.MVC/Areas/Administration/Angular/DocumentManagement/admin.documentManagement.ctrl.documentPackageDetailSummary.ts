@@ -10,6 +10,7 @@
         class DocumentPackageDetailSummaryController implements ng.IController {
             vm: {
                 package: documentPackages.IPackageDto
+                loading: boolean
             };
 
             constructor(
@@ -20,8 +21,13 @@
                 setActions([]);
 
                 this.vm = {
-                    package: existingPackage
+                    package: null,
+                    loading: true
                 };
+
+                documentPackageService.getPackageSummary(existingPackage.id)
+                    .then(p => this.vm.package = p.data)
+                    .finally(() => this.vm.loading = false);
             }
         }
     })();
