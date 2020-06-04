@@ -501,17 +501,9 @@
                 }
                 else if (vm.transactionType === 'PIU Event' && !vm.isPerformancePiu) {
                     grantDetailsPromise = vm.getRSAward(result.awardId);
-                    if (vm.rsEvent.transactionType === 'Normal Vesting w/ Release' || vm.rsEvent.transactionType === 'CRSU - Normal Vesting w/ Payout') {
-                        vm.rsEvent.transactionTypePiu = 'PIU Distribution';
-                    } 
                 }
                 else if (vm.transactionType === 'PIU Event' && vm.isPerformancePiu) {
                     grantDetailsPromise = vm.getPerfAward(result.awardId);
-                    if (vm.rsEvent.transactionType === 'Normal Vesting w/ Release') {
-                        vm.rsEvent.transactionTypePiu = 'PIU Stock Distribution';
-                    } else if (vm.rsEvent.transactionType === 'CPSU - Normal Vesting w/ Payout') {
-                        vm.rsEvent.transactionTypePiu = 'PIU Cash Distribution';
-                    }
                 }
 
                 var promises = [];
