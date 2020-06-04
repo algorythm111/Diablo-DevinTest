@@ -20,7 +20,6 @@
         Dynamic = "Dynamic"
     }
 
-    //are these the same?
     const enum AttachmentType {
         EquityHolder = "EquityHolder",
         Grants = "Grants",

@@ -14,10 +14,10 @@
         type: recipients.SignerSource,
         entityId: number,
         dynamicType: recipients.RecipientDynamicType,
-        links: IDocumentLink[]
+        links: ILink[]
     }
 
-    interface IDocumentLink {
+    interface ILink {
         equityHolder: IEquityHolder,
         plan: any,
         grant: any,

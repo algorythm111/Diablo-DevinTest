@@ -42,7 +42,7 @@
                 title: string,
                 categoryOptions: any,
                 participantListGridOptions: any,
-                selectedRows: recipients.IDocumentLink[],
+                selectedRows: recipients.ILink[],
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -62,7 +62,7 @@
                 addSignerModal: () => void,
                 addEquityHolderDocumentLinkModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
-                addDocLinks: () => void,
+                addLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
                 onHasSignersChanged: () => void,
                 onHasAttachmentsChanged: () => void,
@@ -107,7 +107,7 @@
                     addSignerModal: this.addSignerModal.bind(this),
                     addEquityHolderDocumentLinkModal: this.addEquityHolderDocumentLinkModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
-                    addDocLinks: this.addDocLinks.bind(this),
+                    addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
                     onHasSignersChanged: this.onHasSignersChanged.bind(this),
                     onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
@@ -482,13 +482,11 @@
             private addEquityHolderDocumentLinkModal() {
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addEquityHolderDocumentLinks.html',
-                    controller: 'adminDocMgmtAddEquityHolderDocLinkController',
+                    controller: 'adminDocMgmtAddEquityHolderLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                 });
                 modalInstance.result.then((result) => {
-                    console.log(result);
-                    //TODO(Dheeraj): correct check
                     if (result.length > 0) {
                         if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.EquityHolder) {
                             this.vm.newPlaceHolderSigner = {
@@ -511,7 +509,7 @@
                         }
 
                         angular.forEach(result, (value: IEquityHolder, key) => {
-                            let docLink: recipients.IDocumentLink = {
+                            let link: recipients.ILink = {
                                 equityHolder: {
                                     id: value.id,
                                     emailAddress: value.emailAddress,
@@ -531,14 +529,14 @@
                                 Id: null,
                                 type: recipients.RecipientLinkType.EquityHolder
                             };
-                            this.vm.newPlaceHolderSigner.links.push(docLink);
+                            this.vm.newPlaceHolderSigner.links.push(link);
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     }
                 });
             }
 
-            private addDocLinks() {
+            private addLinks() {
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.addEquityHolderDocumentLinkModal();
                 }

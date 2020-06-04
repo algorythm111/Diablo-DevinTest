@@ -1,6 +1,6 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module('admin.documentManagement').controller('adminDocMgmtAddEquityHolderDocLinkController', [
+        angular.module('admin.documentManagement').controller('adminDocMgmtAddEquityHolderLinkController', [
             "docMgmtSvc",
             "$uibModalInstance",
             "$q",
