@@ -1,4 +1,4 @@
-﻿(function(){
+﻿(function () {
     angular.module("admin.documentManagement",
         [
             "gateway",
@@ -14,10 +14,11 @@
             "userprofile",
             "angular-confirm",
             "ui.sortable",
-            "settings.company.contacts"
+            "settings.company.contacts",
+            "admin.documentManagement.documentPackages"
         ]);
 
     angular.element(document).ready(function () {
         angular.bootstrap(document.getElementById("admin.documentManagement"), ["admin.documentManagement"]);
     });
-}) ();
+})();

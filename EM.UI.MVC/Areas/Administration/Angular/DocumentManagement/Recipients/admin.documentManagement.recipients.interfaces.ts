@@ -16,36 +16,22 @@
     }
 
     //TODO(DocMgmt): Make this generic and update all consumers
-    export interface IEnumDetail {
+    export interface IEnumDetail<T> {
         description: string;
-        enum: AuthenticationType;
-    }
-
-    export interface ISignerRoleEnumDetail {
-        description: string;
-        enum: SignerRole;
-    }
-
-    export interface IEnumDetailOf<T> {
-        description: string;
-        enum: T
+        enum: T;
     }
 
     export interface IEnumDetailsProvider {
         AuthenticationLookup: {
-            [key: string]: IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+            [key: string]: IEnumDetail<AuthenticationType>// Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
         };
 
         SignerRoleLookup: {
-            [key: string]: ISignerRoleEnumDetail 
-        }
-
-        PackageTypeLookup: {
-            [key: string]: IEnumDetailOf<PackageType>
+            [key: string]: IEnumDetail<SignerRole>
         }
 
         AttachmentTypeLookup: {
-            [key: string]: IEnumDetailOf<AttachmentType>
+            [key: string]: IEnumDetail<AttachmentType>
         }
     }
 }

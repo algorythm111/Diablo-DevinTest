@@ -79,7 +79,7 @@
                                 <div class="form form-group">
                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                             ng-model="signer.role"
-                                            ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
+                                            ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
                                             ng-disabled="signer.isPlaceHolderSigner"
                                             element-modifier="inputValModifier"
                                             required></select>
@@ -90,7 +90,7 @@
                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                             ng-model="signer.authentication"
                                             ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder'"
-                                            ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
+                                            ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
                                             element-modifier="inputValModifier"
                                             required></select>
                                 </div>
