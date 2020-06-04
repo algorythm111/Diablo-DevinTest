@@ -59,6 +59,17 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
 
+        [HttpGet]
+        [Route("packages/{id:int}/summary")]
+        [ResponseType(typeof(MetaData<List<PackageDTO>>))]
+        public HttpResponseMessage GetPackages(int id)
+        {
+            PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(package);
+        }
+
+
+
         [HttpDelete]
         [Route("packages/{id:int}")]
         public HttpResponseMessage DeletePackage(int id)
