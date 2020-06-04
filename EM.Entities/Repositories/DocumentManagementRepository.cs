@@ -293,10 +293,9 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer) where T : QueryResult
+        public T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer)
         {
-            T package = this.GetPackagesQuery(companyId, queryContainer)
-                .FirstOrDefault(t => t.Id == id);
+            T package = this.GetPackagesQuery(companyId, queryContainer, id: id).FirstOrDefault();
 
             return package;
         }
@@ -304,7 +303,7 @@ namespace EM.Entities.Repositories
         public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult
+            Func<IQueryable<T>, IQueryable<T>> sorter)
         {
             var query = this.GetPackagesQuery(companyId, queryContainer);
 
@@ -313,14 +312,7 @@ namespace EM.Entities.Repositories
                 query = query.Where(filter);
             }
 
-            if (sorter != null)
-            {
-                query = sorter(query);
-            }
-            else
-            {
-                query = query.OrderBy(q => q.Id);
-            }
+            query = sorter(query);
 
             return this.Materialize(query, page, pageSize);
         }
@@ -487,14 +479,7 @@ namespace EM.Entities.Repositories
                 query = query.Where(filter);
             }
 
-            if (sorter == null)
-            {
-                query = query.OrderBy(q => q.Id);
-            }
-            else
-            {
-                query = sorter(query);
-            }
+            query = sorter(query);
 
             return this.Materialize(query, page, pageSize);
         }
@@ -644,12 +629,17 @@ namespace EM.Entities.Repositories
         }
 
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
-            IDocumentPackageQueryContainer<T> queryContainer)
-            where T : QueryResult
+            IDocumentPackageQueryContainer<T> queryContainer,
+            decimal? id = null)
         {
-            IOrderedQueryable<DOCUMENT_PACKAGE> companyPackages = this.context.DOCUMENT_PACKAGES
+            IQueryable<DOCUMENT_PACKAGE> companyPackages = this.context.DOCUMENT_PACKAGES
                   .Where(p => p.COMPANYID == companyId && p.ISDELETED != "Y")
                   .OrderBy(p => p.DOCUMENTPACKAGEID);
+
+            if (id.HasValue)
+            {
+                companyPackages = companyPackages.Where(p => p.DOCUMENTPACKAGEID == id.Value);
+            }
 
             // Query to get distribution packages
             IQueryable<T> distPackages = companyPackages.OfType<DocumentPackageDistribution>()

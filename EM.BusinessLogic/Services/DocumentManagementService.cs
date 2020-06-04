@@ -46,7 +46,6 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly ILinkedEquityHolderQueryContainer<LinkedEquityHolderEnvelopeDTO> _linkedEquityHolderQueryContainer;
-        private readonly ILookupRepository _lookupRepository;
 
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
@@ -57,8 +56,7 @@ namespace EM.BusinessLogic.Services
             ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator,
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
-            ISignaturePackageCreateValidator signatureCreateValidator,
-            ILookupRepository lookupRepository)
+            ISignaturePackageCreateValidator signatureCreateValidator)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -82,7 +80,6 @@ namespace EM.BusinessLogic.Services
             {
                 EnvelopeSelector = this.GetLinkedEnvelopesQuery()
             };
-            _lookupRepository = lookupRepository;
         }
 
         #region link
@@ -652,6 +649,11 @@ namespace EM.BusinessLogic.Services
             return GetFilters().ToList();
             IEnumerable<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>> GetFilters()
             {
+                if (filter == null)
+                {
+                    yield break;
+                }
+
                 if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.Department), out List<string> departments) && departments.Any())
                 {
                     yield return e => departments.Contains(e.Department);

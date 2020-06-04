@@ -4,16 +4,20 @@ using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Lookup.Qeries;
 using EM.BusinessLogic.Services;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using FluentAssertions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using NSubstitute;
+using NSubstitute.Core;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.Composition.Hosting;
 using System.Linq;
 using System.Linq.Expressions;
@@ -181,7 +185,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 1",
                         PropertyName = nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
@@ -206,7 +210,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 2",
                         PropertyName= nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
@@ -231,7 +235,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 3",
                         PropertyName = nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
@@ -256,7 +260,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 1",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -279,7 +283,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 2",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -302,7 +306,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 3",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -325,7 +329,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 4",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -348,7 +352,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 5",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -371,7 +375,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 6",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -394,7 +398,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 7",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -417,7 +421,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 8",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -448,7 +452,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 9",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -478,7 +482,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 1",
                         PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
@@ -502,7 +506,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 2",
                         PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
@@ -526,7 +530,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 3",
                         PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
@@ -551,7 +555,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 1",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -573,7 +577,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 2",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -595,7 +599,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 3",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -617,7 +621,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 4",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -639,7 +643,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 5",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -661,7 +665,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 6",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -683,7 +687,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 7",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -711,7 +715,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 8",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -740,7 +744,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 1",
                         PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
@@ -760,7 +764,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 2",
                         PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
@@ -780,7 +784,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 3",
                         PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
@@ -803,7 +807,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 1",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -822,7 +826,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 2",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -840,7 +844,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 3",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -862,7 +866,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 1",
                         PropertyName = nameof(PackageDTO.TotalCompleted).FormatCamelCase(),
@@ -881,7 +885,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 2",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -899,7 +903,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 3",
                         PropertyName = nameof(PackageDTO.TotalCompleted).FormatCamelCase(),
@@ -921,7 +925,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 1",
                         PropertyName = nameof(PackageDTO.TotalErrors).FormatCamelCase(),
@@ -940,7 +944,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 2",
                         PropertyName = nameof(PackageDTO.TotalErrors).FormatCamelCase(),
@@ -958,7 +962,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 3",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -980,7 +984,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 1",
                         PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
@@ -999,7 +1003,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 2",
                         PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
@@ -1017,7 +1021,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 3",
                         PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
@@ -1347,7 +1351,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(FilterData))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_Filter(FilterData filterData)
+            internal void Should_Filter(FilterData<DocumentManagementService.PackageDtoQuery> filterData)
             {
                 // Arrange
                 int companyId = 0;
@@ -1554,6 +1558,1075 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        public class GetLinkedEquityHoldersEnvelopes
+        {
+            public static IEnumerable<object[]> LinkedEquityHolderEnvelopeSelectorData()
+            {
+                yield return GetExpectedLinkedEquityHolderEnvelopeDTO(new LinkedEquityHolderQuery()
+                {
+                    Departments = new List<LookupCategoryQuery>().AsQueryable(),
+                    EquityHolderCode = "eq code",
+                    EquityHolderStatus = "A status",
+                    ExperienceGroups = new List<LookupCategoryQuery>().AsQueryable(),
+                    FirstName = "eq First Name",
+                    HireDate = DateTime.Now.AddDays(-5),
+                    JobTitles = new List<LookupCategoryQuery>().AsQueryable(),
+                    LastName = "eq Last Name",
+                    MiddleName = "eq middle Name",
+                    Relationship = "A relationship",
+                    Subsidiaries = new List<LookupCategoryQuery>().AsQueryable(),
+                    TerminationDate = DateTime.Now.AddDays(5)
+                });
+                yield return GetExpectedLinkedEquityHolderEnvelopeDTO(new LinkedEquityHolderQuery()
+                {
+                    Departments = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now, Value = "D1"}
+                    }.AsQueryable(),
+                    EquityHolderCode = "eq code",
+                    EquityHolderStatus = "A status",
+                    ExperienceGroups = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now, Value = "E1"}
+                    }.AsQueryable(),
+                    FirstName = "eq First Name",
+                    HireDate = DateTime.Now.AddDays(5),
+                    JobTitles = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now, Value = "J1"}
+                    }.AsQueryable(),
+                    LastName = "eq Last Name",
+                    MiddleName = "eq middle Name",
+                    Relationship = "A relationship",
+                    Subsidiaries = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now, Value = "S1"}
+                    }.AsQueryable(),
+                    TerminationDate = DateTime.Now.AddDays(-5)
+                });
+                yield return GetExpectedLinkedEquityHolderEnvelopeDTO(new LinkedEquityHolderQuery()
+                {
+                    Departments = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "D1"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(-1), Value = "D2"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "D3"}
+                    }.AsQueryable(),
+                    EquityHolderCode = "eq code",
+                    EquityHolderStatus = "A status",
+                    ExperienceGroups = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "E1"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(-1), Value = "E2"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "E3"}
+                    }.AsQueryable(),
+                    FirstName = "eq First Name",
+                    HireDate = DateTime.Now.AddDays(5),
+                    JobTitles = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "J1"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(-1), Value = "J2"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "J3"}
+                    }.AsQueryable(),
+                    LastName = "eq Last Name",
+                    MiddleName = "eq middle Name",
+                    Relationship = "A relationship",
+                    Subsidiaries = new List<LookupCategoryQuery>()
+                    {
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "S1"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(-1), Value = "S2"},
+                        new LookupCategoryQuery(){AsOfDate = DateTime.Now.AddDays(2), Value = "S3"}
+                    }.AsQueryable(),
+                    TerminationDate = DateTime.Now.AddDays(-5)
+                });
+            }
+
+            public static IEnumerable<object[]> LinkedEquityHolderEnvelopeFilterData()
+            {
+                DateTime now = DateTime.Now;
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Department1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Department),
+                        PropertyValues = new List<string>(){ },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D3"}
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Department2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Department),
+                        PropertyValues = new List<string>(){ "D2" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Department3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Department),
+                        PropertyValues = new List<string>(){ "D1", "D3"},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D3"}
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Department3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Department),
+                        PropertyValues = new List<string>(){ "D4" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Department = "D3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "DisplayName1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName),
+                        PropertyValues = new List<string>(){ },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "DisplayName2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName),
+                        PropertyValues = new List<string>(){"display" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        },
+                        Expected = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "DisplayName3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName),
+                        PropertyValues = new List<string>(){"DISPLAY" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "DisplayName4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName),
+                        PropertyValues = new List<string>(){"name 2" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "DisplayName5",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName),
+                        PropertyValues = new List<string>(){"nomatch 2" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){DisplayName = "DisplayName 3"}
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolderCode 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode),
+                        PropertyValues = new List<string>(){ },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the first eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the second eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the third eqh code"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the first eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the second eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the third eqh code"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolderCode 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode),
+                        PropertyValues = new List<string>(){ "second"},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the first eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the second eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the third eqh code"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the second eqh code"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolderCode 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode),
+                        PropertyValues = new List<string>(){ "d eqh"},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the first eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the second eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the third eqh code"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the second eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the third eqh code"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolderCode 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode),
+                        PropertyValues = new List<string>(){ "no match"},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the first eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the second eqh code"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderCode = "the third eqh code"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolder Status 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus),
+                        PropertyValues = new List<string>(){ },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolder Status 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus),
+                        PropertyValues = new List<string>(){ "Stat 2"},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolder Status 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus),
+                        PropertyValues = new List<string>(){ "Stat 1", "Stat 2"},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "EquityHolder Status 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus),
+                        PropertyValues = new List<string>(){ "no match", "stat 1" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){EquityHolderStatus = "Stat 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Experience Group 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup),
+                        PropertyValues = new List<string>(){  },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Experience Group 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup),
+                        PropertyValues = new List<string>(){ "EG 3" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Experience Group 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup),
+                        PropertyValues = new List<string>(){ "EG 2", "EG 1" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Experience Group 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup),
+                        PropertyValues = new List<string>(){ "EG No", "eg 1"  },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){ExperienceGroup = "EG 3"},
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Hire Date 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.HireDate),
+                        PropertyValues = new List<string>(){   },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Hire Date 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.HireDate),
+                        PropertyValues = new List<string>(){  SerializeDateTime(now.AddDays(-1)) },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Hire Date 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.HireDate),
+                        PropertyValues = new List<string>(){ "",  SerializeDateTime(now.AddDays(-1)) },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Hire Date 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.HireDate),
+                        PropertyValues = new List<string>(){  SerializeDateTime(now.AddDays(-1)) , SerializeDateTime(now.AddDays(-1))},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Hire Date 5",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.HireDate),
+                        PropertyValues = new List<string>(){  SerializeDateTime(now.AddDays(3))},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Hire Date 6",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.HireDate),
+                        PropertyValues = new List<string>(){ "",  SerializeDateTime(now.AddDays(-3))},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){HireDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "JobTitle 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle),
+                        PropertyValues = new List<string>(){  },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT1"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT2"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT1"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT2"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "JobTitle 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle),
+                        PropertyValues = new List<string>(){ "JT3" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT1"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT2"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "JobTitle 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle),
+                        PropertyValues = new List<string>(){ "JT1", "JT2" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT1"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT2"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT1"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "JobTitle 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle),
+                        PropertyValues = new List<string>(){ "JT no match", "jt1" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT1"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT2"},
+                            new LinkedEquityHolderEnvelopeDTO(){JobTitle = "JT3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Relationship 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Relationship),
+                        PropertyValues = new List<string>(){  },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Relationship 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Relationship),
+                        PropertyValues = new List<string>(){ "Relationship3" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Relationship 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle),
+                        PropertyValues = new List<string>(){ "Relationship1", "Relationship2" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Relationship 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Relationship),
+                        PropertyValues = new List<string>(){ "Relationship no match", "relationship1" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Relationship = "Relationship3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Subsidiary 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary),
+                        PropertyValues = new List<string>(){  },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Subsidiary 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary),
+                        PropertyValues = new List<string>(){ "Subsidiary 3" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 3"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Subsidiary 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary),
+                        PropertyValues = new List<string>(){ "Subsidiary 1", "Subsidiary 2" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 2"},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Subsidiary 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary),
+                        PropertyValues = new List<string>(){ "Subsidiary no match", "subsidiary 1" },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 1"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 2"},
+                            new LinkedEquityHolderEnvelopeDTO(){Subsidiary = "Subsidiary 3"},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Termination Date 1",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate),
+                        PropertyValues = new List<string>(){   },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Termination Date 2",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.HireDate),
+                        PropertyValues = new List<string>(){  SerializeDateTime(now.AddDays(-1)) },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Termination Date 3",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate),
+                        PropertyValues = new List<string>(){ "",  SerializeDateTime(now.AddDays(-1)) },
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Termination Date 4",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate),
+                        PropertyValues = new List<string>(){  SerializeDateTime(now.AddDays(-1)) , SerializeDateTime(now.AddDays(-1))},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Termination Date 5",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate),
+                        PropertyValues = new List<string>(){  SerializeDateTime(now.AddDays(3))},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        TestName = "Termination Date 6",
+                        PropertyName = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate),
+                        PropertyValues = new List<string>(){ "",  SerializeDateTime(now.AddDays(-3))},
+                        Data = new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(-2)},
+                            new LinkedEquityHolderEnvelopeDTO(){TerminationDate = now.AddDays(2)},
+                        },
+                        Expected =  new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                        }
+                    }
+                };
+            }
+
+
+            private static object[] GetExpectedLinkedEquityHolderEnvelopeDTO(LinkedEquityHolderQuery linkedEquityHolderQuery)
+            {
+                return new object[]
+                {
+                    linkedEquityHolderQuery,
+                    new LinkedEquityHolderEnvelopeDTO()
+                    {
+                        Department = linkedEquityHolderQuery.Departments.Where(d => d.AsOfDate <=DateTime.Now).OrderByDescending(d => d.AsOfDate).FirstOrDefault()?.Value,
+                        DisplayName = $"{linkedEquityHolderQuery.LastName}, {linkedEquityHolderQuery.FirstName} {linkedEquityHolderQuery.MiddleName}",
+                        EquityHolderCode = linkedEquityHolderQuery.EquityHolderCode,
+                        EquityHolderStatus= linkedEquityHolderQuery.EquityHolderStatus,
+                        ExperienceGroup = linkedEquityHolderQuery.ExperienceGroups.Where(d => d.AsOfDate <=DateTime.Now).OrderByDescending(d => d.AsOfDate).FirstOrDefault()?.Value,
+                        FirstName = linkedEquityHolderQuery.FirstName,
+                        HireDate = linkedEquityHolderQuery.HireDate,
+                        JobTitle = linkedEquityHolderQuery.JobTitles.Where(d => d.AsOfDate <=DateTime.Now).OrderByDescending(d => d.AsOfDate).FirstOrDefault()?.Value,
+                        LastName = linkedEquityHolderQuery.LastName,
+                        MiddleName = linkedEquityHolderQuery.MiddleName,
+                        Relationship = linkedEquityHolderQuery.Relationship,
+                        Subsidiary = linkedEquityHolderQuery.Subsidiaries.Where(d => d.AsOfDate <=DateTime.Now).OrderByDescending(d => d.AsOfDate).FirstOrDefault()?.Value,
+                        TerminationDate = linkedEquityHolderQuery.TerminationDate
+                    }
+                };
+            }
+
+            [Theory]
+            [MemberData(nameof(LinkedEquityHolderEnvelopeSelectorData))]
+            [Trait("TestCategory", "UnitTest")]
+            public void Should_SelectLinkedEquityHolderEnvelopeData(LinkedEquityHolderQuery data, LinkedEquityHolderEnvelopeDTO expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+
+                Expression<Func<LinkedEquityHolderQuery, LinkedEquityHolderEnvelopeDTO>> selector = null;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetLinkedEquityHolderEnvelopes<LinkedEquityHolderEnvelopeDTO>(companyId, packageId, pageSize, page,
+                    Arg.Do<ILinkedEquityHolderQueryContainer<LinkedEquityHolderEnvelopeDTO>>(qc => selector = qc.EnvelopeSelector),
+                    Arg.Any<List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderEnvelopeDTO>, IQueryable<LinkedEquityHolderEnvelopeDTO>>>())
+                    .Returns((0, new List<LinkedEquityHolderEnvelopeDTO>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                selector.Compile()(data).Should().BeEquivalentTo(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(LinkedEquityHolderEnvelopeSelectorData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_Filter(FilterData<LinkedEquityHolderEnvelopeDTO> filterData)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = new Dictionary<string, List<string>>()
+                {
+                    {filterData.PropertyName, filterData.PropertyValues }
+                };
+                SortDTO sortDto = null;
+
+                List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>> filters = null;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, packageId, pageSize, page,
+                    Arg.Any<ILinkedEquityHolderQueryContainer<LinkedEquityHolderEnvelopeDTO>>(),
+                    Arg.Do<List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>>>(f => filters = f),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderEnvelopeDTO>, IQueryable<LinkedEquityHolderEnvelopeDTO>>>())
+                    .Returns((0, new List<LinkedEquityHolderEnvelopeDTO>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                IEnumerable<LinkedEquityHolderEnvelopeDTO> filteredData = filterData.Data;
+                foreach (Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>> filterExp in filters)
+                {
+                    filteredData = filteredData.Where(filterExp.Compile());
+                }
+
+                filteredData.Should().BeEquivalentTo(filterData.Expected);
+            }
+        }
+
         private static DocumentManagementService CreateUUT(IDocumentManagementRepository documentManagementRepository = null,
             IDistributionPackageCreateValidator distributionCreateValidator = null,
             IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator = null,
@@ -1625,21 +2698,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return JsonConvert.DeserializeObject<string>(JsonConvert.SerializeObject(dateTime));
         }
 
-        internal class FilterData : IXunitSerializable
+        internal class FilterData<T> : IXunitSerializable
         {
             public string TestName { get; set; }
             public string PropertyName { get; set; }
             public List<string> PropertyValues { get; set; }
-            public List<DocumentManagementService.PackageDtoQuery> Data { get; set; }
-            public List<DocumentManagementService.PackageDtoQuery> Expected { get; set; }
+            public List<T> Data { get; set; }
+            public List<T> Expected { get; set; }
 
             public void Deserialize(IXunitSerializationInfo info)
             {
                 this.TestName = info.GetValue<string>(nameof(TestName));
                 this.PropertyName = info.GetValue<string>(nameof(PropertyName));
                 this.PropertyValues = JsonConvert.DeserializeObject<List<string>>(info.GetValue<string>(nameof(PropertyValues)));
-                this.Data = JsonConvert.DeserializeObject<List<DocumentManagementService.PackageDtoQuery>>(info.GetValue<string>(nameof(Data)));
-                this.Expected = JsonConvert.DeserializeObject<List<DocumentManagementService.PackageDtoQuery>>(info.GetValue<string>(nameof(Expected)));
+                this.Data = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Data)));
+                this.Expected = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Expected)));
             }
 
             public void Serialize(IXunitSerializationInfo info)

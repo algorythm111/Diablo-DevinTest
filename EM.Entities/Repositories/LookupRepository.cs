@@ -1537,8 +1537,23 @@ namespace EM.Entities.Repositories
 
         public LookupCategoryDomain GetJobTitleOptions(int companyId)
         {
+            return this.GetDomain(companyId, LookupCategory.JobTitle);
+        }
+
+        public LookupCategoryDomain GetDepartmentOptions(int companyId)
+        {
+            return this.GetDomain(companyId, LookupCategory.Department);
+        }
+
+        public LookupCategoryDomain GetExperienceGroups(int companyId)
+        {
+            return this.GetDomain(companyId, LookupCategory.ExperienceGroup);
+        }
+
+        private LookupCategoryDomain GetDomain(int companyId, LookupCategory lookupCategory)
+        {
             return context.BS__LOOKUP_CATEGORIES
-                .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
+                .Where(lc => lc.LOOKUPCATEGORYID == (int)lookupCategory)
                 .Select(lc => new LookupCategoryDomain()
                 {
                     Category = lc.LOOKUPCATEGORY,
