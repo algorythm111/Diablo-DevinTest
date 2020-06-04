@@ -188,12 +188,12 @@
                     categoryOptions: [],
                     participantListGridOptions: {
                         columnDefs: [
-                            { field: "participantName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "equityHolderId", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "relationship", displayName: "RELATIONSHIP", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
-                            { field: "terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
+                            { field: "equityHolder.displayName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "equityHolder.id", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "equityHolder.equityHolderCompanyInfo.relationship", displayName: "RELATIONSHIP", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "equityHolder.equityHolderCompanyInfo.status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "equityHolder.equityHolderCompanyInfo.hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
+                            { field: "equityHolder.equityHolderCompanyInfo.terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
                         ]
                     },
                     selectedRows: [],
@@ -261,6 +261,7 @@
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
+                        this.vm.participantListGridOptions.data = [];
 
                         //set signer defaults
                         this.vm.newSigner = this.returnPlaceHolderSigner();
@@ -273,6 +274,7 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
+                        this.vm.participantListGridOptions.data = [];
 
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";
@@ -284,6 +286,7 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
+                        this.vm.participantListGridOptions.data = [];
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
@@ -310,7 +313,7 @@
                             return packageType;
                         }
                     }
-                }); 
+                });
 
                 modalInstance.result.then((result: IAddSignerResult) => {
                     this.uiAlertsService.clearAlerts();
@@ -485,8 +488,7 @@
                 modalInstance.result.then((result) => {
                     console.log(result);
                     //TODO(Dheeraj): correct check
-                    if (result) {
-                        //TODO(Dheeraj): REFINE THIS conditional placeholder
+                    if (result.length > 0) {
                         if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.EquityHolder) {
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
@@ -509,19 +511,28 @@
 
                         angular.forEach(result, (value: IEquityHolder, key) => {
                             let docLink: recipients.IDocumentLink = {
-                                    equityHolderId: value.id,
-                                    participantName: value.firstName + value.lastName,
-                                    relationship: value.equityHolderCompanyInfo.relationship,
-                                    status: value.equityHolderCompanyInfo.status,
-                                    hireDate: value.equityHolderCompanyInfo.hireDate,
-                                    terminationDate: value.equityHolderCompanyInfo.terminationDate,
-                                    entityId: value.id,
-                                    Id: null,
-                                    type: recipients.RecipientLinkType.EquityHolder
-                                };
-                                this.vm.newPlaceHolderSigner.links.push(docLink);
-                            });
-                            this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                                equityHolder: {
+                                    id: value.id,
+                                    emailAddress: value.emailAddress,
+                                    firstName: value.firstName,
+                                    lastName: value.lastName,
+                                    displayName: value.displayName,
+                                    equityHolderCompanyInfo: {
+                                        hireDate: value.equityHolderCompanyInfo.hireDate,
+                                        relationship: value.equityHolderCompanyInfo.relationship,
+                                        status: value.equityHolderCompanyInfo.status,
+                                        terminationDate: value.equityHolderCompanyInfo.terminationDate
+                                    },
+                                },
+                                plan: null,
+                                grant: null,
+                                entityId: value.id,
+                                Id: null,
+                                type: recipients.RecipientLinkType.EquityHolder
+                            };
+                            this.vm.newPlaceHolderSigner.links.push(docLink);
+                        });
+                        this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     }
                 });
             }

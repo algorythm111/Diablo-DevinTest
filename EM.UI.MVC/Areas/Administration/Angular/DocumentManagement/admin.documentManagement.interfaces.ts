@@ -21,6 +21,7 @@
         id: number,
         firstName: string,
         lastName: string,
+        displayName: string,
         emailAddress: string,
         equityHolderCompanyInfo: IEquityHolderCompanyInfo
     }

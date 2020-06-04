@@ -18,15 +18,12 @@
     }
 
     interface IDocumentLink {
-        participantName: string,
-        equityHolderId: number,
-        relationship: string,
-        status: string,
-        hireDate: string | Date,
-        terminationDate: string | Date,
+        equityHolder: IEquityHolder,
+        plan: any,
+        grant: any,
         entityId: number,
         Id: number,
-        type: string
+        type: recipients.RecipientLinkType
     }
 
     //TODO(DocMgmt): Make this generic and update all consumers
