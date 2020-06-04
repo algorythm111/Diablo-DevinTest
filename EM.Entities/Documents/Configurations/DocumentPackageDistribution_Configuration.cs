@@ -6,7 +6,7 @@ namespace EM.Entities.Documents.Configurations
     {
         public DocumentPackageDistribution_Configuration()
         {
-            Property(x => x.PUBLICTOPARTICIPANTPORTAL).IsUnicode(false).IsRequired().IsFixedLength().HasMaxLength(1);
+            Property(x => x.PUBLICTOPARTICIPANTPORTAL).IsUnicode(false).IsFixedLength().HasMaxLength(1);
         }
     }
 }

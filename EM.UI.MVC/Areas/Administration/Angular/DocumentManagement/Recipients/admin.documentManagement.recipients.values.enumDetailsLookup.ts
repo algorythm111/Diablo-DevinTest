@@ -1,5 +1,7 @@
 ﻿namespace admin.documentManagement.recipients {
     (function () {
+
+        //AUTHENTICATION TYPES
         let lookup = {};
         lookup[AuthenticationType.EmailTwoFactor] = {
             description: "Email Two-Factor",
@@ -18,6 +20,7 @@
             enum: AuthenticationType.None,
         };
 
+        //SIGNER ROLES
         let signerRoleLookup = {};
         signerRoleLookup[SignerRole.Signer] = {
             description: "Signer",
@@ -32,9 +35,52 @@
             enum: SignerRole.Approver,
         }
 
+        //ATTACHMENT TYPES
+        let attachmentTypeLookup = {};
+        attachmentTypeLookup[AttachmentType.Participants] = {
+            description: "Participants",
+            enum: AttachmentType.Participants
+        }
+
+        attachmentTypeLookup[AttachmentType.Grants] = {
+            description: "Grants",
+            enum: AttachmentType.Grants
+        }
+
+        attachmentTypeLookup[AttachmentType.Plans] = {
+            description: "Plans",
+            enum: AttachmentType.Plans
+        }
+
+        attachmentTypeLookup[AttachmentType.PublicToPortalUsers] = {
+            description: "Public to Portal Users",
+            enum: AttachmentType.PublicToPortalUsers
+        }
+
+        attachmentTypeLookup[AttachmentType.SeedCapital] = {
+            description: "Seed Capital",
+            enum: AttachmentType.SeedCapital
+        }
+
+        attachmentTypeLookup[AttachmentType.GrantAcceptanceCode] = {
+            description: "Grant Acceptance Code",
+            enum: AttachmentType.GrantAcceptanceCode
+        }
+
+        attachmentTypeLookup[AttachmentType.Securities] = {
+            description: "Securities",
+            enum: AttachmentType.Securities
+        }
+
+        attachmentTypeLookup[AttachmentType.SecurityIssues] = {
+            description: "Security Issues",
+            enum: AttachmentType.SecurityIssues
+        }
+
         let enumDetailLookup: IEnumDetailsProvider = {
             AuthenticationLookup: lookup,
             SignerRoleLookup: signerRoleLookup,
+            AttachmentTypeLookup: attachmentTypeLookup
         }
 
         angular.module("admin.documentmanagement.contactinfo")

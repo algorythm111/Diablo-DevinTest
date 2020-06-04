@@ -1,275 +1,43 @@
-﻿<div class="row" id="packageCreationId">
-    <div class="card card-default" ng-controller="adminDocumentPackageDetailController">
-        <div class="card-heading">
-            <div class="row">
-                <div class="col-md-3">New Document Package</div>
-                <div class="col-md-9 pull-right text-right"><button class="btn btn-primary" name="save" id="save" ng-click="saveChanges()">Save</button><button class="btn btn-default" name="cancel" id="cancel" ng-click="cancelChanges()">Cancel</button></div>
-            </div>
+﻿<div class="container-fluid title-bar-container documentPackageDetail">
+    <div class="row title-bar row static-first-row">
+        <div class="col-sm-10 pull-left">
+            <h1>
+                <a href="/em/Administration/DocumentManagement/Index#/DocumentPackages" class="disabled-gray">Document Management</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span class="ng-cloak">{{ctrl.vm.title}}</span>
+            </h1>
         </div>
-        <br />
-        <div class="card-body">
-            <div ng-form="newPackageForm" role="form">
-                <div class="row">
-                    <div class="col-sm-4">
-                        <div class="form form-group">
-                            <label class="control-label" for="packageName">Package Name</label>
-                            <input type="text" class="form-control input-sm" name="packageName" id="packageName" ng-model="package.packageName" required />
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="form form-group">
-                            <label class="control-label" for="packageType">Package Type</label>
-                            <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                    ng-model="packageTypeSelectedOption"
-                                    ng-options="package.enum as package.type for package in packageTypes"
-                                    ng-change="onPackageTypeChanged(packageTypeSelectedOption, '{{packageTypeSelectedOption}}')"
-                                    required></select>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-8">
-                        <div class="form form-group">
-                            <label class="control-label" for="packageDescription">Package Description</label>
-                            <input type="text" class="form-control input-sm" name="packageDescription" id="packageDescription" ng-model="package.packageDescription" required />
-                        </div>
-                    </div>
-                </div>
-                <br />
-                <div class="row">
-                    <div class="col-sm-4">
-                        <uib-accordion>
-                            <uib-accordion-group class="card card-default card-section" is-open="documentsSection.open">
-                                <uib-accordion-heading>
-                                    <span class="card-heading no-border">DOCUMENTS</span>
-                                    <span class="pull-right">
-                                        <span ng-click="$event.stopPropagation();" ng-if="documentsSection.open">
-                                            <label for="documentUpload" class="btn btn-default">
-                                                Add document(s)
-                                            </label>
-                                            <input id="documentUpload" name="documentUpload" type="file" ng-file-model="package.documents" emit-message="docsUploaded" multiple />
-                                        </span>
-                                        <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': documentsSection.open, 'glyphicon-chevron-right': !documentsSection.open}"></i>
-                                    </span>
-                                </uib-accordion-heading>
-                                <div class="card-body">
-                                    <div class="alert alert-warning alert-dismissible documentManagement-alert" ng-if="showAcceptedTypesMessage">
-                                        <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
-                                        {{acceptedTypesMessage}}
-                                    </div>
-                                    <div class="alert alert-warning alert-dismissible documentManagement-alert" ng-if="showMergeTypesMessage">
-                                        <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
-                                        {{mergeTypesMessage}}
-                                    </div>
-                                    <ul ui-sortable="documentsSortableOptions" ng-model="package.documents" class="list-group list-group-flush">
-                                        <li ng-repeat="document in package.documents track by $index" class="list-group-item">
-                                            <div class="row">
-                                                <div class="col-xs-2 col-sm-1 col-md-2 col-lg-1">
-                                                    <div class="documentManagement-myHandle"> <span class="icon icon-sm icon-grip-vertical"></span></div>
-                                                </div>
-                                                <div class="col-xs-10 col-sm-11 col-md-10 col-lg-11">
-                                                    <div class="row">
-                                                        <div class="col-sm-8">
-                                                            <div class="form form-group">
-                                                                {{document.name}}
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <span class="glyphicon glyphicon-trash pull-right" name="documentDelete-{{::$index}}" id="documentDelete-{{::$index}}" ng-click="deleteDocument(document)"></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-xs-8 col-sm-8">
-                                                            <div class="form form-group">
-                                                                <input type="text" class="form-control input-sm" placeholder="Enter file name" name="documentDisplayName-{{::$index}}" id="documentDisplayName-{{::$index}}" ng-model="document.displayName" required />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </li>
-                                    </ul>
-                                    <label for="documentUpload" class="list-group-item">
-                                        <span class="row text-centerblock documentManagement-addMessage">
-                                            <span class="icon icon-lg icon-add-file"></span>
-                                        </span>
-                                    </label>
-                                    <input id="documentUpload" name="documentUpload" type="file" ng-file-model="package.documents" emit-message="docsUploaded" multiple />
-                                </div>
-                            </uib-accordion-group>
-                        </uib-accordion>
-                    </div>
-                    <div class="col-sm-4">
-                        <uib-accordion>
-                            <uib-accordion-group class="card card-default card-section" is-open="signatureWorkflowSection.open">
-                                <uib-accordion-heading>
-                                    <span class="card-heading no-border">SIGNATURE WORKFLOW</span>
-                                    <span class="pull-right">
-                                        <span class="form form-group" ng-if="signatureWorkflowSection.open">
-                                            <input type="checkbox" ng-click="$event.stopPropagation();" ng-model="package.setSigningOrder" ng-change="evaluateSigningOrder(package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" />
-                                            <label for="setSigningOrder">Set Signing Order</label>
-                                        </span>
-                                        <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="signatureWorkflowSection.open">
-                                            <button class="btn btn-default" name="AddSigner" id="AddSigner" ng-click="addSignerModal();">Add signer</button>
-                                        </span>
-                                        <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': signatureWorkflowSection.open, 'glyphicon-chevron-right': !signatureWorkflowSection.open}"></i>
-                                    </span>
-                                </uib-accordion-heading>
-                                <div class="card-body">
-                                    <ul ui-sortable="signersSortableOptions" ng-model="package.signers" class="list-group list-group-flush">
-                                        <li ng-repeat="signer in package.signers track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
-                                            <div class="row">
-                                                <div ng-class="{'col-xs-2': package.setSigningOrder == true,'col-xs-1': package.setSigningOrder == false}">
-                                                    <div class="form form-group" ng-if="package.setSigningOrder">
-                                                        <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="orderSigners()" required />
-                                                    </div>
-                                                    <div class="documentManagement-myHandle" ng-style="{ 'padding-top': package.setSigningOrder == true? '10px' : '40px'}" ng-if="package.signers.length > 1"><span class="icon icon-sm icon-grip-vertical"></span></div>
-                                                </div>
-                                                <div ng-class="{'col-xs-10': package.setSigningOrder ==true,'col-xs-11': package.setSigningOrder ==false  }">
-                                                    <div class="row">
-                                                        <div class="col-sm-8">
-                                                            <div class="form form-group">
-                                                                {{signer.name}}
-                                                                <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
-                                                            </div>
-
-                                                            <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
-                                                                {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
-                                                            </div>
-                                                            <div class="row" ng-if="!signer.email && !signer.isPlaceHolderSigner">
-                                                                <br />
-                                                            </div>
-
-                                                            <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
-                                                                {{signer.phone | telephone}}
-                                                            </div>
-                                                            <div class="row" ng-if="!signer.phone && !signer.isPlaceHolderSigner">
-                                                                <br />
-                                                            </div>
-
-                                                            <div ng-if="signer.isPlaceHolderSigner"><br /><br /></div>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
-                                                            <span class="icon icon-med icon-circle-loop pull-right" ng-if="signer.isPlaceHolderSigner"></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-xs-4 col-sm-4">
-                                                            <div class="form form-group">
-                                                                <select name="signerTypes" id="signerTypes" class="input-sm form-control"
-                                                                        ng-model="signer.signerType"
-                                                                        ng-options="value.enum as value.description for (key, value) in enumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
-                                                                        ng-disabled="signer.isPlaceHolderSigner"
-                                                                        required></select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-xs-6 col-sm-6">
-                                                            <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
-                                                                <select name="authTypes" id="authTypes" class="input-sm form-control"
-                                                                        ng-model="signer.authType"
-                                                                        ng-disabled="signer.isPlaceHolderSigner || signer.signerSourceType == 'P'"
-                                                                        ng-options="value.enum as value.description for (key, value) in enumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
-                                                                        required></select>
-                                                            </div>
-                                                            <div class="form form-group" ng-if="signer.isDistributionGroupSigner">
-                                                                <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
-                                                                    <option ng-if="signer.isDistributionGroupSigner" value="partPortalAuth">Conditional Authentication</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                    <div class="list-group-item" ng-click="addSignerModal();">
-                                        <span class="row text-centerblock documentManagement-addMessage">
-                                            <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                            </uib-accordion-group>
-                        </uib-accordion>
-                    </div>
-                    <div class="col-sm-4">
-                        <uib-accordion>
-                            <uib-accordion-group class="card card-default card-section" is-open="documentLinkingSection.open">
-                                <uib-accordion-heading>
-                                    <span class="card-heading no-border">{{documentLinkingCardTitle}}</span>
-                                    <span class="pull-right">
-                                        <!--TODO(DocMgmt): Remove hardcoding when doing modal-->
-                                        <span class="form form-group" ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="documentLinkingSection.open && package.packageTypeEnum == 'DocumentSignaturePacakge'">
-                                            <select style="width:110px" name="dockLinkType" id="dockLinkTypes">
-                                                <option value="Participant">Participant</option>
-                                                <option value="Grant">Grant</option>
-                                                <option value="Exercise">Exercise</option>
-                                                <option value="Plan">Plan</option>
-                                                <option value="Plan">Securities</option>
-                                                <option value="Plan">Securities Issued</option>
-                                            </select>
-                                        </span>
-                                        <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="documentLinkingSection.open">
-                                            <button class="btn btn-default" name="documentLinkModal" id="documentLinkModal" ng-click="addDocLinks();">Add</button>
-                                        </span>
-                                        <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': documentLinkingSection.open, 'glyphicon-chevron-right': !documentLinkingSection.open}"></i>
-                                    </span>
-                                </uib-accordion-heading>
-                                <div class="card-body">
-                                    <div ng-if="addLinkDesriptionMessage" class="row">
-                                        <div class="col-sm-1"><span class="icon icon-med icon-circle-loop"></span></div>
-                                        <div class="col-sm-11"><br />{{addLinkDesriptionMessage}}</div>
-                                    </div>
-                                    <div ng-if="addLinkDesriptionMessage">
-                                        <hr />
-                                    </div>
-                                    <ul class="list-group list-group-flush">
-                                        <li ng-repeat="docLink in package.docLinks track by $index" class="list-group-item">
-                                            <div class="row">
-                                                <div class="col-xs-8 col-sm-8">
-                                                    <div class="form form-group">
-                                                        Participant
-                                                    </div>
-                                                </div>
-                                                <div class="col-xs-4 col-sm-4">
-                                                    <div class="form form-group pull-right">
-                                                        {{docLink.equityHolderId}}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <br/>
-                                            <div class="row">
-                                                <div class="col-xs-8 col-sm-8">
-                                                    <div class="form form-group">
-                                                        {{docLink.participantName}}
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <span class="glyphicon glyphicon-trash pull-right" name="dockLinkDelete-{{::$index}}" id="dockLinkDelete-{{::$index}}" ng-click="dockLinkDelete(docLink)"></span>
-                                                </div>
-                                            </div>
-</li>
-                                    </ul>
-                                    <div class="list-group-item" ng-click="addDocLinks()">
-                                        <span class="row text-centerblock documentManagement-addMessage">
-                                            <i class="fa fa-plus fa-3x" aria-hidden="true"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                            </uib-accordion-group>
-                        </uib-accordion>
-                    </div>
-
-                </div>
-            </div>
+        <!-- actions -->
+        <div class="col-sm-2 pull-right">
+            <actions-dropdown action-list="ctrl.vm.actions" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
         </div>
-        <!--This is a special bit of code to not disturb file input in other areas. Changing style of input type=file-->
-        <style>
-            input[type="file"] {
-                display: none;
-            }
-        </style>
+
     </div>
-</div>
+    <div class="row static-third-row">
+        <!-- alerts -->
+        <div class="col-sm-6 col-sm-offset-3 part-detail-message-wrapper">
+            <form-alert class="borderless"></form-alert>
+        </div>
+    </div>
+    <div class="row static-second-row-tall" ng-if="!ctrl.vm.newPackage">
+        <div class="col-sm-12">
+            <div class="row">
+                <div class="col-sm-12">
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-cloak>
+                            <a href="#" role="tab" ui-sref="DocumentPackageDetail.Summary" ui-sref-active="tab-title-active">Package Summary</a>
+                        </li>
+                        <li role="presentation" ng-cloak>
+                            <a href="#" role="tab" ui-sref="DocumentPackageDetail.Template" ui-sref-active="tab-title-active">Package Details</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
 
+        </div>
+    </div>
+
+</div><!-- End title bar -->
+
+<div class="row-spacer"></div>
+<div ui-view="packageDetailView"></div>

@@ -318,6 +318,7 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkPlan_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkOption_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_RECIPIENT_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_RELEASE_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PKG_RCPT_LINK_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_Configuration.cs" />
@@ -347,6 +348,7 @@
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE.cs" />
+    <Compile Include="Documents\DOCUMENT_PACKAGES_RELEASE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_PKG_RCPT_LINK.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_RECIPIENT.cs" />
