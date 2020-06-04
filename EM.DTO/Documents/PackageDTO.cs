@@ -1,20 +1,18 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class PackageDTO
+    public class PackageDTO : PackageBaseDTO
     {
-        public string Description { get; set; }
-        public List<DocumentDTO> Documents { get; set; }
-        public decimal? Id { get; set; }
-        public string Name { get; set; }
-        public List<RecipientDTO> Recipients { get; set; }
-        public string Type { get; set; }
-
-        public PackageDTO()
-        {
-            Documents = new List<DocumentDTO>();
-            Recipients = new List<RecipientDTO>();
-        }
+        public int TotalCompleted { get; set; }
+        public int TotalReleased { get; set; }
+        public string LinkedType { get; set; }
+        public int TemplateDocumentCounts { get; set; }
+        public int TotalErrors { get; set; }
+        public int TotalEnvelopeCount{ get; set; }
     }
 }

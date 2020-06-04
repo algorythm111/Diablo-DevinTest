@@ -1,3 +1,14 @@
-﻿<div  ui-view="packageLibMain">
-    Document Packages
+﻿<div ui-view="packageLibMain" class="documentPackageList tabbedList">
+    <list-page name="Document Packages"
+               datapager="ctrl.actions.dataPager"
+               actionlist="ctrl.vm.actionList"
+               columndefs="ctrl.vm.columndefs"
+               detailrelativeurl="ctrl.vm.detailRelativeUrl"
+               selectedrows="ctrl.vm.selectedPackages"
+               spinnerstatus="ctrl.vm.spinnerStatus"
+               enableserverfiltering="'true'"
+               serverfilterpromise="ctrl.vm.filterOptions"
+               refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
+               >
+    </list-page>
 </div>

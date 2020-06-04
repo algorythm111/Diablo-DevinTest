@@ -43,6 +43,9 @@
         var pathArray = window.location.pathname.split('/');
         me.grantId = pathArray.pop();
         me.grantType = pathArray.pop();
+        if (me.grantType === "PPIU") {
+            me.grantType = "PIU";
+        }
         $scope.detailForm = {};
         $scope.newGrantDetailsForm = {};
 
@@ -545,6 +548,9 @@
                         },
                         showingExtraInfo: function () {
                             return true;
+                        },
+                        isPiu: function () {
+                            return false;
                         }
                     }
                 });
@@ -663,6 +669,9 @@
                             },
                             showingExtraInfo: function () {
                                 return showingExtraInfo;
+                            },
+                            isPiu: function () {
+                                return false;
                             }
                         }
                     });
@@ -691,7 +700,7 @@
             uiAlertsService.addNewAlert(alert);
 
             var validData = true;
-            if (me.grantService.selectedEventType === '0') {
+            if (me.grantService.selectedEventType === 0) {
                 var awards = [];
                 $scope.selectedRecords.rows.forEach(function(row) {
                     // Doesn't add duplicate id's because it will cause issues with save process
@@ -707,7 +716,7 @@
                         awards.push(award);
                     }
                 });
-                me.grantService.processAward.awards = awards;
+                me.grantService.processInterimSelectedAward.awards = awards;
             } else {
                 me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
                 me.grantService.processPerformanceAward.awards.forEach(function (item) {
@@ -739,13 +748,13 @@
 
             if (validData) {
                 var savePromise;
-                if (me.grantService.selectedEventType !== '0') {
+                if (me.grantService.selectedEventType !== 0) {
                     savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
                         me.grantService.selectedEventType,
                         me.grantService.processEventsFilters.performanceModel,
                         me.grantService.processEventsFilters.performanceFactor);
                 } else {
-                    savePromise = me.grantService.processPiuEvents(me.grantService.processAward);
+                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
                 }
                 savePromise.then(function (result) {
                     if (result.successful) {
@@ -769,13 +778,7 @@
                     var eventsProcessedNum;
                     var processedType;
                     var showingExtraInfo = true;
-                    var eventType;
-
-                    if (me.grantService.selectedEventType !== '0') {
-                        eventType = 'PSU';
-                    } else {
-                        eventType = 'RSU';
-                    }
+                    var eventType = '';
 
                     if (result.taxEventsProcessed) {
                         eventsProcessedNum = result.taxEventsProcessed;
@@ -812,6 +815,9 @@
                             },
                             showingExtraInfo: function () {
                                 return showingExtraInfo;
+                            },
+                            isPiu: function () {
+                                return true;
                             }
                         }
                     });

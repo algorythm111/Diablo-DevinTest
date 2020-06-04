@@ -34,9 +34,23 @@ namespace admin.grants {
             grantTypes: string[];
         }
 
+        interface IProcessInterimSelectedAward {
+            eventsFilters: ProcessEventsFilters;
+            overrideEventDate: Date;
+            overrideTaxCompensationFmv: number;
+            overrideWhtcFmv: number;
+            overrideAcctEffectiveDateType: string;
+            overrideAcctEffectiveDate: Date;
+            awards: any[];
+        }
+
         interface GridOptions {
             data: any[];
-            columnDefs: any;
+            columnDefs: any[];
+        }
+
+        interface IDateHash {
+            [details: string]: boolean;
         }
 
         class GrantsProcessPiuEventsController implements ng.IController {
@@ -47,6 +61,7 @@ namespace admin.grants {
             isFilterDisabled: boolean;
             isViewClicked: boolean;
             processEventsFilters: ProcessEventsFilters;
+            processInterimSelectedAward: IProcessInterimSelectedAward;
             gridOptions: GridOptions;
             isUnsuspendedCheckboxDisabled: boolean;
             isUnsuspended: boolean; 
@@ -103,12 +118,20 @@ namespace admin.grants {
                     grantTypes: ['PIU']
                 }
 
+                this.processInterimSelectedAward = {
+                    eventsFilters: this.processEventsFilters,
+                    overrideEventDate: null,
+                    overrideTaxCompensationFmv: null,
+                    overrideWhtcFmv: null,
+                    overrideAcctEffectiveDateType: "",
+                    overrideAcctEffectiveDate: null,
+                    awards: []
+                };
+
                 this.gridOptions = {
-                    data: null,
-                    columnDefs: null
+                    data: [],
+                    columnDefs: []
                 }
-
-
 
                 this.$scope.$on('manualValidation', value => {
                     if (angular.isDefined(value)) {
@@ -145,7 +168,6 @@ namespace admin.grants {
                         { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, filters: [{}, { term: new Date() }] },
                         { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
                         { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
-                        { field: 'deuSharesAwarded', displayName: 'DEU SHARES', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: this.formatNumber() },
                         { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                         { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 },
                         { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
@@ -241,13 +263,22 @@ namespace admin.grants {
                 }
 
                 this.gridOptions = {
-                    data: null,
-                    columnDefs: null
+                    data: [],
+                    columnDefs: []
                 }
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
-                if (this.grantService.selectedEventType === 1) {
+                if (this.grantService.selectedEventType === 0) {
+                    const monthAgoDate = new Date();
+                    monthAgoDate.setMonth(monthAgoDate.getMonth() - 1);
+                    this.processEventsFilters.vestDateStart = monthAgoDate;
+                    this.processEventsFilters.vestDateEnd = this.todayDate;
+                    this.processEventsFilters.vestBeginDate = monthAgoDate;
+                    this.processEventsFilters.vestEndDate = this.todayDate;
+                    this.isUnsuspendedCheckboxDisabled = false;
+                }
+                else if (this.grantService.selectedEventType === 1) {
                     this.processEventsFilters.performanceModel = 2;
                     this.isPerfModelSelectDisabled = true;
                     this.isPerformanceFactorDisabled = this.grantService.selectedEventType !== 1;
@@ -298,10 +329,10 @@ namespace admin.grants {
                 this.uiAlertsService.clearAlerts();
                 this.grantService.processEventsFilters = this.processEventsFilters;
                 this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
-                this.isViewClicked = true;
+
                 this.gridOptions = {
-                    data: null,
-                    columnDefs: null
+                    data: [],
+                    columnDefs: []
                 }
                 this.$scope.selectedRecords.rows = [];
 
@@ -366,13 +397,21 @@ namespace admin.grants {
 
                 if (this.grantService.selectedEventType === 0) {
                     this.processEventsFilters.isUnsuspended = this.isUnsuspended;
-                    this.processEventsFilters.taxEventTypeCode = 'nv';
+                    this.processEventsFilters.taxEventTypeCode = 'PIU';
+                    this.processInterimSelectedAward.eventsFilters = this.processEventsFilters;
+                    this.processInterimSelectedAward.eventsFilters.isUnsuspended = this.isUnsuspended;
+                    this.processInterimSelectedAward.overrideEventDate = null;
+                    this.processInterimSelectedAward.overrideTaxCompensationFmv = null;
+                    this.processInterimSelectedAward.overrideWhtcFmv = null;
+                    this.processInterimSelectedAward.overrideAcctEffectiveDateType = "";
+                    this.processInterimSelectedAward.overrideAcctEffectiveDate = null;
+                    this.grantService.processInterimSelectedAward = this.processInterimSelectedAward;
 
                     const eventFilters = JSON.stringify(this.processEventsFilters);
                     const getPromise = this.grantService.getRecordsForPiuEvents(eventFilters);
                     getPromise.then(rsAwards => {
                         this.marketPriceDates = [];
-                        let dateLookup = {};
+                        const dateLookup: IDateHash = {};
                         let marketPriceDates = [];
                         this.uiAlertsService.clearAlerts();
                         if (rsAwards.isPlansWithoutFmvRecords) {
@@ -518,9 +557,12 @@ namespace admin.grants {
                 this.processEventsFilters.vestDateStart = this.beginDate;
                 this.processEventsFilters.vestDateEnd = this.todayDate;
                 this.processEventsFilters.performanceModel = null;
-                this.gridOptions.data = [];
+                this.gridOptions = {
+                    data: [],
+                    columnDefs: []
+                }
                 this.$scope.selectedRecords.rows = [];
-                this.grantService.grantService.selectedEventType = null;
+                this.grantService.selectedEventType = null;
                 this.isUnsuspended = false;
                 this.isUnsuspendedCheckboxDisabled = true;
                 this.validationService.setFormPristine(this.$scope.piuViewProcessEventForm);
@@ -540,22 +582,22 @@ namespace admin.grants {
                 });
             };
 
-            formatNumber = () : string => {
-                return 'this.formatNumberLocale:' + this.precision;
+            formatNumber = (): string => {
+                return 'formatNumberLocale:' + this.precision;
             }
 
             filterMarketPriceDates = (term, from, to) : boolean => {
                 term = term.replace(/\\/g, "");
 
-                if (from == undefined) from = '';
-                if (to == undefined) to = '';
+                if (from === undefined) from = '';
+                if (to === undefined) to = '';
 
                 if (from.length === 0 && to.length === 0) {
                     return false;
                 }
 
-                var now;
-                var compare;
+                let now: moment.Moment;
+                let compare: moment.Moment;
                 if (from.length === 0 && to.length > 0) {
                     now = moment(to);
                     if (term) {
@@ -569,8 +611,8 @@ namespace admin.grants {
                         if (compare.isSameOrAfter(now, 'day')) return false;
                     }
                 } else {
-                    var now1 = moment(from);
-                    var now2 = moment(to);
+                    const now1 = moment(from);
+                    const now2 = moment(to);
 
                     if (now1.isAfter(now2)) return true;
 

@@ -58,6 +58,9 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
+    <Reference Include="FluentAssertions, Version=5.10.3.0, Culture=neutral, PublicKeyToken=33f2691a05b67b6a, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentAssertions.5.10.3\lib\net47\FluentAssertions.dll</HintPath>
+    </Reference>
     <Reference Include="FluentValidation, Version=6.1.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.6.1.0.0\lib\Net45\FluentValidation.dll</HintPath>
     </Reference>
@@ -326,6 +329,7 @@
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
+    <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
@@ -414,6 +418,7 @@
     <Compile Include="ExtensionTests\ComparisonTests.cs" />
     <Compile Include="ExtensionTests\ConversionTests.cs" />
     <Compile Include="ExtensionTests\HttpResponseExtensionsTests.cs" />
+    <Compile Include="ExtensionTests\StringExtensionsTest.cs" />
     <Compile Include="ExtensionTests\URITests.cs" />
     <Compile Include="Fixtures\AssemblyFixture.cs" />
     <Compile Include="Fixtures\AutomapperFixture.cs" />

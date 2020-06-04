@@ -1,8 +1,11 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Common;
+using EM.DTO.Documents;
 using System.Collections.Generic;
 using System.Web;
 
@@ -36,5 +39,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId);
+        (List<PackageDTO> pageData, int filterCount) GetPackages(int companyID, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
     }
 }

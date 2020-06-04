@@ -45,10 +45,10 @@ namespace EM.BusinessLogic.Transactions
                 case PiuEventType.PIUBanking:
                     eventType = PerformanceEventType.PerformanceBanking;
                     break;
-                case PiuEventType.PIUCashDistribution:
+                case PiuEventType.PIUPerformanceCash:
                     eventType = PerformanceEventType.CpsuPayoutWithRelease;
                     break;
-                case PiuEventType.PIUStockDistribution:
+                case PiuEventType.PIUPerformanceStock:
                     eventType = PerformanceEventType.VestWithRelease;
                     break;
                 default:

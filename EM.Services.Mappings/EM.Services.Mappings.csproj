@@ -321,6 +321,7 @@
     <Compile Include="FromDTO\Transactions\FromAwardTempRsuDeferralDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromAwardTempSecurityIssueDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromAwardTempTaxableEventDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromBaseProcessPerfAwardFiltersDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromExerciseSubmissionDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromFixOrderDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromInterimAwardDTOProfile.cs" />
@@ -333,6 +334,7 @@
     <Compile Include="FromDTO\Transactions\FromProcessInterimPerformanceAwardDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromProcessInterimSelectedAwardProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromProcessPerfAwardFiltersDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromProcessPiuAwardFiltersDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromProcessSelectedRsAwardProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromRepurchaseDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromRestrictedStockEventDTOProfile.cs" />

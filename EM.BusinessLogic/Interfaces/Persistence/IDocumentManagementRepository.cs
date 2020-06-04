@@ -1,9 +1,17 @@
-﻿using EM.BusinessLogic.Documents.DocPackages;
+﻿using EM.BusinessLogic.Documents;
+using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Services;
+using EM.DTO.Common;
+using EM.DTO.Documents;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -28,11 +36,38 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
         IEnumerable<string> GetPackageNames(decimal companyId);
+        (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
+            Expression<Func<DistributionPackageQuery, T>> distSelector,
+            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
+            Expression<Func<DocumentPackageQuery, T>> grantSelector,
+            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
+            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
+            Expression<Func<DocumentPackageQuery, T>> signatureSelector,
+            List<Expression<Func<T, bool>>> filters,
+            Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult;
+        T GetPackage<T>(decimal companyId, decimal id,
+            Expression<Func<DistributionPackageQuery, T>> distSelector,
+            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
+            Expression<Func<DocumentPackageQuery, T>> grantSelector,
+            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
+            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
+            Expression<Func<DocumentPackageQuery, T>> signatureSelector) where T : QueryResult;
+        void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
-        ISaveResult SaveTransaction(Func<decimal> work);
+        ISaveResult SaveTransaction(Func<List<decimal>> work);
+
+        /// <summary>
+        /// Dummy method, do not use for real functionality.
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="completed"></param>
+        /// <returns></returns>
+        decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
+        bool HasEnvelopes(decimal id, decimal companyId);
     }
 }
