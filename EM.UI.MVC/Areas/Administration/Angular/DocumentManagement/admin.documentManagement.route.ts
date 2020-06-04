@@ -34,7 +34,7 @@
                 },
                 resolve: {
                     getActions: [() => (): settings.company.contacts.ICallbackAction[] => detailActions],
-                    package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackageId($window, documentPackageService)]
+                    package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
                 }
             })
             .state("DocumentPackageDetail.Template", {
@@ -48,7 +48,7 @@
                                 while (detailActions.pop()) { }
                                 actions.forEach(a => detailActions.push(a));
                             }],
-                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackageId($window, documentPackageService)]
+                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
                         }
                     }
                 },
@@ -67,7 +67,7 @@
                                 while (detailActions.pop()) { }
                                 actions.forEach(a => detailActions.push(a));
                             }],
-                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackageId($window, documentPackageService)]
+                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
                         }
                     }
                 },
@@ -77,7 +77,7 @@
             })
             ;
 
-        function getPackageId($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.IDocumentPackageService):
+        function getPackage($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.IDocumentPackageService):
             ng.IPromise<admin.documentManagement.documentPackages.IPackageDto> {
             let sections = $window.location.href.split('/');
             let index = sections.lastIndexOf("DocumentPackageDetails");

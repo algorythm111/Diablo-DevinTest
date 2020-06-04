@@ -38,7 +38,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 20,
                     Name = "The name 1",
-                    TemplateDocuments = new List<DocumentQuery>().AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>().AsQueryable(),
+                    PublicToParticipantPortal = false,
+                    CompanyId = 10
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -51,7 +53,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -64,7 +68,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -77,7 +83,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -90,7 +98,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -103,7 +113,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -116,7 +128,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -129,7 +143,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -150,7 +166,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = false
                 });
             }
             public static IEnumerable<object[]> ExerciseAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.ExerciseAcceptance);
@@ -1572,7 +1590,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalErrors = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Error),
                     TotalReleased = packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Processing && e.Status  != EnvelopeStatus.Voided),
                     CompanyId = (int)packageQuery.CompanyId,
-                    TotalEnvelopeCount =packageQuery.Envelopes.Count()
+                    TotalEnvelopeCount =packageQuery.Envelopes.Count(),
+                    PublicToParticipantPortal = packageQuery.PublicToParticipantPortal
                 }
             };
         }

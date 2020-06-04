@@ -1,66 +1,78 @@
-﻿<div class="container-fluid static-header-view-container full-width">
-    <div class="card card-default">
-        <div class="card-body card-body-element-pad">
-            <div class="row">
-                <div class="col-sm-2 form-group" ">
-                    <label class="control-label" for="packageName">PACKAGE NAME</label>
-                    <input type="text" class="form-control input-sm"
-                           id="packageName"
-                           name="packageName"
-                           readonly
-                           ng-model="ctrl.vm.package.name" />
-                </div>
-                <div class="col-sm-2 form-group" ">
-                    <label class="control-label" for="packageName">PACKAGE TYPE</label>
-                    <input type="text" class="form-control input-sm"
-                           id="packageName"
-                           name="packageName"
-                           readonly
-                           ng-model="ctrl.vm.package.packageTypeDetails.description" />
-                </div>
-                <div class="col-sm-2 form-group" ">
-                    <label class="control-label" for="packageName">TOTAL RELEASED</label>
-                    <input type="text" class="form-control input-sm"
-                           id="packageName"
-                           name="packageName"
-                           readonly
-                           ng-model="ctrl.vm.package.totalReleased" />
-                </div>
-                <div class="col-sm-2 form-group" ">
-                    <label class="control-label" for="packageName">TOTAL COMPLETED</label>
-                    <input type="text" class="form-control input-sm"
-                           id="packageName"
-                           name="packageName"
-                           readonly
-                           ng-model="ctrl.vm.package.totalCompleted" />
-                </div>
+﻿<treasure-overlay-spinner active="ctrl.vm.loading">
+
+    <div class="container-fluid static-header-view-container">
+        <div class="card card-default">
+            <div class="card-heading">
+                Package Summary
             </div>
-            <div class="row">
-                <div class="col-sm-2 col-sm-push-6 form-group" ">
-                    <label class="control-label" for="packageName">TOTAL ERRORS</label>
-                    <input type="text" class="form-control input-sm"
-                           id="packageName"
-                           name="packageName"
-                           readonly
-                           ng-model="ctrl.vm.package.totalErrors" />
+            <div class="card-body card-body-element-pad">
+                <div class="row">
+                    <div class="col-sm-2 form-group" ">
+                        <label class="control-label" for="packageName">PACKAGE NAME</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.name" />
+                    </div>
+                    <div class="col-sm-2 form-group" ">
+                        <label class="control-label" for="packageName">PACKAGE TYPE</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.packageTypeDetails.description" />
+                    </div>
+                    <div class="col-sm-2 form-group" ">
+                        <label class="control-label" for="packageName">TOTAL RELEASED</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.totalReleased" />
+                    </div>
+                    <div class="col-sm-2 form-group" ">
+                        <label class="control-label" for="packageName">TOTAL COMPLETED</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.totalCompleted" />
+                    </div>
                 </div>
-                <div class="col-sm-4 col-sm-pull-2 form-group">
-                    <label class="control-label" for="packageName">DESCRIPTION</label>
-                    <input type="text" class="form-control input-sm"
-                           id="packageName"
-                           name="packageName"
-                           readonly
-                           ng-model="ctrl.vm.package.description" />
-                </div>
-                <div class="col-sm-2 col-sm-pull-2 form-group">
-                    <label class="control-label" for="packageName">PACKAGE STATUS</label>
-                    <input type="text" class="form-control input-sm"
-                           id="packageName"
-                           name="packageName"
-                           readonly
-                           ng-model="ctrl.vm.package.statusDetails.description" />
+                <div class="row">
+                    <div class="col-sm-2 col-sm-push-6 form-group" ">
+                        <label class="control-label" for="packageName">TOTAL ERRORS</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.totalErrors" />
+                    </div>
+                    <div class="col-sm-4 col-sm-pull-2 form-group">
+                        <label class="control-label" for="packageName">DESCRIPTION</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.description" />
+                    </div>
+                    <div class="col-sm-2 col-sm-pull-2 form-group">
+                        <label class="control-label" for="packageName">PACKAGE STATUS</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.statusDetails.description" />
+                    </div>
                 </div>
             </div>
         </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.package.publicToParticipantPortal">
+            <div class="card-body card-body-element-pad text-center">
+                <h3>Public To Participant Portal</h3>
+            </div>
+        </div>
     </div>
-</div>
+</treasure-overlay-spinner>

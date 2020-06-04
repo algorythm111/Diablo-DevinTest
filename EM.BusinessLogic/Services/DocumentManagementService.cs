@@ -325,9 +325,9 @@ namespace EM.BusinessLogic.Services
             return (packages, totalData);
         }
 
-        public PackageDTO GetPackageSummary(int companyId, int id)
+        public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, id, _getPackageQueryContainer);
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             return this.CreateDto(package);
         }
@@ -414,7 +414,8 @@ namespace EM.BusinessLogic.Services
                 TotalCompleted = d.Envelopes.Count(this.GetEnvelopesCompleteQuery()),
                 TotalErrors = d.Envelopes.Count(this.GetEnvelopesErroredQuery()),
                 TotalReleased = d.Envelopes.Count(this.GetEnvelopesReleasedQuery()),
-                TotalEnvelopeCount = d.Envelopes.Count()
+                TotalEnvelopeCount = d.Envelopes.Count(),
+                PublicToParticipantPortal = d.PublicToParticipantPortal
             };
         }
 
@@ -436,7 +437,8 @@ namespace EM.BusinessLogic.Services
                 TotalCompleted = o.Envelopes.Count(this.GetEnvelopesCompleteQuery()),
                 TotalErrors = o.Envelopes.Count(this.GetEnvelopesErroredQuery()),
                 TotalReleased = o.Envelopes.Count(this.GetEnvelopesReleasedQuery()),
-                TotalEnvelopeCount = o.Envelopes.Count()
+                TotalEnvelopeCount = o.Envelopes.Count(),
+                PublicToParticipantPortal = null
             };
         }
 
@@ -582,7 +584,8 @@ namespace EM.BusinessLogic.Services
                 TotalErrors = package.TotalErrors,
                 TotalReleased = package.TotalReleased,
                 EffectiveDate = package.EffectiveDate,
-                TotalEnvelopeCount = package.TotalEnvelopeCount
+                TotalEnvelopeCount = package.TotalEnvelopeCount,
+                PublicToParticipantPortal = package.PublicToParticipantPortal
             };
         }
 
@@ -705,7 +708,8 @@ namespace EM.BusinessLogic.Services
             public int TotalReleased { get; set; }
             public RecipientDynamicType? LinkType { get; set; }
             public DateTime? EffectiveDate { get; set; }
-            public int TotalEnvelopeCount { get; internal set; }
+            public int TotalEnvelopeCount { get; set; }
+            public bool? PublicToParticipantPortal { get; set; }
         }
 
         internal class LinkedEquityHolderEnvelope : ILinkedEquityHolderQueryContainer<LinkedEnvelopeQueryDTO>
