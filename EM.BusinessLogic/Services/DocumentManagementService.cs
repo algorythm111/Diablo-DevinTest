@@ -321,9 +321,9 @@ namespace EM.BusinessLogic.Services
             return (packages, totalData);
         }
 
-        public PackageDTO GetPackageSummary(int companyId, int id)
+        public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, id, _getPackageQueryContainer);
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             return this.CreateDto(package);
         }
