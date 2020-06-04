@@ -31,6 +31,7 @@
         lastModDateTime: string | Date;
         lastModUserId: number;
         effectiveDate: string | Date;
+        publicToParticipantPortal: boolean;
     }
 
     export interface IPackageDto extends IPackageBaseDto {

@@ -454,7 +454,8 @@
                     setSigningOrder: false,
                     id: null,
                     lastModDateTime: new Date(),
-                    lastModUserId: 0
+                    lastModUserId: 0,
+                    publicToParticipantPortal: null
                 };
             }
 

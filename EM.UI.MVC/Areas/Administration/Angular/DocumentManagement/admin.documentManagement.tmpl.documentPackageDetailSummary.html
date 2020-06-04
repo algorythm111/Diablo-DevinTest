@@ -2,6 +2,9 @@
 
     <div class="container-fluid static-header-view-container">
         <div class="card card-default">
+            <div class="card-heading">
+                Package Summary
+            </div>
             <div class="card-body card-body-element-pad">
                 <div class="row">
                     <div class="col-sm-2 form-group" ">
@@ -63,6 +66,12 @@
                                ng-model="ctrl.vm.package.statusDetails.description" />
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.package.publicToParticipantPortal">
+            <div class="card-body card-body-element-pad text-center">
+                <h3>Public To Participant Portal</h3>
             </div>
         </div>
     </div>

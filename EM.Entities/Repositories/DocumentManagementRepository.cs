@@ -593,7 +593,8 @@ namespace EM.Entities.Repositories
                     Envelopes = d.DOCUMENT_ENVELOPES.Select(e => new EnvelopeQuery()
                     {
                         Status = (EnvelopeStatus)e.DocumentEnvelopeStatus
-                    }).AsQueryable()
+                    }).AsQueryable(),
+                    PublicToParticipantPortal = d.PUBLICTOPARTICIPANTPORTAL == "Y"
                 }).Select(queryContainer.DistSelector);
 
             // General query to get shared properties
