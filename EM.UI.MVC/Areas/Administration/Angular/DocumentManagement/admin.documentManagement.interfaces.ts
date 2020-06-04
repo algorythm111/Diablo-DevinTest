@@ -15,7 +15,10 @@
         relationship: string,
         status: string,
         hireDate: string,
-        terminationDate: string
+        terminationDate: string,
+        entityId: number,
+        Id: number,
+        type: string
     }
 
     interface IAddSignerResult {

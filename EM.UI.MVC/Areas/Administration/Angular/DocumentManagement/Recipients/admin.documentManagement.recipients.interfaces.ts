@@ -12,7 +12,9 @@
         isDistributionGroupSigner: boolean,
         isParticipantContact: boolean,
         type: string,
-        EntityId: number
+        entityId: number,
+        dynamicType: string,
+        links: IDocumentLink[]
     }
 
     //TODO(DocMgmt): Make this generic and update all consumers

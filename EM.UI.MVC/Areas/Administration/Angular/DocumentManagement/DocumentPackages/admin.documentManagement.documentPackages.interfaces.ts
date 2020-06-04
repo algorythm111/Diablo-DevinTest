@@ -47,7 +47,6 @@
     export interface IPackageDetailDto extends IPackageBaseDto {
         documents: IDocument[],
         recipients: admin.documentManagement.recipients.ISigner[],
-        docLinks: IDocumentLink[],
         setSigningOrder: boolean
     }
 
