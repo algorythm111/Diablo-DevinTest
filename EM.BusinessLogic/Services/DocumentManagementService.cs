@@ -43,6 +43,7 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
         private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
+        private readonly ILinkedEquityHolderQueryContainer<LinkedEnvelopeQueryDTO> _linkedEquityHolderQueryContainer;
 
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
@@ -67,14 +68,17 @@ namespace EM.BusinessLogic.Services
             _getPackageQueryContainer = new PackageQueryContainer()
             {
                 DistSelector = this.GetDistributionQuery(),
-                ExerciseSelector = this.GetDocumentPackagesQueryQuery(PackageType.ExerciseAcceptance),
-                GrantSelector = this.GetDocumentPackagesQueryQuery(PackageType.GrantAcceptance),
-                SecurityCertificateSelector = this.GetDocumentPackagesQueryQuery(PackageType.SecurityCertificate),
-                SeedCapitalSelector = this.GetDocumentPackagesQueryQuery(PackageType.SeedCapitalAcceptance),
-                SignatureSelector = this.GetDocumentPackagesQueryQuery(PackageType.Signature),
+                ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAcceptance),
+                GrantSelector = this.GetDocumentPackagesQuery(PackageType.GrantAcceptance),
+                SecurityCertificateSelector = this.GetDocumentPackagesQuery(PackageType.SecurityCertificate),
+                SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
+                SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
+            };
+            _linkedEquityHolderQueryContainer = new LinkedEquityHolderEnvelope()
+            {
+                EnvelopeSelector = this.GetLinkedEnvelopesQuery()
             };
         }
-
 
         #region link
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
@@ -354,6 +358,24 @@ namespace EM.BusinessLogic.Services
         }
         #endregion
 
+        #region envelop
+        public (List<LinkedEnvelopeQueryDTO> pageData, int filterCount) GetLinkedEquityHolderEnvelopes(int companyId,
+            int packageId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filter,
+            SortDTO sortDto)
+        {
+            List<Expression<Func<LinkedEnvelopeQueryDTO, bool>>> filters = this.GetLinkedEquityHolderFilters(filter);
+            Func<IQueryable<LinkedEnvelopeQueryDTO>, IQueryable<LinkedEnvelopeQueryDTO>> sorter = this.GetLinkedEquityHo(sortDto);
+
+            var envelopes = _documentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, packageId, pageSize, page,
+                _linkedEnvelopeQueryContainer,
+                filters,
+                sorter);
+        }
+        #endregion
+
         #region private
         private ISaveResult ValidateWrapper<T>(T package, decimal userId, decimal companyId,
             Func<T, ValidationResult> validate,
@@ -396,7 +418,7 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        private Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GetDocumentPackagesQueryQuery(PackageType packageType)
+        private Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GetDocumentPackagesQuery(PackageType packageType)
         {
             return o => new PackageDtoQuery()
             {
@@ -563,6 +585,89 @@ namespace EM.BusinessLogic.Services
                 TotalEnvelopeCount = package.TotalEnvelopeCount
             };
         }
+
+        private Func<IQueryable<LinkedEnvelopeQueryDTO>, IQueryable<LinkedEnvelopeQueryDTO>> GetLinkedEquityHolderSort(SortDTO sortDto)
+        {
+            throw new NotImplementedException();
+        }
+
+        private List<Expression<Func<LinkedEnvelopeQueryDTO, bool>>> GetLinkedEquityHolderFilters(Dictionary<string, List<string>> filter)
+        {
+            return GetFilters().ToList();
+            IEnumerable<Expression<Func<LinkedEnvelopeQueryDTO, bool>>> GetFilters()
+            {
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.Department), out List<string> departments) && departments.Any())
+                {
+                    string department = departments.First().ToUpper();
+                    yield return e => e.Department.ToUpper().Contains(department);
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.EquityHolderCode), out List<string> equityHolderCodes) && equityHolderCodes.Any())
+                {
+                    string code = equityHolderCodes.First().ToUpper();
+                    yield return e => e.EquityHolderCode.ToUpper().Contains(code);
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.ExperienceGroup), out List<string> experienceGroups) && experienceGroups.Any())
+                {
+                    string experienceGroup = experienceGroups.First().ToUpper();
+                    yield return e => e.ExperienceGroup.ToUpper().Contains(experienceGroup);
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.DisplayName), out List<string> displayNames) && displayNames.Any())
+                {
+                    string displayName = displayNames.First().ToUpper();
+                    yield return e => e.DisplayName.ToUpper().Contains(displayName);
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.HireDate), out List<string> hireDates) && hireDates.Any())
+                {
+                    string startStr = hireDates.ElementAtOrDefault(0);
+                    string endStr = hireDates.ElementAtOrDefault(1);
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.JobTitle), out List<string> jobTitles) && jobTitles.Any())
+                {
+
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.Relationship), out List<string> relationships) && relationships.Any())
+                {
+
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.Status), out List<string> statuses) && statuses.Any())
+                {
+
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.Subsidiary), out List<string> subsidiaries) && subsidiaries.Any())
+                {
+
+                }
+                if (TryGet(nameof(LinkedEnvelopeQueryDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any())
+                {
+
+                }
+            }
+
+            bool TryGet(string property, out List<string> values)
+            {
+                return filter.TryGetValue(property.FormatCamelCase(), out values);
+            }
+        }
+
+        private Expression<Func<LinkedEquityHolderQuery, LinkedEnvelopeQueryDTO>> GetLinkedEnvelopesQuery()
+        {
+            return eq => new LinkedEnvelopeQueryDTO()
+            {
+                FirstName = eq.FirstName,
+                MiddleName = eq.MiddleName,
+                LastName = eq.LastName,
+                EquityHolderCode = eq.EquityHolderCode,
+                HireDate = eq.HireDate,
+                Relationship = eq.Relationship,
+                Status = eq.Status,
+                DisplayName = eq.LastName + ", " + eq.FirstName + " " + eq.MiddleName,
+                Department = eq.Departments.FirstOrDefault(d => d.AsOfDate == eq.Departments.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+                ExperienceGroup = eq.ExperienceGroups.FirstOrDefault(eg => eg.AsOfDate == eq.ExperienceGroups.Where(eg1 => eg1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+                JobTitle = eq.JobTitles.FirstOrDefault(d => d.AsOfDate == eq.JobTitles.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+                Subsidiary = eq.Subsidiaries.FirstOrDefault(d => d.AsOfDate == eq.Subsidiaries.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+                TerminationDate = eq.TerminationDate
+            };
+        }
         #endregion
 
         private class DocumentManagementSaveResult : ISaveResult
@@ -601,6 +706,11 @@ namespace EM.BusinessLogic.Services
             public RecipientDynamicType? LinkType { get; set; }
             public DateTime? EffectiveDate { get; set; }
             public int TotalEnvelopeCount { get; internal set; }
+        }
+
+        internal class LinkedEquityHolderEnvelope : ILinkedEquityHolderQueryContainer<LinkedEnvelopeQueryDTO>
+        {
+            public Expression<Func<LinkedEquityHolderQuery, LinkedEnvelopeQueryDTO>> EnvelopeSelector { get; set; }
         }
     }
 }

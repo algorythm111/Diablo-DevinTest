@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.com.netsuite.webservices;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -7,10 +8,12 @@ using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Lookup.Qeries;
 using EM.Entities.Documents;
 using EM.Entities.Documents.Enums;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities;
@@ -319,10 +322,7 @@ namespace EM.Entities.Repositories
                 query = query.OrderBy(q => q.Id);
             }
 
-            int count = query.Count();
-            var data = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            return (count, data);
+            return this.Materialize(query, page, pageSize);
         }
 
         public void DeletePackage(decimal id, decimal companyId)
@@ -418,6 +418,86 @@ namespace EM.Entities.Repositories
                 ORDINAL = recipient.Ordinal
             });
             return recipient.Id.Value;
+        }
+        #endregion
+
+        #region envelopes
+        public (int filterCount, List<T> envelopes) GetLinkedEquityHolderEnvelopes<T>(int companyId,
+            int packageId,
+            int pageSize,
+            int page,
+            ILinkedEquityHolderQueryContainer<T> queryContainer,
+            List<Expression<Func<T, bool>>> filters,
+            Func<IQueryable<T>, IQueryable<T>> sorter)
+            where T : QueryResult
+        {
+            IQueryable<T> query = context.DOCUMENT_PACKAGES
+                 .Where(p => p.DOCUMENTPACKAGEID == packageId && p.COMPANYID == companyId)
+                 .SelectMany(p => p.DOCUMENT_PACKAGE_RECIPIENTS)
+                 .OfType<DocumentPackageRecipientDynamic>()
+                 .SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS)
+                 .OfType<DocumentPackageRecipientLinkEquityHolder>()
+                 .Select(e => new LinkedEquityHolderQuery
+                 {
+                     FirstName = e.EMS_EQUITYHOLDER.FIRSTNAME,
+                     MiddleName = e.EMS_EQUITYHOLDER.MIDDLENAME,
+                     LastName = e.EMS_EQUITYHOLDER.LASTNAME,
+                     EquityHolderCode = e.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                     Relationship = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, DateTime.Now, "RELATIONSHIPTOCOMPANYCODE"),
+                     Status = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now, "RELATIONSHIPTOCOMPANYCODE"),
+                     HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(e.EQUITYHOLDERID, "A", DateTime.Now),
+                     TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(e.EQUITYHOLDERID, DateTime.Now),
+                     JobTitles = e.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                         .Where(c => c.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
+                         .Select(lc => new LookupCategoryQuery
+                         {
+                             AsOfDate = lc.ASOFDATE,
+                             Value = lc.BS__LOOKUP_VALUE.VALUE
+                         })
+                         .AsQueryable(),
+                     Departments = e.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                         .Where(c => c.LOOKUPCATEGORYID == (int)LookupCategory.Department)
+                         .Select(lc => new LookupCategoryQuery
+                         {
+                             AsOfDate = lc.ASOFDATE,
+                             Value = lc.BS__LOOKUP_VALUE.VALUE
+                         })
+                         .AsQueryable(),
+                     ExperienceGroups = e.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                         .Where(c => c.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup)
+                         .Select(lc => new LookupCategoryQuery
+                         {
+                             AsOfDate = lc.ASOFDATE,
+                             Value = lc.BS__LOOKUP_VALUE.VALUE
+                         })
+                         .AsQueryable(),
+                     Subsidiaries = e.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                         .Where(c => c.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode)
+                         .Select(lc => new LookupCategoryQuery
+                         {
+                             AsOfDate = lc.ASOFDATE,
+                             Value = lc.BS__LOOKUP_VALUE.VALUE
+                         })
+                         .AsQueryable()
+                 })
+                 .Select(queryContainer.EnvelopeSelector)
+                 .AsQueryable();
+
+            foreach (Expression<Func<T, bool>> filter in filters)
+            {
+                query = query.Where(filter);
+            }
+
+            if (sorter == null)
+            {
+                query = query.OrderBy(q => q.Id);
+            }
+            else
+            {
+                query = sorter(query);
+            }
+
+            return this.Materialize(query, page, pageSize);
         }
         #endregion
 
@@ -642,6 +722,11 @@ namespace EM.Entities.Repositories
                 .Union(signaturePackages);
         }
 
+        private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)
+        {
+            return (q.Count(), q.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+        }
+
         private EMS_PARTICIPANT_DOCUMENT_CNTR GetParticipantDocumentCounter(decimal companyId)
         {
             var entity = context.EMS_PARTICIPANT_DOCUMENT_CNTR.FirstOrDefault(x => x.COMPANYID == companyId);
@@ -652,13 +737,6 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = 0;
             context.EMS_PARTICIPANT_DOCUMENT_CNTR.Add(entity);
             return entity;
-        }
-
-        public bool HasEnvelopes(decimal id, decimal companyId)
-        {
-            return context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == id)
-                .SelectMany(p => p.DOCUMENT_ENVELOPES)
-                .Any();
         }
         #endregion
     }

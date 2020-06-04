@@ -359,6 +359,8 @@
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
     <Compile Include="Documents\Queries\DynamicRecipientQuery.cs" />
     <Compile Include="Documents\Queries\EnvelopeQuery.cs" />
+    <Compile Include="Documents\Queries\ILinkedEquityHolderEnvelopeQueryContainer.cs" />
+    <Compile Include="Documents\Queries\LinkedEquityHolderQuery.cs" />
     <Compile Include="Documents\Queries\QueryResult.cs" />
     <Compile Include="Documents\Queries\RecipientQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
@@ -500,6 +502,7 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="Lookup\Qeries\LookupCategoryQuery.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
