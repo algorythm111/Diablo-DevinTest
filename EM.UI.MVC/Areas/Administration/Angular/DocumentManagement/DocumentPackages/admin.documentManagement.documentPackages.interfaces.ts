@@ -1,10 +1,12 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     export interface IDocumentPackageService {
+        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
+        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
@@ -29,6 +31,7 @@
         lastModDateTime: string | Date;
         lastModUserId: number;
         effectiveDate: string | Date;
+        publicToParticipantPortal: boolean;
     }
 
     export interface IPackageDto extends IPackageBaseDto {

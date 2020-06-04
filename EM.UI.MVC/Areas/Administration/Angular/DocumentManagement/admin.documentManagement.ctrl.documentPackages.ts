@@ -42,10 +42,10 @@
                 let defer = $q.defer<settings.company.contacts.IServerFilter[]>();
                 this.vm = {
                     columndefs: [
-                        { displayName: "NAME", field: "name", visible: true },
+                        { displayName: "PACKAGE NAME", field: "name", visible: true },
                         { displayName: "PACKAGE TYPE", field: "packageTypeDetails.description", visible: true, filter: { type: "select" } },
                         { displayName: "# OF TEMPLATE DOCS", field: "templateDocumentCounts", visible: true, type: "number" },
-                        { displayName: "STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
+                        { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
                         { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
                         { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
                         { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },

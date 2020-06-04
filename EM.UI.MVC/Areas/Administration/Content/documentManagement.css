@@ -73,6 +73,11 @@
     padding-left: 30px;
 }
 
+.documentPackageDetail .static-first-row {
+    min-height: 58px;
+}
+
+@media only screen and (max-width: 1130px) and (min-width: 600px) {
 .documentManagement-display-inline-block-no-pad {
     display: inline-block;
 }
