@@ -415,7 +415,7 @@
                                 ordinal: null,
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: false,
-                                isParticipantContact: result.newContact.participant == null ? true : false,
+                                isParticipantContact: false,
                                 authentication: this.recipientsEnumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
                                 phone: result.newContact.phone,
                                 email: result.newContact.email,
