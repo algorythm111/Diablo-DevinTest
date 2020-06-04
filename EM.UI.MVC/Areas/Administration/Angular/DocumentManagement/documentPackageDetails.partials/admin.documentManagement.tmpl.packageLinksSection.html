@@ -31,7 +31,7 @@
             <div class="row">
                 <div class="col-sm-8">
                     <div class="card-body-element-pad">
-                        <button class="btn btn-primary btn-sm" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedLinks();">DELETE SELECTED</button>
+                        <button class="btn btn-primary btn-sm" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -59,7 +59,6 @@
             <simple-list-page options="ctrl.vm.participantListGridOptions"
                               selected="ctrl.vm.selectedRows"
                               noRowClick="'true'"
-                              refreshafterdelfn="ctrl.reloadAfterDeleteFn(theDirFn)"
                               enablecheckboxremoved="true"></simple-list-page>
 
 

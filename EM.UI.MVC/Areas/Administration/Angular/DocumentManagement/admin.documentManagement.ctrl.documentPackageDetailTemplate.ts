@@ -40,7 +40,8 @@
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
-                participantListGridOptions: any
+                participantListGridOptions: any,
+                selectedRows: IDocumentLink[],
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -65,6 +66,7 @@
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
                 onHasSignersChanged: () => void,
                 onHasAttachmentsChanged: () => void,
+                deleteSelectedRows: () => void,
             }
 
             constructor(private $scope: any,
@@ -109,7 +111,8 @@
                     addDocLinks: this.addDocLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
                     onHasSignersChanged: this.onHasSignersChanged.bind(this),
-                    onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this)
+                    onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
+                    deleteSelectedRows: this.deleteSelectedRows.bind(this),
                 };
 
                 this.selection = {
@@ -192,7 +195,8 @@
                             { field: "hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
                             { field: "terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
                         ]
-                    }
+                    },
+                    selectedRows: [],
                 }
 
                 this.vm.documentsSection.open = true;
@@ -309,7 +313,7 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageType: function () {
+                        packageType: () => {
                             return packageType;
                         }
                     }
@@ -503,6 +507,45 @@
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
                 }
+            }
+
+            private deleteSelectedRows() {
+                var confirmStr = " Document Link(s) will be deleted. Continue?";
+                var infoStr = "Deleting selected document link(s)...";
+                var alertStr = "Sucessfully deleted selected document link(s)";
+
+                var accepted = false;
+                var confirmResult = this.$confirm({
+                    text: this.vm.selectedRows.length + confirmStr
+                },
+                    {
+                        size: "sm"
+                    })
+                    .then(() => {
+                        accepted = true;
+                    });
+                confirmResult.finally(() => {
+                    if (accepted) {
+                        var alert = {
+                            type: "info",
+                            message: infoStr
+                        };
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert(alert);
+                        angular.forEach(this.vm.selectedRows, (value, key) => {
+                            var index = this.vm.package.docLinks.indexOf(value);
+                            if (index >= 0) {
+                                this.vm.package.docLinks.splice(index, 1);
+                            }
+                        });
+                        var alert = {
+                            type: "success",
+                            message: alertStr
+                        };
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert(alert);
+                    }
+                });
             }
 
             private returnPlaceHolderSigner() {
