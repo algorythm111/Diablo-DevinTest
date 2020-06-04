@@ -58,9 +58,6 @@
         ];
         if (vm.showPIU) {
             fixedAwardTypes.push("PIU");
-            fixedEventTypes.push("PIU Distribution");
-            fixedEventTypes.push("PIU Cash Distribution");
-            fixedEventTypes.push("PIU Stock Distribution");
         }
         var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
 

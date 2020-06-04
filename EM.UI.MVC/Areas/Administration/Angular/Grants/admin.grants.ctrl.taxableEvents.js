@@ -126,11 +126,14 @@
         };
 
         vm.onClickToDetail = function (rowEntity) {
-
-            var url;
-            if (grantService.grant.awardType[0]=== 'P' || grantService.grant.awardType.substring(0, 2) === 'CP') {
-                url = "/em/Administration/Transactions/Index#/Transactions/TransactionDetails/" + rowEntity.id + "/PerformanceEvent";
-            } else { url = "/em/Administration/Transactions/Index#/Transactions/TransactionDetails/" + rowEntity.id + "/RSEvent"; }
+            var url = "/em/Administration/Transactions/Index#/Transactions/TransactionDetails/" + rowEntity.id;
+            if ((grantService.grant.awardType[0] === 'P' && grantService.grant.awardType !== 'PIU') || grantService.grant.awardType.substring(0, 2) === 'CP') {
+                url += "/PerformanceEvent";
+            } else if (grantService.grant.awardType === 'PIU') {
+                url += grantService.grant.piuVestingType == "Performance Based" ? "/PPIUEvent" : "/PIUEvent";
+            } else {
+                url += url + "/RSEvent";
+            }
             $window.open(url, '_self');
         }
 
