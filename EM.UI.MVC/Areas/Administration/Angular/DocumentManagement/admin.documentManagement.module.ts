@@ -15,7 +15,8 @@
             "angular-confirm",
             "ui.sortable",
             "settings.company.contacts",
-            "admin.documentManagement.documentPackages"
+            "admin.documentManagement.selectorDirectives",
+            "admin.documentManagement.documentPackages",
         ]);
 
     angular.element(document).ready(function () {

@@ -242,6 +242,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.documentSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.packageLinksSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.recipientsSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
@@ -327,6 +328,10 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.enums.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.values.enumDetailsLookup.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.details.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.deuVestingSchedule.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.dividendEquivalents.js" />
