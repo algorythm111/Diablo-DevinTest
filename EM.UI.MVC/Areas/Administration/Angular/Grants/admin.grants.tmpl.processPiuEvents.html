@@ -206,14 +206,18 @@
                     </div>
                     <div ng-if="!ctrl.noRecordsFound">
                         <div class="col-sm-12">
-                            <div ng-if="ctrl.noMarketPriceErrorList.length > 0" class="col-sm-12">
-                                <hr />
-                                <p class="color-red">
-                                    {{
-::ctrl.noMarketPriceError
-                                    }}
-                                </p>
-                                <p><span ng-repeat="date in ctrl.noMarketPriceErrorList track by $index">{{::date}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
+
+
+                            <div class="col-sm-12" ng-if="ctrl.noMarketPriceErrorList.length > 0">
+                                <div class="card-heading no-border grant-header-market-price-zero-message">{{ctrl.noMarketPriceError}}</div>
+                                <div class="row">
+                                    <div ng-repeat="marketZeroPriceDate in ctrl.noMarketPriceErrorList | orderBy:marketZeroPriceDate">
+                                        <div class="clearfix" ng-if="$index % 12 == 0"></div>
+                                        <div class="col-sm-1 grant-body-market-price-zero-message">
+                                            {{marketZeroPriceDate | date:'MM/dd/yyyy'}}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div ng-if="ctrl.bankingNotFullyProcessedErrorList.length > 0" class="col-sm-12">
