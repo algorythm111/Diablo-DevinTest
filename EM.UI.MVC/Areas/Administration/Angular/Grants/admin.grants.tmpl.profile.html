@@ -76,8 +76,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="grantDate">GRANT DATE</label>
                                     <!--<date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true"
-                                           is-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'CSAR' ||
-                                           ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR'"></date-picker-input>-->
+                   is-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'CSAR' ||
+                   ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR'"></date-picker-input>-->
                                     <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true"></date-picker-input>
                                 </div>
                             </div>
@@ -90,7 +90,7 @@
                                            ng-model="ctrl.grantService.grant.purchasePrice" format-numbers />
                                 </div>
                             </div>
-
+                            
                             <!--GRANT PRICE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' ||
                                  ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'">
@@ -828,7 +828,7 @@
                                     <label class="control-label" for="releaseDateAfterDefer">RELEASE DATE AFTER DEFERRAL</label>
                                     <date-picker-input input-name="releaseDateAfterDefer" input-id="releaseDateAfterDefer" date-model="ctrl.grantService.grant.releaseDateAfterDeferral"
                                                        is-disabled="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSSB' ||
-                                     ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM'"></date-picker-input>
+                                     ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PIU'"></date-picker-input>
                                 </div>
                             </div>
 
@@ -839,7 +839,7 @@
                                     <select name="releaseAtTerm" ng-model="ctrl.grantService.grant.releaseAtTermination" class="form-control input-sm" element-modifier="inputValModifier" id="releaseAtTerm"
                                             ng-options="item.value as item.label for item in ctrl.YNValues"
                                             ng-disabled="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSSB' ||
-                                     ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM'"></select>
+                                     ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PIU'"></select>
                                 </div>
                             </div>
 
@@ -850,7 +850,7 @@
                                     <select name="opted83b" ng-model="ctrl.grantService.grant.opted83bElection" class="form-control input-sm" element-modifier="inputValModifier" id="opted83b"
                                             ng-options="item.value as item.label for item in ctrl.YNValues"
                                             ng-disabled="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' ||
-                                                ctrl.grantService.grant.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuDistributionMethod === 'Cash')">
+                                                ctrl.grantService.grant.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM'">
                                         <option value="Yes">Yes</option>
                                         <option value="No">No</option>
                                     </select>

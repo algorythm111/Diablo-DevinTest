@@ -335,7 +335,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPerformanceEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEventsConfrimMarketPriceZero.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventConfirm.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventConfirm.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.awardsOutOfRange.details.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vesting.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vestingschedules.new.js" />
@@ -370,6 +370,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.viewGrantPackage.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.module.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPIUEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.validation.js" />
@@ -381,6 +382,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.vestingschedules.edit.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.performance.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.processPerformanceEvents.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.processPiuEvents.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.vestingschedules.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.profile.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.transactions.html" />
@@ -1590,16 +1592,16 @@
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.min.css">
       <DependentUpon>sessionProfile.css</DependentUpon>
     </Content>
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.performanceflags.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.epf.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.evf.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.performanceflags.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.epf.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.evf.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupvolatility.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.volatilityrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.dividendrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.expectedlife.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.route.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingGateway.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.js" />

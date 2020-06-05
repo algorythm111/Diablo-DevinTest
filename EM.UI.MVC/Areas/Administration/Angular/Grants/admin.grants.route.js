@@ -135,6 +135,14 @@
             }
         });
 
+        $stateProvider.state('ProfitInterest', {
+            url: '/ProfitInterest',
+            templateUrl: '/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.processPiuEvents.html',
+            controller: 'adminGrantsProcessPiuEventsController as ctrl',
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.GRANTS.GRANTDETAILS.PROCESSPROFITINTEREST');
+            }
+        });
     }
 
 })();

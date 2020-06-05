@@ -136,8 +136,8 @@ namespace EM.Tests.RepositoryTests
             var defs = PlanRepository.GetPlanTaxPaymentConfigurations(planId, companyId);
             Assert.NotEmpty(defs);
             Assert.Equal(16,defs.Count);
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "CPSU - Normal Vesting w/ Payout" && x.AwardType == AwardType.CPSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "CRSU - Normal Vesting w/ Payout" && x.AwardType == AwardType.CRSU));
+            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Cash Payout Performance Based" && x.AwardType == AwardType.CPSU));
+            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Cash Payout Time Based" && x.AwardType == AwardType.CRSU));
             Assert.Equal(true, defs.Any(x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.PSS));
             Assert.Equal(true, defs.Any(x => x.TaxEvent == "RSA, PSS, RSP 83(b) Election" && x.AwardType == AwardType.PSS));
             Assert.Equal(true, defs.Any(x => x.TaxEvent == "Deferred Release" && x.AwardType == AwardType.PSU));
