@@ -18,7 +18,7 @@
             vm: {
                 contactListActionList: settings.company.contacts.ICallbackAction[],
                 newContactActionList: settings.company.contacts.ICallbackAction[],
-                addSignerSource: string,
+                addSignerSource: recipients.SignerSource,
                 participantSelectedRows: [],
                 distributionGroups: settings.company.dtos.ILookupValueDto[],
                 selectedDistributionGroup: settings.company.dtos.ILookupValueDto,
