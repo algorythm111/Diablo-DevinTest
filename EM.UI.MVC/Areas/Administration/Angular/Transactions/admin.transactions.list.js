@@ -134,7 +134,7 @@
 
                     var deletePromises = [];
                     vm.selectedTransactions.forEach(function (transaction) {
-                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || transaction.transactionListType === "PPIU Event") {
+                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || transaction.transactionListType.indexOf("PIU Event") > -1) {
                             deletePromises.push(transactionSvc.deleteTaxableEvents(transaction.id));
                         } else {
                             deletePromises.push(transactionSvc.deleteExercise(transaction.id));
