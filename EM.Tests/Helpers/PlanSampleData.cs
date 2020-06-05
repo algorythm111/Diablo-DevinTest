@@ -601,7 +601,7 @@ namespace EM.Tests.Helpers
                             DefaultTaxPaymentMethodDuringBlackout = TaxPaymentMethod.Undefined,
                             OpenElectionDaysBeforeTaxEvent = 1,
                             ParticipantTaxPaymentElectionPermitted = false,
-                            TaxEvent = "CPSU - Normal Vesting w/ Payout",
+                            TaxEvent = "Cash Payout Performance Based",
                             TaxPaymentElectionChoices =
                                 new System.Collections.Generic.List<EM.BusinessLogic.Taxes.Enums.TaxPaymentMethod>
                                 {
@@ -615,7 +615,7 @@ namespace EM.Tests.Helpers
                             DefaultTaxPaymentMethodDuringBlackout = TaxPaymentMethod.Undefined,
                             OpenElectionDaysBeforeTaxEvent = 1,
                             ParticipantTaxPaymentElectionPermitted = false,
-                            TaxEvent = "CRSU - Normal Vesting w/ Payout",
+                            TaxEvent = "Cash Payout Time Based",
                             TaxPaymentElectionChoices =
                                 new System.Collections.Generic.List<EM.BusinessLogic.Taxes.Enums.TaxPaymentMethod>
                                 {

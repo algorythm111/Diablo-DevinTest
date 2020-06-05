@@ -42,21 +42,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
         IEnumerable<string> GetPackageNames(decimal companyId);
         (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
-            Expression<Func<DistributionPackageQuery, T>> distSelector,
-            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
-            Expression<Func<DocumentPackageQuery, T>> grantSelector,
-            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
-            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
-            Expression<Func<DocumentPackageQuery, T>> signatureSelector,
+            IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult;
-        T GetPackage<T>(decimal companyId, decimal id,
-            Expression<Func<DistributionPackageQuery, T>> distSelector,
-            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
-            Expression<Func<DocumentPackageQuery, T>> grantSelector,
-            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
-            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
-            Expression<Func<DocumentPackageQuery, T>> signatureSelector) where T : QueryResult;
+        T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer) where T : QueryResult;
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);

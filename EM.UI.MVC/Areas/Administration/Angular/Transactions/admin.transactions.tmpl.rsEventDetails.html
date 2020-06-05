@@ -146,7 +146,7 @@
                     </uib-accordion-heading>
                     <div class="card-body" ng-form="rsEventDetailForm.eventDetailForm">
 
-                        <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || (ctrl.transactionSvc.transactionType === 'PIU Event' && ctrl.transactionSvc.isPerformancePiu)">
+                        <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || ctrl.transactionSvc.isPerformancePiu">
                             <!-- Performance Factor -->
                             <div class="form-group col-sm-3">
                                 <label for="performanceFactor" class="form-label">PERFORMANCE FACTOR</label>
@@ -179,17 +179,10 @@
                             </div>
 
                             <!-- Event Type -->
-                            <div class="form-group col-sm-9" ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.awardType !== 'PIU'">
+                            <div class="form-group col-sm-9">
                                 <label for="eventType" class="form-label">EVENT TYPE</label>
                                 <input type="text" name="eventType" id="eventType" class="form-control input-sm" readonly
                                        ng-value="ctrl.transactionSvc.rsEvent.transactionType" />
-                            </div>
-
-                            <!-- Event Type -->
-                            <div class="form-group col-sm-9" ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.awardType === 'PIU'">
-                                <label for="eventType" class="form-label">EVENT TYPE</label>
-                                <input type="text" name="eventType" id="eventType" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.transactionTypePiu" />
                             </div>
 
                             <!-- Processed Event Date -->
@@ -276,7 +269,7 @@
                             </div>
 
                             <!-- Shares withheld for taxes -->
-                            <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event' && !(ctrl.transactionSvc.transactionType === 'PIU Event' && ctrl.transactionSvc.isPerformancePiu)">
+                            <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event' && !ctrl.transactionSvc.isPerformancePiu">
                                 <label for="sharesWithheldforTaxes" class="form-label">SHARES WITHHELD</label>
                                 <input type="text" name="sharesWithheldforTaxes" id="sharesWithheldforTaxes" class="form-control input-sm text-right" readonly
                                        ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares" format-numbers />
@@ -290,7 +283,7 @@
                             </div>
 
                         </div>
-                        <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || (ctrl.transactionSvc.transactionType === 'PIU Event' && ctrl.transactionSvc.isPerformancePiu)">
+                        <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || ctrl.transactionSvc.isPerformancePiu">
                             <div class="form form-group col-sm-3">
                                 <label for="grossShares" class="form-label">GROSS SHARES</label>
                                 <input type="text" name="grossShares" id="grossShares" class="form-control input-sm text-right" disabled
