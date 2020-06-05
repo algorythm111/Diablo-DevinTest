@@ -17,7 +17,7 @@
         status: PackageStatus[];
         totalCompleted: number[];
         totalReleased: number[];
-        linkedType: PackageLinkedType[];
+        linkedType: recipients.RecipientDynamicType[];
         templateDocumentCounts: number[];
         totalErrors: number[];
         effectiveDate: Date[];
@@ -44,7 +44,7 @@
 
         packageTypeDetails: recipients.IEnumDetail<PackageType>;
         statusDetails: recipients.IEnumDetail<PackageStatus>;
-        linkedTypeDetails: recipients.IEnumDetail<PackageLinkedType>;
+        linkedTypeDetails: recipients.IEnumDetail<recipients.RecipientDynamicType>;
     }
 
     export interface IPackageDetailDto extends IPackageBaseDto {
@@ -60,10 +60,6 @@
 
         PackageStatusLookup: {
             [key: string]: recipients.IEnumDetail<PackageStatus>
-        }
-
-        PackageLinkedTypeLookup: {
-            [key: string]: recipients.IEnumDetail<PackageLinkedType>
         }
     }
 }

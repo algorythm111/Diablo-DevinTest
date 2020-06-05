@@ -80,7 +80,38 @@
         let enumDetailLookup: IEnumDetailsProvider = {
             AuthenticationLookup: lookup,
             SignerRoleLookup: signerRoleLookup,
-            AttachmentTypeLookup: attachmentTypeLookup
+            AttachmentTypeLookup: attachmentTypeLookup,
+            RecepientDynamicTypeLookup: {
+                [RecipientDynamicType.LinkedEquityHolders] : {
+                    description: "Linked Equity Holders",
+                    enum: RecipientDynamicType.LinkedEquityHolders
+                },
+                [RecipientDynamicType.LinkedGrantPackageCodes]: {
+                    description: "Linked Grant Package Codes",
+                    enum: RecipientDynamicType.LinkedGrantPackageCodes
+                },
+                [RecipientDynamicType.LinkedGrants]: {
+                    description: "Linked Grants",
+                    enum: RecipientDynamicType.LinkedGrants
+                },
+                [RecipientDynamicType.LinkedPlans]: {
+                    description: "Linked Plans",
+                    enum: RecipientDynamicType.LinkedPlans
+                },
+                [RecipientDynamicType.LinkedSecurities]: {
+                    description: "Linked Securities",
+                    enum: RecipientDynamicType.LinkedSecurities
+                },
+                [RecipientDynamicType.LinkedSecurityIssues]: {
+                    description: "Linked Security Issues",
+                    enum: RecipientDynamicType.LinkedSecurityIssues
+                },
+                [RecipientDynamicType.LinkedSeedCapitalIssues]: {
+                    description: "Linked SeedCapital Issues",
+                    enum: RecipientDynamicType.LinkedSeedCapitalIssues
+                },
+            }
+
         }
 
         angular.module("admin.documentmanagement.contactinfo")

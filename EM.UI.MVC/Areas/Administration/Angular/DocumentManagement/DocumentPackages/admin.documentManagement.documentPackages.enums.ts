@@ -12,14 +12,4 @@
         PendingRelease = "PendingRelease",
         Released = "Released"
     }
-
-    const enum PackageLinkedType {
-        LinkedEquityHolders = "LinkedEquityHolders",
-        LinkedGrantPackageCodes = "LinkedGrantPackageCodes",
-        LinkedGrants = "LinkedGrants",
-        LinkedPlans = "LinkedPlans",
-        LinkedSecurities = "LinkedSecurities",
-        LinkedSecurityIssues = "LinkedSecurityIssues",
-        LinkedSeedCapitalIssues = "LinkedSeedCapitalIssues"
-    }
 }

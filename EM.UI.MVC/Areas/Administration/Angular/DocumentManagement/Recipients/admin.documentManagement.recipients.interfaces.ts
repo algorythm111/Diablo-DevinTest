@@ -44,5 +44,9 @@
         AttachmentTypeLookup: {
             [key: string]: IEnumDetail<AttachmentType>
         }
+
+        RecepientDynamicTypeLookup: {
+            [key: string]: IEnumDetail<RecipientDynamicType>
+        }
     }
 }
