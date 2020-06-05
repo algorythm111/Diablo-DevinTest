@@ -5,6 +5,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
@@ -18,6 +19,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
+using Hangfire;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 
@@ -1195,6 +1197,14 @@ namespace EM.Entities.Repositories
                     return errResult;
                 }
                 trans.Commit();
+            }
+
+            // Enqueue cancel pending ls sale orders due to the blackout job
+            // job will handle blackout period boundaries and all proper cancellation rules
+            if (period.BlackoutMethods != null &&
+                period.BlackoutMethods.Contains(BlackoutTransactionType.LongShares))
+            {
+                BackgroundJob.Enqueue<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrdersForSecurity(securityId));
             }
 
             return result;
