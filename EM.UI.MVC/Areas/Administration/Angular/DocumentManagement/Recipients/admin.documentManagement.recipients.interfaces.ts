@@ -18,7 +18,7 @@
     }
 
     interface ILink {
-        equityHolder: IEquityHolder,
+        equityHolder: admin.participants.IEquityHolder,
         plan: any,
         grant: any,
         entityId: number,

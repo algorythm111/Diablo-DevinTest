@@ -508,7 +508,7 @@
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
 
-                        angular.forEach(result, (value: IEquityHolder, key) => {
+                        angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
                             let link: recipients.ILink = {
                                 equityHolder: {
                                     id: value.id,

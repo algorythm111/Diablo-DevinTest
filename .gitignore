@@ -202,3 +202,6 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/Recipients/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentPackages/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentLinks/*.js
+
+# Participant stuff that's in TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.interfaces.js
