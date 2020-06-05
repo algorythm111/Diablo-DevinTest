@@ -72,6 +72,8 @@ using System.Data.Entity;
 using System.Diagnostics;
 using EM.Entities.CompanyContacts;
 using EM.Entities.CompanyContacts.Configurations;
+using EM.BusinessLogic.Interfaces;
+using EM.Entities.Repositories.Infrastructure;
 
 namespace EM.Entities
 {
@@ -1324,6 +1326,11 @@ namespace EM.Entities
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
+        }
+
+        public ISequence GetSequence(string sequenceName)
+        {
+            return new Sequence(this, sequenceName);
         }
     }
 }

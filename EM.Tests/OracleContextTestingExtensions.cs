@@ -1,38 +1,63 @@
-﻿using EM.Entities;
+﻿using EM.BusinessLogic.Interfaces;
+using EM.Entities;
 using EM.Utilities.Extensions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Dynamic;
 using System.Linq;
 
 namespace EM.Tests
 {
     static class OracleContextTestingExtensions
     {
-        public static IOracleContext WithData<T>(this IOracleContext db, Func<IOracleContext, DbSet<T>> exp, params T[] items)
+        public static IOracleContext WithMockData<T>(this IOracleContext db, Func<IOracleContext, DbSet<T>> exp, params T[] items)
             where T : class
         {
-            return db.WithData(exp, items.ToList());
+            return db.WithMockData(exp, items.ToList());
         }
 
-        public static IOracleContext WithData<T>(this IOracleContext db, Func<IOracleContext, DbSet<T>> exp, ICollection<T> data)
+        public static IOracleContext WithMockData<T>(this IOracleContext db, Func<IOracleContext, DbSet<T>> exp, ICollection<T> data)
             where T : class
         {
-            DbSet<T> dbSet = MockDbSet(data);
+            DbSet<T> dbSet = CreateMockDbSet(data);
             exp(db).Returns(dbSet);
             return db;
         }
 
-        private static DbSet<T> MockDbSet<T>(ICollection<T> data)
+        public static IOracleContext WithMockSequence(this IOracleContext db, string sequencename, decimal start = 1)
+        {
+            ISequence seq = CreateMockSequence(sequencename, start);
+            db.GetSequence(sequencename).Returns(seq);
+            return db;
+        }
+
+        public static ISequence CreateMockSequence(string name, decimal start)
+        {
+            decimal value = start;
+            ISequence seq = Substitute.For<ISequence>();
+            seq.Name.Returns(name);
+            seq.GetNextVal().Returns(_ => value++);
+            return seq;
+        }
+
+        /// <summary>
+        /// Mocks a DbSet using a collection. DISCLAIMER: You must mock all the DbSets, navigation properties, and object properties you intend to use.
+        /// Navigation properties will not be set automagically like a real EF context. Remember, YOU ARE TESTING USING LINQ TO OBJECTS!
+        /// 
+        /// <para>Mocked methods: Add(), AddRange(), Remove(), RemoveRange()</para>
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        public static DbSet<T> CreateMockDbSet<T>(ICollection<T> data)
             where T : class
         {
             DbSet<T> dbSet = Substitute.For<DbSet<T>, IQueryable<T>>();
 
             var queryable = dbSet as IQueryable<T>;
             IQueryable<T> qData = data.AsQueryable();
+
             queryable.Provider.Returns(qData.Provider);
             queryable.Expression.Returns(qData.Expression);
             queryable.ElementType.Returns(qData.ElementType);

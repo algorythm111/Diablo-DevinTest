@@ -35,6 +35,7 @@ using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
 using EM.Entities.CompanyContacts;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities
 {
@@ -502,5 +503,8 @@ namespace EM.Entities
         Database Database { get; }
         DbChangeTracker ChangeTracker { get; }
         void Dispose();
+
+        // Get an abstraction for a sequence
+        ISequence GetSequence(string sequenceName);
     }
 }
