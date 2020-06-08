@@ -50,7 +50,6 @@ namespace EM.DTO.Plans
         public int SharePrecision { get; set; }
         public string PiuVestingType { get; set; }
         public string PiuDistributionMethod { get; set; }
-        public bool PiuIncludeInCapTable { get; set; }
         public bool PiuWithholdDistAtPayout { get; set; }
         public bool PiuReq100PctVesting { get; set; }
         public string PiuCashDistAccountingType { get; set; } // enum
