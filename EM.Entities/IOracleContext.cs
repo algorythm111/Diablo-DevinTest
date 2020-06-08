@@ -35,7 +35,6 @@ using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
 using EM.Entities.CompanyContacts;
-using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities
 {

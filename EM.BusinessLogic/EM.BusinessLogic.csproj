@@ -497,7 +497,6 @@
     <Compile Include="Features\Interface\IFeatureService.cs" />
     <Compile Include="Features\ProfitInterestFeature.cs" />
     <Compile Include="Interfaces\IPartnerAPIClientFactory.cs" />
-    <Compile Include="Interfaces\ISequence.cs" />
     <Compile Include="Interfaces\Persistence\ICompanyContactRepository.cs" />
     <Compile Include="Interfaces\Persistence\IContactInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />

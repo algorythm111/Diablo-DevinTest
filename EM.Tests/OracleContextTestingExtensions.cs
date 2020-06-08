@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces;
-using EM.Entities;
+﻿using EM.Entities;
 using EM.Utilities.Extensions;
 using NSubstitute;
 using System;

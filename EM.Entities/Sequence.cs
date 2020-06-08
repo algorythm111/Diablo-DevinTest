@@ -1,7 +1,6 @@
-﻿using EM.BusinessLogic.Interfaces;
-using System.Linq;
+﻿using System.Linq;
 
-namespace EM.Entities.Repositories.Infrastructure
+namespace EM.Entities
 {
     internal class Sequence : ISequence
     {

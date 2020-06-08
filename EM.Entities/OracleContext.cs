@@ -72,8 +72,6 @@ using System.Data.Entity;
 using System.Diagnostics;
 using EM.Entities.CompanyContacts;
 using EM.Entities.CompanyContacts.Configurations;
-using EM.BusinessLogic.Interfaces;
-using EM.Entities.Repositories.Infrastructure;
 
 namespace EM.Entities
 {
