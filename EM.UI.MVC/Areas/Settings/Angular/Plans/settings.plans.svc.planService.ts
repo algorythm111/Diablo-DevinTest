@@ -606,7 +606,6 @@
                 me.planDetail.taxElectionText.submitTaxElectionText = "By selecting Submit Elections, I agree that the company may process tax payments for my restricted awards as shown below.";
                 me.planDetail.piuVestingType = PiuVestingType.TimeBased;
                 me.planDetail.piuDistributionMethod = PiuDistributionMethod.Unspecified;
-                me.planDetail.piuIncludeInCapTable = false;
                 me.planDetail.piuWithholdDistributionAtPayout = false;
                 me.planDetail.piuReq100PctVesting = false;
                 me.planDetail.piuCashDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;

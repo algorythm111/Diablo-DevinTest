@@ -182,9 +182,6 @@ namespace EM.Entities.Plans
         public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
 
         [StringLength(1)]
-        public string PIUINCLUDEINCAPTABLE { get; set; } // Y/N
-
-        [StringLength(1)]
         public string PIUWITHHOLDDISTATPAYOUT { get; set; } // Y/N
 
         [StringLength(1)]
