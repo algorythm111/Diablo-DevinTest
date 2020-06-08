@@ -20,7 +20,7 @@
     interface ILink {
         equityHolder: admin.participants.IEquityHolder,
         plan: any,
-        grant: any,
+        grant: admin.grants.IGrant,
         entityId: number,
         Id: number,
         type: recipients.RecipientLinkType

@@ -24,7 +24,7 @@
 
         interface IGrantSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
-            selectedRows: [],
+            selectedRows: admin.grants.IGrant[],
         }
 
         class GrantSelectorListDirective implements ng.IController {

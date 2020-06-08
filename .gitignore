@@ -206,3 +206,6 @@ EM.Services/EM.Services.XML
 
 # Participant stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.interfaces.js
+
+# Grant stuff that's in TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.interfaces.js

@@ -582,14 +582,20 @@
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
 
-                        angular.forEach(result, (value: any, key) => {
+                        angular.forEach(result, (value: admin.grants.IGrant, key) => {
                             let link: recipients.ILink = {
                                 equityHolder: null,
                                 plan: null,
                                 grant: {
+                                    awardNumber: value.awardNumber,
+                                    awardType: value.awardType,
+                                    grantDate: value.grantDate,
+                                    grantStatus: value.grantStatus,
+                                    id: value.id,
+                                    planName: value.planName,                                   
                                     equityHolder: {
                                         displayName: value.equityHolder.displayName,
-
+                                        equityHolderCode: value.equityHolder.equityHolderCode
                                     }
                                 },
                                 entityId: value.id,
