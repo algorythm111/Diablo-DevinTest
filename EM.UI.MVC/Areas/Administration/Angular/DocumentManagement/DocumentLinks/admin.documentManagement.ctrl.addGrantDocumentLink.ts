@@ -7,7 +7,7 @@
 
         class DocumentManagementAddGrantLinkController implements ng.IController {
             vm: {
-                grantSelectedRows: []
+                grantSelectedRows: admin.grants.IGrant[]
             };
             actions: {
                 closeModal: () => void,

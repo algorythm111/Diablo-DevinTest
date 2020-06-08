@@ -12,12 +12,11 @@
                     "$scope",
                     "uiGridConstants",
                     "$q",
-                    "gatewaySvc",
                     "$sessionStorage",
                     "$localStorage",
-                    "admin.documentManagement.selectorDirectives.directiveGateway",
-                    ($scope, uiGridConstants, $q, gatewaySvc, $sessionStorage, $localStorage, directiveGateway) =>
-                        new GrantSelectorListDirective($scope, uiGridConstants, $q, gatewaySvc, $sessionStorage, $localStorage, directiveGateway)],
+                    "admin.documentManagement.selectorDirectives.directiveService",
+                    ($scope, uiGridConstants, $q, $sessionStorage, $localStorage, directiveService) =>
+                        new GrantSelectorListDirective($scope, uiGridConstants, $q, $sessionStorage, $localStorage, directiveService)],
                 controllerAs: 'ctrl',
             };
         }]);
@@ -30,12 +29,12 @@
         class GrantSelectorListDirective implements ng.IController {
 
             vm: {
-                columnDefs: any[],
+                columnDefs: settings.company.contacts.IColumnDefinition[],
                 awardTypes: string[],
                 serverFilters: any,
                 grantsLoaded: number,
                 awardsLoaded: number,
-                actionList: any,
+                actionList: settings.company.contacts.ICallbackAction[],
                 dataPager: any
             }
 
@@ -43,23 +42,20 @@
                 getDataPager: () => void,
                 dataTransformer: () => void,
                 addSelectedGrants: () => void
-                formatShareNumber: () => void
             }
 
             constructor(
                 private $scope: IGrantSelectorListDirectiveScope,
                 private uiGridConstants: any,
                 private $q: ng.IQService,
-                private gatewaySvc: any,
                 private $sessionStorage: any,
                 private $localStorage: any,
-                private directiveGateway: IDirectiveGateway) {
+                private directiveService: IDirectiveService) {
 
                 this.actions = {
                     getDataPager : this.getDataPager.bind(this),
                     dataTransformer : this.dataTransformer.bind(this),
-                    addSelectedGrants: this.addSelectedGrants.bind(this),
-                    formatShareNumber: this.formatShareNumber.bind(this)
+                    addSelectedGrants: this.addSelectedGrants.bind(this)
                 }
 
                 this.vm = {
@@ -75,15 +71,15 @@
                             { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
                             { field: 'grantPrice', displayName: 'GRANT PRICE', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
                             { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
-                            { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
                             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
-                            { field: 'sharesVested', displayName: 'SHARES VESTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'sharesReleased', displayName: 'SHARES RELEASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'cancelledShares', displayName: 'OPTIONS / SHARES CANCELLED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() }, // number of shares granted - sharebalance, 
-                            { field: 'shareBalance', displayName: 'OUTSTANDING', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'exercisableShares', displayName: 'EXERCISABLE SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() }, //Exercisable Shares Vested
+                            { field: 'sharesVested', displayName: 'SHARES VESTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'sharesReleased', displayName: 'SHARES RELEASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'cancelledShares', displayName: 'OPTIONS / SHARES CANCELLED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }, // number of shares granted - sharebalance, 
+                            { field: 'shareBalance', displayName: 'OUTSTANDING', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'exercisableShares', displayName: 'EXERCISABLE SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }, //Exercisable Shares Vested
                             { field: 'employeeAwardAccountingMethod', displayName: 'ACCOUNTING METHOD', visible: false },
                             { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
@@ -98,7 +94,7 @@
                             { field: 'suspenseEffectiveDate', displayName: 'SUSPENSE EFFECTIVE DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { field: 'suspenseReleaseDate', displayName: 'SUSPENSE RELEASE DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { field: 'expirationDate', displayName: 'EXPIRATION DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                            { field: 'cancelledShares', displayName: 'CANCELLED SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'cancelledShares', displayName: 'CANCELLED SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
                             { field: 'planProvisionOverride.allowEarlyExercise', displayName: 'ALLOW EARLY EXERCISE', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
                             { field: 'planProvisionOverride.requireExerciseApproval', displayName: 'REQUIRE EXERCISE APPROVAL', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
                             { field: 'marketPriceAtAward', displayName: 'MARKET PRICE AT GRANT', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
@@ -110,10 +106,10 @@
                             { field: 'minimumPerformanceFactor', displayName: 'MIN PERF FACTOR', visible: false, type: 'number' },
                             { field: 'maximumPerformanceFactor', displayName: 'MAX PERF FACTOR', visible: false, type: 'number' },
                             { field: 'performanceSchedule', displayName: 'PERFORMANCE SCHEDULE', visible: false },
-                            { field: 'targetSharesGranted', displayName: 'TARGET SHARES GRANTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'actualSharesEarned', displayName: 'ACTUAL SHARES EARNED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'sharesWithheldForTaxes', displayName: 'SHARES WITHHELD FOR TAXES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'targetSharesGranted', displayName: 'TARGET SHARES GRANTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'actualSharesEarned', displayName: 'ACTUAL SHARES EARNED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header'},
+                            { field: 'sharesWithheldForTaxes', displayName: 'SHARES WITHHELD FOR TAXES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header'},
                             { field: 'finalPerformanceFactor', displayName: 'FINAL PERFORMANCE FACTOR', visible: false, type: 'number' }
                         ],
                      awardTypes : [
@@ -128,7 +124,6 @@
                             displayName: "Add Selected",
                             action: this.actions.addSelectedGrants,
                             disabled: false,
-                            safeForReadOnly: false
                         }
                     ],
                     dataPager: null
@@ -206,7 +201,7 @@
                 if (pageNum == 1) {
                     this.vm.grantsLoaded = this.vm.awardsLoaded = 0;
                 }
-                var grantDataPromise = this.directiveGateway.getAllGrantsList(pageSize, this.vm.grantsLoaded, this.vm.awardsLoaded, asOfDate, filters, sort, loadAll);
+                var grantDataPromise = this.directiveService.getAllGrantsList(pageSize, this.vm.grantsLoaded, this.vm.awardsLoaded, asOfDate, filters, sort, loadAll);
                 grantDataPromise.then((result) => {
                     result.data.forEach((row) => {
                         if (["ISO", "NQSO", "PNQ", "CSAR", "SSAR"].indexOf(row.awardType) >= 0) {
@@ -241,11 +236,6 @@
                 });
                 return newData;
             }
-
-            private formatShareNumber () {
-                //return 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
-            }
-
         }
     })();
 }

@@ -277,6 +277,7 @@
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
                         this.vm.participantListGridOptions.data = [];
+                        this.vm.grantListGridOptions.data = [];
 
                         //set signer defaults
                         this.vm.newSigner = this.returnPlaceHolderSigner();
@@ -290,6 +291,7 @@
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
                         this.vm.participantListGridOptions.data = [];
+                        this.vm.grantListGridOptions.data = [];
 
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";
@@ -302,6 +304,7 @@
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
                         this.vm.participantListGridOptions.data = [];
+                        this.vm.grantListGridOptions.data = [];
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
@@ -502,7 +505,7 @@
                     size: 'bulk-edit',
                 });
                 modalInstance.result.then((result) => {
-                    if (result.length > 0) {
+                    if (result && result.length > 0) {
                         if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.EquityHolder) {
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
@@ -531,6 +534,7 @@
                                     firstName: value.firstName,
                                     lastName: value.lastName,
                                     displayName: value.displayName,
+                                    equityHolderCode: value.equityHolderCode,
                                     equityHolderCompanyInfo: {
                                         hireDate: value.equityHolderCompanyInfo.hireDate,
                                         relationship: value.equityHolderCompanyInfo.relationship,
@@ -560,8 +564,7 @@
                 });
 
                 modalInstance.result.then((result) => {
-                    console.log(result);
-                    if (result.length > 0) {
+                    if (result && result.length > 0) {
                         if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Grants) {
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
@@ -650,6 +653,13 @@
                                 this.vm.newPlaceHolderSigner.links.splice(index, 1);
                             }
                         });
+                        if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length === 0) {
+                            var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
+                            if (placeHolderSigner) {
+                                var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                                this.vm.package.recipients.splice(index, 1);
+                            }
+                        }
                         var alert = {
                             type: "success",
                             message: alertStr
@@ -726,12 +736,13 @@
                     }
                 }
                 else {
-                    if (this.vm.newPlaceHolderSigner.links.length > 0) {
+                    if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length > 0) {
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
                             this.vm.newPlaceHolderSigner.links = [];
                             this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                            this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                             if (placeHolderSigner) {
                                 var index = this.vm.package.recipients.indexOf(placeHolderSigner);

@@ -334,6 +334,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.details.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.deuVestingSchedule.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.dividendEquivalents.js" />
