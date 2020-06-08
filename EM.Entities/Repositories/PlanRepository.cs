@@ -180,6 +180,7 @@ namespace EM.Entities.Repositories
                     x =>
                         x.STOCKOPTIONPLANID == planId &&
                         x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .OrderBy(dt => dt.EMS_PLAN_FMV_DEFINITION_TYPE.SORTORDER)
                     .Select(x => new
                     {
                         BasisCode = x.FMVBASIS,
@@ -1002,7 +1003,6 @@ namespace EM.Entities.Repositories
                 entity.SHAREPRECISION = plan.SharePrecision;
                 entity.PIUVESTINGTYPE = translator.TranslatePiuVestingType(plan.PiuVestingType);
                 entity.PIUDISTRIBUTIONMETHOD = translator.TranslatePiuDistributionMethod(plan.PiuDistributionMethod);
-                entity.PIUINCLUDEINCAPTABLE = plan.PiuIncludeInCapTable ? "Y" : "N";
                 entity.PIUREQ100PCTVESTING = plan.PiuReq100PctVesting ? "Y" : "N";
                 entity.PIUWITHHOLDDISTATPAYOUT = plan.PiuWithholdDistAtPayout ? "Y" : "N";
                 entity.PIUCASHDISTACCOUNTINGTYPE = translator.TranslatePiuDistributionAccountingType(plan.PiuCashDistAccountingType);
@@ -1674,7 +1674,6 @@ namespace EM.Entities.Repositories
                     PiuVestingType = x.PIUVESTINGTYPE ?? "T",
                     PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                     PiuReq100PctVesting = x.PIUREQ100PCTVESTING ?? "N",
-                    PiuIncludeInCapTable = x.PIUINCLUDEINCAPTABLE ?? "N",
                     PiuWithholdDistAtPayout = x.PIUWITHHOLDDISTATPAYOUT ?? "N",
                     PiuCashDistAccountingType = x.PIUCASHDISTACCOUNTINGTYPE,
                     PiuCashDistAccountingMethod = x.PIUCASHDISTACCOUNTINGMETHOD,
@@ -1727,7 +1726,6 @@ namespace EM.Entities.Repositories
                 plan.ExercisePackage = entity.ExercisePackage;
                 plan.PiuVestingType = translator.TranslatePiuVestingType(entity.PiuVestingType);
                 plan.PiuDistributionMethod = translator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod ?? "");
-                plan.PiuIncludeInCapTable = entity.PiuIncludeInCapTable.ToBoolean();
                 plan.PiuReq100PctVesting = entity.PiuReq100PctVesting.ToBoolean();
                 plan.PiuWithholdDistAtPayout = entity.PiuWithholdDistAtPayout.ToBoolean();
                 plan.PiuCashDistAccountingType = translator.TranslatePiuDistributionAccountingType(entity.PiuCashDistAccountingType);

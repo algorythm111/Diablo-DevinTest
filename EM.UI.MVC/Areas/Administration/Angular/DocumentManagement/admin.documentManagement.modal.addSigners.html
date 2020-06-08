@@ -17,19 +17,19 @@
 <div class="modal-body">
     <div class="row">
         <div class="form form-group documentManagement-left-margin-padding">
-            <div class="radio radio-primary documentManagement-display-inline-block">
+            <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="particpantSignerSelection" name="particpantSignerSelection" ng-model="ctrl.vm.addSignerSource" value="EquityHolder" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsEnabled">Participant</label>
             </div>
-            <div class="radio radio-primary documentManagement-display-inline-block">
+            <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="ctrl.vm.addSignerSource" value="CompanyContact" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Company Contact</label>
             </div>
-            <div class="radio radio-primary documentManagement-display-inline-block" ng-if="ctrl.packageType === 'Signature'">
+            <div class="radio radio-primary documentManagement-display-inline-block-left-pad" ng-if="ctrl.packageType === 'Signature'">
                 <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="ctrl.vm.addSignerSource" value="DistributionGroup" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Distribution Group</label>
             </div>
-            <div class="radio radio-primary documentManagement-display-inline-block">
+            <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="newContactSelection" name="newContactSelection" ng-model="ctrl.vm.addSignerSource" value="NewContact" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">New Contact</label>
             </div>

@@ -3,16 +3,27 @@
     interface ISigner {
         firstName: string,
         lastName: string,
-        role: string,
-        authentication: string,
+        role: recipients.SignerRole,
+        authentication: recipients.AuthenticationType,
         email: string,
         phone: string,
         ordinal: number,
         isPlaceHolderSigner: boolean,
         isDistributionGroupSigner: boolean,
         isParticipantContact: boolean,
-        type: string,
-        EntityId: number
+        type: recipients.SignerSource,
+        entityId: number,
+        dynamicType: recipients.RecipientDynamicType,
+        links: ILink[]
+    }
+
+    interface ILink {
+        equityHolder: admin.participants.IEquityHolder,
+        plan: any,
+        grant: any,
+        entityId: number,
+        Id: number,
+        type: recipients.RecipientLinkType
     }
 
     //TODO(DocMgmt): Make this generic and update all consumers
@@ -32,6 +43,10 @@
 
         AttachmentTypeLookup: {
             [key: string]: IEnumDetail<AttachmentType>
+        }
+
+        RecepientDynamicTypeLookup: {
+            [key: string]: IEnumDetail<RecipientDynamicType>
         }
     }
 }

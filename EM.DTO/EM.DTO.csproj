@@ -293,6 +293,7 @@
     <Compile Include="Taxes\ExerciseTaxItemDTO.cs" />
     <Compile Include="Taxes\TaxItemRateDTO.cs" />
     <Compile Include="Taxes\TaxItemTransactionsDTO.cs" />
+    <Compile Include="Transactions\BaseProcessPerfAwardFiltersDTO.cs" />
     <Compile Include="Transactions\ExerciseAndEventDTO.cs" />
     <Compile Include="Transactions\FixOrderDTO.cs" />
     <Compile Include="Transactions\InterimAwardDTO.cs" />
@@ -396,6 +397,7 @@
     <Compile Include="Transactions\ProcessInterimSelectedAwardDTO.cs" />
     <Compile Include="Transactions\ProcessPerfAwardFiltersDTO.cs" />
     <Compile Include="Transactions\ProcessPerformanceAwardOptionsDTO.cs" />
+    <Compile Include="Transactions\ProcessPiuAwardFiltersDTO.cs" />
     <Compile Include="Transactions\ProcessSelectedRsAwardDTO.cs" />
     <Compile Include="Transactions\RestrictedStockEventDTO.cs" />
     <Compile Include="Transactions\SecurityTransactionDTO.cs" />
