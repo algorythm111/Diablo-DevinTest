@@ -647,6 +647,7 @@
     <Compile Include="ToDTO\LongShares\ToLotDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToSharesDepositConfirmedResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToTransactionDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToUtxLongSharesTransactionPptDto.cs" />
     <Compile Include="ToDTO\Lookup\ToExchangeRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryValueDTOProfile.cs" />
