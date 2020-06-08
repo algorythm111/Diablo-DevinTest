@@ -43,5 +43,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null);
         ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId);
         void CreateLongSharesEventError(int lotId, int eventId, int errorCode);
+        List<decimal> CreateBeginProcessingEvents(decimal[] lotIds);
     }
 }

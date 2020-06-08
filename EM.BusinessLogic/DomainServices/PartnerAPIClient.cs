@@ -256,7 +256,7 @@ namespace EM.BusinessLogic.DomainServices
                                 ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
                                 return;
                             }
-                            LogErrorResponse(outcome.Result, null, "error retry", false);
+                            LogErrorResponse(outcome.Result, null, "error retry", true);
                         });
             }
             else

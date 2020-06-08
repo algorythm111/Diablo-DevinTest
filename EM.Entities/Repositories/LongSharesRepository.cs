@@ -1931,6 +1931,45 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public List<decimal> CreateBeginProcessingEvents(decimal[] lotIds)
+        {
+            if (lotIds == null || !lotIds.Any())
+            {
+                return new List<decimal>(0);
+            }
+
+            string lotBeginProcEveryType = _lsEnumTranslator.TranslateLotEventType(LotEventType.BeginProcessing);
+            string queuedEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+
+            var lotsPendingProcessingEvent = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking().Where(l => lotIds.Contains(l.LOTID))
+                .LeftJoin(
+                    this.context.EMS_LONG_SHARES_EVENT_LOG.AsNoTracking().Where(el => el.EVENTTYPE == lotBeginProcEveryType),
+                    lot => lot.LOTID,
+                    el => el.LOTID,
+                    (lot, el) => new
+                    {
+                        lot,
+                        HasProcessingEvent = el != null
+                    })
+                .Where(x => !x.HasProcessingEvent)
+                .Select(x => x.lot)
+                .ToArray();
+
+            List<decimal> queuedLotIds = new List<decimal>(lotsPendingProcessingEvent.Length);
+            foreach (EMS_LONG_SHARES_LOT lot in lotsPendingProcessingEvent)
+            {
+                this.CreateLongSharesEventLog(lot, new EMS_LONG_SHARES_EVENT_LOG
+                {
+                    EVENTTYPE = lotBeginProcEveryType,
+                    EVENTSTATUS = queuedEventStatus,
+                    RETRYCOUNT = 0
+                });
+                queuedLotIds.Add(lot.LOTID);
+            }
+
+            return queuedLotIds;
+        }
+
         public virtual List<EMS_LONG_SHARES_LOT> GetImportedLots()
         {
             var lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Imported);

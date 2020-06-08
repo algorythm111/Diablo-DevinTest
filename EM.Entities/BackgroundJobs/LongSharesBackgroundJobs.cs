@@ -223,10 +223,13 @@ namespace EM.Entities.BackgroundJobs
                         .SelectMany(i => i.queuedEvents.Select(qe => qe.LOTID))
                         .Distinct()
                         .ToArray();
+                   var lotIds = GetLotsPendingProcessingNotification(batchLotIds);
 
-                    var lotIds = GetLotsPendingProcessingNotification(batchLotIds);
-                    // TODO insert pending processing notification lot event records
-                    
+                    List<decimal> queuedLotIds = this.longSharesRepository.CreateBeginProcessingEvents(lotIds);
+                    if (queuedLotIds.Any())
+                    {
+                        this.dbContext.SaveChanges();
+                    }
                     BackgroundJob.Enqueue<ILongSharesBackgroundJobs>(x => x.SendBeginProcessingNotification());
 
                 }
@@ -239,10 +242,17 @@ namespace EM.Entities.BackgroundJobs
 
         public void SendBeginProcessingNotification()
         {
-            Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = null;
-            // TODO pull companyIds from lots pending processing notification. Assert retries
+            string lotBeginProcEveryType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.BeginProcessing);
+            string queuedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            string errorEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
+            string requestedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
 
-            if (companyPendingLotsLkp == null || !companyPendingLotsLkp.Any())
+            Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = this.dbContext.EMS_LONG_SHARES_EVENT_LOG
+                .Where(el => el.EVENTTYPE == lotBeginProcEveryType && el.EVENTSTATUS == queuedEventStatus)
+                .GroupBy(el => el.EMS_LONG_SHARES_LOT.COMPANYID ?? 0, el => el)
+                .ToDictionary(grp => grp.Key, grp => grp.ToArray());
+
+            if (!companyPendingLotsLkp.Any())
             {
                 return;
             }
@@ -296,7 +306,7 @@ namespace EM.Entities.BackgroundJobs
 
                 // Create an instance of the PatnerAPIClient
                 var partnerApiClient = partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
-
+                int maxRetries = partnerApiClient.GetMaxApiRetries();
                 foreach (decimal companyId in partner.CompanyIds)
                 {
                     if (!companyPendingLotsLkp.TryGetValue(companyId, out EMS_LONG_SHARES_EVENT_LOG[] events))
@@ -317,24 +327,35 @@ namespace EM.Entities.BackgroundJobs
                         processingTask.Wait();
                         if (processingTask.Result)
                         {
-                            // TODO complete events
+                            foreach(var queuedEvent in events)
+                            {
+                                queuedEvent.EVENTSTATUS = requestedEventStatus;
+                            }
                         }
                         else
                         {
-                            HandleErrorResult(events);
+                            HandleErrorResult(events, maxRetries);
                         }
                     }
                     catch (Exception ex)
                     {
                         Log.Error($"Failed to send BeginProcessingNotification for {tickerSymbol}", ex);
-                        HandleErrorResult(events);
+                        HandleErrorResult(events, maxRetries);
                     }
+                    this.dbContext.SaveChanges();
                 }
             }
 
-            void HandleErrorResult(EMS_LONG_SHARES_EVENT_LOG[] events)
+            void HandleErrorResult(EMS_LONG_SHARES_EVENT_LOG[] events, int maxRetries)
             {
-                // TODO bump retry count, Error out event log entry if max is reached
+                foreach (var queuedEvent in events)
+                {
+                    queuedEvent.RETRYCOUNT++;
+                    if (queuedEvent.RETRYCOUNT >= maxRetries)
+                    {
+                        queuedEvent.EVENTSTATUS = errorEventStatus;
+                    }
+                }
             }
         }
 
@@ -361,6 +382,7 @@ namespace EM.Entities.BackgroundJobs
             string requestedLotEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             string rsLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.RSRelease);
             string esppLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.ESPP);
+            string lotBeginProcEveryType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.BeginProcessing);
 
             return this.dbContext.EMS_LONG_SHARES_EVENT_LOG
                 .AsNoTracking()
