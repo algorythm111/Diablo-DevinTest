@@ -38,7 +38,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 20,
                     Name = "The name 1",
-                    TemplateDocuments = new List<DocumentQuery>().AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>().AsQueryable(),
+                    PublicToParticipantPortal = false,
+                    CompanyId = 10
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -51,7 +53,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -64,7 +68,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -77,7 +83,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -90,7 +98,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -103,7 +113,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -116,7 +128,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -129,7 +143,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = true
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
@@ -150,10 +166,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
+                    CompanyId = 11,
+                    PublicToParticipantPortal = false
                 });
             }
-
             public static IEnumerable<object[]> ExerciseAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.ExerciseAcceptance);
             public static IEnumerable<object[]> GrantAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.GrantAcceptance);
             public static IEnumerable<object[]> SecurityIssueSelectorData() => GetDocumentPackageSelectorData(PackageType.SecurityCertificate);
@@ -1022,7 +1039,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
 
             }
-
             private static IEnumerable<object[]> GetDocumentPackageSelectorData(PackageType packageType)
             {
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
@@ -1142,8 +1158,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }, packageType);
             }
 
-
-
             [Theory]
             [MemberData(nameof(DistributionSelectorData))]
             [Trait("TestCategory", "UnitTest")]
@@ -1160,12 +1174,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Do<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.DistSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1196,12 +1205,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.ExerciseSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1232,12 +1236,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.GrantSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1268,12 +1267,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SecurityCertificateSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1304,12 +1298,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SeedCapitalSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1340,12 +1329,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Do<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(e => selector = e),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SignatureSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1375,15 +1359,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 SortDTO sortDTO = null;
 
                 List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>> filters = null;
-
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(),
                     Arg.Do<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(f => filters = f),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1497,12 +1475,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Any<Expression<Func<DistributionPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
-                    Arg.Any<Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>>>(),
+                    Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Do<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>(s => sorter = s))
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -1617,7 +1590,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalErrors = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Error),
                     TotalReleased = packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Processing && e.Status  != EnvelopeStatus.Voided),
                     CompanyId = (int)packageQuery.CompanyId,
-                    TotalEnvelopeCount =packageQuery.Envelopes.Count()
+                    TotalEnvelopeCount =packageQuery.Envelopes.Count(),
+                    PublicToParticipantPortal = packageQuery.PublicToParticipantPortal
                 }
             };
         }

@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Transactions;
 using EM.DTO.Transactions;
-using EM.Services.Mappings.FromDTO.Awards;
 
 namespace EM.Services.Mappings.FromDTO.Transactions
 {

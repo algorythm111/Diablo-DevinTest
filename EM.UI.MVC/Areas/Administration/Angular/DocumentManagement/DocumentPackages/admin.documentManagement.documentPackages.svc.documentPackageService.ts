@@ -4,32 +4,47 @@
             .service("admin.documentManagement.documentPackages.documentPackageService", [
                 "admin.documentManagement.documentPackages.documentPackageGateway",
                 "admin.documentmanagement.documentPackages.enumDetailLookup",
+                "admin.documentmanagement.contactinfo.enumDetailLookup",
                 "$q",
-                (gateway, enumDetailLookup, $q) => new documentPackageService(gateway, enumDetailLookup, $q)]);
+                (gateway, enumDetailLookup, recepientEnumDetailLookup, $q) => new documentPackageService(gateway, enumDetailLookup, recepientEnumDetailLookup, $q)]);
 
         class documentPackageService implements IDocumentPackageService {
             constructor(private gateway: IDocumentPackageGateway,
                 private enumDetailLookup: IEnumDetailsProvider,
+                private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
                 private $q: ng.IQService) {
 
             }
+
+            getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto> {
+                let defer = this.$q.defer<ng.IHttpResponse<IPackageDto>>();
+                let promise = this.gateway.getPackageSummary(packageId);
+                promise.then(response => {
+                    this.setAdditionalFields(response.data);
+                    defer.resolve(response);
+                })
+                return defer.promise;
+            }
+
             deletePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
                 return this.gateway.deletePackage(id);
             }
-            getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<IPackageDto[]> {
-                var defer = this.$q.defer<ng.IHttpResponse<IPackageDto[]>>();
-                var promise = this.gateway.getPackages(pageSize, page, filter, sort);
-                promise.then(r => {
-                    r.data.forEach(d => {
-                        d.lastModDateTime = new Date(d.lastModDateTime);
-                        d.linkedTypeDetails = d.linkedType == null ? null : this.enumDetailLookup.PackageLinkedTypeLookup[d.linkedType];
-                        d.packageTypeDetails = d.packageType == null ? null : this.enumDetailLookup.PackageTypeLookup[d.packageType];
-                        d.statusDetails = d.status == null ? null : this.enumDetailLookup.PackageStatusLookup[d.status];
-                    });
 
+            getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<IPackageDto[]> {
+                let defer = this.$q.defer<ng.IHttpResponse<IPackageDto[]>>();
+                let promise = this.gateway.getPackages(pageSize, page, filter, sort);
+                promise.then(r => {
+                    r.data.forEach(d => this.setAdditionalFields(d));
                     defer.resolve(r);
                 }).catch(e => defer.reject(e));
                 return defer.promise;
+            }
+
+            private setAdditionalFields(packageDto: IPackageDto) {
+                packageDto.lastModDateTime = new Date(packageDto.lastModDateTime);
+                packageDto.linkedTypeDetails = packageDto.linkedType == null ? null : this.recipientEnumDetailLookup.RecepientDynamicTypeLookup[packageDto.linkedType];
+                packageDto.packageTypeDetails = packageDto.packageType == null ? null : this.enumDetailLookup.PackageTypeLookup[packageDto.packageType];
+                packageDto.statusDetails = packageDto.status == null ? null : this.enumDetailLookup.PackageStatusLookup[packageDto.status];
             }
         }
     })();

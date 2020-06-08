@@ -16,11 +16,12 @@
         EquityHolder = "EquityHolder",
         CompanyContact = "CompanyContact",
         DistributionGroup = "DistributionGroup",
-        NewContact = "NewContact"
+        NewContact = "NewContact",
+        Dynamic = "Dynamic"
     }
 
     const enum AttachmentType {
-        Participants = "Participants",
+        EquityHolder = "EquityHolder",
         Grants = "Grants",
         Plans = "Plans",
         PublicToPortalUsers = "PublicToPortalUsers",
@@ -28,5 +29,27 @@
         GrantAcceptanceCode = "GrantAcceptanceCode",
         Securities = "Securities",
         SecurityIssues = "SecurityIssues"
+    }
+
+    const enum RecipientLinkType {
+        EquityHolder = "EquityHolder",
+        Exercise = "Exercise",
+        GrantPackageCode = "GrantPackageCode",
+        Plan = "Plan",
+        RsAward = "RsAward",
+        Security = "Security",
+        SecurityIssue = "SecurityIssue",
+        SeedCapitalIssue = "SeedCapitalIssue",
+        StockOption =  "StockOption"
+    }
+
+    const enum RecipientDynamicType {
+        LinkedEquityHolders = "LinkedEquityHolders",
+        LinkedGrantPackageCodes = "LinkedGrantPackageCodes",
+        LinkedGrants = "LinkedGrants",
+        LinkedPlans = "LinkedPlans",
+        LinkedSecurities = "LinkedSecurities",
+        LinkedSecurityIssues = "LinkedSecurityIssues",
+        LinkedSeedCapitalIssues = "LinkedSeedCapitalIssues"
     }
 }

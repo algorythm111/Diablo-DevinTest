@@ -17,6 +17,11 @@ namespace EM.BusinessLogic.Transactions
         {
             return eventRepository.ProcessRestrictedAwards(companyId, userId, this);
         }
+        
+        public ISaveAwardsProcessingResult ProcessPIUAwards(IEventRepository eventRepository, int companyId, int userId)
+        {
+            return eventRepository.ProcessRestrictedAwards(companyId, userId, this, true);
+        }
 
     }
 }

@@ -1,10 +1,12 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     export interface IDocumentPackageService {
+        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
+        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
@@ -15,7 +17,7 @@
         status: PackageStatus[];
         totalCompleted: number[];
         totalReleased: number[];
-        linkedType: PackageLinkedType[];
+        linkedType: recipients.RecipientDynamicType[];
         templateDocumentCounts: number[];
         totalErrors: number[];
         effectiveDate: Date[];
@@ -29,6 +31,7 @@
         lastModDateTime: string | Date;
         lastModUserId: number;
         effectiveDate: string | Date;
+        publicToParticipantPortal: boolean;
     }
 
     export interface IPackageDto extends IPackageBaseDto {
@@ -41,13 +44,12 @@
 
         packageTypeDetails: recipients.IEnumDetail<PackageType>;
         statusDetails: recipients.IEnumDetail<PackageStatus>;
-        linkedTypeDetails: recipients.IEnumDetail<PackageLinkedType>;
+        linkedTypeDetails: recipients.IEnumDetail<recipients.RecipientDynamicType>;
     }
 
     export interface IPackageDetailDto extends IPackageBaseDto {
         documents: IDocument[],
         recipients: admin.documentManagement.recipients.ISigner[],
-        docLinks: IDocumentLink[],
         setSigningOrder: boolean
     }
 
@@ -58,10 +60,6 @@
 
         PackageStatusLookup: {
             [key: string]: recipients.IEnumDetail<PackageStatus>
-        }
-
-        PackageLinkedTypeLookup: {
-            [key: string]: recipients.IEnumDetail<PackageLinkedType>
         }
     }
 }

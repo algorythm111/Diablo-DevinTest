@@ -21,6 +21,7 @@
         vm.responseAsByteArray = true;
         vm.rsEvent = {};
         vm.rsEventId = 0;
+        vm.isPerformancePiu = false;
         
         vm.getparticipantList = function (searchTerm) {
             if (searchTerm === undefined) {
@@ -498,6 +499,13 @@
                 else if (vm.transactionType === 'Performance Event') {
                     grantDetailsPromise = vm.getPerfAward(result.awardId);
                 }
+                else if (vm.transactionType === 'PIU Event' && !vm.isPerformancePiu) {
+                    grantDetailsPromise = vm.getRSAward(result.awardId);
+                }
+                else if (vm.transactionType === 'PIU Event' && vm.isPerformancePiu) {
+                    grantDetailsPromise = vm.getPerfAward(result.awardId);
+                }
+
                 var promises = [];
                 var equityholderPromise = vm.getEquityholderDetails(result.equityholderId);
                 promises.push(grantDetailsPromise);
@@ -512,7 +520,7 @@
                         vm.rsEvent.netSharesIssued = vm.rsEvent.grossShares -
                         (!vm.rsEvent.sharesWithheldForTaxes ? 0 : vm.rsEvent.sharesWithheldForTaxes);
 
-                        if (vm.transactionType === 'Performance Event') {
+                        if (vm.transactionType === 'Performance Event' || (vm.transactionType === 'PIU Event' && vm.isPerformancePiu)) {
                             if (results[0].performanceAwardType === 'Banking') {
                                 var cycleIncremental = 0;
                                 var cycleCancelled = 0;
