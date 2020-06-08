@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public interface ILinkedEquityHolderQueryContainer<T>
     {
-        Expression<Func<LinkedEquityHolderQuery, T>> EnvelopeSelector { get; }
+        Func<IQueryable<LinkedEquityHolderQuery>, IQueryable<T>> EnvelopeSelector { get; }
     }
 }

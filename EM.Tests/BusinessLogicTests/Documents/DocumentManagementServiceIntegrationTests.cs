@@ -4,6 +4,7 @@ using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
@@ -21,6 +22,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
     public class DocumentManagementServiceIntegrationTests : BaseTest
     {
         const int companyId = 153323;
+        const int equityHolderId = 5470496;
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
@@ -68,8 +70,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             var result = DocumentManagementService.CreatePackage(package, 0, 153962);
         }
 
-        //[Fact(Skip = "Data Generator")]
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GenerateGetData()
         {
@@ -77,6 +79,52 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 .ToList();
             string json = JsonConvert.SerializeObject(packages);
             File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json"), json);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GenerateLinkedEquityHolderEnvelopeData()
+        {
+            var results = this.DocumentManagementService.CreatePackage(new SignaturePackage()
+            {
+                CompanyId = companyId,
+                Description= "Signature Envelopes",
+                Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
+                Id = 0,
+                IsValid = true,
+                Name= "Signature Package With Linked Equity Holder",
+                Recipients = new List<IRecipient>()
+                {
+                    new DynamicRecipient()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        DynamicType= RecipientDynamicType.LinkedEquityHolders,
+                        Ordinal = 1,
+                        Role = RecipientRole.Signer,
+                        Links = new List<ILink>()
+                        {
+                            new EquityHolderLink()
+                            {
+                                EquityHolderId = equityHolderId
+                            }
+                        }
+                    },
+                    new DistributionGroupRecipient()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        DistributionGroupId = 4527243
+                    }
+                }
+            }, 0, companyId);
+
+            results.Errors.Should().BeEmpty();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetLinkedEquityHolderEnvelopes()
+        {
+            (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) = this.DocumentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, 156, 50, 1);
         }
 
         [Theory]
@@ -773,7 +821,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new EquityHolderLink()
                     {
-                        EquityHolderId = 5470496
+                        EquityHolderId = equityHolderId
                     }
                 }
             };
@@ -879,7 +927,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return new EquityHolderRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
-                EquityHolderId = 5470496,
+                EquityHolderId = equityHolderId,
                 Ordinal = ordinal,
                 Role = RecipientRole.Signer
             };

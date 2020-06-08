@@ -1,4 +1,5 @@
 ﻿using AutoMapper.Mappers;
+using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -1575,7 +1576,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     MiddleName = "eq middle Name",
                     Relationship = "A relationship",
                     Subsidiaries = new List<LookupCategoryQuery>().AsQueryable(),
-                    TerminationDate = DateTime.Now.AddDays(5)
+                    TerminationDate = DateTime.Now.AddDays(5),
+                    CompanyContacts = new List<CompanyContactQuery>().AsQueryable(),
+                    EquityHolderId = 1,
+                    PackageCompanyContactRecipients = new List<RecipientQuery>().AsQueryable(),
+                    PackageEquityHolderRecipients = new List<RecipientQuery>().AsQueryable(),
+                    PackageDistributionGroupRecipients = new List<RecipientQuery>().AsQueryable(),
+                    PackageEnvelopes = new List<EnvelopeQuery>().AsQueryable()
                 });
                 yield return GetExpectedLinkedEquityHolderEnvelopeDTO(new LinkedEquityHolderQuery()
                 {
@@ -1602,7 +1609,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         new LookupCategoryQuery(){AsOfDate = DateTime.Now, Value = "S1"}
                     }.AsQueryable(),
-                    TerminationDate = DateTime.Now.AddDays(-5)
+                    TerminationDate = DateTime.Now.AddDays(-5),
+                    CompanyContacts = new List<CompanyContactQuery>().AsQueryable(),
+                    EquityHolderId = 2,
+                    PackageCompanyContactRecipients = new List<RecipientQuery>()
+                    {
+                            new RecipientQuery(){CompanyContact = new CompanyContactQuery(){ CompanyContactInfo = new CompanyContactInfoQuery(){ EmailAddress = "Email", CellPhone = "123"}}}
+                    }.AsQueryable(),
+                    PackageEquityHolderRecipients = new List<RecipientQuery>().AsQueryable(),
+                    PackageDistributionGroupRecipients = new List<RecipientQuery>().AsQueryable(),
+                    PackageEnvelopes = new List<EnvelopeQuery>().AsQueryable()
                 });
                 yield return GetExpectedLinkedEquityHolderEnvelopeDTO(new LinkedEquityHolderQuery()
                 {
@@ -2535,8 +2551,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
 
-            private static object[] GetExpectedLinkedEquityHolderEnvelopeDTO(LinkedEquityHolderQuery linkedEquityHolderQuery)
+            private static object[] GetExpectedLinkedEquityHolderEnvelopeDTO( LinkedEquityHolderQuery linkedEquityHolderQuery)
             {
+                //EnvelopeStatus status;
+                //if (packageDtoQuery.PackageType == PackageType.Distribution)
+                //{
+                //    status = packageDtoQuery.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released;
+                //}
+                //else
+                //{
+                //    var envelopes = linkedEquityHolderQuery.PackageEnvelopes.Where(pe => pe.Recipients.Any(r => r.EquityHolderId == linkedEquityHolderQuery.EquityHolderId &&
+                //        r.RecipientDynamicType == RecipientDynamicType.LinkedEquityHolders));
+
+                //    if (envelopes.Any())
+                //    {
+                //        status = envelopes.OrderBy(e => e.Status == EnvelopeStatus.Voided ? 1 : 0).FirstOrDefault().Status;
+                //    }
+                //    else
+                //    {
+                //        status = EnvelopeStatus.Completed;
+                //        //status = linkedEquityHolderQuery.PackageCompanyContactRecipients
+                //        //        .Union(linkedEquityHolderQuery.PackageDistributionGroupRecipients)
+                //        //        .Union(linkedEquityHolderQuery.PackageEquityHolderRecipients)
+                //        //        .Union(new List<RecipientQuery>(){new RecipientQuery{AuthType= linkedEquityHolderQuery.equi)
+                //    }
+                //}
+
+
                 return new object[]
                 {
                     linkedEquityHolderQuery,
@@ -2554,7 +2595,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         MiddleName = linkedEquityHolderQuery.MiddleName,
                         Relationship = linkedEquityHolderQuery.Relationship,
                         Subsidiary = linkedEquityHolderQuery.Subsidiaries.Where(d => d.AsOfDate <=DateTime.Now).OrderByDescending(d => d.AsOfDate).FirstOrDefault()?.Value,
-                        TerminationDate = linkedEquityHolderQuery.TerminationDate
+                        TerminationDate = linkedEquityHolderQuery.TerminationDate,
+                        Status = ""
                     }
                 };
             }
@@ -2572,9 +2614,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<LinkedEquityHolderQuery, LinkedEquityHolderEnvelopeDTO>> selector = null;
+                Func<IQueryable<LinkedEquityHolderQuery>, IQueryable<LinkedEquityHolderEnvelopeDTO>> selector = null;
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
-                documentManagementRepository.GetLinkedEquityHolderEnvelopes<LinkedEquityHolderEnvelopeDTO>(companyId, packageId, pageSize, page,
+                documentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, packageId, pageSize, page,
                     Arg.Do<ILinkedEquityHolderQueryContainer<LinkedEquityHolderEnvelopeDTO>>(qc => selector = qc.EnvelopeSelector),
                     Arg.Any<List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>>>(),
                     Arg.Any<Func<IQueryable<LinkedEquityHolderEnvelopeDTO>, IQueryable<LinkedEquityHolderEnvelopeDTO>>>())
@@ -2585,7 +2627,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                selector.Compile()(data).Should().BeEquivalentTo(expected);
+                selector(new List<LinkedEquityHolderQuery>() { data }.AsQueryable())
+                    .Should()
+                    .ContainSingle()
+                    .Which
+                    .Should()
+                    .BeEquivalentTo(expected);
             }
 
             [Theory]

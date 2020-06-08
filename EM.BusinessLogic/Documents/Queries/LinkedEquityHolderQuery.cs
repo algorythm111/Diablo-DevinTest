@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Lookup.Qeries;
+﻿using EM.BusinessLogic.CompanyContacts.Queries;
+using EM.BusinessLogic.Lookup.Qeries;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,9 +18,15 @@ namespace EM.BusinessLogic.Documents.Queries
         public string EquityHolderStatus { get; set; }
         public DateTime? HireDate { get; set; }
         public DateTime? TerminationDate { get; set; }
+        public int EquityHolderId { get; set; }
         public IQueryable<LookupCategoryQuery> JobTitles { get; set; }
         public IQueryable<LookupCategoryQuery> Departments { get; set; }
         public IQueryable<LookupCategoryQuery> ExperienceGroups { get; set; }
         public IQueryable<LookupCategoryQuery> Subsidiaries { get; set; }
+        public IQueryable<EnvelopeQuery> PackageEnvelopes { get; set; }
+        public IQueryable<RecipientQuery> PackageCompanyContactRecipients { get; set; }
+        public IQueryable<RecipientQuery> PackageDistributionGroupRecipients { get; set; }
+        public IQueryable<RecipientQuery> PackageEquityHolderRecipients { get; set; }
+        public IQueryable<CompanyContactQuery> CompanyContacts { get; set; }
     }
 }
