@@ -165,7 +165,7 @@ namespace admin.grants {
                         { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
                         { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
                         { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
-                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, filters: [{}, { term: new Date() }] },
+                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
                         { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
                         { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
                         { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
@@ -410,7 +410,6 @@ namespace admin.grants {
                     const eventFilters = JSON.stringify(this.processEventsFilters);
                     const getPromise = this.grantService.getRecordsForPiuEvents(eventFilters);
                     getPromise.then(rsAwards => {
-                        this.marketPriceDates = [];
                         const dateLookup: IDateHash = {};
                         let marketPriceDates = [];
                         this.uiAlertsService.clearAlerts();
@@ -424,23 +423,15 @@ namespace admin.grants {
                             this.isFilterDisabled = this.showRecords;
 
                             if (this.grantService.processAward.isWithoutMarketPrice) {
-                                if ([0].indexOf(this.grantService.selectedEventType) >= 0) {
-                                    const col = _.findWhere<any, any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
-                                    if (col && col.filters) {
-                                        if (col.filters.length === 2 && this.grantService.processAward.isWithoutMarketPrice) {
-                                            const array = _.reject(this.grantService.processAward.marketPriceZeros, item => this.filterMarketPriceDates(item, col.filters[0].term, col.filters[1].term));
-                                            if (array.length > 0) {
-                                                marketPriceDates = this.getDatesFromArray(array);
-                                            }
+                                const col = _.findWhere<any, any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
+                                if (col && col.filters) {
+                                    if (col.filters.length === 2 && this.grantService.processAward.isWithoutMarketPrice) {
+                                        const array = _.reject(this.grantService.processAward.marketPriceZeros, item => this.filterMarketPriceDates(item, col.filters[0].term, col.filters[1].term));
+                                        if (array.length > 0) {
+                                            marketPriceDates = this.getDatesFromArray(array);
                                         }
-                                    } else {
-                                        marketPriceDates = this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
                                     }
                                 } else {
-                                    marketPriceDates = this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
-                                }
-
-                                if (this.grantService.processAward.isWithoutMarketPrice && marketPriceDates.length === 0) {
                                     marketPriceDates = this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
                                 }
                             }
@@ -455,9 +446,13 @@ namespace admin.grants {
                             // remove duplicates
                             marketPriceDates.forEach(date => {
                                 if (date && dateLookup[date.formatMMDDYYYY()]) {
-                                    this.marketPriceDates.push(date);
+                                    this.noMarketPriceErrorList.push(date);
                                 }
                             });
+
+                            if (this.noMarketPriceErrorList.length > 0) {
+                                this.noMarketPriceError = "No Market Price exists for the following date(s). Processing cannot occur until a Market Price has been entered for the following date(s):";
+                            }
 
                             // remove checkbox
                             this.grantService.processAward.awards.forEach(award => {
@@ -482,7 +477,6 @@ namespace admin.grants {
                     const processPerfAwardFilters = JSON.stringify(this.processEventsFilters);
                     const getPromise = this.grantService.getRecordsForPerfPiuEvents(processPerfAwardFilters);
                     getPromise.then(result => {
-                        this.marketPriceDates = [];
                         const modifiedRecords = this.constructErrorMessages(result.awards);
                         this.grantService.processPerformanceAward = result;
                         this.totalRecords = result.awards.length;

@@ -1,5 +1,5 @@
 ﻿<div class="container-fluid title-bar-container documentPackageDetail">
-    <div class="row title-bar row static-first-row">
+    <div class="row title-bar static-first-row">
         <div class="col-sm-10 pull-left">
             <h1>
                 <a href="/em/Administration/DocumentManagement/Index#/DocumentPackages" class="disabled-gray">Document Management</a>
@@ -13,9 +13,9 @@
         </div>
 
     </div>
-    <div class="row static-third-row">
+    <div ng-class="{'row static-third-row':!ctrl.vm.newPackage, 'row static-second-row': ctrl.vm.newPackage }">
         <!-- alerts -->
-        <div class="col-sm-6 col-sm-offset-3 part-detail-message-wrapper">
+        <div class="col-sm-6 col-sm-offset-3">
             <form-alert class="borderless"></form-alert>
         </div>
     </div>

@@ -211,6 +211,7 @@
     <Compile Include="Awards\VestingTemplate.cs" />
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
+    <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
@@ -502,6 +503,8 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
+    <Compile Include="LongShares\CompanyLotToUpdate.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />

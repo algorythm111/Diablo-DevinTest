@@ -9,7 +9,7 @@
             <br />
             <div class="card-body card-body-element-pad">
                 <div class="row">
-                    <div class="col-sm-4">
+                    <div class="col-sm-6">
                         <div class="form form-group">
                             <label class="control-label" for="packageName">PACKAGE NAME</label>
                             <input type="text"
@@ -21,7 +21,7 @@
                                    required />
                         </div>
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-6">
                         <div class="form form-group">
                             <label class="control-label" for="packageType">PACKAGE TYPE</label>
                             <select name="packageType" id="packageTypes" class="input-sm form-control"
@@ -34,7 +34,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div ng-class="{'col-sm-8': ctrl.vm.hasSigners,'col-sm-4': !ctrl.vm.hasSigners}">
+                    <div ng-class="{'col-sm-12': ctrl.vm.hasSigners,'col-sm-6': !ctrl.vm.hasSigners}">
                         <div class="form form-group">
                             <label class="control-label" for="packageDescription">DESCRIPTION</label>
                             <input type="text"
@@ -45,7 +45,7 @@
                                    ng-model="ctrl.vm.package.description" />
                         </div>
                     </div>
-                    <div class="col-sm-4" ng-if="ctrl.vm.package.packageType == 'Distribution'">
+                    <div class="col-sm-6" ng-if="ctrl.vm.package.packageType == 'Distribution'">
                         <div class="form form-group">
                             <label class="control-label" for="packageEffectiveDate">EFFECTIVE DATE</label>
                             <date-picker-input input-id="packageEffectiveDate"

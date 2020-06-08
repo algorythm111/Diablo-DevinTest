@@ -21,7 +21,7 @@ namespace EM.Tests.RepositoryTests
             decimal companyId = 108791;
             RoleEnum role = RoleEnum.Employee;
 
-            var result = LongSharesRepository.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
+            var result = LongSharesRepository.CancelLongShareSaleOrderByParticipant(orderId, equityHolderId, companyId, role);
 
             Assert.True(result.Successful);
         }

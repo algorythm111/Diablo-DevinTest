@@ -9,14 +9,9 @@
         ordinal: number
     }
 
-    interface IDocumentLink {
-        participantName: string,
-        equityHolderId: number,
-    }
-
     interface IAddSignerResult {
-        source: string,
-        participantSigners: any[],
+        source: recipients.SignerSource,
+        participantSigners: admin.participants.IEquityHolder[],
         contactSigners: settings.company.contacts.ICompanyContactVM[],
         distributionGroup: settings.company.dtos.ILookupValueDto,
         newContact: settings.company.contacts.IContact;
