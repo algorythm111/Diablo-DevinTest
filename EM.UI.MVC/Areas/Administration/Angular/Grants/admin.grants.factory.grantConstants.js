@@ -36,7 +36,8 @@
                 pssm: 'PSSM',
                 psum: 'PSUM',
                 cpsum: 'CPSUM',
-                pnq: 'PNQ'
+                pnq: 'PNQ',
+                piu: 'PIU'
             }
         };
     };

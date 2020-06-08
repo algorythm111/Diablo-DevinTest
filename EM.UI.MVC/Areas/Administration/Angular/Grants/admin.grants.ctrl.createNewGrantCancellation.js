@@ -208,12 +208,14 @@
                 return vm.constants.baseGrantType.option;
             } else if ([vm.constants.awardOrSecurityType.rsa, vm.constants.awardOrSecurityType.rsp,
                 vm.constants.awardOrSecurityType.rsu, vm.constants.awardOrSecurityType.crsu]
-                .indexOf(vm.grantService.grant.awardType) >= 0) {
+                .indexOf(vm.grantService.grant.awardType) >= 0 ||
+                (vm.constants.awardOrSecurityType.piu === vm.grantService.grant.awardType && vm.grantService.grant.piuVestingType === 'Time Based')) {
                 return vm.constants.baseGrantType.award;
             } else if ([vm.constants.awardOrSecurityType.pssb, vm.constants.awardOrSecurityType.psub,
                 vm.constants.awardOrSecurityType.cpsub, vm.constants.awardOrSecurityType.pssm,
                 vm.constants.awardOrSecurityType.psum, vm.constants.awardOrSecurityType.cpsum]
-                .indexOf(vm.grantService.grant.awardType) >= 0) {
+                .indexOf(vm.grantService.grant.awardType) >= 0 ||
+                (vm.grantService.grant.awardType === vm.constants.awardOrSecurityType.piu && vm.grantService.grant.piuVestingType === 'Performance Based')) {
                 return vm.constants.baseGrantType.perfAward;
             } else {
                 return vm.constants.baseGrantType.perfOption;
