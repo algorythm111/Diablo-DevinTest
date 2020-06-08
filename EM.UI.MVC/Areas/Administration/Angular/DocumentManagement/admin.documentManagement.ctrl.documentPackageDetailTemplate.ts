@@ -70,6 +70,7 @@
                 onHasSignersChanged: () => void,
                 onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
+                clearLinks: () => void,
             }
 
             constructor(private $scope: any,
@@ -116,6 +117,7 @@
                     onHasSignersChanged: this.onHasSignersChanged.bind(this),
                     onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
                     deleteSelectedRows: this.deleteSelectedRows.bind(this),
+                    clearLinks: this.clearLinks.bind(this),
                 };
 
                 this.selection = {
@@ -272,12 +274,11 @@
                     changeAccepted = true;
                     //common actions
                     this.uiAlertsService.clearAlerts();
+                    this.actions.clearLinks();
                     if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.participantListGridOptions.data = [];
-                        this.vm.grantListGridOptions.data = [];
 
                         //set signer defaults
                         this.vm.newSigner = this.returnPlaceHolderSigner();
@@ -290,8 +291,6 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.participantListGridOptions.data = [];
-                        this.vm.grantListGridOptions.data = [];
 
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";
@@ -303,8 +302,6 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
-                        this.vm.participantListGridOptions.data = [];
-                        this.vm.grantListGridOptions.data = [];
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
@@ -603,7 +600,6 @@
                                 },
                                 entityId: value.id,
                                 Id: null,
-                                //Is it only award? Is there a grant type??
                                 type: recipients.RecipientLinkType.RsAward
                             };
                             this.vm.newPlaceHolderSigner.links.push(link);
@@ -740,14 +736,7 @@
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
-                            this.vm.newPlaceHolderSigner.links = [];
-                            this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                            this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                            var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
-                            if (placeHolderSigner) {
-                                var index = this.vm.package.recipients.indexOf(placeHolderSigner);
-                                this.vm.package.recipients.splice(index, 1);
-                            }
+                            this.clearLinks();
                         })
                         confirmResult.finally(() => {
                             if (changeAccepted === false) {
@@ -755,6 +744,17 @@
                             }
                         })
                     }
+                }
+            }
+
+            private clearLinks() {
+                this.vm.newPlaceHolderSigner.links = [];
+                this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
+                if (placeHolderSigner) {
+                    var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                    this.vm.package.recipients.splice(index, 1);
                 }
             }
 
