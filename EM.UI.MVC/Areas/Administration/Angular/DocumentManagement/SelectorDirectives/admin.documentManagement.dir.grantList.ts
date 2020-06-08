@@ -1,6 +1,6 @@
 ﻿namespace admin.documentManagement.selectorDirectives {
     (function () {
-        angular.module('admin.documentManagement.selectorDirectives').directive('grantSelectorList', () => {
+        angular.module('admin.documentManagement.selectorDirectives').directive('grantSelectorList', [() => {
             return {
                 restrict: "E",
                 scope: {
@@ -9,19 +9,18 @@
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.grantList.html",
                 controller: [
+                    "$scope",
                     "uiGridConstants",
                     "$q",
                     "gatewaySvc",
                     "$sessionStorage",
                     "$localStorage",
-                    "$scope",
                     "admin.documentManagement.selectorDirectives.directiveGateway",
-                    (uiGridConstants, $q, gatewaySvc, $sessionStorage, $localStorage, $scope, directiveGateway) =>
-                    new GrantSelectorListDirective(uiGridConstants, $q, gatewaySvc, $sessionStorage, $localStorage, $scope, directiveGateway)],
+                    ($scope, uiGridConstants, $q, gatewaySvc, $sessionStorage, $localStorage, directiveGateway) =>
+                        new GrantSelectorListDirective($scope, uiGridConstants, $q, gatewaySvc, $sessionStorage, $localStorage, directiveGateway)],
                 controllerAs: 'ctrl',
-                bindToController: true
             };
-        });
+        }]);
 
         interface IGrantSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
@@ -47,12 +46,13 @@
                 formatShareNumber: () => void
             }
 
-            constructor(private uiGridConstants: any,
+            constructor(
+                private $scope: IGrantSelectorListDirectiveScope,
+                private uiGridConstants: any,
                 private $q: ng.IQService,
                 private gatewaySvc: any,
                 private $sessionStorage: any,
                 private $localStorage: any,
-                private $scope: IGrantSelectorListDirectiveScope,
                 private directiveGateway: IDirectiveGateway) {
 
                 this.actions = {
@@ -73,18 +73,17 @@
                             { field: 'suffix', displayName: 'SUFFIX', visible: false },
                             { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' } },
                             { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
-                            { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
+                            { field: 'grantPrice', displayName: 'GRANT PRICE', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
                             { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
-                            { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
                             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
-                            { field: 'sharesVested', displayName: 'SHARES VESTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'sharesReleased', displayName: 'SHARES RELEASED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'cancelledShares', displayName: 'OPTIONS / SHARES CANCELLED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() }, // number of shares granted - sharebalance, 
-                            { field: 'shareBalance', displayName: 'OUTSTANDING', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
-                            { field: 'exercisableShares', displayName: 'EXERCISABLE SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() }, //Exercisable Shares Vested
-                            // not visible at first
+                            { field: 'sharesVested', displayName: 'SHARES VESTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'sharesReleased', displayName: 'SHARES RELEASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'cancelledShares', displayName: 'OPTIONS / SHARES CANCELLED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() }, // number of shares granted - sharebalance, 
+                            { field: 'shareBalance', displayName: 'OUTSTANDING', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() },
+                            { field: 'exercisableShares', displayName: 'EXERCISABLE SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.actions.formatShareNumber() }, //Exercisable Shares Vested
                             { field: 'employeeAwardAccountingMethod', displayName: 'ACCOUNTING METHOD', visible: false },
                             { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
@@ -175,7 +174,7 @@
             }
 
             private addSelectedGrants() {
-                //console.log("directive scope selected rows: ", this.$scope.selectedRows);
+                console.log("directive scope selected rows: ", this.$scope.selectedRows);
                 this.$scope.onAddSelected();
             };
 
@@ -244,7 +243,7 @@
             }
 
             private formatShareNumber () {
-                return 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
+                //return 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
             }
 
         }

@@ -42,6 +42,8 @@
                 title: string,
                 categoryOptions: any,
                 participantListGridOptions: any,
+                grantListGridOptions: any,
+
                 selectedRows: recipients.ILink[],
             }
             selection: {
@@ -61,6 +63,7 @@
                 saveAndExit: () => void,
                 addSignerModal: () => void,
                 addEquityHolderDocumentLinkModal: () => void,
+                addGrantLinkModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
@@ -106,6 +109,7 @@
                     saveAndExit: this.saveAndExit.bind(this),
                     addSignerModal: this.addSignerModal.bind(this),
                     addEquityHolderDocumentLinkModal: this.addEquityHolderDocumentLinkModal.bind(this),
+                    addGrantLinkModal: this.addGrantLinkModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
@@ -189,11 +193,22 @@
                     participantListGridOptions: {
                         columnDefs: [
                             { field: "equityHolder.displayName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "equityHolder.id", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "equityHolder.equityHolderCode", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.relationship", displayName: "RELATIONSHIP", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
                             { field: "equityHolder.equityHolderCompanyInfo.terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
+                        ]
+                    },
+                    grantListGridOptions: {
+                        columnDefs: [
+                            { field: "grant.equityHolder.displayName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.equityHolder.equityHolderCode", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.awardNumber", displayName: "GRANT NUMBER", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.awardType", displayName: "GRANT TYPE", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
+                            { field: "grant.grantStatus", displayName: "GRANT STATUS", enableColumnMenu: false, type: "date", },
+                            { field: "grant.planName", displayName: "PLAN", enableColumnMenu: false, cellEditableCondition: false },
                         ]
                     },
                     selectedRows: [],
@@ -536,11 +551,65 @@
                 });
             }
 
+            private addGrantLinkModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantLinks.html',
+                    controller: 'adminDocMgmtAddGrantLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                });
+
+                modalInstance.result.then((result) => {
+                    console.log(result);
+                    if (result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Grants) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                ordinal: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                authentication: recipients.AuthenticationType.None,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedGrants,
+                                links: []
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        angular.forEach(result, (value: any, key) => {
+                            let link: recipients.ILink = {
+                                equityHolder: null,
+                                plan: null,
+                                grant: {
+                                    equityHolder: {
+                                        displayName: value.equityHolder.displayName,
+
+                                    }
+                                },
+                                entityId: value.id,
+                                Id: null,
+                                //Is it only award? Is there a grant type??
+                                type: recipients.RecipientLinkType.RsAward
+                            };
+                            this.vm.newPlaceHolderSigner.links.push(link);
+                        });
+                        this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    }
+                });
+            }
+
             private addLinks() {
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.addEquityHolderDocumentLinkModal();
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Grants) {
+                    this.addGrantLinkModal();
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
                 }
@@ -640,6 +709,7 @@
             }
 
             private onHasAttachmentsChanged() {
+                this.uiAlertsService.clearAlerts();
                 if (this.vm.hasDocumentAttachments) {
                     if (this.vm.package.recipients.filter(e => e.isDistributionGroupSigner === true).length > 0) {
                         this.uiAlertsService.addNewAlert({

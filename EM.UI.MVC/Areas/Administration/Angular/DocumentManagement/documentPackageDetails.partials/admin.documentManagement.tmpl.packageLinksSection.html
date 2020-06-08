@@ -27,7 +27,7 @@
             <div ng-if="ctrl.vm.addLinkDesriptionMessage" class="row">
                 <div class="col-sm-8"><div class="documentManagement-display-inline-block-left-pad"><span class="icon icon-med icon-circle-loop"></span></div><div class="documentManagement-display-inline-block">{{ctrl.vm.addLinkDesriptionMessage}}</div></div>
             </div>
-            <hr/>
+            <hr />
             <div class="row">
                 <div class="col-sm-8">
                     <div class="card-body-element-pad">
@@ -36,7 +36,7 @@
                 </div>
                 <div class="col-sm-4">
                     <div class="pull-right">
-                        Attach To 
+                        Attach To
                         <div class="form form-group documentManagement-display-inline-block" ng-if="ctrl.vm.package.packageType == 'Signature' || ctrl.vm.package.packageType == 'Distribution' ">
                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
                                     ng-model="ctrl.vm.attachmentType"
@@ -56,10 +56,18 @@
                 <hr class="documentManagement-divider" />
             </div>
 
-            <simple-list-page options="ctrl.vm.participantListGridOptions"
-                              selected="ctrl.vm.selectedRows"
-                              noRowClick="'true'"
-                              enablecheckboxremoved="true"></simple-list-page>         
+            <div ng-if="ctrl.vm.attachmentType === 'EquityHolder'">
+                <simple-list-page options="ctrl.vm.participantListGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
+            <div ng-if="ctrl.vm.attachmentType === 'Grants'">
+                <simple-list-page options="ctrl.vm.grantListGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
         </div>
     </div>
 </uib-accordion-group>
