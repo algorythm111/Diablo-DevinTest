@@ -11,9 +11,11 @@
         vm.baseType = function () {
             if (['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
                 return vm.constants.baseGrantType.option;
-            } else if (['RSA', 'RSP', 'RSU', 'CRSU'].indexOf(vm.grantService.grant.awardType) >= 0) {
+            } else if (['RSA', 'RSP', 'RSU', 'CRSU'].indexOf(vm.grantService.grant.awardType) >= 0 ||
+                (vm.grantService.grant.awardType === 'PIU' && vm.grantService.grant.piuVestingType === "Time Based")) {
                 return vm.constants.baseGrantType.award;
-            } else if (['PSSB', 'PSUB', 'CPSUB', 'PSSM', 'PSUM', 'CPSUM'].indexOf(vm.grantService.grant.awardType) >= 0) {
+            } else if (['PSSB', 'PSUB', 'CPSUB', 'PSSM', 'PSUM', 'CPSUM'].indexOf(vm.grantService.grant.awardType) >= 0 ||
+                (vm.grantService.grant.awardType === 'PIU' && vm.grantService.grant.piuVestingType === "Performance Based")) {
                 return vm.constants.baseGrantType.perfAward;
             } else {
                 return 'unknown';
