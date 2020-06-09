@@ -18,7 +18,7 @@
             vm: {
                 contactListActionList: settings.company.contacts.ICallbackAction[],
                 newContactActionList: settings.company.contacts.ICallbackAction[],
-                addSignerSource: string,
+                addSignerSource: recipients.SignerSource,
                 participantSelectedRows: [],
                 distributionGroups: settings.company.dtos.ILookupValueDto[],
                 selectedDistributionGroup: settings.company.dtos.ILookupValueDto,
@@ -36,7 +36,7 @@
                 addDistributionGroup: () => void,
                 onDistributionGroupSelect: (distributionGroup: settings.company.dtos.ILookupValueDto) => void,
                 contactFormFn: (form: ng.IFormController) => void;
-            };
+            };           
 
             constructor(
                 private docMgmtSvc: IDocumentManagementService,
@@ -75,7 +75,7 @@
                             disabled: false
                         }
                     ],
-                    addSignerSource : "P",
+                    addSignerSource: admin.documentManagement.recipients.SignerSource.EquityHolder,
                     participantSelectedRows: [],
                     distributionGroups: [],
                     selectedDistributionGroup: null,
@@ -105,36 +105,36 @@
 
 
             private addSelectedEquityholders() {
-                let signers: IAddSignerResult = {
+                let recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: this.vm.participantSelectedRows,
                     contactSigners: null,
                     distributionGroup: null,
                     newContact: null
                 };
-                this.$uibModalInstance.close(signers);
+                this.$uibModalInstance.close(recipients);
             };
 
             private addSelectedCompanyContacts() {
-                let signers: IAddSignerResult = {
+                let recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: null,
                     contactSigners: this.listVm.selectedContacts,
                     distributionGroup: null,
                     newContact: null
                 };
-                this.$uibModalInstance.close(signers);
+                this.$uibModalInstance.close(recipients);
             };
 
             private addDistributionGroup() {
-                let signers: IAddSignerResult = {
+                let recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: null,
                     contactSigners: null,
                     distributionGroup: this.vm.selectedDistributionGroup,
                     newContact: null
                 };
-                this.$uibModalInstance.close(signers);
+                this.$uibModalInstance.close(recipients);
             }
 
             private closeModal() {
@@ -172,14 +172,14 @@
                         });
                         this.detailsVm.contact = contact;
                         //Close modal
-                        let signers: IAddSignerResult = {
+                        let recipients: IAddSignerResult = {
                             source: this.vm.addSignerSource,
                             participantSigners: null,
                             contactSigners: null,
                             distributionGroup: null,
                             newContact: this.detailsVm.contact
                         };
-                        this.$uibModalInstance.close(signers);
+                        this.$uibModalInstance.close(recipients);
                     }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();
                         if (invalid) {

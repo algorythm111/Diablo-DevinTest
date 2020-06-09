@@ -93,7 +93,8 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "N") return IssueType.TransferredShares;
             if (code.ToUpper().Trim() == "C") return IssueType.ConvertibleDebtIssuance;
             if (code.ToUpper().Trim() == "F") return IssueType.SafeIssuance;
-            if (code.Trim().Equals("G", StringComparison.InvariantCultureIgnoreCase)) {
+            if (code.Trim().Equals("G", StringComparison.InvariantCultureIgnoreCase))
+            {
                 return IssueType.ConversionSecurity;
             }
             throw new ArgumentException($"Cannot translate {code} to a IssueType enum");
@@ -148,6 +149,7 @@ namespace EM.Entities.Helpers
             if (code == MarketPriceTransactionType.eGrantDateFMV) return "EGRANTPRICE";
             if (code == MarketPriceTransactionType.ePurchaseDate) return "PURCHASEDATE";
             if (code == MarketPriceTransactionType.eBeginOfPeriods) return "BEGINOFPERIODS";
+            if (code == MarketPriceTransactionType.PiuGrantDateFmv) return "PGRANTPRICE";
             throw new ArgumentException("Could not translate code to MarketPriceTransactionType enum");
         }
 
@@ -164,8 +166,8 @@ namespace EM.Entities.Helpers
             if (code == "EGRANTPRICE") return MarketPriceTransactionType.eGrantDateFMV;
             if (code == "PURCHASEDATE") return MarketPriceTransactionType.ePurchaseDate;
             if (code == "BEGINOFPERIODS") return MarketPriceTransactionType.eBeginOfPeriods;
+            if (code == "PGRANTPRICE") return MarketPriceTransactionType.PiuGrantDateFmv;
             throw new ArgumentException("Could not translate code to MarketPriceTransactionType enum");
-
         }
     }
 }

@@ -1,4 +1,14 @@
 ﻿namespace util.interfaces {
+	export interface ISaveResult{
+		successful: boolean;
+		successfulWithWarnings: boolean;
+		errors: string[];
+		messages: string[];
+		warnings: string[];
+		recordsChanged: number;
+		createdIds: number[];
+	}
+
 	export interface IDeletableScope {
 		reloadData: () => void;
 	}

@@ -6,6 +6,5 @@ namespace EM.BusinessLogic.Plans
     {
         public string ValueType { get; set; }
         public FairMarketValueCategory FairMarketValueCategory { get; set; }
-
     }
 }

@@ -14,7 +14,7 @@
         lastName: string;
         lastModifiedDate: string;
         authType: string;
-        authTypeDetails: admin.documentManagement.recipients.IEnumDetail;
+        authTypeDetails: admin.documentManagement.recipients.IEnumDetail<admin.documentManagement.recipients.AuthenticationType>;
     }
 
     export interface ISaveResultOfT<T> {

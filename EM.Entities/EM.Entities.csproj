@@ -228,6 +228,8 @@
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
+    <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
+    <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_STOCK_EXCHANGE_TICKERS_Configuration.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_TIER.cs" />
@@ -316,6 +318,7 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkPlan_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkOption_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_RECIPIENT_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_RELEASE_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PKG_RCPT_LINK_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_Configuration.cs" />
@@ -345,6 +348,7 @@
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE.cs" />
+    <Compile Include="Documents\DOCUMENT_PACKAGES_RELEASE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_PKG_RCPT_LINK.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_RECIPIENT.cs" />

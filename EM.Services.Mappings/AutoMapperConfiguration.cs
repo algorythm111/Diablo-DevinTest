@@ -843,7 +843,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProcessEventsFiltersDTOProfile());
                 config.AddProfile(new FromProcessInterimSelectedAwardProfile());
                 config.AddProfile(new FromProcessSelectedRsAwardProfile());
+                config.AddProfile(new FromBaseProcessPerfAwardFiltersDTOProfile());
                 config.AddProfile(new FromProcessPerfAwardFiltersDTOProfile());
+                config.AddProfile(new FromProcessPiuAwardFiltersDTOProfile());
                 config.AddProfile(new FromFixOrderDTOProfile());
                 config.AddProfile(new FromSeedCapitalIssuanceDtoProfile());
 

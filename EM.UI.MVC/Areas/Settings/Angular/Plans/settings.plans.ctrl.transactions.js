@@ -63,7 +63,7 @@
 		me.showTaxOption = function (taxEvent, paymentMethod, emptyOptionFlag, selectedValue) {
 		    if (emptyOptionFlag && selectedValue === undefined) return true;
 
-		    if (taxEvent === "CPSU - Normal Vesting w/ Payout") {
+			if (taxEvent === "Cash Payout Performance Based") {
 		        if (paymentMethod === "Cash/Check") { return true; }
 		        if (paymentMethod === "From Account") { return true; }
 		        if (paymentMethod === "Payroll Withholding") { return true; }
@@ -72,7 +72,7 @@
 		        if (paymentMethod === "Withhold to Cover") { return false; }
 		    }
 
-		    if (taxEvent === "CRSU - Normal Vesting w/ Payout") {
+			if (taxEvent === "Cash Payout Time Based") {
 		        if (paymentMethod === "Cash/Check") { return true; }
 		        if (paymentMethod === "From Account") { return true; }
 		        if (paymentMethod === "Payroll Withholding") { return true; }
