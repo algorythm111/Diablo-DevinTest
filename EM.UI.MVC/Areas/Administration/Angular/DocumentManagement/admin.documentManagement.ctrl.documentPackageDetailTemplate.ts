@@ -822,6 +822,7 @@
                 this.vm.newPlaceHolderSigner.links = [];
                 this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {
                     var index = this.vm.package.recipients.indexOf(placeHolderSigner);
