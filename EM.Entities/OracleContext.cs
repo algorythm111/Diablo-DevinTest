@@ -1325,5 +1325,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
         }
+
+        public ISequence GetSequence(string sequenceName)
+        {
+            return new Sequence(this, sequenceName);
+        }
     }
 }

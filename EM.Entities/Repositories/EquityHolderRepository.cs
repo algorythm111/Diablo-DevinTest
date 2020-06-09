@@ -32,6 +32,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.CompanyContacts;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -7862,7 +7863,8 @@ namespace EM.Entities.Repositories
             try
             {
                 // Generate a new PK
-                decimal primaryKey = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_EQH_TAX_DIST.NEXTVAL FROM DUAL").FirstOrDefault();
+                ISequence seq = context.GetSequence("SEQ_EMS_EQH_TAX_DIST");
+                decimal primaryKey = seq.GetNextVal();
 
                 // Populate a new entity
                 EMS_EQH_TAX_DISTRIBUTION newTaxDistEntity = new EMS_EQH_TAX_DISTRIBUTION()

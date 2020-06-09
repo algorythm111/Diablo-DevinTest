@@ -502,5 +502,8 @@ namespace EM.Entities
         Database Database { get; }
         DbChangeTracker ChangeTracker { get; }
         void Dispose();
+
+        // Get an abstraction for a sequence
+        ISequence GetSequence(string sequenceName);
     }
 }
