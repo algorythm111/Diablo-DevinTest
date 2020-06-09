@@ -18,12 +18,16 @@ interface TotangoContext {
 }
 
 interface IUiAlertsService {
+    alerts: any[];
     addNew: (event: any, eventItem: any, errorMessage: any) => void;
     addNewAlert: (alert: IAlert) => void;
     createErrorAlert: (response: string | { status: number } | { data: { errors: any[] } }) => void;
     clearAlerts: () => void;
     createSavingAlert: () => void;
     createSavedAlert: () => void;
+    clearAndError: (eventItem: any, errorMsg: string) => void;
+    clearAndSaving: () => void;
+    clearAndSuccess: (eventItem: any) => void;
 }
 
 interface IAlert {
