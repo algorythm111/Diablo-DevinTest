@@ -198,6 +198,7 @@ namespace EM.Entities.Helpers
                 if (code.ToUpper().Trim() == "P") return FairMarketValueCategory.Proxy;
                 if (code.ToUpper().Trim() == "E") return FairMarketValueCategory.ESPP;
                 if (code.ToUpper().Trim() == "R") return FairMarketValueCategory.RestrictedStock;
+                if (code.ToUpper().Trim() == "I") return FairMarketValueCategory.ProfitInterest;
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a FairMarketValueCategory enum");
@@ -210,6 +211,7 @@ namespace EM.Entities.Helpers
             if (code == FairMarketValueCategory.Proxy) return "P";
             if (code == FairMarketValueCategory.ESPP) return "E";
             if (code == FairMarketValueCategory.RestrictedStock) return "R";
+            if (code == FairMarketValueCategory.ProfitInterest) return "I";
             throw new ArgumentException("Unsupported value for " + code);
         }
 

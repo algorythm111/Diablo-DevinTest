@@ -16,3 +16,15 @@ interface ITotangoModules {
 interface TotangoContext {
     track: (area: string, module: string) => void;
 }
+
+interface IUiAlertsService {
+    addNew: (event: any, eventItem: any, errorMessage: any) => void;
+    addNewAlert: (alert: IAlert) => void;
+    createErrorAlert: (response: any) => void;
+    clearAlerts: () => void;
+}
+
+interface IAlert {
+    type: string;
+    message: string;
+}

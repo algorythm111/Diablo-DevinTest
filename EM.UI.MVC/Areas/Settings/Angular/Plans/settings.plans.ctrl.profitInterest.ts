@@ -15,6 +15,7 @@
             taxPayment: Card;
             termination: Card;
             accounting: Card;
+            fmv: Card;
         };
 
         interface Card {
@@ -72,6 +73,9 @@
                         isOpen: this.expandAll
                     },
                     accounting: {
+                        isOpen: this.expandAll
+                    },
+                    fmv: {
                         isOpen: this.expandAll
                     }
                 };
@@ -159,7 +163,7 @@
             }
 
 
-            getDistributionAccountingTypeOptions(): PiuDistributionAccountingType[] {
+            get distributionAccountingTypeOptions(): PiuDistributionAccountingType[] {
                 return [
                     PiuDistributionAccountingType.BlackScholesModel,
                     PiuDistributionAccountingType.IntrinsicValueMethod
@@ -167,7 +171,7 @@
             }
 
 
-            getDistributionAccountingMethodOptions(distributionType: ("Cash" | "Stock")): PiuDistributionAccountingMethod[] {
+            get distributionAccountingMethodOptions(): PiuDistributionAccountingMethod[] {
                 return [
                     PiuDistributionAccountingMethod.Fixed,
                     PiuDistributionAccountingMethod.Variable
@@ -201,7 +205,11 @@
 
 
             get stockDistRoundingOptions(): RoundingRule[] {
-                return _.values(RoundingRule);
+                return [
+                    RoundingRule.Down,
+                    RoundingRule.Standard54,
+                    RoundingRule.Up
+                ];
             }
 
 
@@ -214,12 +222,20 @@
 
 
             get distributionMethodOptions(): PiuDistributionMethod[] {
-                return _.values(PiuDistributionMethod);
+                return [
+                    PiuDistributionMethod.Unspecified,
+                    PiuDistributionMethod.Cash,
+                    PiuDistributionMethod.Stock
+                ];
             }
 
 
             get terminationActionOptions(): TerminationAction[] {
-                return _.values(TerminationAction);
+                return [
+                    TerminationAction.Forfeit,
+                    TerminationAction.Accelerate,
+                    TerminationAction.ContinueVest
+                ];
             }
 
 
@@ -236,8 +252,33 @@
             }
 
 
+            get piuFmvConfigurations(): FairMarketValueDefinitionDTO[] {
+                let piuFmvConfigs = this.planSvc.planFMVDefinitions
+                    .filter(fmv => fmv.fairMarketValueType.fairMarketValueCategory === FmvCategory.ProfitInterest);
+
+                return piuFmvConfigs;
+            }
+
+
+            get piuFmvBasisOptions(): FmvBasis[] {
+                return [
+                    FmvBasis.Average,
+                    FmvBasis.Close,
+                    FmvBasis.Special
+                ];
+            }
+
+
+            get piuFmvPriceDayOptions(): PriceDay[] {
+                return [
+                    PriceDay.PriorDay,
+                    PriceDay.TransactionDay
+                ];
+            }
+
+
             // Finds the PIU Stock Distribution rounding rule in the plan service
-            private getStockDistRoundingRule(): RoundingRuleOption {
+            private getStockDistRoundingRule(): RoundingRuleDefinitionDTO {
                 let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
                 return piuRoundingRule[0];
             }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -31,6 +32,31 @@ namespace EM.BusinessLogic.Transactions
         {
             return eventRepository.ProcessPerformanceEvents(this, performanceEventType, performanceAwardType,
                 companyId, userId, performanceFactor);
+        }
+
+        public ISavePerformanceEventsProcessingResult ProcessPerformancePiuEvents(IEventRepository eventRepository,
+            int companyId, int userId, PiuEventType performanceEventType, PerformanceAwardType? performanceAwardType,
+            decimal? performanceFactor)
+        {
+            PerformanceEventType eventType;
+
+            switch (performanceEventType)
+            {
+                case PiuEventType.PIUBanking:
+                    eventType = PerformanceEventType.PerformanceBanking;
+                    break;
+                case PiuEventType.PIUPerformanceCash:
+                    eventType = PerformanceEventType.CpsuPayoutWithRelease;
+                    break;
+                case PiuEventType.PIUPerformanceStock:
+                    eventType = PerformanceEventType.VestWithRelease;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(performanceEventType), performanceEventType, null);
+            }
+
+            return eventRepository.ProcessPerformanceEvents(this, eventType, performanceAwardType, companyId, userId,
+                performanceFactor);
         }
 
     }
