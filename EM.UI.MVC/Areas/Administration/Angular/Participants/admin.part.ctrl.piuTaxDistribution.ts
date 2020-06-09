@@ -123,6 +123,7 @@
                     this.participantSvc.createTaxDistribution(this.newTaxDistribution)
                         .then(response => {
                             if (response.successful) {
+                                this.uiAlertsService.createSavedAlert();
                                 this.newTaxDistribution.id = response.createdIds[0];
                                 this.participantSvc.equityHolder.taxDistributions.push(this.newTaxDistribution);
                                 this.taxDistGridOptions.data = this.participantSvc.equityHolder.taxDistributions;
@@ -144,11 +145,14 @@
                     { text: "Deleting a Tax Distribution is permanent and cannot be undone. Do you want to proceed?" },
                     { size: "sm" }
                 ).then(() => {
-
                     this.participantSvc.deleteTaxDistributions(this.selectedTaxDistributions)
                         .then(deleteResult => {
                             this.participantSvc.getTaxDistributions(this.participantSvc.equityHolderId)
                                 .then(getTaxDists => {
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "success",
+                                        message: `Deleted ${deleteResult.recordsChanged} tax distribution(s).`
+                                    });
                                     this.participantSvc.equityHolder.taxDistributions = getTaxDists.data;
                                     this.taxDistGridOptions.data = getTaxDists.data;
                                     this.selectedTaxDistributions = [];

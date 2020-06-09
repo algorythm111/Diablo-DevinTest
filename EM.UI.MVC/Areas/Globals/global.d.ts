@@ -19,7 +19,7 @@ interface TotangoContext {
 
 interface IUiAlertsService {
     alerts: any[];
-    addNew: (event: any, eventItem: any, errorMessage: any) => void;
+    addNew: (event: string, eventItem: string, errorMessage: string) => void;
     addNewAlert: (alert: IAlert) => void;
     createErrorAlert: (response: string | { status: number } | { data: { errors: any[] } }) => void;
     clearAlerts: () => void;
@@ -31,7 +31,7 @@ interface IUiAlertsService {
 }
 
 interface IAlert {
-    type: string;
+    type: "info" | "success" | "danger" | "warning";
     message: string;
 }
 
@@ -39,7 +39,7 @@ interface ISaveResult {
     successful: boolean;
     errors: string[];
     messages: string[],
-    recordsChanges: number;
+    recordsChanged: number;
     createdIds: number[];
 }
 

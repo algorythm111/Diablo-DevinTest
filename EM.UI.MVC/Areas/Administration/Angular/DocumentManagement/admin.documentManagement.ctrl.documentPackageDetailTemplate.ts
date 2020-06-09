@@ -563,7 +563,7 @@
                     });
                 confirmResult.finally(() => {
                     if (accepted) {
-                        var alert = {
+                        var alert: IAlert = {
                             type: "info",
                             message: infoStr
                         };
@@ -575,7 +575,7 @@
                                 this.vm.newPlaceHolderSigner.links.splice(index, 1);
                             }
                         });
-                        var alert = {
+                        alert = {
                             type: "success",
                             message: alertStr
                         };

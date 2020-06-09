@@ -301,7 +301,7 @@
 
                     modalInstance.result.then(function(cancellation) {
                         vm.grantService.isInitialized.initialized = false;
-                        var alert = {
+                        var alert: IAlert = {
                             type: "info",
                             message: "Cancelling grant..."
                         };
