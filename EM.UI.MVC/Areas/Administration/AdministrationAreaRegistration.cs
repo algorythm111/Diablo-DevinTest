@@ -46,6 +46,8 @@ namespace EM.UI.MVC.Areas.Administration
                 .IncludeDirectory("~/Areas/Settings/Angular/Company/Contacts", "*.js", true)
                         .Include("~/Areas/Administration/Angular/DocumentManagement/DocumentPackages/admin.documentManagement.documentPackages.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/DocumentPackages", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.selectorDirectives.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/SelectorDirectives", "*.js", true)
                            .Include("~/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement", "*.js", true)
                         .Include("~/Areas/Administration/Angular/ESPPDispositions/admin.esppDispositions.module.js")
