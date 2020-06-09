@@ -8,8 +8,14 @@
 
         class directiveService implements IDirectiveService {
             constructor(private directiveGatewaySvc: IDirectiveGateway, private $q: any) { }
+
             getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll): angular.IHttpPromise<any[]> {
                 return this.directiveGatewaySvc.getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll);
+            }
+
+            getPlanList(): angular.IHttpPromise<any[]> {
+                var planListPromise = this.directiveGatewaySvc.getPlanListPromise();
+                return planListPromise;
             }
         }
     })();
