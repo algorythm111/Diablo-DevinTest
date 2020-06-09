@@ -279,6 +279,7 @@
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Grants;
 
                         //set signer defaults
                         this.vm.newSigner = this.returnPlaceHolderSigner();
@@ -291,6 +292,7 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
 
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";

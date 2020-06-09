@@ -49,25 +49,21 @@
                         <div class="row">
                             <div class="col-sm-8">
                                 <div class="form form-group">
-                                    {{signer.firstName}} {{signer.lastName}}
+                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner || !signer.isDistributionGroupSigner">NAME:&nbsp;&nbsp; </label>{{signer.firstName}} {{signer.lastName}}
                                     <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
                                 </div>
 
-                                <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
-                                    {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
-                                </div>
-                                <div class="row" ng-if="!signer.email && !signer.isPlaceHolderSigner">
-                                    <br />
+                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label> {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
                                 </div>
 
-                                <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
-                                    {{signer.phone | telephone}}
-                                </div>
-                                <div class="row" ng-if="!signer.phone && !signer.isPlaceHolderSigner">
-                                    <br />
+                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                    <label class="control-label">PHONE:&nbsp;&nbsp; </label>{{signer.phone | telephone}}
                                 </div>
 
-                                <div ng-if="signer.isPlaceHolderSigner"><br /><br /></div>
+                                <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
+                                <br/><br/>
+                                </div>
                             </div>
                             <div class="col-sm-4">
                                 <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
