@@ -57,16 +57,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="completed"></param>
         /// <returns></returns>
         decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
-        (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) GetLinkedEquityHolderEnvelopes(int companyId,
-           int packageId,
-           int pageSize,
-           int page);
         (int filterCount, List<T> envelopes) GetLinkedEquityHolderEnvelopes<T>(int companyId,
-           int packageId,
-           int pageSize,
-           int page,
-           ILinkedEquityHolderQueryContainer<T> queryContainer,
-           List<Expression<Func<T, bool>>> filters,
-           Func<IQueryable<T>, IQueryable<T>> sorter);
+                   int packageId,
+                   int pageSize,
+                   int page,
+                   Expression<Func<LinkedEquityHolderQuery, T>> linkedEquityHolderEnvelopeRecipientSelector,
+                   Func<IQueryable<T>, IQueryable<T>> sortAndFilter);
     }
 }

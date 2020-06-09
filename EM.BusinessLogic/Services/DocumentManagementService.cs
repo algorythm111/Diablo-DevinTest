@@ -364,21 +364,18 @@ namespace EM.BusinessLogic.Services
             Dictionary<string, List<string>> filter,
             SortDTO sortDto)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            var linkedEquityHolderQueryContainer = new LinkedEquityHolderEnvelope()
-            {
-                EnvelopeSelector = this.GetLinkedEnvelopesQuery(package)
-            };
-
             List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>> filters = this.GetLinkedEquityHolderFilters(filter);
             Func<IQueryable<LinkedEquityHolderEnvelopeDTO>, IQueryable<LinkedEquityHolderEnvelopeDTO>> sorter = this.GetLinkedEquityHolderSort(sortDto);
 
-            (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) = _documentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, packageId, pageSize, page,
-                linkedEquityHolderQueryContainer,
-                filters,
-                sorter);
+            var results = _documentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, packageId, pageSize, page,
+                e => new
+                {
+                    EquitHolderId = e.LinkedEquityHolderRecipient.EquityHolder.Id
+                },
+                q => q.OrderBy(e => e.EquitHolderId));
 
-            return (envelopes, filterCount);
+            //return (envelopes, filterCount);
+            throw new NotImplementedException();
         }
         #endregion
 
@@ -708,106 +705,90 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        private Func<IQueryable<LinkedEquityHolderQuery>, IQueryable<LinkedEquityHolderEnvelopeDTO>> GetLinkedEnvelopesQuery(PackageDtoQuery package)
-        {
-            Expression<Func<EnvelopeQuery, EnvelopeQueryDto>> envelopeQuery = this.GetEnvelopeQuery();
-            return query => query
-            .Select(eq => new
-            {
-                Query = eq,
-                DistributionRecipients = eq.CompanyContacts.SelectMany(cc => cc.DistributionGroups.Select(dg => new
-                {
-                    CompanyContact = cc,
-                    DistributionGroupId = dg.Id,
-                }))
-                .Join(eq.PackageDistributionGroupRecipients, cc => cc.DistributionGroupId, r => r.DistributionGroupId, (cc, r) => new
-                {
-                    CompanyContact = cc.CompanyContact,
-                    AuthType = r.AuthType
-                })
-                .AsQueryable()
-            })
-            .Select(eq => new
-            {
-                EquityHolderId = eq.Query.EquityHolderId,
-                FirstName = eq.Query.FirstName,
-                MiddleName = eq.Query.MiddleName,
-                LastName = eq.Query.LastName,
-                EquityHolderCode = eq.Query.EquityHolderCode,
-                HireDate = eq.Query.HireDate,
-                Relationship = eq.Query.Relationship,
-                EquityHolderStatus = eq.Query.EquityHolderStatus,
-                DisplayName = eq.Query.LastName + ", " + eq.Query.FirstName + " " + eq.Query.MiddleName,
-                Department = eq.Query.Departments.FirstOrDefault(d => d.AsOfDate == eq.Query.Departments.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-                ExperienceGroup = eq.Query.ExperienceGroups.FirstOrDefault(eg => eg.AsOfDate == eq.Query.ExperienceGroups.Where(eg1 => eg1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-                JobTitle = eq.Query.JobTitles.FirstOrDefault(d => d.AsOfDate == eq.Query.JobTitles.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-                Subsidiary = eq.Query.Subsidiaries.FirstOrDefault(d => d.AsOfDate == eq.Query.Subsidiaries.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-                TerminationDate = eq.Query.TerminationDate,
-                PackageRecipients = eq.Query.PackageCompanyContactRecipients.Select(cr => new
-                {
-                    Email = cr.CompanyContact.CompanyContactInfo == null ? cr.CompanyContact.EquityHolder.Email : cr.CompanyContact.CompanyContactInfo.EmailAddress,
-                    Cell = cr.CompanyContact.CompanyContactInfo == null ? cr.CompanyContact.EquityHolder.HomeCellPhone : cr.CompanyContact.CompanyContactInfo.CellPhone,
-                    AuthType = cr.AuthType,
-                }).Union(eq.Query.PackageEquityHolderRecipients.Select(eqr => new
-                {
-                    Email = eqr.EquityHolder.Email,
-                    Cell = eqr.EquityHolder.HomeCellPhone,
-                    AuthType = eqr.AuthType
-                })).Union(eq.DistributionRecipients.Select(dr => new
-                {
-                    Email = dr.CompanyContact.CompanyContactInfo == null ? dr.CompanyContact.EquityHolder.Email : dr.CompanyContact.CompanyContactInfo.EmailAddress,
-                    Cell = dr.CompanyContact.CompanyContactInfo == null ? dr.CompanyContact.EquityHolder.HomeCellPhone : dr.CompanyContact.CompanyContactInfo.CellPhone,
-                    AuthType = dr.AuthType
-                })).AsQueryable(),
-                PackageEnvelopeRecipients = eq.Query.PackageEnvelopes.SelectMany(e => e.Recipients.Select(r => new
-                {
-                    e.Status,
-                    e.StatusLastModDateTime,
-                    r.EquityHolderId
-                })).AsQueryable()
-            })
-            .Select(a => new LinkedEquityHolderEnvelopeQueryDTO()
-            {
-                Department = a.Department,
-                DisplayName = a.DisplayName,
-                EnvelopeStatus = package.PackageType == PackageType.Distribution ?
-                    package.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released :
-                    a.PackageEnvelopeRecipients.Any(per => per.EquityHolderId == a.EquityHolderId) ?
-                        a.PackageEnvelopeRecipients.Where(per => per.EquityHolderId == a.EquityHolderId).OrderBy(per => per.Status == EnvelopeStatus.Voided ? 1 : 0).FirstOrDefault().Status :
-                        a.PackageRecipients.Any(pr => string.IsNullOrEmpty(pr.Email) || (pr.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(pr.Cell))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending,
-                EquityHolderCode = a.EquityHolderCode,
-                EquityHolderStatus = a.EquityHolderStatus,
-                ExperienceGroup = a.ExperienceGroup,
-                FirstName = a.FirstName,
-                HireDate = a.HireDate,
-                JobTitle = a.JobTitle,
-                LastName = a.LastName,
-                MiddleName = a.MiddleName,
-                Relationship = a.Relationship,
-                //Status = a.EquityHolderStatus
-                StatusDate = package.PackageType == PackageType.Distribution ?
-                    package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate :
-                    a.PackageEnvelopeRecipients.Any() ? (DateTime?)a.PackageEnvelopeRecipients.Max(per => per.StatusLastModDateTime) : null,
-                Subsidiary = a.Subsidiary,
-                TerminationDate = a.TerminationDate
-            }).AsQueryable();
-        }
-
-        private Expression<Func<EnvelopeQuery, EnvelopeQueryDto>> GetEnvelopeQuery()
-        {
-            return eq => new EnvelopeQueryDto()
-            {
-                Status = eq.Status,
-                StatusLastModDateTime = eq.StatusLastModDateTime
-            };
-        }
-
-        private Expression<Func<RecipientQuery, RecipientQueryDto>> GetRecipientQuery()
-        {
-            return rq => new RecipientQueryDto()
-            {
-            };
-        }
+        //private Func<IQueryable<LinkedEquityHolderQuery>, IQueryable<LinkedEquityHolderEnvelopeDTO>> GetLinkedEnvelopesQuery(PackageDtoQuery package)
+        //{
+        //    Expression<Func<EnvelopeQuery, EnvelopeQueryDto>> envelopeQuery = this.GetEnvelopeQuery();
+        //    return query => query
+        //    .Select(eq => new
+        //    {
+        //        Query = eq,
+        //        DistributionRecipients = eq.CompanyContacts.SelectMany(cc => cc.DistributionGroups.Select(dg => new
+        //        {
+        //            CompanyContact = cc,
+        //            DistributionGroupId = dg.Id,
+        //        }))
+        //        .Join(eq.PackageDistributionGroupRecipients, cc => cc.DistributionGroupId, r => r.DistributionGroupId, (cc, r) => new
+        //        {
+        //            CompanyContact = cc.CompanyContact,
+        //            AuthType = r.AuthType
+        //        })
+        //        .AsQueryable()
+        //    })
+        //    .Select(eq => new
+        //    {
+        //        EquityHolderId = eq.Query.EquityHolderId,
+        //        FirstName = eq.Query.FirstName,
+        //        MiddleName = eq.Query.MiddleName,
+        //        LastName = eq.Query.LastName,
+        //        EquityHolderCode = eq.Query.EquityHolderCode,
+        //        HireDate = eq.Query.HireDate,
+        //        Relationship = eq.Query.Relationship,
+        //        EquityHolderStatus = eq.Query.EquityHolderStatus,
+        //        DisplayName = eq.Query.LastName + ", " + eq.Query.FirstName + " " + eq.Query.MiddleName,
+        //        Department = eq.Query.Departments.FirstOrDefault(d => d.AsOfDate == eq.Query.Departments.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+        //        ExperienceGroup = eq.Query.ExperienceGroups.FirstOrDefault(eg => eg.AsOfDate == eq.Query.ExperienceGroups.Where(eg1 => eg1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+        //        JobTitle = eq.Query.JobTitles.FirstOrDefault(d => d.AsOfDate == eq.Query.JobTitles.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+        //        Subsidiary = eq.Query.Subsidiaries.FirstOrDefault(d => d.AsOfDate == eq.Query.Subsidiaries.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
+        //        TerminationDate = eq.Query.TerminationDate,
+        //        PackageRecipients = eq.Query.PackageCompanyContactRecipients.Select(cr => new
+        //        {
+        //            Email = cr.CompanyContact.CompanyContactInfo == null ? cr.CompanyContact.EquityHolder.Email : cr.CompanyContact.CompanyContactInfo.EmailAddress,
+        //            Cell = cr.CompanyContact.CompanyContactInfo == null ? cr.CompanyContact.EquityHolder.HomeCellPhone : cr.CompanyContact.CompanyContactInfo.CellPhone,
+        //            AuthType = cr.AuthType,
+        //        }).Union(eq.Query.PackageEquityHolderRecipients.Select(eqr => new
+        //        {
+        //            Email = eqr.EquityHolder.Email,
+        //            Cell = eqr.EquityHolder.HomeCellPhone,
+        //            AuthType = eqr.AuthType
+        //        })).Union(eq.DistributionRecipients.Select(dr => new
+        //        {
+        //            Email = dr.CompanyContact.CompanyContactInfo == null ? dr.CompanyContact.EquityHolder.Email : dr.CompanyContact.CompanyContactInfo.EmailAddress,
+        //            Cell = dr.CompanyContact.CompanyContactInfo == null ? dr.CompanyContact.EquityHolder.HomeCellPhone : dr.CompanyContact.CompanyContactInfo.CellPhone,
+        //            AuthType = dr.AuthType
+        //        })).AsQueryable(),
+        //        PackageEnvelopeRecipients = eq.Query.PackageEnvelopes.SelectMany(e => e.Recipients.Select(r => new
+        //        {
+        //            e.Status,
+        //            e.StatusLastModDateTime,
+        //            r.EquityHolderId
+        //        })).AsQueryable()
+        //    })
+        //    .Select(a => new LinkedEquityHolderEnvelopeQueryDTO()
+        //    {
+        //        Department = a.Department,
+        //        DisplayName = a.DisplayName,
+        //        EnvelopeStatus = package.PackageType == PackageType.Distribution ?
+        //            package.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released :
+        //            a.PackageEnvelopeRecipients.Any(per => per.EquityHolderId == a.EquityHolderId) ?
+        //                a.PackageEnvelopeRecipients.Where(per => per.EquityHolderId == a.EquityHolderId).OrderBy(per => per.Status == EnvelopeStatus.Voided ? 1 : 0).FirstOrDefault().Status :
+        //                a.PackageRecipients.Any(pr => string.IsNullOrEmpty(pr.Email) || (pr.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(pr.Cell))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending,
+        //        EquityHolderCode = a.EquityHolderCode,
+        //        EquityHolderStatus = a.EquityHolderStatus,
+        //        ExperienceGroup = a.ExperienceGroup,
+        //        FirstName = a.FirstName,
+        //        HireDate = a.HireDate,
+        //        JobTitle = a.JobTitle,
+        //        LastName = a.LastName,
+        //        MiddleName = a.MiddleName,
+        //        Relationship = a.Relationship,
+        //        //Status = a.EquityHolderStatus
+        //        StatusDate = package.PackageType == PackageType.Distribution ?
+        //            package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate :
+        //            a.PackageEnvelopeRecipients.Any() ? (DateTime?)a.PackageEnvelopeRecipients.Max(per => per.StatusLastModDateTime) : null,
+        //        Subsidiary = a.Subsidiary,
+        //        TerminationDate = a.TerminationDate
+        //    }).AsQueryable();
+        //}
 
         private (DateTime start, DateTime end) ParseDateFilter(List<string> filterVals)
         {
@@ -859,42 +840,6 @@ namespace EM.BusinessLogic.Services
             public int TotalEnvelopeCount { get; set; }
             public bool? PublicToParticipantPortal { get; set; }
             public decimal Id { get; set; }
-        }
-
-        internal class LinkedEquityHolderEnvelope : ILinkedEquityHolderQueryContainer<LinkedEquityHolderEnvelopeDTO>
-        {
-            public Func<IQueryable<LinkedEquityHolderQuery>, IQueryable<LinkedEquityHolderEnvelopeDTO>> EnvelopeSelector { get; set; }
-        }
-
-        internal class LinkedEquityHolderEnvelopeQueryDTO : LinkedEquityHolderEnvelopeDTO
-        {
-            private static LazyEnumLookup<EnvelopeStatus> _lazyEnumLookup = new LazyEnumLookup<EnvelopeStatus>();
-            private static LazyEnumNameLookup<EnvelopeStatus> _lazyEnumNameLookup = new LazyEnumNameLookup<EnvelopeStatus>();
-            public EnvelopeStatus EnvelopeStatus { get; set; }
-            public override string Status
-            {
-                get
-                {
-                    return _lazyEnumNameLookup.Value[this.EnvelopeStatus];
-                }
-
-                set
-                {
-                    this.EnvelopeStatus = _lazyEnumLookup.Value[value];
-                }
-            }
-
-        }
-
-        internal class EnvelopeQueryDto
-        {
-            public DateTime StatusLastModDateTime { get; internal set; }
-            public EnvelopeStatus Status { get; internal set; }
-        }
-
-        internal class RecipientQueryDto
-        {
-
         }
     }
 }
