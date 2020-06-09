@@ -41,8 +41,8 @@
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
-                participantListGridOptions: any,
-                grantListGridOptions: any,
+                participantListGridOptions: selectorDirectives.IGridOptions,
+                grantListGridOptions: selectorDirectives.IGridOptions,
 
                 selectedRows: recipients.ILink[],
             }
@@ -209,7 +209,7 @@
                             { field: "grant.awardNumber", displayName: "GRANT NUMBER", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "grant.awardType", displayName: "GRANT TYPE", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "grant.grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
-                            { field: "grant.grantStatus", displayName: "GRANT STATUS", enableColumnMenu: false, type: "date", },
+                            { field: "grant.grantStatus", displayName: "GRANT STATUS", enableColumnMenu: false, cellEditableCondition: false, },
                             { field: "grant.planName", displayName: "PLAN", enableColumnMenu: false, cellEditableCondition: false },
                         ]
                     },
@@ -550,6 +550,7 @@
                             this.vm.newPlaceHolderSigner.links.push(link);
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        console.log(this.vm.participantListGridOptions);
                     }
                 });
             }

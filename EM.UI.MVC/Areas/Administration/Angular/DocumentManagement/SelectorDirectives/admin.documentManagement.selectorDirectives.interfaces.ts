@@ -6,4 +6,21 @@
     export interface IDirectiveService {
         getAllGrantsList(pageSize: number, grantsLoaded: any, awardsLoaded: any, asOfDate: any, filters: any, sort: any, loadAll: any): ng.IHttpPromise<any[]>;
     }
+
+    export interface IGridOptions {
+        columnDefs: ISimplePageColumnDef[]
+        data?: any[]
+    }
+
+    export interface ISimplePageColumnDef {
+        cellEditableCondition?: boolean,
+        displayName: string,
+        editableCellTemplate?: string,
+        enableCellEdit?: true,
+        enableCellEditOnFocus?: true,
+        enableColumnMenu?: boolean,
+        field: string,
+        name?: string,
+        type?: string
+    }
 }
