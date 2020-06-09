@@ -240,6 +240,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addGrantLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addEquityHolderDocumentLinks.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.documentSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.packageLinksSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.recipientsSection.html" />
@@ -325,6 +326,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.deleteRSEvents.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addEquityHolderDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addGrantDocumentLink.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageService.ts" />

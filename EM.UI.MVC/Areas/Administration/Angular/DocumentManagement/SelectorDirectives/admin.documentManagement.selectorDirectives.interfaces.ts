@@ -23,6 +23,19 @@
         enableColumnMenu?: boolean,
         field: string,
         name?: string,
-        type?: string
+        type?: string,
+        cellFilter?: string
+    }
+
+    export interface IPlan {
+        id: number,
+        planName: string,
+        sequenceNumber: string,
+        effectiveDate: string | Date,
+        security: ISecurity
+    }
+
+    export interface ISecurity {
+        securityName: string
     }
 }

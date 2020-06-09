@@ -23,7 +23,7 @@
 
         interface IPlansSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
-            selectedRows: any,
+            selectedRows: selectorDirectives.IPlan[],
         }
 
         class PlanSelectorListDirective implements ng.IController {
