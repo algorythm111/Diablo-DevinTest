@@ -17,9 +17,9 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data.Entity;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
 using LinqKit;
 
@@ -27,6 +27,8 @@ namespace EM.Entities.Repositories
 {
     public class NotificationRepository : SessionInfoRepository, INotificationRepository
     {
+        private const string CopyrightYearPlaceholderToken = "CopyrightYear";
+
         private readonly ICompanyRepository _companyRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
@@ -414,6 +416,21 @@ namespace EM.Entities.Repositories
             }
         }
 
+        private static void AddReplacementDictionaryValuesForCopyrightYear(IEnumerable<string> placeholders,
+            IDictionary<string, string> replacementDictionary)
+        {
+            if (replacementDictionary == null) {
+                replacementDictionary = new Dictionary<string, string>();
+            }
+
+            if (!placeholders.Any(p => p.Equals(CopyrightYearPlaceholderToken, StringComparison.Ordinal))) {
+                return;
+            }
+
+            var copyrightYear = DateTime.Now.Year.ToString(CultureInfo.CurrentCulture);
+            replacementDictionary.Add(CopyrightYearPlaceholderToken, copyrightYear);
+        }
+
         public Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(int queueId)
         {
             string guid = Guid.NewGuid().ToString();
@@ -500,9 +517,13 @@ namespace EM.Entities.Repositories
                             EmailTemplate emailTemplate = MapEmailTemplate(entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE);
 
                             Dictionary<string, string> replacementDictionary = new Dictionary<string, string>();
+
                             AddReplacementDictionaryValuesForCompany(replacementDictionary, companyId);
                             AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, equityHolderId, companyId);
+
                             var placeHolders = GetAllPlaceHolders(emailTemplate);
+
+                            AddReplacementDictionaryValuesForCopyrightYear(placeHolders, replacementDictionary);
                             AddReplacementDictionaryValuesForPartner(placeHolders, replacementDictionary, partnerDictionary);
                             AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(hexTokenTtl), 3);
                             AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(digitTokenTtl), 3);
