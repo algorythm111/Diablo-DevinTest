@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.CompanyContacts.Validators;
+﻿using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.DomainServices;
@@ -12,6 +13,7 @@ using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Entities;
+using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
@@ -141,14 +143,24 @@ namespace EM.Services
                             RecurringJob.RemoveIfExists(recurringJob.Id);
                         }
                     }
-                    RecurringJob.AddOrUpdate<NotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
-                    RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
-                    RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
-                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
-                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *");
-                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *");  // every 10 minutes per Brad 01/22/2020
+                    // cron cheat sheet
+                    // * * * * *    -> minute hour day month weekday
+                    // */15 * * * * -> every 15 minutes
+                    // 0 * * * *    -> every hour
+                    // 0 1 * * *    -> every day at 1am
+                    // Default timezone: UTC
+                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
+                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
+                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
+                    // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
+                    // every day at 330pm PT
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *");
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *");                      // every 10 minutes per Brad 01/22/2020
+                    // every day at 2am PT
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *");
                 }
                 else
                 {
@@ -307,18 +319,20 @@ namespace EM.Services
             container.Register<IContactInfoRepository, ContactInfoRepository>(Lifestyle.Scoped);
             container.Register<IDocumentManagementService, DocumentManagementService>(Lifestyle.Scoped);
             container.Register<IDocumentManagementRepository, DocumentManagementRepository>(Lifestyle.Scoped);
-            container.Register<IDistributionCreateValidator, DistributionCreateValidator>(Lifestyle.Scoped);
-            container.Register<IExerciseAcceptanceCreateValidator, ExerciseAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptanceCreateValidator, GrantAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptanceUpdateValidator, GrantAcceptanceUpdateValidator>(Lifestyle.Scoped);
+            container.Register<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>(Lifestyle.Scoped);
             container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalAcceptanceCreateValidator, SeedCapitalAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<ISignatureCreateValidator, SignatureCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>(Lifestyle.Scoped);
             container.Register<PhoneValidator>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
+            container.Register<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

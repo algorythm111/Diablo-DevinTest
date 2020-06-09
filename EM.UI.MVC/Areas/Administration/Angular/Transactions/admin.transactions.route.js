@@ -129,6 +129,30 @@
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS");
             }
         });
+        $stateProvider.state("Transactions.EquityTransactions.Details.PIUEvent", {
+            url: "/PIUEvent",
+            views: {
+                "main@Transactions.EquityTransactions.Details": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.rsEventDetails.html",
+                    controller: "adminTransactionsRSEventDetailsController as ctrl"
+                }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS");
+            }
+        });
+        $stateProvider.state("Transactions.EquityTransactions.Details.PPIUEvent", {
+            url: "/PPIUEvent",
+            views: {
+                "main@Transactions.EquityTransactions.Details": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.rsEventDetails.html",
+                    controller: "adminTransactionsRSEventDetailsController as ctrl"
+                }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS");
+            }
+        });
 
         $stateProvider.state("Transactions.SecurityTransactions.Details", {
             url: "/:id/Details",

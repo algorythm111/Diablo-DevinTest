@@ -1,8 +1,9 @@
 ﻿namespace EM.BusinessLogic.Documents.Enums
 {
-    public enum RecipientDynamicType
+    public enum RecipientDynamicType 
     {
-        LinkedEquityHolders,
+        LinkedEquityHolders = 1,
+        LinkedGrantPackageCodes,
         LinkedGrants,
         LinkedPlans,
         LinkedSecurities,

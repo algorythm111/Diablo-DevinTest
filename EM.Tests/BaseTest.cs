@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents.DocPackages.Validation;
+﻿using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features;
@@ -11,6 +12,7 @@ using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Entities;
+using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
@@ -120,13 +122,15 @@ namespace EM.Tests
         public ICompanyContactRepository CompanyContactRepository => _container.GetInstance<ICompanyContactRepository>();
         public IDocumentManagementService DocumentManagementService => _container.GetInstance<IDocumentManagementService>();
         public IDocumentManagementRepository DocumentManagementRepository => _container.GetInstance<IDocumentManagementRepository>();
-        public IDistributionCreateValidator DistributionCreateValidator => _container.GetInstance<IDistributionCreateValidator>();
-        public IExerciseAcceptanceCreateValidator ExerciseAcceptanceCreateValidator => _container.GetInstance<IExerciseAcceptanceCreateValidator>();
-        public IGrantAcceptanceCreateValidator GrantAcceptanceCreateValidator => _container.GetInstance<IGrantAcceptanceCreateValidator>();
-        public IGrantAcceptanceUpdateValidator GrantAcceptanceUpdateValidator => _container.GetInstance<IGrantAcceptanceUpdateValidator>();
+        public IDistributionPackageCreateValidator DistributionCreateValidator => _container.GetInstance<IDistributionPackageCreateValidator>();
+        public IExerciseAcceptancePackageCreateValidator ExerciseAcceptanceCreateValidator => _container.GetInstance<IExerciseAcceptancePackageCreateValidator>();
+        public IGrantAcceptancePackageCreateValidator GrantAcceptanceCreateValidator => _container.GetInstance<IGrantAcceptancePackageCreateValidator>();
+        public IGrantAcceptancePackageUpdateValidator GrantAcceptanceUpdateValidator => _container.GetInstance<IGrantAcceptancePackageUpdateValidator>();
         public IPackageDeleteValidator PackageDeleteValidator => _container.GetInstance<IPackageDeleteValidator>();
-        public ISeedCapitalAcceptanceCreateValidator SeedCapitalAcceptanceCreateValidator => _container.GetInstance<ISeedCapitalAcceptanceCreateValidator>();
-        public ISignatureCreateValidator SignatureCreateValidator => _container.GetInstance<ISignatureCreateValidator>();
+        public ILongSharesBackgroundJobs LongSharesBackgroundJobs => _container.GetInstance<ILongSharesBackgroundJobs>();
+        public ISecurityCertificatePackageCreateValidator SecurityCertificatePackageCreateValidator => _container.GetInstance<ISecurityCertificatePackageCreateValidator>();
+        public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _container.GetInstance<ISeedCapitalAcceptancePackageCreateValidator>();
+        public ISignaturePackageCreateValidator SignatureCreateValidator => _container.GetInstance<ISignaturePackageCreateValidator>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -138,8 +142,6 @@ namespace EM.Tests
             var tokenGenerator = new TokenGenerator(Database);
             SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository,
                 FeatureService);
-
-
         }
 
         private Container RegisterIOC()
@@ -246,17 +248,19 @@ namespace EM.Tests
             container.Register<ICompanyContactRepository, CompanyContactRepository>();
             container.Register<IDocumentManagementService, DocumentManagementService>(Lifestyle.Scoped);
             container.Register<IDocumentManagementRepository, DocumentManagementRepository>(Lifestyle.Scoped);
-            container.Register<IDistributionCreateValidator, DistributionCreateValidator>(Lifestyle.Scoped);
-            container.Register<IExerciseAcceptanceCreateValidator, ExerciseAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptanceCreateValidator, GrantAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptanceUpdateValidator, GrantAcceptanceUpdateValidator>(Lifestyle.Scoped);
+            container.Register<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>(Lifestyle.Scoped);
             container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalAcceptanceCreateValidator, SeedCapitalAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<ISignatureCreateValidator, SignatureCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>(Lifestyle.Scoped);
             container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+            container.Register<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

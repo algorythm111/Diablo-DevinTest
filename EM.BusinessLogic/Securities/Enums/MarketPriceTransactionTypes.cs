@@ -12,6 +12,7 @@
         LastKnownGood,
         eGrantDateFMV,
         ePurchaseDate,
-        eBeginOfPeriods
+        eBeginOfPeriods,
+        PiuGrantDateFmv
     }
 }

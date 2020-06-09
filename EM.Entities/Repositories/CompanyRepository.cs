@@ -2222,6 +2222,23 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_HDAVAILABLE = pc.HDAvailable ? "Y" : "N";
             entity.PPT_PC_HDESTGAIN = pc.HDEstimatedGain ? "Y" : "N";
             entity.PPT_PC_HDESTPROCEED = pc.HDEstimatedProceed ? "Y" : "N";
+            // Profit Interest
+            entity.PPT_PC_PIGRANTAGREEMENTACTION = pc.PIGrantAgreementAction ? "Y" : "N";
+            entity.PPT_PC_PIGRANTNUMBER = pc.PIGrantNumber ? "Y" : "N";
+            entity.PPT_PC_PIGRANTDATE = pc.PIGrantDate ? "Y" : "N";
+            entity.PPT_PC_PIGRANTTYPE = pc.PIGrantType ? "Y" : "N";
+            entity.PPT_PC_PIGRANTPRICE = pc.PIGrantPrice ? "Y" : "N";
+            entity.PPT_PC_PIVALUEATGRANT = pc.PIValueAtGrant ? "Y" : "N";
+            entity.PPT_PC_PIPLAN = pc.PIPlan ? "Y" : "N";
+            entity.PPT_PC_PIGRANTED = pc.PIGranted ? "Y" : "N";
+            entity.PPT_PC_PIVESTED = pc.PIVested ? "Y" : "N";
+            entity.PPT_PC_PIUNVESTED = pc.PIUnvested ? "Y" : "N";
+            entity.PPT_PC_PIRELEASED = pc.PIReleased ? "Y" : "N";
+            entity.PPT_PC_PICANCELLED = pc.PICancelled ? "Y" : "N";
+            entity.PPT_PC_PICURRENTFAIRVALUE = pc.PICurrentFairValue ? "Y" : "N";
+            entity.PPT_PC_PIVESTEDVALUE = pc.PIVestedValue ? "Y" : "N";
+            entity.PPT_PC_PIUNVESTEDVALUE = pc.PIUnvestedValue ? "Y" : "N";
+            entity.PPT_PC_PITOTALROW = pc.PITotalRow ? "Y" : "N";
 
             // ESPP columns
             var ec = company.ParticipantPortalConfiguration.EsppColumnsSettings;
@@ -2527,7 +2544,24 @@ namespace EM.Entities.Repositories
                 DICashPerShareUnit = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DICASHPERSHAREUNIT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DISharesUnitsHeld = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DISHARESUNITSHELD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DICashValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DICASHVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                DITotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DITOTAL, "Y", StringComparison.InvariantCultureIgnoreCase)
+                DITotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DITOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+                // Profit Interest
+                PIGrantAgreementAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIGRANTAGREEMENTACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIGRANTNUMBER, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIGRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIGRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIGRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIValueAtGrant = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIVALUEATGRANT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIPLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIUNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIReleased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIRELEASED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PICancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PICANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PICurrentFairValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PICURRENTFAIRVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIVESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PIUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIUNVESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PITotalRow = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PITOTALROW, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 

@@ -36,6 +36,7 @@
         vm.storage = $sessionStorage;
         vm.selectedTransactions = [];
         vm.justAddedGrantIdsToStorage = false;
+        vm.showPIU = $localStorage.userProfileLocal.showPIU;
         var fixedAwardTypes = [
             'NQSO', 'ISO', 'CSAR', 'SSAR', 'PNQ', 'RSU', 'RSA', 'RSP', 'CRSU', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM', 'PSUB',
             'PSUM'
@@ -47,15 +48,17 @@
             'Deferred Release',
             'PSU Performance Payment',
             'RSA, PSS, RSP 83(b) Election',
-            'CRSU - Normal Vesting w/ Payout',
-            'CPSU - Normal Vesting w/ Payout',
+            'Cash Payout Time Based',
+            'Cash Payout Performance Based',
             'Dividend Payout - DIVI',
             'Dividend Payout - OI',
             'RSU/ DSU -  Retirement Eligibility Date',
             'RSU/ DSU - Vest w/Release after Retirement Eligibility Date',
             'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date'
         ];
-
+        if (vm.showPIU) {
+            fixedAwardTypes.push("PIU");
+        }
         var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
 
         var defer = $q.defer();
@@ -131,7 +134,7 @@
 
                     var deletePromises = [];
                     vm.selectedTransactions.forEach(function (transaction) {
-                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event") {
+                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || transaction.transactionListType.indexOf("PIU Event") > -1) {
                             deletePromises.push(transactionSvc.deleteTaxableEvents(transaction.id));
                         } else {
                             deletePromises.push(transactionSvc.deleteExercise(transaction.id));
@@ -186,6 +189,10 @@
             window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
         }
 
+        vm.newPiuEvent = function () {
+            window.location.href = '/em/Administration/Grants/ViewProcessEvents#/ProfitInterest';
+        }
+
         vm.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + vm.selectedTransactions[0].equityHolder.id;
         }
@@ -223,6 +230,12 @@
                 safeForReadOnly: false
             },
             {
+                displayName: "New PIU Event",
+                action: vm.newPiuEvent,
+                safeForReadOnly: false,
+                hide: !vm.showPIU
+            },
+            {
                 displayName: "View Participant Record",
                 action: vm.viewRelatedParticipant
             },
@@ -237,6 +250,12 @@
             }
             else if (rowEntity.transactionListType === 'Performance Event') {
                 $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: rowEntity.id });
+            }
+            else if (rowEntity.transactionListType === 'PIU Event') {
+                $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: rowEntity.id });
+            }
+            else if (rowEntity.transactionListType === 'PPIU Event') {
+                $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: rowEntity.id });
             }
             else {
                 $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: rowEntity.id });
@@ -279,6 +298,9 @@
                             data.transactionListType = data.awardType && data.awardType[0] === 'P' || data.awardType === 'CPSU'
                                 ? "Performance Event"
                                 : "RS Event";
+                            if (data.awardType === 'PIU') {
+                                data.transactionListType = data.isPiuPerformance ? "PPIU Event" : "PIU Event";
+                            } 
                         } else {
                             data.transactionListType = "Stock Option Exercise";
                         }
