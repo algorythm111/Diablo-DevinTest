@@ -55,12 +55,5 @@ namespace EM.Tests.RepositoryTests
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             LongSharesRepository.CompleteSoldLongShareSales(108791, new List<decimal> { 1000244 });
         }
-
-        [Fact(Skip = "DevTest")]
-        [Trait("TestCategory", "DevTest")]
-        public void GetUtxLongShareTransactionsForEquityHolder()
-        {
-            LongSharesRepository.GetUtxLongShareTransactionsForEquityHolder(108791, RoleEnum.Employee, 4176061);
-        }
     }
 }

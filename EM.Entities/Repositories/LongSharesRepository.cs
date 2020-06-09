@@ -1080,6 +1080,7 @@ namespace EM.Entities.Repositories
                     transaction.OrderStatus = lsOrder.OrderStatus;
                     transaction.FixOrderStatus = lsOrder.FixOrderStatus;
                     transaction.OrderExpirationDate = lsOrder.OrderExpirationDate;
+                    transaction.LimitPrice = lsOrder.LimitPrice;
                     transaction.CanCancel = lsOrder.CanCancelOrder;
                     transaction.CanChangeLimitPrice = lsOrder.CanChangeLimitPrice;
                 }
