@@ -504,6 +504,7 @@
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
     <Compile Include="LongShares\CompanyLotToUpdate.cs" />
     <Compile Include="LongShares\UtxLongSharesTransaction.cs" />
+    <Compile Include="LongShares\UtxLotTransactionRaw.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
