@@ -271,14 +271,15 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("utxlongsharetransactions")]
         [ResponseType(typeof(IEnumerable<UtxLongSharesTransactionPptDto>))]
-        public IHttpActionResult GetUtxLongShareTransactions()
+        public HttpResponseMessage GetUtxLongShareTransactions()
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
             var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
             IEnumerable<UtxLongSharesTransaction> result = _longSharesRepository.GetUtxLongShareTransactionsForEquityHolder(companyId, role, equityHolderId);
             IEnumerable<UtxLongSharesTransactionPptDto> transactionDtos = Mapper.Map<IEnumerable<UtxLongSharesTransactionPptDto>>(result);
-            return Ok(transactionDtos);
+            HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
         }
     }
 }

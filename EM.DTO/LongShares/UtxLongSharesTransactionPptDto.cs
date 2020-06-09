@@ -9,6 +9,7 @@ namespace EM.DTO.LongShares
     public class UtxLongSharesTransactionPptDto
     {
         public decimal LotId { get; set; }
+        public decimal TransactionId { get; set; }
         public DateTime TransactionDate { get; set; }
         public string TransactionType { get; set; }
         public string TransactionStatus { get; set; }
@@ -19,6 +20,7 @@ namespace EM.DTO.LongShares
         public decimal LotShares { get; set; }
         public decimal AvailableShares { get; set; }
         public decimal? SharesFilled { get; set; }
+        public bool IsTransferIntoNewLot { get; set; }
 
         // Order Info
         public decimal? OrderId { get; set; }

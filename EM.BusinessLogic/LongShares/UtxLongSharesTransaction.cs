@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.LongShares
     public class UtxLongSharesTransaction
     {
         public decimal LotId { get; set; }
+        public decimal TransactionId { get; set; }
         public DateTime TransactionDate { get; set; }
         public LSTransactionType TransactionType { get; set; }
         public LSTransactionStatus TransactionStatus { get; set; }
@@ -17,6 +18,7 @@ namespace EM.BusinessLogic.LongShares
         public decimal LotShares { get; set; }
         public decimal AvailableShares { get; set; }
         public decimal? SharesFilled { get; set; }
+        public bool IsTransferIntoNewLot { get; set; }
 
         // Order Info
         public decimal? OrderId { get; set; }
