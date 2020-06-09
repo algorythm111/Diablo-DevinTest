@@ -45,7 +45,6 @@ namespace EM.Services.Controllers
         private readonly IEquityHolderValidationRepository _eqhValidationRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IUserRepository _userRepository;
-        private readonly IFeatureRepository _featureRepository;
 
         /// <summary>
         /// Default ctor with DI 
@@ -57,8 +56,7 @@ namespace EM.Services.Controllers
         /// <param name="partnerIntegrationRepository"></param>
         /// <param name="userRepository">Workflow repository</param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
-            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
-            IFeatureRepository featureRepository)
+            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -66,7 +64,6 @@ namespace EM.Services.Controllers
             _eqhValidationRepository = eqhValidationRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _userRepository = userRepository;
-            _featureRepository = featureRepository;
         }
 
 
@@ -320,12 +317,6 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<TaxDistributionEntryDTO>>))]
         public HttpResponseMessage GetTaxDistributions(int id)
         {
-            // Check the feature flag
-            if (!_featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, SessionVars.CompanyID).Enabled)
-            {
-                return this.Request.CreateResponse(HttpStatusCode.BadRequest);
-            }
-
             List<TaxDistributionEntry> taxDistributions = _equityHolderRepository.GetTaxDistributions(id, SessionVars.CompanyID.ToInt());
             List<TaxDistributionEntryDTO> dtos = Mapper.Map<List<TaxDistributionEntryDTO>>(taxDistributions);
             HttpResponseMessage response = this.Request.CreateResponseMessage(dtos);
