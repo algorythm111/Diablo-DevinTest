@@ -55,7 +55,7 @@
 
                 if (optionTypes.indexOf(vm.grantService.grant.awardType) >= 0) {
                     return vm.constants.baseGrantType.option;
-                } else if (awardTypes.indexOf(vm.grantService.grant.awardType) >= 0 || isTimeBasedPIU(vm.grantService)) {
+                } else if (awardTypes.indexOf(vm.grantService.grant.awardType) >= 0 || isTimeBasedPIU(vm.grantService.grant)) {
                     return vm.constants.baseGrantType.award;
                 } else if (perfAwardTypes.indexOf(vm.grantService.grant.awardType) >= 0 || isPerformanceBasedPIU(vm.grantService.grant)) {
                     return vm.constants.baseGrantType.perfAward;
