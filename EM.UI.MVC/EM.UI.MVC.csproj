@@ -317,9 +317,9 @@
     <Content Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.module.js" />
     <Content Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.svc.transactionsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.svc.transactionsService.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.cancellations.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.cancellations.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.cancelReplaceModification.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.createNewGrantCancellation.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.createNewGrantCancellation.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.deleteRSEvents.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addEquityHolderDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.interfaces.ts" />
@@ -354,7 +354,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.viewGrantPackage.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.dir.listpage.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.factory.grantConstants.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.factory.grantConstants.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.cancelReplaceGrantModification.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.deleteRSEvents.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.deuVestingSchedule.html" />

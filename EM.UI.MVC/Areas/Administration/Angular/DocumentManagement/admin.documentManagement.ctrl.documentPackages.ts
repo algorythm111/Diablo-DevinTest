@@ -36,7 +36,7 @@
                 private enumDetailLookup: documentPackages.IEnumDetailsProvider,
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
                 $q: ng.IQService,
-                private uiAlertsService: any,
+                private uiAlertsService: IUiAlertsService,
                 private $window: ng.IWindowService,
                 private deleteService: util.interfaces.IDeleteService) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
