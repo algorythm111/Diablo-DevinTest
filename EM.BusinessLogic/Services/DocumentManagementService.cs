@@ -367,15 +367,75 @@ namespace EM.BusinessLogic.Services
             List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>> filters = this.GetLinkedEquityHolderFilters(filter);
             Func<IQueryable<LinkedEquityHolderEnvelopeDTO>, IQueryable<LinkedEquityHolderEnvelopeDTO>> sorter = this.GetLinkedEquityHolderSort(sortDto);
 
-            var results = _documentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, packageId, pageSize, page,
+            (int filterCount, var envelopes) = _documentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, packageId,
                 e => new
                 {
-                    EquitHolderId = e.LinkedEquityHolderRecipient.EquityHolder.Id
+                    PackageId = e.Package.Id,
+                    PackageEffectiveDate = (DateTime?)e.Package.EffectiveDate,
+                    Department = e.LinkedEquityHolderRecipient.EquityHolder.Department,
+                    EquityHolderCode = e.LinkedEquityHolderRecipient.EquityHolder.EquityHolderCode,
+                    EquityHolderId = e.LinkedEquityHolderRecipient.EquityHolder.Id,
+                    EquityHolderStatus = e.LinkedEquityHolderRecipient.EquityHolder.EquityHolderStatus,
+                    ExperienceGroup = e.LinkedEquityHolderRecipient.EquityHolder.ExperienceGroup,
+                    FirstName = e.LinkedEquityHolderRecipient.EquityHolder.FirstName,
+                    HireDate = e.LinkedEquityHolderRecipient.EquityHolder.HireDate,
+                    JobTitle = e.LinkedEquityHolderRecipient.EquityHolder.JobTitle,
+                    LastName = e.LinkedEquityHolderRecipient.EquityHolder.LastName,
+                    MiddleName = e.LinkedEquityHolderRecipient.EquityHolder.MiddleName,
+                    Relationship = e.LinkedEquityHolderRecipient.EquityHolder.Relationship,
+                    Subsidiary = e.LinkedEquityHolderRecipient.EquityHolder.Subsidiary,
+                    TerminationDate = e.LinkedEquityHolderRecipient.EquityHolder.TerminationDate,
+                    e.Envelopes,
+                    e.EquityHolderRecipients,
+                    e.ContactRecipients,
+                    e.EquityHolderContactRecipients
                 },
-                q => q.OrderBy(e => e.EquitHolderId));
+                e => new
+                {
+                    PackageId = e.Package.Id,
+                    PackageEffectiveDate = (DateTime?)null,
+                    Department = e.LinkedEquityHolderRecipient.EquityHolder.Department,
+                    EquityHolderCode = e.LinkedEquityHolderRecipient.EquityHolder.EquityHolderCode,
+                    EquityHolderId = e.LinkedEquityHolderRecipient.EquityHolder.Id,
+                    EquityHolderStatus = e.LinkedEquityHolderRecipient.EquityHolder.EquityHolderStatus,
+                    ExperienceGroup = e.LinkedEquityHolderRecipient.EquityHolder.ExperienceGroup,
+                    FirstName = e.LinkedEquityHolderRecipient.EquityHolder.FirstName,
+                    HireDate = e.LinkedEquityHolderRecipient.EquityHolder.HireDate,
+                    JobTitle = e.LinkedEquityHolderRecipient.EquityHolder.JobTitle,
+                    LastName = e.LinkedEquityHolderRecipient.EquityHolder.LastName,
+                    MiddleName = e.LinkedEquityHolderRecipient.EquityHolder.MiddleName,
+                    Relationship = e.LinkedEquityHolderRecipient.EquityHolder.Relationship,
+                    Subsidiary = e.LinkedEquityHolderRecipient.EquityHolder.Subsidiary,
+                    TerminationDate = e.LinkedEquityHolderRecipient.EquityHolder.TerminationDate,
+                    e.Envelopes,
+                    e.EquityHolderRecipients,
+                    e.ContactRecipients,
+                    e.EquityHolderContactRecipients
+                },
+                q => q.OrderBy(e => e.EquityHolderId));
 
-            //return (envelopes, filterCount);
-            throw new NotImplementedException();
+            var dtos = envelopes.GroupBy(e => new { PackageId = e.PackageId, EquityHolderId = e.EquityHolderId })
+                 .Select(eg => new LinkedEquityHolderEnvelopeDTO()
+                 {
+                     Department = eg.First().Department,
+                     DisplayName = $"{eg.First().LastName}, {eg.First().FirstName} {eg.First().MiddleName}",
+                     EquityHolderCode = eg.First().EquityHolderCode,
+                     EquityHolderId = eg.First().EquityHolderId,
+                     EquityHolderStatus = eg.First().EquityHolderStatus,
+                     ExperienceGroup = eg.First().ExperienceGroup,
+                     FirstName = eg.First().FirstName,
+                     HireDate = eg.First().HireDate,
+                     JobTitle = eg.First().JobTitle,
+                     LastName = eg.First().LastName,
+                     MiddleName = eg.First().MiddleName,
+                     Relationship = eg.First().Relationship,
+                     Status = "",
+                     StatusDate = null,
+                     Subsidiary = eg.First().Subsidiary,
+                     TerminationDate = eg.First().TerminationDate
+                 }).ToList();
+
+            return (dtos, dtos.Count);
         }
         #endregion
 

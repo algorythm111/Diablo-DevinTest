@@ -106,6 +106,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteOver10OwnerHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteDirectorHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteTitleHistory(int equityHolderId, int companyId, DateTime asOfDate);
+        List<int> GetEquityholdersId(int v);
         ISaveResult DeleteDepartmentHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteBranchHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteSectionHistory(int equityHolderId, int companyId, DateTime asOfDate);

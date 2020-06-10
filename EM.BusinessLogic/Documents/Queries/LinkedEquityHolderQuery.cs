@@ -9,12 +9,14 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedEquityHolderQuery
+    public class LinkedEquityHolderQuery<T>
+        where T: DocumentPackageQuery
     {
-        public DocumentPackageQuery Package { get; set; }
+        public T Package { get; set; }
         public EquityHolderRecipientQuery LinkedEquityHolderRecipient { get; set; }
-        public List<EquityHolderRecipientQuery> EquityHolderRecipients { get; set; }
-        public List<EquityHolderRecipientQuery> EquityHolderContacts { get; set; }
-        public List<CompanyContactInfoRecipientQuery> Contacts { get; set; }
+        public IQueryable<EquityHolderRecipientQuery> EquityHolderRecipients { get; set; }
+        public IQueryable<EquityHolderRecipientQuery> EquityHolderContactRecipients { get; set; }
+        public IQueryable<CompanyContactInfoRecipientQuery> ContactRecipients { get; set; }
+        public IQueryable<EnvelopeQuery> Envelopes { get; set; }
     }
 }

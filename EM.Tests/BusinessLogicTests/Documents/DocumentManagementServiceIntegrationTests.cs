@@ -88,7 +88,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void GenerateLinkedEquityHolderEnvelopeData()
         {
-            var eq = this.EquityHolderRepository.GetEquityholders(113271, int.MaxValue, 1, DateTime.Now);
+            List<int> eq = this.EquityHolderRepository.GetEquityholdersId(113271)
+                .Take(10000)
+                .ToList();
             ISaveResult results = this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 CompanyId = companyId,
@@ -107,7 +109,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Role = RecipientRole.Signer,
                         Links = eq.Select(eqh => new EquityHolderLink()
                         {
-                            EquityHolderId = eqh.EquityHolderId
+                            EquityHolderId = eqh
                         }).OfType<ILink>().ToList()
                     },
                     new EquityHolderRecipient()
@@ -150,7 +152,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void GetLinkedEquityHolderEnvelopes()
         {
-            (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) = this.DocumentManagementRepository.GetLinkedEquityHolderEnvelopes(companyId, 165, 50, 1);
+            var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
+                187, 1, int.MaxValue, new Dictionary<string, List<string>>(), null);
         }
 
         [Theory]
