@@ -22,6 +22,7 @@ interface IUiAlertsService {
     addNewAlert: (alert: IAlert) => void;
     createErrorAlert: (response: any) => void;
     clearAlerts: () => void;
+    createSavingAlert: () => void;
 }
 
 interface IAlert {
