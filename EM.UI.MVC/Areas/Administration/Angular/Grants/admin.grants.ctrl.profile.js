@@ -124,7 +124,7 @@
         }
 
         me.defaultSet_3 = {
-            taxEvents: ["Cash Payout Time Based", "Cash Payout Time Based"],
+            taxEvents: ["Cash Payout Time Based", "Cash Payout Performance Based"],
             electionMethods: [],
             taxPaymentMethods: ["Cash/Check", "From Account", "Payroll Withholding", "Loan"],
             shareElections: []
