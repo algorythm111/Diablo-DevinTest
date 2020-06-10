@@ -1159,13 +1159,12 @@ namespace EM.Entities.Repositories
         public ISaveResult CancelBatchReportJob(int batchReportJobId)
         {
             var result = new SaveResult();            
-            var parameters = new[] { new OracleParameter("jobid", OracleDbType.Int64).Value = batchReportJobId };
-            var sql = @"update EMS_JOB_QUEUE
-                               set jobstatus = 'D'
-                             where jobid = :jobid";  
+            var parameters = new[] { new OracleParameter("p_jobid", OracleDbType.Int64).Value = batchReportJobId };
             try
             {
-                context.Database.ExecuteSqlCommand(sql, parameters);
+                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_BATCH_REPORTING.CANCEL_JOB(" +
+                                       "p_jobid => :p_jobid);" +
+                                       "END;", parameters);
             }
             catch (Exception ex)
             {
