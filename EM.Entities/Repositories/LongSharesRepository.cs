@@ -814,7 +814,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
+        public virtual IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {
             try
             {

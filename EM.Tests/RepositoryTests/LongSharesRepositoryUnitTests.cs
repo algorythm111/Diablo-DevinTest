@@ -1,4 +1,3 @@
-
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.ESPP;
 ﻿using EM.BusinessLogic.Interfaces;
@@ -23,12 +22,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
-using static EM.Entities.Repositories.LongSharesRepository;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Enums;
 using EM.Entities.Results;
 using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -973,7 +972,7 @@ namespace EM.Tests.RepositoryTests
             decimal grantPrice = 50;
             decimal sharesSold = 1000;
             decimal salePrice = 150;
-            var lsSaleInfo = new LSSaleDDInfo
+            var lsSaleInfo = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1039,7 +1038,7 @@ namespace EM.Tests.RepositoryTests
             decimal eqHolderId = 1;
             decimal purchasePrice = 250;
             int userId = 1;
-            var sale = new LSSaleDDInfo
+            var sale = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1134,7 +1133,7 @@ namespace EM.Tests.RepositoryTests
             decimal discountRate = 10;
             decimal eqHolderId = 1;
             int userId = 1;
-            var sale = new LSSaleDDInfo
+            var sale = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1197,7 +1196,7 @@ namespace EM.Tests.RepositoryTests
         public void ProcessLongShareSaleDispositions_QDISO_or_NonISO(AwardType grantTypeCode, int grantYear, int grantMonth, int grantDay)
         {
             // arrange
-            var lsSaleInfo = new LSSaleDDInfo
+            var lsSaleInfo = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1245,7 +1244,7 @@ namespace EM.Tests.RepositoryTests
         [InlineData(null, false)]
         public void ParseIsQualified423Plan(string value, bool expected)
         {
-            var uut = new LSSaleDDInfo
+            var uut = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
             {
                 Qualified423Plan = value,
             };
@@ -1750,12 +1749,11 @@ namespace EM.Tests.RepositoryTests
                 }
             };
 
-            var lsOrdersResult = new GetLongShareOrderResult
-            {
-                BrokerOrderSettings = null,     // we don't care about broker settigns
-                // Lot 10 Sale
-                LongShareOrders = new List<LongShareOrder>()
+            var lsOrderResultSub = Substitute.For<IGetLongShareOrderResult>();
+            lsOrderResultSub.BrokerOrderSettings.Returns(new CompanyBroker()); // we don't care about broker settigns
+            lsOrderResultSub.LongShareOrders.Returns(new List<LongShareOrder>()
                 {
+                    // Lot 10 Sale
                     new LongShareOrder()
                     {
                         OrderId = 222,
@@ -1767,8 +1765,7 @@ namespace EM.Tests.RepositoryTests
                         LimitPrice = 100,
                         FixOrderStatus = "R"
                     }
-                }
-            };
+                });
 
             var featureRepoSub = Substitute.For<IFeatureRepository>();
             featureRepoSub.IsFeatureEnabled(BusinessLogic.Features.Enums.FeatureCode.LongShares, companyId)
@@ -1782,7 +1779,7 @@ namespace EM.Tests.RepositoryTests
             uut.WhenForAnyArgs(x => x.GetEquityHolderLsTransactions(Arg.Any<int>(), Arg.Any<int>())).DoNotCallBase();
             uut.GetEquityHolderLsTransactions(companyId, eqholderid).Returns(lotTransactionsRaw);
             uut.WhenForAnyArgs(x => x.GetLongShareOrdersAndBrokerSettings(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<RoleEnum>())).DoNotCallBase();
-            uut.GetLongShareOrdersAndBrokerSettings(companyId, eqholderid, role).Returns(lsOrdersResult);
+            uut.GetLongShareOrdersAndBrokerSettings(companyId, eqholderid, role).Returns(lsOrderResultSub);
 
             var actual = uut.GetUtxLongShareTransactionsForEquityHolder(companyId, role, eqholderid);
 
