@@ -11,5 +11,6 @@
         public string Name { get; set; }
         public ushort Ordinal { get; set; }
         public bool UseMergeTags { get; set; }
+        public decimal CategoryId { get; set; }
     }
 }
