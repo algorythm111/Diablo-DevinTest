@@ -14,7 +14,6 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetValidator(new PolymorphicValidator<IRecipient>()
                 .Add(new CompanyContactRecipientValidator())
-                .Add(new DistributionGroupRecipientValidator())
                 .Add(new DynamicRecipientValidator())
                 .Add(new EquityHolderRecipientValidator()));
         }

@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Documents.Validation
         {
             RuleFor(x => x.FileName).NotEmpty();
             RuleFor(x => x.Id.Value).GreaterThan(0).When(x => x.Id.HasValue);
-            RuleFor(x => x.Ordinal).GreaterThan((ushort)0);
+            RuleFor(x => x.Index).GreaterThan((ushort)0);
             RuleFor(x => x.Name).NotEmpty();
         }
     }

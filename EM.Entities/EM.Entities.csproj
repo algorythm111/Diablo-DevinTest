@@ -309,7 +309,6 @@
     <Compile Include="Documents\Configurations\DocumentPackageExerciseAcceptance_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkEquityHolder_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientCompanyContact_Configuration.cs" />
-    <Compile Include="Documents\Configurations\DocumentPackageRecipientDistributionGroup_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientEquityHolder_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSeedCapitalIssue_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSecurityIssue_Configuration.cs" />
@@ -317,6 +316,7 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkRsAward_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkPlan_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkOption_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_RCPT_LINK_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_RECIPIENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_RELEASE_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PKG_RCPT_LINK_Configuration.cs" />
@@ -335,7 +335,6 @@
     <Compile Include="Documents\DocumentPackageExerciseAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkEquityHolder.cs" />
     <Compile Include="Documents\DocumentPackageDistribution.cs" />
-    <Compile Include="Documents\DocumentPackageRecipientDistributionGroup.cs" />
     <Compile Include="Documents\DocumentPackageRecipientCompanyContact.cs" />
     <Compile Include="Documents\DocumentPackageRecipientEquityHolder.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkSeedCapitalIssue.cs" />
@@ -346,6 +345,7 @@
     <Compile Include="Documents\DocumentPackageRecipientLinkStockOption.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
+    <Compile Include="Documents\DOCUMENT_ENVELOPE_RCPT_LINK.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGES_RELEASE.cs" />
@@ -354,7 +354,7 @@
     <Compile Include="Documents\DOCUMENT_PACKAGE_RECIPIENT.cs" />
     <Compile Include="Documents\Enums\DocumentEnvelopeRecipientStatus.cs" />
     <Compile Include="Documents\Enums\DocumentEnvelopeStatus.cs" />
-    <Compile Include="Documents\Enums\DocumentPackageRecipientLinkType.cs" />
+    <Compile Include="Documents\Enums\DocumentRecipientLinkType.cs" />
     <Compile Include="Documents\Enums\DocumentPackageType.cs" />
     <Compile Include="Documents\Enums\DocumentRecipientAuth.cs" />
     <Compile Include="Documents\Enums\DocumentRecipientRole.cs" />

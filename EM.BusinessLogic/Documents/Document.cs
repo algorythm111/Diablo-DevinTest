@@ -10,7 +10,7 @@
         public string FileName { get; set; }
         public decimal? Id { get; set; }
         public string Name { get; set; }
-        public ushort Ordinal { get; set; }
+        public ushort Index { get; set; }
         public bool UseMergeTags { get; set; }
     }
 }

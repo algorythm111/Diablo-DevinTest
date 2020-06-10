@@ -364,12 +364,10 @@
     <Compile Include="Documents\Queries\RecipientQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
-    <Compile Include="Documents\Recipients\DistributionGroupRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />
     <Compile Include="Documents\Recipients\IRecipient.cs" />
     <Compile Include="Documents\Recipients\RecipientBase.cs" />
     <Compile Include="Documents\Recipients\Validation\EquityHolderRecipientValidator.cs" />
-    <Compile Include="Documents\Recipients\Validation\DistributionGroupRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\CompanyContactRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\DynamicRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\RecipientBaseValidator.cs" />

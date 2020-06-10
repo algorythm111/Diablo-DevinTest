@@ -7,7 +7,8 @@ namespace EM.Entities.Documents
     {
         public decimal DOCUMENTPACKAGERECIPIENTID { get; set; }
         public decimal DOCUMENTPACKAGEID { get; set; }
-        public decimal ORDINAL { get; set; }
+        public decimal RECIPIENTINDEX { get; set; }
+        public decimal SIGNORDER { get; set; }
         public abstract DocumentRecipientType DocumentRecipientType { get; }
         public DocumentRecipientRole DocumentRecipientRole { get; set; }
         public DocumentRecipientAuth DocumentRecipientAuth { get; set; }

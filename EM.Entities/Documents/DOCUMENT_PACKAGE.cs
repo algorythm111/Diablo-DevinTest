@@ -15,7 +15,6 @@ namespace EM.Entities.Documents
         public string ISDELETED { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
-        public decimal? DOCUMENTPACKAGERELEASEID { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public virtual ICollection<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }

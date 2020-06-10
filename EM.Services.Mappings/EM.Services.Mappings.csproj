@@ -201,7 +201,6 @@
     <Compile Include="FromDTO\Documents\FromRecipientDTO\Profile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\RecipientTypeConverter.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToCompanyContactRecipientProfile.cs" />
-    <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDistributionGroupRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToEquityHolderRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDynamicRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToRecipientBase.cs" />

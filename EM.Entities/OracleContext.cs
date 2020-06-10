@@ -1305,7 +1305,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageGrantAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
-            modelBuilder.Configurations.Add(new DocumentPackageRecipientDistributionGroup_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientDynamic_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientEquityHolder_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkEquityHolder_Configuration());
@@ -1318,6 +1317,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurityIssue_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSeedCapitalIssue_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RCPT_LINK_Configuration());
 
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());

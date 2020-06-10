@@ -129,11 +129,6 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId)
-        {
-            return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
-        }
-
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             var recipientId = _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
@@ -176,7 +171,7 @@ namespace EM.BusinessLogic.Services
                             Data = buffer,
                             FileName = file.FileName,
                             Name = file.FileName,
-                            Ordinal = (ushort)(documents.Select(x => x.Ordinal).DefaultIfEmpty().Max() + 1)
+                            Index = (ushort)(documents.Select(x => x.Index).DefaultIfEmpty().Max() + 1)
                         });
                         continue;
                     }

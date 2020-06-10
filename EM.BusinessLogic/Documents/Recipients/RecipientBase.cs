@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Documents.Recipients
         public string FirstName { get; set; }
         public decimal? Id { get; set; }
         public string LastName { get; set; }
-        public ushort Ordinal { get; set; }
+        public ushort SignOrder { get; set; }
         public string Phone { get; set; }
         public RecipientRole Role { get; set; }
 

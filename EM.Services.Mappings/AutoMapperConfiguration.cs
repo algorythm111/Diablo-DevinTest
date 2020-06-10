@@ -968,7 +968,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignaturePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToCompanyContactRecipientProfile());
-                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDistributionGroupRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToRecipientBase());
