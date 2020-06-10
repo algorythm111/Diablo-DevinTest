@@ -9,7 +9,5 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class EnvelopeRecipientQuery
     {
-        public RecipientDynamicType RecipientDynamicType { get; set; }
-        public int EquityHolderId { get; set; }
     }
 }

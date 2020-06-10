@@ -107,7 +107,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         DynamicType= RecipientDynamicType.LinkedEquityHolders,
-                        Ordinal = 1,
+                        SignOrder = 1,
+                        RecipientIndex = 1,
                         Role = RecipientRole.Signer,
                         Links = eq.Select(eqh => new EquityHolderLink()
                         {
@@ -1000,9 +1001,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
                 EquityHolderId = equityHolderId,
-                Ordinal = ordinal,
-                Role = RecipientRole.Signer,
-                RecipientIndex = recipientIndex
+                SignOrder = 1,
+                RecipientIndex = 1,
+                Role = RecipientRole.Signer
             };
         }
 

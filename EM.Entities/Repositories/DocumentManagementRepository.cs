@@ -747,8 +747,6 @@ namespace EM.Entities.Repositories
                     {
                         Recipients = e.Recipient.Select(r => new EnvelopeRecipientQuery()
                         {
-                            EquityHolderId = (int)r.EQUITYHOLDERID,
-                            //RecipientDynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType
                         }).AsQueryable(),
                         Status = (EnvelopeStatus)e.Envelope.DocumentEnvelopeStatus,
                         StatusLastModDateTime = e.Envelope.STATUSLASTMODDATETIME
@@ -778,8 +776,6 @@ namespace EM.Entities.Repositories
                         {
                             Recipients = e.DOCUMENT_ENVELOPE_RECIPIENTS.Select(r => new EnvelopeRecipientQuery()
                             {
-                                EquityHolderId = (int)r.EQUITYHOLDERID,
-                                //RecipientDynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType
                             }).AsQueryable(),
                             Status = (EnvelopeStatus)e.DocumentEnvelopeStatus,
                             StatusLastModDateTime = e.STATUSLASTMODDATETIME
@@ -815,8 +811,6 @@ namespace EM.Entities.Repositories
                         {
                             Recipients = e.DOCUMENT_ENVELOPE_RECIPIENTS.Select(r => new EnvelopeRecipientQuery()
                             {
-                                EquityHolderId = (int)r.EQUITYHOLDERID,
-                                //RecipientDynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType
                             }).AsQueryable(),
                             Status = (EnvelopeStatus)e.DocumentEnvelopeStatus,
                             StatusLastModDateTime = e.STATUSLASTMODDATETIME
@@ -1012,8 +1006,6 @@ namespace EM.Entities.Repositories
                     {
                         Recipients = e.DOCUMENT_ENVELOPE_RECIPIENTS.Select(r => new EnvelopeRecipientQuery()
                         {
-                            EquityHolderId = (int)r.EQUITYHOLDERID,
-                            //RecipientDynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType
                         }).AsQueryable(),
                         Status = (EnvelopeStatus)e.DocumentEnvelopeStatus,
                         StatusLastModDateTime = e.STATUSLASTMODDATETIME
@@ -1041,8 +1033,6 @@ namespace EM.Entities.Repositories
                 {
                     Recipients = e.DOCUMENT_ENVELOPE_RECIPIENTS.Select(r => new EnvelopeRecipientQuery()
                     {
-                        EquityHolderId = (int)r.EQUITYHOLDERID,
-                        //RecipientDynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType
                     }).AsQueryable(),
                     Status = (EnvelopeStatus)e.DocumentEnvelopeStatus,
                     StatusLastModDateTime = e.STATUSLASTMODDATETIME

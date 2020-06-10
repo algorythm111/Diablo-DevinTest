@@ -61,7 +61,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                    Expression<Func<LinkedEquityHolderQuery<DistributionPackageQuery>, T>> linkedEquityHolderEnvelopeRecipientSelectorDistPackage,
                    Expression<Func<LinkedEquityHolderQuery<DocumentPackageQuery>, T>> linkedEquityHolderEnvelopeRecipientSelectorOtherPackage,
                    Func<IQueryable<T>, IQueryable<T>> sortAndFilter);
-        bool HasEnvelopes(decimal id, decimal companyId);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
     }
