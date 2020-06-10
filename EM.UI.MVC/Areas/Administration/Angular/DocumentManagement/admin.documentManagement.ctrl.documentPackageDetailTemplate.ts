@@ -105,7 +105,7 @@
                     autoAssignSigningOrder: this.autoAssignSigningOrder.bind(this),
                     orderSigners: this.orderSigners.bind(this),
                     saveChanges: this.saveChanges.bind(this),
-                    adjustOrdinalsBeforeSave: this.adjustOrdinalsBeforeSave.bind(this),
+                    adjustOrdinalsBeforeSave: this.adjustOrdersAndIndexBeforeSave.bind(this),
                     cancelChanges: this.exit.bind(this),
                     saveAndExit: this.saveAndExit.bind(this),
                     addSignerModal: this.addSignerModal.bind(this),
@@ -354,7 +354,7 @@
                                         entityId: value.id,
                                         dynamicType: null,
                                         links: null,
-                                        recipientIndex: this.vm.package.recipients.length + 1
+                                        recipientIndex: 0
                                     };
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
@@ -378,7 +378,7 @@
                                     entityId: value.id,
                                     dynamicType: null,
                                     links: null,
-                                    recipientIndex: this.vm.package.recipients.length + 1
+                                    recipientIndex: 0
                                 };
                                 this.actions.assignNewSignerSigningOrder();
                                 this.vm.package.recipients.push(this.vm.newSigner);
@@ -421,7 +421,7 @@
                                     entityId: result.distributionGroup.id,
                                     dynamicType: null,
                                     links: null,
-                                    recipientIndex: this.vm.package.recipients.length + 1
+                                    recipientIndex: 0
                                 };
                                 this.actions.assignNewSignerSigningOrder();
                                 this.vm.package.recipients.push(this.vm.newSigner);
@@ -443,7 +443,7 @@
                                 entityId: result.newContact.id,
                                 dynamicType: null,
                                 links: null,
-                                recipientIndex: this.vm.package.recipients.length + 1
+                                recipientIndex: 0
                             };
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
@@ -478,7 +478,7 @@
             };
 
             private orderSigners() {
-                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder' );
+                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder');
             };
 
             private returnPristinePackage(type, onInit): documentPackages.IPackageDetailDto {
@@ -525,7 +525,7 @@
                                 entityId: null,
                                 dynamicType: recipients.RecipientDynamicType.LinkedEquityHolders,
                                 links: [],
-                                recipientIndex: this.vm.package.recipients.length + 1
+                                recipientIndex: 0
                             };
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
@@ -586,7 +586,7 @@
                                 entityId: null,
                                 dynamicType: recipients.RecipientDynamicType.LinkedGrants,
                                 links: [],
-                                recipientIndex: this.vm.package.recipients.length + 1
+                                recipientIndex: 0
                             };
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
@@ -691,7 +691,7 @@
                     entityId: null,
                     dynamicType: null,
                     links: null,
-                    recipientIndex: 1
+                    recipientIndex: 0
                 };
             }
 
@@ -768,7 +768,7 @@
                 }
             }
 
-            private adjustOrdinalsBeforeSave() {
+            private adjustOrdersAndIndexBeforeSave() {
                 //If set signing order false - then ordinal as 1 for all
                 if (this.vm.package.setSigningOrder === false) {
                     angular.forEach(this.vm.package.recipients, (value, key) => {
@@ -781,6 +781,11 @@
                 angular.forEach(this.vm.package.documents, (value, key) => {
                     value.documentIndex = number;
                     number = number + 1;
+                });
+
+                number = 1;
+                this.vm.package.recipients.forEach(r => {
+                    r.recipientIndex = number++;
                 });
             }
 
