@@ -5,6 +5,7 @@
         lastName: string,
         displayName: string,
         emailAddress: string,
+        equityHolderCode: string,
         equityHolderCompanyInfo: IEquityHolderCompanyInfo
     }
 

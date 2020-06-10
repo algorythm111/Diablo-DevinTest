@@ -59,6 +59,7 @@ namespace EM.Entities.Helpers
                 case LSTransactionType.Sale: return "Sale";
                 case LSTransactionType.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
                 case LSTransactionType.TransferOutOfPartnerAccount: return "TransferOutOfPartnerAccount";
+                case LSTransactionType.TransferIntoNewLot: return "TransferIntoNewLot";
                 default:
                     throw new ArgumentException($"Unsupported value for {code}");
             }
@@ -71,6 +72,7 @@ namespace EM.Entities.Helpers
                 case "SALE": return LSTransactionType.Sale;
                 case "TRANSFERINTOPARTNERACCOUNT": return LSTransactionType.TransferIntoPartnerAccount;
                 case "TRANSFEROUTOFPARTNERACCOUNT": return LSTransactionType.TransferOutOfPartnerAccount;
+                case "TRANSFERINTONEWLOT": return LSTransactionType.TransferIntoNewLot;
                 default:
                     throw new ArgumentException($"Cannot translate {code} to LSTransactionType");
             }

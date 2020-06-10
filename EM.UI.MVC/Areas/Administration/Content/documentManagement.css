@@ -81,9 +81,10 @@
     display: inline-block;
 }
 
-@media only screen and (max-width: 1130px) and (min-width: 600px)  {
+@media only screen and (max-width: 700px) and (min-width: 500px)  {
     .documentManagement-myHandle {
         padding-top: 0px;
+        padding-bottom: 40px;
     }
 }
 

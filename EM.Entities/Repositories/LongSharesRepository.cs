@@ -932,6 +932,109 @@ namespace EM.Entities.Repositories
             return new GetLongSharesForEquityHolderResult();
         }
 
+        public virtual UtxLotTransactionRaw[] GetEquityHolderLsTransactions(int companyId, int equityHolderId)
+        {
+            return this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
+                .Where(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+                .Select(t => new UtxLotTransactionRaw
+                {
+                    LOTID = t.LOTID,
+                    TRANSACTIONID = t.TRANSACTIONID,
+                    TRANSACTIONTYPE = t.TRANSACTIONTYPE,
+                    STATUS = t.STATUS,
+                    TransactionDate = t.FULFILLDATETIME ?? t.DATETIMECREATED,
+                    SHARESREQUESTED = t.SHARESREQUESTED,
+                    SHARESFILLED = t.SHARESFILLED,
+                    SALEPRICE = t.SALEPRICE,
+                    ORDERID = t.ORDERID
+                })
+                .ToArray();
+        }
+
+        public IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum role, int equityHolderId)
+        {
+            var transferInSrcEvent = _lsEnumTranslator.TranslateLotSource(LotSource.TransferIntoPartnerAccount);
+            var transferInTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoNewLot);
+            var completedTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled ||
+                !_featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled)
+            {
+                return Enumerable.Empty<UtxLongSharesTransaction>();
+            }
+
+            var activeStatusFilter = new[]
+            {
+                LotStatus.Active,
+                LotStatus.InActive,
+            };
+            var lotLkp = this.GetLongSharesRaw(companyId, (int)role, equityHolderId, activeStatusFilter, false)
+                .ToDictionary(l => l.lotid);
+
+            var newLotTransfers = lotLkp.Values
+                .Where(l => l.sourceevent == transferInSrcEvent)
+                .Select(l => new UtxLotTransactionRaw
+                {
+                    LOTID = l.lotid,
+                    TRANSACTIONID = l.lotid,
+                    TRANSACTIONTYPE = transferInTrxType,
+                    STATUS = completedTrxStatus,
+                    TransactionDate = l.lotdate.GetValueOrDefault(),
+                    SHARESREQUESTED = l.numberofshares,
+                    SHARESFILLED = l.numberofshares,
+                    SALEPRICE = null,
+                    ORDERID = null
+                });
+
+            var orders = this.GetLongShareOrdersAndBrokerSettings(companyId, equityHolderId, role)
+                .LongShareOrders
+                .ToDictionary(o => o.OrderId);
+
+            var eqHolderLsTransactions = GetEquityHolderLsTransactions(companyId, equityHolderId)
+                .Concat(newLotTransfers)
+                .ToArray();
+
+            List<UtxLongSharesTransaction> transactions = new List<UtxLongSharesTransaction>(eqHolderLsTransactions.Length);
+            foreach (var trx in eqHolderLsTransactions)
+            {
+                var transaction = new UtxLongSharesTransaction
+                {
+                    LotId = trx.LOTID,
+                    TransactionId = trx.TRANSACTIONID,
+                    TransactionDate = trx.TransactionDate,
+                    TransactionType = _lsEnumTranslator.TranslateLSTransactionType(trx.TRANSACTIONTYPE),
+                    TransactionStatus = _lsEnumTranslator.TranslateLSTransactionStatus(trx.STATUS),
+                    SharesRequested = trx.SHARESREQUESTED == 0 ? trx.SHARESFILLED.GetValueOrDefault() : trx.SHARESREQUESTED,
+                    SharesFilled = trx.SHARESFILLED,
+                    OrderId = trx.ORDERID,
+                    SalePrice = trx.SALEPRICE
+                };
+                transactions.Add(transaction);
+
+                if (lotLkp.TryGetValue(trx.LOTID.ToInt(), out LongSharesLot trxLot))
+                {
+                    transaction.CostBasis = trxLot.costbasis;
+                    transaction.LotDate = trxLot.lotdate;
+                    transaction.LotShares = trxLot.numberofshares;
+                    transaction.AvailableShares = trxLot.availableshares;
+                }
+
+                if (trx.ORDERID.HasValue && orders.TryGetValue(trx.ORDERID.Value.ToInt(), out LongShareOrder lsOrder))
+                {
+                    transaction.OrderType = lsOrder.OrderType;
+                    transaction.OrderStatus = lsOrder.OrderStatus;
+                    transaction.FixOrderStatus = lsOrder.FixOrderStatus;
+                    transaction.OrderExpirationDate = lsOrder.OrderExpirationDate;
+                    transaction.LimitPrice = lsOrder.LimitPrice;
+                    transaction.CanCancel = lsOrder.CanCancelOrder;
+                    transaction.CanChangeLimitPrice = lsOrder.CanChangeLimitPrice;
+                }
+            }
+            return transactions;
+        }
+
         public IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleId, int equityHolderId)
         {
             try
