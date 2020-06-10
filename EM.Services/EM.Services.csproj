@@ -353,7 +353,7 @@
     <Folder Include="App_Data\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+    <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>

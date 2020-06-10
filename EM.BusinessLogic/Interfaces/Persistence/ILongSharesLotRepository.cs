@@ -11,6 +11,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface ILongSharesLotRepository
     {
         ISaveResult RecalculateLotSharesForRSEvent(int rsEventId, int companyId);
-        public void UpdateLotStatus(decimal lotId, LotStatus lotStatus);
+        void UpdateLotStatus(decimal lotId, LotStatus lotStatus);
     }
 }
