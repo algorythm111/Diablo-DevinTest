@@ -478,7 +478,7 @@
             };
 
             private orderSigners() {
-                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'ordinal');
+                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder' );
             };
 
             private returnPristinePackage(type, onInit): documentPackages.IPackageDetailDto {
