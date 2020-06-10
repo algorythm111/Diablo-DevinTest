@@ -654,7 +654,7 @@
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
 
-                        angular.forEach(result, (value: selectorDirectives.IPlan, key) => {
+                        angular.forEach(result, (value: settings.plans.IPlan, key) => {
                             let link: recipients.ILink = {
                                 equityHolder: null,
                                 plan: {

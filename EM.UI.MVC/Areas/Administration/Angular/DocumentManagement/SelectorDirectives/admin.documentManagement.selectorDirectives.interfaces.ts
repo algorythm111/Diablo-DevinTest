@@ -26,16 +26,4 @@
         type?: string,
         cellFilter?: string
     }
-
-    export interface IPlan {
-        id: number,
-        planName: string,
-        sequenceNumber: string,
-        effectiveDate: string | Date,
-        security: ISecurity
-    }
-
-    export interface ISecurity {
-        securityName: string
-    }
 }

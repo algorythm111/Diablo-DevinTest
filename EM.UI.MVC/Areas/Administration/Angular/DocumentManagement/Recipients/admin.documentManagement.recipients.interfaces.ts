@@ -19,7 +19,7 @@
 
     interface ILink {
         equityHolder: admin.participants.IEquityHolder,
-        plan: selectorDirectives.IPlan,
+        plan: settings.plans.IPlan,
         grant: admin.grants.IGrant,
         entityId: number,
         Id: number,
