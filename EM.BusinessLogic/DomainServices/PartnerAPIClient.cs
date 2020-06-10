@@ -301,9 +301,9 @@ namespace EM.BusinessLogic.DomainServices
                             request.Headers.Authorization = requestAuthHeader;
                             request.Headers.Accept.Clear();
                             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                            if (!string.IsNullOrEmpty(requestBody))
+                            if (!string.IsNullOrEmpty(requestBody) || method == HttpMethod.Post)
                             {
-                                request.Content = new StringContent(requestBody, Encoding.UTF8, contentType ?? "application/json");
+                                request.Content = new StringContent(requestBody ?? string.Empty, Encoding.UTF8, contentType ?? "application/json");
                             }
                             return await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
                                 .ConfigureAwait(false);
