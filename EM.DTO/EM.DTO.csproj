@@ -240,6 +240,7 @@
     <Compile Include="LongShares\SharesDepositConfirmedResponseDTO.cs" />
     <Compile Include="LongShares\TransactionDTO.cs" />
     <Compile Include="LongShares\UpdateLongSharesOrderDto.cs" />
+    <Compile Include="LongShares\UtxLongSharesTransactionPptDto.cs" />
     <Compile Include="Lookup\ExchangeRateOptionsDTO.cs" />
     <Compile Include="Lookup\LookupCategoryDTO.cs" />
     <Compile Include="Lookup\LookupCategoryValueDTO.cs" />
