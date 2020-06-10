@@ -54,7 +54,7 @@
 
         vm.persistAward = (shouldExitAfterSave) => {
             vm.alertsService.clearAlerts();
-            var alert: IAlert = { type: "", message: "" };
+            let alert: IAlert;
 
             var isValid = vm.validationContext.isValid();
             if (isValid) {
@@ -146,7 +146,6 @@
                         // for the other erros, jsut throw the error message as normal
                         if (err.data && err.data.errors) {
                             var errorMessage = err.data.errors[0];
-                            var alert: IAlert = { type: "", message: "" };
                             if (errorMessage.indexOf("422(d)") > -1) {
                                 vm.isIRC422Validated = true;
                                 alert.type = "warning";
