@@ -645,7 +645,7 @@
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
                                 role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                ordinal: 1,
+                                signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
@@ -655,7 +655,8 @@
                                 type: recipients.SignerSource.Dynamic,
                                 entityId: null,
                                 dynamicType: recipients.RecipientDynamicType.LinkedPlans,
-                                links: []
+                                links: [],
+                                recipientIndex: 0
                             };
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
