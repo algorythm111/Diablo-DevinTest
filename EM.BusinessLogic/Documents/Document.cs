@@ -12,5 +12,6 @@
         public string Name { get; set; }
         public ushort DocumentIndex { get; set; }
         public bool UseMergeTags { get; set; }
+        public decimal CategoryId { get; set; }
     }
 }

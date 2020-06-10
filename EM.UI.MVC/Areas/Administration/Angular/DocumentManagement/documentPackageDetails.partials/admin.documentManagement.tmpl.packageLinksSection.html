@@ -68,6 +68,12 @@
                                   noRowClick="'true'"
                                   enablecheckboxremoved="true"></simple-list-page>
             </div>
+            <div ng-if="ctrl.vm.attachmentType === 'Plans'">
+                <simple-list-page options="ctrl.vm.planListGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
         </div>
     </div>
 </uib-accordion-group>

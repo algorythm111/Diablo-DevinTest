@@ -43,6 +43,7 @@
                 categoryOptions: any,
                 participantListGridOptions: selectorDirectives.IGridOptions,
                 grantListGridOptions: selectorDirectives.IGridOptions,
+                planListGridOptions: selectorDirectives.IGridOptions
 
                 selectedRows: recipients.ILink[],
             }
@@ -64,6 +65,7 @@
                 addSignerModal: () => void,
                 addEquityHolderDocumentLinkModal: () => void,
                 addGrantLinkModal: () => void,
+                addPlanLinkModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
@@ -77,7 +79,7 @@
                 private $state: ng.ui.IStateService,
                 private docMgmtSvc: IDocumentManagementService,
                 private $confirm: any,
-                private uiAlertsService: any,
+                private uiAlertsService: IUiAlertsService,
                 private validationService: any,
                 private $filter: ng.IFilterService,
                 private $uibModal: ng.ui.bootstrap.IModalService,
@@ -111,6 +113,7 @@
                     addSignerModal: this.addSignerModal.bind(this),
                     addEquityHolderDocumentLinkModal: this.addEquityHolderDocumentLinkModal.bind(this),
                     addGrantLinkModal: this.addGrantLinkModal.bind(this),
+                    addPlanLinkModal: this.addPlanLinkModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
@@ -213,6 +216,14 @@
                             { field: "grant.planName", displayName: "PLAN", enableColumnMenu: false, cellEditableCondition: false },
                         ]
                     },
+                    planListGridOptions: {
+                        columnDefs: [
+                            { field: 'plan.planName', displayName: 'PLAN NAME', enableColumnMenu: false, cellEditableCondition: false  },
+                            { field: 'plan.sequenceNumber', displayName: 'ID #', type: 'number', enableColumnMenu: false, cellEditableCondition: false  },
+                            { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false  },
+                            { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false  },
+                        ]
+                    },                       
                     selectedRows: [],
                 }
 
@@ -618,6 +629,62 @@
                 });
             }
 
+            private addPlanLinkModal() {
+
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addPlanLinks.html',
+                    controller: 'adminDocMgmtAddPlanLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                });
+
+                modalInstance.result.then((result) => {
+                    if (result && result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Plans) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                ordinal: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                authentication: recipients.AuthenticationType.None,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedPlans,
+                                links: []
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        angular.forEach(result, (value: settings.plans.IPlan, key) => {
+                            let link: recipients.ILink = {
+                                equityHolder: null,
+                                plan: {
+                                    planName: value.planName,
+                                    sequenceNumber: value.sequenceNumber,
+                                    effectiveDate: value.effectiveDate,
+                                    id: value.id,
+                                    security: {
+                                        securityName: value.security.securityName
+                                    }
+                                },
+                                grant: null,
+                                entityId: value.id,
+                                Id: null,
+                                type: recipients.RecipientLinkType.Plan
+                            };
+                            this.vm.newPlaceHolderSigner.links.push(link);
+                        });
+                        this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    }
+                });
+
+            }
+
             private addLinks() {
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.addEquityHolderDocumentLinkModal();
@@ -626,6 +693,7 @@
                     this.addGrantLinkModal();
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
+                    this.addPlanLinkModal();
                 }
             }
 
@@ -761,6 +829,7 @@
                 this.vm.newPlaceHolderSigner.links = [];
                 this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {
                     var index = this.vm.package.recipients.indexOf(placeHolderSigner);

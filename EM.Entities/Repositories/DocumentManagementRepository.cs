@@ -363,7 +363,11 @@ namespace EM.Entities.Repositories
 
         public decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId)
         {
-            decimal categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            decimal categoryId = document.CategoryId;
+            if(categoryId == 0)
+            {
+                 categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            }
             this.AddNewParticipantDocument(document, userId, companyId, categoryId);
             return context.DOCUMENT_PACKAGE_DOCUMENTS.Add(new DOCUMENT_PACKAGE_DOCUMENT()
             {
