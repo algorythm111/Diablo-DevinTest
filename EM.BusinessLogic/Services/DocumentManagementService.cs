@@ -171,7 +171,7 @@ namespace EM.BusinessLogic.Services
                             Data = buffer,
                             FileName = file.FileName,
                             Name = file.FileName,
-                            Index = (ushort)(documents.Select(x => x.Index).DefaultIfEmpty().Max() + 1)
+                            DocumentIndex = (ushort)(documents.Select(x => x.DocumentIndex).DefaultIfEmpty().Max() + 1)
                         });
                         continue;
                     }

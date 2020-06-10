@@ -20,6 +20,5 @@ namespace EM.Entities.Documents
         public virtual ICollection<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
         public virtual ICollection<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
         public virtual ICollection<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
-        public virtual DOCUMENT_PACKAGE_RELEASE DOCUMENT_PACKAGE_RELEASE { get; set; }
     }
 }

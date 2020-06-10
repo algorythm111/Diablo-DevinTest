@@ -343,7 +343,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 DOCID = document.DocId.Value,
-                DOCUMENTINDEX = document.Index
+                DOCUMENTINDEX = document.DocumentIndex
             }).DOCID;
         }
 
@@ -361,7 +361,8 @@ namespace EM.Entities.Repositories
                 DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
-                SIGNORDER = recipient.SignOrder
+                SIGNORDER = recipient.SignOrder,
+                RECIPIENTINDEX = recipient.RecipientIndex
             });
             return recipient.Id.Value;
         }
@@ -379,7 +380,8 @@ namespace EM.Entities.Repositories
                 DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
-                SIGNORDER = recipient.SignOrder
+                SIGNORDER = recipient.SignOrder,
+                RECIPIENTINDEX = recipient.RecipientIndex
             });
             return recipient.Id.Value;
         }
@@ -397,7 +399,8 @@ namespace EM.Entities.Repositories
                 EQUITYHOLDERID = recipient.EquityHolderId,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
-                SIGNORDER = recipient.SignOrder
+                SIGNORDER = recipient.SignOrder,
+                RECIPIENTINDEX = recipient.RecipientIndex
             });
             return recipient.Id.Value;
         }
