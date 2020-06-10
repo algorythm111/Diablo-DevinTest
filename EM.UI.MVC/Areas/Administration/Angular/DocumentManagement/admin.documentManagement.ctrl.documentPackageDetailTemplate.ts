@@ -537,31 +537,33 @@
                         }
 
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
-                            let link: recipients.ILink = {
-                                equityHolder: {
-                                    id: value.id,
-                                    emailAddress: value.emailAddress,
-                                    firstName: value.firstName,
-                                    lastName: value.lastName,
-                                    displayName: value.displayName,
-                                    equityHolderCode: value.equityHolderCode,
-                                    equityHolderCompanyInfo: {
-                                        hireDate: value.equityHolderCompanyInfo.hireDate,
-                                        relationship: value.equityHolderCompanyInfo.relationship,
-                                        status: value.equityHolderCompanyInfo.status,
-                                        terminationDate: value.equityHolderCompanyInfo.terminationDate
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    equityHolder: {
+                                        id: value.id,
+                                        emailAddress: value.emailAddress,
+                                        firstName: value.firstName,
+                                        lastName: value.lastName,
+                                        displayName: value.displayName,
+                                        equityHolderCode: value.equityHolderCode,
+                                        equityHolderCompanyInfo: {
+                                            hireDate: value.equityHolderCompanyInfo.hireDate,
+                                            relationship: value.equityHolderCompanyInfo.relationship,
+                                            status: value.equityHolderCompanyInfo.status,
+                                            terminationDate: value.equityHolderCompanyInfo.terminationDate
+                                        },
                                     },
-                                },
-                                plan: null,
-                                grant: null,
-                                entityId: value.id,
-                                Id: null,
-                                type: recipients.RecipientLinkType.EquityHolder
-                            };
-                            this.vm.newPlaceHolderSigner.links.push(link);
+                                    plan: null,
+                                    grant: null,
+                                    entityId: value.id,
+                                    Id: null,
+                                    type: recipients.RecipientLinkType.EquityHolder
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                        console.log(this.vm.participantListGridOptions);
                     }
                 });
             }
@@ -597,26 +599,29 @@
                         }
 
                         angular.forEach(result, (value: admin.grants.IGrant, key) => {
-                            let link: recipients.ILink = {
-                                equityHolder: null,
-                                plan: null,
-                                grant: {
-                                    awardNumber: value.awardNumber,
-                                    awardType: value.awardType,
-                                    grantDate: value.grantDate,
-                                    grantStatus: value.grantStatus,
-                                    id: value.id,
-                                    planName: value.planName,                                   
-                                    equityHolder: {
-                                        displayName: value.equityHolder.displayName,
-                                        equityHolderCode: value.equityHolder.equityHolderCode
-                                    }
-                                },
-                                entityId: value.id,
-                                Id: null,
-                                type: recipients.RecipientLinkType.RsAward
-                            };
-                            this.vm.newPlaceHolderSigner.links.push(link);
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    equityHolder: null,
+                                    plan: null,
+                                    grant: {
+                                        awardNumber: value.awardNumber,
+                                        awardType: value.awardType,
+                                        grantDate: value.grantDate,
+                                        grantStatus: value.grantStatus,
+                                        id: value.id,
+                                        planName: value.planName,
+                                        equityHolder: {
+                                            displayName: value.equityHolder.displayName,
+                                            equityHolderCode: value.equityHolder.equityHolderCode
+                                        }
+                                    },
+                                    entityId: value.id,
+                                    Id: null,
+                                    type: recipients.RecipientLinkType.RsAward
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }                        
                         });
                         this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     }
@@ -655,23 +660,26 @@
                         }
 
                         angular.forEach(result, (value: settings.plans.IPlan, key) => {
-                            let link: recipients.ILink = {
-                                equityHolder: null,
-                                plan: {
-                                    planName: value.planName,
-                                    sequenceNumber: value.sequenceNumber,
-                                    effectiveDate: value.effectiveDate,
-                                    id: value.id,
-                                    security: {
-                                        securityName: value.security.securityName
-                                    }
-                                },
-                                grant: null,
-                                entityId: value.id,
-                                Id: null,
-                                type: recipients.RecipientLinkType.Plan
-                            };
-                            this.vm.newPlaceHolderSigner.links.push(link);
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    equityHolder: null,
+                                    plan: {
+                                        planName: value.planName,
+                                        sequenceNumber: value.sequenceNumber,
+                                        effectiveDate: value.effectiveDate,
+                                        id: value.id,
+                                        security: {
+                                            securityName: value.security.securityName
+                                        }
+                                    },
+                                    grant: null,
+                                    entityId: value.id,
+                                    Id: null,
+                                    type: recipients.RecipientLinkType.Plan
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
                         });
                         this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     }
