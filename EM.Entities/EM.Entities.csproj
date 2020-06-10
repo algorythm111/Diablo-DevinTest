@@ -303,6 +303,8 @@
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDynamic_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkCompanyContact_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkDistributionGroup_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkGrantPackageCode_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkExercise_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageGrantAcceptance_Configuration.cs" />
@@ -326,6 +328,8 @@
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_Configuration.cs" />
     <Compile Include="Documents\DocumentPackageRecipientDynamic.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkCompanyContact.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkDistributionGroup.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkExercise.cs" />
     <Compile Include="Documents\DocumentPackageSecurityCertificate.cs" />

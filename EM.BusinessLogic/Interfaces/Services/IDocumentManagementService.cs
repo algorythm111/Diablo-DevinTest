@@ -13,6 +13,8 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IDocumentManagementService
     {
+        decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);

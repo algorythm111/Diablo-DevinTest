@@ -15,6 +15,16 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.DOCUMENTPKGRCPTLINKID).HasPrecision(38, 0);
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
 
+            Map<DocumentPackageRecipientLinkCompanyContact>(x =>
+            {
+                x.ToTable("DOCUMENT_PKG_RCPT_LINK");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.CompanyContact).HasColumnType("int");
+            });
+            Map<DocumentPackageRecipientLinkDistributionGroup>(x =>
+            {
+                x.ToTable("DOCUMENT_PKG_RCPT_LINK");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.DistributionGroup).HasColumnType("int");
+            });
             Map<DocumentPackageRecipientLinkEquityHolder>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");

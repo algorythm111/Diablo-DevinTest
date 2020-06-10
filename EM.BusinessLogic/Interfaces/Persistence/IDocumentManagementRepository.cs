@@ -57,5 +57,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <returns></returns>
         decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
         bool HasEnvelopes(decimal id, decimal companyId);
+        decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
     }
 }

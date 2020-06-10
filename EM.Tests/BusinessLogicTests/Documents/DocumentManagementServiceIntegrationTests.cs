@@ -54,14 +54,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Authentication = RecipientAuth.Portal,
                         DynamicType = RecipientDynamicType.LinkedGrants,
                         SignOrder = 1,
-                        Role = RecipientRole.Signer
+                        Role = RecipientRole.Signer,
+                        RecipientIndex = 1
                     },
                     new EquityHolderRecipient()
                     {
                         Authentication = RecipientAuth.None,
-                        EquityHolderId = 5470498,
+                        EquityHolderId = 4383035,
                         SignOrder = 2,
-                        Role = RecipientRole.CarbonCopy
+                        Role = RecipientRole.CarbonCopy,
+                        RecipientIndex = 2
                     }
                 }
             };
@@ -734,34 +736,70 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new List<IRecipient>();
 
                 // Recipient of each type
-                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateEquityHolderRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateDistributionGroupDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateEquityHolderRecipient(1, 1) };
 
                 // Mix recipients, dynamics first (at most one dynamic for logical reason: Results in cross product of dynamic*dynamic number of documents being signed)
-                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3) };
-                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3) };
+                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
 
                 // Mix recipients, dynamics not first (at most one dynamic for logical reason: Results in cross product of dynamic*dynamic number of documents being signed)
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderDynamicRecipient(2), this.CreateEquityHolderRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateStockOptionGrantDynamicRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateRsGrantDynamicRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateRsAndStockOptionDynamicRecipient(2), this.CreateEquityHolderRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreatePlanDynamicRecipient(3) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateSecurityDynamicRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderDynamicRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreateStockOptionGrantDynamicRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreateRsGrantDynamicRecipient(4, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateRsAndStockOptionDynamicRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreatePlanDynamicRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreateSecurityDynamicRecipient(4, 3) };
             }
         }
 
-        private DynamicRecipient CreateEquityHolderDynamicRecipient(ushort signOrder)
+        private DynamicRecipient CreateCompanyContactDynamicRecipient(ushort signOrder, ushort recipientIndex)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedEquityHolders,
+                SignOrder = signOrder,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new CompanyContactLink()
+                    {
+                        CompanyContactId = 21
+                    }
+                },
+                RecipientIndex = recipientIndex
+            };
+        }
+        private DynamicRecipient CreateDistributionGroupDynamicRecipient(ushort signOrder, ushort recipientIndex)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedEquityHolders,
+                SignOrder = signOrder,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new DistributionGroupLink()
+                    {
+                        DistributionGroupId = 4031839
+                    }
+                },
+                RecipientIndex = recipientIndex
+            };
+        }
+        private DynamicRecipient CreateEquityHolderDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
@@ -772,12 +810,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new EquityHolderLink()
                     {
-                        EquityHolderId = 5470496
+                        EquityHolderId = 4383035
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateStockOptionGrantDynamicRecipient(ushort signOrder)
+        private DynamicRecipient CreateStockOptionGrantDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
@@ -790,10 +829,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         GrantId = 8367515
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateRsGrantDynamicRecipient(ushort signOrder)
+        private DynamicRecipient CreateRsGrantDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
@@ -806,11 +846,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         RsAwardId = 6781422
                     }
-                }
-
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateRsAndStockOptionDynamicRecipient(ushort signOrder)
+        private DynamicRecipient CreateRsAndStockOptionDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
@@ -828,10 +868,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         RsAwardId = 6781422
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreatePlanDynamicRecipient(ushort signOrder)
+        private DynamicRecipient CreatePlanDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
@@ -844,10 +885,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         StockOptionPlanId = 73845
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateSecurityDynamicRecipient(ushort signOrder)
+        private DynamicRecipient CreateSecurityDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
@@ -860,27 +902,30 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         SecurityId = 66750
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private CompanyContactRecipient CreateCompanyContactRecipient(ushort signOrder)
+        private CompanyContactRecipient CreateCompanyContactRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new CompanyContactRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
                 CompanyContactId = 1,
                 SignOrder = signOrder,
-                Role = RecipientRole.Signer
+                Role = RecipientRole.Signer,
+                RecipientIndex = recipientIndex
             };
         }
-        private EquityHolderRecipient CreateEquityHolderRecipient(ushort signOrder)
+        private EquityHolderRecipient CreateEquityHolderRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new EquityHolderRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
-                EquityHolderId = 5470496,
+                EquityHolderId = 4383035,
                 SignOrder = signOrder,
-                Role = RecipientRole.Signer
+                Role = RecipientRole.Signer,
+                RecipientIndex = recipientIndex
             };
         }
 
