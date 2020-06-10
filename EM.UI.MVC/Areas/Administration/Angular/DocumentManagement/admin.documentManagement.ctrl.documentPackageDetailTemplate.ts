@@ -769,20 +769,21 @@
             }
 
             private adjustOrdersAndIndexBeforeSave() {
-                //If set signing order false - then ordinal as 1 for all
+                //If set signing order false - then signOrder as 1 for all
                 if (this.vm.package.setSigningOrder === false) {
                     angular.forEach(this.vm.package.recipients, (value, key) => {
                         value.signOrder = 1;
                     });
                 }
 
-                //give ordinals for documents
+                //give document index for documents
                 let number = 1;
                 angular.forEach(this.vm.package.documents, (value, key) => {
                     value.documentIndex = number;
                     number = number + 1;
                 });
 
+                // Assign recipient index for each recipient
                 number = 1;
                 this.vm.package.recipients.forEach(r => {
                     r.recipientIndex = number++;
