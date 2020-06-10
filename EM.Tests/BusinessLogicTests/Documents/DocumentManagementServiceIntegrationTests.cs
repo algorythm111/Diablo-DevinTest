@@ -769,7 +769,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
-                DynamicType = RecipientDynamicType.LinkedEquityHolders,
+                DynamicType = RecipientDynamicType.LinkedCompanyContacts,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()
@@ -786,7 +786,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
-                DynamicType = RecipientDynamicType.LinkedEquityHolders,
+                DynamicType = RecipientDynamicType.LinkedDistributionGroups,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()

@@ -44,6 +44,8 @@
     }
 
     const enum RecipientDynamicType {
+        LinkedCompanyContacts = "LinkedCompanyContacts",
+        LinkedDistributionGroups = "LinkedDistributionGroups",
         LinkedEquityHolders = "LinkedEquityHolders",
         LinkedGrantPackageCodes = "LinkedGrantPackageCodes",
         LinkedGrants = "LinkedGrants",
