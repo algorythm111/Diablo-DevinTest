@@ -240,34 +240,30 @@ namespace EM.Entities.BackgroundJobs
             }
         }
 
-        public void SendBeginProcessingNotification()
+        public virtual IDictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> GetCompanyPendingProcessingLotsLkp()
         {
             string lotBeginProcEveryType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.BeginProcessing);
             string queuedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-            string errorEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
-            string requestedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
 
-            Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = this.dbContext.EMS_LONG_SHARES_EVENT_LOG
+            return this.dbContext.EMS_LONG_SHARES_EVENT_LOG
                 .Where(el => el.EVENTTYPE == lotBeginProcEveryType && el.EVENTSTATUS == queuedEventStatus)
                 .GroupBy(el => el.EMS_LONG_SHARES_LOT.COMPANYID ?? 0, el => el)
                 .ToDictionary(grp => grp.Key, grp => grp.ToArray());
+        }
 
-            if (!companyPendingLotsLkp.Any())
-            {
-                return;
-            }
-
+        public virtual IList<PartnerCompanies> GetPartnerCompanies(decimal[] companyIds)
+        {
             var partIssuerQry = this.dbContext.PARTINT_ISSUERS
-                .AsNoTracking()
-                .Where(pi => companyPendingLotsLkp.Keys.Contains(pi.COMPANYID))
-                .Select(pi => new
-                {
-                    pi.PARTNERID,
-                    pi.COMPANYID
-                });
+               .AsNoTracking()
+               .Where(pi => companyIds.Contains(pi.COMPANYID))
+               .Select(pi => new
+               {
+                   pi.PARTNERID,
+                   pi.COMPANYID
+               });
 
             string featureCode = featureCodeEnumTranslator.TranslateFeatureCode(FeatureCode.LongShares).ToUpper();
-            var partners = dbContext.EMS_FEATURE_PARTNERS
+            return dbContext.EMS_FEATURE_PARTNERS
                 .AsNoTracking()
                 .Join(
                     dbContext.PARTINT_PARTNERS.AsNoTracking(),
@@ -287,25 +283,43 @@ namespace EM.Entities.BackgroundJobs
                     partIssuerQry,
                     grp => grp.Key,
                     pi => pi.PARTNERID,
-                    (grp, pi) => new
+                    (grp, pi) => new PartnerCompanies
                     {
                         PartnerId = grp.Key,
                         CompanyIds = pi.Select(x => x.COMPANYID)
                     })
                 .ToList();
+        }
 
-            var companyTickerLkp = this.companyRepository.GetTickerSymbols(companyPendingLotsLkp.Keys.ToArray());
+        public void SendBeginProcessingNotification()
+        {
+            string errorEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
+            string requestedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
+
+            IDictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = this.GetCompanyPendingProcessingLotsLkp();
+            if (!companyPendingLotsLkp.Any())
+            {
+                return;
+            }
+
+            IList<PartnerCompanies> partners = this.GetPartnerCompanies(companyPendingLotsLkp.Keys.ToArray());
+            if (!partners.Any())
+            {
+                return;
+            }
+
+            IDictionary<decimal, string> companyTickerLkp = this.companyRepository.GetTickerSymbols(companyPendingLotsLkp.Keys.ToArray());
             foreach (var partner in partners)
             {
                 // Get the ParnerDictionary records for Long Shares
-                var partnerDictionary = partnerIntegrationRepository.GetPartnerDictionary(partner.PartnerId.ToInt());
+                Dictionary<string, string> partnerDictionary = partnerIntegrationRepository.GetPartnerDictionary(partner.PartnerId.ToInt());
                 if (partnerDictionary == null)
                 {
                     continue;
                 }
 
                 // Create an instance of the PatnerAPIClient
-                var partnerApiClient = partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
+                IPartnerAPIClient partnerApiClient = partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
                 int maxRetries = partnerApiClient.GetMaxApiRetries();
                 foreach (decimal companyId in partner.CompanyIds)
                 {
@@ -322,7 +336,7 @@ namespace EM.Entities.BackgroundJobs
 
                     try
                     {
-                        var processingTask = partnerApiClient.BeginProcessingNotification(tickerSymbol);
+                        Task<bool> processingTask = partnerApiClient.BeginProcessingNotification(tickerSymbol);
                         processingTask.ConfigureAwait(false);
                         processingTask.Wait();
                         if (processingTask.Result)

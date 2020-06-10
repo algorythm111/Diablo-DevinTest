@@ -19,6 +19,7 @@ using EM.Entities;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.LongShares.Enums;
 using System.Net;
+using EM.Entities.LongShares;
 
 namespace EM.Tests.BackgroundJobsTests
 {
@@ -60,7 +61,7 @@ namespace EM.Tests.BackgroundJobsTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void SendBeginProcessingNotification()
+        public void SendBeginProcessingNotificationIntegration()
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             LongSharesBackgroundJobs.SendBeginProcessingNotification();
@@ -251,6 +252,364 @@ namespace EM.Tests.BackgroundJobsTests
             Assert.Equal(orderId, firstCancelCall.OrderId);
             Assert.Equal(ExerciseCancellationReason.BlackoutPeriod, firstCancelCall.CancelReason);
             Assert.Equal((RoleEnum)(-118), firstCancelCall.Role);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SendBeginProcessingNotification_Success()
+        {
+            IDictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = new Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]>()
+            {
+                {
+                    1000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 1,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 2,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                    }
+                },
+                {
+                    2000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 10,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 20,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                    }
+                }
+            };
+            IList<PartnerCompanies> partners = new List<PartnerCompanies>
+            {
+                new PartnerCompanies()
+                {
+                    PartnerId = 123,
+                    CompanyIds = new List<decimal>() { 1000, 2000 }
+                }
+            };
+            var partDict = new Dictionary<string, string>();
+
+            var dbContextSub = Substitute.For<IOracleContext>();
+            var compRepoSub = Substitute.For<ICompanyRepository>();
+            compRepoSub.GetTickerSymbols(1000m, 2000m).Returns(new Dictionary<decimal, string>()
+            {
+                { 1000, "test1" },
+                { 2000, "test2" }
+            });
+            var partIntRepoSub = Substitute.For<IPartnerIntegrationRepository>();
+            partIntRepoSub.GetPartnerDictionary(123).Returns(partDict);
+            var apiClientSub = Substitute.For<IPartnerAPIClient>();
+            apiClientSub.GetMaxApiRetries().Returns(3);
+            apiClientSub.BeginProcessingNotification("test1").Returns(GetMockTask(true));
+            apiClientSub.BeginProcessingNotification("test2").Returns(GetMockTask(true));
+            var partApiFactSub = Substitute.For<IPartnerAPIClientFactory>();
+            partApiFactSub.GetPartnerAPIClient(partDict).Returns(apiClientSub);
+
+            var uut = GetLongSharesBackgroundJobs(
+                dbContext: dbContextSub,
+                companyRepo: compRepoSub,
+                partnerRepo: partIntRepoSub,
+                partnerApiFactory: partApiFactSub);
+            uut.WhenForAnyArgs(x => x.GetCompanyPendingProcessingLotsLkp()).DoNotCallBase();
+            uut.GetCompanyPendingProcessingLotsLkp().Returns(companyPendingLotsLkp);
+            uut.WhenForAnyArgs(x => x.GetPartnerCompanies(Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetPartnerCompanies(Arg.Any<decimal[]>()).Returns(partners);
+
+            uut.SendBeginProcessingNotification();
+
+            Assert.True(companyPendingLotsLkp.Values.SelectMany(v => v).All(v => v.RETRYCOUNT == 0 && v.EVENTSTATUS == "Requested"));
+            dbContextSub.Received(2).SaveChanges();
+            uut.Received(1).GetPartnerCompanies(Arg.Is<decimal[]>(x => x.Length == 2 && x[0] == 1000 && x[1] == 2000));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SendBeginProcessingNotification_FailureBumpRetries()
+        {
+            IDictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = new Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]>()
+            {
+                {
+                    1000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 1,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 2,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                    }
+                },
+                {
+                    2000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 10,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 20,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                    }
+                }
+            };
+            IList<PartnerCompanies> partners = new List<PartnerCompanies>
+            {
+                new PartnerCompanies()
+                {
+                    PartnerId = 123,
+                    CompanyIds = new List<decimal>() { 1000, 2000 }
+                }
+            };
+            var partDict = new Dictionary<string, string>();
+
+            var dbContextSub = Substitute.For<IOracleContext>();
+            var compRepoSub = Substitute.For<ICompanyRepository>();
+            compRepoSub.GetTickerSymbols(1000m, 2000m).Returns(new Dictionary<decimal, string>()
+            {
+                { 1000, "test1" },
+                { 2000, "test2" }
+            });
+            var partIntRepoSub = Substitute.For<IPartnerIntegrationRepository>();
+            partIntRepoSub.GetPartnerDictionary(123).Returns(partDict);
+            var apiClientSub = Substitute.For<IPartnerAPIClient>();
+            apiClientSub.GetMaxApiRetries().Returns(3);
+            apiClientSub.BeginProcessingNotification(Arg.Any<string>()).Returns(GetMockTask(false));
+            var partApiFactSub = Substitute.For<IPartnerAPIClientFactory>();
+            partApiFactSub.GetPartnerAPIClient(partDict).Returns(apiClientSub);
+
+            var uut = GetLongSharesBackgroundJobs(
+                dbContext: dbContextSub,
+                companyRepo: compRepoSub,
+                partnerRepo: partIntRepoSub,
+                partnerApiFactory: partApiFactSub);
+            uut.WhenForAnyArgs(x => x.GetCompanyPendingProcessingLotsLkp()).DoNotCallBase();
+            uut.GetCompanyPendingProcessingLotsLkp().Returns(companyPendingLotsLkp);
+            uut.WhenForAnyArgs(x => x.GetPartnerCompanies(Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetPartnerCompanies(Arg.Any<decimal[]>()).Returns(partners);
+
+            uut.SendBeginProcessingNotification();
+
+            Assert.True(companyPendingLotsLkp.Values.SelectMany(v => v).All(v => v.RETRYCOUNT == 1 && v.EVENTSTATUS == "Queued"));
+            dbContextSub.Received(2).SaveChanges();
+            uut.Received(1).GetPartnerCompanies(Arg.Is<decimal[]>(x => x.Length == 2 && x[0] == 1000 && x[1] == 2000));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SendBeginProcessingNotification_FailureErrorOnMaxRetries()
+        {
+            IDictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = new Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]>()
+            {
+                {
+                    1000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 1,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 2
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 2,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 2
+                        },
+                    }
+                },
+                {
+                    2000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 10,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 2
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 20,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 2
+                        },
+                    }
+                }
+            };
+            IList<PartnerCompanies> partners = new List<PartnerCompanies>
+            {
+                new PartnerCompanies()
+                {
+                    PartnerId = 123,
+                    CompanyIds = new List<decimal>() { 1000, 2000 }
+                }
+            };
+            var partDict = new Dictionary<string, string>();
+
+            var dbContextSub = Substitute.For<IOracleContext>();
+            var compRepoSub = Substitute.For<ICompanyRepository>();
+            compRepoSub.GetTickerSymbols(1000m, 2000m).Returns(new Dictionary<decimal, string>()
+            {
+                { 1000, "test1" },
+                { 2000, "test2" }
+            });
+            var partIntRepoSub = Substitute.For<IPartnerIntegrationRepository>();
+            partIntRepoSub.GetPartnerDictionary(123).Returns(partDict);
+            var apiClientSub = Substitute.For<IPartnerAPIClient>();
+            apiClientSub.GetMaxApiRetries().Returns(3);
+            apiClientSub.BeginProcessingNotification(Arg.Any<string>()).Returns(GetMockTask(false));
+            var partApiFactSub = Substitute.For<IPartnerAPIClientFactory>();
+            partApiFactSub.GetPartnerAPIClient(partDict).Returns(apiClientSub);
+
+            var uut = GetLongSharesBackgroundJobs(
+                dbContext: dbContextSub,
+                companyRepo: compRepoSub,
+                partnerRepo: partIntRepoSub,
+                partnerApiFactory: partApiFactSub);
+            uut.WhenForAnyArgs(x => x.GetCompanyPendingProcessingLotsLkp()).DoNotCallBase();
+            uut.GetCompanyPendingProcessingLotsLkp().Returns(companyPendingLotsLkp);
+            uut.WhenForAnyArgs(x => x.GetPartnerCompanies(Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetPartnerCompanies(Arg.Any<decimal[]>()).Returns(partners);
+
+            uut.SendBeginProcessingNotification();
+
+            Assert.True(companyPendingLotsLkp.Values.SelectMany(v => v).All(v => v.RETRYCOUNT == 3 && v.EVENTSTATUS == "Error"));
+            dbContextSub.Received(2).SaveChanges();
+            uut.Received(1).GetPartnerCompanies(Arg.Is<decimal[]>(x => x.Length == 2 && x[0] == 1000 && x[1] == 2000));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SendBeginProcessingNotification_FailureException()
+        {
+            IDictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> companyPendingLotsLkp = new Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]>()
+            {
+                {
+                    1000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 1,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 2,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                    }
+                },
+                {
+                    2000,
+                    new []
+                    {
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 10,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                        new EMS_LONG_SHARES_EVENT_LOG
+                        {
+                            LOTID = 20,
+                            EVENTSTATUS = "Queued",
+                            RETRYCOUNT = 0
+                        },
+                    }
+                }
+            };
+            IList<PartnerCompanies> partners = new List<PartnerCompanies>
+            {
+                new PartnerCompanies()
+                {
+                    PartnerId = 123,
+                    CompanyIds = new List<decimal>() { 1000, 2000 }
+                }
+            };
+            var partDict = new Dictionary<string, string>();
+
+            var dbContextSub = Substitute.For<IOracleContext>();
+            var compRepoSub = Substitute.For<ICompanyRepository>();
+            compRepoSub.GetTickerSymbols(1000m, 2000m).Returns(new Dictionary<decimal, string>()
+            {
+                { 1000, "test1" },
+                { 2000, "test2" }
+            });
+            var partIntRepoSub = Substitute.For<IPartnerIntegrationRepository>();
+            partIntRepoSub.GetPartnerDictionary(123).Returns(partDict);
+            var apiClientSub = Substitute.For<IPartnerAPIClient>();
+            apiClientSub.GetMaxApiRetries().Returns(3);
+            apiClientSub.BeginProcessingNotification(Arg.Any<string>()).Returns(GetMockTaskWithException<bool>());
+            var partApiFactSub = Substitute.For<IPartnerAPIClientFactory>();
+            partApiFactSub.GetPartnerAPIClient(partDict).Returns(apiClientSub);
+
+            var uut = GetLongSharesBackgroundJobs(
+                dbContext: dbContextSub,
+                companyRepo: compRepoSub,
+                partnerRepo: partIntRepoSub,
+                partnerApiFactory: partApiFactSub);
+            uut.WhenForAnyArgs(x => x.GetCompanyPendingProcessingLotsLkp()).DoNotCallBase();
+            uut.GetCompanyPendingProcessingLotsLkp().Returns(companyPendingLotsLkp);
+            uut.WhenForAnyArgs(x => x.GetPartnerCompanies(Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetPartnerCompanies(Arg.Any<decimal[]>()).Returns(partners);
+
+            uut.SendBeginProcessingNotification();
+
+            Assert.True(companyPendingLotsLkp.Values.SelectMany(v => v).All(v => v.RETRYCOUNT == 1 && v.EVENTSTATUS == "Queued"));
+            dbContextSub.Received(2).SaveChanges();
+            uut.Received(1).GetPartnerCompanies(Arg.Is<decimal[]>(x => x.Length == 2 && x[0] == 1000 && x[1] == 2000));
+        }
+
+        private Task<T> GetMockTaskWithException<T>()
+        {
+            var task = Task.Factory.StartNew<T>(() =>
+            {
+                throw new Exception("Test Exception");
+            });
+            task.ConfigureAwait(false);
+            return task;
+        }
+
+        private Task<T> GetMockTask<T>(T value)
+        {
+            var task =  Task.FromResult(value);
+            task.ConfigureAwait(false);
+            return task;
         }
 
         private LongSharesBackgroundJobs GetLongSharesBackgroundJobs(
