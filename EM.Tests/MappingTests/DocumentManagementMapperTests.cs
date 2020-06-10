@@ -35,7 +35,7 @@ namespace EM.Tests.MappingTests
                         Description = "Dummy document to test mapping",
                         FileName = "doc.html",
                         Name = "Dummy Doc",
-                        Ordinal = 1,
+                        DocumentIndex = 1,
                         UseMergeTags = true
                     }
                 },
@@ -45,7 +45,7 @@ namespace EM.Tests.MappingTests
                     {
                         Authentication = nameof(RecipientAuth.Portal),
                         DynamicType = nameof(RecipientDynamicType.LinkedPlans),
-                        Ordinal = 1,
+                        SignOrder = 1,
                         Role = nameof(RecipientRole.Signer),
                         Type = nameof(RecipientType.Dynamic),
                         Links = new List<LinkDTO>()
@@ -64,7 +64,7 @@ namespace EM.Tests.MappingTests
                         EntityId = 8901234,
                         FirstName = "Flint",
                         LastName = "Fox",
-                        Ordinal = 2,
+                        SignOrder = 2,
                         Phone = "925-555-1212",
                         Role = nameof(RecipientRole.Signer),
                         Type = nameof(RecipientType.CompanyContact),

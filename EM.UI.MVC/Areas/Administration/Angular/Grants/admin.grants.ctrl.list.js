@@ -23,7 +23,7 @@
         }
         me.localStorage = $localStorage["userProfileLocal"];
         var readonlyMenus = me.localStorage["readOnlyMenusPerRole"];
-
+        me.showPIU = me.localStorage.showPIU;
         me.readonlyMenu = false;
         if (angular.isDefined(readonlyMenus) &&
             readonlyMenus.length > 0 &&
@@ -260,9 +260,14 @@
             window.location.href = '/em/Administration/Participants/Detail/' + $scope.selectedGrants[0].equityHolder.id;
         }
 
+        me.viewProcessPiuEvents = function () {
+            window.location.href = '/em/Administration/Grants/ViewProcessEvents#/ProfitInterest';
+        }
+
         me.newExercise = function() {
             window.location.href = "/em/Administration/Transactions/Index#/Transactions/NewTransaction";
         }
+
 
         me.viewTransactions = function() {
             if ($scope.selectedGrants.length > 0) {
@@ -311,6 +316,12 @@
                 action: me.processPerformanceEvents,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu
+            },
+            {
+                displayName: 'NEW PIU EVENT',
+                action: me.viewProcessPiuEvents,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu || !me.showPIU
             },
             {
                 displayName: "VIEW PARTICIPANT RECORD",

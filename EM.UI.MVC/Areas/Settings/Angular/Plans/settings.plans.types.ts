@@ -6,13 +6,14 @@
         planId: number;
         planDetail: StockIncentivePlanDTO;
         securityList: SecurityDTO[];
-        planRoundingRules: RoundingRuleOption[]
+        planRoundingRules: RoundingRuleDefinitionDTO[]
         validationContext: {
             persistTabErrors: boolean;
             profitInterestForm: boolean;
         },
         planTaxPaymentConfigs: TaxPaymentConfigurationDTO[];
         planTerminationConfigs: AwardTerminationConfigurationDTO[];
+        planFMVDefinitions: FairMarketValueDefinitionDTO[];
 
         // Functions
         loadDefaults: () => void;
@@ -96,18 +97,10 @@
         // TODO
     }
 
-    interface FairMarketValueDefinitionDTO {
-        // TODO
-    }
-
-    interface RoundingRuleDefinitionDTO {
-        // TODO
-    }
-
     export enum TaxEventType {
         RSAPSSRSP83bElection = "RSA, PSS, RSP 83(b) Election",
-        CPSUNormalVestingWithPayout = "CPSU - Normal Vesting w/ Payout",
-        CRSUNormalVestingWithPayout = "CRSU - Normal Vesting w/ Payout",
+        CPSUNormalVestingWithPayout = "Cash Payout Performance Based",
+        CRSUNormalVestingWithPayout = "Cash Payout Time Based",
         NormalVestingWithRelease = "Normal Vesting w/ Release",
         VestingWithDeferral = "Vesting w/ Deferral",
         DeferredRelease = "Deferred Release",
@@ -229,6 +222,18 @@
         // TODO
     }
 
+    export interface IPlan {
+        id: number,
+        planName: string,
+        sequenceNumber: string,
+        effectiveDate: string | Date,
+        security: ISecurity
+    }
+
+    export interface ISecurity {
+        securityName: string
+    }
+
     export enum RoundingRule {
         Down = "Down",
         Standard54 = "Standard 5/4",
@@ -246,7 +251,44 @@
         PayOut = "Pay Out"
     }
 
-    export interface RoundingRuleOption {
+    export enum FmvCategory {
+        Options = "Options",
+        Special = "Special",
+        ESPP = "ESPP",
+        Proxy = "Proxy",
+        RestrictedStock = "Restricted Stock",
+        ProfitInterest = "Profit Interest"
+    }
+
+    export enum FmvBasis {
+        Average = "Average",
+        Close = "Close",
+        Special = "Special"
+    }
+
+    export enum PriceDay {
+        PriorDay = "Prior Day",
+        TransactionDay = "Transaction Day"
+    }
+
+    export enum ExchangeCloseRule {
+        FirstBusinessDayPrior = "First Business Day Prior",
+        NextBusinessDayAfter = "Next Business Day After"
+    }
+
+    export interface FairMarketValueTypeDTO {
+        valueType: string;
+        fairMarketValueCategory: FmvCategory;
+    }
+
+    export interface FairMarketValueDefinitionDTO {
+        fairMarketValueType: FairMarketValueTypeDTO;
+        basis: FmvBasis;
+        priceDay: PriceDay;
+        exchangeClosedRule: ExchangeCloseRule;
+    }
+
+    export interface RoundingRuleDefinitionDTO {
         roundingPurpose: string;
         roundingRule: RoundingRule;
         roundingCategory: RoundingCategory;

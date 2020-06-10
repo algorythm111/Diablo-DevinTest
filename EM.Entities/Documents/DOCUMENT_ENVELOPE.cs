@@ -10,6 +10,7 @@ namespace EM.Entities.Documents
         public string EXTERNALID { get; set; }
         public decimal DOCUMENTPACKAGEID { get; set; }
         public DateTime CREATED { get; set; }
+        public decimal CREATEDBYUSERID { get; set; }
         public DocumentEnvelopeStatus DocumentEnvelopeStatus { get; set; }
         public DateTime STATUSLASTMODDATETIME { get; set; }
         public decimal DOCUMENTPACKAGERELEASEID { get; set; }

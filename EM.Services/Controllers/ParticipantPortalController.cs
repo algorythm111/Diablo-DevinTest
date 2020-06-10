@@ -205,7 +205,7 @@ namespace EM.Services.Controllers
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
 
-            var result = _longSharesRepository.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
+            var result = _longSharesRepository.CancelLongShareSaleOrderByParticipant(orderId, equityHolderId, companyId, role);
             return Request.CreateResponse(result);
         }
 
@@ -262,6 +262,24 @@ namespace EM.Services.Controllers
             var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
             var lastPrice = _longSharesRepository.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId).lastPrice;
             return Ok(lastPrice);
+        }
+
+        /// <summary>
+        /// Return a collection of Long Share Transactions for an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("utxlongsharetransactions")]
+        [ResponseType(typeof(IEnumerable<UtxLongSharesTransactionPptDto>))]
+        public HttpResponseMessage GetUtxLongShareTransactions()
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+            IEnumerable<UtxLongSharesTransaction> result = _longSharesRepository.GetUtxLongShareTransactionsForEquityHolder(companyId, role, equityHolderId);
+            IEnumerable<UtxLongSharesTransactionPptDto> transactionDtos = Mapper.Map<IEnumerable<UtxLongSharesTransactionPptDto>>(result);
+            HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
         }
     }
 }

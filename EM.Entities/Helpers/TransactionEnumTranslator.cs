@@ -41,8 +41,8 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "ISO Exercise - Taxed as NQSO") return TransactionType.ISOExerciseNQSO;
                 if (code.Trim() == "ISO Exercise - Disqualifying Disposition") return TransactionType.ISOExerciseSDS;
                 if (code.Trim() == "RSA, PSS, RSP 83(b) Election") return TransactionType._83bElection;
-                if (code.Trim() == "CRSU - Normal Vesting w/ Payout") return TransactionType.CRSUPayout;
-                if (code.Trim() == "CPSU - Normal Vesting w/ Payout") return TransactionType.CPSUPayout;
+                if (code.Trim() == "Cash Payout Time Based") return TransactionType.CRSUPayout;
+                if (code.Trim() == "Cash Payout Performance Based") return TransactionType.CPSUPayout;
                 if (code.Trim() == "Dividend Payout - DIVI") return TransactionType.DividendTaxedAsDividend;
                 if (code.Trim() == "Dividend Payout - OI") return TransactionType.DividendTaxedAsOI;
                 if (code.Trim() == "RSU/ DSU -  Retirement Eligibility Date") return TransactionType.RSUREDate;
@@ -93,8 +93,8 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.ISOExerciseNQSO) return "ISO Exercise - Taxed as NQSO";
                 if (code == TransactionType.ISOExerciseSDS) return "ISO Exercise - Disqualifying Disposition";
                 if (code == TransactionType._83bElection) return "RSA, PSS, RSP 83(b) Election";
-                if (code == TransactionType.CRSUPayout) return "CRSU - Normal Vesting w/ Payout";
-                if (code == TransactionType.CPSUPayout) return "CPSU - Normal Vesting w/ Payout";
+                if (code == TransactionType.CRSUPayout) return "Cash Payout Time Based";
+                if (code == TransactionType.CPSUPayout) return "Cash Payout Performance Based";
                 if (code == TransactionType.DividendTaxedAsDividend) return "Dividend Payout - DIVI";
                 if (code == TransactionType.DividendTaxedAsOI) return "Dividend Payout - OI";
                 if (code == TransactionType.RSUREDate) return "RSU/ DSU -  Retirement Eligibility Date";

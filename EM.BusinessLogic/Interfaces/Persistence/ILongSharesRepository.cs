@@ -33,8 +33,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
         bool HasCashBalance(int companyId, int equityHolderId, params decimal[] exerciseId);
-        ISaveResult CancelLongShareSaleOrder(
+        ISaveResult CancelLongShareSaleOrderByParticipant(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role);
+        (ISaveResult cancelResult, List<CompanyLotToUpdate> lotsToUpdate) CancelLongShareSaleOrders(CancelLsSaleOrderDto dto);
         ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid);
         IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role);
         bool HasActiveLots(int companyId, int equityholderId, int sourceId);
@@ -43,5 +44,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetTickerSymbol(int companyId);
         (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null);
         ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId);
+        IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum roleId, int equityHolderId);
     }
 }

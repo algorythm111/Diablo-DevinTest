@@ -24,8 +24,6 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
             {
                 case RecipientType.CompanyContact:
                     return Mapper.Map<CompanyContactRecipient>(source);
-                case RecipientType.DistributionGroup:
-                    return Mapper.Map<DistributionGroupRecipient>(source);
                 case RecipientType.Dynamic:
                     return Mapper.Map<DynamicRecipient>(source);
                 case RecipientType.EquityHolder:

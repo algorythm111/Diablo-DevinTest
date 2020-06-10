@@ -172,11 +172,13 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.types.js
 
-# Grant area file that converted to TypeScript until is fully converted
+# Grant area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.details.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.grantService.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.gateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.processPIUEvents.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.rsEventConfirm.js
 
 *.js.map
 
@@ -193,6 +195,10 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactService.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactList.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.epf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js
@@ -201,3 +207,11 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/Recipients/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentPackages/*.js
+/EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentLinks/*.js
+/EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/*.js
+
+# Participant stuff that's in TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.interfaces.js
+
+# Grant stuff that's in TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.interfaces.js

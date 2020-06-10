@@ -33,7 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal AddNewPackage(SignaturePackage package, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
@@ -62,5 +61,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                    Expression<Func<LinkedEquityHolderQuery<DistributionPackageQuery>, T>> linkedEquityHolderEnvelopeRecipientSelectorDistPackage,
                    Expression<Func<LinkedEquityHolderQuery<DocumentPackageQuery>, T>> linkedEquityHolderEnvelopeRecipientSelectorOtherPackage,
                    Func<IQueryable<T>, IQueryable<T>> sortAndFilter);
+        bool HasEnvelopes(decimal id, decimal companyId);
+        decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
     }
 }

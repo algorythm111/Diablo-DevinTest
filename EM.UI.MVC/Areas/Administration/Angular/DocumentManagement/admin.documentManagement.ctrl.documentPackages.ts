@@ -5,12 +5,13 @@
         angular.module('admin.documentManagement').controller('adminDocumentPackagesController', [
             "admin.documentManagement.documentPackages.documentPackageService",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
             "$q",
             "uiAlertsService",
             "$window",
             "deleteService",
-            (documentPackageService, enumDetailLookup, $q, uiAlertsService, $window, deleteService) =>
-                new DocumentPackagesController(documentPackageService, enumDetailLookup, $q, uiAlertsService, $window, deleteService)]);
+            (documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, uiAlertsService, $window, deleteService) =>
+                new DocumentPackagesController(documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, uiAlertsService, $window, deleteService)]);
 
         class DocumentPackagesController implements ng.IController {
             vm: {
@@ -33,6 +34,7 @@
 
             constructor(private documentPackageService: documentPackages.IDocumentPackageService,
                 private enumDetailLookup: documentPackages.IEnumDetailsProvider,
+                private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
                 $q: ng.IQService,
                 private uiAlertsService: any,
                 private $window: ng.IWindowService,
@@ -84,7 +86,7 @@
                     },
                     {
                         id: "linkedTypeDetails.description",
-                        value: _.values(enumDetailLookup.PackageLinkedTypeLookup).map(p => p.description)
+                        value: _.values(recipientEnumDetailLookup.RecepientDynamicTypeLookup).map(p => p.description)
                     }
                 ]);
 
@@ -119,7 +121,7 @@
 
                 // Values in enums are description and not enum values. Map back to enums
                 return {
-                    linkedType: filters["linkedTypeDetails.description"]?.map(l => _.values(this.enumDetailLookup.PackageLinkedTypeLookup).find(p => p.description == l).enum),
+                    linkedType: filters["linkedTypeDetails.description"]?.map(l => _.values(this.recipientEnumDetailLookup.RecepientDynamicTypeLookup).find(p => p.description == l).enum),
                     name: filters["name"],
                     packageType: filters["packageTypeDetails.description"]?.map(t => _.values(this.enumDetailLookup.PackageTypeLookup).find(p => p.description == t).enum),
                     status: filters["statusDetails.description"]?.map(s => _.values(this.enumDetailLookup.PackageStatusLookup).find(p => p.description == s).enum),

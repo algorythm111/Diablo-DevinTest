@@ -26,5 +26,6 @@ namespace EM.DTO.Transactions
         public decimal GrantId { get; set; }
         public bool HasLongSharesLots { get; set; }
         public bool HasCreatedLongSharesLots { get; set; }
+        public bool IsPiuPerformance { get; set; }
     }
 }

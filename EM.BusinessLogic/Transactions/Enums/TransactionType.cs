@@ -24,9 +24,9 @@ namespace EM.BusinessLogic.Transactions.Enums
         ISOExerciseSDS,
         [Description("RSA, PSS, RSP 83(b) Election")]
         _83bElection,
-        [Description("CRSU - Normal Vesting w/ Payout")]
+        [Description("Cash Payout Time Based")]
         CRSUPayout,
-        [Description("CPSU - Normal Vesting w/ Payout")]
+        [Description("Cash Payout Performance Based")]
         CPSUPayout,
         [Description("Dividend Payout - DIVI")]
         DividendTaxedAsDividend,

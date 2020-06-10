@@ -211,6 +211,7 @@
     <Compile Include="Awards\VestingTemplate.cs" />
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
+    <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
@@ -328,6 +329,8 @@
     <Compile Include="Documents\Enums\RecipientLinkType.cs" />
     <Compile Include="Documents\Enums\RecipientRole.cs" />
     <Compile Include="Documents\Enums\RecipientType.cs" />
+    <Compile Include="Documents\Links\CompanyContactLink.cs" />
+    <Compile Include="Documents\Links\DistributionGroupLink.cs" />
     <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />
     <Compile Include="Documents\Links\ExerciseLink.cs" />
     <Compile Include="Documents\Links\StockOptionLink.cs" />
@@ -346,6 +349,8 @@
     <Compile Include="Documents\DocPackages\PackageBase.cs" />
     <Compile Include="Documents\DocPackages\SeedCapitalAcceptancePackage.cs" />
     <Compile Include="Documents\DocPackages\SignaturePackage.cs" />
+    <Compile Include="Documents\Links\Validation\CompanyContactLinkValidator.cs" />
+    <Compile Include="Documents\Links\Validation\DistributionGroupLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\GrantPackageCodeLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\ExerciseLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\EquityHolderLinkValidator.cs" />
@@ -369,12 +374,10 @@
     <Compile Include="Documents\Queries\RecipientQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
-    <Compile Include="Documents\Recipients\DistributionGroupRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />
     <Compile Include="Documents\Recipients\IRecipient.cs" />
     <Compile Include="Documents\Recipients\RecipientBase.cs" />
     <Compile Include="Documents\Recipients\Validation\EquityHolderRecipientValidator.cs" />
-    <Compile Include="Documents\Recipients\Validation\DistributionGroupRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\CompanyContactRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\DynamicRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\RecipientBaseValidator.cs" />
@@ -509,6 +512,10 @@
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
     <Compile Include="Lookup\Qeries\LookupCategoryQuery.cs" />
     <Compile Include="Lookup\Qeries\LookupValueQuery.cs" />
+    <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
+    <Compile Include="LongShares\CompanyLotToUpdate.cs" />
+    <Compile Include="LongShares\UtxLongSharesTransaction.cs" />
+    <Compile Include="LongShares\UtxLotTransactionRaw.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
@@ -523,6 +530,7 @@
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
+    <Compile Include="Transactions\BaseProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
@@ -838,6 +846,7 @@
     <Compile Include="Transactions\Enums\FixOrderStatus.cs" />
     <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
     <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
+    <Compile Include="Transactions\Enums\PiuEventType.cs" />
     <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
     <Compile Include="Transactions\Enums\OrderTransactionTypeCode.cs" />
     <Compile Include="Transactions\ExerciseAndEvent.cs" />
@@ -863,6 +872,7 @@
     <Compile Include="Transactions\ProcessInterimPerformanceAward.cs" />
     <Compile Include="Transactions\ProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\ProcessPerformanceAwardOptions.cs" />
+    <Compile Include="Transactions\ProcessPiuAwardFilters.cs" />
     <Compile Include="Transactions\ProcessSelectedRsAward.cs" />
     <Compile Include="Transactions\Repurchase.cs" />
     <Compile Include="Transactions\RestrictedStockEvent.cs" />

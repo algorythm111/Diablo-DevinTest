@@ -16,17 +16,14 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.DocumentRecipientAuth).HasColumnName("DOCUMENTRECIPIENTAUTHID");
             Property(x => x.DocumentRecipientRole).HasColumnName("DOCUMENTRECIPIENTROLEID");
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
-            Property(x => x.ORDINAL).HasPrecision(38, 0);
+            Property(x => x.RECIPIENTINDEX).HasPrecision(38, 0);
+            Property(x => x.SIGNORDER).HasPrecision(38, 0);
+            HasIndex(x => new { x.DOCUMENTPACKAGEID, x.RECIPIENTINDEX }).IsUnique();
 
             Map<DocumentPackageRecipientCompanyContact>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
                 x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.CompanyContact).HasColumnType("int");
-            });
-            Map<DocumentPackageRecipientDistributionGroup>(x =>
-            {
-                x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
-                x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.DistributionGroup).HasColumnType("int");
             });
             Map<DocumentPackageRecipientDynamic>(x =>
             {

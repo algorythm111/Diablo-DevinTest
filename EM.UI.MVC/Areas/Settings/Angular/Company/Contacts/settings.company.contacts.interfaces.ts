@@ -23,6 +23,9 @@
         cellClass?: string;
         headerCellClass?: string;
         minWidth?: number;
+        sort?: {
+            direction: string;
+        }
     }
 
     export interface ICompanyContactVM extends settings.company.dtos.ICompanyContactDto {

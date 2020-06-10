@@ -68,7 +68,7 @@
     margin-left: 15px;
 }
 
-.documentManagement-display-inline-block {
+.documentManagement-display-inline-block-left-pad {
     display: inline-block;
     padding-left: 30px;
 }
@@ -77,9 +77,14 @@
     min-height: 58px;
 }
 
-@media only screen and (max-width: 1130px) and (min-width: 600px) {
+.documentManagement-display-inline-block {
+    display: inline-block;
+}
+
+@media only screen and (max-width: 700px) and (min-width: 500px)  {
     .documentManagement-myHandle {
         padding-top: 0px;
+        padding-bottom: 40px;
     }
 }
 

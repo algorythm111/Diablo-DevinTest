@@ -843,7 +843,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProcessEventsFiltersDTOProfile());
                 config.AddProfile(new FromProcessInterimSelectedAwardProfile());
                 config.AddProfile(new FromProcessSelectedRsAwardProfile());
+                config.AddProfile(new FromBaseProcessPerfAwardFiltersDTOProfile());
                 config.AddProfile(new FromProcessPerfAwardFiltersDTOProfile());
+                config.AddProfile(new FromProcessPiuAwardFiltersDTOProfile());
                 config.AddProfile(new FromFixOrderDTOProfile());
                 config.AddProfile(new FromSeedCapitalIssuanceDtoProfile());
 
@@ -931,6 +933,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCoverResponseDTOProfile());
                 config.AddProfile(new ToLongShareOrderDto());
                 config.AddProfile(new ToLongSharesOrderSettingsDto());
+                config.AddProfile(new ToUtxLongSharesTransactionPptDto());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
@@ -966,7 +969,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignaturePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToCompanyContactRecipientProfile());
-                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDistributionGroupRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToRecipientBase());

@@ -876,7 +876,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
+        public virtual IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {
             try
             {
@@ -983,6 +983,109 @@ namespace EM.Entities.Repositories
                 Log.Error("Unable to get long shares list.", ex);
             }
             return new List<LongSharesLot>();
+        }
+
+        public virtual UtxLotTransactionRaw[] GetEquityHolderLsTransactions(int companyId, int equityHolderId)
+        {
+            return this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
+                .Where(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+                .Select(t => new UtxLotTransactionRaw
+                {
+                    LOTID = t.LOTID,
+                    TRANSACTIONID = t.TRANSACTIONID,
+                    TRANSACTIONTYPE = t.TRANSACTIONTYPE,
+                    STATUS = t.STATUS,
+                    TransactionDate = t.FULFILLDATETIME ?? t.DATETIMECREATED,
+                    SHARESREQUESTED = t.SHARESREQUESTED,
+                    SHARESFILLED = t.SHARESFILLED,
+                    SALEPRICE = t.SALEPRICE,
+                    ORDERID = t.ORDERID
+                })
+                .ToArray();
+        }
+
+        public IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum role, int equityHolderId)
+        {
+            var transferInSrcEvent = _lsEnumTranslator.TranslateLotSource(LotSource.TransferIntoPartnerAccount);
+            var transferInTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoNewLot);
+            var completedTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled ||
+                !_featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled)
+            {
+                return Enumerable.Empty<UtxLongSharesTransaction>();
+            }
+
+            var activeStatusFilter = new[]
+            {
+                LotStatus.Active,
+                LotStatus.InActive,
+            };
+            var lotLkp = this.GetLongSharesRaw(companyId, (int)role, equityHolderId, activeStatusFilter, false)
+                .ToDictionary(l => l.lotid);
+
+            var newLotTransfers = lotLkp.Values
+                .Where(l => l.sourceevent == transferInSrcEvent)
+                .Select(l => new UtxLotTransactionRaw
+                {
+                    LOTID = l.lotid,
+                    TRANSACTIONID = l.lotid,
+                    TRANSACTIONTYPE = transferInTrxType,
+                    STATUS = completedTrxStatus,
+                    TransactionDate = l.lotdate.GetValueOrDefault(),
+                    SHARESREQUESTED = l.numberofshares,
+                    SHARESFILLED = l.numberofshares,
+                    SALEPRICE = null,
+                    ORDERID = null
+                });
+
+            var orders = this.GetLongShareOrdersAndBrokerSettings(companyId, equityHolderId, role)
+                .LongShareOrders
+                .ToDictionary(o => o.OrderId);
+
+            var eqHolderLsTransactions = GetEquityHolderLsTransactions(companyId, equityHolderId)
+                .Concat(newLotTransfers)
+                .ToArray();
+
+            List<UtxLongSharesTransaction> transactions = new List<UtxLongSharesTransaction>(eqHolderLsTransactions.Length);
+            foreach (var trx in eqHolderLsTransactions)
+            {
+                var transaction = new UtxLongSharesTransaction
+                {
+                    LotId = trx.LOTID,
+                    TransactionId = trx.TRANSACTIONID,
+                    TransactionDate = trx.TransactionDate,
+                    TransactionType = _lsEnumTranslator.TranslateLSTransactionType(trx.TRANSACTIONTYPE),
+                    TransactionStatus = _lsEnumTranslator.TranslateLSTransactionStatus(trx.STATUS),
+                    SharesRequested = trx.SHARESREQUESTED == 0 ? trx.SHARESFILLED.GetValueOrDefault() : trx.SHARESREQUESTED,
+                    SharesFilled = trx.SHARESFILLED,
+                    OrderId = trx.ORDERID,
+                    SalePrice = trx.SALEPRICE
+                };
+                transactions.Add(transaction);
+
+                if (lotLkp.TryGetValue(trx.LOTID.ToInt(), out LongSharesLot trxLot))
+                {
+                    transaction.CostBasis = trxLot.costbasis;
+                    transaction.LotDate = trxLot.lotdate;
+                    transaction.LotShares = trxLot.numberofshares;
+                    transaction.AvailableShares = trxLot.availableshares;
+                }
+
+                if (trx.ORDERID.HasValue && orders.TryGetValue(trx.ORDERID.Value.ToInt(), out LongShareOrder lsOrder))
+                {
+                    transaction.OrderType = lsOrder.OrderType;
+                    transaction.OrderStatus = lsOrder.OrderStatus;
+                    transaction.FixOrderStatus = lsOrder.FixOrderStatus;
+                    transaction.OrderExpirationDate = lsOrder.OrderExpirationDate;
+                    transaction.LimitPrice = lsOrder.LimitPrice;
+                    transaction.CanCancel = lsOrder.CanCancelOrder;
+                    transaction.CanChangeLimitPrice = lsOrder.CanChangeLimitPrice;
+                }
+            }
+            return transactions;
         }
 
         public IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleId, int equityHolderId)
@@ -1387,6 +1490,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        // TODO migrate to LongSharesBackgroundJobs
         public void CheckOrderAndUpdateSaleStatus()
         {
             try
@@ -1405,6 +1509,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        // TODO migrate to LongSharesBackgroundJobs
         public void LotSaleOrdersSplitDayAndCancelExpired()
         {
             try
@@ -1653,56 +1758,75 @@ namespace EM.Entities.Repositories
             return saleResult;
         }
 
-        public ISaveResult CancelLongShareSaleOrder(
+        public ISaveResult CancelLongShareSaleOrderByParticipant(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role)
         {
             // check for feature flag
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(CancelLongShareSaleOrder)} LS feature disabled for eqid {equityHolderId}");
+                Log.Warn($"{nameof(CancelLongShareSaleOrderByParticipant)} LS feature disabled for eqid {equityHolderId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LS_FEATURE_DISABLED);
                 return errorResult;
             }
 
-            LotSaleInfo lsSaleInfo = GetLotSaleInfo(orderId);
-
-            // validate lot sale transaction is in the updateable state
-            string updateableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
-            bool isValidLSSaleOrder = lsSaleInfo?.SaleRecords != null &&
-                lsSaleInfo.SaleRecords.All(t =>
-                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
-                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId);
-
-            if (!isValidLSSaleOrder)
+            var cancelDto = new CancelLsSaleOrderDto
             {
-                Log.Warn($"LS Sale transaction order {orderId} not found for {equityHolderId}");
-                var errorResult = new SaveResult();
-                errorResult.AddError(LOT_SALE_NOT_FOUND);
-                return errorResult;
-            }
-
-            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
+                CompanyId = companyId,
+                EquityHolderId = equityHolderId,
+                OrderId = orderId,
+                Role = role,
+                CancelReason = ExerciseCancellationReason.UserCancelledOrder
+            };
+            (ISaveResult cancelResult, List<CompanyLotToUpdate> lotsToUpdate) = CancelLongShareSaleOrders(cancelDto);
+            if (!cancelResult.Successful || lotsToUpdate == null)
             {
-                Log.Warn($"LS Sale transaction order {orderId} not in a cancellable state");
-                var errorResult = new SaveResult();
-                errorResult.AddError(LOT_SALE_CANNOT_CANCEL);
-                return errorResult;
+                return cancelResult;
             }
-
-            // cancel the order and handle partials
-            var lotsToUpd = CancelLotSaleOrder(lsSaleInfo, role, ExerciseCancellationReason.UserCancelledOrder);
-            context.SaveChanges();
 
             var lotUpdateManager = _lsLotUpdateFactory.CreateLotUpdateManager();
-            foreach (var lot in lotsToUpd)
+            foreach (var lot in lotsToUpdate)
             {
                 lotUpdateManager.Add(lot.CompanyId, lot.LotId);
             }
             lotUpdateManager.EnqueueUpdates();
 
             // return success result
-            return new SaveResult();
+            return cancelResult;
+        }
+
+        public (ISaveResult cancelResult, List<CompanyLotToUpdate> lotsToUpdate) CancelLongShareSaleOrders(CancelLsSaleOrderDto dto)
+        {
+            LotSaleInfo lsSaleInfo = GetLotSaleInfo(dto.OrderId);
+
+            // validate lot sale transaction is in the updateable state
+            string updateableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            bool isValidLSSaleOrder = lsSaleInfo?.SaleRecords != null &&
+                lsSaleInfo.SaleRecords.All(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == dto.EquityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == dto.CompanyId);
+
+            if (!isValidLSSaleOrder)
+            {
+                Log.Warn($"LS Sale transaction order {dto.OrderId} not found for {dto.EquityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_NOT_FOUND);
+                return (errorResult, null);
+            }
+
+            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
+            {
+                Log.Warn($"LS Sale transaction order {dto.OrderId} not in a cancellable state");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_CANNOT_CANCEL);
+                return (errorResult, null);
+            }
+
+            // cancel the order and handle partials
+            List<CompanyLotToUpdate> lotsToUpdate = CancelLotSaleOrder(lsSaleInfo, dto.Role, dto.CancelReason);
+            context.SaveChanges();
+
+            return (new SaveResult(), lotsToUpdate);
         }
 
         public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid)
@@ -4604,12 +4728,6 @@ namespace EM.Entities.Repositories
             return Math.Max(0, income);
         }
         #endregion
-
-        public class CompanyLotToUpdate
-        {
-            public decimal CompanyId { get; set; }
-            public decimal LotId { get; set; }
-        }
 
         private class UpdateLotDetails : UpdateLotTdaDto
         {
