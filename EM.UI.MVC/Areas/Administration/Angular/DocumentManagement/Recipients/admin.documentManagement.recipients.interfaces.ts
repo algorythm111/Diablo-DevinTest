@@ -19,11 +19,11 @@
     }
 
     interface ILink {
-        equityHolder: admin.participants.IEquityHolder,
-        plan: settings.plans.IPlan,
-        grant: admin.grants.IGrant,
+        equityHolder?: admin.participants.IEquityHolder,
+        plan?: settings.plans.IPlan,
+        grant?: admin.grants.IGrant,
         entityId: number,
-        Id: number,
+        Id?: number,
         type: recipients.RecipientLinkType
     }
 

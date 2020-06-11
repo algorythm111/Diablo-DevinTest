@@ -5,7 +5,7 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
 {
-    class ToDistributionGroupProfile : Profile
+    class ToDistributionGroupLinkProfile : Profile
     {
         protected override void Configure()
         {

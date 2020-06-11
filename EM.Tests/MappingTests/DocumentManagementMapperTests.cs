@@ -5,6 +5,7 @@ using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
 using EM.Tests.Fixtures;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -13,20 +14,50 @@ namespace EM.Tests.MappingTests
 {
     public class DocumentManagementMapperTests
     {
+        public static IEnumerable<object[]> GetAllPackageTypes()
+        {
+            yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedCompanyContacts, RecipientLinkType.CompanyContact, RecipientType.CompanyContact,
+                typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(CompanyContactLink) };
+            yield return new object[] { PackageType.GrantAcceptance, RecipientDynamicType.LinkedEquityHolders, RecipientLinkType.EquityHolder, RecipientType.EquityHolder,
+                typeof(GrantAcceptancePackage), typeof(EquityHolderRecipient), typeof(EquityHolderLink) };
+            yield return new object[] { PackageType.SecurityCertificate, RecipientDynamicType.LinkedGrantPackageCodes, RecipientLinkType.Exercise, RecipientType.CompanyContact,
+                typeof(SecurityCertificatePackage), typeof(CompanyContactRecipient), typeof(ExerciseLink) };
+            yield return new object[] { PackageType.SeedCapitalAcceptance, RecipientDynamicType.LinkedGrants, RecipientLinkType.GrantPackageCode, RecipientType.CompanyContact,
+                typeof(SeedCapitalAcceptancePackage), typeof(CompanyContactRecipient), typeof(GrantPackageCodeLink) };
+            yield return new object[] { PackageType.Signature, RecipientDynamicType.LinkedPlans, RecipientLinkType.Plan, RecipientType.CompanyContact,
+                typeof(SignaturePackage), typeof(CompanyContactRecipient), typeof(PlanLink) };
+            yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedSecurities, RecipientLinkType.RsAward, RecipientType.CompanyContact,
+                typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(RsAwardLink) };
+            yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedSecurityIssues, RecipientLinkType.Security, RecipientType.CompanyContact,
+                typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(SecurityLink) };
+            yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedSeedCapitalIssues, RecipientLinkType.SecurityIssue, RecipientType.CompanyContact,
+                typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(SecurityIssueLink) };
+            yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedSecurities, RecipientLinkType.SeedCapitalIssue, RecipientType.CompanyContact,
+                typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(SeedCapitalIssueLink) };
+            yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedSecurityIssues, RecipientLinkType.StockOption, RecipientType.CompanyContact,
+                typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(StockOptionLink) };
+        }
+
         public DocumentManagementMapperTests()
         {
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Theory]
+        [MemberData(nameof(GetAllPackageTypes))]
         [Trait("TestCategory", "UnitTest")]
-        public void PackageMapperTest()
+        public void PackageMapperTest(PackageType packageType, RecipientDynamicType recipientDynamicType, RecipientLinkType recipientLinkType, RecipientType recipientType,
+            Type expectedPackageType, Type expectedStaticRecipientType, Type expectedDynamicRecipientLinkType)
         {
+            string packageTypeName = new Utilities.LazyEnumNameLookup<PackageType>().Value[packageType];
+            string recipientDynamicTypeName = new Utilities.LazyEnumNameLookup<RecipientDynamicType>().Value[recipientDynamicType];
+            string recipientLinkTypeName = new Utilities.LazyEnumNameLookup<RecipientLinkType>().Value[recipientLinkType];
+            string recipientTypeName = new Utilities.LazyEnumNameLookup<RecipientType>().Value[recipientType];
             var dto = new PackageDetailDTO()
             {
                 Description = "Package to test mapping",
                 Name = "Mapping Test Package",
-                PackageType = nameof(PackageType.GrantAcceptance),
+                PackageType = packageTypeName,
                 Documents = new List<DocumentDTO>()
                 {
                     new DocumentDTO()
@@ -44,7 +75,7 @@ namespace EM.Tests.MappingTests
                     new RecipientDTO()
                     {
                         Authentication = nameof(RecipientAuth.Portal),
-                        DynamicType = nameof(RecipientDynamicType.LinkedPlans),
+                        DynamicType = recipientDynamicTypeName,
                         SignOrder = 1,
                         Role = nameof(RecipientRole.Signer),
                         Type = nameof(RecipientType.Dynamic),
@@ -53,7 +84,7 @@ namespace EM.Tests.MappingTests
                             new LinkDTO()
                             {
                                 EntityId = 1234567,
-                                Type = nameof(RecipientLinkType.StockOption)
+                                Type = recipientLinkTypeName
                             }
                         }
                     },
@@ -67,19 +98,19 @@ namespace EM.Tests.MappingTests
                         SignOrder = 2,
                         Phone = "925-555-1212",
                         Role = nameof(RecipientRole.Signer),
-                        Type = nameof(RecipientType.CompanyContact),
+                        Type = recipientTypeName,
                     }
                 }
             };
-            var package = Mapper.Map<IPackage>(dto);
+            IPackage package = Mapper.Map<IPackage>(dto);
             Assert.NotNull(package);
-            Assert.IsType<GrantAcceptancePackage>(package);
+            Assert.IsType(expectedPackageType, package);
             Assert.NotNull(package.Documents);
             Assert.NotEmpty(package.Documents);
             Assert.NotNull(package.Recipients);
             Assert.Contains(package.Recipients, x => x is DynamicRecipient);
-            Assert.Contains(package.Recipients, x => x is CompanyContactRecipient);
-            Assert.Contains(package.Recipients.Where(x => x is DynamicRecipient).SelectMany(x => (x as DynamicRecipient).Links), x => x is StockOptionLink);
+            Assert.Contains(package.Recipients, x => x.GetType() == expectedStaticRecipientType);
+            Assert.Contains(package.Recipients.Where(x => x is DynamicRecipient).SelectMany(x => (x as DynamicRecipient).Links), x => x.GetType() == expectedDynamicRecipientLinkType);
         }
     }
 }

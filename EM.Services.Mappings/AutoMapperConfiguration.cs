@@ -951,6 +951,8 @@ namespace EM.Services.Mappings
                 //document management
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToDistributionGroupLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToEquityHolderLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToExerciseLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToGrantPackageCodeLinkProfile());

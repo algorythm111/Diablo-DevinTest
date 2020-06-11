@@ -218,12 +218,12 @@
                     },
                     planListGridOptions: {
                         columnDefs: [
-                            { field: 'plan.planName', displayName: 'PLAN NAME', enableColumnMenu: false, cellEditableCondition: false  },
-                            { field: 'plan.sequenceNumber', displayName: 'ID #', type: 'number', enableColumnMenu: false, cellEditableCondition: false  },
-                            { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false  },
-                            { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false  },
+                            { field: 'plan.planName', displayName: 'PLAN NAME', enableColumnMenu: false, cellEditableCondition: false },
+                            { field: 'plan.sequenceNumber', displayName: 'ID #', type: 'number', enableColumnMenu: false, cellEditableCondition: false },
+                            { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false },
+                            { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false },
                         ]
-                    },                       
+                    },
                     selectedRows: [],
                 }
 
@@ -399,7 +399,7 @@
                         else if (result.source === admin.documentManagement.recipients.SignerSource.DistributionGroup) {
                             var alreadyHasDistGroup = false;
                             for (var i = 0; i < this.vm.package.recipients.length; i++) {
-                                if (this.vm.package.recipients[i].type == admin.documentManagement.recipients.SignerSource.DistributionGroup) {
+                                if (this.vm.package.recipients[i].type == admin.documentManagement.recipients.SignerSource.Dynamic) {
                                     alreadyHasDistGroup = true;
                                     this.uiAlertsService.addNewAlert({
                                         type: "warning",
@@ -428,10 +428,15 @@
                                     authentication: admin.documentManagement.recipients.AuthenticationType.None,
                                     phone: null,
                                     email: null,
-                                    type: result.source,
+                                    type: admin.documentManagement.recipients.SignerSource.Dynamic,
                                     entityId: result.distributionGroup.id,
-                                    dynamicType: null,
-                                    links: null,
+                                    dynamicType: admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups,
+                                    links: [
+                                        {
+                                            entityId: result.distributionGroup.id,
+                                            type: admin.documentManagement.recipients.RecipientLinkType.DistributionGroup
+                                        }
+                                    ],
                                     recipientIndex: 0
                                 };
                                 this.actions.assignNewSignerSigningOrder();

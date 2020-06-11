@@ -32,6 +32,8 @@
     }
 
     const enum RecipientLinkType {
+        CompanyContact = "CompanyContact",
+        DistributionGroup = "DistributionGroup",
         EquityHolder = "EquityHolder",
         Exercise = "Exercise",
         GrantPackageCode = "GrantPackageCode",
