@@ -23,8 +23,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
         const int companyId = 153323;
         const int equityHolderId = 5470496;
         const int equityHolderId2 = 4383035;
-        const int equityHolderCompanyContactId = 1;
-        const int contactInfoCompanyContactId = 21;
+        const int equityHolderCompanyContactId = 2;
+        const int contactInfoCompanyContactId = 1;
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
@@ -91,7 +91,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         public void GenerateLinkedEquityHolderEnvelopeData()
         {
             List<int> eq = this.EquityHolderRepository.GetEquityholdersId(113271)
-                .Take(10000)
+                .Take(100)
                 .ToList();
             ISaveResult results = this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
@@ -118,32 +118,38 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new EquityHolderRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
-                        EquityHolderId = equityHolderId
+                        EquityHolderId = equityHolderId,
+                        RecipientIndex = 2,
                     },
                     new CompanyContactRecipient()
                     {
                         Authentication = RecipientAuth.SmsTwoFactor,
-                        CompanyContactId = equityHolderCompanyContactId
+                        CompanyContactId = equityHolderCompanyContactId,
+                        RecipientIndex = 3,
                     },
                     new CompanyContactRecipient()
                     {
                         Authentication = RecipientAuth.SmsTwoFactor,
-                        CompanyContactId = contactInfoCompanyContactId
+                        CompanyContactId = contactInfoCompanyContactId,
+                        RecipientIndex = 4,
                     },
                     new EquityHolderRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
-                        EquityHolderId = equityHolderId
+                        EquityHolderId = equityHolderId,
+                        RecipientIndex = 5,
                     },
                     new CompanyContactRecipient()
                     {
                         Authentication = RecipientAuth.SmsTwoFactor,
-                        CompanyContactId = equityHolderCompanyContactId
+                        CompanyContactId = equityHolderCompanyContactId,
+                        RecipientIndex = 6,
                     },
                     new CompanyContactRecipient()
                     {
                         Authentication = RecipientAuth.SmsTwoFactor,
-                        CompanyContactId = contactInfoCompanyContactId
+                        CompanyContactId = contactInfoCompanyContactId,
+                        RecipientIndex = 7,
                     }
                 }
             }, 0, companyId);
@@ -156,7 +162,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         public void GetLinkedEquityHolderEnvelopes()
         {
             var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
-                187, 1, int.MaxValue, new Dictionary<string, List<string>>(), null);
+                98, 1, int.MaxValue, new Dictionary<string, List<string>>(), null);
         }
 
         [Theory]
@@ -854,7 +860,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new CompanyContactLink()
                     {
-                        CompanyContactId = 1
+                        CompanyContactId = contactInfoCompanyContactId
                     }
                 },
                 RecipientIndex = recipientIndex
