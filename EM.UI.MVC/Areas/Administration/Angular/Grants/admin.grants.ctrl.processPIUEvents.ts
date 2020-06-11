@@ -390,7 +390,7 @@ namespace admin.grants {
 
                 alert = {
                     type: 'info',
-                    message: 'Getting piu envent information...'
+                    message: 'Getting PIU event information...'
                 };
 
                 this.uiAlertsService.addNewAlert(alert);
