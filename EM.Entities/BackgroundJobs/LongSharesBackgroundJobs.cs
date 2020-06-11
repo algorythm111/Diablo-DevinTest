@@ -560,10 +560,31 @@ namespace EM.Entities.BackgroundJobs
             return SendSharesDepositRequestsAndUpdateStatus(partnerApiClient, depositRequests, depositEventLogLkp);
         }
 
+        public IEnumerable<List<T>> SplitRequestsIntoBatches<T>(IEnumerable<T> requests, int batchSize)
+        {
+            List<T> batch = new List<T>(batchSize);
+            foreach(T request in requests)
+            {
+                batch.Add(request);
+                if (batch.Count >= batchSize)
+                {
+                    yield return batch;
+                    batch = new List<T>(batchSize);
+                }
+            }
+            if (batch.Any())
+            {
+                yield return batch;
+            }
+        }
+
         private List<decimal> SendSharesDepositRequestsAndUpdateStatus(
             IPartnerAPIClient partnerApiClient, List<DepositRequest> depositRequests, Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG> eventLogLkp)
         {
             var successfulDepositLotIds = new List<decimal>();
+            var lotQueuedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            var lotRequestedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
+            var lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
 
             if (depositRequests == null || !depositRequests.Any() || eventLogLkp == null || !eventLogLkp.Any())
             {
@@ -571,70 +592,73 @@ namespace EM.Entities.BackgroundJobs
                 return successfulDepositLotIds;
             }
 
-            var sharesDepositRequests = new SharesDepositRequests
-            {
-                deposits = depositRequests
-            };
-
-            // Send Shares Deposit Requests
+            // Send Shares Deposit Requests in chunks
             List<DepositResponse> depositResponses = null;
-            try
+            int maxChunkSize = partnerApiClient.GetMaxChunkSize().GetValueOrDefault(depositRequests.Count);
+            foreach (List<DepositRequest> batch in this.SplitRequestsIntoBatches(depositRequests, maxChunkSize))
             {
-                var depositResponseTask = partnerApiClient.SendDepositRequestAsync(sharesDepositRequests);
-                depositResponseTask.Wait();
-                depositResponses = depositResponseTask.Result;
-            }
-            catch (Exception exception)
-            {
-                Log.Error("An error occurred attempting to send share deposit request", exception);
-            }
-
-            if (depositResponses == null)
-            {
-                Log.Warn("Unable to send shares deposit request. Bad API response");
-                return successfulDepositLotIds;
-            }
-
-            // Update the Deposit Request event status to 'Requested'
-            var lotQueuedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-            var lotRequestedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
-            var lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
-
-            foreach (DepositResponse response in depositResponses)
-            {
-                if (!eventLogLkp.TryGetValue(response.LotId, out EMS_LONG_SHARES_EVENT_LOG entity))
+                depositResponses = null;
+                var batchRequests = new SharesDepositRequests
                 {
+                    deposits = batch
+                };
+
+                try
+                {
+                    var depositResponseTask = partnerApiClient.SendDepositRequestAsync(batchRequests);
+                    depositResponseTask.Wait();
+                    depositResponses = depositResponseTask.Result;
+                }
+                catch (Exception exception)
+                {
+                    Log.Error("An error occurred attempting to send share deposit request", exception);
                     continue;
                 }
 
-                var eventId = entity.EVENTID.ToInt();
-                entity.EVENTSTATUS = (response.Result == (int)ResultCodes.SUCCESSFUL) ? lotRequestedEventStatus : lotQueuedEventStatus;
-                entity.LASTMODDATETIME = DateTime.Now;
-
-                bool hasErrorDetails = response.ResultDetail != null && response.ResultDetail.Any();
-                if (response.Result == (int)ResultCodes.SUCCESSFUL && !hasErrorDetails)
+                if (depositResponses == null)
                 {
-                    this.longSharesLotRepository.UpdateLotStatus(entity.EMS_LONG_SHARES_LOT.LOTID, LotStatus.Pending);
-                    // Add the lotid of the successful Deposit Request to depositLotIds 
-                    successfulDepositLotIds.Add(entity.LOTID);
+                    Log.Warn("Unable to send shares deposit request. Bad API response");
+                    continue;
                 }
-                else
+
+                foreach (DepositResponse response in depositResponses)
                 {
-                    if (hasErrorDetails)
+                    if (!eventLogLkp.TryGetValue(response.LotId, out EMS_LONG_SHARES_EVENT_LOG entity))
                     {
-                        response.ResultDetail.ForEach(e =>
-                        {
-                            // Add the resultdetails into the ems_long_shares_event_error
-                            this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, e);
-                        });
+                        continue;
+                    }
+
+                    var eventId = entity.EVENTID.ToInt();
+                    entity.EVENTSTATUS = (response.Result == (int)ResultCodes.SUCCESSFUL) ? lotRequestedEventStatus : lotQueuedEventStatus;
+                    entity.LASTMODDATETIME = DateTime.Now;
+
+                    bool hasErrorDetails = response.ResultDetail != null && response.ResultDetail.Any();
+                    if (response.Result == (int)ResultCodes.SUCCESSFUL && !hasErrorDetails)
+                    {
+                        this.longSharesLotRepository.UpdateLotStatus(entity.EMS_LONG_SHARES_LOT.LOTID, LotStatus.Pending);
+                        // Add the lotid of the successful Deposit Request to depositLotIds 
+                        successfulDepositLotIds.Add(entity.LOTID);
                     }
                     else
                     {
-                        this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, (int)ConfirmationError.UNKNOWN);
+                        if (hasErrorDetails)
+                        {
+                            response.ResultDetail.ForEach(e =>
+                            {
+                                // Add the resultdetails into the ems_long_shares_event_error
+                                this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, e);
+                            });
+                        }
+                        else
+                        {
+                            this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, (int)ConfirmationError.UNKNOWN);
+                        }
                     }
                 }
+                // Save each chunk
                 dbContext.SaveChanges();
             }
+
             return successfulDepositLotIds;
         }
 
@@ -723,57 +747,71 @@ namespace EM.Entities.BackgroundJobs
                 return successfulLotSaleRequests;
             }
 
-            // Send RS Sale Requests
-            List<RSSaleResponse> rsSaleResponse = null;
-            try
+            // Send RS Sale Requests in chunks
+            List<RSSaleResponse> rsSaleResponses = null;
+            int chunkSize = partnerApiClient.GetMaxChunkSize().GetValueOrDefault(rsSaleRequests.releases.Count);
+            foreach (var batch in this.SplitRequestsIntoBatches(rsSaleRequests.releases, chunkSize))
             {
-                var rsSaleResponseTask = partnerApiClient.SendRSSaleRequestAsync(rsSaleRequests);
-                rsSaleResponseTask.Wait();
-                rsSaleResponse = rsSaleResponseTask.Result;
-            }
-            catch (Exception exception)
-            {
-                Log.Error("An error occurred attempting to send RS Sale request", exception);
-            }
-
-            if (rsSaleResponse == null)
-            {
-                Log.Warn("Unable to send RS Sale request. Bad API response");
-                return successfulLotSaleRequests;
-            }
-
-            // Update the RS Sale Request event status to 'Requested'
-            foreach (RSSaleResponse response in rsSaleResponse)
-            {
-                if (!queuedEventLotsLkp.TryGetValue(response.LotId, out EMS_LONG_SHARES_EVENT_LOG lsEventLog))
+                rsSaleResponses = null;
+                RSSaleRequests batchRequests = new RSSaleRequests
                 {
+                    processReleases = rsSaleRequests.processReleases,
+                    releases = batch
+                };
+
+                // Send RS Sale Requests
+                try
+                {
+                    var rsSaleResponseTask = partnerApiClient.SendRSSaleRequestAsync(batchRequests);
+                    rsSaleResponseTask.Wait();
+                    rsSaleResponses = rsSaleResponseTask.Result;
+                }
+                catch (Exception exception)
+                {
+                    Log.Error("An error occurred attempting to send RS Sale request", exception);
                     continue;
                 }
 
-                var eventId = lsEventLog.EVENTID.ToInt();
-                lsEventLog.EVENTSTATUS = (response.Result == (int)ResultCodes.SUCCESSFUL) ? requestedStatus : queuedStatus;
-                lsEventLog.LASTMODDATETIME = DateTime.Now;
-
-                bool hasErrorDetails = response.ResultDetail != null && response.ResultDetail.Any();
-                if (response.Result == (int)ResultCodes.SUCCESSFUL)
+                if (rsSaleResponses == null)
                 {
-                    successfulLotSaleRequests.Add(lsEventLog.LOTID);
+                    Log.Warn("Unable to send RS Sale request. Bad API response");
+                    continue;
                 }
-                else
+
+                // Update the RS Sale Request event status to 'Requested'
+                foreach (RSSaleResponse response in rsSaleResponses)
                 {
-                    if (hasErrorDetails)
+                    if (!queuedEventLotsLkp.TryGetValue(response.LotId, out EMS_LONG_SHARES_EVENT_LOG lsEventLog))
                     {
-                        response.ResultDetail.ForEach(e =>
-                        {
-                            // Add the resultdetails into the ems_long_shares_event_error
-                            this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, e);
-                        });
+                        continue;
+                    }
+
+                    var eventId = lsEventLog.EVENTID.ToInt();
+                    lsEventLog.EVENTSTATUS = (response.Result == (int)ResultCodes.SUCCESSFUL) ? requestedStatus : queuedStatus;
+                    lsEventLog.LASTMODDATETIME = DateTime.Now;
+
+                    bool hasErrorDetails = response.ResultDetail != null && response.ResultDetail.Any();
+                    if (response.Result == (int)ResultCodes.SUCCESSFUL)
+                    {
+                        successfulLotSaleRequests.Add(lsEventLog.LOTID);
                     }
                     else
                     {
-                        this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, (int)ConfirmationError.UNKNOWN);
+                        if (hasErrorDetails)
+                        {
+                            response.ResultDetail.ForEach(e =>
+                            {
+                                // Add the resultdetails into the ems_long_shares_event_error
+                                this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, e);
+                            });
+                        }
+                        else
+                        {
+                            this.longSharesRepository.CreateLongSharesEventError(response.LotId, eventId, (int)ConfirmationError.UNKNOWN);
+                        }
                     }
                 }
+                // save each chunk
                 dbContext.SaveChanges();
             }
             return successfulLotSaleRequests;
