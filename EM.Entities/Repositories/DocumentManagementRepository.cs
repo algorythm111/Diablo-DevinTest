@@ -41,6 +41,34 @@ namespace EM.Entities.Repositories
         }
 
         #region link
+        public decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId)
+        {
+            if (link == null) throw new ArgumentNullException(nameof(link));
+            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkCompanyContact()
+            {
+                DOCUMENTPACKAGERECIPIENTID = recipientId,
+                DOCUMENTPKGRCPTLINKID = link.Id.Value,
+                COMPANYCONTACTID = link.CompanyContactId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId
+            });
+            return link.Id.Value;
+        }
+        public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
+        {
+            if (link == null) throw new ArgumentNullException(nameof(link));
+            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkDistributionGroup()
+            {
+                DOCUMENTPACKAGERECIPIENTID = recipientId,
+                DOCUMENTPKGRCPTLINKID = link.Id.Value,
+                DISTRIBUTIONGROUPLOOKUPID = link.DistributionGroupId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId
+            });
+            return link.Id.Value;
+        }
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -347,7 +375,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 DOCID = document.DocId.Value,
-                ORDINAL = document.Ordinal
+                DOCUMENTINDEX = document.DocumentIndex
             }).DOCID;
         }
 
@@ -365,25 +393,8 @@ namespace EM.Entities.Repositories
                 DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
-                ORDINAL = recipient.Ordinal
-            });
-            return recipient.Id.Value;
-        }
-
-        public decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId)
-        {
-            if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
-            context.DOCUMENT_PACKAGE_RECIPIENTS.Add(new DocumentPackageRecipientDistributionGroup()
-            {
-                DISTRIBUTIONGROUPID = recipient.DistributionGroupId,
-                DOCUMENTPACKAGEID = packageId,
-                DOCUMENTPACKAGERECIPIENTID = recipient.Id.Value,
-                DocumentRecipientAuth = recipient.Authentication.Convert<DocumentRecipientAuth>(),
-                DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
-                LASTMODDATETIME = DateTime.Now,
-                LASTMODUSERID = userId,
-                ORDINAL = recipient.Ordinal
+                SIGNORDER = recipient.SignOrder,
+                RECIPIENTINDEX = recipient.RecipientIndex
             });
             return recipient.Id.Value;
         }
@@ -401,7 +412,8 @@ namespace EM.Entities.Repositories
                 DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
-                ORDINAL = recipient.Ordinal
+                SIGNORDER = recipient.SignOrder,
+                RECIPIENTINDEX = recipient.RecipientIndex
             });
             return recipient.Id.Value;
         }
@@ -419,7 +431,8 @@ namespace EM.Entities.Repositories
                 EQUITYHOLDERID = recipient.EquityHolderId,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
-                ORDINAL = recipient.Ordinal
+                SIGNORDER = recipient.SignOrder,
+                RECIPIENTINDEX = recipient.RecipientIndex
             });
             return recipient.Id.Value;
         }

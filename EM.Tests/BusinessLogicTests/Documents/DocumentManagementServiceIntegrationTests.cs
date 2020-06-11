@@ -43,7 +43,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         FileName = "GrantAcceptance.html",
                         Data = new byte[] { 0xef, 0xbb, 0xbf, 0x3c, 0x21, 0x44, 0x4f, 0x43, 0x54, 0x59, 0x50, 0x45, 0x20, 0x68, 0x74, 0x6d, 0x6c, 0x20, 0x50, 0x55, 0x42, 0x4c, 0x49, 0x43, 0x20, 0x22, 0x2d, 0x2f, 0x2f, 0x57, 0x33, 0x43, 0x2f, 0x2f, 0x44, 0x54, 0x44, 0x20, 0x58, 0x48, 0x54, 0x4d, 0x4c, 0x20, 0x31, 0x2e, 0x30, 0x20, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x61, 0x6c, 0x2f, 0x2f, 0x45, 0x4e, 0x22, 0x20, 0x22, 0x68, 0x74, 0x74, 0x70, 0x3a, 0x2f, 0x2f, 0x77, 0x77, 0x77, 0x2e, 0x77, 0x33, 0x2e, 0x6f, 0x72, 0x67, 0x2f, 0x54, 0x52, 0x2f, 0x78, 0x68, 0x74, 0x6d, 0x6c, 0x6c, 0x2f, 0x44, 0x54, 0x44, 0x2f, 0x78, 0x68, 0x74, 0x6d, 0x6c, 0x6c, 0x2d, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x61, 0x6c, 0x2e, 0x64, 0x74, 0x64, 0x22, 0x3e, 0x0a, 0x3c, 0x68, 0x74, 0x6d, 0x6c, 0x20, 0x78, 0x6d, 0x6c, 0x6e, 0x73, 0x3d, 0x22, 0x68, 0x74, 0x74, 0x70, 0x3a, 0x2f, 0x2f, 0x77, 0x77, 0x77, 0x2e, 0x77, 0x33, 0x2e, 0x6f, 0x72, 0x67, 0x2f, 0x31, 0x39, 0x39, 0x39, 0x2f, 0x78, 0x68, 0x74, 0x6d, 0x6c, 0x22, 0x3e, 0x0a, 0x3c, 0x68, 0x65, 0x61, 0x64, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x6d, 0x65, 0x74, 0x61, 0x20, 0x68, 0x74, 0x74, 0x70, 0x2d, 0x65, 0x71, 0x75, 0x69, 0x76, 0x3d, 0x22, 0x43, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x2d, 0x54, 0x79, 0x70, 0x65, 0x22, 0x20, 0x63, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x3d, 0x22, 0x74, 0x65, 0x78, 0x74, 0x2f, 0x68, 0x74, 0x6d, 0x6c, 0x3b, 0x20, 0x63, 0x68, 0x61, 0x72, 0x73, 0x65, 0x74, 0x3d, 0x75, 0x74, 0x66, 0x2d, 0x38, 0x22, 0x20, 0x49, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x3e, 0x55, 0x6e, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x64, 0x20, 0x44, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e, 0x74, 0x3c, 0x2f, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x3e, 0x0a, 0x3c, 0x2f, 0x68, 0x65, 0x61, 0x64, 0x3e, 0x0a, 0x3c, 0x62, 0x6f, 0x64, 0x79, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x5b, 0x5b, 0x46, 0x49, 0x52, 0x53, 0x54, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x20, 0x5b, 0x5b, 0x4c, 0x41, 0x53, 0x54, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x50, 0x61, 0x72, 0x74, 0x69, 0x63, 0x69, 0x70, 0x61, 0x6e, 0x74, 0x20, 0x49, 0x44, 0x3a, 0x20, 0x5b, 0x5b, 0x50, 0x41, 0x52, 0x54, 0x49, 0x43, 0x49, 0x50, 0x41, 0x4e, 0x54, 0x49, 0x44, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x5b, 0x5b, 0x44, 0x45, 0x50, 0x41, 0x52, 0x54, 0x4d, 0x45, 0x4e, 0x54, 0x5d, 0x5d, 0x20, 0x44, 0x65, 0x70, 0x61, 0x72, 0x74, 0x6d, 0x65, 0x6e, 0x74, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x44, 0x65, 0x61, 0x72, 0x20, 0x5b, 0x5b, 0x46, 0x49, 0x52, 0x53, 0x54, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x2c, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x59, 0x6f, 0x75, 0x20, 0x68, 0x61, 0x76, 0x65, 0x20, 0x72, 0x65, 0x63, 0x65, 0x69, 0x76, 0x65, 0x64, 0x20, 0x61, 0x20, 0x67, 0x72, 0x61, 0x6e, 0x74, 0x20, 0x77, 0x69, 0x74, 0x68, 0x20, 0x74, 0x68, 0x65, 0x20, 0x66, 0x6f, 0x6c, 0x6c, 0x6f, 0x77, 0x69, 0x6e, 0x67, 0x20, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x65, 0x74, 0x65, 0x72, 0x73, 0x3a, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x50, 0x6c, 0x61, 0x6e, 0x20, 0x4e, 0x61, 0x6d, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x53, 0x54, 0x4f, 0x43, 0x4b, 0x4f, 0x50, 0x54, 0x49, 0x4f, 0x4e, 0x50, 0x4c, 0x41, 0x4e, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x4e, 0x75, 0x6d, 0x62, 0x65, 0x72, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x4e, 0x55, 0x4d, 0x42, 0x45, 0x52, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x53, 0x68, 0x61, 0x72, 0x65, 0x73, 0x20, 0x47, 0x72, 0x61, 0x6e, 0x74, 0x65, 0x64, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x53, 0x48, 0x41, 0x52, 0x45, 0x53, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x45, 0x44, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x54, 0x79, 0x70, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x54, 0x59, 0x50, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x44, 0x61, 0x74, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x44, 0x41, 0x54, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x50, 0x72, 0x69, 0x63, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x50, 0x52, 0x49, 0x43, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x56, 0x65, 0x73, 0x74, 0x69, 0x6e, 0x67, 0x20, 0x53, 0x63, 0x68, 0x65, 0x64, 0x75, 0x6c, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x41, 0x4c, 0x4c, 0x56, 0x45, 0x53, 0x54, 0x53, 0x45, 0x47, 0x53, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x45, 0x78, 0x70, 0x69, 0x72, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x20, 0x44, 0x61, 0x74, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x45, 0x58, 0x50, 0x49, 0x52, 0x41, 0x54, 0x49, 0x4f, 0x4e, 0x44, 0x41, 0x54, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x49, 0x66, 0x20, 0x79, 0x6f, 0x75, 0x20, 0x68, 0x61, 0x76, 0x65, 0x20, 0x61, 0x6e, 0x79, 0x20, 0x71, 0x75, 0x65, 0x73, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x2c, 0x20, 0x63, 0x6f, 0x6e, 0x74, 0x61, 0x63, 0x74, 0x20, 0x4d, 0x61, 0x72, 0x79, 0x20, 0x53, 0x6d, 0x69, 0x74, 0x68, 0x20, 0x61, 0x74, 0x20, 0x65, 0x78, 0x74, 0x65, 0x6e, 0x73, 0x69, 0x6f, 0x6e, 0x20, 0x34, 0x35, 0x34, 0x32, 0x2e, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x54, 0x68, 0x61, 0x6e, 0x6b, 0x20, 0x79, 0x6f, 0x75, 0x2e, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x68, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x53, 0x69, 0x67, 0x6e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x5b, 0x5b, 0x53, 0x49, 0x47, 0x4e, 0x41, 0x54, 0x55, 0x52, 0x45, 0x5d, 0x5d, 0x26, 0x65, 0x6d, 0x73, 0x70, 0x3b, 0x5b, 0x5b, 0x53, 0x49, 0x47, 0x4e, 0x41, 0x54, 0x55, 0x52, 0x45, 0x5f, 0x44, 0x41, 0x54, 0x45, 0x5d, 0x5d, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x3c, 0x2f, 0x62, 0x6f, 0x64, 0x79, 0x3e, 0x0a, 0x3c, 0x2f, 0x68, 0x74, 0x6d, 0x6c, 0x3e, 0x0d, 0x0a },
                         Name = "Test Grant Acceptance Document",
-                        Ordinal = 1,
+                        DocumentIndex = 1,
                         UseMergeTags = true
                     }
                 },
@@ -53,23 +53,25 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         Authentication = RecipientAuth.Portal,
                         DynamicType = RecipientDynamicType.LinkedGrants,
-                        Ordinal = 1,
-                        Role = RecipientRole.Signer
+                        SignOrder = 1,
+                        Role = RecipientRole.Signer,
+                        RecipientIndex = 1
                     },
                     new EquityHolderRecipient()
                     {
                         Authentication = RecipientAuth.None,
                         EquityHolderId = 5470498,
-                        Ordinal = 2,
-                        Role = RecipientRole.CarbonCopy
+                        SignOrder = 2,
+                        Role = RecipientRole.CarbonCopy,
+                        RecipientIndex = 2
                     }
                 }
             };
             var result = DocumentManagementService.CreatePackage(package, 0, 153962);
         }
 
-        //[Fact(Skip = "Data Generator")]
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GenerateGetData()
         {
@@ -734,56 +736,92 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new List<IRecipient>();
 
                 // Recipient of each type
-                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateEquityHolderRecipient(1) };
-                yield return new List<IRecipient>() { this.CreateDistributionGroupRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateDistributionGroupDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1) };
+                yield return new List<IRecipient>() { this.CreateEquityHolderRecipient(1, 1) };
 
                 // Mix recipients, dynamics first (at most one dynamic for logical reason: Results in cross product of dynamic*dynamic number of documents being signed)
-                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1, 1), this.CreateCompanyContactRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
 
                 // Mix recipients, dynamics not first (at most one dynamic for logical reason: Results in cross product of dynamic*dynamic number of documents being signed)
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderDynamicRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateStockOptionGrantDynamicRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateDistributionGroupRecipient(3), this.CreateRsGrantDynamicRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateRsAndStockOptionDynamicRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreatePlanDynamicRecipient(3), this.CreateDistributionGroupRecipient(4) };
-                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateDistributionGroupRecipient(3), this.CreateSecurityDynamicRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderDynamicRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreateStockOptionGrantDynamicRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreateRsGrantDynamicRecipient(4, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateRsAndStockOptionDynamicRecipient(2, 2), this.CreateEquityHolderRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreatePlanDynamicRecipient(3, 3) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1, 1), this.CreateEquityHolderRecipient(2, 2), this.CreateSecurityDynamicRecipient(4, 3) };
             }
         }
 
-        private DynamicRecipient CreateEquityHolderDynamicRecipient(ushort ordinal)
+        private DynamicRecipient CreateCompanyContactDynamicRecipient(ushort signOrder, ushort recipientIndex)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedCompanyContacts,
+                SignOrder = signOrder,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new CompanyContactLink()
+                    {
+                        CompanyContactId = 1
+                    }
+                },
+                RecipientIndex = recipientIndex
+            };
+        }
+        private DynamicRecipient CreateDistributionGroupDynamicRecipient(ushort signOrder, ushort recipientIndex)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedDistributionGroups,
+                SignOrder = signOrder,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new DistributionGroupLink()
+                    {
+                        DistributionGroupId = 4527259
+                    }
+                },
+                RecipientIndex = recipientIndex
+            };
+        }
+        private DynamicRecipient CreateEquityHolderDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
                 DynamicType = RecipientDynamicType.LinkedEquityHolders,
-                Ordinal = ordinal,
+                SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()
                 {
                     new EquityHolderLink()
                     {
-                        EquityHolderId = 5470496
+                        EquityHolderId = 5470498
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateStockOptionGrantDynamicRecipient(ushort ordinal)
+        private DynamicRecipient CreateStockOptionGrantDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
                 DynamicType = RecipientDynamicType.LinkedGrants,
-                Ordinal = ordinal,
+                SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()
                 {
@@ -791,15 +829,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         GrantId = 8367515
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateRsGrantDynamicRecipient(ushort ordinal)
+        private DynamicRecipient CreateRsGrantDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
                 DynamicType = RecipientDynamicType.LinkedGrants,
-                Ordinal = ordinal,
+                SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()
                 {
@@ -807,17 +846,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         RsAwardId = 6781422
                     }
-                }
-
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateRsAndStockOptionDynamicRecipient(ushort ordinal)
+        private DynamicRecipient CreateRsAndStockOptionDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedGrants,
-                Ordinal = ordinal,
+                SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()
                 {
@@ -829,15 +868,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         RsAwardId = 6781422
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreatePlanDynamicRecipient(ushort ordinal)
+        private DynamicRecipient CreatePlanDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
                 DynamicType = RecipientDynamicType.LinkedPlans,
-                Ordinal = ordinal,
+                SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()
                 {
@@ -845,15 +885,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         StockOptionPlanId = 73845
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private DynamicRecipient CreateSecurityDynamicRecipient(ushort ordinal)
+        private DynamicRecipient CreateSecurityDynamicRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new DynamicRecipient()
             {
                 DynamicType = RecipientDynamicType.LinkedSecurities,
-                Ordinal = ordinal,
+                SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 Links = new List<ILink>()
                 {
@@ -861,41 +902,34 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         SecurityId = 66750
                     }
-                }
+                },
+                RecipientIndex = recipientIndex
             };
         }
-        private CompanyContactRecipient CreateCompanyContactRecipient(ushort ordinal)
+        private CompanyContactRecipient CreateCompanyContactRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new CompanyContactRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
                 CompanyContactId = 1,
-                Ordinal = ordinal,
-                Role = RecipientRole.Signer
+                SignOrder = signOrder,
+                Role = RecipientRole.Signer,
+                RecipientIndex = recipientIndex
             };
         }
-        private EquityHolderRecipient CreateEquityHolderRecipient(ushort ordinal)
+        private EquityHolderRecipient CreateEquityHolderRecipient(ushort signOrder, ushort recipientIndex)
         {
             return new EquityHolderRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
-                EquityHolderId = 5470496,
-                Ordinal = ordinal,
-                Role = RecipientRole.Signer
-            };
-        }
-        private DistributionGroupRecipient CreateDistributionGroupRecipient(ushort ordinal)
-        {
-            return new DistributionGroupRecipient()
-            {
-                Authentication = RecipientAuth.EmailTwoFactor,
-                DistributionGroupId = 4527245,
-                Ordinal = ordinal,
-                Role = RecipientRole.Signer
+                EquityHolderId = 5470498,
+                SignOrder = signOrder,
+                Role = RecipientRole.Signer,
+                RecipientIndex = recipientIndex
             };
         }
 
-        private Document CreateDummyDoc(ushort ordinal, bool useMergeTags)
+        private Document CreateDummyDoc(ushort index, bool useMergeTags)
         {
             return new Document()
             {
@@ -905,7 +939,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Description = "bleh",
                 FileName = "FileName",
                 Name = "Name",
-                Ordinal = ordinal,
+                DocumentIndex = index,
                 UseMergeTags = useMergeTags
             };
         }

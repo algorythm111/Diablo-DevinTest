@@ -6,7 +6,7 @@
         categoryId: number,
         fileData: any,
         useMergeTags: boolean,
-        ordinal: number
+        documentIndex: number
     }
 
     interface IAddSignerResult {

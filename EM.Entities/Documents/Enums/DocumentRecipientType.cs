@@ -3,7 +3,6 @@
     public enum DocumentRecipientType
     {
         CompanyContact = 1,
-        DistributionGroup,
         Dynamic,
         EquityHolder
     }

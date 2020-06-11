@@ -32,6 +32,8 @@
     }
 
     const enum RecipientLinkType {
+        CompanyContact = "CompanyContact",
+        DistributionGroup = "DistributionGroup",
         EquityHolder = "EquityHolder",
         Exercise = "Exercise",
         GrantPackageCode = "GrantPackageCode",
@@ -44,6 +46,8 @@
     }
 
     const enum RecipientDynamicType {
+        LinkedCompanyContacts = "LinkedCompanyContacts",
+        LinkedDistributionGroups = "LinkedDistributionGroups",
         LinkedEquityHolders = "LinkedEquityHolders",
         LinkedGrantPackageCodes = "LinkedGrantPackageCodes",
         LinkedGrants = "LinkedGrants",

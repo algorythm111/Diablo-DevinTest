@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Documents.Recipients.Validation
         public RecipientBaseValidator()
         {
             RuleFor(x => x.Id.Value).GreaterThan(0).When(x => x.Id.HasValue);
-            RuleFor(x => x.Ordinal).GreaterThan((ushort)0);
+            RuleFor(x => x.SignOrder).GreaterThan((ushort)0);
         }
     }
 }
