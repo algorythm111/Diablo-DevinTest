@@ -222,6 +222,18 @@
         // TODO
     }
 
+    export interface IPlan {
+        id: number,
+        planName: string,
+        sequenceNumber: string,
+        effectiveDate: string | Date,
+        security: ISecurity
+    }
+
+    export interface ISecurity {
+        securityName: string
+    }
+
     export enum RoundingRule {
         Down = "Down",
         Standard54 = "Standard 5/4",

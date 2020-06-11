@@ -5,7 +5,7 @@ namespace EM.Entities.Documents
 {
     public class DocumentPackageRecipientLinkGrantPackageCode : DOCUMENT_PKG_RCPT_LINK
     {
-        public override DocumentPackageRecipientLinkType DocumentPackageRecipientLinkType { get { return DocumentPackageRecipientLinkType.GrantPackageCode; } }
+        public override DocumentRecipientLinkType DocumentRecipientLinkType { get { return DocumentRecipientLinkType.GrantPackageCode; } }
         public decimal GRANTPACKAGECODEID { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE_GrantPackageCode { get; set; }

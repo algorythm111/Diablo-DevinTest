@@ -41,7 +41,10 @@
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
-                participantListGridOptions: any,
+                participantListGridOptions: selectorDirectives.IGridOptions,
+                grantListGridOptions: selectorDirectives.IGridOptions,
+                planListGridOptions: selectorDirectives.IGridOptions
+
                 selectedRows: recipients.ILink[],
             }
             selection: {
@@ -61,12 +64,15 @@
                 saveAndExit: () => void,
                 addSignerModal: () => void,
                 addEquityHolderDocumentLinkModal: () => void,
+                addGrantLinkModal: () => void,
+                addPlanLinkModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
                 onHasSignersChanged: () => void,
                 onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
+                clearLinks: () => void,
             }
 
             constructor(private $scope: any,
@@ -101,17 +107,20 @@
                     autoAssignSigningOrder: this.autoAssignSigningOrder.bind(this),
                     orderSigners: this.orderSigners.bind(this),
                     saveChanges: this.saveChanges.bind(this),
-                    adjustOrdinalsBeforeSave: this.adjustOrdinalsBeforeSave.bind(this),
+                    adjustOrdinalsBeforeSave: this.adjustOrdersAndIndexBeforeSave.bind(this),
                     cancelChanges: this.exit.bind(this),
                     saveAndExit: this.saveAndExit.bind(this),
                     addSignerModal: this.addSignerModal.bind(this),
                     addEquityHolderDocumentLinkModal: this.addEquityHolderDocumentLinkModal.bind(this),
+                    addGrantLinkModal: this.addGrantLinkModal.bind(this),
+                    addPlanLinkModal: this.addPlanLinkModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
                     onHasSignersChanged: this.onHasSignersChanged.bind(this),
                     onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
                     deleteSelectedRows: this.deleteSelectedRows.bind(this),
+                    clearLinks: this.clearLinks.bind(this),
                 };
 
                 this.selection = {
@@ -144,19 +153,19 @@
                             } else {
                                 // if dropped in last index
                                 if (this.vm.package.recipients.length === dropindex + 1) {
-                                    this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex - 1].ordinal) + 1;
+                                    this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex - 1].signOrder) + 1;
                                 }
                                 else {
                                     //if item is between 2 items of same signing order, then give it same order
-                                    if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].ordinal === this.vm.package.recipients[dropindex - 1].ordinal) {
-                                        this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex + 1].ordinal);
+                                    if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].signOrder === this.vm.package.recipients[dropindex - 1].signOrder) {
+                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder);
                                     }
                                     else {
-                                        this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex + 1].ordinal) - 1;
+                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder) - 1;
                                     }
                                     //first index
-                                    if (this.vm.package.recipients[dropindex].ordinal === 0) {
-                                        this.vm.package.recipients[dropindex].ordinal = 1;
+                                    if (this.vm.package.recipients[dropindex].signOrder === 0) {
+                                        this.vm.package.recipients[dropindex].signOrder = 1;
                                     }
                                 }
                             }
@@ -189,11 +198,30 @@
                     participantListGridOptions: {
                         columnDefs: [
                             { field: "equityHolder.displayName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "equityHolder.id", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "equityHolder.equityHolderCode", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.relationship", displayName: "RELATIONSHIP", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
                             { field: "equityHolder.equityHolderCompanyInfo.terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
+                        ]
+                    },
+                    grantListGridOptions: {
+                        columnDefs: [
+                            { field: "grant.equityHolder.displayName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.equityHolder.equityHolderCode", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.awardNumber", displayName: "GRANT NUMBER", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.awardType", displayName: "GRANT TYPE", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "grant.grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
+                            { field: "grant.grantStatus", displayName: "GRANT STATUS", enableColumnMenu: false, cellEditableCondition: false, },
+                            { field: "grant.planName", displayName: "PLAN", enableColumnMenu: false, cellEditableCondition: false },
+                        ]
+                    },
+                    planListGridOptions: {
+                        columnDefs: [
+                            { field: 'plan.planName', displayName: 'PLAN NAME', enableColumnMenu: false, cellEditableCondition: false },
+                            { field: 'plan.sequenceNumber', displayName: 'ID #', type: 'number', enableColumnMenu: false, cellEditableCondition: false },
+                            { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false },
+                            { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false },
                         ]
                     },
                     selectedRows: [],
@@ -208,7 +236,7 @@
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, ordinal: 0 };
+                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0 };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
                                 this.uiAlertsService.addNewAlert({
@@ -257,11 +285,12 @@
                     changeAccepted = true;
                     //common actions
                     this.uiAlertsService.clearAlerts();
+                    this.actions.clearLinks();
                     if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.participantListGridOptions.data = [];
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Grants;
 
                         //set signer defaults
                         this.vm.newSigner = this.returnPlaceHolderSigner();
@@ -274,7 +303,7 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.participantListGridOptions.data = [];
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
 
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";
@@ -286,7 +315,6 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
-                        this.vm.participantListGridOptions.data = [];
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
@@ -326,7 +354,7 @@
                                         firstName: value.firstName,
                                         lastName: value.lastName,
                                         role: admin.documentManagement.recipients.SignerRole.Signer,
-                                        ordinal: null,
+                                        signOrder: null,
                                         isPlaceHolderSigner: false,
                                         isDistributionGroupSigner: false,
                                         isParticipantContact: false,
@@ -336,7 +364,8 @@
                                         type: result.source,
                                         entityId: value.id,
                                         dynamicType: null,
-                                        links: null
+                                        links: null,
+                                        recipientIndex: 0
                                     };
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
@@ -349,7 +378,7 @@
                                     firstName: value.firstName,
                                     lastName: value.lastName,
                                     role: admin.documentManagement.recipients.SignerRole.Signer,
-                                    ordinal: null,
+                                    signOrder: null,
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: false,
                                     isParticipantContact: value.equityHolderId ? true : false,
@@ -359,7 +388,8 @@
                                     type: result.source,
                                     entityId: value.id,
                                     dynamicType: null,
-                                    links: null
+                                    links: null,
+                                    recipientIndex: 0
                                 };
                                 this.actions.assignNewSignerSigningOrder();
                                 this.vm.package.recipients.push(this.vm.newSigner);
@@ -367,21 +397,25 @@
 
                         }
                         else if (result.source === admin.documentManagement.recipients.SignerSource.DistributionGroup) {
-                            var alreadyHasDistGroup = false;
+                            let alreadyHasDistGroup = false;
+                            let alreadyHasDynamic = false;
                             for (var i = 0; i < this.vm.package.recipients.length; i++) {
-                                if (this.vm.package.recipients[i].type == admin.documentManagement.recipients.SignerSource.DistributionGroup) {
-                                    alreadyHasDistGroup = true;
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "warning",
-                                        message: "cannot add more than one distribution group."
-                                    });
+                                if (this.vm.package.recipients[i].type == admin.documentManagement.recipients.SignerSource.Dynamic) {
+                                    alreadyHasDynamic = true;
+                                    alreadyHasDistGroup = this.vm.package.recipients[i].dynamicType == admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups;
                                     break;
                                 }
                             }
-                            if (alreadyHasDistGroup === false) {
-                                if (this.vm.hasDocumentAttachments) {
+
+                            if (alreadyHasDistGroup) {
                                     this.uiAlertsService.addNewAlert({
                                         type: "warning",
+                                    message: "Cannot add more than one distribution group."
+                                });
+                                return;
+                            } else if (alreadyHasDynamic || this.vm.hasDocumentAttachments) {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "warning",
                                         message: "Contact Distribution Group may not be used on a Linked package"
                                     });
                                     return;
@@ -391,28 +425,33 @@
                                     firstName: result.distributionGroup.value,
                                     lastName: null,
                                     role: admin.documentManagement.recipients.SignerRole.Signer,
-                                    ordinal: null,
+                                signOrder: null,
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: true,
                                     isParticipantContact: false,
                                     authentication: admin.documentManagement.recipients.AuthenticationType.None,
                                     phone: null,
                                     email: null,
-                                    type: result.source,
+                                type: admin.documentManagement.recipients.SignerSource.Dynamic,
                                     entityId: result.distributionGroup.id,
-                                    dynamicType: null,
-                                    links: null
+                                dynamicType: admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups,
+                                links: [
+                                    {
+                                        entityId: result.distributionGroup.id,
+                                        type: admin.documentManagement.recipients.RecipientLinkType.DistributionGroup
+                                    }
+                                ],
+                                recipientIndex: 0
                                 };
                                 this.actions.assignNewSignerSigningOrder();
                                 this.vm.package.recipients.push(this.vm.newSigner);
                             }
-                        }
                         else if (result.source === admin.documentManagement.recipients.SignerSource.NewContact) {
                             this.vm.newSigner = {
                                 firstName: result.newContact.firstName,
                                 lastName: result.newContact.lastName,
                                 role: admin.documentManagement.recipients.SignerRole.Signer,
-                                ordinal: null,
+                                signOrder: null,
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
@@ -422,7 +461,8 @@
                                 type: admin.documentManagement.recipients.SignerSource.CompanyContact,
                                 entityId: result.newContact.id,
                                 dynamicType: null,
-                                links: null
+                                links: null,
+                                recipientIndex: 0
                             };
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
@@ -433,10 +473,10 @@
 
             private assignNewSignerSigningOrder() {
                 if (this.vm.package.setSigningOrder && this.vm.package.recipients.length > 0) {
-                    this.vm.newSigner.ordinal = this.vm.package.recipients[this.vm.package.recipients.length - 1].ordinal + 1;
+                    this.vm.newSigner.signOrder = this.vm.package.recipients[this.vm.package.recipients.length - 1].signOrder + 1;
                 } else if (this.vm.package.setSigningOrder && this.vm.package.recipients.length === 0) {
                     //if first signer
-                    this.vm.newSigner.ordinal = 1;
+                    this.vm.newSigner.signOrder = 1;
                 }
             }
 
@@ -445,19 +485,19 @@
                     this.actions.autoAssignSigningOrder();
                 } else {
                     angular.forEach(this.vm.package.recipients, (value, key) => {
-                        value.ordinal = null;
+                        value.signOrder = null;
                     });
                 }
             };
 
             private autoAssignSigningOrder() {
                 angular.forEach(this.vm.package.recipients, (value, key) => {
-                    value.ordinal = key + 1;
+                    value.signOrder = key + 1;
                 });
             };
 
             private orderSigners() {
-                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'ordinal');
+                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder');
             };
 
             private returnPristinePackage(type, onInit): documentPackages.IPackageDetailDto {
@@ -487,13 +527,13 @@
                     size: 'bulk-edit',
                 });
                 modalInstance.result.then((result) => {
-                    if (result.length > 0) {
+                    if (result && result.length > 0) {
                         if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.EquityHolder) {
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
                                 role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                ordinal: 1,
+                                signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
@@ -503,12 +543,15 @@
                                 type: recipients.SignerSource.Dynamic,
                                 entityId: null,
                                 dynamicType: recipients.RecipientDynamicType.LinkedEquityHolders,
-                                links: []
+                                links: [],
+                                recipientIndex: 0
                             };
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
 
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
+                            if (!existingLink) {
                             let link: recipients.ILink = {
                                 equityHolder: {
                                     id: value.id,
@@ -516,6 +559,7 @@
                                     firstName: value.firstName,
                                     lastName: value.lastName,
                                     displayName: value.displayName,
+                                        equityHolderCode: value.equityHolderCode,
                                     equityHolderCompanyInfo: {
                                         hireDate: value.equityHolderCompanyInfo.hireDate,
                                         relationship: value.equityHolderCompanyInfo.relationship,
@@ -530,10 +574,132 @@
                                 type: recipients.RecipientLinkType.EquityHolder
                             };
                             this.vm.newPlaceHolderSigner.links.push(link);
+                            }
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     }
                 });
+            }
+
+            private addGrantLinkModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantLinks.html',
+                    controller: 'adminDocMgmtAddGrantLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                });
+
+                modalInstance.result.then((result) => {
+                    if (result && result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Grants) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                signOrder: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                authentication: recipients.AuthenticationType.None,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedGrants,
+                                links: [],
+                                recipientIndex: 0
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        angular.forEach(result, (value: admin.grants.IGrant, key) => {
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    equityHolder: null,
+                                    plan: null,
+                                    grant: {
+                                        awardNumber: value.awardNumber,
+                                        awardType: value.awardType,
+                                        grantDate: value.grantDate,
+                                        grantStatus: value.grantStatus,
+                                        id: value.id,
+                                        planName: value.planName,
+                                        equityHolder: {
+                                            displayName: value.equityHolder.displayName,
+                                            equityHolderCode: value.equityHolder.equityHolderCode
+                                        }
+                                    },
+                                    entityId: value.id,
+                                    Id: null,
+                                    type: recipients.RecipientLinkType.RsAward
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
+                        });
+                        this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    }
+                });
+            }
+
+            private addPlanLinkModal() {
+
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addPlanLinks.html',
+                    controller: 'adminDocMgmtAddPlanLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                });
+
+                modalInstance.result.then((result) => {
+                    if (result && result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Plans) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                signOrder: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                authentication: recipients.AuthenticationType.None,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedPlans,
+                                links: [],
+                                recipientIndex: 0
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        angular.forEach(result, (value: settings.plans.IPlan, key) => {
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    equityHolder: null,
+                                    plan: {
+                                        planName: value.planName,
+                                        sequenceNumber: value.sequenceNumber,
+                                        effectiveDate: value.effectiveDate,
+                                        id: value.id,
+                                        security: {
+                                            securityName: value.security.securityName
+                                        }
+                                    },
+                                    grant: null,
+                                    entityId: value.id,
+                                    Id: null,
+                                    type: recipients.RecipientLinkType.Plan
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
+                        });
+                        this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    }
+                });
+
             }
 
             private addLinks() {
@@ -541,8 +707,10 @@
                     this.addEquityHolderDocumentLinkModal();
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Grants) {
+                    this.addGrantLinkModal();
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
+                    this.addPlanLinkModal();
                 }
             }
 
@@ -575,7 +743,14 @@
                                 this.vm.newPlaceHolderSigner.links.splice(index, 1);
                             }
                         });
-                        alert = {
+                        if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length === 0) {
+                            var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
+                            if (placeHolderSigner) {
+                                var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                                this.vm.package.recipients.splice(index, 1);
+                            }
+                        }
+                        var alert = {
                             type: "success",
                             message: alertStr
                         };
@@ -590,7 +765,7 @@
                     firstName: "GRANT PARTICIPANT SIGNER",
                     lastName: "",
                     role: admin.documentManagement.recipients.SignerRole.Signer,
-                    ordinal: null,
+                    signOrder: null,
                     isPlaceHolderSigner: true,
                     isDistributionGroupSigner: false,
                     isParticipantContact: false,
@@ -600,7 +775,8 @@
                     type: null,
                     entityId: null,
                     dynamicType: null,
-                    links: null
+                    links: null,
+                    recipientIndex: 0
                 };
             }
 
@@ -640,6 +816,7 @@
             }
 
             private onHasAttachmentsChanged() {
+                this.uiAlertsService.clearAlerts();
                 if (this.vm.hasDocumentAttachments) {
                     if (this.vm.package.recipients.filter(e => e.isDistributionGroupSigner === true).length > 0) {
                         this.uiAlertsService.addNewAlert({
@@ -650,17 +827,11 @@
                     }
                 }
                 else {
-                    if (this.vm.newPlaceHolderSigner.links.length > 0) {
+                    if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length > 0) {
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
-                            this.vm.newPlaceHolderSigner.links = [];
-                            this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                            var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
-                            if (placeHolderSigner) {
-                                var index = this.vm.package.recipients.indexOf(placeHolderSigner);
-                                this.vm.package.recipients.splice(index, 1);
-                            }
+                            this.clearLinks();
                         })
                         confirmResult.finally(() => {
                             if (changeAccepted === false) {
@@ -671,19 +842,37 @@
                 }
             }
 
-            private adjustOrdinalsBeforeSave() {
-                //If set signing order false - then ordinal as 1 for all
+            private clearLinks() {
+                this.vm.newPlaceHolderSigner.links = [];
+                this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
+                if (placeHolderSigner) {
+                    var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                    this.vm.package.recipients.splice(index, 1);
+                }
+            }
+
+            private adjustOrdersAndIndexBeforeSave() {
+                //If set signing order false - then signOrder as 1 for all
                 if (this.vm.package.setSigningOrder === false) {
                     angular.forEach(this.vm.package.recipients, (value, key) => {
-                        value.ordinal = 1;
+                        value.signOrder = 1;
                     });
                 }
 
-                //give ordinals for documents
+                //give document index for documents
                 let number = 1;
                 angular.forEach(this.vm.package.documents, (value, key) => {
-                    value.ordinal = number;
+                    value.documentIndex = number;
                     number = number + 1;
+                });
+
+                // Assign recipient index for each recipient
+                number = 1;
+                this.vm.package.recipients.forEach(r => {
+                    r.recipientIndex = number++;
                 });
             }
 

@@ -181,6 +181,8 @@
     <Compile Include="FromDTO\Documents\FromDocumentDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\LinkTypeConverter.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\Profile.cs" />
+    <Compile Include="FromDTO\Documents\FromLinkDTO\ToCompanyContactLinkProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromLinkDTO\ToDistributionGroupLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToEquityHolderLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToGrantPackageCodeLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToExerciseLinkProfile.cs" />
@@ -201,7 +203,6 @@
     <Compile Include="FromDTO\Documents\FromRecipientDTO\Profile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\RecipientTypeConverter.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToCompanyContactRecipientProfile.cs" />
-    <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDistributionGroupRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToEquityHolderRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDynamicRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToRecipientBase.cs" />
@@ -649,6 +650,7 @@
     <Compile Include="ToDTO\LongShares\ToLotDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToSharesDepositConfirmedResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToTransactionDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToUtxLongSharesTransactionPptDto.cs" />
     <Compile Include="ToDTO\Lookup\ToExchangeRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryValueDTOProfile.cs" />
