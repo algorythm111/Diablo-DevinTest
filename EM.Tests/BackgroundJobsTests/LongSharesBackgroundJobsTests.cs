@@ -615,6 +615,37 @@ namespace EM.Tests.BackgroundJobsTests
             Assert.Equal(original, actual.SelectMany(x => x).ToArray());
         }
 
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SplitRequestsIntoBatches_EmptyRequests()
+        {
+            int batchSize = 5;
+            var original = Enumerable.Empty<int>();
+
+            var uut = GetLongSharesBackgroundJobs();
+            var actual = uut.SplitRequestsIntoBatches(original, batchSize).ToArray();
+
+            // one empty batch
+            Assert.Single(actual);
+            Assert.Empty(actual.First());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SplitRequestsIntoBatches_NoBatchSize()
+        {
+            var original = Enumerable.Range(0, 22).Select(x => x).ToArray();
+
+            var uut = GetLongSharesBackgroundJobs();
+            var actual = uut.SplitRequestsIntoBatches(original, null).ToArray();
+
+            // one batch same size as the original sequence
+            Assert.Single(actual);
+            Assert.Equal(22, actual.First().Count);
+            // all elements are accounted for after the split and order is maintained
+            Assert.Equal(original, actual.SelectMany(x => x).ToArray());
+        }
+
         private Task<T> GetMockTaskWithException<T>()
         {
             var task = Task.Factory.StartNew<T>(() =>

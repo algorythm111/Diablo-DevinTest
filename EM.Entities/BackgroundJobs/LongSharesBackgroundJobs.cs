@@ -560,16 +560,23 @@ namespace EM.Entities.BackgroundJobs
             return SendSharesDepositRequestsAndUpdateStatus(partnerApiClient, depositRequests, depositEventLogLkp);
         }
 
-        public IEnumerable<List<T>> SplitRequestsIntoBatches<T>(IEnumerable<T> requests, int batchSize)
+        public IEnumerable<List<T>> SplitRequestsIntoBatches<T>(IEnumerable<T> requests, int? batchSize)
         {
-            List<T> batch = new List<T>(batchSize);
+            if (requests == null || !requests.Any())
+            {
+                yield return new List<T>();
+                yield break;
+            }
+
+            int effectiveBatchSize = batchSize.GetValueOrDefault(requests.Count());
+            List<T> batch = new List<T>(effectiveBatchSize);
             foreach(T request in requests)
             {
                 batch.Add(request);
                 if (batch.Count >= batchSize)
                 {
                     yield return batch;
-                    batch = new List<T>(batchSize);
+                    batch = new List<T>(effectiveBatchSize);
                 }
             }
             if (batch.Any())
@@ -594,7 +601,7 @@ namespace EM.Entities.BackgroundJobs
 
             // Send Shares Deposit Requests in chunks
             List<DepositResponse> depositResponses = null;
-            int maxChunkSize = partnerApiClient.GetMaxChunkSize().GetValueOrDefault(depositRequests.Count);
+            int? maxChunkSize = partnerApiClient.GetMaxChunkSize();
             foreach (List<DepositRequest> batch in this.SplitRequestsIntoBatches(depositRequests, maxChunkSize))
             {
                 depositResponses = null;
@@ -749,8 +756,8 @@ namespace EM.Entities.BackgroundJobs
 
             // Send RS Sale Requests in chunks
             List<RSSaleResponse> rsSaleResponses = null;
-            int chunkSize = partnerApiClient.GetMaxChunkSize().GetValueOrDefault(rsSaleRequests.releases.Count);
-            foreach (var batch in this.SplitRequestsIntoBatches(rsSaleRequests.releases, chunkSize))
+            int? maxChunkSize = partnerApiClient.GetMaxChunkSize();
+            foreach (var batch in this.SplitRequestsIntoBatches(rsSaleRequests.releases, maxChunkSize))
             {
                 rsSaleResponses = null;
                 RSSaleRequests batchRequests = new RSSaleRequests
