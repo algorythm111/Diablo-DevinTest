@@ -397,51 +397,54 @@
 
                         }
                         else if (result.source === admin.documentManagement.recipients.SignerSource.DistributionGroup) {
-                            var alreadyHasDistGroup = false;
+                            let alreadyHasDistGroup = false;
+                            let alreadyHasDynamic = false;
                             for (var i = 0; i < this.vm.package.recipients.length; i++) {
                                 if (this.vm.package.recipients[i].type == admin.documentManagement.recipients.SignerSource.Dynamic) {
-                                    alreadyHasDistGroup = true;
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "warning",
-                                        message: "cannot add more than one distribution group."
-                                    });
+                                    alreadyHasDynamic = true;
+                                    alreadyHasDistGroup = this.vm.package.recipients[i].dynamicType == admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups;
                                     break;
                                 }
                             }
-                            if (alreadyHasDistGroup === false) {
-                                if (this.vm.hasDocumentAttachments) {
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "warning",
-                                        message: "Contact Distribution Group may not be used on a Linked package"
-                                    });
-                                    return;
-                                }
 
-                                this.vm.newSigner = {
-                                    firstName: result.distributionGroup.value,
-                                    lastName: null,
-                                    role: admin.documentManagement.recipients.SignerRole.Signer,
-                                    signOrder: null,
-                                    isPlaceHolderSigner: false,
-                                    isDistributionGroupSigner: true,
-                                    isParticipantContact: false,
-                                    authentication: admin.documentManagement.recipients.AuthenticationType.None,
-                                    phone: null,
-                                    email: null,
-                                    type: admin.documentManagement.recipients.SignerSource.Dynamic,
-                                    entityId: result.distributionGroup.id,
-                                    dynamicType: admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups,
-                                    links: [
-                                        {
-                                            entityId: result.distributionGroup.id,
-                                            type: admin.documentManagement.recipients.RecipientLinkType.DistributionGroup
-                                        }
-                                    ],
-                                    recipientIndex: 0
-                                };
-                                this.actions.assignNewSignerSigningOrder();
-                                this.vm.package.recipients.push(this.vm.newSigner);
+                            if (alreadyHasDistGroup) {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "warning",
+                                    message: "Cannot add more than one distribution group."
+                                });
+                                return;
+                            } else if (alreadyHasDynamic || this.vm.hasDocumentAttachments) {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "warning",
+                                    message: "Contact Distribution Group may not be used on a Linked package"
+                                });
+                                return;
                             }
+
+                            this.vm.newSigner = {
+                                firstName: result.distributionGroup.value,
+                                lastName: null,
+                                role: admin.documentManagement.recipients.SignerRole.Signer,
+                                signOrder: null,
+                                isPlaceHolderSigner: false,
+                                isDistributionGroupSigner: true,
+                                isParticipantContact: false,
+                                authentication: admin.documentManagement.recipients.AuthenticationType.None,
+                                phone: null,
+                                email: null,
+                                type: admin.documentManagement.recipients.SignerSource.Dynamic,
+                                entityId: result.distributionGroup.id,
+                                dynamicType: admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups,
+                                links: [
+                                    {
+                                        entityId: result.distributionGroup.id,
+                                        type: admin.documentManagement.recipients.RecipientLinkType.DistributionGroup
+                                    }
+                                ],
+                                recipientIndex: 0
+                            };
+                            this.actions.assignNewSignerSigningOrder();
+                            this.vm.package.recipients.push(this.vm.newSigner);
                         }
                         else if (result.source === admin.documentManagement.recipients.SignerSource.NewContact) {
                             this.vm.newSigner = {
@@ -632,7 +635,7 @@
                                     type: recipients.RecipientLinkType.RsAward
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
-                            }                        
+                            }
                         });
                         this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     }
