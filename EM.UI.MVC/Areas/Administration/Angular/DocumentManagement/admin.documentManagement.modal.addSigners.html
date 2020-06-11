@@ -36,10 +36,10 @@
         </div>
         <hr />
     </div>
-    <div ng-show="ctrl.vm.addSignerSource === 'EquityHolder'">
+    <div id="docMgmt-participantsModalId" ng-show="ctrl.vm.addSignerSource === 'EquityHolder'">
         <particpant-selector-list selected-rows="ctrl.vm.participantSelectedRows" on-add-selected="ctrl.actions.addSelectedEquityholders()"></particpant-selector-list>
     </div>
-    <div ng-show="ctrl.vm.addSignerSource === 'CompanyContact'">
+    <div id="docMgmt-companyContactsModalId" ng-show="ctrl.vm.addSignerSource === 'CompanyContact'">
         <list-page name="Company Contacts"
                    datapager="ctrl.actions.dataPager"
                    actionlist="ctrl.vm.contactListActionList"
