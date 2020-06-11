@@ -1658,20 +1658,6 @@ namespace EM.Entities.Repositories
                               Labels = string.Join(", ", grp.Select(a => a.Labels))
                           }).ToList();
 
-            var Test2 = (from award in context.EMS_RS_AWARDS.AsExpandable()
-                         join deferral in context.EMS_RSU_DEFERRALS on award.RSAWARDID equals deferral.RSAWARDID
-                         join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
-                         join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                         where award.COMPANYID == companyId
-                               && award.RESTRICTEDSTOCKTYPECODE.Equals("PSU")
-                               && !deferral.SECURITYISSUEID.HasValue
-                         select new
-                         {
-                             Id = award.RSAWARDID,
-                             AwardNumber = award.AWARDNUMBER,
-                             EquityholderId = award.EQUITYHOLDERID,
-                             EquityholderCode = equityholder.EQUITYHOLDERCODE
-                         }).ToList();
 
             var performanceAwards = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                                      join deferral in context.EMS_RSU_DEFERRALS on award.RSAWARDID equals deferral.RSAWARDID
