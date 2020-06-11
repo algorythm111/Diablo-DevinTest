@@ -60,7 +60,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new EquityHolderRecipient()
                     {
                         Authentication = RecipientAuth.None,
-                        EquityHolderId = 4383035,
+                        EquityHolderId = 5470498,
                         SignOrder = 2,
                         Role = RecipientRole.CarbonCopy,
                         RecipientIndex = 2
@@ -70,8 +70,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             var result = DocumentManagementService.CreatePackage(package, 0, 153962);
         }
 
-        //[Fact(Skip = "Data Generator")]
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GenerateGetData()
         {
@@ -776,7 +776,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new CompanyContactLink()
                     {
-                        CompanyContactId = 21
+                        CompanyContactId = 1
                     }
                 },
                 RecipientIndex = recipientIndex
@@ -793,7 +793,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new DistributionGroupLink()
                     {
-                        DistributionGroupId = 4031839
+                        DistributionGroupId = 4527259
                     }
                 },
                 RecipientIndex = recipientIndex
@@ -810,7 +810,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new EquityHolderLink()
                     {
-                        EquityHolderId = 4383035
+                        EquityHolderId = 5470498
                     }
                 },
                 RecipientIndex = recipientIndex
@@ -922,7 +922,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return new EquityHolderRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
-                EquityHolderId = 4383035,
+                EquityHolderId = 5470498,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
                 RecipientIndex = recipientIndex
