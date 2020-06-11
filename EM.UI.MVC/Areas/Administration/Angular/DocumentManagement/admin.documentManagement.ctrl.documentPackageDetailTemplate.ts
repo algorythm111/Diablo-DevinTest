@@ -731,7 +731,7 @@
                     });
                 confirmResult.finally(() => {
                     if (accepted) {
-                        var alert: IAlert = {
+                        let alert: IAlert = {
                             type: "info",
                             message: infoStr
                         };
@@ -750,7 +750,7 @@
                                 this.vm.package.recipients.splice(index, 1);
                             }
                         }
-                        var alert = {
+                        alert = {
                             type: "success",
                             message: alertStr
                         };
