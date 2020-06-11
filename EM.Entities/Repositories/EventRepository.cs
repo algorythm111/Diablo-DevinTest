@@ -968,12 +968,12 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(a => a.COMPANYID == companyId);
             optionPredicate = optionPredicate.And(a => a.COMPANYID == companyId);
 
-            predicate = predicate.And(a => a.STATUS.Equals("A"));
             optionPredicate = optionPredicate.And(a => a.STATUS.Equals("A"));
 
             switch (performanceEventType)
             {
                 case PerformanceEventType.PerformanceBanking:
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     if (isPiuBased)
                     {
                         predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE == "PIU" && a.PIUVESTINGTYPE == "P");
@@ -988,8 +988,7 @@ namespace EM.Entities.Repositories
                     awards = GetBankingAwardsToProcess(companyId, performanceFactor, beginDate, endDate, predicate, optionPredicate);
                     break;
                 case PerformanceEventType.VestWithRelease:
-
-
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate = predicate.And(a =>
                         a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
                         (a.GRANTACTIONCHANGEDATETIME == null ||
@@ -1017,7 +1016,7 @@ namespace EM.Entities.Repositories
                         : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
                     break;
                 case PerformanceEventType.VestWithDeferral:
-
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate =
                         predicate.And(
                             a =>
@@ -1035,7 +1034,7 @@ namespace EM.Entities.Repositories
                     break;
 
                 case PerformanceEventType.CpsuPayoutWithRelease:
-
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate = predicate.And(a =>
                         a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
                         (a.GRANTACTIONCHANGEDATETIME == null ||
@@ -1635,11 +1634,10 @@ namespace EM.Entities.Repositories
                                               {
                                                   grp.Key.EQUITYHOLDERID,
                                                   AsOfDate = grp.Max(a => a.ASOFDATE)
-                                              })
+                                              }) 
                                   join ed1 in context.EMS_EQUITYHOLDER_DATA on new { A = ed.EQUITYHOLDERID, B = ed.AsOfDate } equals
                                   new { A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE }
                                   select new { ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed.AsOfDate, ed1.HOMECOUNTRYLOOKUPID };
-
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                                          join label in context.EMS_AWARD_LABELS on new { A = award.RSAWARDID } equals
@@ -1660,6 +1658,20 @@ namespace EM.Entities.Repositories
                               Labels = string.Join(", ", grp.Select(a => a.Labels))
                           }).ToList();
 
+            var Test2 = (from award in context.EMS_RS_AWARDS.AsExpandable()
+                         join deferral in context.EMS_RSU_DEFERRALS on award.RSAWARDID equals deferral.RSAWARDID
+                         join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
+                         join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
+                         where award.COMPANYID == companyId
+                               && award.RESTRICTEDSTOCKTYPECODE.Equals("PSU")
+                               && !deferral.SECURITYISSUEID.HasValue
+                         select new
+                         {
+                             Id = award.RSAWARDID,
+                             AwardNumber = award.AWARDNUMBER,
+                             EquityholderId = award.EQUITYHOLDERID,
+                             EquityholderCode = equityholder.EQUITYHOLDERCODE
+                         }).ToList();
 
             var performanceAwards = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                                      join deferral in context.EMS_RSU_DEFERRALS on award.RSAWARDID equals deferral.RSAWARDID
