@@ -425,7 +425,7 @@
                             if (alreadyHasDistGroup) {
                                 this.uiAlertsService.addNewAlert({
                                     type: "warning",
-                                    message: "Cannot add more than one distribution group."
+                                    message: "Only one distribution group can be in the signature workflow."
                                 });
                                 return;
                             } else if (alreadyHasDynamic || this.vm.hasDocumentAttachments) {
