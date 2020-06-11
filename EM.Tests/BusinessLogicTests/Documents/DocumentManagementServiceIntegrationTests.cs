@@ -64,7 +64,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new EquityHolderRecipient()
                     {
                         Authentication = RecipientAuth.None,
-                        EquityHolderId = 4383035,
+                        EquityHolderId = 5470498,
                         SignOrder = 2,
                         Role = RecipientRole.CarbonCopy,
                         RecipientIndex = 2
@@ -854,7 +854,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new CompanyContactLink()
                     {
-                        CompanyContactId = 21
+                        CompanyContactId = 1
                     }
                 },
                 RecipientIndex = recipientIndex
@@ -871,7 +871,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new DistributionGroupLink()
                     {
-                        DistributionGroupId = 4031839
+                        DistributionGroupId = 4527259
                     }
                 },
                 RecipientIndex = recipientIndex
@@ -1002,8 +1002,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Authentication = RecipientAuth.EmailTwoFactor,
                 EquityHolderId = equityHolderId,
                 SignOrder = 1,
-                RecipientIndex = 1,
-                Role = RecipientRole.Signer
+                Role = RecipientRole.Signer,
+                RecipientIndex = recipientIndex,
             };
         }
 

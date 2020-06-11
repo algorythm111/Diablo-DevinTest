@@ -3,7 +3,6 @@
     public enum RecipientType
     {
         CompanyContact,
-        DistributionGroup,
         Dynamic,
         EquityHolder
     }
