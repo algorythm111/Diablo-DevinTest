@@ -595,6 +595,56 @@ namespace EM.Tests.BackgroundJobsTests
             uut.Received(1).GetPartnerCompanies(Arg.Is<decimal[]>(x => x.Length == 2 && x[0] == 1000 && x[1] == 2000));
         }
 
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SplitRequestsIntoBatches()
+        {
+            int batchSize = 5;
+            var original = Enumerable.Range(0, 22).Select(x => x).ToArray();
+
+            var uut = GetLongSharesBackgroundJobs();
+            var actual = uut.SplitRequestsIntoBatches(original, batchSize).ToArray();
+
+            // original sequence is split into n-1 full batches and 1 partially filled batch
+            Assert.Equal(5, actual.Length);
+            // first 4 batches are all full
+            Assert.True(actual.Take(4).All(l => l.Count == batchSize));
+            // last batch is partially filled with 2 elements
+            Assert.Equal(2, actual.Last().Count);
+            // all elements are accounted for after the split and order is maintained
+            Assert.Equal(original, actual.SelectMany(x => x).ToArray());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SplitRequestsIntoBatches_EmptyRequests()
+        {
+            int batchSize = 5;
+            var original = Enumerable.Empty<int>();
+
+            var uut = GetLongSharesBackgroundJobs();
+            var actual = uut.SplitRequestsIntoBatches(original, batchSize).ToArray();
+
+            // one empty batch
+            Assert.Empty(actual);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void SplitRequestsIntoBatches_NoBatchSize()
+        {
+            var original = Enumerable.Range(0, 22).Select(x => x).ToArray();
+
+            var uut = GetLongSharesBackgroundJobs();
+            var actual = uut.SplitRequestsIntoBatches(original, null).ToArray();
+
+            // one batch same size as the original sequence
+            Assert.Single(actual);
+            Assert.Equal(22, actual.First().Count);
+            // all elements are accounted for after the split and order is maintained
+            Assert.Equal(original, actual.SelectMany(x => x).ToArray());
+        }
+
         private Task<T> GetMockTaskWithException<T>()
         {
             var task = Task.Factory.StartNew<T>(() =>

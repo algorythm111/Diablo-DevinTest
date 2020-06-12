@@ -191,6 +191,11 @@ namespace EM.BusinessLogic.DomainServices
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;
         }
 
+        public int? GetMaxRequestBatchSize()
+        {
+            return int.TryParse(GetPartnerDictionaryKeyValue("LS_RequestBatchSize"), out int chunkSize) ? chunkSize : (int?)null;
+        }
+
         private string GetPartnerDictionaryKeyValue(string keyName)
         {
             string keyValue = string.Empty;

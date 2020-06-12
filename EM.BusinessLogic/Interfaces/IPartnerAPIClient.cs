@@ -9,6 +9,7 @@ namespace EM.BusinessLogic.Interfaces
     {
         Task<BalanceAndPositions> GetAccountBalanceAndPositionsAsync(string accountNumber, string tickerSymbol, CancellationToken cancellationToken = default);
         int GetMaxApiRetries();
+        int? GetMaxRequestBatchSize();
         Task<Dictionary<string, TdaQuote>> GetTdaRealtimeQuote(string accountNumber, params string[] tickerSymbols);
         Task<bool> SendAddLotsRequestAsync(AddLotRequests addLotRequests);
         Task<List<DepositResponse>> SendDepositRequestAsync(SharesDepositRequests sharesDepositRequests);
