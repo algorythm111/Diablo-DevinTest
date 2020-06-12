@@ -564,7 +564,6 @@ namespace EM.Entities.BackgroundJobs
         {
             if (requests == null || !requests.Any())
             {
-                yield return new List<T>();
                 yield break;
             }
 
@@ -601,8 +600,8 @@ namespace EM.Entities.BackgroundJobs
 
             // Send Shares Deposit Requests in chunks
             List<DepositResponse> depositResponses = null;
-            int? maxChunkSize = partnerApiClient.GetMaxChunkSize();
-            foreach (List<DepositRequest> batch in this.SplitRequestsIntoBatches(depositRequests, maxChunkSize))
+            int? batchSize = partnerApiClient.GetMaxRequestBatchSize();
+            foreach (List<DepositRequest> batch in this.SplitRequestsIntoBatches(depositRequests, batchSize))
             {
                 depositResponses = null;
                 var batchRequests = new SharesDepositRequests
@@ -756,8 +755,8 @@ namespace EM.Entities.BackgroundJobs
 
             // Send RS Sale Requests in chunks
             List<RSSaleResponse> rsSaleResponses = null;
-            int? maxChunkSize = partnerApiClient.GetMaxChunkSize();
-            foreach (var batch in this.SplitRequestsIntoBatches(rsSaleRequests.releases, maxChunkSize))
+            int? maxBatchSize = partnerApiClient.GetMaxRequestBatchSize();
+            foreach (var batch in this.SplitRequestsIntoBatches(rsSaleRequests.releases, maxBatchSize))
             {
                 rsSaleResponses = null;
                 RSSaleRequests batchRequests = new RSSaleRequests

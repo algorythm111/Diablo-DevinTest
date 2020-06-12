@@ -626,8 +626,7 @@ namespace EM.Tests.BackgroundJobsTests
             var actual = uut.SplitRequestsIntoBatches(original, batchSize).ToArray();
 
             // one empty batch
-            Assert.Single(actual);
-            Assert.Empty(actual.First());
+            Assert.Empty(actual);
         }
 
         [Fact]
