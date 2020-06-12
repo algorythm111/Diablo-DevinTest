@@ -22,22 +22,28 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
             var linkType = source.Type.EnumParse<RecipientLinkType>();
             switch (linkType)
             {
+                case RecipientLinkType.CompanyContact:
+                    return Mapper.Map<CompanyContactLink>(source);
+                case RecipientLinkType.DistributionGroup:
+                    return Mapper.Map<DistributionGroupLink>(source);
                 case RecipientLinkType.EquityHolder:
-                    return Mapper.Map<EquityHolder>(source);
+                    return Mapper.Map<EquityHolderLink>(source);
                 case RecipientLinkType.Exercise:
-                    return Mapper.Map<Exercise>(source);
+                    return Mapper.Map<ExerciseLink>(source);
+                case RecipientLinkType.GrantPackageCode:
+                    return Mapper.Map<GrantPackageCodeLink>(source);
                 case RecipientLinkType.StockOption:
-                    return Mapper.Map<StockOption>(source);
+                    return Mapper.Map<StockOptionLink>(source);
                 case RecipientLinkType.Plan:
-                    return Mapper.Map<Plan>(source);
+                    return Mapper.Map<PlanLink>(source);
                 case RecipientLinkType.RsAward:
-                    return Mapper.Map<RsAward>(source);
+                    return Mapper.Map<RsAwardLink>(source);
                 case RecipientLinkType.Security:
-                    return Mapper.Map<Security>(source);
+                    return Mapper.Map<SecurityLink>(source);
                 case RecipientLinkType.SecurityIssue:
-                    return Mapper.Map<SecurityIssue>(source);
+                    return Mapper.Map<SecurityIssueLink>(source);
                 case RecipientLinkType.SeedCapitalIssue:
-                    return Mapper.Map<SeedCapitalIssue>(source);
+                    return Mapper.Map<SeedCapitalIssueLink>(source);
                 default:
                     throw new NotImplementedException();
             }

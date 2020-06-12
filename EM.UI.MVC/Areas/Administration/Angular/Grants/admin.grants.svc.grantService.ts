@@ -30,6 +30,7 @@
                 performanceTypes: [],
                 RSEventTypes: [],
                 performanceEventTypes: [],
+                piuEventTypes: [],
                 divEquivalentConfigs: []
             };
 
@@ -176,6 +177,40 @@
 
                     vm.isInitialized.intialized = true;
 
+                });
+            }
+
+            vm.initPiuEvents = () => {
+                vm.isInitialized.intialized = false;
+                vm.processAward = {};
+                vm.processPerformanceAward = {};
+                vm.processEventsFilters = {};
+                vm.processInterimSelectedAward = {};
+                vm.selectedEventType;
+
+                var getOptionPromise = grantGateway.getEventTypesForPiu();
+                getOptionPromise.then(function (result) {
+                    var eventItems = gatewaySvc.propToArray(result.eventTypes);
+                    eventItems.forEach(function (item) {
+                        item.id = Number(item.id);
+                        vm.awardOptions.piuEventTypes.push(item);
+                    });
+
+                    var modelItems = gatewaySvc.propToArray(result.performanceModel);
+                    vm.awardOptions.performanceAwardTypes = [];
+                    modelItems.forEach(function(item) {
+                        item.id = Number(item.id);
+                        vm.awardOptions.performanceAwardTypes.push(item);
+                    });
+
+                    var modelItems = gatewaySvc.propToArray(result.overrideAcctEffectiveDateTypes);
+                    vm.awardOptions.overrideAcctEffectiveDateTypes = [];
+                    modelItems.forEach(function(item) {
+                        item.id = Number(item.id);
+                        vm.awardOptions.overrideAcctEffectiveDateTypes.push(item);
+                    });
+
+                    vm.isInitialized.intialized = true;
                 });
             }
 
@@ -1102,6 +1137,38 @@
                     performanceAwardType,
                     performanceFactor);
                 return getPromise;
+            }
+
+            // view/process event for PIU
+            vm.getEventTypesForPiu = function () {
+                var getPromise = grantGateway.getEventTypesForPiu();
+                return getPromise;
+            }
+
+            vm.getRecordsForPerfPiuEvents = function (eventFilters) {
+                var getPromise = grantGateway.getRecordsForPerfPiuEvents(eventFilters);
+                return getPromise;
+            }
+
+            vm.processPerfPiuEvents = function (processInterimSelectedAward,
+                performanceEventType,
+                performanceAwardType,
+                performanceFactor) {
+                var savePromise = grantGateway.processPerfPiuEvents(processInterimSelectedAward,
+                    performanceEventType,
+                    performanceAwardType,
+                    performanceFactor);
+                return savePromise;
+            }
+
+            vm.getRecordsForPiuEvents = function (eventFilters) {
+                var getPromise = grantGateway.getRecordsForPiuEvents(eventFilters);
+                return getPromise;
+            }
+
+            vm.processPiuEvents = function (processInterimSelectedAward) {
+                var savePromise = grantGateway.processPiuEvents(processInterimSelectedAward);
+                return savePromise;
             }
 
             vm.deleteTaxableEvents = function(taxableEventId) {

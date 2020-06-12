@@ -3,18 +3,206 @@
         'use strict';
 
         angular.module('admin.documentManagement').controller('adminDocumentPackagesController', [
-            "$scope",
-            "$state", ($scope, $state) => new DocumentPackagesController($scope, $state)]);
-
-        interface IDocumentPackagesControllerScope extends ng.IScope {
-
-        }
+            "admin.documentManagement.documentPackages.documentPackageService",
+            "admin.documentmanagement.documentPackages.enumDetailLookup",
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            "$q",
+            "uiAlertsService",
+            "$window",
+            "deleteService",
+            (documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, uiAlertsService, $window, deleteService) =>
+                new DocumentPackagesController(documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, uiAlertsService, $window, deleteService)]);
 
         class DocumentPackagesController implements ng.IController {
+            vm: {
+                columndefs: settings.company.contacts.IColumnDefinition[];
+                detailRelativeUrl: string;
+                filterOptions: ng.IPromise<settings.company.contacts.IServerFilter[]>;
+                actionList: settings.company.contacts.ICallbackAction[];
+                selectedPackages: documentPackages.IPackageDto[];
+                spinnerStatus: {
+                    active: boolean
+                };
+                saveResults: util.interfaces.ISaveResult[]
+                dontDeleteIds: number[];
+            };
+            actions: {
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: settings.company.dtos.ISort) => documentPackages.IPackageDto[];
+                refreshAfterDelFn: (fn: () => void) => void;
+                reloadData: (idsNotToDelete: number[]) => void;
+            }
 
-            constructor(private $scope: IDocumentPackagesControllerScope,
-                $state: any) {
+            constructor(private documentPackageService: documentPackages.IDocumentPackageService,
+                private enumDetailLookup: documentPackages.IEnumDetailsProvider,
+                private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
+                $q: ng.IQService,
+                private uiAlertsService: any,
+                private $window: ng.IWindowService,
+                private deleteService: util.interfaces.IDeleteService) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
+
+                let defer = $q.defer<settings.company.contacts.IServerFilter[]>();
+                this.vm = {
+                    columndefs: [
+                        { displayName: "PACKAGE NAME", field: "name", visible: true },
+                        { displayName: "PACKAGE TYPE", field: "packageTypeDetails.description", visible: true, filter: { type: "select" } },
+                        { displayName: "# OF TEMPLATE DOCS", field: "templateDocumentCounts", visible: true, type: "number" },
+                        { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
+                        { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
+                        { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
+                        { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
+                        { displayName: "EFFECTIVE DATE", field: "effectiveDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                        { displayName: "LINKED TYPE", field: "linkedTypeDetails.description", visible: true, filter: { type: "select" } }
+                    ],
+                    detailRelativeUrl: "/em/Administration/DocumentManagement/DocumentPackageDetails/",
+                    filterOptions: defer.promise,
+                    actionList: [
+                        {
+                            action: this.createNew.bind(this),
+                            disabled: false,
+                            displayName: "NEW PACKAGE"
+                        },
+                        {
+                            action: this.deleteSelected.bind(this),
+                            disabled: false,
+                            displayName: "DELETE SELECTED"
+                        }
+                    ],
+                    selectedPackages: [],
+                    spinnerStatus: {
+                        active: false
+                    },
+                    saveResults: null,
+                    dontDeleteIds: null
+                }
+                defer.resolve([
+                    {
+                        id: "packageTypeDetails.description",
+                        value: _.values(enumDetailLookup.PackageTypeLookup).map(p => p.description)
+                    },
+                    {
+                        id: "statusDetails.description",
+                        value: _.values(enumDetailLookup.PackageStatusLookup).map(p => p.description)
+                    },
+                    {
+                        id: "linkedTypeDetails.description",
+                        value: _.values(recipientEnumDetailLookup.RecepientDynamicTypeLookup).map(p => p.description)
+                    }
+                ]);
+
+                this.actions = {
+                    dataPager: this.dataPager.bind(this),
+                    refreshAfterDelFn: this.attachReloadFunction.bind(this),
+                    reloadData: null
+                };
+            }
+
+            dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: any): ng.IHttpPromise<documentPackages.IPackageDto[]> {
+                // list page requires data property. Assumes data is coming directly from server without any data manipulation.
+                this.vm.spinnerStatus.active = true;
+                this.uiAlertsService.clearAlerts();
+                var get = this.documentPackageService.getPackages(pageSize, pageNum, this.cleanupFilter(filters), this.cleanupSort(sort));
+                get.catch(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addNewAlert({
+                        type: "danger",
+                        message: "Unable to retrieve document packages."
+                    });
+                });
+
+                get.finally(() => this.vm.spinnerStatus.active = false);
+                return get;
+            }
+
+            private cleanupFilter(filters: any): documentPackages.IPackagetDtoFilter {
+                if (filters === undefined || filters == null) {
+                    return null;
+                }
+
+                // Values in enums are description and not enum values. Map back to enums
+                return {
+                    linkedType: filters["linkedTypeDetails.description"]?.map(l => _.values(this.recipientEnumDetailLookup.RecepientDynamicTypeLookup).find(p => p.description == l).enum),
+                    name: filters["name"],
+                    packageType: filters["packageTypeDetails.description"]?.map(t => _.values(this.enumDetailLookup.PackageTypeLookup).find(p => p.description == t).enum),
+                    status: filters["statusDetails.description"]?.map(s => _.values(this.enumDetailLookup.PackageStatusLookup).find(p => p.description == s).enum),
+                    templateDocumentCounts: filters["templateDocumentCounts"],
+                    totalCompleted: filters["totalCompleted"],
+                    totalErrors: filters["totalErrors"],
+                    totalReleased: filters["totalReleased"],
+                    effectiveDate: filters["effectiveDate"]
+                };
+            }
+
+            private cleanupSort(sort: any): settings.company.dtos.ISort {
+                if (sort === undefined || sort === null) {
+                    return null;
+                }
+                let sortColumn = sort.sortColumn;
+                if (sortColumn === "packageTypeDetails.description") {
+                    sortColumn = "packageType";
+                }
+                if (sortColumn === "statusDetails.description") {
+                    sortColumn = "status";
+                }
+                if (sortColumn === "linkedTypeDetails.description") {
+                    sortColumn = "linkedType";
+                }
+
+                return {
+                    sortColumn: sortColumn,
+                    sortDescending: sort.sortDescending
+                }
+            }
+
+            private createNew(): void {
+                this.$window.location.href = this.vm.detailRelativeUrl;
+            }
+
+            private deleteSelected(): void {
+                this.vm.saveResults = [];
+                this.vm.dontDeleteIds = [];
+                this.deleteService.confirmAndDelete("Deleting these packages cannot be undone.  Continue?",
+                    "sm",
+                    this.vm.selectedPackages,
+                    "Delete Packages",
+                    { reloadData: () => this.actions.reloadData(this.vm.dontDeleteIds) },
+                    true,
+                    this.uiAlertsService,
+                    this.deletePackage.bind(this),
+                    null,
+                    (b) => {
+                        this.vm.saveResults.map(r => r.errors)
+                            .reduce((p, c, i) => {
+                                c.forEach(c1 => {
+                                    if (!p.find(p1 => p1 === c1)) {
+                                        p.push(c1)
+                                    }
+                                });
+                                return p;
+                            })
+                            .forEach(e => {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "danger",
+                                    message: e
+                                });
+                            });
+                    }
+                );
+            }
+
+            private deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult> {
+                let promise = this.documentPackageService.deletePackage(id);
+                promise.then(r => {
+                    this.vm.saveResults.push(r);
+                    if (!r.successful) {
+                        this.vm.dontDeleteIds.push(id);
+                    }
+                });
+                return promise;
+            }
+
+            private attachReloadFunction(fn: () => void): void {
+                this.actions.reloadData = fn;
             }
         }
     })();

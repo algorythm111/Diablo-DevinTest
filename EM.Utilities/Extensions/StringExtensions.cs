@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace EM.Utilities.Extensions
@@ -104,6 +105,23 @@ namespace EM.Utilities.Extensions
 
         }
 
+        public static string FormatCamelCase(this string str)
+        {
+            if (string.IsNullOrEmpty(str))
+            {
+                return str;
+            }
+
+            if (str.Skip(1).Any())
+            {
+                return $"{str.Substring(0, 1).ToLower()}{str.Substring(1, str.Length - 1)}";
+            }
+            else
+            {
+                return str.ToLower();
+            }
+        }
+
         public static string TrimDecimals(string str, int precision)
         {
             #region string manual manipulation
@@ -188,18 +206,22 @@ namespace EM.Utilities.Extensions
         /// Otherwise, this method uses the <see cref="bool.TryParse"/> method.</remarks>
         public static bool ToBoolean(this string value)
         {
-            if (string.IsNullOrWhiteSpace(value)) {
+            if (string.IsNullOrWhiteSpace(value))
+            {
                 throw new ArgumentException("Unable to convert a null or empty string to a boolean value",
                     nameof(value));
             }
-            if (value.Trim().Equals("y", StringComparison.InvariantCultureIgnoreCase)) {
+            if (value.Trim().Equals("y", StringComparison.InvariantCultureIgnoreCase))
+            {
                 return true;
             }
-            if (value.Trim().Equals("n", StringComparison.InvariantCultureIgnoreCase)) {
+            if (value.Trim().Equals("n", StringComparison.InvariantCultureIgnoreCase))
+            {
                 return false;
             }
             bool result;
-            if (bool.TryParse(value, out result)) {
+            if (bool.TryParse(value, out result))
+            {
                 return result;
             }
             throw new ArgumentException($"Unable to convert '{value}' to a boolean value",

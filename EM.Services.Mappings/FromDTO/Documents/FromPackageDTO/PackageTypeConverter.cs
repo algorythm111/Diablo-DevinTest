@@ -7,31 +7,33 @@ using System;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
 {
-    public class PackageTypeConverter : TypeConverter<PackageDTO, IPackage>
+    public class PackageTypeConverter : TypeConverter<PackageDetailDTO, IPackage>
     {
-        protected override IPackage ConvertCore(PackageDTO source)
+        protected override IPackage ConvertCore(PackageDetailDTO source)
         {
             if (source == null)
             {
                 throw new ArgumentNullException(nameof(source));
             }
-            if (string.IsNullOrWhiteSpace(source.Type))
+            if (string.IsNullOrWhiteSpace(source.PackageType))
             {
-                throw new InvalidOperationException($"Property \"{nameof(source.Type)}\" must not be null or whitespace.");
+                throw new InvalidOperationException($"Property \"{nameof(source.PackageType)}\" must not be null or whitespace.");
             }
-            var packageType = source.Type.EnumParse<PackageType>();
+            var packageType = source.PackageType.EnumParse<PackageType>();
             switch(packageType)
             {
                 case PackageType.Distribution:
-                    return Mapper.Map<Distribution>(source);
+                    return Mapper.Map<DistributionPackage>(source);
                 case PackageType.ExerciseAcceptance:
-                    return Mapper.Map<ExerciseAcceptance>(source);
+                    return Mapper.Map<ExerciseAcceptancePackage>(source);
                 case PackageType.GrantAcceptance:
-                    return Mapper.Map<GrantAcceptance>(source);
+                    return Mapper.Map<GrantAcceptancePackage>(source);
+                case PackageType.SecurityCertificate:
+                    return Mapper.Map<SecurityCertificatePackage>(source);
                 case PackageType.SeedCapitalAcceptance:
-                    return Mapper.Map<SeedCapitalAcceptance>(source);
+                    return Mapper.Map<SeedCapitalAcceptancePackage>(source);
                 case PackageType.Signature:
-                    return Mapper.Map<Signature>(source);
+                    return Mapper.Map<SignaturePackage>(source);
                 default:
                     throw new NotImplementedException();
             }

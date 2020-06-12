@@ -2,8 +2,11 @@
 {
     public enum RecipientLinkType
     {
+        CompanyContact,
+        DistributionGroup,
         EquityHolder,
         Exercise,
+        GrantPackageCode,
         Plan,
         RsAward,
         Security,

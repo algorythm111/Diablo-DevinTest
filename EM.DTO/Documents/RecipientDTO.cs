@@ -12,9 +12,10 @@ namespace EM.DTO.Documents
         public decimal? Id { get; set; }
         public string LastName { get; set; }
         public List<LinkDTO> Links { get; set; }
-        public ushort Ordinal { get; set; }
-        public string Phone { get; set; }
+        public ushort RecipientIndex { get; set; }
         public string Role { get; set; }
+        public ushort SignOrder { get; set; }
+        public string Phone { get; set; }
         public string Type { get; set; }
 
         public RecipientDTO()

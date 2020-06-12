@@ -336,6 +336,8 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Equal(FairMarketValueCategory.ESPP, translator.TranslateFairMarketValueCategory("e"));
             Assert.Equal(FairMarketValueCategory.RestrictedStock, translator.TranslateFairMarketValueCategory("R"));
             Assert.Equal(FairMarketValueCategory.RestrictedStock, translator.TranslateFairMarketValueCategory("r"));
+            Assert.Equal(FairMarketValueCategory.ProfitInterest, translator.TranslateFairMarketValueCategory("I"));
+            Assert.Equal(FairMarketValueCategory.ProfitInterest, translator.TranslateFairMarketValueCategory("i"));
         }
 
         [Fact]
@@ -348,6 +350,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Equal("P", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.Proxy));
             Assert.Equal("E", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.ESPP));
             Assert.Equal("R", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.RestrictedStock));
+            Assert.Equal("I", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.ProfitInterest));
         }
 
         [Fact]
@@ -708,6 +711,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Theory]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(null)]
         [InlineData("")]
         [InlineData(" ")]
@@ -740,6 +744,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Theory]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(null)]
         [InlineData("")]
         [InlineData(" ")]
