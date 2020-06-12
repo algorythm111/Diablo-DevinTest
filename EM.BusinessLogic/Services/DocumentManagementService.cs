@@ -357,6 +357,10 @@ namespace EM.BusinessLogic.Services
         }
         #endregion
 
+        #region Merge Tags
+
+        #endregion
+
         #region private
         private ISaveResult ValidateWrapper<T>(T package, decimal userId, decimal companyId,
             Func<T, ValidationResult> validate,
