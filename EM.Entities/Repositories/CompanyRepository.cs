@@ -847,6 +847,19 @@ namespace EM.Entities.Repositories
             return CombineSaveResults(brokerSettingsSaveResult, companyExtendedSaveResult);
         }
 
+        public string GetTickerSymbol(int companyId)
+        {
+            var lkp = this.GetTickerSymbols(companyId);
+            return lkp.TryGetValue(companyId, out string tickerSymbol) ? tickerSymbol : null;
+        }
+
+        public IDictionary<decimal, string> GetTickerSymbols(params decimal[] companyId)
+        {
+            return context.BS__EMS_COMPANIES
+                .Where(c => companyId.Contains(c.COMPANYID))
+                .ToDictionary(c => c.COMPANYID, c => c.TICKERSYMBOL);
+        }
+
         private decimal GetBrokerTierIncrementCounter(string commissionBasis)
         {
             //setup translator 
