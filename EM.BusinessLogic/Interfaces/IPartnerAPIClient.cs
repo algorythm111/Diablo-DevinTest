@@ -14,5 +14,6 @@ namespace EM.BusinessLogic.Interfaces
         Task<List<DepositResponse>> SendDepositRequestAsync(SharesDepositRequests sharesDepositRequests);
         Task<List<RSSaleResponse>> SendRSSaleRequestAsync(RSSaleRequests rsSaleRequests);
         Task<bool> SendUpdateLotsRequestAsync(UpdateLotsRequests updLotsRequests);
+        Task<bool> BeginProcessingNotification(string tickerSymbol);
     }
 }

@@ -176,6 +176,16 @@ namespace EM.BusinessLogic.DomainServices
             return result;
         }
 
+        public async Task<bool> BeginProcessingNotification(string tickerSymbol)
+        {
+            var urlTemplate = GetPartnerDictionaryKeyValue("LS_BeginProcessingUrl");
+            string url = $"{_baseUrl}{string.Format(urlTemplate, tickerSymbol)}";
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, url, default).ConfigureAwait(false))
+            {
+                return response.IsSuccessStatusCode;
+            }
+        }
+
         public int GetMaxApiRetries()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;
@@ -246,7 +256,7 @@ namespace EM.BusinessLogic.DomainServices
                                 ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
                                 return;
                             }
-                            LogErrorResponse(outcome.Result, null, "error retry", false);
+                            LogErrorResponse(outcome.Result, null, "error retry", true);
                         });
             }
             else
@@ -291,9 +301,9 @@ namespace EM.BusinessLogic.DomainServices
                             request.Headers.Authorization = requestAuthHeader;
                             request.Headers.Accept.Clear();
                             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                            if (!string.IsNullOrEmpty(requestBody))
+                            if (!string.IsNullOrEmpty(requestBody) || method == HttpMethod.Post)
                             {
-                                request.Content = new StringContent(requestBody, Encoding.UTF8, contentType ?? "application/json");
+                                request.Content = new StringContent(requestBody ?? string.Empty, Encoding.UTF8, contentType ?? "application/json");
                             }
                             return await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
                                 .ConfigureAwait(false);
@@ -339,6 +349,17 @@ namespace EM.BusinessLogic.DomainServices
                 var logMsg = $"{logHeader}. {msg}. {statusCode} {reason}";
                 if (isError)
                 {
+                    HttpContent responseContent = result != null && result.Content != null ?
+                        result.Content :
+                        handledResult != null && handledResult.Content != null ?
+                            handledResult.Content : null;
+                    if (responseContent != null)
+                    {
+                        var strContent = responseContent.ReadAsStringAsync();
+                        strContent.ConfigureAwait(false);
+                        strContent.Wait();
+                        logMsg = $"{logMsg}. {strContent.Result}";
+                    }
                     _logger.Error(logMsg);
                 }
                 else
