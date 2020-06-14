@@ -15,10 +15,10 @@
 
         class DocumentPackagesController implements ng.IController {
             vm: {
-                columndefs: settings.company.contacts.IColumnDefinition[];
+                columndefs: uic.types.IListPageColumnDefinition[];
                 detailRelativeUrl: string;
-                filterOptions: ng.IPromise<settings.company.contacts.IServerFilter[]>;
-                actionList: settings.company.contacts.ICallbackAction[];
+                filterOptions: ng.IPromise<uic.types.IListPageServerFilter[]>;
+                actionList: uic.types.ICallbackAction[];
                 selectedPackages: documentPackages.IPackageDto[];
                 spinnerStatus: {
                     active: boolean
@@ -41,7 +41,7 @@
                 private deleteService: util.interfaces.IDeleteService) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
 
-                let defer = $q.defer<settings.company.contacts.IServerFilter[]>();
+                let defer = $q.defer<uic.types.IListPageServerFilter[]>();
                 this.vm = {
                     columndefs: [
                         { displayName: "PACKAGE NAME", field: "name", visible: true },

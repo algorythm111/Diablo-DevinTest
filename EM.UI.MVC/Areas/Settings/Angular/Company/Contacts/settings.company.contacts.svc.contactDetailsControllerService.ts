@@ -128,14 +128,14 @@
                     .then(dto => this.getContactBase(dto, vm.titles, vm.distributionGroups));
             }
 
-            getContact(id: number, jobTitlesPromise: ng.IHttpPromise<dtos.ILookupCategory>, distributionGroupsPromise: ng.IHttpPromise<dtos.ILookupCategory>) {
+            getContact(id: number, jobTitlesPromise: ng.IHttpPromise<settings.util.lookups.types.ILookupCategory>, distributionGroupsPromise: ng.IHttpPromise<settings.util.lookups.types.ILookupCategory>) {
                 let contactPromise = this.companyContactService.getContact(id);
 
                 return this.$q.all([contactPromise, jobTitlesPromise, distributionGroupsPromise,])
                     .then(p => this.getContactBase(p[0].data, p[1].data.lookupValues, p[2].data.lookupValues));
             }
 
-            getContactBase(contactDto: dtos.ICompanyContactDto, jobTitles: dtos.ILookupValueDto[], distributionGroups: dtos.ILookupValueDto[]): ng.IPromise<IContact> {
+            getContactBase(contactDto: dtos.ICompanyContactDto, jobTitles: settings.util.lookups.types.ILookupValueDto[], distributionGroups: settings.util.lookups.types.ILookupValueDto[]): ng.IPromise<IContact> {
                 let eqhPromise = contactDto.equityHolderId > 0 ? this.companyContactService.getEquityHolder(contactDto.equityHolderId) : this.nullPromise;
 
                 return eqhPromise.then(eqh => {

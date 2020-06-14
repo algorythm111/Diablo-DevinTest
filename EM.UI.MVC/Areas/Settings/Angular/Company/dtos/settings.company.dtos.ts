@@ -42,16 +42,6 @@
         equityHolderCode?: string[];
         displayName?: string[];
     }
-
-    export interface ILookupCategory {
-        lookupValues: ILookupValueDto[]
-    }
-
-    export interface ILookupValueDto {
-        id: number;
-        value: string;
-    }
-
     // TODO: Move dto to appropriate location
     export interface IEquityHolderDto {
         id: number;

@@ -17,6 +17,7 @@
             "settings.company.contacts",
             "admin.documentManagement.selectorDirectives",
             "admin.documentManagement.documentPackages",
+            "settings.util",
         ]);
 
     angular.element(document).ready(function () {

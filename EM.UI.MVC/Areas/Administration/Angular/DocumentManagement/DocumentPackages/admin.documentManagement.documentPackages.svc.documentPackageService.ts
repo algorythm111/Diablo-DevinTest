@@ -15,6 +15,9 @@
                 private $q: ng.IQService) {
 
             }
+            getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
+                return this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort );
+            }
 
             getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto> {
                 let defer = this.$q.defer<ng.IHttpResponse<IPackageDto>>();

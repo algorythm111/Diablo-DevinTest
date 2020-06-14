@@ -16,10 +16,10 @@ namespace EM.DTO.Documents
         public virtual DateTime? HireDate { get; set; }
         public virtual string Relationship { get; set; }
         public virtual string EquityHolderStatus { get; set; }
-        public virtual string Department { get; set; }
-        public virtual string ExperienceGroup { get; set; }
-        public virtual string JobTitle { get; set; }
-        public virtual string Subsidiary { get; set; }
+        public virtual int? DepartmentId { get; set; }
+        public virtual int? ExperienceGroupId { get; set; }
+        public virtual int? JobTitleId { get; set; }
+        public virtual int? SubsidiaryId { get; set; }
         public virtual DateTime? TerminationDate { get; set; }
         public virtual string DisplayName { get; set; }
         public virtual string Status { get; set; }

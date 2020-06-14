@@ -1,37 +1,9 @@
 ﻿declare namespace settings.company.contacts {
-    export interface ICallbackAction {
-        displayName: string;
-        action: () => void;
-        disabled: boolean;
-    }
-
-    export interface IServerFilter {
-        id: string,
-        value: any
-    }
-
-    export interface IColumnDefinition {
-        field?: string;
-        displayName?: string;
-        visible?: boolean;
-        filter?: {
-            type: string
-        };
-        type?: string;
-        cellFilter?: string;
-        filterCellFiltered?: boolean;
-        cellClass?: string;
-        headerCellClass?: string;
-        minWidth?: number;
-        sort?: {
-            direction: string;
-        }
-    }
 
     export interface ICompanyContactVM extends settings.company.dtos.ICompanyContactDto {
         lastModifiedDateVm: Date;
-        distributionGroups: settings.company.dtos.ILookupValueDto[];
-        jobTitle: settings.company.dtos.ILookupValueDto;
+        distributionGroups: settings.util.lookups.types.ILookupValueDto[];
+        jobTitle: settings.util.lookups.types.ILookupValueDto;
         distributionGroupsDisplay: string;
         activeVm: string;
         displayName: string;
@@ -40,8 +12,8 @@
     export interface ICompanyContactGateway {
         updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ISaveResultOfT<dtos.ICompanyContactDto>>;
         getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ICompanyContactDto[]>>;
-        getJobTitles: () => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ILookupCategory>>;
-        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ILookupCategory>>;
+        getJobTitles: () => ng.IPromise<ng.IHttpResponse<settings.util.lookups.types.ILookupCategory>>;
+        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<settings.util.lookups.types.ILookupCategory>>;
         getEquityHolders: (filters: settings.company.dtos.IEquityHolderFilter, pageSize: number) => ng.IPromise<ng.IHttpResponse<settings.company.dtos.IEquityHolderDto[]>>;
         getEquityHolder: (id: number) => ng.IPromise<settings.company.dtos.IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<settings.company.dtos.ICompanyDto>;
@@ -52,27 +24,27 @@
 
     export interface ICompanyContactListVM {
         isLoaded: boolean,
-        columnDefs: contacts.IColumnDefinition[],
+        columnDefs: uic.types.IListPageColumnDefinition[],
         selectedContacts: contacts.ICompanyContactVM[],
-        serverFilters: ng.IPromise<contacts.IServerFilter[]>,
+        serverFilters: ng.IPromise<uic.types.IListPageServerFilter[]>,
         spinnerStatus: { active: boolean },
-        jobTitlePromise: ng.IHttpPromise<settings.company.dtos.ILookupCategory>,
-        distributionGroupsPromise: ng.IHttpPromise<settings.company.dtos.ILookupCategory>,
+        jobTitlePromise: ng.IHttpPromise<settings.util.lookups.types.ILookupCategory>,
+        distributionGroupsPromise: ng.IHttpPromise<settings.util.lookups.types.ILookupCategory>,
     }
 
     export interface ICompanyContactListControllerService {
         deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void);
         getViewModel(): ICompanyContactListVM;
         dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort, vm: ICompanyContactListVM) => void;
-        mapContactToVM: (contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.company.dtos.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]) => ICompanyContactVM;
+        mapContactToVM: (contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.util.lookups.types.ILookupValueDto[], jobTitles: settings.util.lookups.types.ILookupValueDto[]) => ICompanyContactVM;
     }
 
     export interface ICompanyContactService {
         updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ICompanyContactDto>
         getContact: (id: number) => ng.IHttpPromise<dtos.ICompanyContactDto>;
         getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IHttpPromise<settings.company.dtos.ICompanyContactDto[]>;
-        getJobTitles: () => ng.IHttpPromise<settings.company.dtos.ILookupCategory>;
-        getDistributionGroups: () => ng.IHttpPromise<settings.company.dtos.ILookupCategory>;
+        getJobTitles: () => ng.IHttpPromise<settings.util.lookups.types.ILookupCategory>;
+        getDistributionGroups: () => ng.IHttpPromise<settings.util.lookups.types.ILookupCategory>;
         getEquityHolders: (filters: string) => ng.IPromise<settings.company.dtos.IEquityHolderDto[]>;
         getEquityHolder: (id: number) => ng.IPromise<settings.company.dtos.IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<settings.company.dtos.ICompanyDto>;
@@ -81,22 +53,22 @@
     }
 
     interface ICompanyContactControllerScope extends ng.IScope {
-        distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<settings.company.dtos.ILookupCategory>>;
-        jobTitlePromise: angular.IPromise<angular.IHttpResponse<settings.company.dtos.ILookupCategory>>;
+        distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<settings.util.lookups.types.ILookupCategory>>;
+        jobTitlePromise: angular.IPromise<angular.IHttpResponse<settings.util.lookups.types.ILookupCategory>>;
         isLoaded: boolean;
         spinnerStatus: {
             active: boolean
         };
         selectedContacts: settings.company.dtos.ICompanyContactDto[];
-        actionList: ICallbackAction[];
+        actionList: uic.types.ICallbackAction[];
         dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort): void;
         onClick(contact: settings.company.dtos.ICompanyContactDto): void;
         createContact(): void;
-        serverFilters: ng.IPromise<IServerFilter[]>;
-        columnDefs: IColumnDefinition[];
+        serverFilters: ng.IPromise<uic.types.IListPageServerFilter[]>;
+        columnDefs: uic.types.IListPageColumnDefinition[];
         message: string;
-        jobTitles: settings.company.dtos.ILookupValueDto[];
-        distributionGroups: settings.company.dtos.ILookupValueDto[];
+        jobTitles: settings.util.lookups.types.ILookupValueDto[];
+        distributionGroups: settings.util.lookups.types.ILookupValueDto[];
     }
 
     export interface IContact {
@@ -106,8 +78,8 @@
         email: string;
         phone: string;
         isActive: boolean;
-        distributionGroups: dtos.ILookupValueDto[];
-        title: dtos.ILookupValueDto;
+        distributionGroups: settings.util.lookups.types.ILookupValueDto[];
+        title: settings.util.lookups.types.ILookupValueDto;
         participant: dtos.IEquityHolderDto;
         id: number;
         authType: admin.documentManagement.recipients.AuthenticationType;
@@ -121,8 +93,8 @@
         participantFilter: string;
         isopen: boolean;
         loading: boolean;
-        titles: dtos.ILookupValueDto[];
-        distributionGroups: dtos.ILookupValueDto[];
+        titles: settings.util.lookups.types.ILookupValueDto[];
+        distributionGroups: settings.util.lookups.types.ILookupValueDto[];
         isNewContact: boolean;
         contactForm: ng.IFormController;
     }

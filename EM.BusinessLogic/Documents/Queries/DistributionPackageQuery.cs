@@ -10,7 +10,8 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class DistributionPackageQuery : DocumentPackageQuery
     {
-        public DateTime EffectiveDate { get; set; }
-        public bool PublicToParticipantPortal { get;  set; }
+        public DateTime? EffectiveDate { get; set; }
+        public bool? PublicToParticipantPortal { get; set; }
+        public int TotalVoided { get; set; }
     }
 }

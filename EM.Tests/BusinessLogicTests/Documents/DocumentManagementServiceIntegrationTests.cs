@@ -158,11 +158,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
         }
 
         [Fact]
+        //[Fact(Skip = "Waiting")]
         [Trait("TestCategory", "DevTest")]
         public void GetLinkedEquityHolderEnvelopes()
         {
             var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
-                98, 1, int.MaxValue, new Dictionary<string, List<string>>(), null);
+                98, 100, 1, new Dictionary<string, List<string>>(), null);
         }
 
         [Theory]
@@ -853,6 +854,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedCompanyContacts,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -870,6 +872,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedDistributionGroups,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -887,6 +890,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedEquityHolders,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -904,6 +908,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedGrants,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -921,6 +926,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedGrants,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -960,6 +966,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedPlans,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -977,6 +984,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedSecurities,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,

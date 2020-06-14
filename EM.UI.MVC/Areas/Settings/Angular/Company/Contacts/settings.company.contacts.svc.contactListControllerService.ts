@@ -116,7 +116,7 @@ namespace settings.company.contacts {
                 return promise;
             }
 
-            public mapContactToVM(contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.company.dtos.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]): ICompanyContactVM {
+            public mapContactToVM(contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.util.lookups.types.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
                     activeVm: contact.active ? "Yes" : "No",

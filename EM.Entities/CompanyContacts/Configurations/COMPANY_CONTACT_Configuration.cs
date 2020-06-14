@@ -33,6 +33,14 @@ namespace EM.Entities.CompanyContacts.Configurations
             this.HasRequired(c => c.Company)
                 .WithMany(c => c.COMPANY_CONTACTS)
                 .HasForeignKey(c => c.COMPANYID);
+
+            HasOptional(c => c.EquityHolder)
+                .WithMany()
+                .HasForeignKey(c => c.EQUITYHOLDERID);
+
+            HasOptional(c => c.ContactInfo)
+                .WithMany()
+                .HasForeignKey(c => c.CONTACTINFOID);
         }
     }
 }

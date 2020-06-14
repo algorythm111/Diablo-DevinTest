@@ -16,15 +16,15 @@
         class DocumentManagementAddSignersController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
-                contactListActionList: settings.company.contacts.ICallbackAction[],
-                newContactActionList: settings.company.contacts.ICallbackAction[],
+                contactListActionList: uic.types.ICallbackAction[],
+                newContactActionList: uic.types.ICallbackAction[],
                 addSignerSource: recipients.SignerSource,
                 participantSelectedRows: [],
-                distributionGroups: settings.company.dtos.ILookupValueDto[],
-                selectedDistributionGroup: settings.company.dtos.ILookupValueDto,
+                distributionGroups: settings.util.lookups.types.ILookupValueDto[],
+                selectedDistributionGroup: settings.util.lookups.types.ILookupValueDto,
                 loading: boolean,
                 contactForm: ng.IFormController,
-                contactSaving: uic.interfaces.IBindable<boolean>,
+                contactSaving: uic.types.IBindable<boolean>,
             };
             detailsVm: settings.company.contacts.IContactDetailVM;
             actions: {
@@ -34,7 +34,7 @@
                 addSelectedEquityholders: () => void,
                 closeModal: () => void,
                 addDistributionGroup: () => void,
-                onDistributionGroupSelect: (distributionGroup: settings.company.dtos.ILookupValueDto) => void,
+                onDistributionGroupSelect: (distributionGroup: settings.util.lookups.types.ILookupValueDto) => void,
                 contactFormFn: (form: ng.IFormController) => void;
             };           
 

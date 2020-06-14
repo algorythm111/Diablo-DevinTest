@@ -4,10 +4,8 @@ using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Services;
-using EM.DTO.Common;
-using EM.DTO.Documents;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -56,11 +54,23 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="completed"></param>
         /// <returns></returns>
         decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
-        (int filterCount, List<T> envelopes) GetLinkedEquityHolderEnvelopes<T>(int companyId,
-                   int packageId,
-                   Expression<Func<LinkedEquityHolderQuery<DistributionPackageQuery>, T>> linkedEquityHolderEnvelopeRecipientSelectorDistPackage,
-                   Expression<Func<LinkedEquityHolderQuery<DocumentPackageQuery>, T>> linkedEquityHolderEnvelopeRecipientSelectorOtherPackage,
-                   Func<IQueryable<T>, IQueryable<T>> sortAndFilter);
+        List<T> GetEnvelopesForPackage<T>(int companyId,
+            int packageId,
+            Expression<Func<EnvelopeQuery, T>> selector);
+        (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
+                    int packageId,
+                    Expression<Func<EquityHolderQuery, T>> equityHolderSelector,
+                    Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+                   int page,
+                   int pageSize);
+        List<T> GetPackageRecipients<T>(int companyId,
+                    int packageId,
+                    Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
+                    Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
+                    Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector);
+        List<T> GetEnvelopeSourceLink<T>(int companyId, int packageId,
+            Expression<Func<EnvelopeSourceLinkQuery, T>> selector,
+            Func<IQueryable<T>, IQueryable<T>> filter);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
     }

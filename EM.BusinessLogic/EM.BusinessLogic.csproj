@@ -365,6 +365,7 @@
     <Compile Include="Documents\Queries\DistributionPackageQuery.cs" />
     <Compile Include="Documents\Queries\DocumentPackageQuery.cs" />
     <Compile Include="Documents\Queries\EnvelopeRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\EnvelopeSourceLinkQuery.cs" />
     <Compile Include="Documents\Queries\EquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\IDocumentPackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\DocumentQuery.cs" />

@@ -17,7 +17,7 @@ namespace EM.Entities.Equityholders
     /// Defines an equityholder
     /// </summary>
     [Table("EMS_EQUITYHOLDER")]
-    public partial class EMS_EQUITYHOLDER 
+    public partial class EMS_EQUITYHOLDER
     {
         public EMS_EQUITYHOLDER()
         {
@@ -133,6 +133,7 @@ namespace EM.Entities.Equityholders
         public virtual ICollection<BS__EMS_WARRANT> BS__EMS_WARRANT { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+        public virtual ICollection<BS__LOOKUP_VALUE> BS__LOOKUP_VALUES { get; set; }
 
         public virtual ICollection<EMS_AWARD> EMS_AWARD { get; set; }
 
