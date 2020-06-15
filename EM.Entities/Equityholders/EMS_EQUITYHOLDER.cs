@@ -133,7 +133,6 @@ namespace EM.Entities.Equityholders
         public virtual ICollection<BS__EMS_WARRANT> BS__EMS_WARRANT { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
-        public virtual ICollection<BS__LOOKUP_VALUE> BS__LOOKUP_VALUES { get; set; }
 
         public virtual ICollection<EMS_AWARD> EMS_AWARD { get; set; }
 
