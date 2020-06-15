@@ -338,7 +338,7 @@ namespace EM.Services.Controllers
                 }
 
                 // if it is a word document, rename it to pdf
-                document.FileName = document.FileName.Replace(".docx", "pdf").Replace(".doc", "pdf");
+                document.FileName = document.FileName.Replace(".docx", ".pdf").Replace(".doc", ".pdf");
 
             }
 

@@ -231,12 +231,17 @@
                 this.vm.signatureWorkflowSection.open = true;
                 this.vm.documentLinkingSection.open = true;
 
-                this.$scope.$on('docsUploaded', (event, files) => {
+                this.$scope.$on('docsUploaded', (event, files: IFile[]) => {
                     this.uiAlertsService.clearAlerts();
+                    var documentsAggregateSize = 0;
+                    var exceededLimitAlert = false;
+                    angular.forEach(this.vm.package.documents, (value, key) => {
+                        documentsAggregateSize = documentsAggregateSize + value.size;
+                    });
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0 };
+                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, size: files[i].size };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
                                 this.uiAlertsService.addNewAlert({
@@ -244,7 +249,14 @@
                                     message: "doc, docx, html, htm only are merge types."
                                 });
                             }
-                            this.vm.package.documents.push(newFile);
+                            documentsAggregateSize = documentsAggregateSize + newFile.size;
+                            //restricting to 20MB i.e. 20000000 in KB
+                            if (documentsAggregateSize <= 20000000) {
+                                this.vm.package.documents.push(newFile);
+                            } else {
+                                exceededLimitAlert = true;
+                                documentsAggregateSize = documentsAggregateSize - newFile.size;
+                            }
                         }
                         else {
                             this.uiAlertsService.addNewAlert({
@@ -253,6 +265,9 @@
                             });
                             $scope.$apply();
                         }
+                    }
+                    if (exceededLimitAlert) {
+                        this.uiAlertsService.createErrorAlert("Total size of all document templates may not exceed 20 megabytes (MB)");
                     }
                     $scope.$apply();
                 });
@@ -408,9 +423,9 @@
                             }
 
                             if (alreadyHasDistGroup) {
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "warning",
-                                    message: "Cannot add more than one distribution group."
+                                this.uiAlertsService.addNewAlert({
+                                    type: "warning",
+                                    message: "Only one distribution group can be in the signature workflow."
                                 });
                                 return;
                             } else if (alreadyHasDynamic || this.vm.hasDocumentAttachments) {
