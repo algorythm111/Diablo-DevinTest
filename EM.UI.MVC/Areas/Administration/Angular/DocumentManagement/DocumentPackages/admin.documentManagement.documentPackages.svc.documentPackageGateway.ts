@@ -9,7 +9,8 @@
             constructor(private gatewaySvc: any) { }
             getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/packages/" + id + "/linkedEquityHolders", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedEquityHolders", {
+                        id: id,
                         pageSize: pageSize,
                         page: page,
                         filters: filter,

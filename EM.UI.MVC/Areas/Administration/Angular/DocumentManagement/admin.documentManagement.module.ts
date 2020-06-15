@@ -17,7 +17,7 @@
             "settings.company.contacts",
             "admin.documentManagement.selectorDirectives",
             "admin.documentManagement.documentPackages",
-            "settings.util",
+            "settings.utilities.lookups.services",
         ]);
 
     angular.element(document).ready(function () {

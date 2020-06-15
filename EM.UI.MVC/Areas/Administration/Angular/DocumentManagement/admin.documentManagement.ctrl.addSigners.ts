@@ -20,8 +20,8 @@
                 newContactActionList: uic.types.ICallbackAction[],
                 addSignerSource: recipients.SignerSource,
                 participantSelectedRows: [],
-                distributionGroups: settings.util.lookups.types.ILookupValueDto[],
-                selectedDistributionGroup: settings.util.lookups.types.ILookupValueDto,
+                distributionGroups: settings.utilities.lookups.services.ILookupValueDto[],
+                selectedDistributionGroup: settings.utilities.lookups.services.ILookupValueDto,
                 loading: boolean,
                 contactForm: ng.IFormController,
                 contactSaving: uic.types.IBindable<boolean>,
@@ -34,7 +34,7 @@
                 addSelectedEquityholders: () => void,
                 closeModal: () => void,
                 addDistributionGroup: () => void,
-                onDistributionGroupSelect: (distributionGroup: settings.util.lookups.types.ILookupValueDto) => void,
+                onDistributionGroupSelect: (distributionGroup: settings.utilities.lookups.services.ILookupValueDto) => void,
                 contactFormFn: (form: ng.IFormController) => void;
             };           
 

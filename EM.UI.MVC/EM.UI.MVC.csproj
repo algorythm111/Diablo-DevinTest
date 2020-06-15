@@ -1684,7 +1684,10 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.prices.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.general.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.types.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.lookups.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.lookupGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.lookupService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.types.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.ctrl.StyleGuideCtrl.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.module.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.route.ts" />

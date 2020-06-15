@@ -23,6 +23,5 @@ namespace EM.BusinessLogic.Equityholders.Queries
         public string Relationship { get; set; }
         public decimal? Subsidiary { get; set; }
         public DateTime? TerminationDate { get; set; }
-        public string DisplayName { get; set; }
     }
 }

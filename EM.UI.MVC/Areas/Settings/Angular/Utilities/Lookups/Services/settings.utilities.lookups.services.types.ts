@@ -1,4 +1,4 @@
-﻿declare namespace settings.util.lookups.types {
+﻿declare namespace settings.utilities.lookups.services {
     export interface ILookupCategory {
         lookupValues: ILookupValueDto[]
     }
@@ -17,5 +17,9 @@
 
     export interface ILookupService {
         getlookupListByCategoryId: (lookupCategory: LookupCategories) => ng.IHttpPromise<ILookupCategory>;
+    }
+
+    export interface ILookupGateway{
+        getlookupListByCategoryId: (lookupCategoryId: number) => ng.IHttpPromise<ILookupCategory>;
     }
 }

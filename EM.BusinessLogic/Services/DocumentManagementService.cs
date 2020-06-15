@@ -372,7 +372,6 @@ namespace EM.BusinessLogic.Services
                 s => new LinkedEquityHolderDtoQuery
                 {
                     DepartmentId = s.Department,
-                    DisplayName = s.DisplayName,
                     Email = s.Email,
                     EquityHolderCode = s.EquityHolderCode,
                     EquityHolderStatus = s.EquityHolderStatus,
@@ -594,7 +593,7 @@ namespace EM.BusinessLogic.Services
                 return q => sortDto.SortDescending ? q.OrderByDescending(p => p.EffectiveDate) : q.OrderBy(p => p.EffectiveDate);
             }
 
-            return null;
+            return q => q.OrderBy(d => d.Id);
         }
 
         private PackageDTO CreateDto(PackageDtoQuery package)
@@ -887,7 +886,6 @@ namespace EM.BusinessLogic.Services
             public string Relationship { get; internal set; }
             public decimal? SubsidiaryId { get; internal set; }
             public DateTime? TerminationDate { get; internal set; }
-            public string DisplayName { get; internal set; }
         }
     }
 }

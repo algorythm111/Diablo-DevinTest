@@ -4,7 +4,7 @@
             "setActions",
             "admin.documentManagement.documentPackages.documentPackageService",
             "package",
-            "lookupSvc",
+            "settings.utilities.lookups.services.lookupService",
             "$q",
             (setActions, documentPackageService, existingPackage, lookupSvc, $q) => new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q)
         ]);
@@ -21,7 +21,7 @@
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private documentPackageService: documentPackages.IDocumentPackageService,
                 private existingPackage: documentPackages.IPackageDto,
-                lookupSvc: settings.util.lookups.types.ILookupService,
+                lookupSvc: settings.utilities.lookups.services.ILookupService,
                 $q: ng.IQService
             ) {
 
@@ -53,10 +53,10 @@
                                     { displayName: "Subsidiary", field: "subsidiary", visible: false },
                                 ],
                                 serverfilterpromise: $q.all([
-                                    lookupSvc.getlookupListByCategoryId(settings.util.lookups.types.LookupCategories.Department),
-                                    lookupSvc.getlookupListByCategoryId(settings.util.lookups.types.LookupCategories.JobTitle),
-                                    lookupSvc.getlookupListByCategoryId(settings.util.lookups.types.LookupCategories.ExperienceGroup),
-                                    lookupSvc.getlookupListByCategoryId(settings.util.lookups.types.LookupCategories.Subsidiary)
+                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Department),
+                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle),
+                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.ExperienceGroup),
+                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Subsidiary)
                                 ])
                                     .then(p => [
                                         {

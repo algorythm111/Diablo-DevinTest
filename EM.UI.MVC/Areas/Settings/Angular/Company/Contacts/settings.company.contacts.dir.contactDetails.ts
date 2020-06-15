@@ -51,8 +51,8 @@
                 isopen: boolean;
                 loading: boolean;
                 actionList: any[];
-                titles: settings.util.lookups.types.ILookupValueDto[];
-                distributionGroups: settings.util.lookups.types.ILookupValueDto[];
+                titles: settings.utilities.lookups.services.ILookupValueDto[];
+                distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
             };
             // Actions
             actions: {
