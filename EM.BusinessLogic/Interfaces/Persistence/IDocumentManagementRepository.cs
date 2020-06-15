@@ -65,9 +65,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                    int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
+                    int pageSize,
+                    int pageNumber,
                     Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
                     Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
-                    Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector);
+                    Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
+                    Func<IQueryable<T>, IQueryable<T>> filterAndSort);
         List<T> GetEnvelopeSourceLink<T>(int companyId, int packageId,
             Expression<Func<EnvelopeSourceLinkQuery, T>> selector,
             Func<IQueryable<T>, IQueryable<T>> filter);

@@ -90,8 +90,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void GenerateLinkedEquityHolderEnvelopeData()
         {
-            List<int> eq = this.EquityHolderRepository.GetEquityholdersId(113271)
-                .Take(100)
+            List<int> eq = this.EquityHolderRepository.GetEquityholdersId(153323)
+                .Take(10)
                 .ToList();
             ISaveResult results = this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
@@ -100,7 +100,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Id = 0,
                 IsValid = true,
-                Name = "Signature Package With Many Linked Equity Holder 2",
+                Name = "JAH Signature Package With Many Linked",
                 Recipients = new List<IRecipient>()
                 {
                     new DynamicRecipient()

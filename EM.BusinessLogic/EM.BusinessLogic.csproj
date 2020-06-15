@@ -511,6 +511,7 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="Interfaces\Translators\IEquityHolderEnumTranslator.cs" />
     <Compile Include="Lookup\Qeries\LookupCategoryQuery.cs" />
     <Compile Include="Lookup\Qeries\LookupValueQuery.cs" />
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />

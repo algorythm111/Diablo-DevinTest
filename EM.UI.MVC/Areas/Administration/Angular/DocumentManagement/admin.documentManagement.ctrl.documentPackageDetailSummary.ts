@@ -41,24 +41,25 @@
                         if (r.data.length > 0) {
                             this.vm.linkedEquityHolder = {
                                 columndefs: [
-                                    { displayName: "Name", field: "displayName", visible: true },
-                                    { displayName: "Participant Id", field: "equityHolderCode", visible: true },
-                                    { displayName: "Relationship", field: "relationshipToCompany", visible: true },
-                                    { displayName: "Participant Status", field: "equityHolderStatus", visible: true },
-                                    { displayName: "Hire Date", field: "hireDate", visible: true },
-                                    { displayName: "Termination Date", field: "terminationDate", visible: true },
-                                    { displayName: "Job Title", field: "jobTitle", visible: false },
-                                    { displayName: "Department", field: "department", visible: false },
-                                    { displayName: "Experience Group", field: "experienceGroup", visible: false },
-                                    { displayName: "Subsidiary", field: "subsidiary", visible: false },
+                                    { displayName: "NAME", field: "displayName", visible: true },
+                                    { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
+                                    { displayName: "RELATIONSHIP", field: "relationshipToCompany", visible: true },
+                                    { displayName: "PARTICIPANT STATUS", field: "equityHolderStatus", visible: true },
+                                    { displayName: "HIRE DATE", field: "hireDate", visible: true },
+                                    { displayName: "TERMINATION DATE", field: "terminationDate", visible: true },
+                                    { displayName: "STAUTS", field: "status", visible: true },
+                                    { displayName: "JOB TITLE", field: "jobTitle", visible: false, filter: { type: "select" } },
+                                    { displayName: "DEPARTMENT", field: "department", visible: false, filter: { type: "select" } },
+                                    { displayName: "EXPERIENCE GROUP", field: "experienceGroup", visible: false, filter: { type: "select" } },
+                                    { displayName: "SUBSIDIARY", field: "subsidiary", visible: false, filter: { type: "select" } },
                                 ],
                                 serverfilterpromise: $q.all([
                                     lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Department),
                                     lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle),
                                     lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.ExperienceGroup),
                                     lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Subsidiary)
-                                ])
-                                    .then(p => [
+                                ]).then(p => {
+                                    return [
                                         {
                                             id: "department",
                                             value: p[0].data.lookupValues.map(lv => lv.value)
@@ -75,18 +76,28 @@
                                             id: "subsidiary",
                                             value: p[3].data.lookupValues.map(lv => lv.value)
                                         }
-                                    ]),
-                                spinnerstatus: { active: true },
+                                    ];
+                                }),
+                                spinnerstatus: { active: false },
                                 datapager: this.equityHolderDatapager.bind(this),
                                 name: "Linked Participants"
                             }
                         }
                     });
+
+                $q.all([summaryPromise, eqhPromise])
+                    .finally(() => this.vm.loading = false);
             }
 
             private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort): ng.IHttpPromise<documentPackages.ILinkedEquityHolderSummaryDto[]> {
-                let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, filters, sort);
-                promise.then(p => this.vm.linkedEquityHolder.spinnerstatus.active = false);
+                this.vm.linkedEquityHolder.spinnerstatus.active = true;
+                let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum, filters, sort);
+                promise.then(d => {
+                    console.dir(d.data);
+                })
+                promise.finally(() => {
+                    this.vm.linkedEquityHolder.spinnerstatus.active = false;
+                });
 
                 return promise;
             }

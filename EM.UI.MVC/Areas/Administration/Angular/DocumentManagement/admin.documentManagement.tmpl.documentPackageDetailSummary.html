@@ -75,17 +75,13 @@
             </div>
         </div>
 
-        <div class="card card-default" ng-if="ctrl.vm.hasEquityHolderLinks">
+        <div class="card card-default" ng-if="ctrl.vm.linkedEquityHolder">
             <list-page name="Linked EquityHolders"
-                       datapager="ctrl.actions.linkedEquityHolder.dataPager"
-                       actionlist="ctrl.vm.linkedEquityHolder.actionList"
+                       datapager="ctrl.vm.linkedEquityHolder.datapager"
                        columndefs="ctrl.vm.linkedEquityHolder.columndefs"
-                       detailrelativeurl="ctrl.vm.linkedEquityHolder.detailRelativeUrl"
-                       selectedrows="ctrl.vm.linkedEquityHolder.selectedPackages"
-                       spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerStatus"
+                       spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"
                        enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedEquityHolder.filterOptions"
-                       refreshAfterDelFn="ctrl.actions.linkedEquityHolder.refreshAfterDelFn(theDirFn)">
+                       serverfilterpromise="ctrl.vm.linkedEquityHolder.serverfilterpromise">
             </list-page>
         </div>
     </div>

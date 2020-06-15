@@ -3,6 +3,8 @@ using EM.Entities.Documents.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace EM.Entities.Documents
 {
@@ -25,5 +27,6 @@ namespace EM.Entities.Documents
         public string SMSPHONE { get; set; }
 
         public virtual DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
+        public virtual ICollection<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
     }
 }
