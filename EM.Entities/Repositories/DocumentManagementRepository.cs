@@ -549,6 +549,9 @@ namespace EM.Entities.Repositories
                    int page,
                    int pageSize)
         {
+            var a1 = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.FirstOrDefault();
+            var a2 = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault();
+
             //throw new NotImplementedException();
             var query = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
 
@@ -592,8 +595,9 @@ namespace EM.Entities.Repositories
 
                          join envR in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DocumentRecipientType == DocumentRecipientType.EquityHolder)
-                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENTPACKAGEID == packageId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided)
+                            //.Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENTPACKAGEID == packageId)
+                            //.Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided)
+                            //.Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
                             on rl.EQUITYHOLDERID equals envR.ENTITYLINKID into envRGroup
                          from envR in envRGroup.DefaultIfEmpty()
 
@@ -624,8 +628,8 @@ namespace EM.Entities.Repositories
                              Id = (int)rl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                              RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
                              TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now),
-                             EnvelopeStatus = (EnvelopeStatus?)envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus,
-                             EnvelopeStatusLastModDateTime = envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.STATUSLASTMODDATETIME
+                             EnvelopeStatus = null,// (EnvelopeStatus?)envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus,
+                             EnvelopeStatusLastModDateTime = null,// envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.STATUSLASTMODDATETIME
                          }
                         ).Select(equityHolderSelector);
 

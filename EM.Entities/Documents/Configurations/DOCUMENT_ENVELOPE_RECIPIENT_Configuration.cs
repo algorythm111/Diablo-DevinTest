@@ -8,8 +8,9 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_ENVELOPE_RECIPIENT");
             HasKey(x => x.DOCUMENTENVELOPERECIPIENTID);
-            HasRequired(x => x.DOCUMENT_ENVELOPE).WithMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS).HasForeignKey(x => x.DOCUMENTENVELOPEID);
-            this.HasMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS).WithRequired(x => x.DOCUMENT_ENVELOPE_RECIPIENT).HasForeignKey(x => x.DOCUMENTENVELOPERECIPIENTID);
+            HasRequired(x => x.DOCUMENT_ENVELOPE)
+                .WithMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .HasForeignKey(x => x.DOCUMENTENVELOPEID);
             Property(x => x.DOCUMENTENVELOPEID).HasPrecision(38, 0);
             Property(x => x.DocumentEnvelopeRecipientStatus).HasColumnName("DOCUMENTENVELOPERCPTSTATUSID");
             Property(x => x.DOCUMENTENVELOPERECIPIENTID).HasPrecision(38, 0);

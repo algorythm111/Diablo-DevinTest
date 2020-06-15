@@ -25,8 +25,9 @@ namespace EM.Entities.Documents
         public string LASTNAME { get; set; }
         public string EMAIL { get; set; }
         public string SMSPHONE { get; set; }
+        //public decimal DOCUMENTENVELOPERCPTLINKID { get; set; }
 
         public virtual DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
-        public virtual ICollection<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
+        public virtual DOCUMENT_ENVELOPE_RCPT_LINK DOCUMENT_ENVELOPE_RCPT_LINK { get; set; }
     }
 }
