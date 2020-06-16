@@ -1171,6 +1171,12 @@
                 return savePromise;
             }
 
+
+            vm.getRecordsForPiuRepurchase = (pageSize, pageNum, filters, sort)  => {
+                var getPromise = grantGateway.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+                return getPromise;
+            }
+
             vm.deleteTaxableEvents = function(taxableEventId) {
                 var deletePromise = grantGateway.deleteTaxableEvents(taxableEventId);
                 return deletePromise;

@@ -555,6 +555,13 @@
             return savePromise;
         }
 
+        vm.getRecordsForPiuRepurchase = (pageSize, pageNum, filters, sort) => {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pirepurchase/awards', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+
         vm.deleteTaxableEvents = function (taxableEventId) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/rsevents/delete/:id', { id: taxableEventId });
             return apiResource.delete().$promise;

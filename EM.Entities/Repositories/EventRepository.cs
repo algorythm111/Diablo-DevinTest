@@ -3053,6 +3053,126 @@ namespace EM.Entities.Repositories
 
         #endregion PIU Processing
 
+        #region piu repurchase
+
+        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false)
+        {
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            predicate = predicate.And(a => a.COMPANYID == companyId);
+
+            var awards = QueryPiuAwardsForRepurchase(pageSize, page, predicate, sortColumn, sortDescending);
+            return awards;
+        }
+
+        private List<InterimAward> QueryPiuAwardsForRepurchase(int pageSize, int page, Expression<Func<EMS_RS_AWARD, bool>> predicate, string sortColumn, bool sortDescending = false)
+        {
+            var awards = new List<InterimAward>();
+
+            var equityhoderData = from ed in (from ed in context.EMS_EQUITYHOLDER_DATA
+                    group ed by new { ed.EQUITYHOLDERID }
+                    into grp
+                    select new
+                    {
+                        grp.Key.EQUITYHOLDERID,
+                        AsOfDate = grp.Max(a => a.ASOFDATE)
+                    })
+                join ed1 in context.EMS_EQUITYHOLDER_DATA on new { A = ed.EQUITYHOLDERID, B = ed.AsOfDate } equals new { A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE }
+                select new { ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed.AsOfDate, ed1.HOMECOUNTRYLOOKUPID };
+
+            var cancellations = from cancel in context.EMS_RS_AWARD_CANCELLATIONS
+                group cancel by new {cancel.RSAWARDID, cancel.VESTDATE}
+                into grp
+                select new
+                {
+                    grp.Key.RSAWARDID,
+                    grp.Key.VESTDATE,
+                    CancelledShares = grp.Max(a => a.SHARESCANCELLED)
+                };
+
+            var vsSchedule = from vs in context.BS__EMS_VESTING_SCHEDULES
+                group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID } 
+                into grp 
+                select new
+                {
+                    grp.Key.VESTINGSCHEDULEID,
+                    grp.Key.COMPANYID,
+                    ASOFDATE = grp.Max(a => a.ASOFDATE)
+                };
+
+            var vsSegments = from schedule in vsSchedule
+                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                select new
+                {
+                    VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
+                    COMPANYID = (decimal?)schedule.COMPANYID,
+                    segment.VESTDATE,
+                    segment.SHARESVESTED
+                };
+
+
+            var entities = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
+                join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
+                join segment in vsSegments on new {A = award.COMPANYID, B = award.VESTINGSCHEDULEID} equals new
+                    {A = segment.COMPANYID, B = segment.VESTINGSCHEDULEID}
+                join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder
+                    .EQUITYHOLDERID
+                join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
+                join cancel in cancellations on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new
+                    {A = cancel.RSAWARDID, B = cancel.VESTDATE} into cancelJoin
+                from c in cancelJoin.DefaultIfEmpty()
+                select new
+                {
+                    Id = (int)award.RSAWARDID,
+                    AwardNumber = award.AWARDNUMBER,
+                    EquityholderId = (int)award.EQUITYHOLDERID,
+                    EquityholderCode = equityholder.EQUITYHOLDERCODE,
+                    Name = award.EQUITYHOLDERID.HasValue
+                        ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) award.EQUITYHOLDERID, "H", award.COMPANYID,
+                            null)
+                        : null,
+                    AwardType = award.RESTRICTEDSTOCKTYPECODE,
+                    RestrictedStockTypeCode = award.RESTRICTEDSTOCKTYPECODE,
+                    AwardDate = award.AWARDDATE,
+                    SharesGranted = award.SHARESORUNITSISSUED *
+                                    OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE,
+                                        (DateTime) segment.VESTDATE),
+                    EventDate = segment.VESTDATE,
+                    NumberOfEventShares = segment.SHARESVESTED - (c != null ? c.CancelledShares : 0),
+                    Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
+                    EquityholderStatus = ed.STATUSCODE,
+                    EventType = "Repurchase",
+                    StockOptionPlanName = plan.STOCKOPTIONPLANNAME
+                }).ToList();
+
+
+            entities.ForEach(entity =>
+            {
+                var interimAward = new InterimAward
+                {
+                    Id = entity.Id,
+                    AwardNumber = entity.AwardNumber,
+                    EquityholderId = entity.EquityholderId,
+                    EquityholderCode =  entity.EquityholderCode,
+                    Name = entity.Name,
+                    EventType = entity.EventType,
+                    EventDate = entity.EventDate,
+                    AwardType = entity.AwardType,
+                    RestrictedStockTypeCode = entity.RestrictedStockTypeCode,
+                    AwardDate = entity.AwardDate,
+                    SharesGranted = entity.SharesGranted,
+                    NumberOfEventShares = entity.NumberOfEventShares,
+                    StockOptionPlanName = entity.StockOptionPlanName,
+                    Relationship = string.IsNullOrEmpty(entity.Relationship) || entity.Relationship.ToUpper().Equals("E") ? "Employee" : entity.Relationship.ToUpper().Equals("N") ? "Non Employee" : entity.Relationship.ToUpper(),
+                    EquityholderStatus = string.IsNullOrEmpty(entity.EquityholderStatus) || entity.EquityholderStatus.ToUpper().Equals("A") ? "Active" : entity.EquityholderStatus.ToUpper().Equals("T") ? "Terminated" : entity.EquityholderStatus.ToUpper(),
+                };
+                awards.Add(interimAward);
+            });
+
+            return awards;
+        }
+
+        #endregion piu repurchase
+
         #endregion Process Transaction Awards
     }
 }

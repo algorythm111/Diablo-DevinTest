@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -21,6 +22,7 @@ using EM.DTO.Transactions;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 
 namespace EM.Services.Controllers
@@ -1074,7 +1076,37 @@ namespace EM.Services.Controllers
 
         #endregion piu performance distribution
 
+        #region piu repurchase
 
+        /// <summary>
+        /// Gets awards for repurchase
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("pirepurchase/awards")]
+        [ResponseType(typeof(MetaData<List<InterimAwardDTO>>))]
+        public HttpResponseMessage GetPiuAwardsForRepurchase(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, 1, 100);
+            var dto = Mapper.Map<List<InterimAwardDTO>>(processAwards);
+            return Request.CreateResponse(dto);
+
+        }
+
+        #endregion  piu repurchase
 
         #endregion piu events
 

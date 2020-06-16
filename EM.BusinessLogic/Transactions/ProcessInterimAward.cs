@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -10,7 +8,6 @@ namespace EM.BusinessLogic.Transactions
     {
         public ProcessInterimAward()
         {
-            //AwardTempData = new AwardTempData();
             Awards = new List<InterimAward>();
             MarketPriceZeros = new List<DateTime>();
         }
@@ -36,9 +33,5 @@ namespace EM.BusinessLogic.Transactions
                 ? @"Process Vesting cannot continue until All Plans have FMV definitions set up at the plan level."
                 : string.Empty;
 
-        //public ISaveAwardsProcessingResult ProcessRestrictedAwards(IEventRepository eventRepository, int companyId, int userId)
-        //{
-        //    return eventRepository.ProcessRestrictedAwards(this, companyId, userId);
-        //}
     }
 }

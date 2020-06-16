@@ -196,6 +196,7 @@
     <Compile Include="Awards\Configurations\EMS_RS_EXP_OVR_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_RS_FAIR_VALUE_DETAILS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_SERVICE_PERIOD_OVERRIDE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_STOCK_REPURCHASE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_VIEW_ROUTE_SECURITY_Configuration.cs" />
     <Compile Include="Awards\EMS_AWARD_GRANT_CODE.cs" />
     <Compile Include="Awards\EMS_AWARD_LABEL.cs" />
@@ -228,6 +229,7 @@
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
+    <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
