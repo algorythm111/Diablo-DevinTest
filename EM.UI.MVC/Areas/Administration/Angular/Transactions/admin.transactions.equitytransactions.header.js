@@ -337,7 +337,8 @@
             var activeForm = $scope.rsEventDetailForm.eventDetailForm;
 
             var savePromise;
-            if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+            if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent' ||
+                vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
 
                 if (activeForm.$invalid) {
                     uiAlertsService.clearAlerts();
@@ -405,6 +406,12 @@
                 else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
                     $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: $stateParams.id }, { reload: true });
                 }
+                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
+                    $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: $stateParams.id }, { reload: true });
+                }
+                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
+                    $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: $stateParams.id }, { reload: true });
+                }
                 else if (window.location.href.endsWith("/Order")) {
                     $state.go("Transactions.EquityTransactions.Details.OrdersTab",
                         { id: $stateParams.id },
@@ -426,7 +433,7 @@
                 uiAlertsService.createErrorAlert(response);
             });
             savePromise.finally(function () {
-                if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent") {
+                if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" || vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
                     vm.transactionSvc.initializeRSEventDetail();
                 } else {
                     vm.transactionSvc.initializeExercise(); // use initializeExercise to reload the transaction
@@ -450,7 +457,7 @@
         }
 
         function updateActionMenu() {
-            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                 vm.actionList.forEach(function (action) {
                     if (action.displayName === "RECALCULATE AND SAVE") {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;
