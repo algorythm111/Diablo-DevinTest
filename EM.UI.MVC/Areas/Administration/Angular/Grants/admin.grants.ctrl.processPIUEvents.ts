@@ -76,7 +76,6 @@
             useValidLabel: boolean;
             isPerformanceFactorDisabled: boolean;
 
-            //private callingDataPagerDirFn: () => any;
             dataPagerForRepurchase: any;
 
             constructor(private grantService: any,
@@ -159,10 +158,6 @@
                 this.dataPagerForRepurchase = this.getDataPager();
 
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
-            }
-
-            setCallingDataPagerFn = (directiveFn): any => {
-                this.callingDataPagerDirFn = directiveFn;
             }
 
             getDataPager = () => {
@@ -1125,7 +1120,7 @@
                 } else if (this.grantService.selectedEventType === 4) {
                     this.$timeout(() => {
                         this.dataPagerForRepurchase = this.getDataPager();
-                        this.callingDataPagerDirFn();
+                        this.dataPagerForRepurchase();
                     });
                 }
 
