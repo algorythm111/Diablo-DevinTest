@@ -433,9 +433,10 @@
                 uiAlertsService.createErrorAlert(response);
             });
             savePromise.finally(function () {
-                if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" || vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
+                if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent") {
                     vm.transactionSvc.initializeRSEventDetail();
-                } else {
+                } else if (vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
+                    && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                     vm.transactionSvc.initializeExercise(); // use initializeExercise to reload the transaction
                 }
             });
