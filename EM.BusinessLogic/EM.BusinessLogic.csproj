@@ -389,6 +389,7 @@
     <Compile Include="Enums\FixTransactionType.cs" />
     <Compile Include="Companies\Enums\RoundingTreatment.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
+    <Compile Include="Equityholders\EquityHolderPostalCode.cs" />
     <Compile Include="Equityholders\EquityHolderQualifier.cs" />
     <Compile Include="Equityholders\ParticipantAdvisor.cs" />
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />

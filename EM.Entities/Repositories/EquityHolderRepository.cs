@@ -376,116 +376,63 @@ namespace EM.Entities.Repositories
 
         public int? FindIdByQualifier(int companyId, EquityHolderQualifier qualifier)
         {
-            if (qualifier != null && !string.IsNullOrWhiteSpace(qualifier.ResidentialPostalCodeFirstFive) && !string.IsNullOrWhiteSpace(qualifier.TaxIdLastFour))
+            if (qualifier == null || string.IsNullOrWhiteSpace(qualifier.ResidentialPostalCodeFirstFive) || string.IsNullOrWhiteSpace(qualifier.TaxIdLastFour))
             {
-                var postalCode = qualifier.ResidentialPostalCodeFirstFive;
-                var taxId = qualifier.TaxIdLastFour;
-                if (postalCode.Length > 5)
-                {
-                    postalCode = postalCode.Substring(0, 5);
-                }
-                if (taxId.Length > 4)
-                {
-                    taxId = taxId.Substring(taxId.Length - 4);
-                }
-                var startDate = qualifier.DateOfBirth.Date;
-                var endDate = qualifier.DateOfBirth.AddDays(1).Date;
-                IEnumerable<decimal> matches;
-                if (qualifier.CaseInsensitive)
-                {
-                    taxId = taxId.ToUpper();
-                    //Raw SQL query need to decrypt the tax ID.  Added other clauses to reduce data returned
-                    matches = context.Database.SqlQuery<decimal>(@"select equityholderid
-                                                                     from ems_equityholder
-                                                                    where companyid = :companyId
-                                                                      and dateofbirth is not null
-                                                                      and taxid is not null
-                                                                      and upper(substr(decrypt(taxid), -4)) = :taxId
-                                                                      and dateofbirth >= :startDate
-                                                                      and dateofbirth < :enddate",
-                            companyId, taxId, startDate, endDate)
-                        .AsEnumerable();
-                    if (matches.Any())
-                    {
-                        postalCode = postalCode.ToUpper();
-
-                        //Until we upgrade to a version of Oracle that supports "APPLY" we need to do the group by in memory.
-                        //First we get all the location entries for the all equity holders that have a least one location entry
-                        //matching our criteria...
-                        var locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(x => x.EMS_EQUITYHOLDER != null
-                                && x.EMS_EQUITYHOLDER.COMPANYID == companyId
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH != null
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value >= startDate
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value < endDate
-                                && x.ASOFDATE <= qualifier.AsOfDate
-                                && x.LOCATIONTYPECODE != null
-                                && x.LOCATIONTYPECODE.Trim().ToUpper() == "R"
-                                && x.POSTALCODE != null
-                                && x.POSTALCODE.ToUpper().StartsWith(postalCode))
-                            .Join(context.EMS_EQUITYHOLDER_LOCATIONS,
-                                subset => subset.EQUITYHOLDERID,
-                                location => location.EQUITYHOLDERID,
-                                (subset, location) => new { location.EQUITYHOLDERID, location.POSTALCODE, location.ASOFDATE })
-                            .ToList();
-
-                        //Next we filter out all but the last record for each equity holder...
-                        var matchingLocations = locations.GroupBy(x => x.EQUITYHOLDERID)
-                            .Select(g => g.OrderByDescending(x => x.ASOFDATE).First())
-                            .Where(x => x.POSTALCODE.ToUpper().StartsWith(postalCode))
-                            .Select(x => x.EQUITYHOLDERID);
-
-                        //Finally we cross reference the remainder with the results of the above equity holders
-                        //matching our tax ID criteria.
-                        matches = matchingLocations.Intersect(matches);
-                    }
-                }
-                else
-                {
-                    //Queries (and concept) are the same as above but with some of the ToUpper methods removed to make them case sensitive
-                    matches = context.Database.SqlQuery<decimal>(@"select equityholderid
-                                                                     from ems_equityholder
-                                                                    where companyid = :companyId
-                                                                      and dateofbirth is not null
-                                                                      and taxid is not null
-                                                                      and substr(decrypt(taxid), -4) = :taxId
-                                                                      and dateofbirth >= :startDate
-                                                                      and dateofbirth < :enddate",
-                            companyId, taxId, startDate, endDate)
-                        .AsEnumerable();
-                    if (matches.Any())
-                    {
-                        var locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(x => x.EMS_EQUITYHOLDER != null
-                                && x.EMS_EQUITYHOLDER.COMPANYID == companyId
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH != null
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value >= startDate
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value < endDate
-                                && x.ASOFDATE <= qualifier.AsOfDate
-                                && x.LOCATIONTYPECODE != null
-                                && x.LOCATIONTYPECODE.Trim().ToUpper() == "R"
-                                && x.POSTALCODE != null
-                                && x.POSTALCODE.StartsWith(postalCode))
-                            .Join(context.EMS_EQUITYHOLDER_LOCATIONS,
-                                subset => subset.EQUITYHOLDERID,
-                                location => location.EQUITYHOLDERID,
-                                (subset, location) => new { location.EQUITYHOLDERID, location.POSTALCODE, location.ASOFDATE })
-                            .ToList();
-                        var matchingLocations = locations.GroupBy(x => x.EQUITYHOLDERID)
-                            .Select(g => g.OrderByDescending(x => x.ASOFDATE).First())
-                            .Where(x => x.POSTALCODE.StartsWith(postalCode))
-                            .Select(x => x.EQUITYHOLDERID);
-                        matches = matchingLocations.Intersect(matches);
-                    }
-                }
-                var count = matches.Count();
-                if (count == 1)
-                {
-                    return matches.First().ToInt();
-                }
-                if (count > 1)
-                {
-                    Log.Warn($"Equity holder qualifier collision (Colliding IDs: {string.Join(",", matches.Select(x => x.ToString()))}, Qualifier: {JsonConvert.SerializeObject(qualifier)})");
-                }
+                return null;
             }
+
+            var postalCode = qualifier.CaseInsensitive ? qualifier.ResidentialPostalCodeFirstFive.ToUpper() : qualifier.ResidentialPostalCodeFirstFive;
+            var taxId = qualifier.CaseInsensitive ? qualifier.TaxIdLastFour.ToUpper() : qualifier.TaxIdLastFour;
+            if (postalCode.Length > 5)
+            {
+                postalCode = postalCode.Substring(0, 5);
+            }
+            if (taxId.Length > 4)
+            {
+                taxId = taxId.Substring(taxId.Length - 4);
+            }
+            var startDate = qualifier.DateOfBirth.Date;
+            var endDate = qualifier.DateOfBirth.AddDays(1).Date;
+
+            // Raw sql is required because EF does not support table decrypt
+            string taxIdFilter = qualifier.CaseInsensitive ? "UPPER(SUBSTR(DECRYPT(e.taxid), -4))" : "SUBSTR(DECRYPT(e.taxid), -4)";
+            decimal[] matchingEqHolderIds = context.Database.SqlQuery<EquityHolderPostalCode>($@"
+                    SELECT x.EquityHolderId, x.PostalCode
+                    FROM (
+                      SELECT
+                        e.equityholderid,
+                        l.postalcode,
+                        ROW_NUMBER() OVER (PARTITION BY l.equityholderid ORDER BY l.asofdate DESC) dateRank
+                      FROM ems_equityholder e
+                      LEFT OUTER JOIN ems_equityholder_location l ON
+                          l.equityholderid = e.equityholderid AND
+                          l.locationtypecode = 'R' AND
+                          l.asofdate <= :asOfDate
+                      WHERE e.companyid = :companyId
+                        AND e.dateofbirth IS NOT NULL
+                        AND e.taxid IS NOT NULL
+                        AND {taxIdFilter} = :taxId
+                        AND e.dateofbirth >= :startdate
+                        AND e.dateofbirth < :enddate
+                    ) x
+                    WHERE x.dateRank = 1 AND x.postalcode IS NOT NULL", qualifier.AsOfDate, companyId, taxId, startDate, endDate)
+                .ToArray()          // materialize collection of matching equity holders and their most recent res postal codes
+                .Where(x => !string.IsNullOrEmpty(x.PostalCode) &&
+                    (qualifier.CaseInsensitive ? x.PostalCode.ToUpper() : x.PostalCode).StartsWith(postalCode))
+                .Select(x => x.EquityHolderId)
+                .ToArray();
+
+            var count = matchingEqHolderIds.Count();
+            if (count == 1)
+            {
+                return matchingEqHolderIds.First().ToInt();
+            }
+            if (count > 1)
+            {
+                // TODO PII last 4 ssn
+                Log.Warn($"Equity holder qualifier collision (Colliding IDs: {string.Join(",", matchingEqHolderIds.Select(x => x.ToString()))}, Qualifier: {JsonConvert.SerializeObject(qualifier)})");
+            }
+
             return null;
         }
 
