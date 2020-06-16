@@ -13,6 +13,5 @@ namespace EM.Entities.Documents
         public decimal? LASTMODUSERID { get; set; }
 
         public virtual DocumentPackageRecipientDynamic DocumentPackageRecipentDynamic { get; set; }
-        public virtual ICollection<DOCUMENT_ENVELOPE_RECIPIENT> DOCUMENT_ENVELOPE_RECIPIENTS { get; set; }
     }
 }

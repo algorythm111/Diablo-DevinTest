@@ -28,6 +28,5 @@ namespace EM.Entities.Documents
         //public decimal DOCUMENTENVELOPERCPTLINKID { get; set; }
 
         public virtual DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
-        public virtual DOCUMENT_ENVELOPE_RCPT_LINK DOCUMENT_ENVELOPE_RCPT_LINK { get; set; }
     }
 }

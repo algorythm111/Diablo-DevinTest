@@ -18,6 +18,5 @@ namespace EM.Entities.Documents
         public decimal? LASTMODUSERID { get; set; }
 
         public virtual DOCUMENT_PACKAGE DOCUMENT_PACKAGE { get; set; }
-        public virtual ICollection<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
     }
 }

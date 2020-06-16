@@ -13,11 +13,12 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_ENVELOPE_RCPT_LINK");
             HasKey(x => x.DOCUMENTENVELOPERCPTLINKID);
-            //HasRequired(x => x.DOCUMENT_ENVELOPE_RECIPIENT)
-            //    .WithRequiredPrincipal(x => x.DOCUMENT_ENVELOPE_RCPT_LINK);
-            //HasRequired(x => x.DOCUMENT_PACKAGE_RECIPIENT)
-            //    .WithMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS)
-            //    .HasForeignKey(x => x.DOCUMENTPACKAGERECIPIENTID);
+            HasRequired(x => x.DOCUMENT_ENVELOPE_RECIPIENT)
+                .WithMany()
+                .HasForeignKey(x => x.DOCUMENTENVELOPERECIPIENTID);
+            HasRequired(x => x.DOCUMENT_PACKAGE_RECIPIENT)
+                .WithMany()
+                .HasForeignKey(x => x.DOCUMENTPACKAGERECIPIENTID);
             Property(x => x.DOCUMENTENVELOPERECIPIENTID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTPACKAGERECIPIENTID).HasPrecision(38, 0);
             Property(x => x.DocumentRecipientType).HasColumnName("DOCUMENTRECIPIENTLINKTYPEID");

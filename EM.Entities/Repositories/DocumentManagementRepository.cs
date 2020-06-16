@@ -549,10 +549,6 @@ namespace EM.Entities.Repositories
                    int page,
                    int pageSize)
         {
-            var a1 = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.FirstOrDefault();
-            var a2 = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault();
-
-            //throw new NotImplementedException();
             var query = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
 
                          where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
@@ -595,9 +591,9 @@ namespace EM.Entities.Repositories
 
                          join envR in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DocumentRecipientType == DocumentRecipientType.EquityHolder)
-                            //.Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENTPACKAGEID == packageId)
-                            //.Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided)
-                            //.Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
+                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENTPACKAGEID == packageId)
+                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided)
+                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
                             on rl.EQUITYHOLDERID equals envR.ENTITYLINKID into envRGroup
                          from envR in envRGroup.DefaultIfEmpty()
 
@@ -628,8 +624,8 @@ namespace EM.Entities.Repositories
                              Id = (int)rl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                              RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
                              TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now),
-                             EnvelopeStatus = null,// (EnvelopeStatus?)envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus,
-                             EnvelopeStatusLastModDateTime = null,// envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.STATUSLASTMODDATETIME
+                             EnvelopeStatus = (EnvelopeStatus?)envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus,
+                             EnvelopeStatusLastModDateTime = envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.STATUSLASTMODDATETIME
                          }
                         ).Select(equityHolderSelector);
 
@@ -820,6 +816,7 @@ namespace EM.Entities.Repositories
 
             // Query to get distribution packages
             IQueryable<T> distPackages = companyPackages
+                .OfType<DocumentPackageDistribution>()
                 .Select(p => new DistributionPackageQuery()
                 {
                     CompanyId = p.COMPANYID,
@@ -857,22 +854,22 @@ namespace EM.Entities.Repositories
             };
 
             // Query to get exercise acceptance package
-            //IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
-            //        .Select(getSharedProperties).Select(queryContainer.ExerciseSelector);
-            //// Query to get grant acceptance package
-            //IQueryable<T> grantPackages = companyPackages.OfType<DocumentPackageGrantAcceptance>()
-            //        .Select(getSharedProperties).Select(queryContainer.GrantSelector);
-            //// Query to get security certificate package
-            //IQueryable<T> securityCertPackages = companyPackages.OfType<DocumentPackageSecurityCertificate>()
-            //        .Select(getSharedProperties).Select(queryContainer.SecurityCertificateSelector);
-            //// Query to get seed capital package
-            //IQueryable<T> seedCapitalPackages = companyPackages.OfType<DocumentPackageSeedCapitalAcceptance>()
-            //        .Select(getSharedProperties).Select(queryContainer.SeedCapitalSelector);
-            //// Query to get signature package
-            //IQueryable<T> signaturePackages = companyPackages.OfType<DocumentPackageSignature>()
-            //        .Select(getSharedProperties).Select(queryContainer.SignatureSelector);
+            IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
+                    .Select(getSharedProperties).Select(queryContainer.ExerciseSelector);
+            // Query to get grant acceptance package
+            IQueryable<T> grantPackages = companyPackages.OfType<DocumentPackageGrantAcceptance>()
+                    .Select(getSharedProperties).Select(queryContainer.GrantSelector);
+            // Query to get security certificate package
+            IQueryable<T> securityCertPackages = companyPackages.OfType<DocumentPackageSecurityCertificate>()
+                    .Select(getSharedProperties).Select(queryContainer.SecurityCertificateSelector);
+            // Query to get seed capital package
+            IQueryable<T> seedCapitalPackages = companyPackages.OfType<DocumentPackageSeedCapitalAcceptance>()
+                    .Select(getSharedProperties).Select(queryContainer.SeedCapitalSelector);
+            // Query to get signature package
+            IQueryable<T> signaturePackages = companyPackages.OfType<DocumentPackageSignature>()
+                    .Select(getSharedProperties).Select(queryContainer.SignatureSelector);
 
-            return distPackages;
+            return distPackages.Union(exercisePackages).Union(grantPackages).Union(securityCertPackages).Union(seedCapitalPackages).Union(signaturePackages);
         }
 
         private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)

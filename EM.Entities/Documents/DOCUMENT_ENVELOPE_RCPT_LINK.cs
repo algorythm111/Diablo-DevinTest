@@ -15,7 +15,7 @@ namespace EM.Entities.Documents
         public virtual DocumentRecipientType DocumentRecipientType { get; set; }
         public virtual decimal ENTITYLINKID { get; set; }
 
-        //public virtual DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }
-        //public virtual DOCUMENT_PACKAGE_RECIPIENT DOCUMENT_PACKAGE_RECIPIENT { get; set; }
+        public virtual DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }
+        public virtual DOCUMENT_PACKAGE_RECIPIENT DOCUMENT_PACKAGE_RECIPIENT { get; set; }
     }
 }
