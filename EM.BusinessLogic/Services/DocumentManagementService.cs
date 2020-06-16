@@ -425,7 +425,10 @@ namespace EM.BusinessLogic.Services
                         (s.EnvelopeStatus != null ?
                             s.EnvelopeStatus.Value : (invalidRecipient ?
                                 EnvelopeStatus.Invalid :
-                                (string.IsNullOrEmpty(s.Email) || (s.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(s.HomeCellPhone))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending))
+                                (string.IsNullOrEmpty(s.Email) || (s.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(s.HomeCellPhone))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending)),
+                    StatusDate = package.PackageType == PackageType.Distribution ?
+                        (package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate) :
+                        s.EnvelopeStatusLastModDateTime
                 }, this.GetlinkedEquityHolderSortAndFilter(filter, sortDto),
                 page,
                 pageSize);
@@ -445,7 +448,7 @@ namespace EM.BusinessLogic.Services
                 MiddleName = l.MiddleName,
                 RelationshipToCompany = _equityHolderEnumTranslator.TranslateEquityHolderRelationship(l.RelationshipToCompany).ToString(),
                 Status = l.Status.ToString(),
-                StatusDate = DateTime.Now,
+                StatusDate = l.StatusDate,
                 Subsidiary = l.SubsidiaryId,
                 TerminationDate = l.TerminationDate
             })
@@ -943,6 +946,7 @@ namespace EM.BusinessLogic.Services
             public string SubsidiaryId { get; internal set; }
             public DateTime? TerminationDate { get; internal set; }
             public EnvelopeStatus Status { get; set; }
+            public DateTime? StatusDate { get; internal set; }
         }
     }
 }

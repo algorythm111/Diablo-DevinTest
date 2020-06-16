@@ -23,6 +23,6 @@ namespace EM.DTO.Documents
         public virtual DateTime? TerminationDate { get; set; }
         public virtual string DisplayName { get; set; }
         public virtual string Status { get; set; }
-        public DateTime? StatusDate { get; set; }
+        public virtual DateTime? StatusDate { get; set; }
     }
 }

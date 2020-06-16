@@ -76,7 +76,7 @@
         </div>
 
         <div class="card card-default" ng-if="ctrl.vm.linkedEquityHolder">
-            <list-page name="Linked EquityHolders"
+            <list-page name="{{ctrl.vm.linkedEquityHolder.name}}"
                        datapager="ctrl.vm.linkedEquityHolder.datapager"
                        columndefs="ctrl.vm.linkedEquityHolder.columndefs"
                        spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"

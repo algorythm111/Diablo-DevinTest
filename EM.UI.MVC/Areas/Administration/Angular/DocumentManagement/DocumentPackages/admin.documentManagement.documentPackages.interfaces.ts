@@ -44,9 +44,9 @@
         templateDocumentCounts: number;
         totalErrors: number;
 
-        packageTypeDetails: recipients.IEnumDetail<PackageType>;
-        statusDetails: recipients.IEnumDetail<PackageStatus>;
-        linkedTypeDetails: recipients.IEnumDetail<recipients.RecipientDynamicType>;
+        packageTypeDetails: IEnumDetail<PackageType>;
+        statusDetails: IEnumDetail<PackageStatus>;
+        linkedTypeDetails: IEnumDetail<recipients.RecipientDynamicType>;
     }
 
     export interface IPackageDetailDto extends IPackageBaseDto {
@@ -69,8 +69,8 @@
         equityHolderCode: string;
         relationship: string;
         equityHolderStatus: string;
-        hireDate: Date | string;
-        terminiationDate: Date | string;
+        hireDate: string;
+        terminationDate: string;
         jobTitle: string;
         department: string;
         experienceGroup: string;
@@ -80,11 +80,11 @@
 
     export interface IEnumDetailsProvider {
         PackageTypeLookup: {
-            [key: string]: recipients.IEnumDetail<PackageType>
+            [key: string]: IEnumDetail<PackageType>
         };
 
         PackageStatusLookup: {
-            [key: string]: recipients.IEnumDetail<PackageStatus>
+            [key: string]: IEnumDetail<PackageStatus>
         }
     }
 }

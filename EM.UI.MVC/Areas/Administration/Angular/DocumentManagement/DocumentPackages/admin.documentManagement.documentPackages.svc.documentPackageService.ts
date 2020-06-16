@@ -16,7 +16,8 @@
 
             }
             getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
-                return this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort );
+                let promise = this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort);
+                return promise;
             }
 
             getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto> {
