@@ -13,6 +13,8 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IDocumentManagementService
     {
+        decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
@@ -23,7 +25,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         void AttachPackageFiles(IList<Document> documents, HttpFileCollection files);

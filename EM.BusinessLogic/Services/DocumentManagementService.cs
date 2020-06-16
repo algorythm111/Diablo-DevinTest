@@ -77,6 +77,14 @@ namespace EM.BusinessLogic.Services
 
 
         #region link
+        public decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+        public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
@@ -129,11 +137,6 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId)
-        {
-            return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
-        }
-
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             var recipientId = _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
@@ -176,7 +179,7 @@ namespace EM.BusinessLogic.Services
                             Data = buffer,
                             FileName = file.FileName,
                             Name = file.FileName,
-                            Ordinal = (ushort)(documents.Select(x => x.Ordinal).DefaultIfEmpty().Max() + 1)
+                            DocumentIndex = (ushort)(documents.Select(x => x.DocumentIndex).DefaultIfEmpty().Max() + 1)
                         });
                         continue;
                     }

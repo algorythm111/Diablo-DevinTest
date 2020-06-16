@@ -82,7 +82,15 @@
             SignerRoleLookup: signerRoleLookup,
             AttachmentTypeLookup: attachmentTypeLookup,
             RecepientDynamicTypeLookup: {
-                [RecipientDynamicType.LinkedEquityHolders] : {
+                [RecipientDynamicType.LinkedCompanyContacts]: {
+                    description: "Linked Company Contacts",
+                    enum: RecipientDynamicType.LinkedCompanyContacts
+                },
+                [RecipientDynamicType.LinkedDistributionGroups]: {
+                    description: "Linked Distribution Groups",
+                    enum: RecipientDynamicType.LinkedDistributionGroups
+                },
+                [RecipientDynamicType.LinkedEquityHolders]: {
                     description: "Linked Equity Holders",
                     enum: RecipientDynamicType.LinkedEquityHolders
                 },

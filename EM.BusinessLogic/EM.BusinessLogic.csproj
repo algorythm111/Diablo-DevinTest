@@ -217,6 +217,7 @@
     <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
     <Compile Include="Brokers\Enums\TierScheduleType.cs" />
+    <Compile Include="Brokers\EquityHolderAccountAndAdvisorId.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
@@ -326,6 +327,8 @@
     <Compile Include="Documents\Enums\RecipientLinkType.cs" />
     <Compile Include="Documents\Enums\RecipientRole.cs" />
     <Compile Include="Documents\Enums\RecipientType.cs" />
+    <Compile Include="Documents\Links\CompanyContactLink.cs" />
+    <Compile Include="Documents\Links\DistributionGroupLink.cs" />
     <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />
     <Compile Include="Documents\Links\ExerciseLink.cs" />
     <Compile Include="Documents\Links\StockOptionLink.cs" />
@@ -344,6 +347,8 @@
     <Compile Include="Documents\DocPackages\PackageBase.cs" />
     <Compile Include="Documents\DocPackages\SeedCapitalAcceptancePackage.cs" />
     <Compile Include="Documents\DocPackages\SignaturePackage.cs" />
+    <Compile Include="Documents\Links\Validation\CompanyContactLinkValidator.cs" />
+    <Compile Include="Documents\Links\Validation\DistributionGroupLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\GrantPackageCodeLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\ExerciseLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\EquityHolderLinkValidator.cs" />
@@ -364,12 +369,10 @@
     <Compile Include="Documents\Queries\RecipientQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
-    <Compile Include="Documents\Recipients\DistributionGroupRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />
     <Compile Include="Documents\Recipients\IRecipient.cs" />
     <Compile Include="Documents\Recipients\RecipientBase.cs" />
     <Compile Include="Documents\Recipients\Validation\EquityHolderRecipientValidator.cs" />
-    <Compile Include="Documents\Recipients\Validation\DistributionGroupRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\CompanyContactRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\DynamicRecipientValidator.cs" />
     <Compile Include="Documents\Recipients\Validation\RecipientBaseValidator.cs" />
@@ -503,6 +506,9 @@
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
     <Compile Include="LongShares\CompanyLotToUpdate.cs" />
+    <Compile Include="LongShares\UtxLongSharesTransaction.cs" />
+    <Compile Include="LongShares\UtxLotTransactionRaw.cs" />
+    <Compile Include="LongShares\GetLongSharesForEquityHolderResult.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />

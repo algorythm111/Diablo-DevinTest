@@ -933,6 +933,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCoverResponseDTOProfile());
                 config.AddProfile(new ToLongShareOrderDto());
                 config.AddProfile(new ToLongSharesOrderSettingsDto());
+                config.AddProfile(new ToUtxLongSharesTransactionPptDto());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
@@ -950,6 +951,8 @@ namespace EM.Services.Mappings
                 //document management
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToDistributionGroupLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToEquityHolderLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToExerciseLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToGrantPackageCodeLinkProfile());
@@ -968,7 +971,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignaturePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToCompanyContactRecipientProfile());
-                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDistributionGroupRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToRecipientBase());

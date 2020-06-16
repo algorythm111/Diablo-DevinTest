@@ -5,5 +5,6 @@
         Sale,
         TransferIntoPartnerAccount,
         TransferOutOfPartnerAccount,
+        TransferIntoNewLot
     }
 }

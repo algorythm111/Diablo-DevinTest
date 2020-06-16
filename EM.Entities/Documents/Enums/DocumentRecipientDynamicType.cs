@@ -2,7 +2,9 @@
 {
     public enum DocumentRecipientDynamicType
     {
-        LinkedEquityHolders = 1,
+        LinkedCompanyContacts = 1,
+        LinkedDistributionGroups,
+        LinkedEquityHolders,
         LinkedGrantPackageCodes,
         LinkedGrants,
         LinkedPlans,

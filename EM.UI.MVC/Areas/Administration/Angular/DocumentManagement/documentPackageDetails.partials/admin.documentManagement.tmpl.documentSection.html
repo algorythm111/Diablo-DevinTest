@@ -13,7 +13,8 @@
                     <label for="documentUploadbtn" class="btn btn-primary btn-sm">
                         ADD DOCUMENT(S)
                     </label>
-                    <input id="documentUploadbtn" name="documentUploadbtn" type="file" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+                    <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
+                    <input id="documentUploadbtn" name="documentUploadbtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
                 </div>
             </div>
         </div>
@@ -70,7 +71,7 @@
                     <span class="icon icon-lg icon-add-file"></span>
                 </span>
             </label>
-            <input id="documentUpload" name="documentUpload" type="file" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+            <input id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
         </div>
 
     </div>

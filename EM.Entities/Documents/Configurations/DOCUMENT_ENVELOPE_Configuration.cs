@@ -10,6 +10,7 @@ namespace EM.Entities.Documents.Configurations
             HasKey(x => x.DOCUMENTENVELOPEID);
             HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_ENVELOPES).HasForeignKey(x => x.DOCUMENTPACKAGEID);
             HasRequired(x => x.DOCUMENT_PACKAGE_RELEASE).WithMany().HasForeignKey(x => x.DOCUMENTPACKAGERELEASEID);
+            Property(x => x.CREATEDBYUSERID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTENVELOPEID).HasPrecision(38, 0);
             Property(x => x.DocumentEnvelopeStatus).HasColumnName("DOCUMENTENVELOPESTATUSID").IsRequired();
             Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
