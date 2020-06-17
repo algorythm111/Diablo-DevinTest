@@ -6536,6 +6536,7 @@ namespace EM.Entities.Repositories
                 eqh.ProhibitOptionLongShares = (entity.ProhibitOptionLongShares ?? "N") == "Y";
                 eqh.ProhibitRsLongShares = (entity.ProhibitRsLongShares ?? "N") == "Y";
                 eqh.PayrollSiteId = entity.PayrollSiteId;
+                eqh.PayrollLocation = entity.PayrollLocation;
 
                 // date cleanup
                 if (eqh.DateOfBirth?.Year < 1910)
