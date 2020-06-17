@@ -366,7 +366,7 @@ namespace EM.BusinessLogic.Services
         }
         #endregion
 
-        #region envelop
+        #region envelope
         public (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyId,
             int packageId,
             int pageSize,

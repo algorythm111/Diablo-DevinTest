@@ -71,7 +71,6 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        //public HttpResponseMessage GetLinkedEquityHolders(int id)
         public HttpResponseMessage GetLinkedEquityHolders(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopes(this.SessionVars.CompanyID,
