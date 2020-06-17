@@ -37,7 +37,9 @@
         minWidth?: number;
         sort?: {
             direction: string;
-        }
+        };
+        enableCellEdit?: boolean;
+        enableColumnMenu?: boolean;
     }
 
     export interface IListPageServerFilter {
