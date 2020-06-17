@@ -6787,6 +6787,16 @@ namespace EM.Entities.Repositories
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });
+            }  
+            if (filters.ContainsKey("payrollLocation") && filters["payrollLocation"].Count > 0)
+            {
+                var searchItem = filters["payrollLocation"].FirstOrDefault();
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PAYROLLLOCATION",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
             }
             if (filters.ContainsKey("searchEquityholder"))
             {

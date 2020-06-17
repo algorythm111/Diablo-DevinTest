@@ -6090,6 +6090,16 @@ namespace EM.Entities.Repositories
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
                             });
+                            break;     
+                        case "PAYROLLLOCATION":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLLOCATION",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
                             break;
                         case "ELECTIONDATE":
                             {
