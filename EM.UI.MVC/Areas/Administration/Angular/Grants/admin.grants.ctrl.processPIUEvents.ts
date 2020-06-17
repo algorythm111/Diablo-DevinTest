@@ -64,11 +64,11 @@
             (): void;
         }
 
-        interface IRepurchaseGrid {
-            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
-            setCallingDataPagerFn: (directiveFn: () => void) => void;
-            callingDataPagerDirFn: () => void;
-        }
+        //interface IRepurchaseGrid {
+        //    dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
+        //    setCallingDataPagerFn: (directiveFn: () => void) => void;
+        //    callingDataPagerDirFn: () => void;
+        //}
 
         class GrantsProcessPiuEventsController implements ng.IController {
             columnDefsRS: any;
@@ -101,7 +101,13 @@
             defaultSort: ISort;
             
 
-            repurchaseGrid: IRepurchaseGrid;
+            //repurchaseGrid: IRepurchaseGrid;
+
+            actions: {
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
+                setCallingDataPagerFn: (directiveFn: () => void) => void;
+                callingDataPagerDirFn: () => void;
+            }
             
 
             constructor(private grantService: any,
@@ -164,8 +170,14 @@
                 this.defaultSort = { sortColumn: "grantDate", sortDescending: true };
 
 
-                this.repurchaseGrid = {
-                    dataPager: this.getDataPager.bind(this),
+                //this.repurchaseGrid = {
+                //    dataPager: this.getDataPager.bind(this),
+                //    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
+                //    callingDataPagerDirFn: null
+                //};
+
+                this.actions = {
+                    dataPager: this.dataPager.bind(this),
                     setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
                     callingDataPagerDirFn: null
                 };
@@ -191,11 +203,7 @@
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
 
-            setCallingDataPagerFn = (directiveFn: () => void): void => {
-                this.repurchaseGrid.callingDataPagerDirFn = directiveFn;
-            }
-
-            getDataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: IDictionary<string[]>, sort: ISort): any => {
+            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: IDictionary<string[]>, sort: ISort): any => {
                     filters = filters ? filters : this.defaultFilter;
                     sort = sort ? sort : this.defaultSort;
                     return this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
@@ -572,7 +580,7 @@
                 } else if (this.grantService.selectedEventType === 4) {
                     //this.dataPagerForRepurchase = this.getDataPager();
                     //this.dataPagerForRepurchase();
-                    this.repurchaseGrid.callingDataPagerDirFn();
+                    this.actions.callingDataPagerDirFn();
                 }
 
             } // it could be -1, if entity not found
@@ -703,6 +711,12 @@
 
             getDatesFromArray = (array): Date[] => {
                 return _.map(array, (item: string) => new Date(item));
+            }
+
+
+            private setCallingDataPagerFn(directiveFn: () => void): void {
+                //this.repurchaseGrid.callingDataPagerDirFn = directiveFn;
+                this.actions.callingDataPagerDirFn = directiveFn;
             }
 
         }

@@ -246,7 +246,7 @@
                             </list-page>
                         </div>
                         <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 && ctrl.grantService.selectedEventType === 4">
-                            <list-page name="Records"
+                            <!--<list-page name="Records"
                                        datapager="ctrl.repurchaseGrid.datapager"
                                        actionlist="ctrl.actionList"
                                        columndefs="ctrl.columnDefs"
@@ -257,6 +257,14 @@
                                        serverfilterpromise="ctrl.serverFilters"
                                        callingDataPager="ctrl.repurchaseGrid.setCallingDataPagerFn(theDirFn)"
                                        spinnerstatus="ctrl.spinner">
+                            </list-page>-->
+                            <list-page name="Records"
+                                       datapager="ctrl.actions.datapager"
+                                       actionlist="ctrl.actionList"
+                                       columndefs="ctrl.repurchaseOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       preventrowclick="true"
+                                       callingDataPager="ctrl.actions.setCallingDataPagerFn(theDirFn)">
                             </list-page>
                         </div>
                     </div>
