@@ -463,12 +463,12 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
-        private Func<IQueryable<LinkedEquityHolderDtoQuery>, IQueryable<LinkedEquityHolderDtoQuery>> GetlinkedEquityHolderSortAndFilter(Dictionary<string, List<string>> filter, SortDTO sortDto)
+        private Func<IQueryable<LinkedEquityHolderDtoQuery>, IQueryable<LinkedEquityHolderDtoQuery>> GetlinkedEquityHolderSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto)
         {
             return q =>
             {
                 IQueryable<LinkedEquityHolderDtoQuery> qF = q;
-                foreach (Expression<Func<LinkedEquityHolderDtoQuery, bool>> filter in this.GetLinkedEquityHolderFilters(filter))
+                foreach (Expression<Func<LinkedEquityHolderDtoQuery, bool>> filter in this.GetLinkedEquityHolderFilters(filterDictionary))
                 {
                     qF = qF.Where(filter);
                 }
