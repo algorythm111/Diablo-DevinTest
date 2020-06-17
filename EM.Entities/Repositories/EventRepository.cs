@@ -3064,6 +3064,14 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
+        public int CountAllPiuAwardsForRepurchase(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            predicate = predicate.And(a => a.COMPANYID == companyId);
+            var count = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Count();
+            return count;
+        }
+
         private List<InterimAward> QueryPiuAwardsForRepurchase(int pageSize, int page, Expression<Func<EMS_RS_AWARD, bool>> predicate, string sortColumn, bool sortDescending = false)
         {
             var awards = new List<InterimAward>();
@@ -3142,10 +3150,11 @@ namespace EM.Entities.Repositories
                     EquityholderStatus = ed.STATUSCODE,
                     EventType = "Repurchase",
                     StockOptionPlanName = plan.STOCKOPTIONPLANNAME
-                }).ToList();
+                });
+                
+            var materializedEntities =  entities.Sort(sortColumn, sortDescending).Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
-
-            entities.ForEach(entity =>
+            materializedEntities.ForEach(entity =>
             {
                 var interimAward = new InterimAward
                 {

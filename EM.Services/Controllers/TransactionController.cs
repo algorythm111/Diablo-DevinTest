@@ -1100,9 +1100,11 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
 
-            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, 1, 100);
+            var totalCount = _eventRepository.CountAllPiuAwardsForRepurchase(SessionVars.CompanyID, deserializedFilters);
+            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var dto = Mapper.Map<List<InterimAwardDTO>>(processAwards);
-            return Request.CreateResponse(dto);
+            var response = Request.CreateResponseMessage(dto, totalCount);
+            return response;
 
         }
 

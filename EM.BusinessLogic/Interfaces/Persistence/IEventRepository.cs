@@ -31,5 +31,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
 
         List<InterimAward> GetPiuAwardsForRepurchase(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
+        int CountAllPiuAwardsForRepurchase(int companyId, Dictionary<string, List<string>> filters = null);
     }
 }

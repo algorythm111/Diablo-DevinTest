@@ -7,7 +7,7 @@
             $parent: any;
         }
 
-        interface ProcessEventsFilters {
+        interface IProcessEventsFilters {
             grantNumber: number;
             vestDateStart: Date;
             vestDateEnd: Date;
@@ -31,7 +31,7 @@
         }
 
         interface IProcessInterimSelectedAward {
-            eventsFilters: ProcessEventsFilters;
+            eventsFilters: IProcessEventsFilters;
             overrideEventDate: Date;
             overrideTaxCompensationFmv: number;
             overrideWhtcFmv: number;
@@ -40,13 +40,34 @@
             awards: any[];
         }
 
-        interface GridOptions {
+        interface IGridOptions {
             data: any[];
             columnDefs: any[];
         }
 
+
         interface IDateHash {
             [details: string]: boolean;
+        }
+
+        interface ISort {
+            sortDescending: boolean;
+            sortColumn: string;
+        }
+
+        interface IDictionary<T> {
+            [key: string]: T;
+        }
+
+
+        interface ICallbackListPageRefresh {
+            (): void;
+        }
+
+        interface IRepurchaseGrid {
+            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
+            setCallingDataPagerFn: (directiveFn: () => void) => void;
+            callingDataPagerDirFn: () => void;
         }
 
         class GrantsProcessPiuEventsController implements ng.IController {
@@ -56,10 +77,10 @@
             noRecordsFound: boolean;
             isFilterDisabled: boolean;
             isViewClicked: boolean;
-            processEventsFilters: ProcessEventsFilters;
+            processEventsFilters: IProcessEventsFilters;
             processInterimSelectedAward: IProcessInterimSelectedAward;
-            gridOptions: GridOptions;
-            repurchaseOptions: GridOptions;
+            gridOptions: IGridOptions;
+            repurchaseOptions: IGridOptions;
             isUnsuspendedCheckboxDisabled: boolean;
             isUnsuspended: boolean;
             precision: number;
@@ -76,16 +97,19 @@
             useValidLabel: boolean;
             isPerformanceFactorDisabled: boolean;
 
-            //private callingDataPagerDirFn: () => any;
-            dataPagerForRepurchase: any;
+            defaultFilter: IDictionary<string[]>;
+            defaultSort: ISort;
+            
+
+            repurchaseGrid: IRepurchaseGrid;
+            
 
             constructor(private grantService: any,
                 private $scope: IProfitInterestControllerScope,
                 private uiAlertsService: IUiAlertsService,
                 private validationService: any,
                 private $localStorage: Storage,
-                private $uibModal: ng.ui.bootstrap.IModalService,
-                private $timeout: ng.ITimeoutService) {
+                private $uibModal: ng.ui.bootstrap.IModalService) {
                 this.todayDate = new Date();
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
@@ -137,6 +161,15 @@
                 this.gridOptions = { data: [], columnDefs: [] }
                 this.repurchaseOptions = { data: [], columnDefs: [] };
 
+                this.defaultSort = { sortColumn: "grantDate", sortDescending: true };
+
+
+                this.repurchaseGrid = {
+                    dataPager: this.getDataPager.bind(this),
+                    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
+                    callingDataPagerDirFn: null
+                };
+
                 this.$scope.$on('manualValidation',
                     value => {
                         if (angular.isDefined(value)) {
@@ -155,29 +188,18 @@
                         }
                     });
 
-
-                this.dataPagerForRepurchase = this.getDataPager();
-
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
 
-            setCallingDataPagerFn = (directiveFn): any => {
-                this.callingDataPagerDirFn = directiveFn;
+            setCallingDataPagerFn = (directiveFn: () => void): void => {
+                this.repurchaseGrid.callingDataPagerDirFn = directiveFn;
             }
 
-            getDataPager = () => {
-                return (pageSize, pageNum, asofDate, filters, sort) => {
-                    filters = filters === typeof undefined || filters === null ? {} : filters;
-                    asofDate = Date.now();
-                    sort = sort === typeof undefined || filters === null
-                        ? {
-                            sortColumn: "grantDate",
-                            sortDescending: true
-                        }
-                        : sort;
-                    return this.grantService.getRecordsForPiuEvents(pageSize, pageNum, filters, sort);
-                };
-            }
+            getDataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: IDictionary<string[]>, sort: ISort): any => {
+                    filters = filters ? filters : this.defaultFilter;
+                    sort = sort ? sort : this.defaultSort;
+                    return this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+            };
 
 
             generateEventGrid = () => {
@@ -185,658 +207,84 @@
 
                 if (this.grantService.selectedEventType === 0) { // PIU distribution
                     columns = [
-                        {
-                            field: 'name',
-                            displayName: 'NAME',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        }, // participant name
-                        {
-                            field: 'equityholderCode',
-                            displayName: 'PARTICIPANT ID',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardNumber',
-                            displayName: 'GRANT NUMBER',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardType',
-                            displayName: 'GRANT TYPE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardDate',
-                            displayName: 'GRANT DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'sharesGranted',
-                            displayName: 'SHARES GRANTED',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'number',
-                            cellClass: 'grid-align-number-right',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'eventType',
-                            displayName: 'EVENT TYPE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'vestDate',
-                            displayName: 'VESTING DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'numberOfEventShares',
-                            displayName: 'SHARES FOR EVENT',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'number',
-                            cellClass: 'grid-align-number-right',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'sharesGranted',
-                            displayName: 'SHARES GRANTED',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'number',
-                            cellClass: 'grid-align-number-right',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'grantAcceptanceReleaseDate',
-                            displayName: 'GRANT ACCEPTANCE RELEASE DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 250
-                        },
-                        {
-                            field: 'stockOptionPlanName',
-                            displayName: 'PLAN',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'text',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'relationship',
-                            displayName: 'RELATIONSHIP',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'equityholderStatus',
-                            displayName: 'PARTICIPANT STATUS',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 200
-                        },
-                        {
-                            field: 'grantPackageCode',
-                            displayName: 'GRANT PACKAGE CODE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 200
-                        },
-                        {
-                            field: 'country',
-                            displayName: 'COUNTRY',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'subsidiary',
-                            displayName: 'SUBSIDIARY',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'branch',
-                            displayName: 'BRANCH',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'labels',
-                            displayName: 'AWARD LABELS',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150,
-                            cellTemplate:
-                                '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>'
-                        }
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
+                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 },
+                        { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 },
+                        { field: 'grantPackageCode', displayName: 'GRANT PACKAGE CODE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 },
+                        { field: 'country', displayName: 'COUNTRY', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'subsidiary', displayName: 'SUBSIDIARY', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'branch', displayName: 'BRANCH', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
                     ];
 
                 } else if (this.grantService.selectedEventType === 1) { // Perf Banking
                     columns = [
-                        {
-                            field: 'name',
-                            displayName: 'NAME',
-                            visible: true,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        }, // participant name
-                        {
-                            field: 'equityholderCode',
-                            displayName: 'PARTICIPANT ID',
-                            visible: true,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardNumber',
-                            displayName: 'GRANT NUMBER',
-                            visible: true,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardType',
-                            displayName: 'GRANT TYPE',
-                            visible: true,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardDate',
-                            displayName: 'GRANT DATE',
-                            visible: true,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'beginDate',
-                            displayName: 'BEGIN DATE',
-                            visible: true,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'endDate',
-                            displayName: 'END DATE',
-                            visible: true,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'metricName',
-                            displayName: 'METRIC NAME',
-                            visible: true,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'eventTargetShares',
-                            displayName: 'EVENT TARGET SHARES',
-                            visible: true,
-                            enableColumnMenu: false,
-                            cellClass: 'grid-align-number-right-18',
-                            minWidth: 150,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'cancelledShares',
-                            displayName: 'SHARES TO CANCEL',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 150,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'incrementalShares',
-                            displayName: "INCREMENTAL SHARES",
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 200,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'actualPerformanceFactor',
-                            displayName: "ACTUAL PERFORMANCE FACTOR",
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 220,
-                            cellFilter: "number"
-                        },
-                        {
-                            field: 'factoredShares',
-                            displayName: "FACTORED SHARES",
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 150,
-                            cellFilter: this.grantService.formatShareNumber()
-                        }
+                        { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false, minWidth: 150 }, // participant name
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'beginDate', displayName: 'BEGIN DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'endDate', displayName: 'END DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', minWidth: 150 },
+                        { field: 'metricName', displayName: 'METRIC NAME', visible: true, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'cancelledShares', displayName: 'SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'incrementalShares', displayName: "INCREMENTAL SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'actualPerformanceFactor', displayName: "ACTUAL PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 220, cellFilter: "number" },
+                        { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() }
+
                     ];
-                } else if ([2, 3].indexOf(this.grantService.selectedEventType) >= 0
-                ) { // PIU Cash distributon and PIU Share distribution
+                } else if ([2, 3].indexOf(this.grantService.selectedEventType) >= 0) { // PIU Cash distributon and PIU Share distribution
 
                     columns = [
-                        {
-                            field: 'name',
-                            displayName: 'NAME',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        }, // participant name
-                        {
-                            field: 'equityholderCode',
-                            displayName: 'PARTICIPANT ID',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardNumber',
-                            displayName: 'GRANT NUMBER',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardType',
-                            displayName: 'GRANT TYPE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardDate',
-                            displayName: 'GRANT DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            headerCellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'stockOptionPlanName',
-                            displayName: 'PLAN',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'text',
-                            minWidth: 180
-                        },
-                        {
-                            field: 'relationship',
-                            displayName: 'RELATIONSHIP',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'equityholderStatus',
-                            displayName: 'PARTICIPANT STATUS',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 200
-                        },
-                        {
-                            field: 'vestDate',
-                            displayName: 'VESTING DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'grantAcceptanceReleaseDate',
-                            displayName: 'GRANT ACCEPTANCE RELEASE DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 250
-                        },
-                        {
-                            field: 'sharesGranted',
-                            displayName: 'TARGET SHARES AWARDED',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 280,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'eventTargetShares',
-                            displayName: 'TARGET SHARES SCHEDULED TO VEST',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 280,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'performanceFactor',
-                            displayName: "PERFORMANCE FACTOR",
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 150,
-                            cellFilter: "number"
-                        },
-                        {
-                            field: 'cancelledShares',
-                            displayName: 'NO. OF SHARES TO CANCEL',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 150,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'incrementalShares',
-                            displayName: "NO. OF INCREMENTAL SHARES",
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 200,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'sharesToEarn',
-                            displayName: "NO. OF SHARES TO BE EARNED AND VESTING",
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: "number",
-                            cellClass: "grid-align-number-right-18",
-                            headerCellClass: "grid-align-right",
-                            minWidth: 280,
-                            cellFilter: this.grantService.formatShareNumber()
-                        },
-                        {
-                            field: 'grantPackageCode',
-                            displayName: 'GRANT PACKAGE CODE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 200
-                        },
-                        {
-                            field: 'country',
-                            displayName: 'COUNTRY',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'subsidiary',
-                            displayName: 'SUBSIDIARY',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'branch',
-                            displayName: 'BRANCH',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'labels',
-                            displayName: 'AWARD LABELS',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150,
-                            cellTemplate:
-                                '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>'
-                        }
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 180 },
+                        { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 },
+                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
+                        { field: 'sharesGranted', displayName: 'TARGET SHARES AWARDED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'eventTargetShares', displayName: 'TARGET SHARES SCHEDULED TO VEST', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'performanceFactor', displayName: "PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: "number" },
+                        { field: 'cancelledShares', displayName: 'NO. OF SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'incrementalShares', displayName: "NO. OF INCREMENTAL SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'sharesToEarn', displayName: "NO. OF SHARES TO BE EARNED AND VESTING", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'grantPackageCode', displayName: 'GRANT PACKAGE CODE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 },
+                        { field: 'country', displayName: 'COUNTRY', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'subsidiary', displayName: 'SUBSIDIARY', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'branch', displayName: 'BRANCH', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
                     ];
                 } else if (this.grantService.selectedEventType === 4) {
                     columns = [
-                        {
-                            field: 'name',
-                            displayName: 'NAME',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        }, // participant name
-                        {
-                            field: 'equityholderCode',
-                            displayName: 'PARTICIPANT ID',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardNumber',
-                            displayName: 'GRANT NUMBER',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardType',
-                            displayName: 'GRANT TYPE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'awardDate',
-                            displayName: 'GRANT DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'sharesGranted',
-                            displayName: 'SHARES GRANTED',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'number',
-                            cellClass: 'grid-align-number-right',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'eventType',
-                            displayName: 'EVENT TYPE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'vestDate',
-                            displayName: 'VESTING DATE',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: 'date:"MM/dd/yyyy"',
-                            type: 'date',
-                            cellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150
-                        },
-                        {
-                            field: 'numberOfEventShares',
-                            displayName: 'SHARES FOR EVENT',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'number',
-                            cellClass: 'grid-align-number-right',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'sharesGranted',
-                            displayName: 'SHARES GRANTED',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'number',
-                            cellClass: 'grid-align-number-right',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'stockOptionPlanName',
-                            displayName: 'PLAN',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            type: 'text',
-                            minWidth: 150
-                        },
-                        {
-                            field: 'relationship',
-                            displayName: 'RELATIONSHIP',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 150
-                        },
-                        {
-                            field: 'equityholderStatus',
-                            displayName: 'PARTICIPANT STATUS',
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            filter: { type: 'select' },
-                            minWidth: 200
-                        }
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 },
+                        { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 }
                     ];
                 }
 
@@ -845,7 +293,6 @@
                 } else {
                     this.repurchaseOptions.columnDefs = columns;
                 }
-
 
             };
 
@@ -1123,10 +570,9 @@
                         this.grantService.isInitialized.intialized = true;
                     });
                 } else if (this.grantService.selectedEventType === 4) {
-                    this.$timeout(() => {
-                        this.dataPagerForRepurchase = this.getDataPager();
-                        this.callingDataPagerDirFn();
-                    });
+                    //this.dataPagerForRepurchase = this.getDataPager();
+                    //this.dataPagerForRepurchase();
+                    this.repurchaseGrid.callingDataPagerDirFn();
                 }
 
             } // it could be -1, if entity not found
@@ -1262,7 +708,7 @@
         }
 
         angular.module("admin.grants")
-            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal", "$timeout",
-                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $timeout) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $timeout)]);
+            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal",
+                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal)]);
     })();
 }
