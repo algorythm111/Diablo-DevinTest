@@ -5,9 +5,9 @@ namespace EM.BusinessLogic.Taxes.Enums
     // see ems_rs_tax_event_type
     public enum TaxEventType
     {
-        [Description("CRSU Payout with Release")]
+        [Description("Cash Payout Time Based")]
         CRSUPayoutWithRelease,
-        [Description("CPSU Payout with Release")]
+        [Description("Cash Payout Performance Based")]
         CPSUPayoutWithRelease,
         [Description("Deferred Release")]
         DeferredRelease,

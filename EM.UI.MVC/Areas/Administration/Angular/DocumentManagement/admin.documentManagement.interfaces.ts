@@ -6,7 +6,14 @@
         categoryId: number,
         fileData: any,
         useMergeTags: boolean,
-        documentIndex: number
+        documentIndex: number,
+        size: number
+    }
+
+    interface IFile {
+        size: number,
+        name: string,
+        lastModified: number,
     }
 
     interface IAddSignerResult {
