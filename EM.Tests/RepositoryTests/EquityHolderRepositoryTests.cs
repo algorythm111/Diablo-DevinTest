@@ -2738,7 +2738,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("TestCategory", "DevTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FindByQualifier()
         {
             var eqHolderId = EquityHolderRepository.FindIdByQualifier(106371, new EquityHolderQualifier
@@ -2754,7 +2754,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("TestCategory", "DevTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FindByQualifier_MultipleMatches()
         {
             var eqHolderId = EquityHolderRepository.FindIdByQualifier(153928, new EquityHolderQualifier
