@@ -27,6 +27,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Runtime.Remoting;
 using System.Web;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
@@ -47,6 +48,7 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
         private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
         private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
+        private readonly LazyEnumLookup<EnvelopeStatus> _envelopeStatusLookup = new LazyEnumLookup<EnvelopeStatus>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
 
@@ -405,20 +407,20 @@ namespace EM.BusinessLogic.Services
             (int filterCount, List<LinkedEquityHolderDtoQuery> equityHoldersLinks) = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
                 s => new LinkedEquityHolderDtoQuery
                 {
-                    DepartmentId = s.EquityHolder.Department,
+                    Department = s.EquityHolder.Department,
                     Email = s.EquityHolder.Email,
                     EquityHolderCode = s.EquityHolder.EquityHolderCode,
                     EquityHolderStatus = s.EquityHolder.EquityHolderStatus,
-                    ExperienceGroupId = s.EquityHolder.ExperienceGroup,
+                    ExperienceGroup = s.EquityHolder.ExperienceGroup,
                     FirstName = s.EquityHolder.FirstName,
                     HireDate = s.EquityHolder.HireDate,
                     HomeCellPhone = s.EquityHolder.HomeCellPhone,
                     Id = s.EquityHolder.Id,
-                    JobTitleId = s.EquityHolder.JobTitle,
+                    JobTitle = s.EquityHolder.JobTitle,
                     LastName = s.EquityHolder.LastName,
                     MiddleName = s.EquityHolder.MiddleName,
                     RelationshipToCompany = s.EquityHolder.RelationshipToCompany,
-                    SubsidiaryId = s.EquityHolder.Subsidiary,
+                    Subsidiary = s.EquityHolder.Subsidiary,
                     TerminationDate = s.EquityHolder.TerminationDate,
                     Status = package.PackageType == PackageType.Distribution ?
                         (package.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released) :
@@ -429,27 +431,28 @@ namespace EM.BusinessLogic.Services
                     StatusDate = package.PackageType == PackageType.Distribution ?
                         (package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate) :
                         s.EnvelopeStatusLastModDateTime
-                }, this.GetlinkedEquityHolderSortAndFilter(filter, sortDto),
+                },
+                this.GetlinkedEquityHolderSortAndFilter(filter, sortDto),
                 page,
                 pageSize);
 
             var dtos = equityHoldersLinks.Select(l => new LinkedEquityHolderEnvelopeDTO()
             {
-                Department = l.DepartmentId,
+                Department = l.Department,
                 DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
                 EquityHolderCode = l.EquityHolderCode,
                 EquityHolderId = l.Id,
                 EquityHolderStatus = _equityHolderEnumTranslator.TranslateEquityHolderStatus(l.EquityHolderStatus).ToString(),
-                ExperienceGroup = l.ExperienceGroupId,
+                ExperienceGroup = l.ExperienceGroup,
                 FirstName = l.FirstName,
                 HireDate = l.HireDate,
-                JobTitle = l.JobTitleId,
+                JobTitle = l.JobTitle,
                 LastName = l.LastName,
                 MiddleName = l.MiddleName,
                 RelationshipToCompany = _equityHolderEnumTranslator.TranslateEquityHolderRelationship(l.RelationshipToCompany).ToString(),
                 Status = l.Status.ToString(),
                 StatusDate = l.StatusDate,
-                Subsidiary = l.SubsidiaryId,
+                Subsidiary = l.Subsidiary,
                 TerminationDate = l.TerminationDate
             })
                 .ToList();
@@ -459,8 +462,161 @@ namespace EM.BusinessLogic.Services
 
         private Func<IQueryable<LinkedEquityHolderDtoQuery>, IQueryable<LinkedEquityHolderDtoQuery>> GetlinkedEquityHolderSortAndFilter(Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
-            return q => q
-                .OrderBy(e => e.SubsidiaryId);
+            return q =>
+            {
+                IQueryable<LinkedEquityHolderDtoQuery> qF = q;
+                foreach (Expression<Func<LinkedEquityHolderDtoQuery, bool>> filter in this.GetLinkedEquityHolderFilters(filter))
+                {
+                    qF = qF.Where(filter);
+                }
+
+                return this.GetLinkedEquityholderSort(sortDto)(qF);
+            };
+        }
+
+        private List<Expression<Func<LinkedEquityHolderDtoQuery, bool>>> GetLinkedEquityHolderFilters(Dictionary<string, List<string>> filter)
+        {
+            return GetFilters().ToList();
+            IEnumerable<Expression<Func<LinkedEquityHolderDtoQuery, bool>>> GetFilters()
+            {
+                if (filter == null)
+                {
+                    yield break;
+                }
+
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.Department), out List<string> departments) && departments.Any())
+                {
+                    yield return e => departments.Contains(e.Department);
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode), out List<string> equityHolderCodes) && equityHolderCodes.Any())
+                {
+                    string code = equityHolderCodes.First().ToUpper();
+                    yield return e => e.EquityHolderCode.ToUpper().Contains(code);
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup), out List<string> experienceGroups) && experienceGroups.Any())
+                {
+                    yield return e => experienceGroups.Contains(e.ExperienceGroup);
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.DisplayName), out List<string> displayNames) && displayNames.Any())
+                {
+                    string displayName = displayNames.First().ToUpper();
+                    string[] nameParts = displayName.Split(',');
+                    string firstPart = nameParts.ElementAtOrDefault(0)?.Trim().ToUpper();
+                    string secondPart = nameParts.ElementAtOrDefault(1)?.Trim().ToUpper();
+                    string thirdPart = nameParts.ElementAtOrDefault(2)?.Trim().ToUpper();
+                    if (thirdPart == null && secondPart == null)
+                    {
+                        yield return e => e.LastName.ToUpper().Contains(firstPart) || e.FirstName.ToUpper().Contains(firstPart) || e.MiddleName.ToUpper().Contains(firstPart);
+                    }
+                    else if (thirdPart == null)
+                    {
+                        yield return e => (e.LastName.ToUpper().EndsWith(firstPart) && e.FirstName.ToUpper().StartsWith(secondPart)) ||
+                            (e.FirstName.ToUpper().EndsWith(firstPart) && e.MiddleName.ToUpper().StartsWith(secondPart));
+                    }
+                    else
+                    {
+                        yield return e => e.LastName.ToUpper().EndsWith(firstPart) && e.FirstName.ToUpper() == secondPart && e.MiddleName.ToUpper().StartsWith(thirdPart);
+                    }
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any())
+                {
+                    (DateTime start, DateTime end) = this.ParseDateFilter(hireDates);
+                    yield return e => start <= e.HireDate && e.HireDate <= end;
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), out List<string> jobTitles) && jobTitles.Any())
+                {
+                    yield return e => jobTitles.Contains(e.JobTitle);
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany), out List<string> relationships) && relationships.Any())
+                {
+                    yield return e => relationships.Contains(e.RelationshipToCompany);
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus), out List<string> equityHolderStatus) && equityHolderStatus.Any())
+                {
+                    yield return e => equityHolderStatus.Contains(e.EquityHolderStatus);
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary), out List<string> subsidiaries) && subsidiaries.Any())
+                {
+                    yield return e => subsidiaries.Contains(e.Subsidiary);
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any())
+                {
+                    (DateTime start, DateTime end) = this.ParseDateFilter(terminationDates);
+                    yield return e => start <= e.TerminationDate && e.TerminationDate <= end;
+                }
+                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.Status), out List<string> envelopeStatuses) && envelopeStatuses.Any())
+                {
+                    var statuses = envelopeStatuses.Select(s => _envelopeStatusLookup.Value[s.ToUpper()])
+                        .ToList();
+                    yield return e => statuses.Contains(e.Status);
+                }
+                if(TryGet(nameof(LinkedEquityHolderDtoQuery.StatusDate), out List<string> statusDates) && statusDates.Any())
+                {
+                    (DateTime start, DateTime end) = this.ParseDateFilter(terminationDates);
+                    yield return e => start <= e.StatusDate && e.StatusDate <= end;
+                }
+            }
+
+            bool TryGet(string property, out List<string> values)
+            {
+                return filter.TryGetValue(property.FormatCamelCase(), out values);
+            }
+        }
+
+        private Func<IQueryable<LinkedEquityHolderDtoQuery>, IQueryable<LinkedEquityHolderDtoQuery>> GetLinkedEquityholderSort(SortDTO sortDto)
+        {
+            if (sortDto == null)
+            {
+                return d => d.OrderBy(e => e.Id);
+            }
+
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.Department))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.Department) : q.OrderBy(e => e.Department);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.DisplayName))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.LastName)
+                    .ThenByDescending(e => e.FirstName)
+                    .ThenBy(e => e.MiddleName)
+                : q.OrderBy(e => e.LastName)
+                    .ThenBy(e => e.FirstName)
+                    .ThenBy(e => e.MiddleName);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.EquityHolderCode) : q.OrderBy(e => e.EquityHolderCode);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.ExperienceGroup) : q.OrderBy(e => e.ExperienceGroup);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.HireDate))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.HireDate) : q.OrderBy(e => e.HireDate);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.JobTitle))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.JobTitle) : q.OrderBy(e => e.JobTitle);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.RelationshipToCompany) : q.OrderBy(e => e.RelationshipToCompany);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.EquityHolderStatus) : q.OrderBy(e => e.EquityHolderStatus);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.Subsidiary) : q.OrderBy(e => e.Subsidiary);
+            }
+            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate))
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.TerminationDate) : q.OrderBy(e => e.TerminationDate);
+            }
+
+            return d => d.OrderBy(e => e.Id);
         }
         #endregion
 
@@ -674,204 +830,6 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        private Func<IQueryable<LinkedEquityHolderEnvelopeDTO>, IQueryable<LinkedEquityHolderEnvelopeDTO>> GetLinkedEquityHolderSort(SortDTO sortDto)
-        {
-            if (sortDto == null)
-            {
-                return d => d.OrderBy(e => e.DisplayName);
-            }
-
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.Department))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.Department) : q.OrderBy(e => e.Department);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.DisplayName))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.DisplayName) : q.OrderBy(e => e.DisplayName);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.EquityHolderCode) : q.OrderBy(e => e.EquityHolderCode);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.ExperienceGroup) : q.OrderBy(e => e.ExperienceGroup);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.HireDate))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.HireDate) : q.OrderBy(e => e.HireDate);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.JobTitle))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.JobTitle) : q.OrderBy(e => e.JobTitle);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.RelationshipToCompany) : q.OrderBy(e => e.RelationshipToCompany);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.EquityHolderStatus) : q.OrderBy(e => e.EquityHolderStatus);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.Subsidiary) : q.OrderBy(e => e.Subsidiary);
-            }
-            if (sortDto.SortColumn == nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate))
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.TerminationDate) : q.OrderBy(e => e.TerminationDate);
-            }
-
-            return d => d.OrderBy(e => e.DisplayName);
-        }
-
-        private List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>> GetLinkedEquityHolderFilters(Dictionary<string, List<string>> filter)
-        {
-            return GetFilters().ToList();
-            IEnumerable<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>> GetFilters()
-            {
-                if (filter == null)
-                {
-                    yield break;
-                }
-
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.Department), out List<string> departments) && departments.Any())
-                {
-                    //yield return e => departments.Contains(e.DepartmentId);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode), out List<string> equityHolderCodes) && equityHolderCodes.Any())
-                {
-                    string code = equityHolderCodes.First().ToUpper();
-                    yield return e => e.EquityHolderCode.ToUpper().Contains(code);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup), out List<string> experienceGroups) && experienceGroups.Any())
-                {
-                    //yield return e => experienceGroups.Contains(e.ExperienceGroupId);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.DisplayName), out List<string> displayNames) && displayNames.Any())
-                {
-                    string displayName = displayNames.First().ToUpper();
-                    yield return e => e.DisplayName.ToUpper().Contains(displayName);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any())
-                {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(hireDates);
-                    yield return e => start <= e.HireDate && e.HireDate <= end;
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), out List<string> jobTitles) && jobTitles.Any())
-                {
-                    //yield return e => jobTitles.Contains(e.JobTitleId);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany), out List<string> relationships) && relationships.Any())
-                {
-                    yield return e => relationships.Contains(e.RelationshipToCompany);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus), out List<string> statuses) && statuses.Any())
-                {
-                    yield return e => statuses.Contains(e.EquityHolderStatus);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary), out List<string> subsidiaries) && subsidiaries.Any())
-                {
-                    //yield return e => subsidiaries.Contains(e.SubsidiaryId);
-                }
-                if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any())
-                {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(terminationDates);
-                    yield return e => start <= e.TerminationDate && e.TerminationDate <= end;
-                }
-            }
-
-            bool TryGet(string property, out List<string> values)
-            {
-                return filter.TryGetValue(property.FormatCamelCase(), out values);
-            }
-        }
-
-        //private Func<IQueryable<LinkedEquityHolderQuery>, IQueryable<LinkedEquityHolderEnvelopeDTO>> GetLinkedEnvelopesQuery(PackageDtoQuery package)
-        //{
-        //    Expression<Func<EnvelopeQuery, EnvelopeQueryDto>> envelopeQuery = this.GetEnvelopeQuery();
-        //    return query => query
-        //    .Select(eq => new
-        //    {
-        //        Query = eq,
-        //        DistributionRecipients = eq.CompanyContacts.SelectMany(cc => cc.DistributionGroups.Select(dg => new
-        //        {
-        //            CompanyContact = cc,
-        //            DistributionGroupId = dg.Id,
-        //        }))
-        //        .Join(eq.PackageDistributionGroupRecipients, cc => cc.DistributionGroupId, r => r.DistributionGroupId, (cc, r) => new
-        //        {
-        //            CompanyContact = cc.CompanyContact,
-        //            AuthType = r.AuthType
-        //        })
-        //        .AsQueryable()
-        //    })
-        //    .Select(eq => new
-        //    {
-        //        EquityHolderId = eq.Query.EquityHolderId,
-        //        FirstName = eq.Query.FirstName,
-        //        MiddleName = eq.Query.MiddleName,
-        //        LastName = eq.Query.LastName,
-        //        EquityHolderCode = eq.Query.EquityHolderCode,
-        //        HireDate = eq.Query.HireDate,
-        //        Relationship = eq.Query.Relationship,
-        //        EquityHolderStatus = eq.Query.EquityHolderStatus,
-        //        DisplayName = eq.Query.LastName + ", " + eq.Query.FirstName + " " + eq.Query.MiddleName,
-        //        Department = eq.Query.Departments.FirstOrDefault(d => d.AsOfDate == eq.Query.Departments.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-        //        ExperienceGroup = eq.Query.ExperienceGroups.FirstOrDefault(eg => eg.AsOfDate == eq.Query.ExperienceGroups.Where(eg1 => eg1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-        //        JobTitle = eq.Query.JobTitles.FirstOrDefault(d => d.AsOfDate == eq.Query.JobTitles.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-        //        Subsidiary = eq.Query.Subsidiaries.FirstOrDefault(d => d.AsOfDate == eq.Query.Subsidiaries.Where(d1 => d1.AsOfDate < DateTime.Now).Max(d1 => d1.AsOfDate)).Value,
-        //        TerminationDate = eq.Query.TerminationDate,
-        //        PackageRecipients = eq.Query.PackageCompanyContactRecipients.Select(cr => new
-        //        {
-        //            Email = cr.CompanyContact.CompanyContactInfo == null ? cr.CompanyContact.EquityHolder.Email : cr.CompanyContact.CompanyContactInfo.EmailAddress,
-        //            Cell = cr.CompanyContact.CompanyContactInfo == null ? cr.CompanyContact.EquityHolder.HomeCellPhone : cr.CompanyContact.CompanyContactInfo.CellPhone,
-        //            AuthType = cr.AuthType,
-        //        }).Union(eq.Query.PackageEquityHolderRecipients.Select(eqr => new
-        //        {
-        //            Email = eqr.EquityHolder.Email,
-        //            Cell = eqr.EquityHolder.HomeCellPhone,
-        //            AuthType = eqr.AuthType
-        //        })).Union(eq.DistributionRecipients.Select(dr => new
-        //        {
-        //            Email = dr.CompanyContact.CompanyContactInfo == null ? dr.CompanyContact.EquityHolder.Email : dr.CompanyContact.CompanyContactInfo.EmailAddress,
-        //            Cell = dr.CompanyContact.CompanyContactInfo == null ? dr.CompanyContact.EquityHolder.HomeCellPhone : dr.CompanyContact.CompanyContactInfo.CellPhone,
-        //            AuthType = dr.AuthType
-        //        })).AsQueryable(),
-        //        PackageEnvelopeRecipients = eq.Query.PackageEnvelopes.SelectMany(e => e.Recipients.Select(r => new
-        //        {
-        //            e.Status,
-        //            e.StatusLastModDateTime,
-        //            r.EquityHolderId
-        //        })).AsQueryable()
-        //    })
-        //    .Select(a => new LinkedEquityHolderEnvelopeQueryDTO()
-        //    {
-        //        Department = a.Department,
-        //        DisplayName = a.DisplayName,
-        //        EnvelopeStatus = package.PackageType == PackageType.Distribution ?
-        //            package.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released :
-        //            a.PackageEnvelopeRecipients.Any(per => per.EquityHolderId == a.EquityHolderId) ?
-        //                a.PackageEnvelopeRecipients.Where(per => per.EquityHolderId == a.EquityHolderId).OrderBy(per => per.Status == EnvelopeStatus.Voided ? 1 : 0).FirstOrDefault().Status :
-        //                a.PackageRecipients.Any(pr => string.IsNullOrEmpty(pr.Email) || (pr.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(pr.Cell))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending,
-        //        EquityHolderCode = a.EquityHolderCode,
-        //        EquityHolderStatus = a.EquityHolderStatus,
-        //        ExperienceGroup = a.ExperienceGroup,
-        //        FirstName = a.FirstName,
-        //        HireDate = a.HireDate,
-        //        JobTitle = a.JobTitle,
-        //        LastName = a.LastName,
-        //        MiddleName = a.MiddleName,
-        //        Relationship = a.Relationship,
-        //        //Status = a.EquityHolderStatus
-        //        StatusDate = package.PackageType == PackageType.Distribution ?
-        //            package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate :
-        //            a.PackageEnvelopeRecipients.Any() ? (DateTime?)a.PackageEnvelopeRecipients.Max(per => per.StatusLastModDateTime) : null,
-        //        Subsidiary = a.Subsidiary,
-        //        TerminationDate = a.TerminationDate
-        //    }).AsQueryable();
-        //}
-
         private (DateTime start, DateTime end) ParseDateFilter(List<string> filterVals)
         {
             string startStr = filterVals.ElementAtOrDefault(0);
@@ -926,30 +884,30 @@ namespace EM.BusinessLogic.Services
 
         internal class RecipientQuery
         {
-            public RecipientAuth AuthType { get; internal set; }
-            public string Email { get; internal set; }
-            public string Cell { get; internal set; }
+            public RecipientAuth AuthType { get; set; }
+            public string Email { get; set; }
+            public string Cell { get; set; }
         }
 
         internal class LinkedEquityHolderDtoQuery
         {
-            public string DepartmentId { get; internal set; }
-            public string Email { get; internal set; }
-            public string EquityHolderCode { get; internal set; }
-            public string EquityHolderStatus { get; internal set; }
-            public string ExperienceGroupId { get; internal set; }
-            public string FirstName { get; internal set; }
-            public DateTime? HireDate { get; internal set; }
-            public string HomeCellPhone { get; internal set; }
-            public int Id { get; internal set; }
-            public string JobTitleId { get; internal set; }
-            public string LastName { get; internal set; }
-            public string MiddleName { get; internal set; }
-            public string RelationshipToCompany { get; internal set; }
-            public string SubsidiaryId { get; internal set; }
-            public DateTime? TerminationDate { get; internal set; }
+            public string Department { get; set; }
+            public string Email { get; set; }
+            public string EquityHolderCode { get; set; }
+            public string EquityHolderStatus { get; set; }
+            public string ExperienceGroup { get; set; }
+            public string FirstName { get; set; }
+            public DateTime? HireDate { get; set; }
+            public string HomeCellPhone { get; set; }
+            public int Id { get; set; }
+            public string JobTitle { get; set; }
+            public string LastName { get; set; }
+            public string MiddleName { get; set; }
+            public string RelationshipToCompany { get; set; }
+            public string Subsidiary { get; set; }
+            public DateTime? TerminationDate { get; set; }
             public EnvelopeStatus Status { get; set; }
-            public DateTime? StatusDate { get; internal set; }
+            public DateTime? StatusDate { get; set; }
         }
     }
 }
