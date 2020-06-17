@@ -391,6 +391,7 @@ namespace EM.Entities.Repositories
             {
                 taxId = taxId.Substring(taxId.Length - 4);
             }
+            // accounting for rogue time in the timestamp
             var startDate = qualifier.DateOfBirth.Date;
             var endDate = qualifier.DateOfBirth.AddDays(1).Date;
 
@@ -404,18 +405,18 @@ namespace EM.Entities.Repositories
                         l.postalcode,
                         ROW_NUMBER() OVER (PARTITION BY l.equityholderid ORDER BY l.asofdate DESC) dateRank
                       FROM ems_equityholder e
-                      LEFT OUTER JOIN ems_equityholder_location l ON
-                          l.equityholderid = e.equityholderid AND
-                          l.locationtypecode = 'R' AND
-                          l.asofdate <= :asOfDate
+                      INNER JOIN ems_equityholder_location l ON
+                          l.equityholderid = e.equityholderid
                       WHERE e.companyid = :companyId
                         AND e.dateofbirth IS NOT NULL
                         AND e.taxid IS NOT NULL
                         AND {taxIdFilter} = :taxId
                         AND e.dateofbirth >= :startdate
                         AND e.dateofbirth < :enddate
+                        AND l.locationtypecode = 'R'
+                        AND l.asofdate <= :asOfDate
                     ) x
-                    WHERE x.dateRank = 1 AND x.postalcode IS NOT NULL", qualifier.AsOfDate, companyId, taxId, startDate, endDate)
+                    WHERE x.dateRank = 1 AND x.postalcode IS NOT NULL", companyId, taxId, startDate, endDate, qualifier.AsOfDate)
                 .ToArray()          // materialize collection of matching equity holders and their most recent res postal codes
                 .Where(x => !string.IsNullOrEmpty(x.PostalCode) &&
                     (qualifier.CaseInsensitive ? x.PostalCode.ToUpper() : x.PostalCode).StartsWith(postalCode))
@@ -429,8 +430,7 @@ namespace EM.Entities.Repositories
             }
             if (count > 1)
             {
-                // TODO PII last 4 ssn
-                Log.Warn($"Equity holder qualifier collision (Colliding IDs: {string.Join(",", matchingEqHolderIds.Select(x => x.ToString()))}, Qualifier: {JsonConvert.SerializeObject(qualifier)})");
+                Log.Error($"Equity holder qualifier collision (Colliding IDs: {string.Join(",", matchingEqHolderIds.Select(x => x.ToString()))})");
             }
 
             return null;
