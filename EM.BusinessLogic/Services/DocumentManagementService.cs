@@ -381,19 +381,19 @@ namespace EM.BusinessLogic.Services
             bool invalidRecipient = _documentManagementRepository.GetPackageRecipients(companyId, packageId,
                  1,
                  1,
-                 eqh => new
+                 eqh => new RecipientQuery()
                  {
                      AuthType = eqh.AuthType,
                      Email = eqh.EquityHolder.Email,
                      Cell = eqh.EquityHolder.HomeCellPhone
                  },
-                 eqh => new
+                 eqh => new RecipientQuery()
                  {
                      AuthType = eqh.AuthType,
                      Email = eqh.EquityHolder.Email,
                      Cell = eqh.EquityHolder.HomeCellPhone
                  },
-                 cc => new
+                 cc => new RecipientQuery()
                  {
                      AuthType = cc.AuthType,
                      Email = cc.ContactInfo.EmailAddress,
@@ -922,6 +922,13 @@ namespace EM.BusinessLogic.Services
             public int TotalEnvelopeCount { get; set; }
             public bool? PublicToParticipantPortal { get; set; }
             public decimal Id { get; set; }
+        }
+
+        internal class RecipientQuery
+        {
+            public RecipientAuth AuthType { get; internal set; }
+            public string Email { get; internal set; }
+            public string Cell { get; internal set; }
         }
 
         internal class LinkedEquityHolderDtoQuery
