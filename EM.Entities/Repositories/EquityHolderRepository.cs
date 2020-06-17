@@ -5288,6 +5288,7 @@ namespace EM.Entities.Repositories
                 case "equityHolderCompanyInfo.suspendAwardVestUponTerm": return "SuspendVestOnTerm";
                 case "equityHolderCompanyInfo.ownershipPercent": return "OwnershipPercent";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "payrollLocation": return "PAYROLLLOCATION";
                 case "prohibitEsppLongShares": return "ProhibitEsppLongShares";
                 case "prohibitOptionLongShares": return "ProhibitOptionLongShares";
                 case "prohibitRsLongShares": return "ProhibitRsLongShares";
