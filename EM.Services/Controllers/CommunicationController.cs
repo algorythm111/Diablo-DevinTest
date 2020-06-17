@@ -26,6 +26,7 @@ using System.Threading.Tasks;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
+using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.Services.Controllers
 {
@@ -39,6 +40,7 @@ namespace EM.Services.Controllers
         private readonly ICommunicationRepository _communicationRepository;
         private readonly INotificationRepository _notificationRepository;
         private readonly IWorkflowRepository _workflowRepository;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
 
         /// <summary>
         /// Default ctor with DI
@@ -46,11 +48,12 @@ namespace EM.Services.Controllers
         /// <param name="communicationRepository"></param>
         /// <param name="notificationRepository"></param>
         /// <param name="workflowRepository"></param>
-        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository)
+        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository, IDocumentManagementRepository documentManagementRepository)
         {
             _communicationRepository = communicationRepository;
             _notificationRepository = notificationRepository;
             _workflowRepository = workflowRepository;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         #region online grant communication center
@@ -319,15 +322,22 @@ namespace EM.Services.Controllers
                 {
                     if (optionGrantTypes.Contains(grantType))
                     {
-                        document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
-                            "o", grantId, SessionVars.CompanyID);
+                        //document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
+                          //  "o", grantId, SessionVars.CompanyID);
                     }
                     else
                     {
-                        document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
-                            "r", grantId, SessionVars.CompanyID);
+                        //document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
+                         //   "r", grantId, SessionVars.CompanyID);
                     }
-                }
+
+                    EM.BusinessLogic.Documents.Document document1 = new BusinessLogic.Documents.Document()
+                    {
+                        Data = document.DocumentData,
+                        ContentType = "docx"
+                    };
+                _documentManagementRepository.GetMergedDocument(returnType, document1, "o", grantId, SessionVars.CompanyID);
+                  }
 
                 if (document.GrantPackageDocument && string.IsNullOrEmpty(returnType))
                 {

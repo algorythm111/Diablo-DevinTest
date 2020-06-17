@@ -15,9 +15,16 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using Oracle.ManagedDataAccess.Client;
+using Syncfusion.DocIO;
+using Syncfusion.DocIO.DLS;
+using Syncfusion.DocToPDFConverter;
+using Syncfusion.Pdf;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
+using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 
@@ -34,10 +41,12 @@ namespace EM.Entities.Repositories
         private readonly LazyEnumNameLookup<DocumentPackageType> _packageTypeName = new LazyEnumNameLookup<DocumentPackageType>();
         private readonly LazyEnumNameLookup<PackageStatus> _packageStatusName = new LazyEnumNameLookup<PackageStatus>();
         private readonly LazyEnumNameLookup<DocumentRecipientDynamicType> _documentRecipientDynamicTypeName = new LazyEnumNameLookup<DocumentRecipientDynamicType>();
+        private readonly ICommunicationRepository _communicationRepository;
 
-        public DocumentManagementRepository(IOracleContext databaseContext, LookUpCategoryTranslator lookUpCategoryTranslator) : base(databaseContext)
+        public DocumentManagementRepository(IOracleContext databaseContext, LookUpCategoryTranslator lookUpCategoryTranslator, ICommunicationRepository communicationRepository) : base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
+            _communicationRepository = communicationRepository;
         }
 
         #region link
@@ -538,6 +547,106 @@ namespace EM.Entities.Repositories
             }).DOCUMENTENVELOPEID;
         }
 
+        #region Merge Tags
+
+        //The caller of this method is reponsible to pass the oracle connection in open state and disposing it once done.
+        public Document GetMergedDocument(string returnType, Document document, string grantType,
+         int grantId, int companyId)
+        {
+            var conn = context.Database.Connection as OracleConnection;
+            if(conn.State == 0)
+            {
+                conn.Open();
+            }
+
+                _communicationRepository.GenerateGrantMergeTable(returnType, grantType, grantId, companyId);
+                var documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+                var documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+
+                var dt = new DataTable();
+
+                using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                {
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.HasRows)
+                        {
+                            dt.Load(reader);
+                        }
+                        reader.Close();
+                    }
+                }
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    row[1] = row[1].ToString().Trim();
+                }
+
+                if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
+                {
+                    using (var memStream = new MemoryStream(document.Data))
+                    {
+                        WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
+
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            var searchTag = documentMergeInfo.BeginMarker +
+                                            documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
+                                            documentMergeInfo.EndMarker;
+                            wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
+                        }
+
+                        var stream = new MemoryStream();
+                        wordDocument.Save(stream, FormatType.Docx);
+
+                        if (returnType == "Word")
+                        {
+                            using (var reader = new StreamReader(stream))
+                            {
+                                reader.BaseStream.CopyTo(stream);
+                                document.Data = stream.ToArray();
+                                return document;
+                            }
+                        }
+                        else if (returnType == "PDF")
+                        {
+                            DocToPDFConverter converter = new DocToPDFConverter();
+                            PdfDocument pdfDocument = converter.ConvertToPDF(wordDocument);
+                            var PDFStream = new MemoryStream();
+                            pdfDocument.Save(PDFStream);
+
+                            pdfDocument.Close(true);
+
+                            wordDocument.Close();
+                            using (StreamReader sr = new StreamReader(PDFStream))
+                            {
+                                sr.BaseStream.CopyTo(PDFStream);
+                                document.Data = PDFStream.ToArray();
+                                return document;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    // create merged document with HTML 
+                    var MergeDoc = "";
+                    foreach (var x in document.Data)
+                    {
+                        MergeDoc += (char)x;
+                    }
+
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
+                        MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
+                    }
+
+                    document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                }
+                return document;
+        }
+        #endregion
         #region private
         private void AddNewParticipantDocument(Document document, decimal userId, decimal companyId, decimal categoryId, bool isPublic = false)
         {

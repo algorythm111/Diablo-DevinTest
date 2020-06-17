@@ -59,5 +59,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool HasEnvelopes(decimal id, decimal companyId);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
+        /// <summary>
+        ///The caller of this method is reponsible to pass the oracle connection in open state and disposing it once done.
+        /// </summary>
+        Document GetMergedDocument(string returnType, Document document, string grantType, int grantId, int companyId);
     }
 }
