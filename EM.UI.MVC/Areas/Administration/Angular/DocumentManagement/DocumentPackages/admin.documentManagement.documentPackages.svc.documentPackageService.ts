@@ -6,17 +6,27 @@
                 "admin.documentmanagement.documentPackages.enumDetailLookup",
                 "admin.documentmanagement.contactinfo.enumDetailLookup",
                 "$q",
-                (gateway, enumDetailLookup, recepientEnumDetailLookup, $q) => new documentPackageService(gateway, enumDetailLookup, recepientEnumDetailLookup, $q)]);
+                "admin.part.services.enumProvider",
+                "admin.documentManagement.documentEnvelopes.enumProvider",
+                (gateway, enumDetailLookup, recepientEnumDetailLookup, $q, equityHolderEnumProvider, documentEnvelopeEnumProvider) =>
+                    new documentPackageService(gateway, enumDetailLookup, recepientEnumDetailLookup, $q, equityHolderEnumProvider, documentEnvelopeEnumProvider)]);
 
         class documentPackageService implements IDocumentPackageService {
             constructor(private gateway: IDocumentPackageGateway,
                 private enumDetailLookup: IEnumDetailsProvider,
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
-                private $q: ng.IQService) {
+                private $q: ng.IQService,
+                private equityHolderEnumProvider: admin.part.services.IEnumProvider,
+                private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider) {
 
             }
             getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
                 let promise = this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort);
+                promise.then(r => r.data.forEach(d => {
+                    d.equityHolderStatusEnumDetail = this.equityHolderEnumProvider.equityHolderStatus[d.equityHolderStatus];
+                    d.relationshipToCompanyEnumDetail = this.equityHolderEnumProvider.equityHolderRelationship[d.relationshipToCompany];
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                }));
                 return promise;
             }
 

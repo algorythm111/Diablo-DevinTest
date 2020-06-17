@@ -60,15 +60,18 @@
     }
 
     export interface ILinkedRecipientSummaryDto {
-        status: EnvelopeStatus;
+        status: documentEnvelopes.EnvelopeStatus;
+        statusEnumDetail: IEnumDetail<documentEnvelopes.EnvelopeStatus>;
         statusDate: string;
     }
 
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {
         firstName: string;
         equityHolderCode: string;
-        relationship: string;
-        equityHolderStatus: string;
+        relationshipToCompany: admin.part.services.EquityHolderRelationship;
+        relationshipToCompanyEnumDetail: IEnumDetail<admin.part.services.EquityHolderRelationship>;
+        equityHolderStatus: admin.part.services.EquityHolderStatus;
+        equityHolderStatusEnumDetail: IEnumDetail<admin.part.services.EquityHolderStatus>;
         hireDate: string;
         terminationDate: string;
         jobTitle: string;

@@ -549,89 +549,133 @@ namespace EM.Entities.Repositories
                    int page,
                    int pageSize)
         {
-            var query = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
 
-                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
-                         join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
-                            .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
-                            .Max(ed3 => ed3.ASOFDATE)) on rl.EQUITYHOLDERID equals ed.EQUITYHOLDERID into edGroup
-                         from ed in edGroup.DefaultIfEmpty()
 
-                         join jt in this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                            .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
-                            .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
-                                .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
-                                .Max(lc2 => lc2.ASOFDATE)) on rl.EQUITYHOLDERID equals jt.EQUITYHOLDERID into jtGroup
-                         from jt in jtGroup.DefaultIfEmpty()
 
-                         join dep in this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                            .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.Department)
-                            .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)LookupCategory.Department)
-                                .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
-                                .Max(lc2 => lc2.ASOFDATE)) on rl.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
-                         from dep in depGroup.DefaultIfEmpty()
+            var linkAndEnvelopes = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
 
-                         join eg in this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                            .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup)
-                            .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup)
-                                .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
-                                .Max(lc2 => lc2.ASOFDATE)) on rl.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
-                         from eg in egGroup.DefaultIfEmpty()
+                                    where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                                    join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
+                                       .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
+                                       .Max(ed3 => ed3.ASOFDATE)) on rl.EQUITYHOLDERID equals ed.EQUITYHOLDERID into edGroup
+                                    from ed in edGroup.DefaultIfEmpty()
 
-                         join sub in this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                            .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode)
-                            .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode)
-                                .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
-                             .Max(lc2 => lc2.ASOFDATE)) on rl.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
-                         from sub in subGroup.DefaultIfEmpty()
+                                    join jt in this.GetEquityHolderLookupCategoryQuery(LookupCategory.JobTitle) on rl.EQUITYHOLDERID equals jt.EQUITYHOLDERID into jtGroup
+                                    from jt in jtGroup.DefaultIfEmpty()
 
-                         join envR in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
-                            .Where(erl => erl.DocumentRecipientType == DocumentRecipientType.EquityHolder)
-                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENTPACKAGEID == packageId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
-                            on rl.EQUITYHOLDERID equals envR.ENTITYLINKID into envRGroup
-                         from envR in envRGroup.DefaultIfEmpty()
+                                    join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on rl.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
+                                    from dep in depGroup.DefaultIfEmpty()
 
-                         join loc in this.context.EMS_EQUITYHOLDER_LOCATIONS
-                            .Where(loc1 => loc1.LOCATIONTYPECODE == "R")
-                            .Where(loc1 => loc1.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOCATIONS
-                                .Where(loc2 => loc2.LOCATIONTYPECODE == "R")
-                                .Where(loc2 => loc2.EQUITYHOLDERID == loc1.EQUITYHOLDERID)
-                                .Where(loc2 => loc2.ASOFDATE <= DateTime.Now)
-                                .Max(loc2 => loc2.ASOFDATE)) on rl.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
-                         from loc in locGroup.DefaultIfEmpty()
+                                    join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExerciseElectionMethod) on rl.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                                    from eg in egGroup.DefaultIfEmpty()
 
-                         select new EquityHolderQuery
-                         {
-                             AuthType = (RecipientAuth)rl.DocumentPackageRecipentDynamic.DocumentRecipientAuth,
-                             FirstName = rl.EMS_EQUITYHOLDER.FIRSTNAME,
-                             LastName = rl.EMS_EQUITYHOLDER.LASTNAME,
-                             MiddleName = rl.EMS_EQUITYHOLDER.MIDDLENAME,
-                             EquityHolderCode = rl.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                             Department = dep.BS__LOOKUP_VALUE.VALUE,
-                             ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
-                             JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
-                             Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
-                             Email = rl.EMS_EQUITYHOLDER.EMAILADDRESS,
-                             EquityHolderStatus = ed.STATUSCODE,
-                             HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
-                             HomeCellPhone = loc.CELLPHONE,
-                             Id = (int)rl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                             RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
-                             TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now),
-                             EnvelopeStatus = (EnvelopeStatus?)envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus,
-                             EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.STATUSLASTMODDATETIME)
-                         }
+                                    join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on rl.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
+                                    from sub in subGroup.DefaultIfEmpty()
+
+                                    join envR in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
+                                       .Where(erl => erl.DocumentRecipientType == DocumentRecipientType.EquityHolder)
+                                       .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENTPACKAGEID == packageId)
+                                       .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided)
+                                       .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
+                                       on rl.EQUITYHOLDERID equals envR.ENTITYLINKID into envRGroup
+                                    from envR in envRGroup.DefaultIfEmpty()
+
+                                    join loc in this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                       .Where(loc1 => loc1.LOCATIONTYPECODE == "R")
+                                       .Where(loc1 => loc1.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                           .Where(loc2 => loc2.LOCATIONTYPECODE == "R")
+                                           .Where(loc2 => loc2.EQUITYHOLDERID == loc1.EQUITYHOLDERID)
+                                           .Where(loc2 => loc2.ASOFDATE <= DateTime.Now)
+                                           .Max(loc2 => loc2.ASOFDATE)) on rl.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
+                                    from loc in locGroup.DefaultIfEmpty()
+
+                                    select new EquityHolderQuery
+                                    {
+                                        AuthType = (RecipientAuth)rl.DocumentPackageRecipentDynamic.DocumentRecipientAuth,
+                                        FirstName = rl.EMS_EQUITYHOLDER.FIRSTNAME,
+                                        LastName = rl.EMS_EQUITYHOLDER.LASTNAME,
+                                        MiddleName = rl.EMS_EQUITYHOLDER.MIDDLENAME,
+                                        EquityHolderCode = rl.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                                        Department = dep.BS__LOOKUP_VALUE.VALUE,
+                                        ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
+                                        JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
+                                        Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
+                                        Email = rl.EMS_EQUITYHOLDER.EMAILADDRESS,
+                                        EquityHolderStatus = ed.STATUSCODE,
+                                        HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
+                                        HomeCellPhone = loc.CELLPHONE,
+                                        Id = (int)rl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                                        RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                                        TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now),
+                                        EnvelopeStatus = (EnvelopeStatus?)envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus,
+                                        EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.STATUSLASTMODDATETIME)
+                                    }
                         ).Select(equityHolderSelector);
 
+            var voidedEnvelopes = this.context.DOCUMENT_ENVELOPES
+                .Where(e => e.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId && e.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Voided)
+                .SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .Where(r => r.DocumentRecipientType == DocumentRecipientType.Dynamic)
+                .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS, r => r.DOCUMENTENVELOPERECIPIENTID, rl => rl.DOCUMENTENVELOPERECIPIENTID,
+                    (r, rl) => new { Recipient = r, Link = rl });
 
-            query = sortAndFilter(query);
-            return this.Materialize(query, page, pageSize);
+            var voidedLinks = (from e in voidedEnvelopes
+
+                               join jt in this.GetEquityHolderLookupCategoryQuery(LookupCategory.JobTitle) on e.Link.ENTITYLINKID equals jt.EQUITYHOLDERID into jtGroup
+                               from jt in jtGroup.DefaultIfEmpty()
+
+                               join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on e.Link.ENTITYLINKID equals dep.EQUITYHOLDERID into depGroup
+                               from dep in depGroup.DefaultIfEmpty()
+
+                               join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExerciseElectionMethod) on e.Link.ENTITYLINKID equals eg.EQUITYHOLDERID into egGroup
+                               from eg in egGroup.DefaultIfEmpty()
+
+                               join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on e.Link.ENTITYLINKID equals sub.EQUITYHOLDERID into subGroup
+                               from sub in subGroup.DefaultIfEmpty()
+
+                               join loc in this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                  .Where(loc1 => loc1.LOCATIONTYPECODE == "R")
+                                  .Where(loc1 => loc1.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                      .Where(loc2 => loc2.LOCATIONTYPECODE == "R")
+                                      .Where(loc2 => loc2.EQUITYHOLDERID == loc1.EQUITYHOLDERID)
+                                      .Where(loc2 => loc2.ASOFDATE <= DateTime.Now)
+                                      .Max(loc2 => loc2.ASOFDATE)) on e.Link.ENTITYLINKID equals loc.EQUITYHOLDERID into locGroup
+                               from loc in locGroup.DefaultIfEmpty()
+
+                               join eqh in this.context.EMS_EQUITYHOLDERS on e.Link.ENTITYLINKID equals eqh.EQUITYHOLDERID into eqhGroup
+                               from eqh in eqhGroup.DefaultIfEmpty()
+
+                               join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
+                                      .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
+                                      .Max(ed3 => ed3.ASOFDATE)) on e.Link.ENTITYLINKID equals ed.EQUITYHOLDERID into edGroup
+                               from ed in edGroup.DefaultIfEmpty()
+
+                               select new EquityHolderQuery()
+                               {
+                                   AuthType = (RecipientAuth)e.Recipient.DocumentRecipientAuth,
+                                   FirstName = eqh == null ? e.Recipient.FIRSTNAME : eqh.FIRSTNAME,
+                                   LastName = eqh == null ? e.Recipient.LASTNAME : eqh.LASTNAME,
+                                   MiddleName = eqh == null ? null : eqh.MIDDLENAME,
+                                   EquityHolderCode = eqh.EQUITYHOLDERCODE,
+                                   Department = dep.BS__LOOKUP_VALUE.VALUE,
+                                   ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
+                                   JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
+                                   Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
+                                   Email = eqh == null ? e.Recipient.EMAIL : eqh.EMAILADDRESS,
+                                   EquityHolderStatus = ed.STATUSCODE,
+                                   HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(e.Link.ENTITYLINKID, "A", DateTime.Now),
+                                   HomeCellPhone = loc == null ? e.Recipient.SMSPHONE : loc.CELLPHONE,
+                                   Id = (int)eqh.EQUITYHOLDERID,
+                                   RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                                   TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(e.Link.ENTITYLINKID, DateTime.Now),
+                                   EnvelopeStatus = (EnvelopeStatus?)e.Recipient.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus,
+                                   EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(e.Recipient.DOCUMENT_ENVELOPE.STATUSLASTMODDATETIME)
+                               })
+                              .Select(equityHolderSelector);
+
+            linkAndEnvelopes = sortAndFilter(linkAndEnvelopes.Union(voidedLinks));
+            return this.Materialize(linkAndEnvelopes, page, pageSize);
         }
 
         public List<T> GetEnvelopeSourceLink<T>(int companyId, int packageId,
@@ -887,6 +931,16 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = 0;
             context.EMS_PARTICIPANT_DOCUMENT_CNTR.Add(entity);
             return entity;
+        }
+
+        private IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(LookupCategory lookupCategory)
+        {
+            return this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                       .Where(lc => lc.LOOKUPCATEGORYID == (int)lookupCategory)
+                                       .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                           .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)lookupCategory)
+                                           .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
+                                           .Max(lc2 => lc2.ASOFDATE));
         }
         #endregion
     }

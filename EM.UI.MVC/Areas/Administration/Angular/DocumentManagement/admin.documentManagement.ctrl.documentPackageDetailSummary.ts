@@ -47,15 +47,15 @@
                                 columndefs: [
                                     { displayName: "NAME", field: "displayName", visible: true },
                                     { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
-                                    { displayName: "RELATIONSHIP", field: "relationshipToCompany", visible: true, filter: { type: "select" } },
-                                    { displayName: "PARTICIPANT STATUS", field: "equityHolderStatus", visible: true, filter: { type: "select" } },
+                                    { displayName: "RELATIONSHIP", field: "relationshipToCompanyEnumDetail.description", visible: true, filter: { type: "select" } },
+                                    { displayName: "PARTICIPANT STATUS", field: "equityHolderStatusEnumDetail.description", visible: true, filter: { type: "select" } },
                                     { displayName: "HIRE DATE", field: "hireDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                     { displayName: "TERMINATION DATE", field: "terminationDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                     { displayName: "JOB TITLE", field: "jobTitle", visible: false, filter: { type: "select" } },
                                     { displayName: "DEPARTMENT", field: "department", visible: false, filter: { type: "select" } },
                                     { displayName: "EXPERIENCE GROUP", field: "experienceGroup", visible: false, filter: { type: "select" } },
                                     { displayName: "SUBSIDIARY", field: "subsidiary", visible: false, filter: { type: "select" } },
-                                    { displayName: "STAUTS", field: "status", visible: true },
+                                    { displayName: "STATUS", field: "statusEnumDetail.description", visible: true },
                                     { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
                                 serverfilterpromise: $q.all([
@@ -82,11 +82,11 @@
                                             value: p[3].data.lookupValues.map(lv => lv.value)
                                         },
                                         {
-                                            id: "relationshipToCompany",
+                                            id: "relationshipToCompanyEnumDetail.description",
                                             value: _.values(equityHolderEnumProvider.equityHolderRelationship).map(e => e.description)
                                         },
                                         {
-                                            id: "equityHolderStatus",
+                                            id: "equityHolderStatusEnumDetail.description",
                                             value: _.values(equityHolderEnumProvider.equityHolderStatus).map(e => e.description)
                                         },
                                         {
@@ -109,9 +109,6 @@
             private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort): ng.IHttpPromise<documentPackages.ILinkedEquityHolderSummaryDto[]> {
                 this.vm.linkedEquityHolder.spinnerstatus.active = true;
                 let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum, filters, sort);
-                promise.then(d => {
-                    console.dir(d.data);
-                })
                 promise.finally(() => {
                     this.vm.linkedEquityHolder.spinnerstatus.active = false;
                 });
