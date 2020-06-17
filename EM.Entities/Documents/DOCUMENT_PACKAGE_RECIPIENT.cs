@@ -1,7 +1,5 @@
 ﻿using EM.Entities.Documents.Enums;
 using System;
-using System.Collections;
-using System.Collections.Generic;
 
 namespace EM.Entities.Documents
 {

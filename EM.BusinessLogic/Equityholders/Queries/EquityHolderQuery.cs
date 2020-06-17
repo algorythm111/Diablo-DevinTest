@@ -25,8 +25,5 @@ namespace EM.BusinessLogic.Equityholders.Queries
         public string RelationshipToCompany { get; set; }
         public string Subsidiary { get; set; }
         public DateTime? TerminationDate { get; set; }
-        public EnvelopeStatus? EnvelopeStatus { get; set; }
-        public DateTime? EnvelopeStatusLastModDateTime { get; set; }
-        public RecipientAuth AuthType { get; set; }
     }
 }

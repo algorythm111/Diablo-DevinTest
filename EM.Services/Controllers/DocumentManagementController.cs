@@ -5,15 +5,14 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using EM.Entities.Results;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.com.netsuite.webservices;
 
 namespace EM.Services.Controllers
 {

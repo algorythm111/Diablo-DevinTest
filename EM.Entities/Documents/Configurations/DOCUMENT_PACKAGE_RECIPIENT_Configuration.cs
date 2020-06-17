@@ -10,7 +10,6 @@ namespace EM.Entities.Documents.Configurations
             ToTable("DOCUMENT_PACKAGE_RECIPIENT");
             HasKey(x => x.DOCUMENTPACKAGERECIPIENTID);
             HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS).HasForeignKey(x => x.DOCUMENTPACKAGEID);
-            //this.HasMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS).WithRequired(x => x.DOCUMENT_PACKAGE_RECIPIENT).HasForeignKey(x => x.DOCUMENTPACKAGERECIPIENTID);
             Ignore(x => x.DocumentRecipientType);
             Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTPACKAGERECIPIENTID).HasPrecision(38, 0);

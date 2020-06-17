@@ -7803,12 +7803,5 @@ namespace EM.Entities.Repositories
                 .Select(l => l.CELLPHONE)
                 .FirstOrDefault();
         }
-
-        public List<int> GetEquityholdersId(int v)
-        {
-            return this.context.EMS_EQUITYHOLDERS.Where(e => e.COMPANYID == v)
-                .Select(e => (int)e.EQUITYHOLDERID)
-                .ToList();
-        }
     }
 }

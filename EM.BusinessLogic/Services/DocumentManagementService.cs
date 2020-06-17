@@ -405,27 +405,27 @@ namespace EM.BusinessLogic.Services
             (int filterCount, List<LinkedEquityHolderDtoQuery> equityHoldersLinks) = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
                 s => new LinkedEquityHolderDtoQuery
                 {
-                    DepartmentId = s.Department,
-                    Email = s.Email,
-                    EquityHolderCode = s.EquityHolderCode,
-                    EquityHolderStatus = s.EquityHolderStatus,
-                    ExperienceGroupId = s.ExperienceGroup,
-                    FirstName = s.FirstName,
-                    HireDate = s.HireDate,
-                    HomeCellPhone = s.HomeCellPhone,
-                    Id = s.Id,
-                    JobTitleId = s.JobTitle,
-                    LastName = s.LastName,
-                    MiddleName = s.MiddleName,
-                    RelationshipToCompany = s.RelationshipToCompany,
-                    SubsidiaryId = s.Subsidiary,
-                    TerminationDate = s.TerminationDate,
+                    DepartmentId = s.EquityHolder.Department,
+                    Email = s.EquityHolder.Email,
+                    EquityHolderCode = s.EquityHolder.EquityHolderCode,
+                    EquityHolderStatus = s.EquityHolder.EquityHolderStatus,
+                    ExperienceGroupId = s.EquityHolder.ExperienceGroup,
+                    FirstName = s.EquityHolder.FirstName,
+                    HireDate = s.EquityHolder.HireDate,
+                    HomeCellPhone = s.EquityHolder.HomeCellPhone,
+                    Id = s.EquityHolder.Id,
+                    JobTitleId = s.EquityHolder.JobTitle,
+                    LastName = s.EquityHolder.LastName,
+                    MiddleName = s.EquityHolder.MiddleName,
+                    RelationshipToCompany = s.EquityHolder.RelationshipToCompany,
+                    SubsidiaryId = s.EquityHolder.Subsidiary,
+                    TerminationDate = s.EquityHolder.TerminationDate,
                     Status = package.PackageType == PackageType.Distribution ?
                         (package.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released) :
                         (s.EnvelopeStatus != null ?
                             s.EnvelopeStatus.Value : (invalidRecipient ?
                                 EnvelopeStatus.Invalid :
-                                (string.IsNullOrEmpty(s.Email) || (s.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(s.HomeCellPhone))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending)),
+                                (string.IsNullOrEmpty(s.EquityHolder.Email) || (s.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(s.EquityHolder.HomeCellPhone))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending)),
                     StatusDate = package.PackageType == PackageType.Distribution ?
                         (package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate) :
                         s.EnvelopeStatusLastModDateTime
@@ -490,7 +490,7 @@ namespace EM.BusinessLogic.Services
                 Id = d.Id,
                 LastModDateTime = d.LastModDateTime,
                 LastModUserId = d.LastModUserId,
-                LinkType = d.LinkeType,
+                LinkType = d.LinkedType,
                 Name = d.Name,
                 PackageType = PackageType.Distribution,
                 Status = d.EffectiveDate != null ? d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released :
@@ -514,7 +514,7 @@ namespace EM.BusinessLogic.Services
                 Id = d.Id,
                 LastModDateTime = d.LastModDateTime,
                 LastModUserId = d.LastModUserId,
-                LinkType = d.LinkeType,
+                LinkType = d.LinkedType,
                 Name = d.Name,
                 PackageType = packageType,
                 Status = d.TotalReleased > 0 ? PackageStatus.Released : PackageStatus.PendingRelease,
@@ -722,7 +722,7 @@ namespace EM.BusinessLogic.Services
                 return q => sortDto.SortDescending ? q.OrderByDescending(e => e.TerminationDate) : q.OrderBy(e => e.TerminationDate);
             }
 
-            return null;
+            return d => d.OrderBy(e => e.DisplayName);
         }
 
         private List<Expression<Func<LinkedEquityHolderEnvelopeDTO, bool>>> GetLinkedEquityHolderFilters(Dictionary<string, List<string>> filter)

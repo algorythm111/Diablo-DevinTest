@@ -56,7 +56,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
         (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                     int packageId,
-                    Expression<Func<EquityHolderQuery, T>> equityHolderSelector,
+                    Expression<Func<EquityHolderRecipientQuery, T>> equityHolderSelector,
                     Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
                    int page,
                    int pageSize);

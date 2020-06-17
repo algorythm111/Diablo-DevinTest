@@ -21,6 +21,6 @@ namespace EM.BusinessLogic.Documents.Queries
         public int TotalReleased { get; set; }
         public int TotalEnvelopes { get; set; }
         public int TotalVoided { get; set; }
-        public RecipientDynamicType? LinkeType { get; set; }
+        public RecipientDynamicType? LinkedType { get; set; }
     }
 }

@@ -85,14 +85,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
             File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json"), json);
         }
 
-        //[Fact(Skip = "Data Generator")]
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GenerateLinkedEquityHolderEnvelopeData()
         {
-            List<int> eq = this.EquityHolderRepository.GetEquityholdersId(153323)
-                .Take(10)
-                .ToList();
             ISaveResult results = this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 CompanyId = companyId,
@@ -110,10 +107,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         SignOrder = 1,
                         RecipientIndex = 1,
                         Role = RecipientRole.Signer,
-                        Links = eq.Select(eqh => new EquityHolderLink()
+                        Links = new List<ILink>()
                         {
-                            EquityHolderId = eqh
-                        }).OfType<ILink>().ToList()
+                            new EquityHolderLink()
+                            {
+                                EquityHolderId = equityHolderId
+                            }
+                        }
                     },
                     new EquityHolderRecipient()
                     {
@@ -157,8 +157,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             results.Errors.Should().BeEmpty();
         }
 
-        [Fact]
-        //[Fact(Skip = "Waiting")]
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetLinkedEquityHolderEnvelopes()
         {
@@ -166,7 +166,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 98, 100, 1, new Dictionary<string, List<string>>(), null);
         }
 
-        [Theory]
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData(2, 5)]
         [InlineData(20, 5)]
         [InlineData(1, 100)]
@@ -190,7 +191,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(totalPackages);
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesNoFilterNoOrder()
         {
@@ -206,7 +208,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesNameFilterNoOrder()
         {
@@ -227,7 +230,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Theory]
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData("Distribution")]
         [InlineData("ExerciseAcceptance")]
         [InlineData("GrantAcceptance")]
@@ -254,7 +258,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Theory]
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData("Distribution")]
         [InlineData("ExerciseAcceptance")]
         [InlineData("GrantAcceptance")]
@@ -285,7 +290,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesNumberDocsFilterNoOrder()
         {
@@ -306,7 +312,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesPackageStatusFilterNoOrder()
         {
@@ -328,7 +335,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesTotalCompletedFilterNoOrder()
         {
@@ -349,7 +357,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesTotalReleasedFilterNoOrder()
         {
@@ -370,7 +379,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesTotalErrorsFilterNoOrder()
         {
@@ -391,7 +401,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesLinkTypeFilterNoOrder()
         {
@@ -413,7 +424,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Theory]
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData(nameof(PackageDTO.LinkedType), false)]
         [InlineData(nameof(PackageDTO.LinkedType), true)]
         [InlineData(nameof(PackageDTO.Name), false)]

@@ -20,12 +20,10 @@ namespace EM.Entities.Documents
         public DocumentRecipientType DocumentRecipientType { get; set; }
         public DocumentRecipientRole DocumentRecipientRole { get; set; }
         public DocumentRecipientAuth DocumentRecipientAuth { get; set; }
-        //public DocumentRecipientDynamicType? DocumentRecipientDynamicType { get; set; }
         public string FIRSTNAME { get; set; }
         public string LASTNAME { get; set; }
         public string EMAIL { get; set; }
         public string SMSPHONE { get; set; }
-        //public decimal DOCUMENTENVELOPERCPTLINKID { get; set; }
 
         public virtual DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
     }
