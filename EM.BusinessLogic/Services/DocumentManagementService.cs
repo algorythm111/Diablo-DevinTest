@@ -480,10 +480,6 @@ namespace EM.BusinessLogic.Services
             return result.IsValid ? createPackage(package, userId, companyId) : new ResultErrorFactory().GetErrorResult(result);
         }
 
-        private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesCompleteQuery() => e => e.Status == EnvelopeStatus.Completed;
-        private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesErroredQuery() => e => e.Status == EnvelopeStatus.Error;
-        private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesReleasedQuery() => e => e.Status != EnvelopeStatus.Processing && e.Status != EnvelopeStatus.Voided;
-
         private Expression<Func<DistributionPackageQuery, PackageDtoQuery>> GetDistributionQuery()
         {
             return d => new PackageDtoQuery()

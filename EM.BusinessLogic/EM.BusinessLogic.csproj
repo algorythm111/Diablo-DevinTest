@@ -268,7 +268,6 @@
     <Compile Include="CompanyContacts\EquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\ICompanyContact.cs" />
     <Compile Include="CompanyContacts\Queries\CompanyContactInfoQuery.cs" />
-    <Compile Include="CompanyContacts\Queries\CompanyContactQuery.cs" />
     <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />
@@ -369,10 +368,6 @@
     <Compile Include="Documents\Queries\EquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\IDocumentPackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
-    <Compile Include="Documents\Queries\DynamicRecipientQuery.cs" />
-    <Compile Include="Documents\Queries\EnvelopeQuery.cs" />
-    <Compile Include="Documents\Queries\LinkedEquityHolderQuery.cs" />
-    <Compile Include="Documents\Queries\RecipientQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />

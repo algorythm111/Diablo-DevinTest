@@ -54,9 +54,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="completed"></param>
         /// <returns></returns>
         decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
-        List<T> GetEnvelopesForPackage<T>(int companyId,
-            int packageId,
-            Expression<Func<EnvelopeQuery, T>> selector);
         (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                     int packageId,
                     Expression<Func<EquityHolderQuery, T>> equityHolderSelector,
@@ -71,9 +68,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
                     Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
                     Func<IQueryable<T>, IQueryable<T>> filterAndSort);
-        List<T> GetEnvelopeSourceLink<T>(int companyId, int packageId,
-            Expression<Func<EnvelopeSourceLinkQuery, T>> selector,
-            Func<IQueryable<T>, IQueryable<T>> filter);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
     }

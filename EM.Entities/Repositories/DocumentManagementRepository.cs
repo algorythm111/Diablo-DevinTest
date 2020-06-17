@@ -34,12 +34,6 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly LookUpCategoryTranslator _lookUpCategoryTranslator;
-        private readonly LazyEnumLookup<DocumentPackageType> _packageTypeEnum = new LazyEnumLookup<DocumentPackageType>();
-        private readonly LazyEnumLookup<PackageStatus> _packageStatusEnum = new LazyEnumLookup<PackageStatus>();
-        private readonly LazyEnumLookup<DocumentRecipientDynamicType> _documentRecipientDynamicTypeEnum = new LazyEnumLookup<DocumentRecipientDynamicType>();
-        private readonly LazyEnumNameLookup<DocumentPackageType> _packageTypeName = new LazyEnumNameLookup<DocumentPackageType>();
-        private readonly LazyEnumNameLookup<PackageStatus> _packageStatusName = new LazyEnumNameLookup<PackageStatus>();
-        private readonly LazyEnumNameLookup<DocumentRecipientDynamicType> _documentRecipientDynamicTypeName = new LazyEnumNameLookup<DocumentRecipientDynamicType>();
 
         public DocumentManagementRepository(IOracleContext databaseContext, LookUpCategoryTranslator lookUpCategoryTranslator) : base(databaseContext)
         {
@@ -61,6 +55,7 @@ namespace EM.Entities.Repositories
             });
             return link.Id.Value;
         }
+       
         public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -75,6 +70,7 @@ namespace EM.Entities.Repositories
             });
             return link.Id.Value;
         }
+      
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -523,25 +519,6 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region envelopes
-        public List<T> GetEnvelopesForPackage<T>(int companyId,
-            int packageId,
-            Expression<Func<EnvelopeQuery, T>> selector)
-        {
-            return this.context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == packageId)
-                .SelectMany(p => p.DOCUMENT_ENVELOPES)
-                .Select(e => new EnvelopeQuery()
-                {
-                    Recipients = e.DOCUMENT_ENVELOPE_RECIPIENTS.Select(er => new EnvelopeRecipientQuery()
-                    {
-                    }).AsQueryable(),
-                    Status = (EnvelopeStatus)e.DocumentEnvelopeStatus,
-                    StatusLastModDateTime = e.STATUSLASTMODDATETIME,
-                    Id = (int)e.DOCUMENTENVELOPEID
-                })
-                .Select(selector)
-                .ToList();
-        }
-
         public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                    int packageId,
                    Expression<Func<EquityHolderQuery, T>> equityHolderSelector,
@@ -549,9 +526,6 @@ namespace EM.Entities.Repositories
                    int page,
                    int pageSize)
         {
-
-
-
             var linkAndEnvelopes = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
 
                                     where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
@@ -676,27 +650,6 @@ namespace EM.Entities.Repositories
 
             linkAndEnvelopes = sortAndFilter(linkAndEnvelopes.Union(voidedLinks));
             return this.Materialize(linkAndEnvelopes, page, pageSize);
-        }
-
-        public List<T> GetEnvelopeSourceLink<T>(int companyId, int packageId,
-            Expression<Func<EnvelopeSourceLinkQuery, T>> selector,
-            Func<IQueryable<T>, IQueryable<T>> filter)
-        {
-            throw new NotImplementedException();
-            //IQueryable<T> query = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
-            //    .Where(rl => rl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
-            //    .Select(rl => new EnvelopeSourceLinkQuery()
-            //    {
-            //        Id = (int)rl.DOCUMENTENVELOPERCPTLINKID,
-            //        RecipientType = (RecipientType)rl.DocumentRecipientType,
-            //        EnvelopeId = (int)rl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
-            //        EntityId = (int)rl.ENTITYLINKID
-            //    })
-            //    .Select(selector);
-
-            //query = filter(query);
-
-            //return query.ToList();
         }
         #endregion
 
@@ -895,6 +848,7 @@ namespace EM.Entities.Repositories
                 TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Error),
                 TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Processing && e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided),
                 TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Voided),
             };
 
             // Query to get exercise acceptance package

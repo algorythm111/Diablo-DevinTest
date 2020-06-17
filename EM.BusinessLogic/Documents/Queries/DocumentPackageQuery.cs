@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Documents.Queries
         public int TotalErrors { get; set; }
         public int TotalReleased { get; set; }
         public int TotalEnvelopes { get; set; }
+        public int TotalVoided { get; set; }
         public RecipientDynamicType? LinkeType { get; set; }
     }
 }

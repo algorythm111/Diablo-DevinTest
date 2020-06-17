@@ -12,6 +12,5 @@ namespace EM.BusinessLogic.Documents.Queries
     {
         public DateTime? EffectiveDate { get; set; }
         public bool? PublicToParticipantPortal { get; set; }
-        public int TotalVoided { get; set; }
     }
 }
