@@ -330,7 +330,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addEquityHolderDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addGrantDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.module.ts" />
