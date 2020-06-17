@@ -17,6 +17,10 @@
                 loading: boolean;
                 linkedEquityHolder: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
                     'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise'>;
+                departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                subsidiaries: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
             };
 
             constructor(
@@ -25,8 +29,8 @@
                 private existingPackage: documentPackages.IPackageDto,
                 lookupSvc: settings.utilities.lookups.services.ILookupService,
                 $q: ng.IQService,
-                equityHolderEnumProvider: admin.part.services.IEnumProvider,
-                envelopeEnumProvider: documentEnvelopes.IEnumProvider
+                private equityHolderEnumProvider: admin.part.services.IEnumProvider,
+                private envelopeEnumProvider: documentEnvelopes.IEnumProvider
             ) {
 
                 setActions([]);
@@ -34,7 +38,11 @@
                 this.vm = {
                     package: null,
                     loading: true,
-                    linkedEquityHolder: null
+                    linkedEquityHolder: null,
+                    departments: null,
+                    experienceGroups: null,
+                    jobTitles: null,
+                    subsidiaries: null
                 };
 
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
@@ -43,6 +51,10 @@
                 let eqhPromise = documentPackageService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
                     .then(r => {
                         if (r.data.length > 0) {
+                            this.vm.departments = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Department);
+                            this.vm.experienceGroups = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.ExperienceGroup);
+                            this.vm.jobTitles = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle);
+                            this.vm.subsidiaries = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Subsidiary);
                             this.vm.linkedEquityHolder = {
                                 columndefs: [
                                     { displayName: "NAME", field: "displayName", visible: true },
@@ -55,14 +67,15 @@
                                     { displayName: "DEPARTMENT", field: "department", visible: false, filter: { type: "select" } },
                                     { displayName: "EXPERIENCE GROUP", field: "experienceGroup", visible: false, filter: { type: "select" } },
                                     { displayName: "SUBSIDIARY", field: "subsidiary", visible: false, filter: { type: "select" } },
-                                    { displayName: "STATUS", field: "statusEnumDetail.description", visible: true },
+                                    { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
                                     { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
+
                                 serverfilterpromise: $q.all([
-                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Department),
-                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle),
-                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.ExperienceGroup),
-                                    lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Subsidiary)
+                                    this.vm.departments,
+                                    this.vm.jobTitles,
+                                    this.vm.experienceGroups,
+                                    this.vm.subsidiaries
                                 ]).then(p => {
                                     return [
                                         {
@@ -90,7 +103,7 @@
                                             value: _.values(equityHolderEnumProvider.equityHolderStatus).map(e => e.description)
                                         },
                                         {
-                                            id: "status",
+                                            id: "statusEnumDetail.description",
                                             value: _.values(envelopeEnumProvider.envelopeStatus).map(e => e.description)
                                         }
                                     ];
@@ -108,12 +121,72 @@
 
             private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort): ng.IHttpPromise<documentPackages.ILinkedEquityHolderSummaryDto[]> {
                 this.vm.linkedEquityHolder.spinnerstatus.active = true;
-                let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum, filters, sort);
+                let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum,
+                    this.getLinkedEquityHolderFilter(filters),
+                    this.getLinkedEquityHolderSort(sort));
                 promise.finally(() => {
                     this.vm.linkedEquityHolder.spinnerstatus.active = false;
                 });
 
                 return promise;
+            }
+
+            private getLinkedEquityHolderFilter(filters: any): documentPackages.ILinkedEquityHolderSummaryFilter {
+                if (filters === undefined || filters == null) {
+                    return null;
+                }
+                return {
+                    department: filters['department'],
+                    displayName: filters['displayName'],
+                    equityHolderCode: filters['equityHolderCode'],
+                    equityHolderStatus: _.values(this.equityHolderEnumProvider.equityHolderStatus).filter(s => {
+                        let f = filters['equityHolderStatusEnumDetail.description'];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    experienceGroup: filters['experienceGroup'],
+                    hireDate: filters['hireDate'],
+                    jobTitle: filters['jobTitle'],
+                    relationshipToCompany: _.values(this.equityHolderEnumProvider.equityHolderRelationship).filter(s => {
+                        let f = filters['relationshipToCompanyEnumDetail.description'];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    status: _.values(this.envelopeEnumProvider.envelopeStatus).filter(s => {
+                        let f = filters['statusEnumDetail.description'];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    statusDate: filters['statusDate'],
+                    subsidiary: filters['subsidiary'],
+                    terminationDate: filters['terminationDate']
+                };
+            }
+
+            private getLinkedEquityHolderSort(sort: settings.company.dtos.ISort): settings.company.dtos.ISort {
+                if (sort === undefined || sort === null) {
+                    return null;
+                }
+                if (sort.sortColumn == "equityHolderStatusEnumDetail.description") {
+                    return {
+                        sortColumn: "equityHolderStatus",
+                        sortDescending: sort.sortDescending
+                    };
+                }
+                if (sort.sortColumn == "relationshipToCompanyEnumDetail.description") {
+                    return {
+                        sortColumn: "relationshipToCompany",
+                        sortDescending: sort.sortDescending
+                    };
+                }
+                if (sort.sortColumn == "statusEnumDetail.description") {
+                    return {
+                        sortColumn: "status",
+                        sortDescending: sort.sortDescending
+                    };
+                }
+
+                return {
+                    sortDescending: sort.sortDescending,
+                    sortColumn: sort.sortColumn
+                }
             }
         }
     })();

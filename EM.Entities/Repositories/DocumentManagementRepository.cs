@@ -449,7 +449,7 @@ namespace EM.Entities.Repositories
                                                         join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on r.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
                                                         from dep in depGroup.DefaultIfEmpty()
 
-                                                        join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExerciseElectionMethod) on r.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                                                        join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on r.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
                                                         from eg in egGroup.DefaultIfEmpty()
 
                                                         join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on r.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
@@ -500,7 +500,7 @@ namespace EM.Entities.Repositories
                                                                join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on r.COMPANY_CONTACT.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
                                                                from dep in depGroup.DefaultIfEmpty()
 
-                                                               join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExerciseElectionMethod) on r.COMPANY_CONTACT.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                                                               join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on r.COMPANY_CONTACT.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
                                                                from eg in egGroup.DefaultIfEmpty()
 
                                                                join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on r.COMPANY_CONTACT.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
@@ -580,7 +580,7 @@ namespace EM.Entities.Repositories
                                     join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on rl.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
                                     from dep in depGroup.DefaultIfEmpty()
 
-                                    join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExerciseElectionMethod) on rl.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                                    join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on rl.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
                                     from eg in egGroup.DefaultIfEmpty()
 
                                     join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on rl.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
@@ -645,7 +645,7 @@ namespace EM.Entities.Repositories
                                join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on e.Link.ENTITYLINKID equals dep.EQUITYHOLDERID into depGroup
                                from dep in depGroup.DefaultIfEmpty()
 
-                               join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExerciseElectionMethod) on e.Link.ENTITYLINKID equals eg.EQUITYHOLDERID into egGroup
+                               join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on e.Link.ENTITYLINKID equals eg.EQUITYHOLDERID into egGroup
                                from eg in egGroup.DefaultIfEmpty()
 
                                join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on e.Link.ENTITYLINKID equals sub.EQUITYHOLDERID into subGroup
@@ -918,7 +918,8 @@ namespace EM.Entities.Repositories
 
         private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)
         {
-            return (q.Count(), q.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+            int skipCount = (page - 1) * pageSize;
+            return (q.Count(), q.Skip(() => skipCount).Take(() => pageSize).ToList());
         }
 
         private EMS_PARTICIPANT_DOCUMENT_CNTR GetParticipantDocumentCounter(decimal companyId)

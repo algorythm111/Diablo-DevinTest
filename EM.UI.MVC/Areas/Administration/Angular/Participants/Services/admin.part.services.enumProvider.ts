@@ -26,11 +26,11 @@
                 },
                 [EquityHolderStatus.LeaveOfAbsence]: {
                     description: "Leave Of Absence",
-                    enum: EquityHolderStatus.Active
+                    enum: EquityHolderStatus.LeaveOfAbsence
                 },
                 [EquityHolderStatus.Terminated]: {
                     description: "Terminated",
-                    enum: EquityHolderStatus.Active
+                    enum: EquityHolderStatus.Terminated
                 },
                 [EquityHolderStatus.Transferred]: {
                     description: "Transferred",

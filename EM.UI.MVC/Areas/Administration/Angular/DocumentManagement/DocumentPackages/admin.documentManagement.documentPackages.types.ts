@@ -56,7 +56,18 @@
     }
 
     export interface ILinkedEquityHolderSummaryFilter {
-
+        status: documentEnvelopes.EnvelopeStatus[];
+        statusDate: string[];
+        equityHolderCode: string[];
+        relationshipToCompany: admin.part.services.EquityHolderRelationship[];
+        equityHolderStatus: admin.part.services.EquityHolderStatus[];
+        hireDate: string[];
+        terminationDate: string[];
+        jobTitle: string[];
+        department: string[];
+        experienceGroup: string[];
+        subsidiary: string[];
+        displayName: string[];
     }
 
     export interface ILinkedRecipientSummaryDto {
@@ -66,7 +77,6 @@
     }
 
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {
-        firstName: string;
         equityHolderCode: string;
         relationshipToCompany: admin.part.services.EquityHolderRelationship;
         relationshipToCompanyEnumDetail: IEnumDetail<admin.part.services.EquityHolderRelationship>;

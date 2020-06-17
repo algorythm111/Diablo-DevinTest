@@ -10,6 +10,7 @@ using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -49,6 +50,8 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
         private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
         private readonly LazyEnumLookup<EnvelopeStatus> _envelopeStatusLookup = new LazyEnumLookup<EnvelopeStatus>();
+        private readonly LazyEnumLookup<EquityHolderRelationship> _eqhRelationshipLookup = new LazyEnumLookup<EquityHolderRelationship>();
+        private readonly LazyEnumLookup<EquityHolderStatus> _eqhStatusLookup = new LazyEnumLookup<EquityHolderStatus>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
 
@@ -529,11 +532,19 @@ namespace EM.BusinessLogic.Services
                 }
                 if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany), out List<string> relationships) && relationships.Any())
                 {
-                    yield return e => relationships.Contains(e.RelationshipToCompany);
+                    var enums = relationships
+                        .Select(r => _eqhRelationshipLookup.Value[r.ToUpper()])
+                        .Select(r => this._equityHolderEnumTranslator.TranslateEquityHolderRelationship(r))
+                        .ToList();
+                    yield return e => enums.Contains(e.RelationshipToCompany);
                 }
                 if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus), out List<string> equityHolderStatus) && equityHolderStatus.Any())
                 {
-                    yield return e => equityHolderStatus.Contains(e.EquityHolderStatus);
+                    var enums = equityHolderStatus
+                        .Select(r => _eqhStatusLookup.Value[r.ToUpper()])
+                        .Select(r => this._equityHolderEnumTranslator.TranslateEquityHolderStatus(r))
+                        .ToList();
+                    yield return e => enums.Contains(e.EquityHolderStatus);
                 }
                 if (TryGet(nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary), out List<string> subsidiaries) && subsidiaries.Any())
                 {
@@ -550,9 +561,9 @@ namespace EM.BusinessLogic.Services
                         .ToList();
                     yield return e => statuses.Contains(e.Status);
                 }
-                if(TryGet(nameof(LinkedEquityHolderDtoQuery.StatusDate), out List<string> statusDates) && statusDates.Any())
+                if (TryGet(nameof(LinkedEquityHolderDtoQuery.StatusDate), out List<string> statusDates) && statusDates.Any())
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(terminationDates);
+                    (DateTime start, DateTime end) = this.ParseDateFilter(statusDates);
                     yield return e => start <= e.StatusDate && e.StatusDate <= end;
                 }
             }
