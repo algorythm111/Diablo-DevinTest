@@ -5826,7 +5826,7 @@ namespace EM.Entities.Repositories
             OracleDataAdapter da = new OracleDataAdapter(cmd);
             da.Fill(dataTable);
             StringBuilder sb = new StringBuilder();
-            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE,PAYROLLSITEID" + Environment.NewLine);
+            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE,PAYROLLSITEID,PAYROLLLOCATION" + Environment.NewLine);
             foreach (DataRow dr in dataTable.Rows)
             {
                 List<string> fields = new List<string>();
@@ -5846,7 +5846,7 @@ namespace EM.Entities.Repositories
             var sql = "select nvl('\"'||NAME||'\"', ' '),nvl(EQUITYHOLDERCODE, ' '),nvl(PLANNAME, ' '),nvl(OPNAME, ' '),nvl(to_char(OPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(OPENDDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(PPNAME, ' '),nvl(to_char(PPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(PPENDDATE,'MM/DD/YYYY'), ' '),nvl(to_char(TERMINATIONDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(ENROLLMENTSTATUS, ' '),nvl(to_char(ELECTIONDATE,'MM/DD/YYYY'), ' '),nvl(PAYROLLAMOUNT, ' '),nvl(ENROLLMENTTYPE, ' '),nvl(to_char(LastModDateTime,'MM/DD/YYYY HH24:MI'), ' ') ";
-            sql += ", nvl(PAYROLLSITEID,' ') PAYROLLSITEID from ( ";
+            sql += ", nvl(PAYROLLSITEID,' ') PAYROLLSITEID, nvl(PAYROLLLOCATION,' ') PAYROLLLOCATION from ( ";
             sql += "select f_ems_equityholder_name(ele.equityholderid, 'H') Name,eqh.equityholdercode,p.esppplanname as PLANNAME, ";
             sql += "to_char(op.offeringperiodnum) OPName, trunc(op.offeringbegindate) OPBegindate, trunc(op.offeringenddate) OPEndDate, ";
             sql += "to_char(pp.purchaseperiodnum) PPName, trunc(pp.periodbegindate) PPBeginDate, trunc(pp.periodenddate) PPEndDate,  en.enrollmentid, ";
@@ -5859,6 +5859,7 @@ namespace EM.Entities.Repositories
             sql += "decode(ele.percentordollar, '%', ele.electionamt ||'%',  '$', '$'||ele.electionamt, 'L', ele.electionamt, null) PAYROLLAMOUNT, ";
             sql += "decode(ele.electiontype,'E','Enrollment Period Change', decode(ele.enrollmenttype, 'Initial', 'Enrollment Period Change', ele.enrollmenttype))ENROLLMENTTYPE, ele.lastmoddatetime,op.offeringperiodid ";
             sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
+            sql += " , pkg_espp_offeringperiods.get_payrollLocation(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLLOCATION";
             sql += " from espp_offering_period op ";
             sql += "inner join ESPP_PLAN p  on op.esppplanid = p.esppplanid and op.companyid = " + companyId.ToString();
             sql += " inner join espp_employee_enrollment en on en.offeringperiodid = op.offeringperiodid  and en.enrollmentstatus = 'Y' ";
@@ -6090,6 +6091,16 @@ namespace EM.Entities.Repositories
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
                             });
+                            break;     
+                        case "PAYROLLLOCATION":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLLOCATION",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
                             break;
                         case "ELECTIONDATE":
                             {
@@ -6171,6 +6182,7 @@ namespace EM.Entities.Repositories
                 case "state": return "STATE";
                 case "country": return "COUNTRY";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "payrollLocation": return "PAYROLLLOCATION";
                 default: return "NAME";
             }
         }
