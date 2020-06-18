@@ -40,11 +40,16 @@
             awards: any[];
         }
 
+
         interface IGridOptions {
             data: any[];
             columnDefs: any[];
         }
 
+        interface IGridOptionColumnDefs {
+            actionList: any[];
+            columnDefs: any[];
+        }
 
         interface IDateHash {
             [details: string]: boolean;
@@ -64,15 +69,13 @@
             (): void;
         }
 
-        //interface IRepurchaseGrid {
-        //    dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
-        //    setCallingDataPagerFn: (directiveFn: () => void) => void;
-        //    callingDataPagerDirFn: () => void;
-        //}
+        interface IRepurchaseGrid {
+            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => ng.IHttpPromise<any>;
+            setCallingDataPagerFn: (directiveFn: ICallbackListPageRefresh) => void;
+            callingDataPagerDirFn: () => void;
+        }
 
         class GrantsProcessPiuEventsController implements ng.IController {
-            columnDefsRS: any;
-            columnDefsPerf: any;
             showRecords: boolean;
             noRecordsFound: boolean;
             isFilterDisabled: boolean;
@@ -80,7 +83,7 @@
             processEventsFilters: IProcessEventsFilters;
             processInterimSelectedAward: IProcessInterimSelectedAward;
             gridOptions: IGridOptions;
-            repurchaseOptions: IGridOptions;
+            repurchaseOptions: IGridOptionColumnDefs;
             isUnsuspendedCheckboxDisabled: boolean;
             isUnsuspended: boolean;
             precision: number;
@@ -101,10 +104,10 @@
             defaultSort: ISort;
             
 
-            //repurchaseGrid: IRepurchaseGrid;
+            repurchaseGrid: IRepurchaseGrid;
 
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: any) => any;
                 setCallingDataPagerFn: (directiveFn: () => void) => void;
                 callingDataPagerDirFn: () => void;
             }
@@ -115,7 +118,8 @@
                 private uiAlertsService: IUiAlertsService,
                 private validationService: any,
                 private $localStorage: Storage,
-                private $uibModal: ng.ui.bootstrap.IModalService) {
+                private $uibModal: ng.ui.bootstrap.IModalService,
+                private $q: ng.IQService) {
                 this.todayDate = new Date();
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
@@ -165,24 +169,41 @@
                 };
 
                 this.gridOptions = { data: [], columnDefs: [] }
-                this.repurchaseOptions = { data: [], columnDefs: [] };
+                this.repurchaseOptions = {
+                    actionList: [],
+                    columnDefs: [
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 },
+                        { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 }
+                    ]
+                };
 
                 this.defaultSort = { sortColumn: "grantDate", sortDescending: true };
 
 
-                //this.repurchaseGrid = {
-                //    dataPager: this.getDataPager.bind(this),
-                //    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
-                //    callingDataPagerDirFn: null
-                //};
-
-                this.actions = {
+                this.repurchaseGrid = {
                     dataPager: this.dataPager.bind(this),
                     setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
                     callingDataPagerDirFn: null
                 };
 
-                this.$scope.$on('manualValidation',
+                //this.actions = {
+                //    dataPager: this.dataPager.bind(this),
+                //    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
+                //    callingDataPagerDirFn: null
+                //};
+
+                 this.$scope.$on('manualValidation',
                     value => {
                         if (angular.isDefined(value)) {
                             validationService.setFormDirty($scope.piuViewProcessEventForm);
@@ -203,10 +224,15 @@
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
 
-            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: IDictionary<string[]>, sort: ISort): any => {
+            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any  => {
+                if (this.grantService.selectedEventType === 4) {
                     filters = filters ? filters : this.defaultFilter;
                     sort = sort ? sort : this.defaultSort;
                     return this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+                } else {
+                    const defer = this.$q.defer();
+                    return defer.promise;
+                }
             };
 
 
@@ -340,7 +366,6 @@
                 }
 
                 this.gridOptions = { data: [], columnDefs: [] }
-                this.repurchaseOptions = { data: [], columnDefs: [] };
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
@@ -405,7 +430,6 @@
                 this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
 
                 this.gridOptions = { data: [], columnDefs: [] }
-                this.repurchaseOptions = { data: [], columnDefs: [] }
 
                 this.$scope.selectedRecords.rows = [];
 
@@ -578,9 +602,7 @@
                         this.grantService.isInitialized.intialized = true;
                     });
                 } else if (this.grantService.selectedEventType === 4) {
-                    //this.dataPagerForRepurchase = this.getDataPager();
-                    //this.dataPagerForRepurchase();
-                    this.actions.callingDataPagerDirFn();
+                    this.repurchaseGrid.callingDataPagerDirFn();
                 }
 
             } // it could be -1, if entity not found
@@ -714,15 +736,14 @@
             }
 
 
-            private setCallingDataPagerFn(directiveFn: () => void): void {
-                //this.repurchaseGrid.callingDataPagerDirFn = directiveFn;
-                this.actions.callingDataPagerDirFn = directiveFn;
+            setCallingDataPagerFn = (directiveFn: ICallbackListPageRefresh): void => {
+                this.repurchaseGrid.callingDataPagerDirFn = directiveFn;
             }
 
         }
 
         angular.module("admin.grants")
-            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal",
-                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal)]);
+            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal", "$q",
+                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $q) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $q)]);
     })();
 }

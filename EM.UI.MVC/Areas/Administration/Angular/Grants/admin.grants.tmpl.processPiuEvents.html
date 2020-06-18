@@ -113,163 +113,152 @@
                     </div>
                 </div>
             </div>
-            <div ng-if="ctrl.isViewClicked">
-                <hr class="grant-divider" />
-                <div class="row">
-                    <div ng-if="[0, 2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
-                        <div class="col-sm-12">
-                            <div class="card-heading no-border">Override Items</div>
-                        </div>
-                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0">
-                            <!-- Override Event Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
-                                    <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processInterimSelectedAward.overrideEventDate"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <!-- Override Tax Comp FMV -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
-                                    <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
-                                           ng-model="ctrl.grantService.processInterimSelectedAward.overrideTaxCompensationFmv" />
-                                </div>
-                            </div>
-
-                            <!-- Override WHTC FMV -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
-                                    <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
-                                           ng-model="ctrl.grantService.processInterimSelectedAward.overrideWhtcFmv" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0">
-                            <!-- Override Event Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
-                                    <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processPerformanceAward.overrideEventDate"></date-picker-input>
-                                </div>
-                            </div>
-                            <!-- Override Tax Comp FMV -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
-                                    <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
-                                           ng-model="ctrl.grantService.processPerformanceAward.overrideTaxCompensationFmv" />
-                                </div>
-                            </div>
-                            <!-- Override WHTC FMV -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
-                                    <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
-                                           ng-model="ctrl.grantService.processPerformanceAward.overrideWhtcFmv" />
-                                </div>
-                            </div>
-                        </div>
-
+        <div ng-if="ctrl.isViewClicked">
+            <!--<div>-->
+            <hr class="grant-divider" />
+            <div class="row">
+                <div ng-if="[0, 2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
+                    <div class="col-sm-12">
+                        <div class="card-heading no-border">Override Items</div>
                     </div>
-                    <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
-                        <!-- Override Accounting Effective Date -->
+                    <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0">
+                        <!-- Override Event Date -->
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <label class="control-label" for="overrideAcctEffectiveDateType">OVERRIDE ACCOUNTING EFFECTIVE DATE</label>
-                                <select name="overrideAcctEffectiveDateType" id="overrideAcctEffectiveDateType" class="input-sm form-control"
-                                        element-modifier="inputValModifier"
-                                        ng-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType"
-                                        ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
+                                <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
+                                <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processInterimSelectedAward.overrideEventDate"></date-picker-input>
                             </div>
                         </div>
-                        <div class="col-sm-2 bottom-buffer" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
+
+                        <!-- Override Tax Comp FMV -->
+                        <div class="col-sm-3">
                             <div class="form form-group">
-                                <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
-                                <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDate"></date-picker-input>
+                                <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
+                                <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
+                                       ng-model="ctrl.grantService.processInterimSelectedAward.overrideTaxCompensationFmv" />
+                            </div>
+                        </div>
+
+                        <!-- Override WHTC FMV -->
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
+                                <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
+                                       ng-model="ctrl.grantService.processInterimSelectedAward.overrideWhtcFmv" />
                             </div>
                         </div>
                     </div>
-                    <div class="row" ng-if="ctrl.grantService.processPerformanceAward.awardsOutsideRangeFlag">
-                        <div class="col-sm-12 buffer15 hyperlink-text">
-                            <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
+                    <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0">
+                        <!-- Override Event Date -->
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
+                                <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processPerformanceAward.overrideEventDate"></date-picker-input>
+                            </div>
                         </div>
-                    </div>
-                    <div class="row" ng-if="ctrl.noRecordsFound">
-                        <div class="col-sm-12">
-                            <div class="col-sm-12">
-                                <div class="buffer15">No records found to process the event.</div>
+                        <!-- Override Tax Comp FMV -->
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
+                                <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
+                                       ng-model="ctrl.grantService.processPerformanceAward.overrideTaxCompensationFmv" />
+                            </div>
+                        </div>
+                        <!-- Override WHTC FMV -->
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
+                                <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
+                                       ng-model="ctrl.grantService.processPerformanceAward.overrideWhtcFmv" />
                             </div>
                         </div>
                     </div>
-                    <div ng-if="!ctrl.noRecordsFound">
-                        <div class="col-sm-12">
 
-
-                            <div class="col-sm-12" ng-if="ctrl.noMarketPriceErrorList.length > 0">
-                                <div class="card-heading no-border grant-header-market-price-zero-message">{{ctrl.noMarketPriceError}}</div>
-                                <div class="row">
-                                    <div ng-repeat="marketZeroPriceDate in ctrl.noMarketPriceErrorList | orderBy:marketZeroPriceDate">
-                                        <div class="clearfix" ng-if="$index % 12 == 0"></div>
-                                        <div class="col-sm-1 grant-body-market-price-zero-message">
-                                            {{marketZeroPriceDate | date:'MM/dd/yyyy'}}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div ng-if="ctrl.bankingNotFullyProcessedErrorList.length > 0" class="col-sm-12">
-                                <hr />
-
-                                <p class="color-red">{{::ctrl.bankingNotFullyProcessedError}}</p>
-                                <p><span ng-repeat="awardNumber in ctrl.bankingNotFullyProcessedErrorList track by $index">{{::awardNumber}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
-                            </div>
-
+                </div>
+                <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
+                    <!-- Override Accounting Effective Date -->
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="overrideAcctEffectiveDateType">OVERRIDE ACCOUNTING EFFECTIVE DATE</label>
+                            <select name="overrideAcctEffectiveDateType" id="overrideAcctEffectiveDateType" class="input-sm form-control"
+                                    element-modifier="inputValModifier"
+                                    ng-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType"
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
                         </div>
-                        <div class="col-sm-12">
-                            <br />
-                            <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
-                        </div>
-                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 &&  ctrl.grantService.selectedEventType < 4">
-
-                            <list-page name="Records"
-                                       staticdata="ctrl.gridOptions.data"
-                                       enablecheckboxremoved="true"
-                                       actionlist="ctrl.actionList"
-                                       totalavailablerows="ctrl.gridOptions.data.length"
-                                       columndefs="ctrl.gridOptions.columnDefs"
-                                       selectedrows="selectedRecords.rows"
-                                       preventrowclick="true"
-                                       onfilterchangedfunc="ctrl.onFilterChangedFunc()">
-                            </list-page>
-                        </div>
-                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 && ctrl.grantService.selectedEventType === 4">
-                            <!--<list-page name="Records"
-                                       datapager="ctrl.repurchaseGrid.datapager"
-                                       actionlist="ctrl.actionList"
-                                       columndefs="ctrl.columnDefs"
-                                       selectedrows="selectedUsers.rows"
-                                       datatransformer="ctrl.datatransformer"
-                                       preventrowclick="true"
-                                       enableserverfiltering="'true'"
-                                       serverfilterpromise="ctrl.serverFilters"
-                                       callingDataPager="ctrl.repurchaseGrid.setCallingDataPagerFn(theDirFn)"
-                                       spinnerstatus="ctrl.spinner">
-                            </list-page>-->
-                            <list-page name="Records"
-                                       datapager="ctrl.actions.datapager"
-                                       actionlist="ctrl.actionList"
-                                       columndefs="ctrl.repurchaseOptions.columnDefs"
-                                       selectedrows="selectedRecords.rows"
-                                       preventrowclick="true"
-                                       callingDataPager="ctrl.actions.setCallingDataPagerFn(theDirFn)">
-                            </list-page>
+                    </div>
+                    <div class="col-sm-2 bottom-buffer" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
+                        <div class="form form-group">
+                            <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
+                            <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDate"></date-picker-input>
                         </div>
                     </div>
                 </div>
+                <div class="row" ng-if="ctrl.grantService.processPerformanceAward.awardsOutsideRangeFlag">
+                    <div class="col-sm-12 buffer15 hyperlink-text">
+                        <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
+                    </div>
+                </div>
+                <div class="row" ng-if="ctrl.noRecordsFound">
+                    <div class="col-sm-12">
+                        <div class="col-sm-12">
+                            <div class="buffer15">No records found to process the event.</div>
+                        </div>
+                    </div>
+                </div>
+                <div ng-if="!ctrl.noRecordsFound">
+                    <div class="col-sm-12">
+
+
+                        <div class="col-sm-12" ng-if="ctrl.noMarketPriceErrorList.length > 0">
+                            <div class="card-heading no-border grant-header-market-price-zero-message">{{ctrl.noMarketPriceError}}</div>
+                            <div class="row">
+                                <div ng-repeat="marketZeroPriceDate in ctrl.noMarketPriceErrorList | orderBy:marketZeroPriceDate">
+                                    <div class="clearfix" ng-if="$index % 12 == 0"></div>
+                                    <div class="col-sm-1 grant-body-market-price-zero-message">
+                                        {{marketZeroPriceDate | date:'MM/dd/yyyy'}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div ng-if="ctrl.bankingNotFullyProcessedErrorList.length > 0" class="col-sm-12">
+                            <hr />
+
+                            <p class="color-red">{{::ctrl.bankingNotFullyProcessedError}}</p>
+                            <p><span ng-repeat="awardNumber in ctrl.bankingNotFullyProcessedErrorList track by $index">{{::awardNumber}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
+                        </div>
+
+                    </div>
+                    <div class="col-sm-12">
+                        <br />
+                        <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
+                    </div>
+                    <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 &&  ctrl.grantService.selectedEventType < 4">
+
+                        <list-page name="Records"
+                                   staticdata="ctrl.gridOptions.data"
+                                   enablecheckboxremoved="true"
+                                   actionlist="ctrl.actionList"
+                                   totalavailablerows="ctrl.gridOptions.data.length"
+                                   columndefs="ctrl.gridOptions.columnDefs"
+                                   selectedrows="selectedRecords.rows"
+                                   preventrowclick="true"
+                                   onfilterchangedfunc="ctrl.onFilterChangedFunc()">
+                        </list-page>
+                    </div>
+                    <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 4">
+                        <list-page name="Records"
+                                   datapager="ctrl.repurchaseGrid.dataPager"
+                                   actionlist="ctrl.repurchaseOptions.actionList"
+                                   columndefs="ctrl.repurchaseOptions.columnDefs"
+                                   selectedrows="selectedRecords.rows"
+                                   preventrowclick="true"
+                                   callingDataPager="ctrl.repurchaseGrid.setCallingDataPagerFn(theDirFn)">
+                        </list-page>
+                    </div>
+                </div>
             </div>
+        </div>
         </treasure-overlay-spinner>
     </div>
 </div>
