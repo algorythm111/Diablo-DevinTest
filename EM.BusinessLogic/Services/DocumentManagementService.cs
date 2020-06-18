@@ -44,6 +44,11 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
 
+        public const string TAG_SIGNATURE = "SIGNATURE";
+        public const string TAG_SIGNDATE = "SIGNATURE_DATE";
+        public const string TAG_SIGNATUREINITIAL = "SIGNATURE_INITIAL";
+        public const string TAG_SIGNERNAME = "SIGNATURE_NAME";
+
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
             IDistributionPackageCreateValidator distributionCreateValidator,
@@ -358,6 +363,64 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region Merge Tags
+        public Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients)
+        {
+            Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
+
+            IEnumerable<ITagSpec> tagSpecs = recipients.Select(r => new ITagSpec() { RecipientIndex = r.RecipientIndex });
+
+            List<ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
+
+            foreach (var tag in vendorMergeTags)
+            {
+                fieldDictionary.Add(TAG_SIGNATURE + "_" + tag.RecipientIndex, tag.TagSignature);
+                fieldDictionary.Add(TAG_SIGNDATE + "_" + tag.RecipientIndex, tag.TagDateSigned);
+                fieldDictionary.Add(TAG_SIGNATUREINITIAL + "_" + tag.RecipientIndex, tag.TagSignerInitial);
+                fieldDictionary.Add(TAG_SIGNERNAME + "_" + tag.RecipientIndex, tag.TagSignerName);
+
+                //This is for backward compatibility for tags that have [[SIGNATURE]], [[SIGNATURE_DATE]]
+                if (tag.RecipientIndex == 1)
+                {
+                    fieldDictionary.Add(TAG_SIGNATURE, tag.TagSignature);
+                    fieldDictionary.Add(TAG_SIGNDATE, tag.TagDateSigned);
+                }
+            }
+
+            return fieldDictionary;
+        }
+
+        private List<ITag> GetSignatureMergeTags(IEnumerable<ITagSpec> tagSpecs)
+        {
+            foreach (var spec in tagSpecs)
+            {
+                //TODO: connect with library in a loop and get merge tags for signature types and add to return list
+
+            }
+
+            return new List<ITag>() {
+            new ITag(){
+                RecipientIndex = 1,
+                TagDateSigned = "{1:2;4}",
+                TagSignature = "{rere}",
+                TagSignerInitial = "{testet:1}",
+                TagSignerName = "{t:53}"
+            },
+             new ITag(){
+                RecipientIndex = 2,
+                TagDateSigned = "{1:2;4}",
+                TagSignature = "{rere}",
+                TagSignerInitial = "{testet:1}",
+                TagSignerName = "{t:53}"
+            },
+              new ITag(){
+                RecipientIndex = 3,
+                TagDateSigned = "{1:2;4}",
+                TagSignature = "{rere}",
+                TagSignerInitial = "{testet:1}",
+                TagSignerName = "{t:53}"
+            },
+            };
+        }
 
         #endregion
 
@@ -613,5 +676,27 @@ namespace EM.BusinessLogic.Services
             public int TotalEnvelopeCount { get; set; }
             public bool? PublicToParticipantPortal { get; set; }
         }
+    }
+
+    public class ITag
+    {
+        public int RecipientIndex { get; set; }
+        public string TagDateSigned { get; set; }
+        public string TagSignature { get; set; }
+        public string TagSignerInitial { get; set; }
+        public string TagSignerName { get; set; }
+    }
+
+    public class ITagSpec
+    {
+        public int RecipientIndex { get; set; }
+        public int? TagDateSignedHeight { get; set; }
+        public int? TagDateSignedWidth { get; set; }
+        public int? TagSignatureHeight { get; set; }
+        public int? TagSignatureWidth { get; set; }
+        public int? TagSignerInitialsHeight { get; set; }
+        public int? TagSignerInitialsWidth { get; set; }
+        public int? TagSignerNameHeight { get; set; }
+        public int? TagSignerNameWidth { get; set; }
     }
 }

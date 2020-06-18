@@ -62,6 +62,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <summary>
         ///The caller of this method is reponsible to pass the oracle connection in open state and disposing it once done.
         /// </summary>
-        Document GetMergedDocument(string returnType, Document document, string grantType, int grantId, int companyId);
+        Document GetMergedDocument(string returnType, Document document, string grantType, int grantId, int companyId, Dictionary<string, string> signatureReplacementTags);
     }
 }

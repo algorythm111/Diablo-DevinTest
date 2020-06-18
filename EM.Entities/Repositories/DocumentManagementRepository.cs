@@ -549,9 +549,9 @@ namespace EM.Entities.Repositories
 
         #region Merge Tags
 
-        //The caller of this method is reponsible to pass the oracle connection in open state and disposing it once done.
+        //DEVNOTE: The caller of this method is reponsible to have the oracle connection in open state and disposing it once done.
         public Document GetMergedDocument(string returnType, Document document, string grantType,
-         int grantId, int companyId)
+         int grantId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             var conn = context.Database.Connection as OracleConnection;
             if(conn.State == 0)
@@ -595,6 +595,14 @@ namespace EM.Entities.Repositories
                                             documentMergeInfo.EndMarker;
                             wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
                         }
+
+                        //replacement tags from library 
+                        foreach(KeyValuePair<string, string> tag in signatureReplacementTags)
+                        {
+                            var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                            wordDocument.Replace(searchTag, tag.Value, false, false);
+                        }
+
 
                         var stream = new MemoryStream();
                         wordDocument.Save(stream, FormatType.Docx);
@@ -641,8 +649,14 @@ namespace EM.Entities.Repositories
                         var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
                         MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
                     }
+                    //replacement tags from library 
+                    foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                    {
+                        var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                        MergeDoc = MergeDoc.Replace(searchTag, tag.Value);
+                    }
 
-                    document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
                 }
                 return document;
         }
@@ -789,4 +803,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
     }
+
+
+
 }

@@ -42,5 +42,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId);
         (List<PackageDTO> pageData, int filterCount) GetPackages(int companyID, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
+        Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
+
     }
 }

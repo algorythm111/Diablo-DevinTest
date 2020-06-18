@@ -336,7 +336,7 @@ namespace EM.Services.Controllers
                         Data = document.DocumentData,
                         ContentType = "docx"
                     };
-                _documentManagementRepository.GetMergedDocument(returnType, document1, "o", grantId, SessionVars.CompanyID);
+               // _documentManagementRepository.GetMergedDocument(returnType, document1, "o", grantId, SessionVars.CompanyID);
                   }
 
                 if (document.GrantPackageDocument && string.IsNullOrEmpty(returnType))
