@@ -336,8 +336,14 @@ namespace EM.Services.Controllers
                         Data = document.DocumentData,
                         ContentType = "docx"
                     };
-               // _documentManagementRepository.GetMergedDocument(returnType, document1, "o", grantId, SessionVars.CompanyID);
-                  }
+
+                    Dictionary<string, string> dict = new Dictionary<string, string>()
+                    {
+                        {"SIGNATURE","{d:1;:1}" }, {"SIGNATURE_DATE","{4:5.5}"}
+                    };
+                    document1 = _documentManagementRepository.GetMergedDocument(returnType, document1, "o", grantId, SessionVars.CompanyID, dict);
+                    document.DocumentData = document1.Data;  
+                }
 
                 if (document.GrantPackageDocument && string.IsNullOrEmpty(returnType))
                 {

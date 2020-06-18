@@ -550,6 +550,7 @@ namespace EM.Entities.Repositories
         #region Merge Tags
 
         //DEVNOTE: The caller of this method is reponsible to have the oracle connection in open state and disposing it once done.
+        //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument, kept in close to original. 
         public Document GetMergedDocument(string returnType, Document document, string grantType,
          int grantId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
