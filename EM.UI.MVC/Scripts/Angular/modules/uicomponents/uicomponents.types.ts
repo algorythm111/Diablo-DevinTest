@@ -24,8 +24,8 @@
         selectedrows: TRESULT[];
         spinnerstatus: { active: boolean; };
         serverfilterpromise: ng.IPromise<IListPageServerFilter[]>;
-        refreshAfterDelFn: () => void;
-        callingDataPager: (fn: { theDirFn: () => void }) => void;
+        refreshAfterDelFn: (theDirFn: () => void) => void;
+        callingDataPager: (theDirFn: () => void) => void;
     }
 
     export interface IListPageColumnDefinition {
