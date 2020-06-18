@@ -1,15 +1,15 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     export interface IDocumentPackageService {
-        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
+        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
+        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
-        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
+        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
+        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 

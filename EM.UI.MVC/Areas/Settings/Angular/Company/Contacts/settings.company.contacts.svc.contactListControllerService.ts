@@ -64,7 +64,7 @@ namespace settings.company.contacts {
                 return vm;
             }
 
-            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort, vm: ICompanyContactListVM) {
+            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort, vm: ICompanyContactListVM) {
                 this.uiAlertsService.clearAlerts();
                 vm.spinnerStatus.active = true;
                 let filter: settings.company.dtos.ICompanyContactFilter = filters === undefined || filters == null ? null :

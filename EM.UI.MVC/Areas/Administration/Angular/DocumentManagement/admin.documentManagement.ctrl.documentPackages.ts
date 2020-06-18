@@ -27,7 +27,7 @@
                 dontDeleteIds: number[];
             };
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: settings.company.dtos.ISort) => documentPackages.IPackageDto[];
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: uic.types.ISort) => documentPackages.IPackageDto[];
                 refreshAfterDelFn: (fn: () => void) => void;
                 reloadData: (idsNotToDelete: number[]) => void;
             }
@@ -133,7 +133,7 @@
                 };
             }
 
-            private cleanupSort(sort: any): settings.company.dtos.ISort {
+            private cleanupSort(sort: any): uic.types.ISort {
                 if (sort === undefined || sort === null) {
                     return null;
                 }

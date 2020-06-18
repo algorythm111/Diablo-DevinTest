@@ -119,7 +119,7 @@
                     .finally(() => this.vm.loading = false);
             }
 
-            private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort): ng.IHttpPromise<documentPackages.ILinkedEquityHolderSummaryDto[]> {
+            private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentPackages.ILinkedEquityHolderSummaryDto[]> {
                 this.vm.linkedEquityHolder.spinnerstatus.active = true;
                 let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedEquityHolderFilter(filters),
@@ -160,7 +160,7 @@
                 };
             }
 
-            private getLinkedEquityHolderSort(sort: settings.company.dtos.ISort): settings.company.dtos.ISort {
+            private getLinkedEquityHolderSort(sort: uic.types.ISort): uic.types.ISort {
                 if (sort === undefined || sort === null) {
                     return null;
                 }

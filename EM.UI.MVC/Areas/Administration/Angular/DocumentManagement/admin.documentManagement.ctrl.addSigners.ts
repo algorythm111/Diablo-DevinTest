@@ -28,7 +28,7 @@
             };
             detailsVm: settings.company.contacts.IContactDetailVM;
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) => ng.IHttpPromise<settings.company.contacts.ICompanyContactVM>,
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) => ng.IHttpPromise<settings.company.contacts.ICompanyContactVM>,
                 addSelectedCompanyContacts: () => void,
                 onSignerSourceSelectionChange: () => void,
                 addSelectedEquityholders: () => void,
@@ -146,7 +146,7 @@
             }
 
             //CONTACT LIST DEFINITIONS
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
                 return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
 

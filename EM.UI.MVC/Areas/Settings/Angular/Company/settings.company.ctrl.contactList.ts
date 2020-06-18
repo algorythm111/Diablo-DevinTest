@@ -13,7 +13,7 @@
                 detailrelativeurl: string;
             };
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
                 createContact: () => void;
                 deleteSelectedContacts: () => void;
                 refreshAfterDelFn: (fn: () => void) => void;
@@ -50,7 +50,7 @@
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
                 return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
 

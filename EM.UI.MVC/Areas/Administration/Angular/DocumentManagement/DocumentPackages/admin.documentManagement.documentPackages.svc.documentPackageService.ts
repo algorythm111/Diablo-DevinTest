@@ -20,7 +20,7 @@
                 private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider) {
 
             }
-            getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
+            getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
                 let promise = this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort);
                 promise.then(r => r.data.forEach(d => {
                     d.equityHolderStatusEnumDetail = this.equityHolderEnumProvider.equityHolderStatus[d.equityHolderStatus];
@@ -44,7 +44,7 @@
                 return this.gateway.deletePackage(id);
             }
 
-            getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<IPackageDto[]> {
+            getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
                 let defer = this.$q.defer<ng.IHttpResponse<IPackageDto[]>>();
                 let promise = this.gateway.getPackages(pageSize, page, filter, sort);
                 promise.then(r => {

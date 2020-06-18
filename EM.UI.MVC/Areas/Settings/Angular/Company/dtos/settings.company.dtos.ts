@@ -21,11 +21,6 @@
         value: T;
     }
 
-    export interface ISort {
-        sortDescending: boolean;
-        sortColumn: string;
-    }
-
     export interface ICompanyContactFilter {
         displayName: string[];
         equityHolderCode: string[];
