@@ -47,8 +47,10 @@
         }
 
         interface IGridOptionColumnDefs {
-            actionList: any[];
             columnDefs: any[];
+            spinnerStatus: {
+                active: boolean;
+            };
         }
 
         interface IDateHash {
@@ -64,15 +66,8 @@
             [key: string]: T;
         }
 
-
-        interface ICallbackListPageRefresh {
-            (): void;
-        }
-
         interface IRepurchaseGrid {
             dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => ng.IHttpPromise<any>;
-            setCallingDataPagerFn: (directiveFn: ICallbackListPageRefresh) => void;
-            callingDataPagerDirFn: () => void;
         }
 
         class GrantsProcessPiuEventsController implements ng.IController {
@@ -106,12 +101,6 @@
 
             repurchaseGrid: IRepurchaseGrid;
 
-            actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: any) => any;
-                setCallingDataPagerFn: (directiveFn: () => void) => void;
-                callingDataPagerDirFn: () => void;
-            }
-            
 
             constructor(private grantService: any,
                 private $scope: IProfitInterestControllerScope,
@@ -168,40 +157,9 @@
                     awards: []
                 };
 
-                this.gridOptions = { data: [], columnDefs: [] }
-                this.repurchaseOptions = {
-                    actionList: [],
-                    columnDefs: [
-                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
-                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
-                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
-                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
-                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
-                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
-                        { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
-                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
-                        { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
-                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
-                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 },
-                        { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
-                        { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 }
-                    ]
-                };
-
+                this.gridOptions = { data: [], columnDefs: [] };
                 this.defaultSort = { sortColumn: "grantDate", sortDescending: true };
-
-
-                this.repurchaseGrid = {
-                    dataPager: this.dataPager.bind(this),
-                    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
-                    callingDataPagerDirFn: null
-                };
-
-                //this.actions = {
-                //    dataPager: this.dataPager.bind(this),
-                //    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
-                //    callingDataPagerDirFn: null
-                //};
+                this.repurchaseGrid = { dataPager: this.dataPager.bind(this) };
 
                  this.$scope.$on('manualValidation',
                     value => {
@@ -224,13 +182,29 @@
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
 
-            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any  => {
+            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any => {
                 if (this.grantService.selectedEventType === 4) {
+                    this.repurchaseOptions.spinnerStatus.active = true;
                     filters = filters ? filters : this.defaultFilter;
                     sort = sort ? sort : this.defaultSort;
-                    return this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+                    let promise = this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+                    promise.catch(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: 'danger',
+                            message: 'Unable to retrieve repurchase records.'
+                        });
+                    });
+                    promise.finally(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.repurchaseOptions.spinnerStatus.active = false;
+                        this.grantService.isInitialized.intialized = true;
+                    });
+                    return promise;
                 } else {
+                    this.repurchaseOptions.spinnerStatus.active = false;
                     const defer = this.$q.defer();
+                    this.repurchaseOptions.spinnerStatus.active = true;
                     return defer.promise;
                 }
             };
@@ -325,6 +299,10 @@
                 if (this.grantService.selectedEventType < 4) {
                     this.gridOptions.columnDefs = columns;
                 } else {
+                    this.repurchaseOptions = {
+                        columnDefs: columns,
+                        spinnerStatus: { active: false }
+                    };
                     this.repurchaseOptions.columnDefs = columns;
                 }
 
@@ -478,6 +456,7 @@
                 }
 
                 this.grantService.isInitialized.intialized = false;
+                
                 this.isViewClicked = true;
 
                 this.uiAlertsService.clearAlerts();
@@ -601,8 +580,6 @@
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if (this.grantService.selectedEventType === 4) {
-                    this.repurchaseGrid.callingDataPagerDirFn();
                 }
 
             } // it could be -1, if entity not found
@@ -734,12 +711,6 @@
             getDatesFromArray = (array): Date[] => {
                 return _.map(array, (item: string) => new Date(item));
             }
-
-
-            setCallingDataPagerFn = (directiveFn: ICallbackListPageRefresh): void => {
-                this.repurchaseGrid.callingDataPagerDirFn = directiveFn;
-            }
-
         }
 
         angular.module("admin.grants")

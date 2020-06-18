@@ -3055,12 +3055,14 @@ namespace EM.Entities.Repositories
 
         #region piu repurchase
 
-        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false)
+        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "grantDate", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
 
-            var awards = QueryPiuAwardsForRepurchase(pageSize, page, predicate, sortColumn, sortDescending);
+            var sort = ParsePiuRepurchaseSortColumn(sortColumn);
+
+            var awards = QueryPiuAwardsForRepurchase(pageSize, page, predicate, sort, sortDescending);
             return awards;
         }
 
@@ -3178,6 +3180,59 @@ namespace EM.Entities.Repositories
             });
 
             return awards;
+        }
+
+        private string ParsePiuRepurchaseSortColumn(string sortCol)
+        {
+            if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
+            if (sortCol == "equityHolder.equityHolderCode") return "EquityHolder.EquityHolderCode";
+            if (sortCol == "awardNumber") return "AwardNumber";
+            if (sortCol == "awardType") return "AwardType";
+            if (sortCol == "grantDate") return "AwardDate";
+            if (sortCol == "grantPrice") return "PriceAtGrant";
+            if (sortCol == "grantStatus") return "AwardStatus";
+            if (sortCol == "marketPriceAtAward") return "PriceAtGrant";
+            if (sortCol == "sharesGranted") return "SharesIssues";
+            if (sortCol == "planName") return "PlanName";
+            if (sortCol == "sharesScheduledToVest") return "SharesIssues";
+            if (sortCol == "exercisedShares") return "Id";
+            if (sortCol == "sharesReleased") return "SharesReleased";
+            if (sortCol == "cancelledShares") return "CancelledShares";
+            if (sortCol == "unvestedShares") return "Id";
+            if (sortCol == "shareBalance") return "ShareBalance";
+            if (sortCol == "exercisableShares") return "Id";
+            if (sortCol == "employeeAwardAccountingMethod") return "AccountingMethodCode";
+            if (sortCol == "accountingCreateDate") return "CreateDate";
+            if (sortCol == "retirementEligibilityDate") return "RetireEligDate";
+            if (sortCol == "systemEntryDate") return "SysEntryDate";
+            if (sortCol == "grantActionSetup") return "GrantSetupCode";
+            if (sortCol == "grantPackageCode") return "GrantPackageCode";
+            if (sortCol == "grantActionStatus") return "GrantActionStatusCode";
+            if (sortCol == "specialInstructions") return "SpecialInstructionsCode";
+            if (sortCol == "expenseStartType") return "ExpenseStartDateFlag";
+            if (sortCol == "vestingStartDate") return "VestingStartDate";
+            if (sortCol == "awardSuspensionType") return "SuspensionTypeFlag";
+            if (sortCol == "suspenseEffectiveDate") return "SuspendEffectiveDate";
+            if (sortCol == "suspenseReleaseDate") return "SuspendReleaseDate";
+            if (sortCol == "optionExpirationDate") return "Id";
+            if (sortCol == "fmvAtGrant") return "MarketPriceAtAward";
+            if (sortCol == "marketPrice") return "MarketPriceAtAward";
+            if (sortCol == "supportsEarlyExercise") return "Id";
+            if (sortCol == "exerciseRequiresApproval") return "Id";
+            if (sortCol == "releaseDateAfterDeferral") return "ReleaseDate";
+            if (sortCol == "releaseAtTermination") return "ReleaseAtTerm";
+            if (sortCol == "opted83bElection") return "Take83bElection";
+            if (sortCol == "filingDate83b") return "FilingDate83b";
+            if (sortCol == "performanceType") return "Id";
+            if (sortCol == "minimumPerformanceFactor") return "MinPerfFactor";
+            if (sortCol == "maximumPerformanceFactor") return "MaxPerfFactor";
+            if (sortCol == "performanceSchedule") return "PerfSchedule";
+            if (sortCol == "targetSharesGranted") return "SharesGranted";
+            if (sortCol == "incrementalShares") return "IncShares";
+            if (sortCol == "actualSharesEarned") return "Id";
+            if (sortCol == "sharesWithheldForTaxes") return "SharesWithheldForTaxes";
+            if (sortCol == "finalPerformanceFactor") return "Id";
+            return "Id";
         }
 
         #endregion piu repurchase
