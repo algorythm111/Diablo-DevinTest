@@ -57,6 +57,9 @@ namespace EM.UI.MVC.Areas.Settings
                 .Include("~/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/DashboardEditor", "*.js", true)
 
+                .Include("~/Areas/Settings/Angular/Utilities/Lookups/Services/settings.utilities.lookups.services.module.js")
+                .IncludeDirectory("~/Areas/Settings/Angular/Utilities/Lookups/Services", "*.js", true)
+
                 .Include("~/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.module.js")
 
                 .Include("~/Areas/Settings/Angular/Company/settings.company.module.js")
