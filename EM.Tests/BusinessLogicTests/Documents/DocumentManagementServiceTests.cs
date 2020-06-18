@@ -1,22 +1,30 @@
 ﻿using AutoMapper.Mappers;
+using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Queries;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Services;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using FluentAssertions;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using NSubstitute;
+using NSubstitute.Core;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.Composition.Hosting;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Security.Cryptography.X509Certificates;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,14 +39,18 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
                 {
                     Description = "The description 1",
-                    DynamicRecipients = new List<DynamicRecipientQuery>().AsQueryable(),
+                    LinkedType = RecipientDynamicType.LinkedCompanyContacts,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 170,
+                    TotalErrors = 40,
+                    TotalReleased = 50,
+                    TotalVoided = 60,
                     EffectiveDate = DateTime.Now.AddDays(1),
-                    Envelopes = new List<EnvelopeQuery>().AsQueryable(),
                     Id = 5,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 20,
                     Name = "The name 1",
-                    TemplateDocuments = new List<DocumentQuery>().AsQueryable(),
                     PublicToParticipantPortal = false,
                     CompanyId = 10
                 });
@@ -46,14 +58,18 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedEquityHolders } }.AsQueryable(),
+                    LinkedType = RecipientDynamicType.LinkedCompanyContacts,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 170,
+                    TotalErrors = 40,
+                    TotalReleased = 50,
+                    TotalVoided = 60,
                     EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Completed } }.AsQueryable(),
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
                     CompanyId = 11,
                     PublicToParticipantPortal = true
                 });
@@ -61,14 +77,18 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedGrantPackageCodes } }.AsQueryable(),
-                    EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Declined } }.AsQueryable(),
+                    LinkedType = RecipientDynamicType.LinkedCompanyContacts,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 170,
+                    TotalErrors = 40,
+                    TotalReleased = 50,
+                    TotalVoided = 60,
+                    EffectiveDate = null,
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
                     CompanyId = 11,
                     PublicToParticipantPortal = true
                 });
@@ -76,99 +96,58 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedGrants } }.AsQueryable(),
-                    EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Error } }.AsQueryable(),
+                    EffectiveDate = null,
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
                     CompanyId = 11,
-                    PublicToParticipantPortal = true
+                    PublicToParticipantPortal = true,
+                    LinkedType = RecipientDynamicType.LinkedDistributionGroups,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 80,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 60,
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedPlans } }.AsQueryable(),
-                    EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Processing } }.AsQueryable(),
+                    EffectiveDate = null,
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
                     CompanyId = 11,
-                    PublicToParticipantPortal = true
+                    PublicToParticipantPortal = true,
+                    LinkedType = RecipientDynamicType.LinkedEquityHolders,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 0,
+                    TotalEnvelopes = 60,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 60,
                 });
 
                 yield return GetDistributionDataSelector(new DistributionPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSecurities } }.AsQueryable(),
-                    EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Released } }.AsQueryable(),
+                    EffectiveDate = null,
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
                     CompanyId = 11,
-                    PublicToParticipantPortal = true
-                });
-
-                yield return GetDistributionDataSelector(new DistributionPackageQuery()
-                {
-                    Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSecurityIssues } }.AsQueryable(),
-                    EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Voided } }.AsQueryable(),
-                    Id = 6,
-                    LastModDateTime = DateTime.Now.AddMinutes(-1),
-                    LastModUserId = 21,
-                    Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
-                    CompanyId = 11,
-                    PublicToParticipantPortal = true
-                });
-
-                yield return GetDistributionDataSelector(new DistributionPackageQuery()
-                {
-                    Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSeedCapitalIssues } }.AsQueryable(),
-                    EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.WaitingForOthers } }.AsQueryable(),
-                    Id = 6,
-                    LastModDateTime = DateTime.Now.AddMinutes(-1),
-                    LastModUserId = 21,
-                    Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
-                    CompanyId = 11,
-                    PublicToParticipantPortal = true
-                });
-
-                yield return GetDistributionDataSelector(new DistributionPackageQuery()
-                {
-                    Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSeedCapitalIssues } }.AsQueryable(),
-                    EffectiveDate = DateTime.Now.AddDays(-1),
-                    Envelopes = new List<EnvelopeQuery>() {
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Completed },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Declined },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Error },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Processing },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Released },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Voided },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.WaitingForOthers }
-                    }.AsQueryable(),
-                    Id = 6,
-                    LastModDateTime = DateTime.Now.AddMinutes(-1),
-                    LastModUserId = 21,
-                    Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable(),
-                    CompanyId = 11,
-                    PublicToParticipantPortal = false
+                    PublicToParticipantPortal = true,
+                    LinkedType = RecipientDynamicType.LinkedGrantPackageCodes,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 0,
+                    TotalEnvelopes = 70,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 60,
                 });
             }
             public static IEnumerable<object[]> ExerciseAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.ExerciseAcceptance);
@@ -181,7 +160,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 1",
                         PropertyName = nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
@@ -206,7 +185,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 2",
                         PropertyName= nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
@@ -231,7 +210,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 3",
                         PropertyName = nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
@@ -256,7 +235,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 1",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -279,7 +258,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 2",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -302,7 +281,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 3",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -325,7 +304,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 4",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -348,7 +327,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 5",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -371,7 +350,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 6",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -394,7 +373,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 7",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -417,7 +396,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 8",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -448,7 +427,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 9",
                         PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
@@ -478,7 +457,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 1",
                         PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
@@ -502,7 +481,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 2",
                         PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
@@ -526,7 +505,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 3",
                         PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
@@ -551,7 +530,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 1",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -573,7 +552,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 2",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -595,7 +574,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 3",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -617,7 +596,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 4",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -639,7 +618,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 5",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -661,7 +640,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 6",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -683,7 +662,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 7",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -711,7 +690,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 8",
                         PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
@@ -740,7 +719,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 1",
                         PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
@@ -760,7 +739,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 2",
                         PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
@@ -780,7 +759,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 3",
                         PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
@@ -803,7 +782,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 1",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -822,7 +801,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 2",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -840,7 +819,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 3",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -862,7 +841,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 1",
                         PropertyName = nameof(PackageDTO.TotalCompleted).FormatCamelCase(),
@@ -881,7 +860,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 2",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -899,7 +878,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 3",
                         PropertyName = nameof(PackageDTO.TotalCompleted).FormatCamelCase(),
@@ -921,7 +900,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 1",
                         PropertyName = nameof(PackageDTO.TotalErrors).FormatCamelCase(),
@@ -940,7 +919,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 2",
                         PropertyName = nameof(PackageDTO.TotalErrors).FormatCamelCase(),
@@ -958,7 +937,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 3",
                         PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
@@ -980,7 +959,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 1",
                         PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
@@ -999,7 +978,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 2",
                         PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
@@ -1017,7 +996,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new FilterData()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 3",
                         PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
@@ -1044,117 +1023,103 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
                 {
                     Description = "The description 1",
-                    DynamicRecipients = new List<DynamicRecipientQuery>().AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>().AsQueryable(),
+                    LinkedType = RecipientDynamicType.LinkedCompanyContacts,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 170,
+                    TotalErrors = 40,
+                    TotalReleased = 50,
+                    TotalVoided = 60,
                     Id = 5,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 20,
                     Name = "The name 1",
-                    TemplateDocuments = new List<DocumentQuery>().AsQueryable()
+                    CompanyId = 10
                 }, packageType);
 
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedEquityHolders } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Completed } }.AsQueryable(),
+                    LinkedType = RecipientDynamicType.LinkedCompanyContacts,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 170,
+                    TotalErrors = 40,
+                    TotalReleased = 50,
+                    TotalVoided = 60,
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    CompanyId = 11,
                 }, packageType);
 
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedGrantPackageCodes } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Declined } }.AsQueryable(),
+                    LinkedType = RecipientDynamicType.LinkedCompanyContacts,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 170,
+                    TotalErrors = 40,
+                    TotalReleased = 50,
+                    TotalVoided = 60,
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    CompanyId = 11,
                 }, packageType);
 
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedGrants } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Error } }.AsQueryable(),
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    CompanyId = 11,
+                    LinkedType = RecipientDynamicType.LinkedDistributionGroups,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 20,
+                    TotalEnvelopes = 80,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 60,
                 }, packageType);
 
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedPlans } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Processing } }.AsQueryable(),
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    CompanyId = 11,
+                    LinkedType = RecipientDynamicType.LinkedEquityHolders,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 0,
+                    TotalEnvelopes = 60,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 60,
                 }, packageType);
 
                 yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
                 {
                     Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSecurities } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Released } }.AsQueryable(),
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
                     Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
-                }, packageType);
-
-                yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
-                {
-                    Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSecurityIssues } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.Voided } }.AsQueryable(),
-                    Id = 6,
-                    LastModDateTime = DateTime.Now.AddMinutes(-1),
-                    LastModUserId = 21,
-                    Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
-                }, packageType);
-
-                yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
-                {
-                    Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSeedCapitalIssues } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() { new EnvelopeQuery() { Status = EnvelopeStatus.WaitingForOthers } }.AsQueryable(),
-                    Id = 6,
-                    LastModDateTime = DateTime.Now.AddMinutes(-1),
-                    LastModUserId = 21,
-                    Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
-                }, packageType);
-
-                yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
-                {
-                    Description = "The description 2",
-                    DynamicRecipients = new List<DynamicRecipientQuery>() { new DynamicRecipientQuery() { DynamicType = RecipientDynamicType.LinkedSeedCapitalIssues } }.AsQueryable(),
-                    Envelopes = new List<EnvelopeQuery>() {
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Completed },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Declined },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Error },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Processing },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Released },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.Voided },
-                            new EnvelopeQuery() { Status = EnvelopeStatus.WaitingForOthers }
-                    }.AsQueryable(),
-                    Id = 6,
-                    LastModDateTime = DateTime.Now.AddMinutes(-1),
-                    LastModUserId = 21,
-                    Name = "The name 2",
-                    TemplateDocuments = new List<DocumentQuery>() { new DocumentQuery() }.AsQueryable()
+                    CompanyId = 11,
+                    LinkedType = RecipientDynamicType.LinkedGrantPackageCodes,
+                    TemplateDocumentsCount = 10,
+                    TotalCompleted = 0,
+                    TotalEnvelopes = 70,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 60,
                 }, packageType);
             }
 
@@ -1347,7 +1312,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(FilterData))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_Filter(FilterData filterData)
+            internal void Should_Filter(FilterData<DocumentManagementService.PackageDtoQuery> filterData)
             {
                 // Arrange
                 int companyId = 0;
@@ -1554,6 +1519,1781 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        public class GetLinkedEquityHoldersEnvelopes
+        {
+            public static IEnumerable<object[]> FilterToInvalidRecipientsData()
+            {
+                yield return new object[]
+                {
+                    new List<DocumentManagementService.RecipientQuery>(){ new DocumentManagementService.RecipientQuery() {AuthType = RecipientAuth.EmailTwoFactor, Cell = "The Phone", Email = "The email"} },
+                    new List<DocumentManagementService.RecipientQuery>(){ }
+                };
+                yield return new object[]
+                {
+                    new List<DocumentManagementService.RecipientQuery>(){ new DocumentManagementService.RecipientQuery() {AuthType = RecipientAuth.EmailTwoFactor, Cell = "The Phone", Email = ""} },
+                    new List<DocumentManagementService.RecipientQuery>(){ new DocumentManagementService.RecipientQuery() {AuthType = RecipientAuth.EmailTwoFactor, Cell = "The Phone", Email = ""}  }
+                };
+                yield return new object[]
+                {
+                    new List<DocumentManagementService.RecipientQuery>(){ new DocumentManagementService.RecipientQuery() {AuthType = RecipientAuth.SmsTwoFactor, Cell = "", Email = "The Email"} },
+                    new List<DocumentManagementService.RecipientQuery>(){ new DocumentManagementService.RecipientQuery() {AuthType = RecipientAuth.SmsTwoFactor, Cell = "", Email = "The Email"}  }
+                };
+            }
+
+            public static IEnumerable<object[]> SelectLinkedEquityHolderData()
+            {
+                DateTime now = DateTime.Now;
+                int id = 0;
+                yield return SelectInternal(
+                    new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
+                    new List<DocumentManagementService.RecipientQuery>() { },
+                    new EquityHolderRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.EmailTwoFactor,
+                        EnvelopeStatus = null,
+                        EnvelopeStatusLastModDateTime = null,
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Department = "the dep",
+                            Email = "the email",
+                            EquityHolderCode = "the code",
+                            EquityHolderStatus = "the status",
+                            ExperienceGroup = "the group",
+                            FirstName = "the firstName",
+                            HireDate = now.AddYears(-1),
+                            HomeCellPhone = "the phone",
+                            Id = 5,
+                            JobTitle = "the job",
+                            LastName = "the lastName",
+                            MiddleName = "the middleName",
+                            RelationshipToCompany = "the relationship",
+                            Subsidiary = "the sub",
+                            TerminationDate = now.AddYears(1)
+                        }
+                    },
+                    EnvelopeStatus.Pending,
+                    null
+                );
+                yield return SelectInternal(
+                    new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(-1) },
+                    new List<DocumentManagementService.RecipientQuery>() { },
+                    new EquityHolderRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.EmailTwoFactor,
+                        EnvelopeStatus = null,
+                        EnvelopeStatusLastModDateTime = null,
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Department = "the dep",
+                            Email = "the email",
+                            EquityHolderCode = "the code",
+                            EquityHolderStatus = "the status",
+                            ExperienceGroup = "the group",
+                            FirstName = "the firstName",
+                            HireDate = now.AddYears(-1),
+                            HomeCellPhone = "the phone",
+                            Id = 5,
+                            JobTitle = "the job",
+                            LastName = "the lastName",
+                            MiddleName = "the middleName",
+                            RelationshipToCompany = "the relationship",
+                            Subsidiary = "the sub",
+                            TerminationDate = now.AddYears(1)
+                        }
+                    },
+                    EnvelopeStatus.Released,
+                    now.AddDays(-1)
+                );
+                yield return SelectInternal(
+                    new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
+                    // That this list contains entries should flag that there are invalid static recipients
+                    new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
+                    new EquityHolderRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.EmailTwoFactor,
+                        EnvelopeStatus = null,
+                        EnvelopeStatusLastModDateTime = null,
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Department = "the dep",
+                            Email = "the email",
+                            EquityHolderCode = "the code",
+                            EquityHolderStatus = "the status",
+                            ExperienceGroup = "the group",
+                            FirstName = "the firstName",
+                            HireDate = now.AddYears(-1),
+                            HomeCellPhone = "the phone",
+                            Id = 5,
+                            JobTitle = "the job",
+                            LastName = "the lastName",
+                            MiddleName = "the middleName",
+                            RelationshipToCompany = "the relationship",
+                            Subsidiary = "the sub",
+                            TerminationDate = now.AddYears(1)
+                        }
+                    },
+                    EnvelopeStatus.Pending,
+                    null
+                );
+                yield return SelectInternal(
+                    new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
+                    // That this list contains entries should flag that there are invalid static recipients
+                    new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
+                    new EquityHolderRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.EmailTwoFactor,
+                        EnvelopeStatus = null,
+                        EnvelopeStatusLastModDateTime = null,
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Department = "the dep",
+                            Email = "",
+                            EquityHolderCode = "the code",
+                            EquityHolderStatus = "the status",
+                            ExperienceGroup = "the group",
+                            FirstName = "the firstName",
+                            HireDate = now.AddYears(-1),
+                            HomeCellPhone = "the phone",
+                            Id = 5,
+                            JobTitle = "the job",
+                            LastName = "the lastName",
+                            MiddleName = "the middleName",
+                            RelationshipToCompany = "the relationship",
+                            Subsidiary = "the sub",
+                            TerminationDate = now.AddYears(1)
+                        }
+                    },
+                    EnvelopeStatus.Pending,
+                    null
+                );
+                yield return SelectInternal(
+                    new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
+                    // That this list contains entries should flag that there are invalid static recipients
+                    new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
+                    new EquityHolderRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.SmsTwoFactor,
+                        EnvelopeStatus = null,
+                        EnvelopeStatusLastModDateTime = null,
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Department = "the dep",
+                            Email = "the email",
+                            EquityHolderCode = "the code",
+                            EquityHolderStatus = "the status",
+                            ExperienceGroup = "the group",
+                            FirstName = "the firstName",
+                            HireDate = now.AddYears(-1),
+                            HomeCellPhone = "",
+                            Id = 5,
+                            JobTitle = "the job",
+                            LastName = "the lastName",
+                            MiddleName = "the middleName",
+                            RelationshipToCompany = "the relationship",
+                            Subsidiary = "the sub",
+                            TerminationDate = now.AddYears(1)
+                        }
+                    },
+                    EnvelopeStatus.Pending,
+                    null
+                );
+
+                foreach (PackageType packageType in Enum.GetValues(typeof(PackageType)).OfType<PackageType>().Where(pt => pt != PackageType.Distribution))
+                {
+                    yield return SelectInternal(
+                        new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
+                        new List<DocumentManagementService.RecipientQuery>() { },
+                        new EquityHolderRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.EmailTwoFactor,
+                            EnvelopeStatus = null,
+                            EnvelopeStatusLastModDateTime = null,
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Department = "the dep",
+                                Email = "the email",
+                                EquityHolderCode = "the code",
+                                EquityHolderStatus = "the status",
+                                ExperienceGroup = "the group",
+                                FirstName = "the firstName",
+                                HireDate = now.AddYears(-1),
+                                HomeCellPhone = "the phone",
+                                Id = 5,
+                                JobTitle = "the job",
+                                LastName = "the lastName",
+                                MiddleName = "the middleName",
+                                RelationshipToCompany = "the relationship",
+                                Subsidiary = "the sub",
+                                TerminationDate = now.AddYears(1)
+                            }
+                        },
+                        EnvelopeStatus.Pending,
+                        null
+                    );
+                    foreach (EnvelopeStatus envelopeType in Enum.GetValues(typeof(EnvelopeStatus)).OfType<EnvelopeStatus>())
+                    {
+                        yield return SelectInternal(
+                            new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
+                            new List<DocumentManagementService.RecipientQuery>() { },
+                            new EquityHolderRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.EmailTwoFactor,
+                                EnvelopeStatus = envelopeType,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                EquityHolder = new EquityHolderQuery()
+                                {
+                                    Department = "the dep",
+                                    Email = "the email",
+                                    EquityHolderCode = "the code",
+                                    EquityHolderStatus = "the status",
+                                    ExperienceGroup = "the group",
+                                    FirstName = "the firstName",
+                                    HireDate = now.AddYears(-1),
+                                    HomeCellPhone = "the phone",
+                                    Id = 5,
+                                    JobTitle = "the job",
+                                    LastName = "the lastName",
+                                    MiddleName = "the middleName",
+                                    RelationshipToCompany = "the relationship",
+                                    Subsidiary = "the sub",
+                                    TerminationDate = now.AddYears(1)
+                                }
+                            },
+                            envelopeType,
+                            now.AddDays(-2)
+                        );
+                        yield return SelectInternal(
+                            new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
+                            new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
+                            new EquityHolderRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.EmailTwoFactor,
+                                EnvelopeStatus = envelopeType,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                EquityHolder = new EquityHolderQuery()
+                                {
+                                    Department = "the dep",
+                                    Email = "the email",
+                                    EquityHolderCode = "the code",
+                                    EquityHolderStatus = "the status",
+                                    ExperienceGroup = "the group",
+                                    FirstName = "the firstName",
+                                    HireDate = now.AddYears(-1),
+                                    HomeCellPhone = "the phone",
+                                    Id = 5,
+                                    JobTitle = "the job",
+                                    LastName = "the lastName",
+                                    MiddleName = "the middleName",
+                                    RelationshipToCompany = "the relationship",
+                                    Subsidiary = "the sub",
+                                    TerminationDate = now.AddYears(1)
+                                }
+                            },
+                            envelopeType,
+                            now.AddDays(-2)
+                        );
+                        yield return SelectInternal(
+                            new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
+                            new List<DocumentManagementService.RecipientQuery>() { },
+                            new EquityHolderRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.EmailTwoFactor,
+                                EnvelopeStatus = envelopeType,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                EquityHolder = new EquityHolderQuery()
+                                {
+                                    Department = "the dep",
+                                    Email = "",
+                                    EquityHolderCode = "the code",
+                                    EquityHolderStatus = "the status",
+                                    ExperienceGroup = "the group",
+                                    FirstName = "the firstName",
+                                    HireDate = now.AddYears(-1),
+                                    HomeCellPhone = "the phone",
+                                    Id = 5,
+                                    JobTitle = "the job",
+                                    LastName = "the lastName",
+                                    MiddleName = "the middleName",
+                                    RelationshipToCompany = "the relationship",
+                                    Subsidiary = "the sub",
+                                    TerminationDate = now.AddYears(1)
+                                }
+                            },
+                            envelopeType,
+                            now.AddDays(-2)
+                        );
+                        yield return SelectInternal(
+                            new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
+                            new List<DocumentManagementService.RecipientQuery>() { },
+                            new EquityHolderRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.SmsTwoFactor,
+                                EnvelopeStatus = envelopeType,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                EquityHolder = new EquityHolderQuery()
+                                {
+                                    Department = "the dep",
+                                    Email = "the email",
+                                    EquityHolderCode = "the code",
+                                    EquityHolderStatus = "the status",
+                                    ExperienceGroup = "the group",
+                                    FirstName = "the firstName",
+                                    HireDate = now.AddYears(-1),
+                                    HomeCellPhone = "",
+                                    Id = 5,
+                                    JobTitle = "the job",
+                                    LastName = "the lastName",
+                                    MiddleName = "the middleName",
+                                    RelationshipToCompany = "the relationship",
+                                    Subsidiary = "the sub",
+                                    TerminationDate = now.AddYears(1)
+                                }
+                            },
+                            envelopeType,
+                            now.AddDays(-2)
+                        );
+                    }
+
+                    yield return SelectInternal(
+                        new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
+                        new List<DocumentManagementService.RecipientQuery>() { },
+                        new EquityHolderRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.EmailTwoFactor,
+                            EnvelopeStatus = null,
+                            EnvelopeStatusLastModDateTime = null,
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Department = "the dep",
+                                Email = "",
+                                EquityHolderCode = "the code",
+                                EquityHolderStatus = "the status",
+                                ExperienceGroup = "the group",
+                                FirstName = "the firstName",
+                                HireDate = now.AddYears(-1),
+                                HomeCellPhone = "the phone",
+                                Id = 5,
+                                JobTitle = "the job",
+                                LastName = "the lastName",
+                                MiddleName = "the middleName",
+                                RelationshipToCompany = "the relationship",
+                                Subsidiary = "the sub",
+                                TerminationDate = now.AddYears(1)
+                            }
+                        },
+                        EnvelopeStatus.Invalid,
+                        null
+                    );
+                    yield return SelectInternal(
+                        new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
+                        new List<DocumentManagementService.RecipientQuery>() { },
+                        new EquityHolderRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.SmsTwoFactor,
+                            EnvelopeStatus = null,
+                            EnvelopeStatusLastModDateTime = null,
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Department = "the dep",
+                                Email = "the email",
+                                EquityHolderCode = "the code",
+                                EquityHolderStatus = "the status",
+                                ExperienceGroup = "the group",
+                                FirstName = "the firstName",
+                                HireDate = now.AddYears(-1),
+                                HomeCellPhone = "",
+                                Id = 5,
+                                JobTitle = "the job",
+                                LastName = "the lastName",
+                                MiddleName = "the middleName",
+                                RelationshipToCompany = "the relationship",
+                                Subsidiary = "the sub",
+                                TerminationDate = now.AddYears(1)
+                            }
+                        },
+                        EnvelopeStatus.Invalid,
+                        null);
+                }
+
+                object[] SelectInternal(DocumentManagementService.PackageDtoQuery package,
+                    List<DocumentManagementService.RecipientQuery> recipients,
+                    EquityHolderRecipientQuery equityHolderRecipientQuery,
+                    EnvelopeStatus envelopeStatus,
+                    DateTime? statusDateTime)
+                {
+                    return new object[]
+                    {
+                        new SelectLinkedEquityHolderDataSerializable()
+                        {
+                            TestName = nameof(SelectLinkedEquityHolderData) + " " + (++id),
+                            PackageDtoQuery = package,
+                            Recipients =  recipients,
+                            Data = equityHolderRecipientQuery,
+                            Expected= new DocumentManagementService.LinkedEquityHolderDtoQuery()
+                            {
+                                Department = equityHolderRecipientQuery.EquityHolder.Department,
+                                Email = equityHolderRecipientQuery.EquityHolder.Email,
+                                EquityHolderCode = equityHolderRecipientQuery.EquityHolder.EquityHolderCode,
+                                EquityHolderStatus = equityHolderRecipientQuery.EquityHolder.EquityHolderStatus,
+                                ExperienceGroup = equityHolderRecipientQuery.EquityHolder.ExperienceGroup,
+                                FirstName = equityHolderRecipientQuery.EquityHolder.FirstName,
+                                HireDate = equityHolderRecipientQuery.EquityHolder.HireDate,
+                                HomeCellPhone = equityHolderRecipientQuery.EquityHolder.HomeCellPhone,
+                                Id = equityHolderRecipientQuery.EquityHolder.Id,
+                                JobTitle = equityHolderRecipientQuery.EquityHolder.JobTitle,
+                                LastName = equityHolderRecipientQuery.EquityHolder.LastName,
+                                MiddleName = equityHolderRecipientQuery.EquityHolder.MiddleName,
+                                RelationshipToCompany = equityHolderRecipientQuery.EquityHolder.RelationshipToCompany,
+                                Status = envelopeStatus,
+                                StatusDate = statusDateTime,
+                                Subsidiary = equityHolderRecipientQuery.EquityHolder.Subsidiary,
+                                TerminationDate = equityHolderRecipientQuery.EquityHolder.TerminationDate
+                            }
+                        }
+                    };
+                }
+            }
+
+            public static IEnumerable<object[]> FilterLinkedEquityHolderData()
+            {
+                DateTime now = DateTime.Now;
+                int id = 0;
+                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.Department), (q, v) => q.Department = v);
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc" } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "nomatch", FirstName = "", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "nomatch", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "", MiddleName = "nomatch"},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg" } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "no match abc", FirstName = "", MiddleName = "efg no match"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "abc no match", FirstName = "efg match", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "match abc", MiddleName = "no match efg"},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg, hij" } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "no match efg ", MiddleName = "hij match"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "no match ac", FirstName = "efg", MiddleName = "hij no match"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "no match abc", FirstName = "efg", MiddleName = "hi no match"},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
+                        }
+                    }
+                };
+
+                yield return SimpleFilter(nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode), (dto, v) => dto.EquityHolderCode = v);
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
+                                new List<string>(){ EquityHolderStatus.Active.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                        }
+
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
+                                new List<string>(){ EquityHolderStatus.LeaveOfAbsence.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
+                        }
+
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
+                                new List<string>(){ EquityHolderStatus.Terminated.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                        }
+
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
+                                new List<string>(){ EquityHolderStatus.Transferred.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
+                        }
+
+                    }
+                };
+
+                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup), (dto, v) => dto.ExperienceGroup = v);
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-2) },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
+                        }
+                    }
+                };
+
+                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), (dto, v) => dto.JobTitle = v);
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
+                                new List<string>() { EquityHolderRelationship.Employee.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
+                                new List<string>() { EquityHolderRelationship.NonEmployee.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
+                                new List<string>() { EquityHolderRelationship.Shareholder.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Declined },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Error},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Pending },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Processing },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Released },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Voided },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Declined },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Error},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Pending },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Processing },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Released },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Voided },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Voided },
+                        }
+                    }
+                };
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
+                        }
+                        }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-2) },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
+                        }
+                    }
+                };
+
+                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary), (dto, v) => dto.Subsidiary = v);
+
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-2) },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
+                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate =  now.AddDays(-2)},
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
+                        },
+                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
+                        }
+                    }
+                };
+
+                object[] SimpleFilter(string propertyName, Action<DocumentManagementService.LinkedEquityHolderDtoQuery, string> propSetter)
+                {
+                    var match = new DocumentManagementService.LinkedEquityHolderDtoQuery();
+                    var noMatch = new DocumentManagementService.LinkedEquityHolderDtoQuery();
+                    propSetter(match, "the Abc thing");
+                    propSetter(noMatch, "noMatch");
+                    return new object[]
+                    {
+                        new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "abc" } } },
+                            Data =  new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match, noMatch},
+                            Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match}
+                        }
+                    };
+                }
+
+                object[] EnumFilter(string propertyName, Action<DocumentManagementService.LinkedEquityHolderDtoQuery, string> propSetter)
+                {
+                    var match = new DocumentManagementService.LinkedEquityHolderDtoQuery();
+                    var noMatch = new DocumentManagementService.LinkedEquityHolderDtoQuery();
+                    propSetter(match, "the Abc thing");
+                    propSetter(noMatch, "noMatch");
+                    return new object[]
+                    {
+                        new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        {
+                            TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
+                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "the Abc thing" } } },
+                            Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match, noMatch},
+                            Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match}
+                        }
+                    };
+                }
+            }
+
+            public static IEnumerable<object[]> SortLinkedEquityHolderData()
+            {
+                DateTime now = DateTime.Now;
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Department).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Department).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"}
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
+                    },
+                };
+
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
+                    },
+                };
+                yield return new object[]
+                {
+                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
+                    },
+                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
+                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
+                    },
+                };
+            }
+
+            public static IEnumerable<object[]> MapQueryToDTOData()
+            {
+                yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedEquityHolderDtoQuery()
+                {
+                    Department = "abc",
+                    Email = "the email",
+                    EquityHolderCode = "the code",
+                    EquityHolderStatus = "T",
+                    ExperienceGroup = "the experience group",
+                    FirstName = "the first name",
+                    HireDate = DateTime.Now.AddDays(-2),
+                    HomeCellPhone = "the phone",
+                    Id = 5,
+                    JobTitle = "the job",
+                    LastName = "the last name",
+                    MiddleName = "the middle name",
+                    RelationshipToCompany = "E",
+                    Status = EnvelopeStatus.Completed,
+                    StatusDate = DateTime.Now.AddDays(-10),
+                    Subsidiary = "the sub",
+                    TerminationDate = DateTime.Now.AddDays(10)
+                }, EquityHolderStatus.Terminated, EquityHolderRelationship.Employee);
+
+                object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedEquityHolderDtoQuery linkedEquityHolderDtoQuery,
+                    EquityHolderStatus equityHolderStatus,
+                    EquityHolderRelationship equityHolderRelationship)
+                {
+                    return new object[] {
+                        new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){ linkedEquityHolderDtoQuery },
+                        new List<LinkedEquityHolderEnvelopeDTO>()
+                        {
+                            new LinkedEquityHolderEnvelopeDTO()
+                            {
+                                Department = linkedEquityHolderDtoQuery.Department,
+                                DisplayName = $"{linkedEquityHolderDtoQuery.LastName}, {linkedEquityHolderDtoQuery.FirstName} {linkedEquityHolderDtoQuery.MiddleName}",
+                                EquityHolderCode  = linkedEquityHolderDtoQuery.EquityHolderCode,
+                                EquityHolderId = linkedEquityHolderDtoQuery.Id,
+                                EquityHolderStatus =equityHolderStatus.ToString(),
+                                ExperienceGroup = linkedEquityHolderDtoQuery.ExperienceGroup,
+                                FirstName = linkedEquityHolderDtoQuery.FirstName,
+                                HireDate = linkedEquityHolderDtoQuery.HireDate,
+                                JobTitle = linkedEquityHolderDtoQuery.JobTitle,
+                                LastName = linkedEquityHolderDtoQuery.LastName,
+                                MiddleName = linkedEquityHolderDtoQuery.MiddleName,
+                                RelationshipToCompany = equityHolderRelationship.ToString(),
+                                Status =  linkedEquityHolderDtoQuery.Status.ToString(),
+                                StatusDate = linkedEquityHolderDtoQuery.StatusDate,
+                                Subsidiary = linkedEquityHolderDtoQuery.Subsidiary,
+                                TerminationDate = linkedEquityHolderDtoQuery.TerminationDate
+                            }
+                        }
+                    };
+                }
+            }
+
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            public void Should_SelectRecipientInfo()
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+                var eqhData = new EquityHolderRecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "the eqh email",
+                        HomeCellPhone = "the eqh phone"
+                    }
+                };
+                var ccEqhData = new EquityHolderRecipientQuery()
+                {
+                    AuthType = RecipientAuth.SmsTwoFactor,
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "the cc eqh email",
+                        HomeCellPhone = "the cc eqh phone"
+                    }
+                };
+                var ciData = new CompanyContactInfoRecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    ContactInfo = new CompanyContactInfoQuery()
+                    {
+                        EmailAddress = "the ci email",
+                        CellPhone = "the ci phone"
+                    }
+                };
+
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>> eqhSelector = null;
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>> ccEqhSelector = null;
+                Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>> ciSelector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery());
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
+                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(e => eqhSelector = e),
+                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(e => ccEqhSelector = e),
+                    Arg.Do<Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>>>(e => ciSelector = e),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                eqhSelector.Compile()(eqhData).Should().BeEquivalentTo(new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = eqhData.AuthType,
+                    Cell = eqhData.EquityHolder.HomeCellPhone,
+                    Email = eqhData.EquityHolder.Email
+                });
+
+                ccEqhSelector.Compile()(ccEqhData).Should().BeEquivalentTo(new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = ccEqhData.AuthType,
+                    Cell = ccEqhData.EquityHolder.HomeCellPhone,
+                    Email = ccEqhData.EquityHolder.Email
+                });
+
+                ciSelector.Compile()(ciData).Should().BeEquivalentTo(new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = ciData.AuthType,
+                    Cell = ciData.ContactInfo.CellPhone,
+                    Email = ciData.ContactInfo.EmailAddress
+                });
+            }
+
+            [Theory]
+            [MemberData(nameof(FilterToInvalidRecipientsData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_FilterToInvalidRecipients(List<DocumentManagementService.RecipientQuery> data, List<DocumentManagementService.RecipientQuery> expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+                var eqhData = new EquityHolderRecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "the eqh email",
+                        HomeCellPhone = "the eqh phone"
+                    }
+                };
+                var ccEqhData = new EquityHolderRecipientQuery()
+                {
+                    AuthType = RecipientAuth.SmsTwoFactor,
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "the cc eqh email",
+                        HomeCellPhone = "the cc eqh phone"
+                    }
+                };
+                var ciData = new CompanyContactInfoRecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    ContactInfo = new CompanyContactInfoQuery()
+                    {
+                        EmailAddress = "the ci email",
+                        CellPhone = "the ci phone"
+                    }
+                };
+
+                Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>> filterFunc = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery());
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>(f => filterFunc = f))
+                    .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                filterFunc(data.AsQueryable()).Should().BeEquivalentTo(expected.AsQueryable());
+            }
+
+            [Theory]
+            [MemberData(nameof(SelectLinkedEquityHolderData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_SelectLinkedEquityHolder(SelectLinkedEquityHolderDataSerializable selectLinkedEquityHolderDataSerializable)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(selectLinkedEquityHolderDataSerializable.PackageDtoQuery);
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                    .Returns(selectLinkedEquityHolderDataSerializable.Recipients);
+
+                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                selector.Compile()(selectLinkedEquityHolderDataSerializable.Data).Should().BeEquivalentTo(selectLinkedEquityHolderDataSerializable.Expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(FilterLinkedEquityHolderData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_FilterLinkedEquityHolder(LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery> linkedEquityHolderFilter)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                SortDTO sortDto = null;
+
+                Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>> filterFunc = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery());
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(f => filterFunc = f),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
+
+                // Breaking UUT responsibilities here because of complexity in mapping. Want to ensure this works without mocking.
+                IEquityHolderEnumTranslator equityHolderEnumTranslator = new EquityHolderEnumTranslator();
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, equityHolderEnumTranslator: equityHolderEnumTranslator);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, linkedEquityHolderFilter.Filter, sortDto);
+
+                // Assert
+                filterFunc(linkedEquityHolderFilter.Data.AsQueryable()).Should().BeEquivalentTo(linkedEquityHolderFilter.Expected.AsQueryable());
+            }
+
+            [Theory]
+            [MemberData(nameof(SortLinkedEquityHolderData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_SortLinkedEquityHolder(
+                SortDTO sortDTO,
+                List<DocumentManagementService.LinkedEquityHolderDtoQuery> data,
+                List<DocumentManagementService.LinkedEquityHolderDtoQuery> expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+
+                Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>> filterAndSortFunc = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery());
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(f => filterAndSortFunc = f),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+
+                // Assert
+                var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
+                foreach ((DocumentManagementService.LinkedEquityHolderDtoQuery o, DocumentManagementService.LinkedEquityHolderDtoQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
+                {
+                    o.Should().BeEquivalentTo(e);
+                }
+            }
+
+            [Theory]
+            [MemberData(nameof(MapQueryToDTOData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedEquityHolderDtoQuery> data,
+                List<LinkedEquityHolderEnvelopeDTO> expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery());
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((data.Count, data));
+
+                IEquityHolderEnumTranslator equityHolderEnumTranslator = Substitute.For<IEquityHolderEnumTranslator>();
+                foreach ((DocumentManagementService.LinkedEquityHolderDtoQuery d, LinkedEquityHolderEnvelopeDTO e) in data.Zip(expected, (d, z) => (d, z)))
+                {
+                    var equityHolderStatus = (EquityHolderStatus)Enum.Parse(typeof(EquityHolderStatus), e.EquityHolderStatus);
+                    var equityHolderRelationship = (EquityHolderRelationship)Enum.Parse(typeof(EquityHolderRelationship), e.RelationshipToCompany);
+
+                    equityHolderEnumTranslator.TranslateEquityHolderStatus(d.EquityHolderStatus)
+                        .Returns(equityHolderStatus);
+                    equityHolderEnumTranslator.TranslateEquityHolderRelationship(d.RelationshipToCompany).Returns(equityHolderRelationship);
+                }
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository,
+                    equityHolderEnumTranslator: equityHolderEnumTranslator);
+                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                pageData.Should().BeEquivalentTo(expected);
+            }
+        }
+
         private static DocumentManagementService CreateUUT(IDocumentManagementRepository documentManagementRepository = null,
             IDistributionPackageCreateValidator distributionCreateValidator = null,
             IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator = null,
@@ -1562,15 +3302,32 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator = null,
             IPackageDeleteValidator packageDeleteValidator = null,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
-            ISignaturePackageCreateValidator signatureCreateValidator = null)
+            ISignaturePackageCreateValidator signatureCreateValidator = null,
+            IEquityHolderEnumTranslator equityHolderEnumTranslator = null)
         {
-            return new DocumentManagementService(documentManagementRepository, distributionCreateValidator, exerciseAcceptanceCreateValidator,
-                grantAcceptanceCreateValidator, grantAcceptanceUpdateValidator, securityCertificatePackageCreateValidator,
-                packageDeleteValidator, seedCapitalAcceptanceCreateValidator, signatureCreateValidator);
+            return new DocumentManagementService(documentManagementRepository,
+                distributionCreateValidator,
+                exerciseAcceptanceCreateValidator,
+                grantAcceptanceCreateValidator,
+                grantAcceptanceUpdateValidator,
+                securityCertificatePackageCreateValidator,
+                packageDeleteValidator,
+                seedCapitalAcceptanceCreateValidator,
+                signatureCreateValidator,
+                equityHolderEnumTranslator);
         }
 
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)
         {
+            PackageStatus packageStatus;
+            if (packageQuery.EffectiveDate.HasValue)
+            {
+                packageStatus = packageQuery.EffectiveDate >= DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released;
+            }
+            else
+            {
+                packageStatus = packageQuery.TotalEnvelopes > packageQuery.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease;
+            }
             return new object[]
             {
                 packageQuery,
@@ -1581,16 +3338,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Id = packageQuery.Id,
                     LastModDateTime = packageQuery.LastModDateTime,
                     LastModUserId = packageQuery.LastModUserId,
-                    LinkType = packageQuery.DynamicRecipients.Any() ? packageQuery.DynamicRecipients.First().DynamicType : (RecipientDynamicType?)null,
+                    LinkType =packageQuery.LinkedType,
                     Name = packageQuery.Name,
                     PackageType = PackageType.Distribution,
-                    Status = packageQuery.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released,
-                    TemplateDocumentCounts = packageQuery.TemplateDocuments.Count(),
-                    TotalCompleted = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Completed),
-                    TotalErrors = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Error),
-                    TotalReleased = packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Processing && e.Status  != EnvelopeStatus.Voided),
+                    Status =  packageStatus,
+                    TemplateDocumentCounts = packageQuery.TemplateDocumentsCount,
+                    TotalCompleted = packageQuery.TotalCompleted,
+                    TotalErrors = packageQuery.TotalErrors,
+                    TotalReleased = packageQuery.TotalReleased,
                     CompanyId = (int)packageQuery.CompanyId,
-                    TotalEnvelopeCount =packageQuery.Envelopes.Count(),
+                    TotalEnvelopeCount =packageQuery.TotalEnvelopes,
                     PublicToParticipantPortal = packageQuery.PublicToParticipantPortal
                 }
             };
@@ -1607,16 +3364,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Id = packageQuery.Id,
                     LastModDateTime = packageQuery.LastModDateTime,
                     LastModUserId = packageQuery.LastModUserId,
-                    LinkType = packageQuery.DynamicRecipients.Any() ? packageQuery.DynamicRecipients.First().DynamicType : (RecipientDynamicType?)null,
+                    LinkType = packageQuery.LinkedType,
                     Name = packageQuery.Name,
                     PackageType = packageType,
-                    Status = packageQuery.Envelopes.Any(e => e.Status != EnvelopeStatus.Voided && e.Status != EnvelopeStatus.Processing) ? PackageStatus.Released : PackageStatus.PendingRelease,
-                    TemplateDocumentCounts = packageQuery.TemplateDocuments.Count(),
-                    TotalCompleted = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Completed),
-                    TotalErrors = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Error),
-                    TotalReleased = packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Processing && e.Status  != EnvelopeStatus.Voided),
+                    Status = packageQuery.TotalReleased > 0 ? PackageStatus.Released : PackageStatus.PendingRelease,
+                    TemplateDocumentCounts = packageQuery.TemplateDocumentsCount,
+                    TotalCompleted = packageQuery.TotalCompleted,
+                    TotalErrors = packageQuery.TotalErrors,
+                    TotalReleased = packageQuery.TotalReleased,
                     CompanyId = (int)packageQuery.CompanyId,
-                    TotalEnvelopeCount =packageQuery.Envelopes.Count()
+                    TotalEnvelopeCount =packageQuery.TotalEnvelopes
                 }
             };
         }
@@ -1625,21 +3382,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return JsonConvert.DeserializeObject<string>(JsonConvert.SerializeObject(dateTime));
         }
 
-        internal class FilterData : IXunitSerializable
+        internal class FilterData<T> : IXunitSerializable
         {
             public string TestName { get; set; }
             public string PropertyName { get; set; }
             public List<string> PropertyValues { get; set; }
-            public List<DocumentManagementService.PackageDtoQuery> Data { get; set; }
-            public List<DocumentManagementService.PackageDtoQuery> Expected { get; set; }
+            public List<T> Data { get; set; }
+            public List<T> Expected { get; set; }
 
             public void Deserialize(IXunitSerializationInfo info)
             {
                 this.TestName = info.GetValue<string>(nameof(TestName));
                 this.PropertyName = info.GetValue<string>(nameof(PropertyName));
                 this.PropertyValues = JsonConvert.DeserializeObject<List<string>>(info.GetValue<string>(nameof(PropertyValues)));
-                this.Data = JsonConvert.DeserializeObject<List<DocumentManagementService.PackageDtoQuery>>(info.GetValue<string>(nameof(Data)));
-                this.Expected = JsonConvert.DeserializeObject<List<DocumentManagementService.PackageDtoQuery>>(info.GetValue<string>(nameof(Expected)));
+                this.Data = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Data)));
+                this.Expected = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Expected)));
             }
 
             public void Serialize(IXunitSerializationInfo info)
@@ -1647,6 +3404,67 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 info.AddValue(nameof(TestName), this.TestName);
                 info.AddValue(nameof(PropertyName), this.PropertyName);
                 info.AddValue(nameof(PropertyValues), JsonConvert.SerializeObject(this.PropertyValues));
+                info.AddValue(nameof(Data), JsonConvert.SerializeObject(this.Data));
+                info.AddValue(nameof(Expected), JsonConvert.SerializeObject(this.Expected));
+            }
+
+            public override string ToString()
+            {
+                return this.TestName;
+            }
+        }
+
+        internal class LinkedEquityHolderFilter<T> : IXunitSerializable
+        {
+            public string TestName { get; set; }
+            public Dictionary<string, List<string>> Filter { get; set; }
+            public List<T> Data { get; set; }
+            public List<T> Expected { get; set; }
+
+            public void Deserialize(IXunitSerializationInfo info)
+            {
+                this.TestName = info.GetValue<string>(nameof(TestName));
+                this.Filter = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(info.GetValue<string>(nameof(Filter)));
+                this.Data = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Data)));
+                this.Expected = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Expected)));
+            }
+
+            public void Serialize(IXunitSerializationInfo info)
+            {
+                info.AddValue(nameof(TestName), this.TestName);
+                info.AddValue(nameof(Filter), JsonConvert.SerializeObject(this.Filter));
+                info.AddValue(nameof(Data), JsonConvert.SerializeObject(this.Data));
+                info.AddValue(nameof(Expected), JsonConvert.SerializeObject(this.Expected));
+            }
+
+            public override string ToString()
+            {
+                return this.TestName;
+            }
+        }
+
+        internal class SelectLinkedEquityHolderDataSerializable : IXunitSerializable
+        {
+            public DocumentManagementService.PackageDtoQuery PackageDtoQuery { get; set; }
+            public List<DocumentManagementService.RecipientQuery> Recipients { get; set; }
+            public EquityHolderRecipientQuery Data { get; set; }
+            public DocumentManagementService.LinkedEquityHolderDtoQuery Expected { get; set; }
+            public string TestName { get; set; }
+
+            public void Deserialize(IXunitSerializationInfo info)
+            {
+                this.TestName = info.GetValue<string>(nameof(TestName));
+                this.PackageDtoQuery = JsonConvert.DeserializeObject<DocumentManagementService.PackageDtoQuery>(info.GetValue<string>(nameof(PackageDtoQuery)));
+                this.Recipients = JsonConvert.DeserializeObject<List<DocumentManagementService.RecipientQuery>>(info.GetValue<string>(nameof(Recipients)));
+                this.Data = JsonConvert.DeserializeObject<EquityHolderRecipientQuery>(info.GetValue<string>(nameof(Data)));
+                this.Expected = JsonConvert.DeserializeObject<DocumentManagementService.LinkedEquityHolderDtoQuery>(info.GetValue<string>(nameof(Expected)));
+            }
+
+            public void Serialize(IXunitSerializationInfo info)
+            {
+                info.AddValue(nameof(TestName), this.TestName);
+                info.AddValue(nameof(PackageDtoQuery), JsonConvert.SerializeObject(this.PackageDtoQuery));
+                info.AddValue(nameof(Recipients), JsonConvert.SerializeObject(this.Recipients));
                 info.AddValue(nameof(Data), JsonConvert.SerializeObject(this.Data));
                 info.AddValue(nameof(Expected), JsonConvert.SerializeObject(this.Expected));
             }

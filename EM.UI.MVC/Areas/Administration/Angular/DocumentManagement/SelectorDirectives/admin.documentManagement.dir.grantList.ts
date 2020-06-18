@@ -29,12 +29,12 @@
         class GrantSelectorListDirective implements ng.IController {
 
             vm: {
-                columnDefs: settings.company.contacts.IColumnDefinition[],
+                columnDefs: uic.types.IListPageColumnDefinition[],
                 awardTypes: string[],
                 serverFilters: any,
                 grantsLoaded: number,
                 awardsLoaded: number,
-                actionList: settings.company.contacts.ICallbackAction[],
+                actionList: uic.types.ICallbackAction[],
                 dataPager: any
             }
 

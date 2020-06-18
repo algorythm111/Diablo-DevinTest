@@ -21,6 +21,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
     public class DocumentManagementServiceIntegrationTests : BaseTest
     {
         const int companyId = 153323;
+        const int equityHolderId = 5470496;
+        const int equityHolderId2 = 4383035;
+        const int equityHolderCompanyContactId = 2;
+        const int contactInfoCompanyContactId = 1;
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
@@ -81,7 +85,89 @@ namespace EM.Tests.BusinessLogicTests.Documents
             File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json"), json);
         }
 
-        [Theory]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GenerateLinkedEquityHolderEnvelopeData()
+        {
+            ISaveResult results = this.DocumentManagementService.CreatePackage(new SignaturePackage()
+            {
+                CompanyId = companyId,
+                Description = "Signature Envelopes 2",
+                Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
+                Id = 0,
+                IsValid = true,
+                Name = "JAH Signature Package With Many Linked",
+                Recipients = new List<IRecipient>()
+                {
+                    new DynamicRecipient()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        DynamicType= RecipientDynamicType.LinkedEquityHolders,
+                        SignOrder = 1,
+                        RecipientIndex = 1,
+                        Role = RecipientRole.Signer,
+                        Links = new List<ILink>()
+                        {
+                            new EquityHolderLink()
+                            {
+                                EquityHolderId = equityHolderId
+                            }
+                        }
+                    },
+                    new EquityHolderRecipient()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        EquityHolderId = equityHolderId,
+                        RecipientIndex = 2,
+                    },
+                    new CompanyContactRecipient()
+                    {
+                        Authentication = RecipientAuth.SmsTwoFactor,
+                        CompanyContactId = equityHolderCompanyContactId,
+                        RecipientIndex = 3,
+                    },
+                    new CompanyContactRecipient()
+                    {
+                        Authentication = RecipientAuth.SmsTwoFactor,
+                        CompanyContactId = contactInfoCompanyContactId,
+                        RecipientIndex = 4,
+                    },
+                    new EquityHolderRecipient()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        EquityHolderId = equityHolderId,
+                        RecipientIndex = 5,
+                    },
+                    new CompanyContactRecipient()
+                    {
+                        Authentication = RecipientAuth.SmsTwoFactor,
+                        CompanyContactId = equityHolderCompanyContactId,
+                        RecipientIndex = 6,
+                    },
+                    new CompanyContactRecipient()
+                    {
+                        Authentication = RecipientAuth.SmsTwoFactor,
+                        CompanyContactId = contactInfoCompanyContactId,
+                        RecipientIndex = 7,
+                    }
+                }
+            }, 0, companyId);
+
+            results.Errors.Should().BeEmpty();
+        }
+
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetLinkedEquityHolderEnvelopes()
+        {
+            var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
+                98, 100, 1, new Dictionary<string, List<string>>(), null);
+        }
+
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData(2, 5)]
         [InlineData(20, 5)]
         [InlineData(1, 100)]
@@ -105,7 +191,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(totalPackages);
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesNoFilterNoOrder()
         {
@@ -121,7 +208,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesNameFilterNoOrder()
         {
@@ -142,7 +230,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Theory]
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData("Distribution")]
         [InlineData("ExerciseAcceptance")]
         [InlineData("GrantAcceptance")]
@@ -169,7 +258,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Theory]
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData("Distribution")]
         [InlineData("ExerciseAcceptance")]
         [InlineData("GrantAcceptance")]
@@ -200,7 +290,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesNumberDocsFilterNoOrder()
         {
@@ -221,7 +312,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesPackageStatusFilterNoOrder()
         {
@@ -243,7 +335,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesTotalCompletedFilterNoOrder()
         {
@@ -264,7 +357,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesTotalReleasedFilterNoOrder()
         {
@@ -285,7 +379,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesTotalErrorsFilterNoOrder()
         {
@@ -306,7 +401,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesLinkTypeFilterNoOrder()
         {
@@ -328,7 +424,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Theory]
+        [Theory(Skip = "Dev Test")]
+        //[Theory]
         [InlineData(nameof(PackageDTO.LinkedType), false)]
         [InlineData(nameof(PackageDTO.LinkedType), true)]
         [InlineData(nameof(PackageDTO.Name), false)]
@@ -769,6 +866,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedCompanyContacts,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -776,7 +874,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new CompanyContactLink()
                     {
-                        CompanyContactId = 1
+                        CompanyContactId = contactInfoCompanyContactId
                     }
                 },
                 RecipientIndex = recipientIndex
@@ -786,6 +884,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedDistributionGroups,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -803,6 +902,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedEquityHolders,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -810,7 +910,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new EquityHolderLink()
                     {
-                        EquityHolderId = 5470498
+                        EquityHolderId = equityHolderId
                     }
                 },
                 RecipientIndex = recipientIndex
@@ -820,6 +920,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedGrants,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -837,6 +938,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedGrants,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -876,6 +978,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedPlans,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -893,6 +996,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             return new DynamicRecipient()
             {
+                Authentication = RecipientAuth.EmailTwoFactor,
                 DynamicType = RecipientDynamicType.LinkedSecurities,
                 SignOrder = signOrder,
                 Role = RecipientRole.Signer,
@@ -922,10 +1026,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return new EquityHolderRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
-                EquityHolderId = 5470498,
-                SignOrder = signOrder,
+                EquityHolderId = equityHolderId,
+                SignOrder = 1,
                 Role = RecipientRole.Signer,
-                RecipientIndex = recipientIndex
+                RecipientIndex = recipientIndex,
             };
         }
 

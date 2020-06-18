@@ -14,8 +14,8 @@
             vm: {
                 form: ng.IFormController;
                 title: string;
-                actionList: contacts.ICallbackAction[],
-                saving: uic.interfaces.IBindable<boolean>
+                actionList: uic.types.ICallbackAction[],
+                saving: uic.types.IBindable<boolean>
             }
             detailsVm: contacts.IContactDetailVM;
             actions: {

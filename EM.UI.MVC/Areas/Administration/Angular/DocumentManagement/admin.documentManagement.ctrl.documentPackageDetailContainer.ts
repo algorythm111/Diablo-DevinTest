@@ -12,11 +12,11 @@
             vm: {
                 title: string;
                 newPackage: boolean;
-                actions: settings.company.contacts.ICallbackAction[]
+                actions: uic.types.ICallbackAction[]
             }
 
             constructor($timeout: ng.ITimeoutService,
-                getActions: () => settings.company.contacts.ICallbackAction[],
+                getActions: () => uic.types.ICallbackAction[],
                 $rootScope: ng.IRootScopeService,
                 existingPackage: documentPackages.IPackageDto) {
                 this.vm = {
