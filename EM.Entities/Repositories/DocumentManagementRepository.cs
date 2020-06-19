@@ -24,6 +24,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
@@ -602,8 +603,15 @@ namespace EM.Entities.Repositories
                         {
                             var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
                             wordDocument.Replace(searchTag, tag.Value, false, false);
-                        }
 
+                            TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
+                            foreach (TextSelection textSelection in textSelections)
+                            {
+                                //Gets the found text as single text range and sets highlight color
+                                WTextRange textRange = textSelection.GetAsOneRange();
+                                textRange.CharacterFormat.TextColor = Color.Transparent;
+                            }
+                        }
 
                         var stream = new MemoryStream();
                         wordDocument.Save(stream, FormatType.Docx);
