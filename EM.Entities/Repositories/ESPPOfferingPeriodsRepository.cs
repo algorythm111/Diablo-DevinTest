@@ -1081,10 +1081,10 @@ namespace EM.Entities.Repositories
 
         private string GetSelectSql4Purchases(int companyId, int purchasePeriodId,int includetemptable)
         {
-            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u from ( ";
+            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v from ( ";
             sql += "select 1, 'APPROVED' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'INITIAL ELECTION DATE' d, 'TOTAL CONTRIBUTIONS' e, 'TRANSACTION SHARES' f, 'PURCHASE PRICE' g, 'GRANT DATE' h, 'GRANT DATE FMV' i, 'PURCHASE DATE' j, ";
             sql += "'PURCHASE DATE FMV' k, 'PURCHASE TOTAL' l, 'VALUE AS OF GRANT DATE' m, 'LIMIT RESIDUAL' n, 'FRACTIONAL RESIDUAL' o, 'CARRY FORWARD RESIDUAL' p, 'SETTLEMENT DATE' q, 'MASTER PURCHASE ID' r, 'REASON' s, 'QUALIFIED 423' t ";
-            sql += " ,'PAYROLLSITEID' u from dual ";
+            sql += " ,'PAYROLLSITEID' u, 'PAYROLLLOCATION' v from dual ";
             sql += "union ";
             sql += "select 9, e.approved, nvl('\"'||e.DisplayName||'\"', ' '), nvl(equityholdercode, ' '),nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(TotalContributionsCollected as varchar2(100)), ' '), ";
             sql += "nvl(cast(TransactionShares as varchar2(100)), ' '),nvl(cast(PurchasePrice as varchar2(100)), ' '),nvl(to_char(GrantDate,'MM/DD/YYYY'), ' '),nvl(cast(GrantDateFairMarketValue as varchar2(100)), ' '), ";
@@ -1118,6 +1118,7 @@ namespace EM.Entities.Repositories
             sql += ",replace( et.description,'<br/>','') reason ";
             sql += ",pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(eqh.equityholderid,pp.purchaseperiodid,op.offeringperiodid,op.esppplanid) QUALIFIED423PLAN ";
             sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID ";
+            sql += ", pkg_espp_offeringperiods.get_payrollLocation(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLLOCATION ";
             sql += "from espp_employee_transaction et, espp_purchase_period pp, espp_offering_period op, espp_purchase p, ems_equityholder eqh, espp_employee_enrollment ee ";
             sql += "where et.purchaseperiodid = " + purchasePeriodId.ToString() + " and et.transactiontypecode = 'PURCHASE' ";
             sql += "and et.purchaseperiodid = pp.purchaseperiodid and pp.offeringperiodid = op.offeringperiodid ";
@@ -2321,6 +2322,16 @@ namespace EM.Entities.Repositories
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
                             });
+                            break;       
+                        case "payrollLocation":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLLOCATION",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
                             break;
                     }
                 }
@@ -2351,6 +2362,7 @@ namespace EM.Entities.Repositories
                 case "masterPurchaseId": return "MASTERPURCHASEID";
                 case "qualified423Plan": return "QUALIFIED423PLAN";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "payrollLocation": return "PAYROLLLOCATION";
                 default: return "APPROVED";
             }
         }
