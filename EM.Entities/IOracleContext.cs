@@ -160,6 +160,7 @@ namespace EM.Entities
         DbSet<EMS_AWARDTYPE_TRNXTYPE> EMS_AWARDTYPE_TRNXTYPES { get; set; }
         DbSet<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHODS { get; set; }
         DbSet<EMS_RS_AWARD_CANCELLATION> EMS_RS_AWARD_CANCELLATIONS { get; set; }
+        DbSet<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASES { get; set; }
         DbSet<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
         DbSet<EMS_ISO_DD> EMS_ISO_DD { get; set; }
         DbSet<EMS_LOAN> EMS_LOANS { get; set; }

@@ -10,6 +10,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Common.Enums;
+using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -1237,6 +1238,33 @@ namespace EM.Entities.Repositories
                 }
             }
             return result;
+        }
+
+        public List<RestrictedAwardRepurchase> GetRestrictedAwardRepurchases(int companyId, int awardId)
+        {
+            var entities = context.EMS_STOCK_REPURCHASES.Where(
+                x => x.RSAWARDID == awardId && x.EMS_RS_AWARD.COMPANYID == companyId).Select(x => new
+                {
+                    x.ID,
+                    x.RSAWARDID,
+                    x.ASOFDATE,
+                    x.REPURCHASEDATE,
+                    x.SHARESREPURCHASED
+                }).OrderBy(a => a.REPURCHASEDATE).ToList();
+
+            var repurchases = new List<RestrictedAwardRepurchase>();
+            entities.ForEach(entity =>
+            {
+                repurchases.Add(new RestrictedAwardRepurchase
+                {
+                    ID = entity.ID,
+                    RSAWARDID = entity.RSAWARDID,
+                    ASOFDATE = entity.ASOFDATE,
+                    REPURCHASEDATE = entity.REPURCHASEDATE,
+                    SHARESREPURCHASED = entity.SHARESREPURCHASED
+                });
+            });
+            return repurchases;
         }
 
         public List<RestrictedAwardCancellation> GetRestrictedAwardCancellationDetails(int companyId, int awardId)
@@ -5849,6 +5877,7 @@ namespace EM.Entities.Repositories
                     award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt());
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
+                    award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
 
                     var performanceRestrictedAward = award as IPerformanceRestrictedAward;
                     if (performanceRestrictedAward != null)
