@@ -412,7 +412,8 @@
                         });
                     } else if (vm.baseType() === vm.constants.baseGrantType.perfAward || (vm.baseType() === vm.constants.baseGrantType.option && vm.grantService.grant.awardType === 'PNQ')) {
                         var cycles;
-                        if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
+                        if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0 ||
+                            (vm.grantService.grant.awardType === 'PIU' && vm.grantService.grant.performanceAwardType === 'Banking')) {
                             cycles = [];
                             vm.grantService.grant.performanceCycleSegments.forEach(function(cycle) {
                                 var segments = cycle.performanceMetricSegments.filter(function(seg) {
