@@ -1649,6 +1649,27 @@ namespace EM.Entities.Repositories
             switch (lotSource)
             {
                 case LotSource.OptionExercise:
+                    // Validate exercise before creating any lots
+                    decimal? exerciseCreatedByRole = this.context.BS__EMS_STOCK_OPTION_EXERCISES
+                        .Where(e => e.EXERCISEID == sourceId && e.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                        .SelectMany(e => e.EMS_EXERCISE_ACTION)
+                        .Where(a => a.EMS_EXERCISE_ACTION_TYPE.ACTIONCODE.ToUpper() == "CREATED")
+                        .Select(a => a.ROLEID)
+                        .FirstOrDefault();
+
+                    if (!exerciseCreatedByRole.HasValue)
+                    {
+                        result.Errors.Add($"Exercise {sourceId} not found for {companyId}");
+                        return result;
+                    }
+
+                    // don't create lot if exercise was not created by employee or broker csr
+                    var rolesAllowedForLotCreation = new[] { 2m, 240m };
+                    if (!rolesAllowedForLotCreation.Contains(exerciseCreatedByRole.GetValueOrDefault()))
+                    {
+                        return result;
+                    }
+
                     return (CreateLotForOptionExercise(companyId, equityHolderId, sourceId));
                 default:
                     result.Errors.Add($"Unsupported value for sourceEvent - {sourceEvent}");
