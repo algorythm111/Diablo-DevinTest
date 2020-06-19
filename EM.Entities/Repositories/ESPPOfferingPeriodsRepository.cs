@@ -1091,7 +1091,7 @@ namespace EM.Entities.Repositories
             sql += "nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(PurchaseDateFmv as varchar2(100)), ' '),nvl(cast(PurchaseTotal as varchar2(100)), ' '),nvl(cast(ValueAsOfGrantDate as varchar2(100)), ' '), ";
             sql += "nvl(cast(LimitResidual as varchar2(100)), ' '),nvl(cast(FractionResidual as varchar2(100)), ' '),nvl(cast(CarryForwardResidual as varchar2(100)), ' '),nvl(to_char(settlementdate,'MM/DD/YYYY'), ' '),  ";
             sql += "nvl(cast(masterpurchaseid as varchar2(100)), ' '),nvl(Reason, ' '),nvl(QUALIFIED423PLAN, ' ') ";
-            sql += " ,nvl(PAYROLLSITEID, ' ') ";
+            sql += " ,nvl(PAYROLLSITEID, ' '), nvl(PAYROLLLOCATION, ' ') ";
             sql += "from ( ";
             sql += "select eqh.equityholdercode, et.employeetransactionid Id, et.employeetransactionid, et.purchaseperiodid, op.offeringperiodid,p.esppplanid PlanId ,et.purchaseid, ";
             sql += "et.transactionshares, et.purchaseprice, et.transactiondate purchasedate, et.transactionamountus PurchaseTotal, p.fmvonpurchdate PurchaseDateFMV, p.settlementdate, p.masterpurchaseid, ";
@@ -1123,7 +1123,7 @@ namespace EM.Entities.Repositories
             sql += "where et.purchaseperiodid = " + purchasePeriodId.ToString() + " and et.transactiontypecode = 'PURCHASE' ";
             sql += "and et.purchaseperiodid = pp.purchaseperiodid and pp.offeringperiodid = op.offeringperiodid ";
             sql += "and et.purchaseid = p.purchaseid and et.equityholderid = eqh.equityholderid and eqh.companyid = " + companyId.ToString();
-            sql += "and et.equityholderid = ee.equityholderid and  ee.offeringperiodid = op.offeringperiodid ";
+            sql += " and et.equityholderid = ee.equityholderid and  ee.offeringperiodid = op.offeringperiodid ";
             sql += "and ee.asofdate  = (select max(enn.asofdate)   from espp_employee_enrollment enn ";
             sql += "where enn.equityholderid = ee.equityholderid   and enn.offeringperiodid = ee.offeringperiodid ";
             sql += "and enn.enrollmentstatus = 'Y' and enn.asofdate < et.transactiondate) ";
@@ -1139,6 +1139,7 @@ namespace EM.Entities.Repositories
             sql += " ,pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(t.equityholderid, t.purchaseperiodid, t.offeringperiodid, op.esppplanid) ";
             sql += " QUALIFIED423PLAN ";
             sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
+            sql += ", pkg_espp_offeringperiods.get_payrollLocation(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLLOCATION";
             sql += " from EMS_TempPurchasePreview t, espp_offering_period op , ems_equityholder eqh ";
             sql += " where t.offeringperiodid = op.offeringperiodid and t.purchaseperiodid = " + purchasePeriodId.ToString();
             sql += " and t.equityholderid = eqh.equityholderid and 1 = "+  includetemptable ;
