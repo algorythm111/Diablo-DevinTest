@@ -1663,9 +1663,15 @@ namespace EM.Entities.Repositories
                         return result;
                     }
 
-                    // don't create lot if exercise was not created by employee or broker csr
-                    var rolesAllowedForLotCreation = new[] { 2m, 240m };
-                    if (!rolesAllowedForLotCreation.Contains(exerciseCreatedByRole.GetValueOrDefault()))
+                    // don't create lot if exercise was not created by employee, broker csr, or advisors
+                    var rolesAllowedForLotCreation = new[]
+                    {
+                        RoleEnum.Employee,
+                        RoleEnum.Broker_CSR,
+                        RoleEnum.Advisor,
+                        RoleEnum.NewAdvisor
+                    };
+                    if (!rolesAllowedForLotCreation.Contains((RoleEnum)exerciseCreatedByRole.GetValueOrDefault()))
                     {
                         return result;
                     }
