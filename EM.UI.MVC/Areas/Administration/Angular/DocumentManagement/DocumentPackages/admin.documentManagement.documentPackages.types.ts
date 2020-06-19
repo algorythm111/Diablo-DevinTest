@@ -20,7 +20,6 @@
         totalCompleted: number[];
         totalReleased: number[];
         linkedType: recipients.RecipientDynamicType[];
-        templateDocumentCounts: number[];
         totalErrors: number[];
         effectiveDate: Date[];
     }
@@ -41,7 +40,6 @@
         totalCompleted: number;
         totalReleased: number;
         linkedType: string;
-        templateDocumentCounts: number;
         totalErrors: number;
 
         packageTypeDetails: IEnumDetail<PackageType>;
