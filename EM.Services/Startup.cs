@@ -8,6 +8,7 @@ using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
@@ -154,11 +155,11 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                     // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *");                      // every 10 minutes per Brad 01/22/2020
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     // every day at 2am PT
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *");
                 }
@@ -305,7 +306,7 @@ namespace EM.Services
             container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureFilterKeyEnumTranslator>(Lifestyle.Scoped);
-            container.Register<BlackoutPeriodElectionTranslator>(Lifestyle.Scoped); 
+            container.Register<BlackoutPeriodElectionTranslator>(Lifestyle.Scoped);
             container.Register<LookUpCategoryTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
@@ -327,6 +328,7 @@ namespace EM.Services
             container.Register<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>(Lifestyle.Scoped);
             container.Register<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>(Lifestyle.Scoped);
             container.Register<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>(Lifestyle.Singleton);
             container.Register<PhoneValidator>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();

@@ -226,7 +226,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.dir.participantList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.filters.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtGateway.ts" />
@@ -324,10 +324,13 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.cancelReplaceModification.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.createNewGrantCancellation.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.deleteRSEvents.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.enumProvider.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addEquityHolderDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addGrantDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.module.ts" />
@@ -981,11 +984,14 @@
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.values.enumDetailsLookup.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.enums.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.enumProvider.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
@@ -1684,6 +1690,10 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.prices.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.general.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.svc.lookupGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.svc.lookupService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.types.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.ctrl.StyleGuideCtrl.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.module.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.route.ts" />
@@ -2806,7 +2816,7 @@
     <Content Include="Scripts\Angular\modules\util\util.filterifyObject.js" />
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\interfaces.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uicomponents.types.ts" />
     <TypeScriptCompile Include="Scripts\currentContext.ts" />
     <Content Include="App.config">
       <SubType>Designer</SubType>
@@ -2840,7 +2850,7 @@
     <Content Include="Areas\Settings\Views\Company\CompanyContactDetails.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackages.ts" />
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.createContact.html" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.interfaces.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.types.ts" />
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />

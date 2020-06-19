@@ -29,3 +29,8 @@ interface IAlert {
     type: string;
     message: string;
 }
+
+interface IEnumDetail<T> {
+    description: string;
+    enum: T;
+}

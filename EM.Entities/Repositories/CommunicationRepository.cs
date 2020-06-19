@@ -1593,6 +1593,7 @@ namespace EM.Entities.Repositories
                             new OracleParameter("ROLEID",    roleId),
                             new OracleParameter("TYPECODE",  notificationTypeCode),
                             new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) })
+                        .Distinct(o => o.equityholderid)
                         .ToList();
 
                     var sentNotificationList = context.NOTIFICATION_QUEUE
@@ -1639,7 +1640,6 @@ namespace EM.Entities.Repositories
                             usercode10 = r.usercode10,
                             usercode11 = r.usercode11,
                             usercode12 = r.usercode12
-
                         })
                         .ToList();
                 }

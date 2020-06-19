@@ -4,30 +4,189 @@
             "setActions",
             "admin.documentManagement.documentPackages.documentPackageService",
             "package",
-            (setActions, documentPackageService, existingPackage) => new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage)
+            "settings.utilities.lookups.services.lookupService",
+            "$q",
+            "admin.part.services.enumProvider",
+            "admin.documentManagement.documentEnvelopes.enumProvider",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider) => new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider)
         ]);
 
         class DocumentPackageDetailSummaryController implements ng.IController {
             vm: {
-                package: documentPackages.IPackageDto
-                loading: boolean
+                package: documentPackages.IPackageDto;
+                loading: boolean;
+                linkedEquityHolder: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise'>;
+                departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                subsidiaries: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
             };
 
             constructor(
-                setActions: (actions: settings.company.contacts.ICallbackAction[]) => void,
-                documentPackageService: documentPackages.IDocumentPackageService,
-                existingPackage: documentPackages.IPackageDto) {
+                setActions: (actions: uic.types.ICallbackAction[]) => void,
+                private documentPackageService: documentPackages.IDocumentPackageService,
+                private existingPackage: documentPackages.IPackageDto,
+                lookupSvc: settings.utilities.lookups.services.ILookupService,
+                $q: ng.IQService,
+                private equityHolderEnumProvider: admin.part.services.IEnumProvider,
+                private envelopeEnumProvider: documentEnvelopes.IEnumProvider
+            ) {
 
                 setActions([]);
 
                 this.vm = {
                     package: null,
-                    loading: true
+                    loading: true,
+                    linkedEquityHolder: null,
+                    departments: null,
+                    experienceGroups: null,
+                    jobTitles: null,
+                    subsidiaries: null
                 };
 
-                documentPackageService.getPackageSummary(existingPackage.id)
-                    .then(p => this.vm.package = p.data)
+                let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
+                    .then(p => this.vm.package = p.data);
+
+                let eqhPromise = documentPackageService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
+                    .then(r => {
+                        if (r.data.length > 0) {
+                            this.vm.departments = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Department);
+                            this.vm.experienceGroups = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.ExperienceGroup);
+                            this.vm.jobTitles = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle);
+                            this.vm.subsidiaries = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Subsidiary);
+                            this.vm.linkedEquityHolder = {
+                                columndefs: [
+                                    { displayName: "NAME", field: "displayName", visible: true },
+                                    { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
+                                    { displayName: "RELATIONSHIP", field: "relationshipToCompanyEnumDetail.description", visible: true, filter: { type: "select" } },
+                                    { displayName: "PARTICIPANT STATUS", field: "equityHolderStatusEnumDetail.description", visible: true, filter: { type: "select" } },
+                                    { displayName: "HIRE DATE", field: "hireDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                                    { displayName: "TERMINATION DATE", field: "terminationDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                                    { displayName: "JOB TITLE", field: "jobTitle", visible: false, filter: { type: "select" } },
+                                    { displayName: "DEPARTMENT", field: "department", visible: false, filter: { type: "select" } },
+                                    { displayName: "EXPERIENCE GROUP", field: "experienceGroup", visible: false, filter: { type: "select" } },
+                                    { displayName: "SUBSIDIARY", field: "subsidiary", visible: false, filter: { type: "select" } },
+                                    { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
+                                    { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                                ],
+
+                                serverfilterpromise: $q.all([
+                                    this.vm.departments,
+                                    this.vm.jobTitles,
+                                    this.vm.experienceGroups,
+                                    this.vm.subsidiaries
+                                ]).then(p => {
+                                    return [
+                                        {
+                                            id: "department",
+                                            value: p[0].data.lookupValues.map(lv => lv.value)
+                                        },
+                                        {
+                                            id: "jobTitle",
+                                            value: p[1].data.lookupValues.map(lv => lv.value)
+                                        },
+                                        {
+                                            id: "experienceGroup",
+                                            value: p[2].data.lookupValues.map(lv => lv.value)
+                                        },
+                                        {
+                                            id: "subsidiary",
+                                            value: p[3].data.lookupValues.map(lv => lv.value)
+                                        },
+                                        {
+                                            id: "relationshipToCompanyEnumDetail.description",
+                                            value: _.values(equityHolderEnumProvider.equityHolderRelationship).map(e => e.description)
+                                        },
+                                        {
+                                            id: "equityHolderStatusEnumDetail.description",
+                                            value: _.values(equityHolderEnumProvider.equityHolderStatus).map(e => e.description)
+                                        },
+                                        {
+                                            id: "statusEnumDetail.description",
+                                            value: _.values(envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                                        }
+                                    ];
+                                }),
+                                spinnerstatus: { active: false },
+                                datapager: this.equityHolderDatapager.bind(this),
+                                name: "Signature Documents"
+                            }
+                        }
+                    });
+
+                $q.all([summaryPromise, eqhPromise])
                     .finally(() => this.vm.loading = false);
+            }
+
+            private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentPackages.ILinkedEquityHolderSummaryDto[]> {
+                this.vm.linkedEquityHolder.spinnerstatus.active = true;
+                let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum,
+                    this.getLinkedEquityHolderFilter(filters),
+                    this.getLinkedEquityHolderSort(sort));
+                promise.finally(() => {
+                    this.vm.linkedEquityHolder.spinnerstatus.active = false;
+                });
+
+                return promise;
+            }
+
+            private getLinkedEquityHolderFilter(filters: any): documentPackages.ILinkedEquityHolderSummaryFilter {
+                if (filters === undefined || filters == null) {
+                    return null;
+                }
+                return {
+                    department: filters['department'],
+                    displayName: filters['displayName'],
+                    equityHolderCode: filters['equityHolderCode'],
+                    equityHolderStatus: _.values(this.equityHolderEnumProvider.equityHolderStatus).filter(s => {
+                        let f = filters['equityHolderStatusEnumDetail.description'];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    experienceGroup: filters['experienceGroup'],
+                    hireDate: filters['hireDate'],
+                    jobTitle: filters['jobTitle'],
+                    relationshipToCompany: _.values(this.equityHolderEnumProvider.equityHolderRelationship).filter(s => {
+                        let f = filters['relationshipToCompanyEnumDetail.description'];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    status: _.values(this.envelopeEnumProvider.envelopeStatus).filter(s => {
+                        let f = filters['statusEnumDetail.description'];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    statusDate: filters['statusDate'],
+                    subsidiary: filters['subsidiary'],
+                    terminationDate: filters['terminationDate']
+                };
+            }
+
+            private getLinkedEquityHolderSort(sort: uic.types.ISort): uic.types.ISort {
+                if (sort === undefined || sort === null) {
+                    return null;
+                }
+                if (sort.sortColumn == "equityHolderStatusEnumDetail.description") {
+                    return {
+                        sortColumn: "equityHolderStatus",
+                        sortDescending: sort.sortDescending
+                    };
+                }
+                if (sort.sortColumn == "relationshipToCompanyEnumDetail.description") {
+                    return {
+                        sortColumn: "relationshipToCompany",
+                        sortDescending: sort.sortDescending
+                    };
+                }
+                if (sort.sortColumn == "statusEnumDetail.description") {
+                    return {
+                        sortColumn: "status",
+                        sortDescending: sort.sortDescending
+                    };
+                }
+
+                return {
+                    sortDescending: sort.sortDescending,
+                    sortColumn: sort.sortColumn
+                }
             }
         }
     })();
