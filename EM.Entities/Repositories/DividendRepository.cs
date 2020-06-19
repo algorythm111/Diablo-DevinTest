@@ -2214,9 +2214,6 @@ namespace EM.Entities.Repositories
                     AwardDate = entity.awardDate,
                     AwardNumber = entity.awardNumber,
                     SequenceNumber = entity.seqNumber,
-                    // var equityHolderIdParam = new OracleParameter("equityholderid", OracleDbType.Int64).Value = entity.equityHolderId;
-                    // var parameters = new[] { equityHolderIdParam };
-                    // transaction.Name = context.Database.SqlQuery<string>("SELECT F_EMS_EQUITYHOLDER_NAME(:equityholderid,'F') FROM dual", parameters).FirstOrDefault();
                     Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(entity.equityHolderId.Value, "F", null, null),
                     RestrictedStockTypeCode = entity.rsTypeCode == "U"
                         ? "RSU"
