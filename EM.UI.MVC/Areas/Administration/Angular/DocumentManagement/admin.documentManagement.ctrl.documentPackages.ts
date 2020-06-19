@@ -46,7 +46,6 @@
                     columndefs: [
                         { displayName: "PACKAGE NAME", field: "name", visible: true },
                         { displayName: "PACKAGE TYPE", field: "packageTypeDetails.description", visible: true, filter: { type: "select" } },
-                        { displayName: "# OF TEMPLATE DOCS", field: "templateDocumentCounts", visible: true, type: "number" },
                         { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
                         { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
                         { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
@@ -125,7 +124,6 @@
                     name: filters["name"],
                     packageType: filters["packageTypeDetails.description"]?.map(t => _.values(this.enumDetailLookup.PackageTypeLookup).find(p => p.description == t).enum),
                     status: filters["statusDetails.description"]?.map(s => _.values(this.enumDetailLookup.PackageStatusLookup).find(p => p.description == s).enum),
-                    templateDocumentCounts: filters["templateDocumentCounts"],
                     totalCompleted: filters["totalCompleted"],
                     totalErrors: filters["totalErrors"],
                     totalReleased: filters["totalReleased"],

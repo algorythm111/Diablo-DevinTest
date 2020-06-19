@@ -293,28 +293,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Fact(Skip = "Data Generator")]
         //[Fact]
         [Trait("TestCategory", "DevTest")]
-        public void GetPackagesNumberDocsFilterNoOrder()
-        {
-            int count = 2;
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {"templateDocumentCounts", new  List<string>(){ count.ToString() } }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
-
-            var expected = this.GetPackageDTOs()
-                .Where(dto => dto.TemplateDocumentCounts == count)
-                .OrderBy(p => p.Id)
-                .ToList();
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
         public void GetPackagesPackageStatusFilterNoOrder()
         {
             string released = "Released";
@@ -434,8 +412,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [InlineData(nameof(PackageDTO.PackageType), true)]
         [InlineData(nameof(PackageDTO.Status), false)]
         [InlineData(nameof(PackageDTO.Status), true)]
-        [InlineData(nameof(PackageDTO.TemplateDocumentCounts), false)]
-        [InlineData(nameof(PackageDTO.TemplateDocumentCounts), true)]
         [InlineData(nameof(PackageDTO.TotalCompleted), false)]
         [InlineData(nameof(PackageDTO.TotalCompleted), true)]
         [InlineData(nameof(PackageDTO.TotalErrors), false)]
@@ -481,10 +457,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ToList();
                 if (descending) statuses.Should().BeInDescendingOrder(s => s);
                 else statuses.Should().BeInAscendingOrder(s => s);
-            }
-            else if (sortDto.SortColumn == nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase())
-            {
-                if (descending) packages.Should().BeInDescendingOrder(p => p.TemplateDocumentCounts); else packages.Should().BeInAscendingOrder(p => p.TemplateDocumentCounts);
             }
             else if (sortDto.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
             {
@@ -537,7 +509,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "Distribution",
                     Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
-                    TemplateDocumentCounts = 1,
                     TotalCompleted = 0,
                     TotalReleased = 0,
                     TotalErrors = 0
@@ -569,7 +540,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "Distribution",
                     Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
-                    TemplateDocumentCounts = 1,
                     TotalCompleted = 2,
                     TotalReleased = 6,
                     TotalErrors = 1
@@ -596,7 +566,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "ExerciseAcceptance",
                     Status = "PendingRelease",
-                    TemplateDocumentCounts = 2,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
@@ -630,7 +599,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "ExerciseAcceptance",
                     Status = "Released",
-                    TemplateDocumentCounts = 2,
                     TotalCompleted = 1,
                     TotalReleased = 8,
                     TotalErrors = 3
@@ -655,7 +623,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "GrantAcceptance",
                     Status = "PendingRelease",
-                    TemplateDocumentCounts = 3,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
@@ -712,7 +679,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "GrantAcceptance",
                     Status = "Released",
-                    TemplateDocumentCounts = 3,
                     TotalCompleted = 1,
                     TotalReleased = 22,
                     TotalErrors = 4
@@ -736,7 +702,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "Signature",
                     Status = "PendingRelease",
-                    TemplateDocumentCounts = 12,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
@@ -770,7 +735,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "Signature",
                     Status = "Released",
-                    TemplateDocumentCounts = 12,
                     TotalCompleted = 1,
                     TotalReleased = 8,
                     TotalErrors = 3

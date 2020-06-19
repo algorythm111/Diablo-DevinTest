@@ -850,20 +850,16 @@ namespace EM.Entities.Repositories
             decimal? id = null)
         {
             IQueryable<DOCUMENT_PACKAGE> companyPackages = this.context.DOCUMENT_PACKAGES
-                  .Where(p => p.COMPANYID == companyId && p.ISDELETED != "Y")
-                  .OrderBy(p => p.DOCUMENTPACKAGEID);
+                  .Where(p => p.COMPANYID == companyId)
+                  .Where(p => p.ISDELETED != "Y")
+                  .Where(p => id == null || p.DOCUMENTPACKAGEID == id);
 
-            if (id.HasValue)
-            {
-                companyPackages = companyPackages.Where(p => p.DOCUMENTPACKAGEID == id.Value);
-            }
-
-            var distSelector = queryContainer.DistSelector;
-            var exerSelector = queryContainer.ExerciseSelector;
-            var grantSelector = queryContainer.GrantSelector;
-            var secSelector = queryContainer.SecurityCertificateSelector;
-            var seedSelector = queryContainer.SeedCapitalSelector;
-            var signSelector = queryContainer.SignatureSelector;
+            Expression<Func<DistributionPackageQuery, T>> distSelector = queryContainer.DistSelector;
+            Expression<Func<DocumentPackageQuery, T>> exerSelector = queryContainer.ExerciseSelector;
+            Expression<Func<DocumentPackageQuery, T>> grantSelector = queryContainer.GrantSelector;
+            Expression<Func<DocumentPackageQuery, T>> secSelector = queryContainer.SecurityCertificateSelector;
+            Expression<Func<DocumentPackageQuery, T>> seedSelector = queryContainer.SeedCapitalSelector;
+            Expression<Func<DocumentPackageQuery, T>> signSelector = queryContainer.SignatureSelector;
 
             // General query to get shared properties
             Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> generalSelector = p => new DocumentPackageQuery()
@@ -875,7 +871,6 @@ namespace EM.Entities.Repositories
                 LastModUserId = (int)p.LASTMODUSERID,
                 Name = p.NAME,
                 LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.DocumentRecipientDynamicType).FirstOrDefault(),
-                TemplateDocumentsCount = p.DOCUMENT_PACKAGE_DOCUMENTS.Count(),
                 TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
                 TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Error),
                 TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided),
@@ -885,7 +880,6 @@ namespace EM.Entities.Repositories
 
             // Query to get distribution packages
             IQueryable<T> query = companyPackages
-                //.OfType<DocumentPackageDistribution>()
                 .AsExpandable()
                 .Select(p =>
                     p is DocumentPackageDistribution ? distSelector.Invoke(new DistributionPackageQuery()
@@ -898,7 +892,6 @@ namespace EM.Entities.Repositories
                         LastModUserId = (int)p.LASTMODUSERID,
                         Name = p.NAME,
                         LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.DocumentRecipientDynamicType).FirstOrDefault(),
-                        TemplateDocumentsCount = p.DOCUMENT_PACKAGE_DOCUMENTS.Count(),
                         TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
                         TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Error),
                         TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided),
