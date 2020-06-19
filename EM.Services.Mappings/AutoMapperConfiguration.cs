@@ -843,7 +843,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProcessEventsFiltersDTOProfile());
                 config.AddProfile(new FromProcessInterimSelectedAwardProfile());
                 config.AddProfile(new FromProcessSelectedRsAwardProfile());
+                config.AddProfile(new FromBaseProcessPerfAwardFiltersDTOProfile());
                 config.AddProfile(new FromProcessPerfAwardFiltersDTOProfile());
+                config.AddProfile(new FromProcessPiuAwardFiltersDTOProfile());
                 config.AddProfile(new FromFixOrderDTOProfile());
                 config.AddProfile(new FromSeedCapitalIssuanceDtoProfile());
 
@@ -931,6 +933,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCoverResponseDTOProfile());
                 config.AddProfile(new ToLongShareOrderDto());
                 config.AddProfile(new ToLongSharesOrderSettingsDto());
+                config.AddProfile(new ToUtxLongSharesTransactionPptDto());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
@@ -948,25 +951,28 @@ namespace EM.Services.Mappings
                 //document management
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToEquityHolderProfile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToExerciseProfile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToPlanProfile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToRsAwardProfile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityIssueProfile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityProfile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSeedCapitalIssueProfile());
-                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToStockOptionProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToDistributionGroupLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToEquityHolderLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToExerciseLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToGrantPackageCodeLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToPlanLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToRsAwardLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityIssueLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSeedCapitalIssueLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToStockOptionLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.Profile());
-                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToDistributionProfile());
-                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToExerciseAcceptanceProfile());
-                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToGrantAcceptanceProfile());
-                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSeedCapitalAcceptanceProfile());
-                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignatureProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToDistributionPackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToExerciseAcceptancePackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToGrantAcceptancePackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSecurityCertificatePackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSeedCapitalAcceptancePackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignaturePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.Profile());
-                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToCompanyContactProfile());
-                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDistributionGroupProfile());
-                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicProfile());
-                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToCompanyContactRecipientProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicRecipientProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToRecipientBase());
             });
             log.Debug("Automapper initialization complete");

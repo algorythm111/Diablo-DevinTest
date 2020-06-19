@@ -360,6 +360,12 @@ namespace EM.Services.Controllers
             {
                 priceType = optionTypes.Contains(grantType) ? "OGRANTPRICE" : "RGRANTPRICE";
             }
+
+            if (grantType.Equals("PIU", StringComparison.OrdinalIgnoreCase))
+            {
+                priceType = "PGRANTPRICE";
+            }
+
             var marketPrice = _securitiesRepository.GetMarketPrice(asOfDate, stockOptionPlanId, priceType);
             var dto = new PrimitiveDTO() { Value = marketPrice };
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);

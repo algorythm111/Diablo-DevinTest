@@ -7,7 +7,7 @@ namespace EM.Entities.Documents
     {
         public decimal DOCUMENTPACKAGEID { get; set; }
         public decimal DOCID { get; set; }
-        public decimal ORDINAL { get; set; }
+        public decimal DOCUMENTINDEX { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
 

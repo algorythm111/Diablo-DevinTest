@@ -48,6 +48,7 @@
             { field: "reason", displayName: "REASON", visible: true }
             , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
             , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
+            , { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false }
         ];
 
         vm.showParticipantId = function () {

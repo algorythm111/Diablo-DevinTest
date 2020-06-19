@@ -52,8 +52,8 @@
     }
 
     export interface IDividendEquivalentConfiguration {
-        awardType: string,
-        dividendEquivalentType: string,
-        dividendEquivalentVestingMethod: string
+        awardType: string;
+        dividendEquivalentType: string;
+        dividendEquivalentVestingMethod: string;
     }
 }

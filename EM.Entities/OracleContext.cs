@@ -703,6 +703,7 @@ namespace EM.Entities
         // Company Contact 2
         public DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
         public DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
+        public DbSet<DOCUMENT_PACKAGE_RELEASE> DOCUMENT_PACKAGE_RELEASES { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1300,20 +1301,25 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RECIPIENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PKG_RCPT_LINK_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageGrantAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
-            modelBuilder.Configurations.Add(new DocumentPackageRecipientDistributionGroup_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientDynamic_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientEquityHolder_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkCompanyContact_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkDistributionGroup_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkEquityHolder_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkExercise_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkGrantPackageCode_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkOption_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkPlan_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkRsAward_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurity_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurityIssue_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSeedCapitalIssue_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RCPT_LINK_Configuration());
 
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());

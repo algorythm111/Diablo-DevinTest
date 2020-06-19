@@ -2355,7 +2355,19 @@ namespace EM.Entities.Repositories
                     context.EMS_RS_AWARDS.Where(
                         x =>
                             x.COMPANYID == companyId && x.RESTRICTEDSTOCKTYPECODE == awardType &&
-                            x.AWARDNUMBER == awardNumber)
+                            x.AWARDNUMBER == awardNumber) 
+                        .Select(x => x.RSAWARDID)
+                        .FirstOrDefault()
+                        .ToInt();
+            }
+            else if (awardType == "PIU" && awardNumber != "")
+            {
+                awardId =
+                    context.EMS_RS_AWARDS.Where(
+                        x =>
+                            x.COMPANYID == companyId && x.RESTRICTEDSTOCKTYPECODE == awardType &&
+                            x.AWARDNUMBER == awardNumber &&
+                            x.PIUVESTINGTYPE == "P")
                         .Select(x => x.RSAWARDID)
                         .FirstOrDefault()
                         .ToInt();

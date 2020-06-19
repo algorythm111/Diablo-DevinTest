@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Documents.Recipients.Validation;
 using EM.BusinessLogic.Documents.Validation;
 using FluentValidation;
 
@@ -12,10 +13,9 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleFor(x => x.Name).NotEmpty();
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetValidator(new PolymorphicValidator<IRecipient>()
-                .Add(new Recipients.Validation.CompanyContactValidator())
-                .Add(new Recipients.Validation.DistributionGroupValidator())
-                .Add(new Recipients.Validation.DynamicValidator())
-                .Add(new Recipients.Validation.EquityHolderValidator()));
+                .Add(new CompanyContactRecipientValidator())
+                .Add(new DynamicRecipientValidator())
+                .Add(new EquityHolderRecipientValidator()));
         }
     }
 }

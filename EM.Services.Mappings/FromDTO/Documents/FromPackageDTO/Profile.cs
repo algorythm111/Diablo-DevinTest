@@ -7,7 +7,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
     {
         protected override void Configure()
         {
-            AutoMapper.Mapper.CreateMap<PackageDTO, IPackage>().ConvertUsing<PackageTypeConverter>();
+            AutoMapper.Mapper.CreateMap<PackageDetailDTO, IPackage>().ConvertUsing<PackageTypeConverter>();
         }
     }
 }

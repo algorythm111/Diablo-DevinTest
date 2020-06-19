@@ -2,7 +2,10 @@
 {
     public enum RecipientDynamicType
     {
+        LinkedCompanyContacts = 1,
+        LinkedDistributionGroups,
         LinkedEquityHolders,
+        LinkedGrantPackageCodes,
         LinkedGrants,
         LinkedPlans,
         LinkedSecurities,

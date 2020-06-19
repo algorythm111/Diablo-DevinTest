@@ -182,8 +182,8 @@ namespace EM.Tests.RepositoryTests
         {
             var transactions = TaxRepository.GetTaxItemTransactions(106371);
             Assert.Equal(17, transactions.Count);
-            Assert.True(transactions.First(x => x.Description == "CRSU - Normal Vesting w/ Payout").TaxItems.Any(y => y.Name.Contains("FICASS")));
-            Assert.True(transactions.First(x => x.Description == "CPSU - Normal Vesting w/ Payout").TaxItems.Count == 0);
+            Assert.True(transactions.First(x => x.Description == "Cash Payout Time Based").TaxItems.Any(y => y.Name.Contains("FICASS")));
+            Assert.True(transactions.First(x => x.Description == "Cash Payout Performance Based").TaxItems.Count == 0);
             Assert.True(transactions.First(x => x.Description == "Deferred Release").TaxItems.Any(y => y.Name.Contains("FICMED")));
             Assert.True(transactions.First(x => x.Description == "Dividend Payout - DIVI").TaxItems.Count == 0);
             Assert.True(transactions.First(x => x.Description == "Dividend Payout - OI").TaxItems.Any(y => y.Name.Contains("MD State")));

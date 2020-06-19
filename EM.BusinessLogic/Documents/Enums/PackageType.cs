@@ -5,6 +5,7 @@
         Distribution,
         ExerciseAcceptance,
         GrantAcceptance,
+        SecurityCertificate,
         SeedCapitalAcceptance,
         Signature
     }

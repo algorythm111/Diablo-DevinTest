@@ -219,7 +219,10 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailContainer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailSummary.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailTemplate.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.dir.participantList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.filters.ts" />
@@ -232,7 +235,17 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.modal.addSigners.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetailSummary.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetailTemplate.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addGrantLinks.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addEquityHolderDocumentLinks.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.documentSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.packageLinksSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.recipientsSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
@@ -311,6 +324,21 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.cancelReplaceModification.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.createNewGrantCancellation.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.deleteRSEvents.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addEquityHolderDocumentLink.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addGrantDocumentLink.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.enums.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.values.enumDetailsLookup.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.details.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.deuVestingSchedule.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.dividendEquivalents.js" />
@@ -319,7 +347,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPerformanceEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEventsConfrimMarketPriceZero.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventConfirm.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventConfirm.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.awardsOutOfRange.details.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vesting.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vestingschedules.new.js" />
@@ -354,6 +382,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.viewGrantPackage.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.module.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPIUEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.validation.js" />
@@ -365,6 +395,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.vestingschedules.edit.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.performance.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.processPerformanceEvents.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.processPiuEvents.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.vestingschedules.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.profile.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.transactions.html" />
@@ -954,6 +985,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.values.enumDetailsLookup.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.enums.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
@@ -1573,16 +1605,16 @@
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.min.css">
       <DependentUpon>sessionProfile.css</DependentUpon>
     </Content>
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.performanceflags.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.epf.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.evf.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.performanceflags.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.epf.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.evf.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupvolatility.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.volatilityrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.dividendrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.expectedlife.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.route.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingGateway.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.js" />
@@ -2809,6 +2841,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackages.ts" />
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.createContact.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.interfaces.ts" />
+    <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

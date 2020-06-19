@@ -5,7 +5,7 @@ namespace EM.Entities.Documents
 {
     public class DocumentPackageRecipientLinkExercise : DOCUMENT_PKG_RCPT_LINK
     {
-        public override DocumentPackageRecipientLinkType DocumentPackageRecipientLinkType { get { return DocumentPackageRecipientLinkType.Exercise; } }
+        public override DocumentRecipientLinkType DocumentRecipientLinkType { get { return DocumentRecipientLinkType.Exercise; } }
         public decimal EXERCISEID { get; set; }
 
         public virtual BS__EMS_STOCK_OPTION_EXERCISE BS__EMS_STOCK_OPTION_EXERCISE { get; set; }

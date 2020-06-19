@@ -16,6 +16,7 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
             Property(x => x.NAME).IsRequired().IsUnicode(false).HasMaxLength(100);
+            Property(x => x.ISDELETED).HasMaxLength(1);
 
             Map<DocumentPackageDistribution>(x =>
             {
@@ -31,6 +32,11 @@ namespace EM.Entities.Documents.Configurations
             {
                 x.ToTable("DOCUMENT_PACKAGE");
                 x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.GrantAcceptance).HasColumnType("int");
+            });
+            Map<DocumentPackageSecurityCertificate>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.SecurityCertificate).HasColumnType("int");
             });
             Map<DocumentPackageSeedCapitalAcceptance>(x =>
             {

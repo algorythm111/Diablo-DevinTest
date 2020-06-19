@@ -155,7 +155,7 @@ namespace EM.Entities.Repositories
                 transaction.AwardType = awardTranslator.TranslateAwardType(entity.AwardTypeString);
                 transaction.IsEvent = entity.IsEvent;
                 transaction.GrantId = entity.GrantId;
-
+                transaction.IsPiuPerformance = entity.IsPiuPerformance;
                 // group all option exercise transaction types into "Option Exercise". Only show one type of option exercise
                 if (transaction.SequenceNumber != null && transaction.ExerciseStatusString != null)
                 {
@@ -200,7 +200,7 @@ namespace EM.Entities.Repositories
                         },
                         GrantNumber = e.EMS_RS_AWARD.AWARDNUMBER,
                         GrantDate = e.EMS_RS_AWARD.AWARDDATE,
-                        GrantPrice = null,
+                        GrantPrice = e.EMS_RS_AWARD.GRANTPRICE,
                         SharesGranted = e.EMS_RS_AWARD.SHARESORUNITSISSUED,
                         TransactionTypeString = e.RSTAXEVENTTYPECODE,
                         ExerciseStatusString = null,
@@ -210,7 +210,8 @@ namespace EM.Entities.Repositories
                         IsEvent = true,
                         GrantId = e.EMS_RS_AWARD.RSAWARDID,
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
-                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
+                        IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P"
                     });
             return entities;
         }
@@ -258,7 +259,8 @@ namespace EM.Entities.Repositories
                         IsEvent = false,
                         GrantId = e.BS__EMS_OPTION_GRANT.GRANTID,
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
-                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
+                        IsPiuPerformance = false
                     });
             return entities;
 

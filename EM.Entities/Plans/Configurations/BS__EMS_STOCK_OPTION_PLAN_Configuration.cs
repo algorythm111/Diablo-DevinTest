@@ -233,11 +233,6 @@ namespace EM.Entities.Plans.Configurations
                 .IsUnicode(false);
 
 
-            Property(e => e.PIUINCLUDEINCAPTABLE)
-                .IsFixedLength()
-                .IsUnicode(false);
-
-
             Property(e => e.PIUWITHHOLDDISTATPAYOUT)
                 .IsFixedLength()
                 .IsUnicode(false);
