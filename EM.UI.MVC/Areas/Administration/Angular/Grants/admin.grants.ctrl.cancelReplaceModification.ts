@@ -167,8 +167,10 @@
 
 
             } else {
-                alert.type = "danger";
-                alert.message = "There are missing fields required for save. See fields indicated below.";
+                alert = {
+                    type: "danger",
+                    message: "There are missing fields required for save. See fields indicated below."
+                }
                 vm.alertsService.addNewAlert(alert);
 
                 $scope.$broadcast("manualValidation", true);
