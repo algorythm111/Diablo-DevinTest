@@ -68,6 +68,8 @@
 
         interface IRepurchaseGrid {
             dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => ng.IHttpPromise<any>;
+            setCallingDataPagerFn: (fn: () => void) => void;
+            callingDataPagerDirFn: () => void;
         }
 
         class GrantsProcessPiuEventsController implements ng.IController {
@@ -159,7 +161,11 @@
 
                 this.gridOptions = { data: [], columnDefs: [] };
                 this.defaultSort = { sortColumn: "grantDate", sortDescending: true };
-                this.repurchaseGrid = { dataPager: this.dataPager.bind(this) };
+                this.repurchaseGrid = {
+                    dataPager: this.dataPager.bind(this),
+                    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
+                    callingDataPagerDirFn: null
+            };
 
                  this.$scope.$on('manualValidation',
                     value => {
@@ -579,6 +585,10 @@
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
+                } else if (this.grantService.selectedEventType === 4) {
+                    if (this.repurchaseGrid.callingDataPagerDirFn) {
+                        this.repurchaseGrid.callingDataPagerDirFn();
+                    }
                 }
 
             } // it could be -1, if entity not found
@@ -709,6 +719,10 @@
 
             getDatesFromArray = (array): Date[] => {
                 return _.map(array, (item: string) => new Date(item));
+            }
+
+            setCallingDataPagerFn = (fn: () => void):void => {
+                this.repurchaseGrid.callingDataPagerDirFn = fn;
             }
         }
 

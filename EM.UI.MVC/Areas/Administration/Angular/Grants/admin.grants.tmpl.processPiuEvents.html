@@ -247,13 +247,16 @@
                             </list-page>
                         </div>
                         <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 4">
-                            <list-page name="Repurchase Records"
-                                       datapager="ctrl.repurchaseGrid.dataPager"
-                                       columndefs="ctrl.repurchaseOptions.columnDefs"
-                                       selectedrows="selectedRecords.rows"
-                                       preventrowclick="true"
-                                       spinnerstatus="ctrl.repurchaseOptions.spinnerStatus">
-                            </list-page>
+                            <div class="form form-group">
+                                <list-page name="Repurchase Records"
+                                           datapager="ctrl.repurchaseGrid.dataPager"
+                                           columndefs="ctrl.repurchaseOptions.columnDefs"
+                                           selectedrows="selectedRecords.rows"
+                                           preventrowclick="true"
+                                           spinnerstatus="ctrl.repurchaseOptions.spinnerStatus"
+                                           callingDataPager="ctrl.repurchaseGrid.setCallingDataPagerFn(theDirFn)">
+                                </list-page>
+                            </div>
                         </div>
                     </div>
                 </div>
