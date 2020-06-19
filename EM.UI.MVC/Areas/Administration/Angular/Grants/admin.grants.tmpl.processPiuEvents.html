@@ -114,6 +114,7 @@
                 </div>
             </div>
             <div ng-if="ctrl.isViewClicked">
+                <!--<div>-->
                 <hr class="grant-divider" />
                 <div class="row">
                     <div ng-if="[0, 2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
@@ -245,31 +246,18 @@
                                        onfilterchangedfunc="ctrl.onFilterChangedFunc()">
                             </list-page>
                         </div>
-                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 && ctrl.grantService.selectedEventType === 4">
-                            <!--<list-page name="Records"
-                                       datapager="ctrl.repurchaseGrid.datapager"
-                                       actionlist="ctrl.actionList"
-                                       columndefs="ctrl.columnDefs"
-                                       selectedrows="selectedUsers.rows"
-                                       datatransformer="ctrl.datatransformer"
-                                       preventrowclick="true"
-                                       enableserverfiltering="'true'"
-                                       serverfilterpromise="ctrl.serverFilters"
-                                       callingDataPager="ctrl.repurchaseGrid.setCallingDataPagerFn(theDirFn)"
-                                       spinnerstatus="ctrl.spinner">
-                            </list-page>-->
-                            <list-page name="Records"
-                                       datapager="ctrl.actions.datapager"
-                                       actionlist="ctrl.actionList"
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 4">
+                            <list-page name="Repurchase Records"
+                                       datapager="ctrl.repurchaseGrid.dataPager"
                                        columndefs="ctrl.repurchaseOptions.columnDefs"
                                        selectedrows="selectedRecords.rows"
                                        preventrowclick="true"
-                                       callingDataPager="ctrl.actions.setCallingDataPagerFn(theDirFn)">
+                                       spinnerstatus="ctrl.repurchaseOptions.spinnerStatus">
                             </list-page>
                         </div>
                     </div>
                 </div>
-            </div>
+        </div>
         </treasure-overlay-spinner>
     </div>
 </div>

@@ -40,11 +40,18 @@
             awards: any[];
         }
 
+
         interface IGridOptions {
             data: any[];
             columnDefs: any[];
         }
 
+        interface IGridOptionColumnDefs {
+            columnDefs: any[];
+            spinnerStatus: {
+                active: boolean;
+            };
+        }
 
         interface IDateHash {
             [details: string]: boolean;
@@ -59,20 +66,11 @@
             [key: string]: T;
         }
 
-
-        interface ICallbackListPageRefresh {
-            (): void;
+        interface IRepurchaseGrid {
+            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => ng.IHttpPromise<any>;
         }
 
-        //interface IRepurchaseGrid {
-        //    dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
-        //    setCallingDataPagerFn: (directiveFn: () => void) => void;
-        //    callingDataPagerDirFn: () => void;
-        //}
-
         class GrantsProcessPiuEventsController implements ng.IController {
-            columnDefsRS: any;
-            columnDefsPerf: any;
             showRecords: boolean;
             noRecordsFound: boolean;
             isFilterDisabled: boolean;
@@ -80,7 +78,7 @@
             processEventsFilters: IProcessEventsFilters;
             processInterimSelectedAward: IProcessInterimSelectedAward;
             gridOptions: IGridOptions;
-            repurchaseOptions: IGridOptions;
+            repurchaseOptions: IGridOptionColumnDefs;
             isUnsuspendedCheckboxDisabled: boolean;
             isUnsuspended: boolean;
             precision: number;
@@ -101,21 +99,16 @@
             defaultSort: ISort;
             
 
-            //repurchaseGrid: IRepurchaseGrid;
+            repurchaseGrid: IRepurchaseGrid;
 
-            actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => any;
-                setCallingDataPagerFn: (directiveFn: () => void) => void;
-                callingDataPagerDirFn: () => void;
-            }
-            
 
             constructor(private grantService: any,
                 private $scope: IProfitInterestControllerScope,
                 private uiAlertsService: IUiAlertsService,
                 private validationService: any,
                 private $localStorage: Storage,
-                private $uibModal: ng.ui.bootstrap.IModalService) {
+                private $uibModal: ng.ui.bootstrap.IModalService,
+                private $q: ng.IQService) {
                 this.todayDate = new Date();
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
@@ -164,25 +157,11 @@
                     awards: []
                 };
 
-                this.gridOptions = { data: [], columnDefs: [] }
-                this.repurchaseOptions = { data: [], columnDefs: [] };
-
+                this.gridOptions = { data: [], columnDefs: [] };
                 this.defaultSort = { sortColumn: "grantDate", sortDescending: true };
+                this.repurchaseGrid = { dataPager: this.dataPager.bind(this) };
 
-
-                //this.repurchaseGrid = {
-                //    dataPager: this.getDataPager.bind(this),
-                //    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
-                //    callingDataPagerDirFn: null
-                //};
-
-                this.actions = {
-                    dataPager: this.dataPager.bind(this),
-                    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
-                    callingDataPagerDirFn: null
-                };
-
-                this.$scope.$on('manualValidation',
+                 this.$scope.$on('manualValidation',
                     value => {
                         if (angular.isDefined(value)) {
                             validationService.setFormDirty($scope.piuViewProcessEventForm);
@@ -203,10 +182,31 @@
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
 
-            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: IDictionary<string[]>, sort: ISort): any => {
+            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any => {
+                if (this.grantService.selectedEventType === 4) {
+                    this.repurchaseOptions.spinnerStatus.active = true;
                     filters = filters ? filters : this.defaultFilter;
                     sort = sort ? sort : this.defaultSort;
-                    return this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+                    let promise = this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+                    promise.catch(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: 'danger',
+                            message: 'Unable to retrieve repurchase records.'
+                        });
+                    });
+                    promise.finally(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.repurchaseOptions.spinnerStatus.active = false;
+                        this.grantService.isInitialized.intialized = true;
+                    });
+                    return promise;
+                } else {
+                    this.repurchaseOptions.spinnerStatus.active = false;
+                    const defer = this.$q.defer();
+                    this.repurchaseOptions.spinnerStatus.active = true;
+                    return defer.promise;
+                }
             };
 
 
@@ -299,6 +299,10 @@
                 if (this.grantService.selectedEventType < 4) {
                     this.gridOptions.columnDefs = columns;
                 } else {
+                    this.repurchaseOptions = {
+                        columnDefs: columns,
+                        spinnerStatus: { active: false }
+                    };
                     this.repurchaseOptions.columnDefs = columns;
                 }
 
@@ -340,7 +344,6 @@
                 }
 
                 this.gridOptions = { data: [], columnDefs: [] }
-                this.repurchaseOptions = { data: [], columnDefs: [] };
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
@@ -405,7 +408,6 @@
                 this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
 
                 this.gridOptions = { data: [], columnDefs: [] }
-                this.repurchaseOptions = { data: [], columnDefs: [] }
 
                 this.$scope.selectedRecords.rows = [];
 
@@ -454,6 +456,7 @@
                 }
 
                 this.grantService.isInitialized.intialized = false;
+                
                 this.isViewClicked = true;
 
                 this.uiAlertsService.clearAlerts();
@@ -577,10 +580,6 @@
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if (this.grantService.selectedEventType === 4) {
-                    //this.dataPagerForRepurchase = this.getDataPager();
-                    //this.dataPagerForRepurchase();
-                    this.actions.callingDataPagerDirFn();
                 }
 
             } // it could be -1, if entity not found
@@ -712,17 +711,10 @@
             getDatesFromArray = (array): Date[] => {
                 return _.map(array, (item: string) => new Date(item));
             }
-
-
-            private setCallingDataPagerFn(directiveFn: () => void): void {
-                //this.repurchaseGrid.callingDataPagerDirFn = directiveFn;
-                this.actions.callingDataPagerDirFn = directiveFn;
-            }
-
         }
 
         angular.module("admin.grants")
-            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal",
-                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal)]);
+            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal", "$q",
+                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $q) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $q)]);
     })();
 }
