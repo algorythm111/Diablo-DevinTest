@@ -8,6 +8,7 @@ using System.Text;
 using System.Data.Entity;
 using System.Diagnostics;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
@@ -3055,12 +3056,19 @@ namespace EM.Entities.Repositories
 
         #region piu repurchase
 
-        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "grantDate", bool sortDescending = false)
+        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "awardDate", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
+            predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.ToLower().Equals("piu"));
 
             var sort = ParsePiuRepurchaseSortColumn(sortColumn);
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildPiuRepurchasePredicate(filters, companyId);
+                predicate = predicate.And(filterPredicate);
+            }
 
             var awards = QueryPiuAwardsForRepurchase(pageSize, page, predicate, sort, sortDescending);
             return awards;
@@ -3184,55 +3192,263 @@ namespace EM.Entities.Repositories
 
         private string ParsePiuRepurchaseSortColumn(string sortCol)
         {
-            if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
-            if (sortCol == "equityHolder.equityHolderCode") return "EquityHolder.EquityHolderCode";
+            if (sortCol == "name") return "Name";
+            if (sortCol == "equityHolderCode") return "EquityHolderCode";
+            if (sortCol == "stockOptionPlanName") return "StockOptionPlanName";
             if (sortCol == "awardNumber") return "AwardNumber";
             if (sortCol == "awardType") return "AwardType";
-            if (sortCol == "grantDate") return "AwardDate";
-            if (sortCol == "grantPrice") return "PriceAtGrant";
-            if (sortCol == "grantStatus") return "AwardStatus";
-            if (sortCol == "marketPriceAtAward") return "PriceAtGrant";
-            if (sortCol == "sharesGranted") return "SharesIssues";
-            if (sortCol == "planName") return "PlanName";
-            if (sortCol == "sharesScheduledToVest") return "SharesIssues";
-            if (sortCol == "exercisedShares") return "Id";
-            if (sortCol == "sharesReleased") return "SharesReleased";
-            if (sortCol == "cancelledShares") return "CancelledShares";
-            if (sortCol == "unvestedShares") return "Id";
-            if (sortCol == "shareBalance") return "ShareBalance";
-            if (sortCol == "exercisableShares") return "Id";
-            if (sortCol == "employeeAwardAccountingMethod") return "AccountingMethodCode";
-            if (sortCol == "accountingCreateDate") return "CreateDate";
-            if (sortCol == "retirementEligibilityDate") return "RetireEligDate";
-            if (sortCol == "systemEntryDate") return "SysEntryDate";
-            if (sortCol == "grantActionSetup") return "GrantSetupCode";
-            if (sortCol == "grantPackageCode") return "GrantPackageCode";
-            if (sortCol == "grantActionStatus") return "GrantActionStatusCode";
-            if (sortCol == "specialInstructions") return "SpecialInstructionsCode";
-            if (sortCol == "expenseStartType") return "ExpenseStartDateFlag";
-            if (sortCol == "vestingStartDate") return "VestingStartDate";
-            if (sortCol == "awardSuspensionType") return "SuspensionTypeFlag";
-            if (sortCol == "suspenseEffectiveDate") return "SuspendEffectiveDate";
-            if (sortCol == "suspenseReleaseDate") return "SuspendReleaseDate";
-            if (sortCol == "optionExpirationDate") return "Id";
-            if (sortCol == "fmvAtGrant") return "MarketPriceAtAward";
-            if (sortCol == "marketPrice") return "MarketPriceAtAward";
-            if (sortCol == "supportsEarlyExercise") return "Id";
-            if (sortCol == "exerciseRequiresApproval") return "Id";
-            if (sortCol == "releaseDateAfterDeferral") return "ReleaseDate";
-            if (sortCol == "releaseAtTermination") return "ReleaseAtTerm";
-            if (sortCol == "opted83bElection") return "Take83bElection";
-            if (sortCol == "filingDate83b") return "FilingDate83b";
-            if (sortCol == "performanceType") return "Id";
-            if (sortCol == "minimumPerformanceFactor") return "MinPerfFactor";
-            if (sortCol == "maximumPerformanceFactor") return "MaxPerfFactor";
-            if (sortCol == "performanceSchedule") return "PerfSchedule";
-            if (sortCol == "targetSharesGranted") return "SharesGranted";
-            if (sortCol == "incrementalShares") return "IncShares";
-            if (sortCol == "actualSharesEarned") return "Id";
-            if (sortCol == "sharesWithheldForTaxes") return "SharesWithheldForTaxes";
-            if (sortCol == "finalPerformanceFactor") return "Id";
+            if (sortCol == "awardDate") return "AwardDate";
+            if (sortCol == "sharesGranted") return "SharesGranted";
+            if (sortCol == "eventType") return "EventType";
+            if (sortCol == "eventDate") return "EventDate";
+            if (sortCol == "relationship") return "Relationship";
+            if (sortCol == "equityholderStatus") return "EquityholderStatus";
             return "Id";
+        }
+
+        private Expression<Func<EMS_RS_AWARD, bool>> BuildPiuRepurchasePredicate(Dictionary<string, List<string>> filters,
+            int companyId)
+        {
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+
+            var awardTrans = new AwardEnumTranslator();
+            var planTrans = new PlanEnumTranslator();
+            var asOfDate = DateTime.Now.Date;
+
+            if (filters.ContainsKey("id") && filters["id"].Count > 0)
+            {
+                var searchItems = filters["id"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.RSAWARDID));
+            }
+
+            if (filters.ContainsKey("name") && filters["name"].Count > 0)
+            {
+                var searchItem = filters["name"].FirstOrDefault()?.ToLower();
+
+                // if there is a comma, we will assume <lastname>, <firstname> pattern for the search, if there is a space we will assume <firstname> <lastname>
+                var commaSeparatedSearch = searchItem.Split(',');
+                var spaceSeparatedSearch = searchItem.Split(' ');
+                if (commaSeparatedSearch.Length == 2)
+                {
+                    var firstName = commaSeparatedSearch[1].Trim();
+                    var lastName = commaSeparatedSearch[0].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else if (spaceSeparatedSearch.Length == 2)
+                {
+                    var firstName = spaceSeparatedSearch[0].Trim();
+                    var lastName = spaceSeparatedSearch[1].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else
+                {
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                }
+            }
+
+            if (filters.ContainsKey("equityHolderCode") && filters["equityHolderCode"].Count > 0)
+            {
+                var searchItem = filters["equityHolderCode"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("stockOptionPlanName") && filters["stockOptionPlanName"].Count > 0)
+            {
+                var searchItem = filters["stockOptionPlanName"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("awardNumber") && filters["awardNumber"].Count > 0)
+            {
+                var searchItem = filters["awardNumber"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.AWARDNUMBER.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
+            {
+                var searchItem = filters["awardType"].FirstOrDefault()?.ToLower();
+                if (!string.IsNullOrEmpty(searchItem))
+                {
+                    predicate = searchItem.Equals("piu")
+                        ? predicate.And(x => x.RESTRICTEDSTOCKTYPECODE.ToLower().Contains(searchItem))
+                        : predicate.And(x => 1 == 2);
+                }
+            }
+
+            if (filters.ContainsKey("awardDate") && filters["awardDate"].Count == 2)
+            {
+                var startDate = filters["awardDate"][0].ToDateTime().Date;
+                var endDate = filters["awardDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.AWARDDATE >= startDate && x.AWARDDATE <= endDate);
+            }
+
+            if (filters.ContainsKey("sharesGranted") && filters["sharesGranted"].Count > 0)
+            {
+                var searchItem = filters["sharesGranted"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.SHARESORUNITSISSUED == searchItem);
+            }
+
+            if (filters.ContainsKey("eventType") && filters["eventType"].Count > 0)
+            {
+                var searchItem = filters["eventType"].FirstOrDefault()?.ToLower();
+                if (!string.IsNullOrEmpty(searchItem))
+                {
+                    predicate = searchItem.Equals("repurchase")
+                        ? predicate.And(x => x.RESTRICTEDSTOCKTYPECODE.ToLower().Contains(searchItem))
+                        : predicate.And(x => 1 == 2);
+                }
+            }
+
+            if (filters.ContainsKey("eventDate") && filters["eventdate"].Count == 2)
+            {
+                var startDate = filters["vestDate"][0].ToDateTime().Date;
+                var endDate = filters["vestDate"][1].ToDateTime().Date;
+
+                var vsSchedule = from vs in context.BS__EMS_VESTING_SCHEDULES
+                    group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID } 
+                    into grp 
+                    select new
+                    {
+                        grp.Key.VESTINGSCHEDULEID,
+                        grp.Key.COMPANYID,
+                        ASOFDATE = grp.Max(a => a.ASOFDATE)
+                    };
+
+                var vsSegments = from schedule in vsSchedule
+                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                    select new
+                    {
+                        VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
+                        COMPANYID = (decimal?)schedule.COMPANYID,
+                        segment.VESTDATE,
+                        segment.SHARESVESTED
+                    };
+
+                predicate = predicate.And(x => vsSegments.Any(a =>
+                    a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.COMPANYID == companyId && a.VESTDATE >= startDate &&
+                    a.VESTDATE <= endDate));
+
+            }
+
+            if (filters.ContainsKey("numberOfEventShares") && filters["numberOfEventShares"].Count > 0)
+            {
+                var searchItem = filters["numberOfEventShares"].FirstOrDefault().ToDecimal();
+
+                var vsSchedule = from vs in context.BS__EMS_VESTING_SCHEDULES
+                    group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID } 
+                    into grp 
+                    select new
+                    {
+                        grp.Key.VESTINGSCHEDULEID,
+                        grp.Key.COMPANYID,
+                        ASOFDATE = grp.Max(a => a.ASOFDATE)
+                    };
+
+                var vsSegments = from schedule in vsSchedule
+                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                    select new
+                    {
+                        VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
+                        COMPANYID = (decimal?)schedule.COMPANYID,
+                        segment.VESTDATE,
+                        segment.SHARESVESTED
+                    };
+
+                predicate = predicate.And(x => vsSegments.Any(a =>
+                    a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.COMPANYID == companyId &&
+                    a.SHARESVESTED == searchItem));
+            }
+
+            
+            if (filters.ContainsKey("relationship") && filters["relationship"].Count > 0)
+            {
+                var searchItem = filters["relationship"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("equityholderStatus") && filters["equityholderStatus"].Count > 0)
+            {
+                var searchItems = new List<string>();
+
+                var innerPredicate = PredicateBuilder.False<EMS_RS_AWARD>();
+
+                filters["equityholderStatus"].ForEach(item =>
+                {
+                    switch (item)
+                    {
+                        case "Terminated":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("T")));
+                            break;
+                        case "Active":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("A")));
+                            break;
+                        case "Transferred":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("R")));
+                            break;
+                        case "LeaveOfAbsence":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("L")));
+                            break;
+                        default:
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("A")));
+                            break;
+                    }
+                });
+
+                predicate = predicate.And(innerPredicate);
+            }
+
+            if (filters.ContainsKey("equityholderStatus") && filters["equityholderStatus"].Count > 0)
+            {
+                var searchItems = new List<string>();
+
+                var innerPredicate = PredicateBuilder.False<EMS_RS_AWARD>();
+
+                filters["equityholderStatus"].ForEach(item =>
+                {
+                    switch (item)
+                    {
+                        case "Terminated":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("T")));
+                            break;
+                        case "Active":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("A")));
+                            break;
+                        case "Transferred":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("R")));
+                            break;
+                        case "LeaveOfAbsence":
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("L")));
+                            break;
+                        default:
+                            innerPredicate = innerPredicate.Or(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Any(a =>
+                                a.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(b => b.ASOFDATE) &&
+                                a.STATUSCODE.Equals("A")));
+                            break;
+                    }
+                });
+
+                predicate = predicate.And(innerPredicate);
+            }
+
+            return predicate;
         }
 
         #endregion piu repurchase
