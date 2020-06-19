@@ -19,6 +19,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using LinqKit;
 using Microsoft.AspNet.Identity;
 using System;
 using System.Collections.Generic;
@@ -857,30 +858,15 @@ namespace EM.Entities.Repositories
                 companyPackages = companyPackages.Where(p => p.DOCUMENTPACKAGEID == id.Value);
             }
 
-            // Query to get distribution packages
-            IQueryable<T> distPackages = companyPackages
-                .OfType<DocumentPackageDistribution>()
-                .Select(p => new DistributionPackageQuery()
-                {
-                    CompanyId = p.COMPANYID,
-                    Description = p.DESCRIPTION,
-                    EffectiveDate = p.EFFECTIVEDATE,
-                    Id = p.DOCUMENTPACKAGEID,
-                    LastModDateTime = p.LASTMODDATETIME,
-                    LastModUserId = (int)p.LASTMODUSERID,
-                    Name = p.NAME,
-                    LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.DocumentRecipientDynamicType).FirstOrDefault(),
-                    TemplateDocumentsCount = p.DOCUMENT_PACKAGE_DOCUMENTS.Count(),
-                    TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
-                    TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Error),
-                    TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Processing && e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided),
-                    TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Voided),
-                    TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
-                    PublicToParticipantPortal = p.PUBLICTOPARTICIPANTPORTAL == "Y"
-                }).Select(queryContainer.DistSelector);
+            var distSelector = queryContainer.DistSelector;
+            var exerSelector = queryContainer.ExerciseSelector;
+            var grantSelector = queryContainer.GrantSelector;
+            var secSelector = queryContainer.SecurityCertificateSelector;
+            var seedSelector = queryContainer.SeedCapitalSelector;
+            var signSelector = queryContainer.SignatureSelector;
 
             // General query to get shared properties
-            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> getSharedProperties = p => new DocumentPackageQuery()
+            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> generalSelector = p => new DocumentPackageQuery()
             {
                 CompanyId = p.COMPANYID,
                 Description = p.DESCRIPTION,
@@ -897,23 +883,53 @@ namespace EM.Entities.Repositories
                 TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Voided),
             };
 
-            // Query to get exercise acceptance package
-            IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
-                    .Select(getSharedProperties).Select(queryContainer.ExerciseSelector);
-            // Query to get grant acceptance package
-            IQueryable<T> grantPackages = companyPackages.OfType<DocumentPackageGrantAcceptance>()
-                    .Select(getSharedProperties).Select(queryContainer.GrantSelector);
-            // Query to get security certificate package
-            IQueryable<T> securityCertPackages = companyPackages.OfType<DocumentPackageSecurityCertificate>()
-                    .Select(getSharedProperties).Select(queryContainer.SecurityCertificateSelector);
-            // Query to get seed capital package
-            IQueryable<T> seedCapitalPackages = companyPackages.OfType<DocumentPackageSeedCapitalAcceptance>()
-                    .Select(getSharedProperties).Select(queryContainer.SeedCapitalSelector);
-            // Query to get signature package
-            IQueryable<T> signaturePackages = companyPackages.OfType<DocumentPackageSignature>()
-                    .Select(getSharedProperties).Select(queryContainer.SignatureSelector);
+            // Query to get distribution packages
+            IQueryable<T> distPackages = companyPackages
+                //.OfType<DocumentPackageDistribution>()
+                .AsExpandable()
+                .Select(p =>
+                    p is DocumentPackageDistribution ? distSelector.Invoke(new DistributionPackageQuery()
+                        {
+                            CompanyId = p.COMPANYID,
+                            Description = p.DESCRIPTION,
+                            EffectiveDate = (p as DocumentPackageDistribution).EFFECTIVEDATE,
+                            Id = p.DOCUMENTPACKAGEID,
+                            LastModDateTime = p.LASTMODDATETIME,
+                            LastModUserId = (int)p.LASTMODUSERID,
+                            Name = p.NAME,
+                            LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.DocumentRecipientDynamicType).FirstOrDefault(),
+                            TemplateDocumentsCount = p.DOCUMENT_PACKAGE_DOCUMENTS.Count(),
+                            TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
+                            TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Error),
+                            TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Processing && e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided),
+                            TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Voided),
+                            TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                            PublicToParticipantPortal = (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
+                        }) :
+                        p is DocumentPackageExerciseAcceptance? exerSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageGrantAcceptance? grantSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageSecurityCertificate? secSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageSeedCapitalAcceptance? seedSelector.Invoke(generalSelector.Invoke(p)) :
+                        signSelector.Invoke(generalSelector.Invoke(p))
+                    );
 
-            return distPackages.Union(exercisePackages).Union(grantPackages).Union(securityCertPackages).Union(seedCapitalPackages).Union(signaturePackages);
+            //// Query to get exercise acceptance package
+            //IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
+            //        .Select(getSharedProperties).Select(queryContainer.ExerciseSelector);
+            //// Query to get grant acceptance package
+            //IQueryable<T> grantPackages = companyPackages.OfType<DocumentPackageGrantAcceptance>()
+            //        .Select(getSharedProperties).Select(queryContainer.GrantSelector);
+            //// Query to get security certificate package
+            //IQueryable<T> securityCertPackages = companyPackages.OfType<DocumentPackageSecurityCertificate>()
+            //        .Select(getSharedProperties).Select(queryContainer.SecurityCertificateSelector);
+            //// Query to get seed capital package
+            //IQueryable<T> seedCapitalPackages = companyPackages.OfType<DocumentPackageSeedCapitalAcceptance>()
+            //        .Select(getSharedProperties).Select(queryContainer.SeedCapitalSelector);
+            //// Query to get signature package
+            //IQueryable<T> signaturePackages = companyPackages.OfType<DocumentPackageSignature>()
+            //        .Select(getSharedProperties).Select(queryContainer.SignatureSelector);
+
+            return distPackages;//.Concat(exercisePackages).Concat(grantPackages).Concat(securityCertPackages).Concat(seedCapitalPackages).Concat(signaturePackages);
         }
 
         private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)
