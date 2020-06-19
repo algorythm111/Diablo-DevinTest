@@ -413,12 +413,12 @@ namespace EM.Entities.Results
                 {
                     var isSingleDate = filter.ReportFilterItems.Count < 2;
                     if (!isSingleDate)
-                    {
+                    {                        
                         var fromDate = filter.ReportFilterItems.Count > 1
-                            ? filter.ReportFilterItems.ElementAt(0).Value.ToDateTime()
+                            ? DateTimeOffset.Parse(filter.ReportFilterItems.ElementAt(0).Value, null).DateTime
                             : new DateTime(1900, 1, 1);
                         var toDate = filter.ReportFilterItems.Count > 1
-                            ? filter.ReportFilterItems.ElementAt(1).Value.ToDateTime()
+                            ? DateTimeOffset.Parse(filter.ReportFilterItems.ElementAt(1).Value, null).DateTime
                             : DateTime.Now;
 
                         Report.ReportFromDate = $"{fromDate:d}"; //fromDate.ToString("d");
