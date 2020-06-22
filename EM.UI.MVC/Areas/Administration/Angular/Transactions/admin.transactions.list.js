@@ -244,7 +244,9 @@
                 action: vm.viewGrants
             }
         ];
+
         vm.onclickfunc = function (rowEntity) {
+            
             if (rowEntity.transactionListType === 'RS Event') {
                 $state.go("Transactions.EquityTransactions.Details.RSEvent", { id: rowEntity.id });
             }
@@ -252,10 +254,20 @@
                 $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: rowEntity.id });
             }
             else if (rowEntity.transactionListType === 'PIU Event') {
-                $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: rowEntity.id });
+                if (rowEntity.transactionType === 'PIU Repurchase') {
+                    var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.grantId;
+                    $window.open(url, '_blank');
+                } else {
+                    $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: rowEntity.id });
+                }
             }
             else if (rowEntity.transactionListType === 'PPIU Event') {
-                $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: rowEntity.id });
+                if (rowEntity.transactionType === 'PIU Repurchase') {
+                    var url = "/em/Administration/Grants/Detail/P" + rowEntity.awardType + "/" + rowEntity.grantId;
+                    $window.open(url, '_blank');
+                } else {
+                    $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: rowEntity.id });
+                }
             }
             else {
                 $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: rowEntity.id });

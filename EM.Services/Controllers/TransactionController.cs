@@ -73,6 +73,7 @@ namespace EM.Services.Controllers
               new Dictionary<string, List<string>>();
             var count = _transactionRepository.GetExerciseCount(SessionVars.CompanyID, deserializedFilters);
             count += _transactionRepository.GetRestrictedStockEventCount(SessionVars.CompanyID, deserializedFilters);
+            count += _transactionRepository.GetPiuRepurchaseEventCount(SessionVars.CompanyID, deserializedFilters);
 
             var transactions = _transactionRepository.GetExerciseAndEvents(SessionVars.CompanyID, pageSize, page,
                 deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
