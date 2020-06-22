@@ -700,7 +700,7 @@
             uiAlertsService.addNewAlert(alert);
 
             var validData = true;
-            if (me.grantService.selectedEventType === 0) {
+            if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
                 var awards = [];
                 $scope.selectedRecords.rows.forEach(function(row) {
                     // Doesn't add duplicate id's because it will cause issues with save process
@@ -716,7 +716,7 @@
                         awards.push(award);
                     }
                 });
-                me.grantService.processInterimSelectedAward.awardsProcessPiuRepurchase = awards;
+                me.grantService.processInterimSelectedAward.awards = awards;
             } else if([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
                 me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
                 me.grantService.processPerformanceAward.awards.forEach(function (item) {
@@ -744,27 +744,30 @@
                         }
                     }
                 });
-            } else if (me.grantService.selectedEventType === 4) {
+            } else if (me.grantService.selectedEventType === 5) {
                 me.grantService.processInterimSelectedAward.awards = $scope.selectedRecords.rows;
             } 
 
             if (validData) {
                 var savePromise;
-                if ([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
+
+                if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
+                }
+                else if ([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
                     savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
                         me.grantService.selectedEventType,
                         me.grantService.processEventsFilters.performanceModel,
                         me.grantService.processEventsFilters.performanceFactor);
-                } else if (me.grantService.selectedEventType === 0) {
-                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
                 } else {
                     savePromise = me.grantService.processPiuRepurchase(me.grantService.processInterimSelectedAward);
                 }
+
                 savePromise.then(function (result) {
                     debugger;
                     if (result.successful) {
                         alert.type = 'success';
-                        alert.message = 'Processed records sucessfully.';
+                        alert.message = 'Processed records successfully.';
                         // totango tracking
                         if (useTotango) {
                             totango.track("Processing Tax Events - Profits Interest", totangoModules.grant);
@@ -792,7 +795,7 @@
                         eventsProcessedNum = result.bankingEventsProcessed;
                         processedType = 'Banking';
                         showingExtraInfo = false;
-                    } else if (result.recordsChanged > 0) {
+                    } else { //result.recordsChanged is greater than 0
                         eventsProcessedNum = result.recordsChanged;
                         processedType = 'PIU Repurchase';
                         showingExtraInfo = false;

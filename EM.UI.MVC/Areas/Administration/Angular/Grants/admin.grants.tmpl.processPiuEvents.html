@@ -113,7 +113,7 @@
                         </div>
                     </div>
                     <!-- Award Date Range -->
-                    <div class="col-sm-6" ng-if="[0, 4].indexOf(ctrl.grantService.selectedEventType) >= 0">
+                    <div class="col-sm-6" ng-if="[0, 4, 5].indexOf(ctrl.grantService.selectedEventType) >= 0">
                         <div class="form form-group">
                             <label class="control-label">GRANT DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="grantDateStart" from-name="grantDateStart" to-id="grantDateEnd" to-name="grantDateEnd"
@@ -157,7 +157,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0">
+                        <div class="col-sm-12" ng-if="[2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0">
                             <!-- Override Event Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
@@ -242,7 +242,7 @@
                             <br />
                             <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
                         </div>
-                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 &&  ctrl.grantService.selectedEventType < 4">
+                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 &&  ctrl.grantService.selectedEventType < 5">
 
                             <list-page name="Records"
                                        staticdata="ctrl.gridOptions.data"
@@ -255,7 +255,7 @@
                                        onfilterchangedfunc="ctrl.onFilterChangedFunc()">
                             </list-page>
                         </div>
-                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 4">
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 5">
                             <div class="form form-group">
                                 <list-page name="Repurchase Records"
                                            datapager="ctrl.repurchaseGrid.dataPager"
