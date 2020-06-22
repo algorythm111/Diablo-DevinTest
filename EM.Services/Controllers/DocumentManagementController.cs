@@ -93,47 +93,19 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{id:int}/linkedGrants")]
+        [Route("packages/{id:int}/linkedAwards")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        public HttpResponseMessage GetLinkedGrants(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetLinkedAwards(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            var eqhs = new List<(string, string, string, string)>()
-            {
-                ("Jacob", "Allen", "Halstead", "eqh1"),
-                ("Luke", "SkyWalker", "", "eqh2"),
-                ("Leia", "SkyWalker", "", "eqh3"),
-                ("Chewie", "Wookie", "", "eqh4"),
-                ("Red","Panda","Thingy", "eqh5"),
-            };
-            var plans = new List<string>() { "Plan 1", "Plan 2", "Plan 3" };
-            var dates = new List<DateTime>() { DateTime.Now.AddDays(-5), DateTime.Now, DateTime.Now.AddDays(5) };
-            var grantPackageCodes = _lookupRepository.GetLookupCategoriesByLookupId(29, SessionVars.CompanyID).LookupValues.Select(lv => lv.Value).ToList();
-            int grantNumber = 1;
-            var random = new Random();
-            var data = eqhs
-                .Join(Enum.GetValues(typeof(AwardType)).OfType<AwardType>(), e => true, a => true, (e, a) => new { EquityHolder = e, Award = a })
-                .Join(Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>(), e => true, s => true, (e, s) => new { e.EquityHolder, e.Award, GrantStatus = s })
-                .Join(Enum.GetValues(typeof(EnvelopeStatus)).OfType<EnvelopeStatus>(), e => true, env => true, (e, env) => new { e.EquityHolder, e.Award, e.GrantStatus, EnvelopeStatus = env })
-                .Join(plans, e => true, p => true, (e, p) => new LinkedGrantDTO()
-                {
-                    DisplayName = $"{e.EquityHolder.Item3}, {e.EquityHolder.Item1} {e.EquityHolder.Item2}",
-                    AwardType = e.Award.ToString(),
-                    EquityHolderCode = e.EquityHolder.Item4,
-                    FirstName = e.EquityHolder.Item1,
-                    GrantDate = dates.ElementAt(random.Next() % dates.Count),
-                    awardNumber = $"Grant # {grantNumber++}",
-                    GrantPackageCode = random.Next() % 2 == 0 ? null : grantPackageCodes.ElementAt(random.Next() % grantPackageCodes.Count),
-                    GrantStatus = e.GrantStatus.ToString(),
-                    LastName = e.EquityHolder.Item3,
-                    MiddleName = e.EquityHolder.Item2,
-                    PlanName = p,
-                    Status = e.EnvelopeStatus.ToString(),
-                    StatusDate = dates.ElementAt(random.Next() % dates.Count)
-                })
-                .ToList();
+            (List<LinkedAwardDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
 
 
-            return Request.CreateResponseMessage(data.Skip((page - 1) * pageSize).Take(pageSize), totalRecords: data.Count);
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
 
 

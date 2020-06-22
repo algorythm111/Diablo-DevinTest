@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class LinkedGrantDTO : LinkedRecipientSummaryDTO
+    public class LinkedAwardDTO : LinkedRecipientSummaryDTO
     {
-        public string awardNumber { get; set; }
+        public string AwardNumber { get; set; }
         public string AwardType { get; set; }
-        public DateTime GrantDate { get; set; }
-        public string GrantStatus { get; set; }
+        public DateTime AwardDate { get; set; }
+        public string AwardStatus { get; set; }
         public string PlanName { get; set; }
         public string GrantPackageCode { get; set; }
     }
