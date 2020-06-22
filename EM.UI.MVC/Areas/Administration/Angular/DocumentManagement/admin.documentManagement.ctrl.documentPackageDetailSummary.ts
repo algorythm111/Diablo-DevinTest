@@ -17,6 +17,8 @@
                 loading: boolean;
                 linkedEquityHolder: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
                     'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise'>;
+                linkedGrants: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise'>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -42,7 +44,8 @@
                     departments: null,
                     experienceGroups: null,
                     jobTitles: null,
-                    subsidiaries: null
+                    subsidiaries: null,
+                    linkedGrants: null
                 };
 
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
@@ -115,7 +118,36 @@
                         }
                     });
 
-                $q.all([summaryPromise, eqhPromise])
+                let grantPromise = this.documentPackageService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
+                    .then(r => {
+                        if (r.data.length > 0) {
+                            this.vm.linkedGrants = {
+                                columndefs: [
+                                    { displayName: "NAME", field: "displayName", visible: true },
+                                    { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
+                                    { displayName: "GRANT NUMBER", field: "grantNumber", visible: true },
+                                    { displayName: "GRANT NUMBER", field: "grantNumber", visible: true },
+                                    { displayName: "GRANT TYPE", field: "grantType", visible: true },
+                                    { displayName: "GRANT DATE", field: "grantDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                                    { displayName: "PLAN", field: "planName", visible: true },
+                                    { displayName: "GRANT PACKAGE CODE", field: "grantPackageCode", visible: true },
+                                    { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
+                                    { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                                ],
+                                serverfilterpromise: [
+                                    {
+                                        id: "statusEnumDetail.description",
+                                        value: _.values(envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                                    }
+                                ],
+                                spinnerstatus: { active: false },
+                                datapager: this.grantDatapager.bind(this),
+                                name: "Signature Documents"
+                            }
+                        }
+                    })
+
+                $q.all([summaryPromise, eqhPromise, grantPromise])
                     .finally(() => this.vm.loading = false);
             }
 
@@ -188,6 +220,61 @@
                     sortColumn: sort.sortColumn
                 }
             }
+
+
+
+            private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentPackages.ILinkedGrantSummaryDto[]> {
+                this.vm.linkedGrants.spinnerstatus.active = true;
+                let promise = this.documentPackageService.getLinkedGrantSummaries(this.existingPackage.id, pageSize, pageNum,
+                    this.getLinkedGrantsFilter(filters),
+                    this.getLinkedGrantsSort(sort));
+                promise.finally(() => {
+                    this.vm.linkedGrants.spinnerstatus.active = false;
+                });
+
+                return promise;
+            }
+
+            private getLinkedGrantsFilter(filters: any): documentPackages.ILinkedGrantSummaryFilter {
+                if (filters === undefined || filters == null) {
+                    return null;
+                }
+                return {
+                    displayName: filters['displayName'],
+                    equityHolderCode: filters['equityHolderCode'],
+                    status: _.values(this.envelopeEnumProvider.envelopeStatus).filter(s => {
+                        let f = filters['statusEnumDetail.description'];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    statusDate: filters['statusDate'],
+                    grantDate: filters['grantDate'],
+                    grantNumber: filters['grantNumber'],
+                    grantPackageCode: filters['grantPackageCode'],
+                    grantStatus: filters['grantStatus'],
+                    grantType: filters['grantType'],
+                    planName: filters['planName']
+                };
+            }
+
+            private getLinkedGrantsSort(sort: uic.types.ISort): uic.types.ISort {
+                if (sort === undefined || sort === null) {
+                    return null;
+                }
+                if (sort.sortColumn == "statusEnumDetail.description") {
+                    return {
+                        sortColumn: "status",
+                        sortDescending: sort.sortDescending
+                    };
+                }
+
+                return {
+                    sortDescending: sort.sortDescending,
+                    sortColumn: sort.sortColumn
+                }
+            }
+
+
+
         }
     })();
 }

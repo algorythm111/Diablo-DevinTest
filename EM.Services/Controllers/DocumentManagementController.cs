@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
@@ -8,7 +9,9 @@ using EM.DTO.Documents;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http;
@@ -81,6 +84,32 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
             return Request.CreateResponseMessage(data, totalRecords: totalCount);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/linkedGrants")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        public HttpResponseMessage GetLinkedGrants(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            var data = Enumerable.Range(0, 200)
+                .Select(_ => new LinkedGrantDTO()
+                {
+                    DisplayName = "Halstead, Jacob",
+                    EquityHolderCode = "EQ CODE",
+                    FirstName = "First",
+                    GrantDate = DateTime.Now,
+                    GrantNumber = "Grant number",
+                    GrantPackageCode = "Grant package code",
+                    GrantStatus = "Grant status",
+                    GrantType = "grant type",
+                    LastName = "last name",
+                    MiddleName = "middle name",
+                    PlanName = "plan name",
+                    Status = EnvelopeStatus.Released.ToString(),
+                    StatusDate = DateTime.Now
+                }).ToList();
+
+            return Request.CreateResponseMessage(data.Skip((page - 1) * pageSize).Take(pageSize), totalRecords: data.Count);
         }
 
 
