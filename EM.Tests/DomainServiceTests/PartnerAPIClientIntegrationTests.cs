@@ -36,7 +36,7 @@ namespace EM.Tests.DomainServiceTests
             using (var httpClient = new HttpClient())
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                var logger = Substitute.For<log4net.ILog>();
+                var logger = Substitute.For<ILog<PartnerAPIClient>>();
                 var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
                 var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
 
