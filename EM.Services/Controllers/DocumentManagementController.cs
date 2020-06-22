@@ -101,7 +101,7 @@ namespace EM.Services.Controllers
                     GrantNumber = "Grant number",
                     GrantPackageCode = "Grant package code",
                     GrantStatus = "Grant status",
-                    GrantType = "grant type",
+                    AwardType = "grant type",
                     LastName = "last name",
                     MiddleName = "middle name",
                     PlanName = "plan name",

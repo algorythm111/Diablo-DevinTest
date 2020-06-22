@@ -125,12 +125,11 @@
                                 columndefs: [
                                     { displayName: "NAME", field: "displayName", visible: true },
                                     { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
-                                    { displayName: "GRANT NUMBER", field: "grantNumber", visible: true },
-                                    { displayName: "GRANT NUMBER", field: "grantNumber", visible: true },
-                                    { displayName: "GRANT TYPE", field: "grantType", visible: true },
-                                    { displayName: "GRANT DATE", field: "grantDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                                    { displayName: "GRANT NUMBER", field: "awardNumber", visible: true },
+                                    { displayName: 'GRANT TYPE', field: 'awardType', visible: true, filter: { type: 'select' } },
+                                    { displayName: 'GRANT DATE', field: 'grantDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
                                     { displayName: "PLAN", field: "planName", visible: true },
-                                    { displayName: "GRANT PACKAGE CODE", field: "grantPackageCode", visible: true },
+                                    { displayName: 'GRANT PACKAGE CODE', field: 'grantPackageCode', visible: false, filter: { type: 'select' } },
                                     { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
                                     { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
@@ -138,6 +137,26 @@
                                     {
                                         id: "statusEnumDetail.description",
                                         value: _.values(envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                                    },
+                                    {
+                                        id: "awardType",
+                                        value: [
+                                            admin.grants.AwardType.ISO,
+                                            admin.grants.AwardType.NQSO,
+                                            admin.grants.AwardType.PNQ,
+                                            admin.grants.AwardType.CSAR,
+                                            admin.grants.AwardType.SSAR,
+                                            admin.grants.AwardType.RSA,
+                                            admin.grants.AwardType.RSU,
+                                            admin.grants.AwardType.RSP,
+                                            admin.grants.AwardType.CRSU,
+                                            admin.grants.AwardType.PSSM,
+                                            admin.grants.AwardType.PSSB,
+                                            admin.grants.AwardType.PSUM,
+                                            admin.grants.AwardType.PSUB,
+                                            admin.grants.AwardType.CPSUB,
+                                            admin.grants.AwardType.CPSUM
+                                        ],
                                     }
                                 ],
                                 spinnerstatus: { active: false },
