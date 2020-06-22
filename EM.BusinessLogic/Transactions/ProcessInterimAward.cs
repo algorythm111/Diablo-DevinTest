@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -32,6 +34,11 @@ namespace EM.BusinessLogic.Transactions
             IsPlansWithoutFmvRecords
                 ? @"Process Vesting cannot continue until All Plans have FMV definitions set up at the plan level."
                 : string.Empty;
+
+        public ISaveAwardsProcessingResult ProcessPiuRepurchase(IEventRepository eventRepository, int companyId, int userId)
+        {
+            return eventRepository.ProcessPiuRepurchase(companyId, userId, this);
+        }
 
     }
 }

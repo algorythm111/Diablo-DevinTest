@@ -33,7 +33,16 @@
                         </div>
                     </div>
                     <!-- Reset button -->
-                    <div class="col-sm-offset-2 col-sm-2">
+                    <div class="col-sm-offset-2 col-sm-2" ng-if="ctrl.grantService.selectedEventType === 0">
+                        <div class="form form-group">
+                            <label></label>
+                            <button type="button" class="form-control input-sm btn btn-primary" id="viewButton" name="viewButton" ng-disabled="ctrl.isFilterDisabled"
+                                    ng-click="ctrl.viewRecords()">
+                                VIEW RECORDS
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-offset-5 col-sm-2"  ng-if="ctrl.grantService.selectedEventType !== 0">
                         <div class="form form-group">
                             <label></label>
                             <button type="button" class="form-control input-sm btn btn-primary" id="viewButton" name="viewButton" ng-disabled="ctrl.isFilterDisabled"
@@ -250,6 +259,7 @@
                             <div class="form form-group">
                                 <list-page name="Repurchase Records"
                                            datapager="ctrl.repurchaseGrid.dataPager"
+                                           enablecheckboxremoved="true"
                                            columndefs="ctrl.repurchaseOptions.columnDefs"
                                            selectedrows="selectedRecords.rows"
                                            preventrowclick="true"

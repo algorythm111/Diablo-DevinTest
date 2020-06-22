@@ -15,6 +15,7 @@ using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
@@ -2462,7 +2463,7 @@ namespace EM.Entities.Repositories
                     // this way they get cancelled even if processed at 0%
                     if (a.CancelledShares > 0 && a.AwardType == "PSS")
                     {
-                        ProcessPerformanceAndCreateRepurchase(a.Id, a.CancelledShares, a.EndDate, userId, null, null, null);
+                        ProcessPerformanceAndCreateRepurchaseForTaxes(a.Id, a.CancelledShares, a.EndDate, userId, null, null, null);
                     }
 
                     result.BankingEventsProcessed++;
@@ -2782,7 +2783,7 @@ namespace EM.Entities.Repositories
 
                                 if (adj < 0 && a.AwardType != AwardType.PSS.ToString())
                                 {
-                                    ProcessPerformanceAndCreateRepurchase(a.Id, -1 * adj, a.VestDate, userId, null, null, null);
+                                    ProcessPerformanceAndCreateRepurchaseForTaxes(a.Id, -1 * adj, a.VestDate, userId, null, null, null);
                                 }
                             }
                         }
@@ -2860,7 +2861,18 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand(sql, parameters);
         }
 
-        private void ProcessPerformanceAndCreateRepurchase(int awardId, decimal? sharesForTaxes, DateTime? transactionDate, int userId, int? lastModRoleId, int? lastModCompanyFirmId, int? lastModEmpSalesRepId)
+
+        /// <summary>
+        /// create repurchase for taxes
+        /// </summary>
+        /// <param name="awardId"></param>
+        /// <param name="sharesForTaxes"></param>
+        /// <param name="transactionDate"></param>
+        /// <param name="userId"></param>
+        /// <param name="lastModRoleId"></param>
+        /// <param name="lastModCompanyFirmId"></param>
+        /// <param name="lastModEmpSalesRepId"></param>
+        private void ProcessPerformanceAndCreateRepurchaseForTaxes(int awardId, decimal? sharesForTaxes, DateTime? transactionDate, int userId, int? lastModRoleId, int? lastModCompanyFirmId, int? lastModEmpSalesRepId)
         {
             var p1 = new OracleParameter("inrsawardid", awardId);
             var p2 = new OracleParameter("insharesfortaxes", sharesForTaxes);
@@ -3056,11 +3068,25 @@ namespace EM.Entities.Repositories
 
         #region piu repurchase
 
-        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "awardDate", bool sortDescending = false)
+        /// <summary>
+        /// get piu repurchase
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="processEventsFilters"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortColumn"></param>
+        /// <param name="sortDescending"></param>
+        /// <returns></returns>
+        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "awardDate", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
             predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.ToLower().Equals("piu"));
+            if (!string.IsNullOrEmpty(processEventsFilters.GrantNumber))
+                predicate = predicate.And(a =>
+                    a.AWARDNUMBER.ToLower().Contains(processEventsFilters.GrantNumber.ToLower()));
 
             var sort = ParsePiuRepurchaseSortColumn(sortColumn);
 
@@ -3070,19 +3096,44 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(filterPredicate);
             }
 
-            var awards = QueryPiuAwardsForRepurchase(pageSize, page, predicate, sort, sortDescending);
+            var awards = QueryPiuAwardsForRepurchase(processEventsFilters, pageSize, page, predicate, sort, sortDescending);
             return awards;
         }
 
-        public int CountAllPiuAwardsForRepurchase(int companyId, Dictionary<string, List<string>> filters = null)
+        /// <summary>
+        /// get the count for piu repurchase
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="processEventsFilters"></param>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        public int CountAllPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
+            predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.ToLower().Equals("piu"));
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildPiuRepurchasePredicate(filters, companyId);
+                predicate = predicate.And(filterPredicate);
+            }
+
             var count = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Count();
             return count;
         }
 
-        private List<InterimAward> QueryPiuAwardsForRepurchase(int pageSize, int page, Expression<Func<EMS_RS_AWARD, bool>> predicate, string sortColumn, bool sortDescending = false)
+        /// <summary>
+        /// common query to select piu repurchase
+        /// </summary>
+        /// <param name="processEventsFilters"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="predicate"></param>
+        /// <param name="sortColumn"></param>
+        /// <param name="sortDescending"></param>
+        /// <returns></returns>
+        private List<InterimAward> QueryPiuAwardsForRepurchase(ProcessEventsFilters processEventsFilters, int pageSize, int page, Expression<Func<EMS_RS_AWARD, bool>> predicate, string sortColumn, bool sortDescending = false)
         {
             var awards = new List<InterimAward>();
 
@@ -3098,6 +3149,7 @@ namespace EM.Entities.Repositories
                 select new { ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed.AsOfDate, ed1.HOMECOUNTRYLOOKUPID };
 
             var cancellations = from cancel in context.EMS_RS_AWARD_CANCELLATIONS
+                join award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate) on cancel.RSAWARDID equals award.RSAWARDID 
                 group cancel by new {cancel.RSAWARDID, cancel.VESTDATE}
                 into grp
                 select new
@@ -3117,27 +3169,34 @@ namespace EM.Entities.Repositories
                     ASOFDATE = grp.Max(a => a.ASOFDATE)
                 };
 
+            var vsSegmentPredicate = PredicateBuilder.True<BS__EMS_VESTING_SCHED_SEGMENT>();
+            if (processEventsFilters.VestDateStart.HasValue)
+                vsSegmentPredicate = vsSegmentPredicate.And(a => a.VESTDATE >= processEventsFilters.VestDateStart);
+            if (processEventsFilters.VestDateEnd.HasValue)
+                vsSegmentPredicate = vsSegmentPredicate.And(a => a.VESTDATE <= processEventsFilters.VestDateEnd);
+
             var vsSegments = from schedule in vsSchedule
-                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS.AsExpandable().Where(vsSegmentPredicate) on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
                 select new
                 {
                     VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
                     COMPANYID = (decimal?)schedule.COMPANYID,
                     segment.VESTDATE,
-                    segment.SHARESVESTED
+                    segment.SHARESVESTED,
+                    schedule.ASOFDATE
                 };
 
 
-            var entities = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
+            var entities = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                 join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
-                join segment in vsSegments on new {A = award.COMPANYID, B = award.VESTINGSCHEDULEID} equals new
-                    {A = segment.COMPANYID, B = segment.VESTINGSCHEDULEID}
-                join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder
-                    .EQUITYHOLDERID
+                join segment in vsSegments on new {A = award.COMPANYID, B = award.VESTINGSCHEDULEID} equals new {A = segment.COMPANYID, B = segment.VESTINGSCHEDULEID}
+                join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
                 join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
-                join cancel in cancellations on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new
-                    {A = cancel.RSAWARDID, B = cancel.VESTDATE} into cancelJoin
+                join cancel in cancellations on new { A = award.RSAWARDID, B = segment.VESTDATE } equals new { A = cancel.RSAWARDID, B = cancel.VESTDATE } into cancelJoin
                 from c in cancelJoin.DefaultIfEmpty()
+                join repurchase in context.EMS_STOCK_REPURCHASES on award.RSAWARDID equals repurchase.RSAWARDID into repurchaseJoin
+                from r in repurchaseJoin.DefaultIfEmpty()
+                where r == null
                 select new
                 {
                     Id = (int)award.RSAWARDID,
@@ -3155,14 +3214,15 @@ namespace EM.Entities.Repositories
                                     OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE,
                                         (DateTime) segment.VESTDATE),
                     EventDate = segment.VESTDATE,
-                    NumberOfEventShares = segment.SHARESVESTED - (c != null ? c.CancelledShares : 0),
+                    NumberOfEventShares = segment.SHARESVESTED - 0,//(c != null ? c.CancelledShares : 0),
                     Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
                     EquityholderStatus = ed.STATUSCODE,
                     EventType = "Repurchase",
-                    StockOptionPlanName = plan.STOCKOPTIONPLANNAME
-                });
-                
-            var materializedEntities =  entities.Sort(sortColumn, sortDescending).Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+                    StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
+                    AsOfDate = segment.ASOFDATE
+                };
+
+            var materializedEntities = entities.Sort(sortColumn, sortDescending).Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
             materializedEntities.ForEach(entity =>
             {
@@ -3175,6 +3235,7 @@ namespace EM.Entities.Repositories
                     Name = entity.Name,
                     EventType = entity.EventType,
                     EventDate = entity.EventDate,
+                    AsOfDate = entity.AsOfDate,
                     AwardType = entity.AwardType,
                     RestrictedStockTypeCode = entity.RestrictedStockTypeCode,
                     AwardDate = entity.AwardDate,
@@ -3188,6 +3249,39 @@ namespace EM.Entities.Repositories
             });
 
             return awards;
+        }
+
+        public ISaveAwardsProcessingResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward  processAward)
+        {
+            var result = new SaveAwardsProcessingResult();
+
+            processAward.Awards.ForEach(award =>
+            {
+                var entity = new EMS_STOCK_REPURCHASE();
+                var key = context.Database.SqlQuery<int>("select seq_ems_stock_repurchase.nextval from dual").First();
+                entity.ID = key;
+                entity.ASOFDATE = award.AsOfDate;
+                entity.REPURCHASEDATE = award.EventDate;
+                entity.RSAWARDID = award.Id;
+                entity.SHARESREPURCHASED = award.NumberOfEventShares;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+
+                context.EMS_STOCK_REPURCHASES.Add(entity);
+            });
+
+            try
+            {
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while saving data to ems_stock_repurchase table.", ex);
+                result.Errors.Add("Error while saving PIU repurchase information.");
+            }
+
+            return result;
+
         }
 
         private string ParsePiuRepurchaseSortColumn(string sortCol)

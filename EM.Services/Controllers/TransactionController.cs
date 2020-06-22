@@ -1087,7 +1087,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("pirepurchase/awards")]
         [ResponseType(typeof(MetaData<List<InterimAwardDTO>>))]
-        public HttpResponseMessage GetPiuAwardsForRepurchase(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -1100,12 +1100,46 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
 
-            var totalCount = _eventRepository.CountAllPiuAwardsForRepurchase(SessionVars.CompanyID, deserializedFilters);
-            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var eventFiltersDto = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
+            var eventFiltersBo = Mapper.Map<ProcessEventsFilters>(eventFiltersDto);
+
+            var totalCount = _eventRepository.CountAllPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, deserializedFilters);
+            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var dto = Mapper.Map<List<InterimAwardDTO>>(processAwards);
             var response = Request.CreateResponseMessage(dto, totalCount);
             return response;
 
+        }
+
+
+        /// <summary>
+        /// Process awards for PIU distribution
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("pirepurchase/awards/process")]
+        [ResponseType(typeof(SaveAwardsProcessingResult))]
+        public HttpResponseMessage ProcessPiuRepurchaseEvent(ProcessInterimAwardDTO dto)
+        {
+            ProcessInterimAward processAward;
+            try
+            {
+                processAward = Mapper.Map<ProcessInterimAward>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to RS Awards Domain", ex);
+                var errResult = new SaveAwardsProcessingResult();
+                errResult.Errors.Add("Error while mapping DTO to RS award Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = processAward.ProcessPiuRepurchase(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
+
+            var response = Request.CreateResponse(result);
+            return response;
         }
 
         #endregion  piu repurchase

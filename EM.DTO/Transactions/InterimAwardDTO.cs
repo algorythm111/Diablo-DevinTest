@@ -32,5 +32,6 @@ namespace EM.DTO.Transactions
         public decimal? NumberOfEventShares { get; set; }
         public decimal? DeuSharesAwarded { get; set; }
         public DateTime? MarketPriceDate { get; set; }
+        public DateTime? AsOfDate { get; set; }
     }
 }

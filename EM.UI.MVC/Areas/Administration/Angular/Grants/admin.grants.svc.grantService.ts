@@ -1140,8 +1140,8 @@
             }
 
             // view/process event for PIU
-            vm.getEventTypesForPiu = function () {
-                var getPromise = grantGateway.getEventTypesForPiu();
+            vm.getEventTypesForPiu = () => {
+                const getPromise = grantGateway.getEventTypesForPiu();
                 return getPromise;
             }
 
@@ -1150,32 +1150,32 @@
                 return getPromise;
             }
 
-            vm.processPerfPiuEvents = function (processInterimSelectedAward,
-                performanceEventType,
-                performanceAwardType,
-                performanceFactor) {
-                var savePromise = grantGateway.processPerfPiuEvents(processInterimSelectedAward,
-                    performanceEventType,
-                    performanceAwardType,
-                    performanceFactor);
+            vm.processPerfPiuEvents = (processInterimSelectedAward, performanceEventType, performanceAwardType, performanceFactor) => {
+                const savePromise = grantGateway.processPerfPiuEvents(processInterimSelectedAward, performanceEventType, performanceAwardType, performanceFactor);
                 return savePromise;
             }
 
-            vm.getRecordsForPiuEvents = function (eventFilters) {
-                var getPromise = grantGateway.getRecordsForPiuEvents(eventFilters);
+            vm.getRecordsForPiuEvents = (eventFilters) => {
+                const getPromise = grantGateway.getRecordsForPiuEvents(eventFilters);
                 return getPromise;
             }
 
-            vm.processPiuEvents = function (processInterimSelectedAward) {
-                var savePromise = grantGateway.processPiuEvents(processInterimSelectedAward);
+            vm.processPiuEvents = (processInterimSelectedAward) => {
+                const savePromise = grantGateway.processPiuEvents(processInterimSelectedAward);
                 return savePromise;
             }
 
 
-            vm.getRecordsForPiuRepurchase = (pageSize, pageNum, filters, sort)  => {
-                var getPromise = grantGateway.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+            vm.getRecordsForPiuRepurchase = (eventFilters, pageSize, pageNum, filters, sort)  => {
+                const getPromise = grantGateway.getRecordsForPiuRepurchase(eventFilters, pageSize, pageNum, filters, sort);
                 return getPromise;
             }
+
+            vm.processPiuRepurchase = (processInterimSelectedAward) => {
+                const savePromise = grantGateway.processPiuRepurchase(processInterimSelectedAward);
+                return savePromise;
+            }
+
 
             vm.deleteTaxableEvents = function(taxableEventId) {
                 var deletePromise = grantGateway.deleteTaxableEvents(taxableEventId);

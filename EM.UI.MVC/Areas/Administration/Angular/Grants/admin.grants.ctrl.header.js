@@ -585,7 +585,7 @@
                     if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
                         if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
                             uiAlertsService.clearAlerts();
-                            var alert = {
+                            alert = {
                                 type: 'danger',
                                 message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
                             }
@@ -595,7 +595,7 @@
                         }
                     } else {
                         uiAlertsService.clearAlerts();
-                        var alert = {
+                        alert = {
                             type: 'danger',
                             message: 'Override Date must be selected.'
                         }
@@ -716,15 +716,15 @@
                         awards.push(award);
                     }
                 });
-                me.grantService.processInterimSelectedAward.awards = awards;
-            } else {
+                me.grantService.processInterimSelectedAward.awardsProcessPiuRepurchase = awards;
+            } else if([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
                 me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
                 me.grantService.processPerformanceAward.awards.forEach(function (item) {
                     if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
                         if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
                             if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
                                 uiAlertsService.clearAlerts();
-                                var alert = {
+                                alert = {
                                     type: 'danger',
                                     message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
                                 }
@@ -734,7 +734,7 @@
                             }
                         } else {
                             uiAlertsService.clearAlerts();
-                            var alert = {
+                            alert = {
                                 type: 'danger',
                                 message: 'Override Date must be selected.'
                             }
@@ -744,19 +744,24 @@
                         }
                     }
                 });
-            }
+            } else if (me.grantService.selectedEventType === 4) {
+                me.grantService.processInterimSelectedAward.awards = $scope.selectedRecords.rows;
+            } 
 
             if (validData) {
                 var savePromise;
-                if (me.grantService.selectedEventType !== 0) {
+                if ([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
                     savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
                         me.grantService.selectedEventType,
                         me.grantService.processEventsFilters.performanceModel,
                         me.grantService.processEventsFilters.performanceFactor);
-                } else {
+                } else if (me.grantService.selectedEventType === 0) {
                     savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
+                } else {
+                    savePromise = me.grantService.processPiuRepurchase(me.grantService.processInterimSelectedAward);
                 }
                 savePromise.then(function (result) {
+                    debugger;
                     if (result.successful) {
                         alert.type = 'success';
                         alert.message = 'Processed records sucessfully.';
@@ -783,9 +788,13 @@
                     if (result.taxEventsProcessed) {
                         eventsProcessedNum = result.taxEventsProcessed;
                         processedType = 'Tax';
-                    } else {
+                    } else if(result.bankingEventsProcessed) {
                         eventsProcessedNum = result.bankingEventsProcessed;
                         processedType = 'Banking';
+                        showingExtraInfo = false;
+                    } else if (result.recordsChanged > 0) {
+                        eventsProcessedNum = result.recordsChanged;
+                        processedType = 'PIU Repurchase';
                         showingExtraInfo = false;
                     }
 

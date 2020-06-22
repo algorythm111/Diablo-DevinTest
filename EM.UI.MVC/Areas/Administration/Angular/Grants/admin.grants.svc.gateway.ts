@@ -524,41 +524,47 @@
         }
 
         // view/process event for piu
-        vm.getEventTypesForPiu = function () {
-            var apiResource = gatewaySvc.createResource('/em/api/transaction/pievents/options');
-            var getPromise = apiResource.query().$promise;
+        vm.getEventTypesForPiu = () => {
+            const apiResource = gatewaySvc.createResource('/em/api/transaction/pievents/options');
+            const getPromise = apiResource.query().$promise;
             return getPromise;
         }
 
-        vm.getRecordsForPerfPiuEvents = function (processPerfAwardFilters) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards', { processPerfAwardFilters: processPerfAwardFilters });
-            var getPromise = apiResource.query().$promise;
+        vm.getRecordsForPerfPiuEvents = (processPerfAwardFilters) => {
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards', { processPerfAwardFilters: processPerfAwardFilters });
+            const getPromise = apiResource.query().$promise;
             return getPromise;
         }
 
-        vm.processPerfPiuEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards/process',
+        vm.processPerfPiuEvents = (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) => {
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards/process',
                 { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
-            var savePromise = apiResource.set(processPerformanceAward).$promise;
+            const savePromise = apiResource.set(processPerformanceAward).$promise;
             return savePromise;
         }
 
-        vm.getRecordsForPiuEvents = function (eventFilters) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { eventFilters: eventFilters });
-            var getPromise = apiResource.query().$promise;
+        vm.getRecordsForPiuEvents = (eventFilters) => {
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { eventFilters: eventFilters });
+            const getPromise = apiResource.query().$promise;
             return getPromise;
         }
 
-        vm.processPiuEvents = function (processInterimSelectedAward) {
-            var apiResource = gatewaySvc.createResource('/em/api/transaction/pievents/awards/process');
-            var savePromise = apiResource.set(processInterimSelectedAward).$promise;
+        vm.processPiuEvents = (processInterimSelectedAward) => {
+            const apiResource = gatewaySvc.createResource('/em/api/transaction/pievents/awards/process');
+            const savePromise = apiResource.set(processInterimSelectedAward).$promise;
             return savePromise;
         }
 
-        vm.getRecordsForPiuRepurchase = (pageSize, pageNum, filters, sort) => {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pirepurchase/awards', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
-            var getPromise = apiResource.query().$promise;
+        vm.getRecordsForPiuRepurchase = (eventFilters, pageSize, pageNum, filters, sort) => {
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pirepurchase/awards', { eventFilters: eventFilters, page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+            const getPromise = apiResource.query().$promise;
             return getPromise;
+        }
+
+        vm.processPiuRepurchase = (processInterimSelectedAward) => {
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pirepurchase/awards/process');
+            const savePromise = apiResource.set(processInterimSelectedAward).$promise;
+            return savePromise;
         }
 
 

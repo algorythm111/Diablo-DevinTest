@@ -193,7 +193,19 @@
                     this.repurchaseOptions.spinnerStatus.active = true;
                     filters = filters ? filters : this.defaultFilter;
                     sort = sort ? sort : this.defaultSort;
-                    let promise = this.grantService.getRecordsForPiuRepurchase(pageSize, pageNum, filters, sort);
+                    const eventFilters = JSON.stringify(this.processEventsFilters);
+                    const promise = this.grantService.getRecordsForPiuRepurchase(eventFilters, pageSize, pageNum, filters, sort);
+                    const todayDate = new Date(this.todayDate.getFullYear(),
+                        this.todayDate.getMonth(),
+                        this.todayDate.getDate());
+                    promise.then((result) => {
+                        result.data.forEach((item) => {
+                            let dt = new Date(item.eventDate);
+                            if (dt > todayDate) {
+                                item.isCheckboxRemoved = true;
+                            }
+                        });
+                    });
                     promise.catch(() => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
@@ -352,14 +364,16 @@
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
-                if (this.grantService.selectedEventType === 0) {
+                if ([0, 4].indexOf(this.grantService.selectedEventType) >= 0) {
                     const monthAgoDate = new Date();
                     monthAgoDate.setMonth(monthAgoDate.getMonth() - 1);
                     this.processEventsFilters.vestDateStart = monthAgoDate;
                     this.processEventsFilters.vestDateEnd = this.todayDate;
                     this.processEventsFilters.vestBeginDate = monthAgoDate;
                     this.processEventsFilters.vestEndDate = this.todayDate;
-                    this.isUnsuspendedCheckboxDisabled = false;
+                    if (this.grantService.selectedEventType === 0) {
+                        this.isUnsuspendedCheckboxDisabled = false;
+                    }
                 } else if (this.grantService.selectedEventType === 1) {
                     this.processEventsFilters.performanceModel = 2;
                     this.isPerfModelSelectDisabled = true;
