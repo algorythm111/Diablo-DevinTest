@@ -93,7 +93,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-12" ng-if="[1].indexOf(ctrl.grantService.selectedEventType) > -1">
+                <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1">
                     <!-- Perf Date Range -->
                     <div class="col-sm-6">
                         <div class="form form-group">
@@ -105,7 +105,7 @@
                 </div>
                 <div class="col-sm-12">
                     <!-- Vest Date Range -->
-                    <div class="col-sm-6" ng-if="[0, 2, 3].indexOf(ctrl.grantService.selectedEventType) > -1">
+                    <div class="col-sm-6" ng-if="[0, 2, 3, 5].indexOf(ctrl.grantService.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label">VEST DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="vestDateStart" from-name="vestDateStart" to-id="vestDateEnd" to-name="vestDateEnd"

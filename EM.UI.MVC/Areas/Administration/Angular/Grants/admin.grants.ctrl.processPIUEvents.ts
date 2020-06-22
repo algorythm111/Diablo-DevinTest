@@ -198,7 +198,7 @@
             }
 
             dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any => {
-                if (this.grantService.selectedEventType === 4) {
+                if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
                     this.repurchaseOptions.spinnerStatus.active = true;
                     filters = filters ? filters : this.defaultFilter;
                     sort = sort ? sort : this.defaultSort;
