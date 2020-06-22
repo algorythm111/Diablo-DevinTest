@@ -329,6 +329,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPPIUDTOProfile());
                 config.AddProfile(new ToStockOptionCancellationDTOProfile());
                 config.AddProfile(new ToRestrictedAwardCancellationDTOProfile());
+                config.AddProfile(new ToRestrictedAwardRepurchaseDTOProfile());
                 config.AddProfile(new ToDividendEquivalentDTOProfile());
                 config.AddProfile(new ToVestingScheduleDTOProfile());
                 config.AddProfile(new ToVestingScheduleSegmentDTOProfile());
