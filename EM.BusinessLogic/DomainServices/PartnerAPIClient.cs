@@ -19,6 +19,9 @@ using EM.BusinessLogic.Interfaces;
 
 namespace EM.BusinessLogic.DomainServices
 {
+    // TODO: Move to proper location or see if log4net has interface
+    public interface ILog<T> : log4net.ILog { }
+
     public class PartnerAPIClient : IPartnerAPIClient
     {
 
@@ -36,7 +39,7 @@ namespace EM.BusinessLogic.DomainServices
         private readonly ConcurrentDictionary<string, PartnerApiTokenCache> _tokenCache;
         private string _baseUrl { get; set; }
 
-        public PartnerAPIClient(HttpClient httpClient, log4net.ILog logger,
+        public PartnerAPIClient(HttpClient httpClient, ILog<PartnerAPIClient> logger,
             ConcurrentDictionary<string, PartnerApiTokenCache> tokenCache, Dictionary<string, string> partnerDictionary)
         {
             _logger = logger;
