@@ -5293,6 +5293,7 @@ namespace EM.Entities.Repositories
                 case "equityHolderCompanyInfo.suspendAwardVestUponTerm": return "SuspendVestOnTerm";
                 case "equityHolderCompanyInfo.ownershipPercent": return "OwnershipPercent";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "payrollLocation": return "PAYROLLLOCATION";
                 case "prohibitEsppLongShares": return "ProhibitEsppLongShares";
                 case "prohibitOptionLongShares": return "ProhibitOptionLongShares";
                 case "prohibitRsLongShares": return "ProhibitRsLongShares";
@@ -6541,6 +6542,7 @@ namespace EM.Entities.Repositories
                 eqh.ProhibitOptionLongShares = (entity.ProhibitOptionLongShares ?? "N") == "Y";
                 eqh.ProhibitRsLongShares = (entity.ProhibitRsLongShares ?? "N") == "Y";
                 eqh.PayrollSiteId = entity.PayrollSiteId;
+                eqh.PayrollLocation = entity.PayrollLocation;
 
                 // date cleanup
                 if (eqh.DateOfBirth?.Year < 1910)
@@ -6788,6 +6790,16 @@ namespace EM.Entities.Repositories
                 filterGraph.Filters.Add(new ReportFilter
                 {
                     FilterName = "PAYROLLSITEID",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }  
+            if (filters.ContainsKey("payrollLocation") && filters["payrollLocation"].Count > 0)
+            {
+                var searchItem = filters["payrollLocation"].FirstOrDefault();
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PAYROLLLOCATION",
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });

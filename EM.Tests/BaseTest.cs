@@ -7,6 +7,7 @@ using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
@@ -261,6 +262,7 @@ namespace EM.Tests
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             container.Register<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>(Lifestyle.Scoped);
+            container.Register<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>(Lifestyle.Singleton);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

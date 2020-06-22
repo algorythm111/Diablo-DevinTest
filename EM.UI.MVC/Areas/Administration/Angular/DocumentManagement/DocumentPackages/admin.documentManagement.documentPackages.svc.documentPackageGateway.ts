@@ -7,6 +7,18 @@
 
         class documentPackageGateway implements IDocumentPackageGateway {
             constructor(private gatewaySvc: any) { }
+            getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedEquityHolders", {
+                        id: id,
+                        pageSize: pageSize,
+                        page: page,
+                        filters: filter,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
 
             getPackageSummary(id: number): angular.IHttpPromise<IPackageDto> {
                 return this.gatewaySvc
@@ -21,7 +33,7 @@
                     .delete()
                     .$promise;
             }
-            getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<IPackageDto[]> {
+            getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/documentmanagement/packages", {
                         pageSize: pageSize,

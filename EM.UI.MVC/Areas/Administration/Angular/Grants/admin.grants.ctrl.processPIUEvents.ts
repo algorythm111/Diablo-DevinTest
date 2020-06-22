@@ -11,6 +11,14 @@ namespace admin.grants {
             $parent: any;
         }
 
+        enum PiuEventType {
+            PIUDistribution = 0,
+            PIUBanking = 1,
+            PIUPerformanceCash = 2,
+            PIUPerformanceStock = 3,
+            PIU83b = 4
+        }
+
         interface ProcessEventsFilters {
             grantNumber: number;
             vestDateStart: Date;
@@ -156,7 +164,19 @@ namespace admin.grants {
             generateEventGrid = () => {
                 let columns = [];
 
-                if (this.grantService.selectedEventType === 0) { // PIU distribution
+                if(PiuEventType.PIU83b === this.grantService.selectedEventType) {
+                    columns = [
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'eventDate', displayName: 'EVENT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 }
+                    ];
+                } else if (PiuEventType.PIUDistribution === this.grantService.selectedEventType) { // PIU distribution
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -179,7 +199,7 @@ namespace admin.grants {
                         { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
                     ];
 
-                } else if (this.grantService.selectedEventType === 1) { // Perf Banking
+                } else if (this.grantService.selectedEventType === PiuEventType.PIUBanking) { // Perf Banking
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false, minWidth: 150 }, // participant name
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableColumnMenu: false, minWidth: 150 },
@@ -196,7 +216,7 @@ namespace admin.grants {
                         { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() }
             
                     ];
-                } else if ([2, 3].indexOf(this.grantService.selectedEventType) >= 0) { // PIU Cash distributon and PIU Share distribution
+                } else if ([PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) { // PIU Cash distributon and PIU Share distribution
 
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
@@ -269,7 +289,7 @@ namespace admin.grants {
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
-                if (this.grantService.selectedEventType === 0) {
+                if (this.grantService.selectedEventType === PiuEventType.PIUDistribution) {
                     const monthAgoDate = new Date();
                     monthAgoDate.setMonth(monthAgoDate.getMonth() - 1);
                     this.processEventsFilters.vestDateStart = monthAgoDate;
@@ -278,10 +298,10 @@ namespace admin.grants {
                     this.processEventsFilters.vestEndDate = this.todayDate;
                     this.isUnsuspendedCheckboxDisabled = false;
                 }
-                else if (this.grantService.selectedEventType === 1) {
+                else if (this.grantService.selectedEventType === PiuEventType.PIUBanking) {
                     this.processEventsFilters.performanceModel = 2;
                     this.isPerfModelSelectDisabled = true;
-                    this.isPerformanceFactorDisabled = this.grantService.selectedEventType !== 1;
+                    this.isPerformanceFactorDisabled = this.grantService.selectedEventType !==  PiuEventType.PIUBanking;
                     this.processEventsFilters.performanceFactor = null;
 
                 } else {
@@ -289,7 +309,7 @@ namespace admin.grants {
                     this.isPerfModelSelectDisabled = false;
                     this.isPerformanceFactorDisabled = false;
                     this.processEventsFilters.performanceFactor = null;
-                    if (this.grantService.selectedEventType === 0) {
+                    if (this.grantService.selectedEventType === PiuEventType.PIUDistribution) {
                         this.isUnsuspendedCheckboxDisabled = false;
                     }
                 }
@@ -347,7 +367,7 @@ namespace admin.grants {
                     return;
                 }
 
-                if ([1, 2, 3].indexOf(this.grantService.selectedEventType) >= 0) {
+                if ([PiuEventType.PIUBanking, PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
                     if (activeForm.performanceModel.$invalid) {
                         this.useValidLabel = false;
                         alert = {
@@ -395,9 +415,10 @@ namespace admin.grants {
 
                 this.uiAlertsService.addNewAlert(alert);
 
-                if (this.grantService.selectedEventType === 0) {
+                if ([PiuEventType.PIUDistribution, PiuEventType.PIU83b].indexOf(this.grantService.selectedEventType) > -1) {
                     this.processEventsFilters.isUnsuspended = this.isUnsuspended;
-                    this.processEventsFilters.taxEventTypeCode = 'PIU';
+                    this.processEventsFilters.taxEventTypeCode = this.grantService.selectedEventType === PiuEventType.PIU83b
+                        ? 'PIU83b' : 'PIU';
                     this.processInterimSelectedAward.eventsFilters = this.processEventsFilters;
                     this.processInterimSelectedAward.eventsFilters.isUnsuspended = this.isUnsuspended;
                     this.processInterimSelectedAward.overrideEventDate = null;
@@ -469,7 +490,8 @@ namespace admin.grants {
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if ([1, 2, 3].indexOf(this.grantService.selectedEventType) > -1) {
+                } else if ([PiuEventType.PIUBanking, PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock]
+                    .indexOf(this.grantService.selectedEventType) > -1) {
                     this.processEventsFilters.vestBeginDate = this.processEventsFilters.vestDateStart;
                     this.processEventsFilters.vestEndDate = this.processEventsFilters.vestDateEnd;
                     this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;

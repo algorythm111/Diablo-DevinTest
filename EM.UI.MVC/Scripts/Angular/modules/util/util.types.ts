@@ -1,5 +1,5 @@
 ﻿namespace util.interfaces {
-	export interface ISaveResult{
+	export interface ISaveResult {
 		successful: boolean;
 		successfulWithWarnings: boolean;
 		errors: string[];

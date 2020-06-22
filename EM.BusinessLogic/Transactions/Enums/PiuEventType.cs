@@ -5,12 +5,14 @@ namespace EM.BusinessLogic.Transactions.Enums
     public enum PiuEventType
     {
         [Description("PIU Distribution")]
-        PIUDistribution,
+        PIUDistribution = 0,
         [Description("PIU Banking")]
-        PIUBanking,
+        PIUBanking = 1,
         [Description("PIU Performance - Cash")]
-        PIUPerformanceCash,
+        PIUPerformanceCash = 2,
         [Description("PIU Performance - Stock")]
-        PIUPerformanceStock
+        PIUPerformanceStock = 3,
+        [Description("PIU 83b Election")]
+        PIU83b = 4
     }
 }

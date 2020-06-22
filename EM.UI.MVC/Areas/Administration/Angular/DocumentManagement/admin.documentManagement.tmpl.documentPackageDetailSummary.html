@@ -74,5 +74,16 @@
                 <h3>Public To Participant Portal</h3>
             </div>
         </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedEquityHolder">
+            <list-page name="{{ctrl.vm.linkedEquityHolder.name}}"
+                       datapager="ctrl.vm.linkedEquityHolder.datapager"
+                       columndefs="ctrl.vm.linkedEquityHolder.columndefs"
+                       spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedEquityHolder.serverfilterpromise"
+                       preventRowClick="'true'">
+            </list-page>
+        </div>
     </div>
 </treasure-overlay-spinner>

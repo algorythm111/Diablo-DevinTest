@@ -23,7 +23,7 @@ namespace EM.Entities.CompanyContacts.Configurations
                 .HasPrecision(38, 0);
 
             this.HasOptional(c => c.JobTitleLookupValue)
-                .WithMany(lv => lv.COMPANY_CONTACTS)
+                .WithMany()
                 .HasForeignKey(c => c.JOBTITLELOOKUPVALUEID);
 
             this.HasMany(c => c.DistributionGroups)
@@ -33,6 +33,14 @@ namespace EM.Entities.CompanyContacts.Configurations
             this.HasRequired(c => c.Company)
                 .WithMany(c => c.COMPANY_CONTACTS)
                 .HasForeignKey(c => c.COMPANYID);
+
+            HasOptional(c => c.EquityHolder)
+                .WithMany()
+                .HasForeignKey(c => c.EQUITYHOLDERID);
+
+            HasOptional(c => c.ContactInfo)
+                .WithMany()
+                .HasForeignKey(c => c.CONTACTINFOID);
         }
     }
 }

@@ -2,7 +2,7 @@
 {
     public enum RecipientAuth
     {
-        EmailTwoFactor,
+        EmailTwoFactor = 1,
         None,
         Portal,
         SmsTwoFactor

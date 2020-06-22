@@ -54,3 +54,8 @@ interface IConfirmFactoryData {
 interface IConfirmFactory {
     (data: IConfirmFactoryData, settings: ng.ui.bootstrap.IModalSettings): ng.IPromise<undefined>;
 }
+
+interface IEnumDetail<T> {
+    description: string;
+    enum: T;
+}

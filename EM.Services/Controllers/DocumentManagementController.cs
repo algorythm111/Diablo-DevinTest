@@ -5,10 +5,10 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using EM.Entities.Results;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http;
@@ -68,6 +68,20 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(package);
         }
 
+        [HttpGet]
+        [Route("packages/{id:int}/linkedEquityHolders")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        public HttpResponseMessage GetLinkedEquityHolders(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopes(this.SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(data, totalRecords: totalCount);
+        }
 
 
         [HttpDelete]

@@ -24,7 +24,7 @@
 
                     <!-- Unsuspended -->
                     <div class="col-sm-3">
-                        <div class="form form-group" ng-if="ctrl.grantService.selectedEventType === 0">
+                        <div class="form form-group" ng-if="[0, 4].indexOf(ctrl.grantService.selectedEventType) > -1">
                             <label></label>
                             <div class="checkbox checkbox-primary">
                                 <input type="checkbox" id="Unsuspended" name="Unsuspended" ng-model="ctrl.processEventsFilters.isUnsuspended" ng-disabled="ctrl.isUnsuspendedCheckboxDisabled || ctrl.isFilterDisabled" />
@@ -65,7 +65,7 @@
                         </div>
                     </div>
                     <!-- Banking or multiplier Type -->
-                    <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== 0">
+                    <div class="col-sm-3" ng-if="[1, 2, 3].indexOf(ctrl.grantService.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
                             <select class="form-control input-sm" ng-model="ctrl.processEventsFilters.performanceModel" id="performanceModel" name="performanceModel" ng-required="ctrl.grantService.selectedEventType >= 1" element-modifier="inputValModifier"
@@ -74,7 +74,7 @@
                         </div>
                     </div>
                     <!-- Performance Factor (Percent) -->
-                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="ctrl.grantService.selectedEventType !== 0">
+                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="[1, 2, 3].indexOf(ctrl.grantService.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
@@ -84,7 +84,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1">
+                <div class="col-sm-12" ng-if="[1].indexOf(ctrl.grantService.selectedEventType) > -1">
                     <!-- Perf Date Range -->
                     <div class="col-sm-6">
                         <div class="form form-group">
@@ -96,7 +96,7 @@
                 </div>
                 <div class="col-sm-12">
                     <!-- Vest Date Range -->
-                    <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType !== 1">
+                    <div class="col-sm-6" ng-if="[0, 2, 3].indexOf(ctrl.grantService.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label">VEST DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="vestDateStart" from-name="vestDateStart" to-id="vestDateEnd" to-name="vestDateEnd"
@@ -104,7 +104,7 @@
                         </div>
                     </div>
                     <!-- Award Date Range -->
-                    <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType === 0">
+                    <div class="col-sm-6" ng-if="[0, 4].indexOf(ctrl.grantService.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label">GRANT DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="grantDateStart" from-name="grantDateStart" to-id="grantDateEnd" to-name="grantDateEnd"
@@ -120,7 +120,7 @@
                         <div class="col-sm-12">
                             <div class="card-heading no-border">Override Items</div>
                         </div>
-                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0">
+                        <div class="col-sm-12" ng-if="[0].indexOf(ctrl.grantService.selectedEventType) > -1">
                             <!-- Override Event Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
@@ -147,7 +147,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0">
+                        <div class="col-sm-12" ng-if="[2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0">
                             <!-- Override Event Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
