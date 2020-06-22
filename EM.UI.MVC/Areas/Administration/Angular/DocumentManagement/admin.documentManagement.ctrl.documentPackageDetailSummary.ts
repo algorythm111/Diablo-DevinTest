@@ -8,7 +8,9 @@
             "$q",
             "admin.part.services.enumProvider",
             "admin.documentManagement.documentEnvelopes.enumProvider",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider) => new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider)
+            "uiGridConstants",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiGridConstants) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiGridConstants)
         ]);
 
         class DocumentPackageDetailSummaryController implements ng.IController {
@@ -32,7 +34,8 @@
                 lookupSvc: settings.utilities.lookups.services.ILookupService,
                 $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
-                private envelopeEnumProvider: documentEnvelopes.IEnumProvider
+                private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
+                uiGridConstants: IUIGridConstants,
             ) {
 
                 setActions([]);
@@ -121,6 +124,8 @@
                 let grantPromise = this.documentPackageService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
                     .then(r => {
                         if (r.data.length > 0) {
+                            let gpcPromise = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
+
                             this.vm.linkedGrants = {
                                 columndefs: [
                                     { displayName: "NAME", field: "displayName", visible: true },
@@ -131,34 +136,42 @@
                                     { displayName: "PLAN", field: "planName", visible: true },
                                     { displayName: 'GRANT PACKAGE CODE', field: 'grantPackageCode', visible: false, filter: { type: 'select' } },
                                     { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
-                                    { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                                    { displayName: 'STATUS DATE', field: 'statusDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
+                                    //{ displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
-                                serverfilterpromise: [
-                                    {
-                                        id: "statusEnumDetail.description",
-                                        value: _.values(envelopeEnumProvider.envelopeStatus).map(e => e.description)
-                                    },
-                                    {
-                                        id: "awardType",
-                                        value: [
-                                            admin.grants.AwardType.ISO,
-                                            admin.grants.AwardType.NQSO,
-                                            admin.grants.AwardType.PNQ,
-                                            admin.grants.AwardType.CSAR,
-                                            admin.grants.AwardType.SSAR,
-                                            admin.grants.AwardType.RSA,
-                                            admin.grants.AwardType.RSU,
-                                            admin.grants.AwardType.RSP,
-                                            admin.grants.AwardType.CRSU,
-                                            admin.grants.AwardType.PSSM,
-                                            admin.grants.AwardType.PSSB,
-                                            admin.grants.AwardType.PSUM,
-                                            admin.grants.AwardType.PSUB,
-                                            admin.grants.AwardType.CPSUB,
-                                            admin.grants.AwardType.CPSUM
-                                        ],
-                                    }
-                                ],
+                                serverfilterpromise: $q.all([gpcPromise])
+                                    .then(r => {
+                                        return [
+                                            {
+                                                id: "statusEnumDetail.description",
+                                                value: _.values(envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                                            },
+                                            {
+                                                id: "awardType",
+                                                value: [
+                                                    admin.grants.AwardType.ISO,
+                                                    admin.grants.AwardType.NQSO,
+                                                    admin.grants.AwardType.PNQ,
+                                                    admin.grants.AwardType.CSAR,
+                                                    admin.grants.AwardType.SSAR,
+                                                    admin.grants.AwardType.RSA,
+                                                    admin.grants.AwardType.RSU,
+                                                    admin.grants.AwardType.RSP,
+                                                    admin.grants.AwardType.CRSU,
+                                                    admin.grants.AwardType.PSSM,
+                                                    admin.grants.AwardType.PSSB,
+                                                    admin.grants.AwardType.PSUM,
+                                                    admin.grants.AwardType.PSUB,
+                                                    admin.grants.AwardType.CPSUB,
+                                                    admin.grants.AwardType.CPSUM
+                                                ],
+                                            },
+                                            {
+                                                id: "grantPackageCode",
+                                                value: r[0].data.lookupValues.map(lv => lv.value)
+                                            }
+                                        ]
+                                    }),
                                 spinnerstatus: { active: false },
                                 datapager: this.grantDatapager.bind(this),
                                 name: "Signature Documents"
@@ -247,6 +260,10 @@
                 let promise = this.documentPackageService.getLinkedGrantSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedGrantsFilter(filters),
                     this.getLinkedGrantsSort(sort));
+                promise.then(r => r.data.forEach(d => {
+                    d.grantDate = new Date(d.grantDate);
+                    d.statusDate = new Date(d.statusDate);
+                }));
                 promise.finally(() => {
                     this.vm.linkedGrants.spinnerstatus.active = false;
                 });

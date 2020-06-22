@@ -58,7 +58,7 @@
     export interface ILinkedRecipientSummaryDto {
         status: documentEnvelopes.EnvelopeStatus;
         statusEnumDetail: IEnumDetail<documentEnvelopes.EnvelopeStatus>;
-        statusDate: string;
+        statusDate: string | Date;
         displayName: string;
         equityHolderCode: string;
     }
@@ -94,7 +94,7 @@
     export interface ILinkedGrantSummaryDto extends ILinkedRecipientSummaryDto {
         grantNumber: string;
         grantType: string;
-        grantDate: string;
+        grantDate: string | Date;
         grantStatus: string;
         planName: string;
         grantPackageCode: string;

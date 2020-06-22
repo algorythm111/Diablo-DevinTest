@@ -34,3 +34,9 @@ interface IEnumDetail<T> {
     description: string;
     enum: T;
 }
+
+// FILL THIS OUT AS PROPERTIES ARE NEEDED
+interface IUIGridConstants {
+    ASC: string;
+    DESC: string;
+}
