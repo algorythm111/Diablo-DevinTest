@@ -248,7 +248,7 @@ namespace EM.Entities.Repositories
                                  null sharesExercised,
                                  null lastDateToExercise,
                                  marketpriceataward,
-                                 purchaseprice,
+                                 purchaseprice, 
                                  Unvested,
                                  null exerciseDate,
                                  null exerciseShares,
@@ -273,7 +273,7 @@ namespace EM.Entities.Repositories
                                          r.awardnumber,
                                          r.awarddate,
                                          r.marketpriceataward,
-                                         nvl(r.purchaseprice, 0) as purchaseprice,
+                                         decode (restrictedstocktypecode, 'PIU', nvl(r.grantprice,0), nvl(r.purchaseprice, 0))  as purchaseprice, -------------  Code change to be done in ParticipantSummaryRepository.cs
                                          r.sharesorunitsissued,
                                          restrictedstocktypecode,
                                          awardcomment,

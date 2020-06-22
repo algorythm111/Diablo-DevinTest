@@ -254,6 +254,18 @@
                     ];
                 } else if (this.grantService.selectedEventType === PiuEventType.PIUDistribution) { // PIU distribution
                     columns = [
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'eventDate', displayName: 'EVENT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 }
+                    ];
+                } else if (PiuEventType.PIUDistribution === this.grantService.selectedEventType) { // PIU distribution
+                    columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
                         { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -511,7 +523,7 @@
 
                 this.uiAlertsService.addNewAlert(alert);
 
-                if ([PiuEventType.PIUDistribution, PiuEventType.PIU83b].indexOf(this.grantService.selectedEventType) > -1) {
+                if ([PiuEventType.PIUDistribution, PiuEventType.PIU83b].indexOf(this.grantService.selectedEventType) >= 0) {
                     this.processEventsFilters.isUnsuspended = this.isUnsuspended;
                     this.processEventsFilters.taxEventTypeCode = this.grantService.selectedEventType === PiuEventType.PIU83b ? 'PIU83b' : 'PIU';
                     this.processInterimSelectedAward.eventsFilters = this.processEventsFilters;

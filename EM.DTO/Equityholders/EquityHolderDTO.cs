@@ -46,6 +46,7 @@ namespace EM.DTO.Equityholders
 
         public EquityHolderBrokerDataDTO EquityHolderBrokerData { get; set; }
         public string PayrollSiteId { get; set; }
+        public string PayrollLocation { get; set; }
         public EquityHolderDTO()
         {
             ResidentialAddress = new AddressDTO { AddressType = "Residential"};

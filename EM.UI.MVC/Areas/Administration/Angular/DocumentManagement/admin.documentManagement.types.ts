@@ -20,7 +20,7 @@
         source: recipients.SignerSource,
         participantSigners: admin.participants.IEquityHolder[],
         contactSigners: settings.company.contacts.ICompanyContactVM[],
-        distributionGroup: settings.company.dtos.ILookupValueDto,
+        distributionGroup: settings.utilities.lookups.services.ILookupValueDto,
         newContact: settings.company.contacts.IContact;
     }
 }

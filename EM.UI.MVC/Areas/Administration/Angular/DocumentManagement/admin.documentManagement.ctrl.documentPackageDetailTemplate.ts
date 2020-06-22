@@ -37,7 +37,7 @@
                 newSigner: admin.documentManagement.recipients.ISigner,
                 newPlaceHolderSigner: recipients.ISigner,
                 newPackageForm: ng.IFormController,
-                actionList: settings.company.contacts.ICallbackAction[],
+                actionList: uic.types.ICallbackAction[],
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
@@ -88,7 +88,7 @@
                 $localStorage: any,
                 // docpackagesEnumDetailProvider is used by html
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
-                setActions: (actions: settings.company.contacts.ICallbackAction[]) => void) {
+                setActions: (actions: uic.types.ICallbackAction[]) => void) {
 
                 uiAlertsService.clearAlerts();
 

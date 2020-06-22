@@ -753,8 +753,7 @@
 
                 if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
                     savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
-                }
-                else if ([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
+                } else if ([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
                     savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
                         me.grantService.selectedEventType,
                         me.grantService.processEventsFilters.performanceModel,
@@ -764,7 +763,6 @@
                 }
 
                 savePromise.then(function (result) {
-                    debugger;
                     if (result.successful) {
                         alert.type = 'success';
                         alert.message = 'Processed records successfully.';

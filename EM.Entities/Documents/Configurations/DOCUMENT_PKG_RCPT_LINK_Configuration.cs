@@ -9,7 +9,9 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_PKG_RCPT_LINK");
             HasKey(x => x.DOCUMENTPKGRCPTLINKID);
-            HasRequired(x => x.DocumentPackageRecipentDynamic).WithMany(x => x.DOCUMENT_PKG_RCPT_LINKS).HasForeignKey(x => x.DOCUMENTPACKAGERECIPIENTID);
+            HasRequired(x => x.DocumentPackageRecipentDynamic)
+                .WithMany(x => x.DOCUMENT_PKG_RCPT_LINKS)
+                .HasForeignKey(x => x.DOCUMENTPACKAGERECIPIENTID);
             Ignore(x => x.DocumentRecipientLinkType);
             Property(x => x.DOCUMENTPACKAGERECIPIENTID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTPKGRCPTLINKID).HasPrecision(38, 0);

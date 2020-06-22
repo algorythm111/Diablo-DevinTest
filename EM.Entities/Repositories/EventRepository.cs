@@ -769,6 +769,7 @@ namespace EM.Entities.Repositories
                     switch (processAward.EventsFilters.TaxEventTypeCode)
                     {
                         case "83b":
+                        case "PIU83b":
                             sql.Append("SP_EMS_PROCESS_RS_83B(in_companyid => :in_companyid, in_userid => :in_userid);");
                             break;
                         case "NV":
@@ -792,7 +793,7 @@ namespace EM.Entities.Repositories
                     sql.AppendLine("END;");
 
 
-                    if (processAward.EventsFilters.TaxEventTypeCode.Equals("83b"))
+                    if (new[] { "83b", "PIU83b"}.Contains(processAward.EventsFilters.TaxEventTypeCode))
                     {
                         var p1 = new OracleParameter("in_companyid", companyId);
                         var p2 = new OracleParameter("in_userid", userId);
@@ -3031,7 +3032,6 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters)
         {
-            processEventsFilters.TaxEventTypeCode = "PIU";
             var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters, true);
             return awards;
         }

@@ -54,7 +54,7 @@
             var newData = [];
             origData.forEach(function (item) {
                 // modify data here
-                if (!item.grantPrice) {
+                if (!item.grantPrice && item.awardType !== "PIU") {
                     item.grantPrice = item.marketPriceAtAward;
                 }
                 item.systemEntryDate = new Date(item.systemEntryDate);
