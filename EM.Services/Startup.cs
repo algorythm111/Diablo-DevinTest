@@ -33,14 +33,10 @@ using Hangfire.Storage;
 using log4net;
 using log4net.Core;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
 using Owin;
-using SimpleInjector;
-using SimpleInjector.Integration.WebApi;
-using SimpleInjector.Lifestyles;
 using Snork.FluentNHibernateTools;
 using System;
 using System.Collections.Generic;
@@ -51,7 +47,6 @@ using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
-using System.Web.Services.Description;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -207,169 +202,6 @@ namespace EM.Services
 
             app.UseWebApi(config);
 
-        }
-
-        /// <summary>
-        /// Wire up DI container
-        /// </summary>
-        /// <param name="config"></param>
-        /// /// <param name="sendgridSandboxMode"></param>
-        /// <returns></returns>
-        protected Container RegisterIOC(HttpConfiguration config, string sendgridSandboxMode)
-        {
-            log.Debug("Registering IOC");
-
-            // register IOC
-            var container = new Container();
-            container.Options.DefaultScopedLifestyle = new AsyncScopedLifestyle();
-
-            // connection
-            container.Register<IOracleContext, OracleContext>();
-
-            //session providers
-            container.Register<ISessionProvider, SessionProvider>();
-
-            // database mappings
-            container.Register<ISessionInfoRepository, SessionInfoRepository>();
-            container.Register<IUserRepository, UserRepository>();
-            container.Register<ICompanyRepository, CompanyRepository>();
-            container.Register<IAwardRepository, AwardRepository>();
-            container.Register<IBrokerRepository, BrokerRepository>();
-            container.Register<IConnectorRepository, ConnectorRepository>();
-            container.Register<ITaxRepository, TaxRepository>();
-            container.Register<IEquityHolderRepository, EquityHolderRepository>();
-            container.Register<IPlanRepository, PlanRepository>();
-            container.Register<ISecuritiesRepository, SecuritiesRepository>();
-            container.Register<ILegacyRepository, LegacyRepository>();
-            container.Register<IWorkflowRepository, WorkflowRepository>();
-            container.Register<ITransactionRepository, TransactionRepository>();
-            container.Register<ISiteRepository, SiteRepository>();
-            container.Register<IESPPRepository, ESPPRepository>();
-            container.Register<IReportRepository, ReportRepository>();
-            container.Register<IXignite, Xignite>();
-            container.Register<IAccountingRepository, AccountingRepository>();
-            container.Register<IAwardValidationRepository, AwardValidationRepository>();
-            container.Register<IAccountingValidationRepository, AccountingValidationRepository>();
-            container.Register<IEquityHolderValidationRepository, EquityHolderValidationRepository>();
-            container.Register<IPlanValidationRepository, PlanValidationRepository>();
-            container.Register<ICompanyValidationRepository, CompanyValidationRepository>();
-            container.Register<ITaxValidationRepository, TaxValidationRepository>();
-            container.Register<ILookupRepository, LookupRepository>();
-            container.Register<ISection16Repository, Section16Repository>();
-            container.Register<IIntegrationRepository, IntegrationRepository>();
-            container.Register<ILookupValidationRepository, LookupValidationRepository>();
-            container.Register<ITransactionValidationRepository, TransactionValidationRepository>();
-            container.Register<IDividendRepository, DividendRepository>();
-            container.Register<IDividendValidationRepository, DividendValidationRepository>();
-            container.Register<ISearchRepository, SearchRepository>();
-            container.Register<ICommunicationRepository, CommunicationRepository>();
-            container.Register<IDocumentRepository, DocumentRepository>();
-            container.Register<IEventRepository, EventRepository>();
-            container.Register<IESPPProviderRepository, ESPPProviderRepository>();
-            container.Register<IESPPPlansRepository, ESPPPlansRepository>();
-            container.Register<IESPPOfferingPeriodsRepository, ESPPOfferingPeriodsRepository>();
-            container.Register<IESPPValidationRepository, ESPPValidationRepository>();
-            container.Register<IMetricsRepository, MetricsRepository>();
-            container.Register<IESPPDispositionsRepository, ESPPDispositionsRepository>();
-            container.Register<IESPPVolatilityRateRepository, ESPPVolatilityRateRepository>();
-            container.Register<IESPPForfeitureExpPercentRepository, ESPPForfeitureExpPercentRepository>();
-            container.Register<IESPPEquityholderPayrollDataRepository, ESPPEquityholderPayrollDataRepository>();
-            container.Register<IESPPParticipantPortalConfigRepository, ESPPParticipantPortalConfigRepository>();
-            container.Register<IAuditTableRepository, AuditTableRepository>();
-            container.Register<ISchemaPropertiesRepository, SchemaPropertiesRepository>();
-            container.Register<ICompanyInformationRepository, CompanyInformationRepository>();
-            container.Register<IESPPEligibilityRepository, ESPPEligibilityRepository>();
-            container.Register<IESPPEnrollmentRepository, ESPPEnrollmentRepository>();
-            container.Register<IESPPEnrollmentPeriodRepository, ESPPEnrollmentPeriodRepository>();
-            container.Register<IESPPEmployeeTransactionRepository, ESPPEmployeeTransactionRepository>();
-            container.Register<IESPPPayrollElectionRepository, ESPPPayrollElectionRepository>();
-            container.Register<IESPPPurchasePeriodRepository, ESPPPurchasePeriodRepository>();
-            container.Register<IESPPPurchaseRepository, ESPPPurchaseRepository>();
-            container.Register<IESPPTransactionsMoneyAmountRepository, ESPPTransactionsMoneyAmountRepository>();
-            container.Register<IUserManagementRepository, UserManagementRepository>();
-            container.Register<IESPPNotificationPreferenceRepository, ESPPNotificationPreferenceRepository>();
-            container.Register<ICapControlsRepository, CapControlsRepository>();
-            container.Register<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>();
-            container.Register<ISeedCapitalRepository, SeedCapitalRepository>();
-            container.Register<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>();
-            container.Register<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
-            container.Register<INotificationRepository, NotificationRepository>();
-            container.Register<INotificationDal, NotificationDal>();
-            container.Register<INotificationQualifierRepository, NotificationQualifierRepository>();
-            container.Register<INotificationQualifierDal, NotificationQualifierDal>();
-            container.Register<ITokenStoreRepository, TokenStoreRepository>();
-            container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
-            container.Register<IFeatureRepository, FeatureRepository>();
-            container.Register<ILongSharesRepository, LongSharesRepository>();
-            container.Register<ILongSharesLotRepository, LongSharesLotRepository>();
-            container.Register<AwardEnumTranslator>();
-            container.Register<ESPPEnumTranslator>();
-            container.Register<ExerciseEnumTranslator>();
-            container.Register<FeatureCodeEnumTranslator>();
-            container.Register<LongSharesEnumTranslator>();
-            container.Register<SecurityEnumTranslator>();
-            container.Register<NotificationEnumTranslator>();
-            container.Register<TaxEnumTranslator>();
-            container.Register<TransactionEnumTranslator>();
-            container.Register<WorkflowEnumTranslator>();
-            container.Register<FeatureFilterKeyEnumTranslator>();
-            container.Register<BlackoutPeriodElectionTranslator>();
-            container.Register<LookUpCategoryTranslator>();
-            container.Register<IFIXService, FIXService>();
-            container.Register<IOrderRepository, OrderRepository>();
-            container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>();
-            container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>();
-            container.Register<IFeatureService, FeatureService>();
-            container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature), typeof(ProfitInterestFeature) });
-            container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
-            container.Register<ICompanyContactService, CompanyContactService>();
-            container.Register<ICompanyContactRepository, CompanyContactRepository>();
-            container.Register<IContactInfoRepository, ContactInfoRepository>();
-            container.Register<IDocumentManagementService, DocumentManagementService>();
-            container.Register<IDocumentManagementRepository, DocumentManagementRepository>();
-            container.Register<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
-            container.Register<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
-            container.Register<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
-            container.Register<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
-            container.Register<IPackageDeleteValidator, PackageDeleteValidator>();
-            container.Register<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
-            container.Register<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
-            container.Register<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
-            container.Register<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>(Lifestyle.Singleton);
-            container.Register<PhoneValidator>();
-            // Register Partner API client and factory
-            container.RegisterSingleton<PartnerApiHttpClient>();
-            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
-            container.Register<IPlanRoundingProvider, PlanRoundingProvider>();
-            container.Register<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
-
-            //conditional registration
-            if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
-            {
-                log.Info("Sendgrid sandboxmode registered");
-                container.Register<ISendgrid, SendgridSandbox>();
-            }
-            else
-            {
-                container.Register<ISendgrid, Sendgrid>();
-            }
-
-            // non-db dependency injection
-            container.Register<IPathProvider, ServerPathProvider>();
-
-            // setup DI for WebAPI
-            container.RegisterWebApiControllers(config);
-
-            //register logger with container
-            container.RegisterInstance(LogManager.GetLogger(typeof(object)).Logger);
-            container.RegisterConditional(typeof(ILog),
-                c => typeof(Log4NetAdapter<>).MakeGenericType(c.Consumer.ImplementationType),
-                Lifestyle.Singleton,
-                c => true);
-
-            // verify IOC
-            container.Verify();
-            return container;
         }
 
         private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
@@ -530,7 +362,6 @@ namespace EM.Services
 
             return collection.BuildServiceProvider(true);
         }
-
     }
 
     /// <summary>
