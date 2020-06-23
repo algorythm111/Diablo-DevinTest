@@ -1009,6 +1009,7 @@ namespace EM.Entities.Repositories
                 entity.PIUCASHDISTACCOUNTINGMETHOD = translator.TranslatePiuDistributionAccountingMethod(plan.PiuCashDistAccountingMethod);
                 entity.PIUSTOCKDISTACCOUNTINGTYPE = translator.TranslatePiuDistributionAccountingType(plan.PiuStockDistAccountingType);
                 entity.PIUSTOCKDISTACCOUNTINGMETHOD = translator.TranslatePiuDistributionAccountingMethod(plan.PiuStockDistAccountingMethod);
+                entity.PIUINCLUDEREPURCHASEDSHARES = plan.PiuIncludeRepurchaseInReserveSharesCalculations ? "Y" : "N";
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -1679,6 +1680,7 @@ namespace EM.Entities.Repositories
                     PiuCashDistAccountingMethod = x.PIUCASHDISTACCOUNTINGMETHOD,
                     PiuStockDistAccountingType = x.PIUSTOCKDISTACCOUNTINGTYPE,
                     PiuStockDistAccountingMethod = x.PIUSTOCKDISTACCOUNTINGMETHOD,
+                    PiuIncludeRepurchaseInReserveSharesCalculations = x.PIUINCLUDEREPURCHASEDSHARES ?? "N",
                     UseCalculateVolatilityDynamic = x.USE_CALCVOLATILITYDYNAMIC ?? "N"
                 }).ToList();
 
@@ -1732,6 +1734,8 @@ namespace EM.Entities.Repositories
                 plan.PiuCashDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuCashDistAccountingMethod);
                 plan.PiuStockDistAccountingType = translator.TranslatePiuDistributionAccountingType(entity.PiuStockDistAccountingType);
                 plan.PiuStockDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuStockDistAccountingMethod);
+                plan.PiuIncludeRepurchaseInReserveSharesCalculations =
+                    entity.PiuIncludeRepurchaseInReserveSharesCalculations.ToBoolean();
                 plan.UseCalculateVolatilityDynamic = entity.UseCalculateVolatilityDynamic.ToBoolean();
 
 

@@ -199,6 +199,8 @@ namespace EM.Entities.Plans
         [StringLength(1)]
         public string PIUSTOCKDISTACCOUNTINGMETHOD { get; set; } // V = Variable, F = Fixed
 
+        public string PIUINCLUDEREPURCHASEDSHARES { get; set; } // Y/N
+
         [StringLength(1)]
         public string USE_CALCVOLATILITYDYNAMIC { get; set; }
 
