@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
@@ -109,8 +110,6 @@ namespace EM.Services
             HttpConfiguration config = new HttpConfiguration();
 
             // wire up IOC
-            //var container = RegisterIOC(config, sendgridSandboxMode);
-            //var resolver = new SimpleInjectorWebApiDependencyResolver(container);
             var serviceProvider = this.GetServiceProvider(config, sendgridSandboxMode);
             WebApiConfig.Register(config, new DependencyResolver(serviceProvider));
 
@@ -309,56 +308,54 @@ namespace EM.Services
             collection.AddScoped<IFeatureService, FeatureService>();
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
-            collection.AddTransient<IFeatureFilterRepository, FeatureFilterRepository>();
-            collection.AddTransient<ICompanyContactService, CompanyContactService>();
-            collection.AddTransient<ICompanyContactRepository, CompanyContactRepository>();
-            collection.AddTransient<IContactInfoRepository, ContactInfoRepository>();
-            collection.AddTransient<IDocumentManagementService, DocumentManagementService>();
-            collection.AddTransient<IDocumentManagementRepository, DocumentManagementRepository>();
-            collection.AddTransient<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
-            collection.AddTransient<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
-            collection.AddTransient<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
-            collection.AddTransient<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
-            collection.AddTransient<IPackageDeleteValidator, PackageDeleteValidator>();
-            collection.AddTransient<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
-            collection.AddTransient<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
-            collection.AddTransient<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
+            collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
+            collection.AddScoped<ICompanyContactService, CompanyContactService>();
+            collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
+            collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
+            collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
+            collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
+            collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
+            collection.AddScoped<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
+            collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
+            collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
+            collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
+            collection.AddScoped<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
+            collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
+            collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddSingleton<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
-            collection.AddTransient<PhoneValidator>();
+            collection.AddScoped<PhoneValidator>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
-            collection.AddTransient<IPlanRoundingProvider, PlanRoundingProvider>();
-            collection.AddTransient<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
+            collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
             {
                 log.Info("Sendgrid sandboxmode registered");
-                collection.AddTransient<ISendgrid, SendgridSandbox>();
+                collection.AddScoped<ISendgrid, SendgridSandbox>();
             }
             else
             {
-                collection.AddTransient<ISendgrid, Sendgrid>();
+                collection.AddScoped<ISendgrid, Sendgrid>();
             }
 
             // non-db dependency injection
-            collection.AddTransient<IPathProvider, ServerPathProvider>();
+            collection.AddScoped<IPathProvider, ServerPathProvider>();
 
             // setup DI for WebAPI
+            // Logic taken from SimpleInjector. There exist extension method that performs this, but 
+            // brings in a larger part of Core (ASPNET CORE). So leaving as this for now.
             IHttpControllerTypeResolver resolver = config.Services.GetHttpControllerTypeResolver();
             foreach (Type controllerType in resolver.GetControllerTypes(config.Services.GetAssembliesResolver()))
             {
                 collection.AddScoped(controllerType);
             }
-            //collection.AddControllersAsServices();
 
             //register logger with container
             collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
-
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
-
-
 
             return collection.BuildServiceProvider(true);
         }
