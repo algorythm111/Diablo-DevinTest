@@ -134,8 +134,10 @@
 
                     var deletePromises = [];
                     vm.selectedTransactions.forEach(function (transaction) {
-                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || transaction.transactionListType.indexOf("PIU Event") > -1) {
+                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || (transaction.transactionListType.indexOf("PIU Event") > -1 && transaction.transactionType !== "PIU Repurchase")) {
                             deletePromises.push(transactionSvc.deleteTaxableEvents(transaction.id));
+                        } else if (transaction.transactionListType.indexOf("PIU Event") > -1 && transaction.transactionType === "PIU Repurchase") {
+                            deletePromises.push(transactionSvc.deletePiuRepurchase(transaction.id));
                         } else {
                             deletePromises.push(transactionSvc.deleteExercise(transaction.id));
                         }

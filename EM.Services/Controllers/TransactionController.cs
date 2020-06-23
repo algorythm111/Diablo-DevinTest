@@ -1143,6 +1143,26 @@ namespace EM.Services.Controllers
             return response;
         }
 
+
+        /// <summary>
+        /// Delete Piu Repurchase Event
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("pirepurchase/delete/{id:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePiuRepurchaseEvent(int id)
+        {
+            var result = _eventRepository.DeletePiuRepurchaseEvent(id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
         #endregion  piu repurchase
 
         #endregion piu events

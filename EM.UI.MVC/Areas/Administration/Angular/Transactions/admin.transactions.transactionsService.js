@@ -592,6 +592,11 @@
             return deletePromise;
         }
 
+        vm.deletePiuRepurchase = function(eventId) {
+            var deletePromise = transactionsGatewaySvc.deletePiuRepurchase(eventId);
+            return deletePromise;
+        }
+
         vm.getSecurityList = function () {
             var securityListPromise = vm.transactionsGateway.getSecurityListPromise();
             return securityListPromise;

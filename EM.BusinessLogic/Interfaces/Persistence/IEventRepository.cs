@@ -34,5 +34,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int CountAllPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, Dictionary<string, List<string>> filters = null);
         ISaveAwardsProcessingResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward processAward);
 
+        ISaveResult DeletePiuRepurchaseEvent(int repurchaseEventId);
+
     }
 }

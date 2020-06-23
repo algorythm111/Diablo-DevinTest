@@ -3284,6 +3284,38 @@ namespace EM.Entities.Repositories
 
         }
 
+        /// <summary>
+        /// Delete Piu Repurchase Event
+        /// </summary>
+        /// <param name="repurchaseEventId"></param>
+        /// <returns></returns>
+        public ISaveResult DeletePiuRepurchaseEvent(int repurchaseEventId)
+        {
+            var result = new SaveResult();
+
+            var entity = context.EMS_STOCK_REPURCHASES.FirstOrDefault(a => a.ID == repurchaseEventId);
+            if (entity == null)
+            {
+                Log.Error($"Cannot Find the record to delete for the PIU Repurchase event for repurchase Id {repurchaseEventId}");
+                result.Errors.Add("Cannot find the selected record to delete the PIU Repurchase event.");
+                return result;
+            }
+
+            context.EMS_STOCK_REPURCHASES.Remove(entity);
+
+            try
+            {
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error while deleting the PIU Repurchase event for the repurchase Id {repurchaseEventId}", ex);
+                result.Errors.Add("Error while deleting the PIU Repurchase event.");
+            }
+
+            return result;
+        }
+
         private string ParsePiuRepurchaseSortColumn(string sortCol)
         {
             if (sortCol == "name") return "Name";
