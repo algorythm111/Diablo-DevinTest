@@ -817,16 +817,22 @@ namespace EM.Entities.Repositories
 
         //DEVNOTE: The caller of this method is reponsible to have the oracle connection in open state and disposing it once done.
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
-        public Document GetMergedDocument(string returnType, Document document, string grantType,
-         int grantId, int companyId, Dictionary<string, string> signatureReplacementTags)
+        public Document GetMergedDocument(string returnType, Document document, string entityType,
+         int entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
+            //TODO(Dheeraj)
+            //make entity type enum parametner
+            //make entity id nullable and handle in code
+            //return type to input type validation 
+            // validate for acceptable recipient link type
+            // Make return type as enum
             var conn = context.Database.Connection as OracleConnection;
             if (conn.State == 0)
             {
                 conn.Open();
             }
 
-            _communicationRepository.GenerateGrantMergeTable(returnType, grantType, grantId, companyId);
+            _communicationRepository.GenerateGrantMergeTable(returnType, entityType, entityId, companyId);
             var documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
             var documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
 

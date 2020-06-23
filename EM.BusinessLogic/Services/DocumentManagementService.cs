@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions.Impl;
+using Certent.EM.DocumentManagement.Abstractions;
+using Certent.EM.DocumentManagement.Abstractions.Models;
 using ComponentSpace.SAML2.Protocols;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -27,6 +29,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Runtime.Remoting;
 using System.Web;
@@ -54,6 +57,7 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<EquityHolderStatus> _eqhStatusLookup = new LazyEnumLookup<EquityHolderStatus>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
+        private readonly IEnvelopeService _envelopeSerivce; 
 
         public const string TAG_SIGNATURE = "SIGNATURE";
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
@@ -70,7 +74,8 @@ namespace EM.BusinessLogic.Services
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator)
+            IEquityHolderEnumTranslator equityHolderEnumTranslator,
+            IEnvelopeService envelopeService)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -91,6 +96,7 @@ namespace EM.BusinessLogic.Services
                 SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
             };
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
+            _envelopeSerivce = envelopeService;
         }
 
         #region link
@@ -174,11 +180,11 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region package
-        public void AttachPackageFiles(IList<Document> documents, HttpFileCollection files)
+        public void AttachPackageFiles(IList<Documents.Document> documents, HttpFileCollection files)
         {
             if (files?.AllKeys != null)
             {
-                if (documents == null) documents = new List<Document>();
+                if (documents == null) documents = new List<Documents.Document>();
                 HttpPostedFile file;
                 foreach (var key in files.AllKeys)
                 {
@@ -189,7 +195,7 @@ namespace EM.BusinessLogic.Services
                     var matching = documents.Where(x => x.FileName == file.FileName).ToList();
                     if (matching.Count <= 0)
                     {
-                        documents.Add(new Document()
+                        documents.Add(new Documents.Document()
                         {
                             ContentLength = file.ContentLength,
                             ContentType = file.ContentType,
@@ -645,11 +651,11 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region Merge Tags
-        public Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients)
+        public Dictionary<string, string> GetVendorReplacementTags(List<Documents.Recipients.IRecipient> recipients)
         {
             Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
 
-            IEnumerable<ITagSpec> tagSpecs = recipients.Select(r => new ITagSpec() { RecipientIndex = r.RecipientIndex });
+            IEnumerable<TagSpec> tagSpecs = recipients.Select(r => new TagSpec() { RecipientIndex = r.RecipientIndex });
 
             List<ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
 
@@ -657,7 +663,7 @@ namespace EM.BusinessLogic.Services
             {
                 fieldDictionary.Add(TAG_SIGNATURE + "_" + tag.RecipientIndex, tag.TagSignature);
                 fieldDictionary.Add(TAG_SIGNDATE + "_" + tag.RecipientIndex, tag.TagDateSigned);
-                fieldDictionary.Add(TAG_SIGNATUREINITIAL + "_" + tag.RecipientIndex, tag.TagSignerInitial);
+                fieldDictionary.Add(TAG_SIGNATUREINITIAL + "_" + tag.RecipientIndex, tag.TagSignerInitials);
                 fieldDictionary.Add(TAG_SIGNERNAME + "_" + tag.RecipientIndex, tag.TagSignerName);
 
                 //This is for backward compatibility for tags that have [[SIGNATURE]], [[SIGNATURE_DATE]]
@@ -673,35 +679,41 @@ namespace EM.BusinessLogic.Services
 
         private List<ITag> GetSignatureMergeTags(IEnumerable<ITagSpec> tagSpecs)
         {
-            foreach (var spec in tagSpecs)
-            {
-                //TODO: connect with library in a loop and get merge tags for signature types and add to return list
 
-            }
+            return tagSpecs.Select(t => _envelopeSerivce.GetRecipientTags(t)).ToList();
 
-            return new List<ITag>() {
-            new ITag(){
-                RecipientIndex = 1,
-                TagDateSigned = "{1:2;4}",
-                TagSignature = "{rere}",
-                TagSignerInitial = "{testet:1}",
-                TagSignerName = "{t:53}"
-            },
-             new ITag(){
-                RecipientIndex = 2,
-                TagDateSigned = "{1:2;4}",
-                TagSignature = "{rere}",
-                TagSignerInitial = "{testet:1}",
-                TagSignerName = "{t:53}"
-            },
-              new ITag(){
-                RecipientIndex = 3,
-                TagDateSigned = "{1:2;4}",
-                TagSignature = "{rere}",
-                TagSignerInitial = "{testet:1}",
-                TagSignerName = "{t:53}"
-            },
-            };
+            //    foreach (var spec in tagSpecs)
+            //{
+            //    //TODO: connect with library in a loop and get merge tags for signature types and add to return list
+            //    _envelopeSerivce.GetRecipientTags(spec);
+
+            //}
+
+
+
+            //return new List<ITag>() {
+            //new ITag(){
+            //    RecipientIndex = 1,
+            //    TagDateSigned = "{1:2;4}",
+            //    TagSignature = "{rere}",
+            //    TagSignerInitial = "{testet:1}",
+            //    TagSignerName = "{t:53}"
+            //},
+            // new ITag(){
+            //    RecipientIndex = 2,
+            //    TagDateSigned = "{1:2;4}",
+            //    TagSignature = "{rere}",
+            //    TagSignerInitial = "{testet:1}",
+            //    TagSignerName = "{t:53}"
+            //},
+            //  new ITag(){
+            //    RecipientIndex = 3,
+            //    TagDateSigned = "{1:2;4}",
+            //    TagSignature = "{rere}",
+            //    TagSignerInitial = "{testet:1}",
+            //    TagSignerName = "{t:53}"
+            //},
+            //};
         }
 
         #endregion
@@ -983,25 +995,25 @@ namespace EM.BusinessLogic.Services
         }
     }
 
-    public class ITag
-    {
-        public int RecipientIndex { get; set; }
-        public string TagDateSigned { get; set; }
-        public string TagSignature { get; set; }
-        public string TagSignerInitial { get; set; }
-        public string TagSignerName { get; set; }
-    }
+    //public class ITag
+    //{
+    //    public int RecipientIndex { get; set; }
+    //    public string TagDateSigned { get; set; }
+    //    public string TagSignature { get; set; }
+    //    public string TagSignerInitial { get; set; }
+    //    public string TagSignerName { get; set; }
+    //}
 
-    public class ITagSpec
-    {
-        public int RecipientIndex { get; set; }
-        public int? TagDateSignedHeight { get; set; }
-        public int? TagDateSignedWidth { get; set; }
-        public int? TagSignatureHeight { get; set; }
-        public int? TagSignatureWidth { get; set; }
-        public int? TagSignerInitialsHeight { get; set; }
-        public int? TagSignerInitialsWidth { get; set; }
-        public int? TagSignerNameHeight { get; set; }
-        public int? TagSignerNameWidth { get; set; }
-    }
+    //public class ITagSpec
+    //{
+    //    public int RecipientIndex { get; set; }
+    //    public int? TagDateSignedHeight { get; set; }
+    //    public int? TagDateSignedWidth { get; set; }
+    //    public int? TagSignatureHeight { get; set; }
+    //    public int? TagSignatureWidth { get; set; }
+    //    public int? TagSignerInitialsHeight { get; set; }
+    //    public int? TagSignerInitialsWidth { get; set; }
+    //    public int? TagSignerNameHeight { get; set; }
+    //    public int? TagSignerNameWidth { get; set; }
+    //}
 }
