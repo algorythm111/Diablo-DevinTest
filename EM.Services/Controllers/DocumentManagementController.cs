@@ -24,15 +24,13 @@ namespace EM.Services.Controllers
     public class DocumentManagementController : BaseController
     {
         private readonly IDocumentManagementService _documentManagementService;
-        private readonly ILog<DocumentManagementController> _log;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
-        public DocumentManagementController(IDocumentManagementService documentManagementService, ILog<DocumentManagementController> log)
+        public DocumentManagementController(IDocumentManagementService documentManagementService)
         {
             _documentManagementService = documentManagementService;
-            _log = log;
         }
 
         /// <summary>

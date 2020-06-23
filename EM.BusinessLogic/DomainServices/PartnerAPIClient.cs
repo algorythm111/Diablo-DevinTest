@@ -16,12 +16,10 @@ using Polly.Retry;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Logging;
 
 namespace EM.BusinessLogic.DomainServices
 {
-    // TODO: Move to proper location or see if log4net has interface
-    public interface ILog<T> : log4net.ILog { }
-
     public class PartnerAPIClient : IPartnerAPIClient
     {
 

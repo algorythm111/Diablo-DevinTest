@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.LongShares;
 using Newtonsoft.Json;
 using NSubstitute;

@@ -8,6 +8,7 @@ using System.Threading;
 using System.Net.Http;
 using NSubstitute;
 using System.Collections.Concurrent;
+using EM.BusinessLogic.Logging;
 
 namespace EM.Tests.DomainServiceTests
 {
