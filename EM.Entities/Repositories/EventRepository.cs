@@ -3084,6 +3084,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
             predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.ToLower().Equals("piu"));
+            predicate = predicate.And(a => a.STATUS.Equals("A"));
             if (!string.IsNullOrEmpty(processEventsFilters.GrantNumber))
                 predicate = predicate.And(a =>
                     a.AWARDNUMBER.ToLower().Contains(processEventsFilters.GrantNumber.ToLower()));
@@ -3194,9 +3195,10 @@ namespace EM.Entities.Repositories
                 join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
                 join cancel in cancellations on new { A = award.RSAWARDID, B = segment.VESTDATE } equals new { A = cancel.RSAWARDID, B = cancel.VESTDATE } into cancelJoin
                 from c in cancelJoin.DefaultIfEmpty()
-                join repurchase in context.EMS_STOCK_REPURCHASES on award.RSAWARDID equals repurchase.RSAWARDID into repurchaseJoin
+                join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new {A = repurchase.RSAWARDID, B = repurchase.REPURCHASEDATE} into repurchaseJoin
                 from r in repurchaseJoin.DefaultIfEmpty()
                 where r == null
+                where award.STATUS.Equals("A")
                 select new
                 {
                     Id = (int)award.RSAWARDID,
@@ -3214,7 +3216,7 @@ namespace EM.Entities.Repositories
                                     OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE,
                                         (DateTime) segment.VESTDATE),
                     EventDate = segment.VESTDATE,
-                    NumberOfEventShares = segment.SHARESVESTED - 0,//(c != null ? c.CancelledShares : 0),
+                    NumberOfEventShares = segment.SHARESVESTED - (c != null ? c.CancelledShares : 0),
                     Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
                     EquityholderStatus = ed.STATUSCODE,
                     EventType = "Repurchase",
