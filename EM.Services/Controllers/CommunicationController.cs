@@ -314,8 +314,8 @@ namespace EM.Services.Controllers
                 }
                 else if (fileExtension.Contains("html"))
                 {
-                    returnType = "HTML";
-                    document.ContentType = "text/html";
+                    returnType = "PDF";
+                    document.ContentType = "application/pdf";
                 }
 
                 if (!document.GrantPackageDocument)
@@ -334,7 +334,7 @@ namespace EM.Services.Controllers
                     EM.BusinessLogic.Documents.Document document1 = new BusinessLogic.Documents.Document()
                     {
                         Data = document.DocumentData,
-                        ContentType = "docx"
+                        ContentType = "html"
                     };
 
                     Dictionary<string, string> dict = new Dictionary<string, string>()

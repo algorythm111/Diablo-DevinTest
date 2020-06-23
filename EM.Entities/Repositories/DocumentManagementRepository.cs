@@ -25,6 +25,7 @@ using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
+using Syncfusion.HtmlConverter;
 using Syncfusion.Pdf;
 using System;
 using System.Collections.Generic;
@@ -43,6 +44,7 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly LookUpCategoryTranslator _lookUpCategoryTranslator;
+        private readonly ICommunicationRepository _communicationRepository;
 
         public DocumentManagementRepository(IOracleContext databaseContext, LookUpCategoryTranslator lookUpCategoryTranslator, ICommunicationRepository communicationRepository) : base(databaseContext)
         {
@@ -814,123 +816,164 @@ namespace EM.Entities.Repositories
         #region Merge Tags
 
         //DEVNOTE: The caller of this method is reponsible to have the oracle connection in open state and disposing it once done.
-        //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument, kept in close to original. 
+        //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
         public Document GetMergedDocument(string returnType, Document document, string grantType,
          int grantId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             var conn = context.Database.Connection as OracleConnection;
-            if(conn.State == 0)
+            if (conn.State == 0)
             {
                 conn.Open();
             }
 
-                _communicationRepository.GenerateGrantMergeTable(returnType, grantType, grantId, companyId);
-                var documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
-                var documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+            _communicationRepository.GenerateGrantMergeTable(returnType, grantType, grantId, companyId);
+            var documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+            var documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
 
-                var dt = new DataTable();
+            var dt = new DataTable();
 
-                using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+            using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+            {
+                using (var reader = cmd.ExecuteReader())
                 {
-                    using (var reader = cmd.ExecuteReader())
+                    if (reader.HasRows)
                     {
-                        if (reader.HasRows)
-                        {
-                            dt.Load(reader);
-                        }
-                        reader.Close();
+                        dt.Load(reader);
                     }
+                    reader.Close();
                 }
+            }
 
-                foreach (DataRow row in dt.Rows)
+            foreach (DataRow row in dt.Rows)
+            {
+                row[1] = row[1].ToString().Trim();
+            }
+
+            if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
+            {
+                using (var memStream = new MemoryStream(document.Data))
                 {
-                    row[1] = row[1].ToString().Trim();
-                }
-
-                if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
-                {
-                    using (var memStream = new MemoryStream(document.Data))
-                    {
-                        WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
-
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            var searchTag = documentMergeInfo.BeginMarker +
-                                            documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
-                                            documentMergeInfo.EndMarker;
-                            wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
-                        }
-
-                        //replacement tags from library 
-                        foreach(KeyValuePair<string, string> tag in signatureReplacementTags)
-                        {
-                            var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                            wordDocument.Replace(searchTag, tag.Value, false, false);
-
-                            TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
-                            foreach (TextSelection textSelection in textSelections)
-                            {
-                                //Gets the found text as single text range and sets highlight color
-                                WTextRange textRange = textSelection.GetAsOneRange();
-                                textRange.CharacterFormat.TextColor = Color.Transparent;
-                            }
-                        }
-
-                        var stream = new MemoryStream();
-                        wordDocument.Save(stream, FormatType.Docx);
-
-                        if (returnType == "Word")
-                        {
-                            using (var reader = new StreamReader(stream))
-                            {
-                                reader.BaseStream.CopyTo(stream);
-                                document.Data = stream.ToArray();
-                                return document;
-                            }
-                        }
-                        else if (returnType == "PDF")
-                        {
-                            DocToPDFConverter converter = new DocToPDFConverter();
-                            PdfDocument pdfDocument = converter.ConvertToPDF(wordDocument);
-                            var PDFStream = new MemoryStream();
-                            pdfDocument.Save(PDFStream);
-
-                            pdfDocument.Close(true);
-
-                            wordDocument.Close();
-                            using (StreamReader sr = new StreamReader(PDFStream))
-                            {
-                                sr.BaseStream.CopyTo(PDFStream);
-                                document.Data = PDFStream.ToArray();
-                                return document;
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    // create merged document with HTML 
-                    var MergeDoc = "";
-                    foreach (var x in document.Data)
-                    {
-                        MergeDoc += (char)x;
-                    }
+                    WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
 
                     foreach (DataRow row in dt.Rows)
                     {
-                        var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
-                        MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
+                        var searchTag = documentMergeInfo.BeginMarker +
+                                        documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
+                                        documentMergeInfo.EndMarker;
+                        wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
                     }
+
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                     {
                         var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                        MergeDoc = MergeDoc.Replace(searchTag, tag.Value);
+                        wordDocument.Replace(searchTag, tag.Value, false, false);
+
+                        //Make all signature tag types blend with background
+                        TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
+                        foreach (TextSelection textSelection in textSelections)
+                        {
+                            //Gets the found text as single text range and sets highlight color
+                            WTextRange textRange = textSelection.GetAsOneRange();
+                            textRange.CharacterFormat.TextColor = Color.Transparent;
+                        }
                     }
 
-                document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                    var stream = new MemoryStream();
+                    wordDocument.Save(stream, FormatType.Docx);
+
+                    if (returnType == "Word")
+                    {
+                        using (var reader = new StreamReader(stream))
+                        {
+                            reader.BaseStream.CopyTo(stream);
+                            document.Data = stream.ToArray();
+                            return document;
+                        }
+                    }
+                    else if (returnType == "PDF")
+                    {
+                        document.Data = ConvertWordToPdf(wordDocument);
+                        wordDocument.Close();
+                        return document;
+                    }
                 }
-                return document;
+            }
+            else if(document.ContentType.Contains("html"))
+            {
+                // create merged document with HTML 
+                var MergeDoc = "";
+                foreach (var x in document.Data)
+                {
+                    MergeDoc += (char)x;
+                }
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
+                    MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
+                }
+
+                //replacement tags from library 
+                foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                {
+                    var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                    MergeDoc = MergeDoc.Replace(searchTag, tag.Value);
+                }
+
+                if (returnType.ToUpper() == "HTML")
+                {
+                    document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                }
+                else if (returnType.ToUpper() == "PDF")
+                {
+                    document.Data = ConvertHtmlToPdf(MergeDoc);
+                }
+            }
+            return document;
+        }
+
+        private byte[] ConvertHtmlToPdf(string html)
+        {
+            HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.WebKit);
+
+            WebKitConverterSettings settings = new WebKitConverterSettings();
+
+            //Set WebKit path   TODO(Dheeraj): Replace with nuget package source
+            settings.WebKitPath = @"C:/Users/dmaddini/Desktop/QtBinaries/";
+
+            //Assign WebKit settings to HTML converter
+            htmlConverter.ConverterSettings = settings;
+
+            //Convert HTML string to PDF
+            PdfDocument document = htmlConverter.Convert(html, "");
+
+            var PDFStream = new MemoryStream();
+            document.Save(PDFStream);
+
+            document.Close(true);
+
+            using (StreamReader sr = new StreamReader(PDFStream))
+            {
+                sr.BaseStream.CopyTo(PDFStream);
+                return PDFStream.ToArray();
+            }
+        }
+
+        private byte[] ConvertWordToPdf(WordDocument wordDocument)
+        {
+            DocToPDFConverter converter = new DocToPDFConverter();
+            PdfDocument pdfDocument = converter.ConvertToPDF(wordDocument);
+            var PDFStream = new MemoryStream();
+            pdfDocument.Save(PDFStream);
+
+            pdfDocument.Close(true);
+
+            using (StreamReader sr = new StreamReader(PDFStream))
+            {
+                sr.BaseStream.CopyTo(PDFStream);
+                return PDFStream.ToArray();
+            }
         }
         #endregion
         #region private
