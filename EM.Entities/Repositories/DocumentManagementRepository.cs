@@ -946,7 +946,7 @@ namespace EM.Entities.Repositories
             WebKitConverterSettings settings = new WebKitConverterSettings();
 
             //Set WebKit path   TODO(Dheeraj): Replace with nuget package source
-            settings.WebKitPath = @"C:/Users/dmaddini/Desktop/QtBinaries/";
+            settings.WebKitPath = @"\bin\QtLibraries";
 
             //Assign WebKit settings to HTML converter
             htmlConverter.ConverterSettings = settings;
