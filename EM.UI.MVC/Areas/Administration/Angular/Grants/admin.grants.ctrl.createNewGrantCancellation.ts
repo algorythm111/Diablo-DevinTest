@@ -62,6 +62,12 @@
 
                 var isOption = vm.baseType() === vm.constants.baseGrantType.option || vm.baseType() === vm.constants.baseGrantType.perfOption;
 
+                vm.grantService.grant.repurchases.forEach(x => {
+                    if (!vm.cancellation.repurchaseLatestDate || vm.cancellation.repurchaseLatestDate < new Date(x.repurchasedate)) {
+                        vm.cancellation.repurchaseLatestDate = new Date(x.repurchasedate);
+                    }
+                });
+
                 //modify vesting segments with new column
                 vm.cancellation.vestingSegments.forEach(function(item) {
 
@@ -77,7 +83,7 @@
                     if (isOption) {
                         item.disabled = availableShares <= 0;
                     } else {
-                        item.disabled = item.processed || item.vestDate < vm.cancellation.cancellationDate;
+                        item.disabled = item.processed || item.vestDate < vm.cancellation.cancellationDate || item.vestDate <= vm.cancellation.repurchaseLatestDate;
                     }
 
 
@@ -201,6 +207,13 @@
                 if (!effectiveDateCheck && cancellationDate < vm.cancellation.vestingAsOfdate) {
                     alert.type = 'danger';
                     alert.message = 'Cancellation date should be greater than or equal to Vesting schedule as of date.';
+                    uiAlertsService.addNewAlert(alert);
+                    return;
+                }
+
+                if (!effectiveDateCheck && cancellationDate <= vm.cancellation.repurchaseLatestDate) {
+                    alert.type = 'danger';
+                    alert.message = 'Cancellation date should be greater than Repurchase date.';
                     uiAlertsService.addNewAlert(alert);
                     return;
                 }
