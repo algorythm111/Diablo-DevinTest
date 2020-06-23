@@ -20,6 +20,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
+using EM.Services;
 using EM.Services.Providers;
 using EM.Tests.Helpers;
 using SimpleInjector;
@@ -263,6 +264,8 @@ namespace EM.Tests
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             container.Register<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>(Lifestyle.Scoped);
             container.Register<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>(Lifestyle.Singleton);
+
+            container.Register(typeof(ILog<>), typeof(Log4NetAdapter<>), Lifestyle.Singleton);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
