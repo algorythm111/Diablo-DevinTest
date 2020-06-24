@@ -936,6 +936,7 @@ namespace EM.Entities.Repositories
                 //replacement tags from library 
                 foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                 {
+                    //Giving the tag a white span so it becomes transparent
                     var replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
                     var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
                     MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
