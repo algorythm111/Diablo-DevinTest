@@ -40,7 +40,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = "The description 1",
                     LinkedType = RecipientDynamicType.LinkedCompanyContacts,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 170,
                     TotalErrors = 40,
@@ -59,7 +58,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = "The description 2",
                     LinkedType = RecipientDynamicType.LinkedCompanyContacts,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 170,
                     TotalErrors = 40,
@@ -78,7 +76,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = "The description 2",
                     LinkedType = RecipientDynamicType.LinkedCompanyContacts,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 170,
                     TotalErrors = 40,
@@ -104,7 +101,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     CompanyId = 11,
                     PublicToParticipantPortal = true,
                     LinkedType = RecipientDynamicType.LinkedDistributionGroups,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 80,
                     TotalErrors = 0,
@@ -123,7 +119,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     CompanyId = 11,
                     PublicToParticipantPortal = true,
                     LinkedType = RecipientDynamicType.LinkedEquityHolders,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 0,
                     TotalEnvelopes = 60,
                     TotalErrors = 0,
@@ -142,7 +137,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     CompanyId = 11,
                     PublicToParticipantPortal = true,
                     LinkedType = RecipientDynamicType.LinkedGrantPackageCodes,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 0,
                     TotalEnvelopes = 70,
                     TotalErrors = 0,
@@ -784,65 +778,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
-                        TestName = "TemplateDocumentCounts 1",
-                        PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"2"},
-                        Data = new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TemplateDocumentCounts = 0},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TemplateDocumentCounts = 2},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TemplateDocumentCounts = 4},
-                        },
-                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TemplateDocumentCounts = 2},
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.PackageDtoQuery>()
-                    {
-                        TestName = "TemplateDocumentCounts 2",
-                        PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"3"},
-                        Data = new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TemplateDocumentCounts = 0},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TemplateDocumentCounts = 2},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TemplateDocumentCounts = 4},
-                        },
-                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.PackageDtoQuery>()
-                    {
-                        TestName = "TemplateDocumentCounts 3",
-                        PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"a"},
-                        Data = new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TemplateDocumentCounts = 0},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TemplateDocumentCounts = 2},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TemplateDocumentCounts = 4},
-                        },
-                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TemplateDocumentCounts = 0},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TemplateDocumentCounts = 2},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TemplateDocumentCounts = 4},
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.PackageDtoQuery>()
-                    {
                         TestName = "TotalCompleted 1",
                         PropertyName = nameof(PackageDTO.TotalCompleted).FormatCamelCase(),
                         PropertyValues = new List<string>(){"2"},
@@ -855,24 +790,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalCompleted = 2},
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.PackageDtoQuery>()
-                    {
-                        TestName = "TotalCompleted 2",
-                        PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"3"},
-                        Data = new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalCompleted = 0},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalCompleted = 2},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalCompleted = 4},
-                        },
-                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
-                        {
                         }
                     }
                 };
@@ -932,27 +849,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.PackageDtoQuery>()
-                    {
-                        TestName = "TotalErrors 3",
-                        PropertyName = nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"a"},
-                        Data = new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalErrors = 0},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalErrors = 2},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalErrors = 4},
-                        },
-                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
-                        {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalErrors = 0},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalErrors = 2},
-                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalErrors = 4},
                         }
                     }
                 };
@@ -1024,7 +920,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = "The description 1",
                     LinkedType = RecipientDynamicType.LinkedCompanyContacts,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 170,
                     TotalErrors = 40,
@@ -1041,7 +936,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = "The description 2",
                     LinkedType = RecipientDynamicType.LinkedCompanyContacts,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 170,
                     TotalErrors = 40,
@@ -1058,7 +952,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = "The description 2",
                     LinkedType = RecipientDynamicType.LinkedCompanyContacts,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 170,
                     TotalErrors = 40,
@@ -1080,7 +973,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = "The name 2",
                     CompanyId = 11,
                     LinkedType = RecipientDynamicType.LinkedDistributionGroups,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 20,
                     TotalEnvelopes = 80,
                     TotalErrors = 0,
@@ -1097,7 +989,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = "The name 2",
                     CompanyId = 11,
                     LinkedType = RecipientDynamicType.LinkedEquityHolders,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 0,
                     TotalEnvelopes = 60,
                     TotalErrors = 0,
@@ -1114,7 +1005,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = "The name 2",
                     CompanyId = 11,
                     LinkedType = RecipientDynamicType.LinkedGrantPackageCodes,
-                    TemplateDocumentsCount = 10,
                     TotalCompleted = 0,
                     TotalEnvelopes = 70,
                     TotalErrors = 0,
@@ -1354,8 +1244,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [InlineData(nameof(PackageDTO.PackageType), true)]
             [InlineData(nameof(PackageDTO.Status), false)]
             [InlineData(nameof(PackageDTO.Status), true)]
-            [InlineData(nameof(PackageDTO.TemplateDocumentCounts), false)]
-            [InlineData(nameof(PackageDTO.TemplateDocumentCounts), true)]
             [InlineData(nameof(PackageDTO.TotalCompleted), false)]
             [InlineData(nameof(PackageDTO.TotalCompleted), true)]
             [InlineData(nameof(PackageDTO.TotalErrors), false)]
@@ -1419,10 +1307,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery(){Id = 35, Status = PackageStatus.Released },
                     new DocumentManagementService.PackageDtoQuery(){Id = 36, Status = PackageStatus.PendingRelease },
 
-                    new DocumentManagementService.PackageDtoQuery(){Id = 37, TemplateDocumentCounts = 1},
-                    new DocumentManagementService.PackageDtoQuery(){Id = 38, TemplateDocumentCounts = 3},
-                    new DocumentManagementService.PackageDtoQuery(){Id = 39, TemplateDocumentCounts = 0},
-
                     new DocumentManagementService.PackageDtoQuery(){Id = 40, TotalCompleted = 1},
                     new DocumentManagementService.PackageDtoQuery(){Id = 41, TotalCompleted = 3},
                     new DocumentManagementService.PackageDtoQuery(){Id = 42, TotalCompleted = 0},
@@ -1485,13 +1369,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         sorted.Should().BeInDescendingOrder(s => s.Status);
                     else
                         sorted.Should().BeInAscendingOrder(s => s.Status);
-                }
-                else if (sortDTO.SortColumn == nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase())
-                {
-                    if (sortDTO.SortDescending)
-                        sorted.Should().BeInDescendingOrder(s => s.TemplateDocumentCounts);
-                    else
-                        sorted.Should().BeInAscendingOrder(s => s.TemplateDocumentCounts);
                 }
                 else if (sortDTO.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
                 {
@@ -3342,7 +3219,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = packageQuery.Name,
                     PackageType = PackageType.Distribution,
                     Status =  packageStatus,
-                    TemplateDocumentCounts = packageQuery.TemplateDocumentsCount,
                     TotalCompleted = packageQuery.TotalCompleted,
                     TotalErrors = packageQuery.TotalErrors,
                     TotalReleased = packageQuery.TotalReleased,
@@ -3368,7 +3244,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = packageQuery.Name,
                     PackageType = packageType,
                     Status = packageQuery.TotalReleased > 0 ? PackageStatus.Released : PackageStatus.PendingRelease,
-                    TemplateDocumentCounts = packageQuery.TemplateDocumentsCount,
                     TotalCompleted = packageQuery.TotalCompleted,
                     TotalErrors = packageQuery.TotalErrors,
                     TotalReleased = packageQuery.TotalReleased,

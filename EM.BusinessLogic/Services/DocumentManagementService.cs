@@ -670,7 +670,6 @@ namespace EM.BusinessLogic.Services
                 PackageType = PackageType.Distribution,
                 Status = d.EffectiveDate != null ? d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released :
                     d.TotalEnvelopes > d.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease,
-                TemplateDocumentCounts = d.TemplateDocumentsCount,
                 TotalCompleted = d.TotalCompleted,
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,
@@ -693,7 +692,6 @@ namespace EM.BusinessLogic.Services
                 Name = d.Name,
                 PackageType = packageType,
                 Status = d.TotalReleased > 0 ? PackageStatus.Released : PackageStatus.PendingRelease,
-                TemplateDocumentCounts = d.TemplateDocumentsCount,
                 TotalCompleted = d.TotalCompleted,
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,
@@ -741,12 +739,6 @@ namespace EM.BusinessLogic.Services
                         .Select(t => _packageStatusLookup.Value[t])
                         .ToList();
                     yield return dto => status.Contains(dto.Status);
-                }
-                if (filter.TryGetValue(nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(), out List<string> docCount) &&
-                    docCount.Any() &&
-                    int.TryParse(docCount.First(), out int count))
-                {
-                    yield return dto => dto.TemplateDocumentCounts == count;
                 }
                 if (filter.TryGetValue(nameof(PackageDTO.TotalCompleted).FormatCamelCase(), out List<string> completedCounts) &&
                     completedCounts.Any() &&
@@ -802,10 +794,6 @@ namespace EM.BusinessLogic.Services
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(p => p.Status) : q.OrderBy(p => p.Status);
             }
-            if (sortDto.SortColumn == nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TemplateDocumentCounts) : q.OrderBy(p => p.TemplateDocumentCounts);
-            }
             if (sortDto.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalCompleted) : q.OrderBy(p => p.TotalCompleted);
@@ -839,7 +827,6 @@ namespace EM.BusinessLogic.Services
                 Name = package.Name,
                 PackageType = package.PackageType.ToString(),
                 Status = package.Status.ToString(),
-                TemplateDocumentCounts = package.TemplateDocumentCounts,
                 TotalCompleted = package.TotalCompleted,
                 TotalErrors = package.TotalErrors,
                 TotalReleased = package.TotalReleased,
@@ -890,7 +877,6 @@ namespace EM.BusinessLogic.Services
             public string Name { get; set; }
             public PackageType PackageType { get; set; }
             public PackageStatus Status { get; set; }
-            public int TemplateDocumentCounts { get; set; }
             public int TotalCompleted { get; set; }
             public int TotalErrors { get; set; }
             public int TotalReleased { get; set; }

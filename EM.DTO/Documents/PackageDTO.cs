@@ -11,7 +11,6 @@ namespace EM.DTO.Documents
         public int TotalCompleted { get; set; }
         public int TotalReleased { get; set; }
         public string LinkedType { get; set; }
-        public int TemplateDocumentCounts { get; set; }
         public int TotalErrors { get; set; }
         public int TotalEnvelopeCount{ get; set; }
     }

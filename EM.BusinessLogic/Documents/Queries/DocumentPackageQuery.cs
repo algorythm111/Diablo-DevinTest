@@ -15,7 +15,6 @@ namespace EM.BusinessLogic.Documents.Queries
         public DateTime LastModDateTime { get; set; }
         public int LastModUserId { get; set; }
         public string Name { get; set; }
-        public int TemplateDocumentsCount { get; set; }
         public int TotalCompleted { get; set; }
         public int TotalErrors { get; set; }
         public int TotalReleased { get; set; }
