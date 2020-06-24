@@ -575,7 +575,7 @@ namespace EM.Services.Controllers
                                           new Dictionary<string, List<string>>();
 
                 var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
-                                       new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true};
+                                       new SortDTO {SortColumn = "LASTMODDATETIME", SortDescending = true};
 
                 // validate paging inputs
                 var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
