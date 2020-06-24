@@ -15,12 +15,12 @@
             $confirm: IConfirmFactory,
             grantConstants: IGrantConstants) {
 
-            var vm = this;
+            let vm = this;
             vm.grantService = grantService;
             vm.constants = grantConstants;
             vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
-            vm.baseType = function() {
+            vm.baseType = () => {
                 let optionTypes = [
                     grantConstants.awardOrSecurityType.iso,
                     grantConstants.awardOrSecurityType.nqso,
@@ -45,20 +45,20 @@
                     grantConstants.awardOrSecurityType.cpsum
                 ];
 
-                let isTimeBasedPIU = (grant: any): boolean => {
+                const isTimeBasedPiu = (grant: any): boolean => {
                     return grant.awardType === "PIU" && grant.piuVestingType === "Time Based";
                 }
 
-                let isPerformanceBasedPIU = (grant: any): boolean => {
+                const isPerformanceBasedPiu = (grant: any): boolean => {
                     return grant.awardType === "PIU" && grant.piuVestingType === "Performance Based";
                 }
 
-                if (optionTypes.indexOf(vm.grantService.grant.awardType) >= 0) {
-                    return vm.constants.baseGrantType.option;
-                } else if (awardTypes.indexOf(vm.grantService.grant.awardType) >= 0 || isTimeBasedPIU(vm.grantService.grant)) {
-                    return vm.constants.baseGrantType.award;
-                } else if (perfAwardTypes.indexOf(vm.grantService.grant.awardType) >= 0 || isPerformanceBasedPIU(vm.grantService.grant)) {
-                    return vm.constants.baseGrantType.perfAward;
+                if (optionTypes.indexOf(this.grantService.grant.awardType) >= 0) {
+                    return this.constants.baseGrantType.option;
+                } else if (awardTypes.indexOf(this.grantService.grant.awardType) >= 0 || isTimeBasedPiu(this.grantService.grant)) {
+                    return this.constants.baseGrantType.award;
+                } else if (perfAwardTypes.indexOf(this.grantService.grant.awardType) >= 0 || isPerformanceBasedPiu(this.grantService.grant)) {
+                    return this.constants.baseGrantType.perfAward;
                 } else {
                     return 'unknown';
                 }
@@ -72,7 +72,7 @@
             };
 
 
-            var optionsColDef: uiGrid.IColumnDef[] = [
+            const optionsColDef: uiGrid.IColumnDef[] = [
                 {
                     field: "vestDateForCancelledShares", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
                 },
@@ -99,7 +99,7 @@
                 }
             ];
 
-            var awardsColDef: uiGrid.IColumnDef[] = [
+            let awardsColDef: uiGrid.IColumnDef[] = [
                 {
                     field: "vestDateForCancelledShares", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
                 },
@@ -133,202 +133,187 @@
 
             vm.toggleAllText = "Collapse All";
 
-            vm.toggleAll = function() {
-                if (vm.toggleAllText === "Collapse All") {
-                    vm.infoSection.open = vm.detailSection.open = false;
-                    vm.toggleAllText = "Expand All";
+            vm.toggleAll = () => {
+                if (this.toggleAllText === "Collapse All") {
+                    this.infoSection.open = this.detailSection.open = false;
+                    this.toggleAllText = "Expand All";
                 } else {
-                    vm.infoSection.open = vm.detailSection.open = true;
-                    vm.toggleAllText = "Collapse All";
+                    this.infoSection.open = this.detailSection.open = true;
+                    this.toggleAllText = "Collapse All";
                 }
             };
 
-            vm.onClickOfCancellationRow = function(rowEntity) {
+            vm.onClickOfCancellationRow = rowEntity => {
                 uiAlertsService.clearAlerts();
 
-                var cancellationDetail = window.angular.copy(rowEntity);
+                let cancellationDetail = window.angular.copy(rowEntity);
                 cancellationDetail.vestDate = new Date(cancellationDetail.vestDateForCancelledShares);
-                var modalPromise = $uibModal.open({
+                let modalPromise = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Grants/admin.grants.modal.edit.cancellation.detail.html",
                     controller: "adminGrantsUpdateCancellationDetailsController",
                     controllerAs: 'ctrl',
                     size: 'sm',
                     resolve: {
-                        cancellationInfo: function() {
+                        cancellationInfo: () => {
                             return {
-                                id: vm.grantService.grant.id,
-                                baseType: vm.baseType(),
+                                id: this.grantService.grant.id,
+                                baseType: this.baseType(),
                                 cancellationDetail: cancellationDetail
                             };
                         }
                     }
                 });
 
-                modalPromise.result.then(function(cancellationInfo) {
-                    vm.grantService.isInitialized.initialized = false;
-                    var simpleCancellationDto = {
+                modalPromise.result.then(cancellationInfo => {
+                    this.grantService.isInitialized.initialized = false;
+                    const simpleCancellationDto = {
                         id: cancellationInfo.cancellationDetail.id,
                         cancellationDate: cancellationInfo.cancellationDetail.cancellationDate,
                         clientSequenceNumber: cancellationInfo.cancellationDetail.clientSequenceNumber,
                         effectiveDate: cancellationInfo.cancellationDetail.effectiveDate
                     };
-                    vm.saveCancellationDetailChanges(simpleCancellationDto);
+                    this.saveCancellationDetailChanges(simpleCancellationDto);
                 });
             };
 
             // update peer group profile
-            vm.saveCancellationDetailChanges = function(simpleCancellationDto) {
+            vm.saveCancellationDetailChanges = simpleCancellationDto => {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavingAlert();
 
-                var savePromise;
-                if (vm.constants.baseGrantType.award === vm.baseType()) {
-                    savePromise = vm.grantService.updateAwardCancellationDetails(vm.grantService.grant.id, simpleCancellationDto);
-                } else if (vm.constants.baseGrantType.perfAward === vm.baseType()) {
-                    savePromise = vm.grantService.updatePerformanceRsCancellationDetails(vm.grantService.grant.id, simpleCancellationDto);
+                let savePromise;
+                if (this.constants.baseGrantType.award === this.baseType()) {
+                    savePromise = this.grantService.updateAwardCancellationDetails(this.grantService.grant.id, simpleCancellationDto);
+                } else if (this.constants.baseGrantType.perfAward === this.baseType()) {
+                    savePromise = this.grantService.updatePerformanceRsCancellationDetails(this.grantService.grant.id, simpleCancellationDto);
                 } else {
-                    savePromise = vm.grantService.updateOptionCancellationDetails(vm.grantService.grant.id, simpleCancellationDto);
+                    savePromise = this.grantService.updateOptionCancellationDetails(this.grantService.grant.id, simpleCancellationDto);
                 }
 
-                savePromise.then(function(result) {
+                savePromise.then(result => {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
                         $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                     }
                 });
-                savePromise.catch(function(err) {
+                savePromise.catch(err => {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
-                    vm.grantService.isInitialized.initialized = true;
+                    this.grantService.isInitialized.initialized = true;
                 });
             };
 
-            vm.deleteCancellations = function() {
-                $confirm({ text: 'Selected ' + vm.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.' }, { size: 'sm' })
-                    .then(function() {
-                        vm.grantService.isInitialized.initialized = false;
+            vm.deleteCancellations = () => {
+                $confirm({ text: 'Selected ' + this.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.' }, { size: 'sm' })
+                    .then(() => {
+                        this.grantService.isInitialized.initialized = false;
                         uiAlertsService.clearAlerts();
                         uiAlertsService.addNewAlert({
                             type: 'info',
-                            message: 'Deleting ' + vm.selectedCancellations.length + ' cancellations records.'
+                            message: 'Deleting ' + this.selectedCancellations.length + ' cancellations records.'
                         });
 
-                        var promises = [];
-                        vm.selectedCancellations.forEach(function(cancellation) {
-                            if (vm.constants.baseGrantType.award === vm.baseType()) {
-                                promises.push(vm.grantService.deleteAwardCancellations(vm.grantService.grant.id,
-                                    cancellation.id));
-                            } else if (vm.constants.baseGrantType.perfAward === vm.baseType()) {
-                                promises.push(vm.grantService.deletePerformanceAwardCancellations(vm.grantService.grant.id,
-                                    cancellation.id));
+                        let promises = [];
+                        this.selectedCancellations.forEach(cancellation => {
+                            if (this.constants.baseGrantType.award === this.baseType()) {
+                                promises.push(this.grantService.deleteAwardCancellations(this.grantService.grant.id, cancellation.id));
+                            } else if (this.constants.baseGrantType.perfAward === this.baseType()) {
+                                promises.push(this.grantService.deletePerformanceAwardCancellations(this.grantService.grant.id, cancellation.id));
                             } else {
-                                promises.push(vm.grantService.deleteOptionCancellations(vm.grantService.grant.id,
-                                    cancellation.id));
+                                promises.push(this.grantService.deleteOptionCancellations(this.grantService.grant.id, cancellation.id));
                             }
                         });
 
-                        $q.all(promises).then(function(results) {
-                            var successfulCount = 0;
-                            var warnings = [];
-                            results.forEach(function(result) {
-                                if (result.successfulWithWarnings) {
-                                    warnings = warnings.concat(result.warnings);
-                                } else if (result.successful) {
-                                    successfulCount += 1;
-                                }
-                            });
-
-                            uiAlertsService.clearAlerts();
-                            if (successfulCount === vm.selectedCancellations.length) {
-                                uiAlertsService.addNewAlert({
-                                    type: 'success',
-                                    message: 'Deleted ' + successfulCount + ' cancellation(s).'
-                                });
-                            } else if (warnings.length > 0) {
-
-                                uiAlertsService.addNewAlert({
-                                    type: 'danger',
-                                    message: 'Error deleting some or all the cancellation(s). Please see the warnings below.'
+                        $q.all(promises).then(results => {
+                                let successfulCount = 0;
+                                let warnings = [];
+                                results.forEach(result => {
+                                    if (result.successfulWithWarnings) {
+                                        warnings = warnings.concat(result.warnings);
+                                    } else if (result.successful) {
+                                        successfulCount += 1;
+                                    }
                                 });
 
-                                warnings.forEach(function(warning) {
+                                uiAlertsService.clearAlerts();
+                                if (successfulCount === this.selectedCancellations.length) {
                                     uiAlertsService.addNewAlert({
-                                        type: 'warning',
-                                        message: warning
+                                        type: 'success',
+                                        message: 'Deleted ' + successfulCount + ' cancellation(s).'
                                     });
-                                });
+                                } else if (warnings.length > 0) {
 
-                            } else {
-                                uiAlertsService.addNewAlert({
-                                    type: 'danger',
-                                    message: 'Error deleting cancellation(s).'
-                                });
-                            }
+                                    uiAlertsService.addNewAlert({
+                                        type: 'danger',
+                                        message: 'Error deleting some or all the cancellation(s). Please see the warnings below.'
+                                    });
+
+                                    warnings.forEach(warning => {
+                                        uiAlertsService.addNewAlert({
+                                            type: 'warning',
+                                            message: warning
+                                        });
+                                    });
+
+                                } else {
+                                    uiAlertsService.addNewAlert({
+                                        type: 'danger',
+                                        message: 'Error deleting cancellation(s).'
+                                    });
+                                }
 
 
-                            $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
-                        },
-                            function(err) {
+                                $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                            },
+                            err => {
                                 uiAlertsService.clearAlerts();
                                 uiAlertsService.createErrorAlert(err);
-                                vm.grantService.isInitialized.initialized = true;
+                                this.grantService.isInitialized.initialized = true;
                             });
                     });
             };
 
 
-            var openCancellationInput = function() {
+            const openCancellationInput = () => {
                 uiAlertsService.clearAlerts();
 
                 if (['unknown'].indexOf(vm.baseType()) > -1) {
-                    var modalInstance = $uibModal.open({
+                    const modalInstance = $uibModal.open({
                         templateUrl:
                             "/em/Areas/Administration/Angular/Grants/admin.grants.tmpl.createGrantCancellation.html",
                         controller: "adminCreateGrantsCancellationsController",
                         controllerAs: 'ctrl',
                         size: 'sm',
                         resolve: {
-                            cancellationInfo: function() {
-                                return {
-                                    id: vm.grantService.grant.id,
-                                    baseType: vm.baseType()
-                                };
-                            }
+                            cancellationInfo: () => ({
+                                id: vm.grantService.grant.id,
+                                baseType: vm.baseType()
+                            })
                         }
                     });
 
-                    modalInstance.result.then(function(cancellation) {
+                    modalInstance.result.then(cancellation => {
                         vm.grantService.isInitialized.initialized = false;
-                        var alert: IAlert = {
+                        let alert: IAlert = {
                             type: "info",
                             message: "Cancelling grant..."
                         };
                         uiAlertsService.addNewAlert(alert);
 
-                        var cancelPromise: ng.IPromise<ISaveResult>;
+                        let cancelPromise: ng.IPromise<ISaveResult>;
                         if (['ISO', 'NQSO', 'SSAR', 'CSAR'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                            cancelPromise =
-                                vm.grantService.cancelOptions(grantService.grant.id, cancellation.cancellationDate);
+                            cancelPromise = vm.grantService.cancelOptions(grantService.grant.id, cancellation.cancellationDate);
                         } else if (['RSU', 'RSA', 'RSP', 'CRSU'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                            cancelPromise = vm.grantService.cancelRestrictedAwards(vm.grantService.grant.id,
-                                cancellation.sharesCancelled,
-                                cancellation.cancellationDate);
-
-                        } else if (['PSUM', 'PSUB', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM'].indexOf(vm.grantService.grant
-                            .awardType) >=
-                            0) {
-                            cancelPromise = vm.grantService.cancelPerformanceAwards(vm.grantService.grant.id,
-                                cancellation.sharesCancelled,
-                                cancellation.cancellationDate);
+                            cancelPromise = vm.grantService.cancelRestrictedAwards(vm.grantService.grant.id, cancellation.sharesCancelled, cancellation.cancellationDate);
+                        } else if (['PSUM', 'PSUB', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM'].indexOf(vm.grantService.grant.awardType) >= 0) {
+                            cancelPromise = vm.grantService.cancelPerformanceAwards(vm.grantService.grant.id, cancellation.sharesCancelled, cancellation.cancellationDate);
                         } else if (['PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                            cancelPromise =
-                                vm.grantService.cancelPerformanceOptions(vm.grantService.grant.id,
-                                    cancellation.cancellationDate);
+                            cancelPromise = vm.grantService.cancelPerformanceOptions(vm.grantService.grant.id, cancellation.cancellationDate);
                         }
 
-                        cancelPromise.then(function(resp) {
+                        cancelPromise.then(resp => {
                             uiAlertsService.clearAlerts();
                             if (!resp.successful) {
                                 uiAlertsService.createErrorAlert(resp.errors[0]);
@@ -344,7 +329,7 @@
                             $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                         });
 
-                        cancelPromise.catch(function(err) {
+                        cancelPromise.catch(err => {
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(err);
                             vm.grantService.isInitialized.initialized = true;
@@ -355,35 +340,35 @@
                 }
             };
 
-            vm.createNewCancellation = function() {
-                if (vm.baseType() === 'option' && vm.grantService.grant.awardType === 'ISO') {
-                    vm.grantService.isInitialized.initialized = false;
-                    var isValidPromise = vm.grantService.validateIso422d(vm.grantService.grant.id);
-                    isValidPromise.then(function(result) {
+            vm.createNewCancellation = () => {
+                if (this.baseType() === 'option' && this.grantService.grant.awardType === 'ISO') {
+                    this.grantService.isInitialized.initialized = false;
+                    const isValidPromise = this.grantService.validateIso422d(this.grantService.grant.id);
+                    isValidPromise.then(result => {
                         uiAlertsService.clearAlerts();
                         if (result) {
                             if (result.value) {
-                                vm.showWarningForIso422NonCompliance();
+                                this.showWarningForIso422NonCompliance();
                             } else {
-                                vm.grantService.isInitialized.initialized = true;
+                                this.grantService.isInitialized.initialized = true;
                                 openCancellationInput();
                             }
                         }
                     });
-                    isValidPromise.catch(function(err) {
+                    isValidPromise.catch(err => {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                     });
-                    isValidPromise.finally(function() {
-                        vm.grantService.isInitialized.initialized = true;
+                    isValidPromise.finally(() => {
+                        this.grantService.isInitialized.initialized = true;
                     });
                 } else {
                     openCancellationInput();
                 }
             };
 
-            vm.showWarningForIso422NonCompliance = function() {
-                if (vm.baseType() === 'option' && vm.grantService.grant.awardType === 'ISO') {
+            vm.showWarningForIso422NonCompliance = () => {
+                if (this.baseType() === 'option' && this.grantService.grant.awardType === 'ISO') {
                     $uibModal.open({
                         templateUrl:
                             '/em/Areas/Administration/Angular/Grants/admin.grants.modal.warningForIso422Cancellation.html',
@@ -394,34 +379,38 @@
                 }
             };
 
-            var initializeCancellationDetails = function() {
-                if (!angular.isUndefined(vm.grantService.grant.cancellations) && vm.grantService.grant.cancellations.length > 0) {
-                    if (vm.baseType() === vm.constants.baseGrantType.award) {
-                        vm.grantService.grant.cancellations.forEach(function(item) {
-                            var segments = [];
+            const initializeCancellationDetails = () => {
+                if (!angular.isUndefined(this.grantService.grant.cancellations) && this.grantService.grant.cancellations.length > 0) {
 
-                            vm.grantService.grant.vestingSchedules.forEach(function(schedule) {
-                                schedule.vestingSegments.forEach(function(segment) {
+                    const isRepurchase = this.grantService.grant.repurchases && this.grantService.grant.repurchases.length > 0;
+                    const maxRepurchaseDate = new Date(Math.max(...this.grantService.grant.repurchases.map(repurchase => new Date(repurchase.repurchasedate))));
+
+                    if (this.baseType() === this.constants.baseGrantType.award) {
+                        this.grantService.grant.cancellations.forEach(item => {
+                            let segments = [];
+
+                            this.grantService.grant.vestingSchedules.forEach(schedule => {
+                                schedule.vestingSegments.forEach(segment => {
                                     segments.push(segment);
                                 });
                             });
-                            item.isEventTrue = segments.filter(function(segment) {
-                                return segment.processed && segment.vestDate === item.vestDateForCancelledShares;
-                            }).length >
-                                0;
+                            item.isEventTrue = segments.filter(segment => segment.processed && segment.vestDate === item.vestDateForCancelledShares).length > 0;
+                            debugger;
+                            if (!item.isEventTrue && isRepurchase) {
+                                const vestDateToCompare = new Date(item.vestDateForCancelledShares);
+                                item.isEventTrue = vestDateToCompare <= maxRepurchaseDate;
+                            }
                         });
-                    } else if (vm.baseType() === vm.constants.baseGrantType.perfAward || (vm.baseType() === vm.constants.baseGrantType.option && vm.grantService.grant.awardType === 'PNQ')) {
-                        var cycles;
-                        if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0 ||
-                            (vm.grantService.grant.awardType === 'PIU' && vm.grantService.grant.performanceAwardType === 'Banking')) {
+                    } else if (this.baseType() === this.constants.baseGrantType.perfAward || (this.baseType() === this.constants.baseGrantType.option && this.grantService.grant.awardType === 'PNQ')) {
+                        let cycles;
+                        if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(this.grantService.grant.awardType) >= 0 ||
+                            (this.grantService.grant.awardType === 'PIU' && this.grantService.grant.performanceAwardType === 'Banking')) {
                             cycles = [];
-                            vm.grantService.grant.performanceCycleSegments.forEach(function(cycle) {
-                                var segments = cycle.performanceMetricSegments.filter(function(seg) {
-                                    return seg.processedDate && seg.processedDate !== null && seg.metricCancelledShares && seg.metricCancelledShares > 0;
-                                });
+                            this.grantService.grant.performanceCycleSegments.forEach(cycle => {
+                                const segments = cycle.performanceMetricSegments.filter(seg => seg.processedDate && seg.processedDate !== null && seg.metricCancelledShares && seg.metricCancelledShares > 0);
 
                                 if (segments && segments.length > 0) {
-                                    segments.forEach(function(seg) {
+                                    segments.forEach(seg => {
                                         cycles.push({
                                             cycleNumber: cycle.cycleNumber,
                                             metricNumber: seg.metricNumber,
@@ -432,9 +421,9 @@
                                 }
                             });
 
-                            vm.grantService.grant.cancellations.forEach(function(item) {
+                            this.grantService.grant.cancellations.forEach(item => {
                                 item.isEventTrue = false;
-                                cycles.forEach(function(cycle) {
+                                cycles.forEach(cycle => {
                                     if (!item.isEventTrue) {
                                         if (cycle.systemEntryDate === item.systemEntryDate.toTimeString() && !cycle.processed) {
                                             cycle.processed = true;
@@ -442,57 +431,59 @@
                                         }
                                     }
                                 });
+
+                                if (!item.isEventTrue && isRepurchase) {
+                                    const vestDateToCompare = new Date(item.vestDateForCancelledShares);
+                                    item.isEventTrue = vestDateToCompare <= maxRepurchaseDate;
+                                }
                             });
                         } else {
-                            vm.grantService.grant.cancellations.forEach(function(item) {
+                            this.grantService.grant.cancellations.forEach(item => {
                                 cycles = [];
-                                vm.grantService.grant.performanceCycleSegments.filter(function(cycle) {
+                                this.grantService.grant.performanceCycleSegments.filter(cycle => {
                                     cycles.push({
                                         vestDate: cycle.vestDate,
-                                        processed: cycle.performanceMetricSegments.filter(function(seg) {
-                                            return seg.processedDate && seg.processedDate !== null;
-                                        }).length >
-                                            0
+                                        processed: cycle.performanceMetricSegments.filter(seg => seg.processedDate && seg.processedDate !== null).length > 0
                                     });
                                 });
 
-                                item.isEventTrue = cycles.filter(function(cycle) {
-                                    return cycle.processed && cycle.vestDate === item.vestDateForCancelledShares;
-                                }).length >
-                                    0;
+                                item.isEventTrue = cycles.filter(cycle => cycle.processed && cycle.vestDate === item.vestDateForCancelledShares).length > 0;
+
+                                if (!item.isEventTrue && isRepurchase) {
+                                    const vestDateToCompare = new Date(item.vestDateForCancelledShares);
+                                    item.isEventTrue = vestDateToCompare <= maxRepurchaseDate;
+                                }
                             });
                         }
                     }
-                    if ([vm.constants.baseGrantType.option].indexOf(vm.baseType()) >= 0) {
-                        vm.gridOptions.columnDefs = optionsColDef;
-                    } else if ([vm.constants.baseGrantType.award, vm.constants.baseGrantType.perfAward].indexOf(vm.baseType()) >= 0) {
+                    if ([this.constants.baseGrantType.option].indexOf(this.baseType()) >= 0) {
+                        this.gridOptions.columnDefs = optionsColDef;
+                    } else if ([this.constants.baseGrantType.award, this.constants.baseGrantType.perfAward].indexOf(this.baseType()) >= 0) {
 
-                        var isStockDeu = vm.grantService.grant.dividendEquivalents.some(function(item) {
-                            return item.payoutType === 'Stock';
-                        });
+                        const isStockDeu = this.grantService.grant.dividendEquivalents.some(item => item.payoutType === 'Stock');
 
-                        vm.grantService.grant.dividenEquivalentIsStockDeuAvailable = vm.grantService.grant.dividendEquivalents.length === 0 || isStockDeu;
+                        this.grantService.grant.dividenEquivalentIsStockDeuAvailable = this.grantService.grant.dividendEquivalents.length === 0 || isStockDeu;
 
-                        if (!vm.grantService.grant.dividenEquivalentIsStockDeuAvailable) {
+                        if (!this.grantService.grant.dividenEquivalentIsStockDeuAvailable) {
                             awardsColDef.splice(3, 1, { field: "deUsCashCancelled", displayName: "DE Cash Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: 'customCurrency' });
                         }
-                        vm.gridOptions.columnDefs = awardsColDef;
+                        this.gridOptions.columnDefs = awardsColDef;
                     } else {
                         return;
                     }
-                    var cancellations = angular.copy(vm.grantService.grant.cancellations);
-                    cancellations.forEach(function(item) {
+                    const cancellations = angular.copy(this.grantService.grant.cancellations);
+                    cancellations.forEach(item => {
                         item.isCheckboxRemoved = item.isEventTrue;
                     });
-                    vm.gridOptions.data = cancellations;
+                    this.gridOptions.data = cancellations;
                 }
-                vm.grantService.isInitialized.initialized = true;
+                this.grantService.isInitialized.initialized = true;
             };
 
             initializeCancellationDetails();
 
-            $scope.$on('grantDataReady', function() {
-                vm.grantService.isInitialized.initialized = false;
+            $scope.$on('grantDataReady', () => {
+                this.grantService.isInitialized.initialized = false;
                 initializeCancellationDetails();
             });
         }
