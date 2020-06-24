@@ -329,6 +329,7 @@ namespace EM.Services
             container.Register<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>(Lifestyle.Scoped);
             container.Register<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>(Lifestyle.Scoped);
             container.Register<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>(Lifestyle.Singleton);
+            container.Register<IAwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
             container.Register<PhoneValidator>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();

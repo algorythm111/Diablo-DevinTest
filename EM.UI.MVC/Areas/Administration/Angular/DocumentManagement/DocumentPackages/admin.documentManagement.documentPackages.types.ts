@@ -94,7 +94,7 @@
     export interface ILinkedGrantSummaryDto extends ILinkedRecipientSummaryDto {
         grantNumber: string;
         grantType: string;
-        grantDate: string | Date;
+        awardDate: string | Date;
         grantStatus: string;
         planName: string;
         grantPackageCode: string;

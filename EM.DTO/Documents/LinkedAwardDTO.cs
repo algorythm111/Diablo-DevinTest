@@ -10,8 +10,7 @@ namespace EM.DTO.Documents
     {
         public string AwardNumber { get; set; }
         public string AwardType { get; set; }
-        public DateTime AwardDate { get; set; }
-        public string AwardStatus { get; set; }
+        public DateTime? AwardDate { get; set; }
         public string PlanName { get; set; }
         public string GrantPackageCode { get; set; }
     }

@@ -12,7 +12,7 @@ namespace EM.Entities.Documents
         public virtual decimal DOCUMENTENVELOPERCPTLINKID { get; set; }
         public virtual decimal DOCUMENTENVELOPERECIPIENTID { get; set; }
         public virtual decimal DOCUMENTPACKAGERECIPIENTID { get; set; }
-        public virtual DocumentRecipientType DocumentRecipientType { get; set; }
+        public virtual DocumentRecipientLinkType DocumentRecipientLinkType { get; set; }
         public virtual decimal ENTITYLINKID { get; set; }
 
         public virtual DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }

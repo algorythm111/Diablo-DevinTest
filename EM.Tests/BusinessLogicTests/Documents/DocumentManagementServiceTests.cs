@@ -3180,7 +3180,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IPackageDeleteValidator packageDeleteValidator = null,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator = null)
+            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
+            IAwardEnumTranslator awardEnumTranslator = null)
         {
             return new DocumentManagementService(documentManagementRepository,
                 distributionCreateValidator,
@@ -3191,7 +3192,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 packageDeleteValidator,
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,
-                equityHolderEnumTranslator);
+                equityHolderEnumTranslator,
+                awardEnumTranslator);
         }
 
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)

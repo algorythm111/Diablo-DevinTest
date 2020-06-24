@@ -13,7 +13,6 @@ namespace EM.BusinessLogic.Awards.Queries
         public string AwardType { get; set; }
         public DateTime? AwardDate { get; set; }
         public string GrantPackageCode { get; set; }
-        public string AwardStatus { get; set; }
         public string PlanName { get; set; }
     }
 }

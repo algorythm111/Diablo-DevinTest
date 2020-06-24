@@ -1,10 +1,11 @@
 ﻿using System;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.Entities.Helpers
 {
-    public class AwardEnumTranslator
+    public class AwardEnumTranslator: IAwardEnumTranslator
     {
         public AwardType TranslateAwardType(string code)
         {

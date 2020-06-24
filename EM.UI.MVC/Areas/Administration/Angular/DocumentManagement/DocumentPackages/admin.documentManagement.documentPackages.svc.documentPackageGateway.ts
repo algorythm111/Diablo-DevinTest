@@ -10,7 +10,7 @@
 
             getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedGrants", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedAwards", {
                         id: id,
                         pageSize: pageSize,
                         page: page,

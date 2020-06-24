@@ -132,11 +132,11 @@
                                     { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
                                     { displayName: "GRANT NUMBER", field: "awardNumber", visible: true },
                                     { displayName: 'GRANT TYPE', field: 'awardType', visible: true, filter: { type: 'select' } },
-                                    { displayName: 'GRANT DATE', field: 'grantDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
+                                    { displayName: 'GRANT DATE', field: 'awardDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                                     { displayName: "PLAN", field: "planName", visible: true },
                                     { displayName: 'GRANT PACKAGE CODE', field: 'grantPackageCode', visible: false, filter: { type: 'select' } },
                                     { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
-                                    { displayName: 'STATUS DATE', field: 'statusDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
+                                    { displayName: 'STATUS DATE', field: 'statusDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                                     //{ displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
                                 serverfilterpromise: $q.all([gpcPromise])
@@ -261,8 +261,8 @@
                     this.getLinkedGrantsFilter(filters),
                     this.getLinkedGrantsSort(sort));
                 promise.then(r => r.data.forEach(d => {
-                    d.grantDate = new Date(d.grantDate);
-                    d.statusDate = new Date(d.statusDate);
+                    d.awardDate = d.awardDate == null ? null : new Date(d.awardDate);
+                    d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
                 }));
                 promise.finally(() => {
                     this.vm.linkedGrants.spinnerstatus.active = false;

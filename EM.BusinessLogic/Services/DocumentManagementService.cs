@@ -55,6 +55,7 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<EquityHolderStatus> _eqhStatusLookup = new LazyEnumLookup<EquityHolderStatus>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
+        private readonly IAwardEnumTranslator _awardEnumTranslator;
 
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
@@ -66,7 +67,8 @@ namespace EM.BusinessLogic.Services
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator)
+            IEquityHolderEnumTranslator equityHolderEnumTranslator,
+            IAwardEnumTranslator awardEnumTranslator)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -87,6 +89,7 @@ namespace EM.BusinessLogic.Services
                 SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
             };
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
+            _awardEnumTranslator = awardEnumTranslator;
         }
 
         #region link
@@ -496,10 +499,9 @@ namespace EM.BusinessLogic.Services
                 MiddleName = l.MiddleName,
                 Status = l.Status.ToString(),
                 StatusDate = l.StatusDate,
-                AwardType = l.AwardType,
+                AwardType = _awardEnumTranslator.TranslateAwardType(l.AwardType).ToString(),
                 AwardDate = l.AwardDate,
                 GrantPackageCode = l.GrantPackageCode,
-                AwardStatus = l.AwardStatus,
                 PlanName = l.PlanName
             })
                 .ToList();
@@ -999,12 +1001,11 @@ namespace EM.BusinessLogic.Services
         internal class LinkedAwardDtoQuery : LinkedRecipientQueryBase
         {
             public int AwardId { get; set; }
-            public DateTime AwardDate { get; set; }
+            public DateTime? AwardDate { get; set; }
             public string PlanName { get; set; }
             public string AwardNumber { get; set; }
             public string AwardType { get; set; }
             public string GrantPackageCode { get; set; }
-            public string AwardStatus { get; internal set; }
         }
     }
 }
