@@ -313,34 +313,40 @@
                         </div>
                     </div>
 
-                <div class="row">
-                    <div class="col-sm-6">
-                        <div class="form-group">
-                            <label class="form-label">DEFAULT MARKET PRICE</label>
-                            <div class="radio radio-primary">
-                                <input type="radio" id="defaultMarketPriceClose"
-                                       ng-model="ctrl.securitySvc.securityDetail.generalBasis"
-                                       name="defaultMarketPrice"
-                                       value="Close" required="required" element-modifier="inputValModifier" />
-                                <label for="defaultMarketPriceClose">Close</label>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="form-label">DEFAULT MARKET PRICE</label>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="defaultMarketPriceClose"
+                                           ng-model="ctrl.securitySvc.securityDetail.generalBasis"
+                                           name="defaultMarketPrice"
+                                           value="Close" required="required" element-modifier="inputValModifier" />
+                                    <label for="defaultMarketPriceClose">Close</label>
+                                </div>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="defaultMarketPriceAverage"
+                                           ng-model="ctrl.securitySvc.securityDetail.generalBasis"
+                                           name="defaultMarketPrice"
+                                           value="Average" required="required" element-modifier="inputValModifier" />
+                                    <label for="defaultMarketPriceAverage">Average</label>
+                                </div>
                             </div>
-                            <div class="radio radio-primary">
-                                <input type="radio" id="defaultMarketPriceAverage"
-                                       ng-model="ctrl.securitySvc.securityDetail.generalBasis"
-                                       name="defaultMarketPrice"
-                                       value="Average" required="required" element-modifier="inputValModifier" />
-                                <label for="defaultMarketPriceAverage">Average</label>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="ctrl.securitySvc.securityDetail.generateStockCertificateLink" ng-model="ctrl.securitySvc.securityDetail.generatedStockCertLink" />
+                                <label for="ctrl.securitySvc.securityDetail.generateStockCertificateLink" class="form-label">GENERATED STOCK CERTIFICATE LINK</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="ctrl.securitySvc.securityDetail.defaultLongShareSecurity" ng-model="ctrl.securitySvc.securityDetail.defaultLongShareSecurity" />
+                                <label for="ctrl.securitySvc.securityDetail.defaultLongShareSecurity" class="form-label">DEFAULT LONG SHARE SECURITY</label>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="col-sm-4">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="ctrl.securitySvc.securityDetail.generateStockCertificateLink" ng-model="ctrl.securitySvc.securityDetail.generatedStockCertLink" />
-                            <label for="ctrl.securitySvc.securityDetail.generateStockCertificateLink" class="form-label">GENERATED STOCK CERTIFICATE LINK</label>
-                        </div>
-                    </div>
-                </div>
 
                 <!--Capitalization Analyics Parameters-->
                 <div ng-if="(ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Convertible' || ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Nonconvertible') && ctrl.isCapTableAnalyticsCompany === true">

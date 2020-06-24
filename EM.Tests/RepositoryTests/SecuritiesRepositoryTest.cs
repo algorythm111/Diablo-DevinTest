@@ -59,6 +59,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(1, security.SequenceNumber);
             Assert.True(String.IsNullOrEmpty(security.ClientSecurityId));
             Assert.Equal(false, security.GeneratedStockCertLink);
+            Assert.Equal(false, security.DefaultLongShareSecurity);
             Assert.Equal(0, security.TermMonths);
             Assert.Equal(1, security.AuthorizedShares.Count);
             Assert.Equal(true, security.AuthorizedShares.Any(x => x.Shares == 10000000));

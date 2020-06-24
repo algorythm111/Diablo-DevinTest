@@ -779,7 +779,8 @@ namespace EM.Entities.Repositories
                 DividendYield = x.DIVIDENDYIELD,
                 ParticipationCapMultiple = x.PARTICIPATIONCAPMULTIPLE,
                 PreMoneyValuation = x.PREMONEYVALUATION,
-                PostMoneyValuation = x.POSTMONEYVALUATION
+                PostMoneyValuation = x.POSTMONEYVALUATION,
+               //script to add the column and the column will polulate the flag.
 
             }).OrderBy(x => x.SequenceNumber).ToList();
 
@@ -817,6 +818,8 @@ namespace EM.Entities.Repositories
                 security.InterestRate = entity.InterestRate ?? 0;
                 security.TermMonths = entity.TermMonths?.ToInt() ?? 0;
                 security.GeneratedStockCertLink = entity.GenerateStockLink;
+                //security.DefaultLongShareSecurity 
+                //assign the default flag to the security flag
                 security.GeneralBasis = _securityEnumTranslator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
                 security.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 security.ClosedDate = entity.ClosedDate;
@@ -894,6 +897,9 @@ namespace EM.Entities.Repositories
                     entity.CERTIFICATEPREFIX = security.CertificatePrefix;
                     entity.NEXTCERTIFICATENUMBER = security.NextCertificateNumber;
                     entity.ISDISPGENCERT = security.GeneratedStockCertLink ? "Y" : "N";
+                    entity.DEFAULTLONGSHARESECURITYFLAG = security.DefaultLongShareSecurity ? "Y" : "N"; //need to change the entity name once the column is created in the table for security
+                    //need to add DefaultLongShareSecurity which is false but When it's true that security 
+                    //should be used as the underlying security when creating long shares where the underlying security isn't specified i.e importer
                     entity.ORIGINALPRICE = security.OriginalPrice;
                     entity.INTERESTRATE = security.InterestRate;
                     entity.CLIENTSECURITYID = security.ClientSecurityId;
