@@ -26,7 +26,6 @@ using System.Threading.Tasks;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
-using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.Services.Controllers
 {
@@ -40,7 +39,6 @@ namespace EM.Services.Controllers
         private readonly ICommunicationRepository _communicationRepository;
         private readonly INotificationRepository _notificationRepository;
         private readonly IWorkflowRepository _workflowRepository;
-        private readonly IDocumentManagementRepository _documentManagementRepository;
 
         /// <summary>
         /// Default ctor with DI
@@ -48,12 +46,11 @@ namespace EM.Services.Controllers
         /// <param name="communicationRepository"></param>
         /// <param name="notificationRepository"></param>
         /// <param name="workflowRepository"></param>
-        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository, IDocumentManagementRepository documentManagementRepository)
+        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository)
         {
             _communicationRepository = communicationRepository;
             _notificationRepository = notificationRepository;
             _workflowRepository = workflowRepository;
-            _documentManagementRepository = documentManagementRepository;
         }
 
         #region online grant communication center
@@ -302,7 +299,7 @@ namespace EM.Services.Controllers
             if (viewGrantPackage && document.MergeTypeDocument)
             {
 
-                
+
                 var returnType = "";
                 var splitFileName = document.FileName.Split('.');
                 var fileExtension = splitFileName[splitFileName.Length - 1].ToLower();
@@ -314,35 +311,22 @@ namespace EM.Services.Controllers
                 }
                 else if (fileExtension.Contains("html"))
                 {
-                    returnType = "PDF";
-                    document.ContentType = "application/pdf";
+                    returnType = "HTML";
+                    document.ContentType = "text/html";
                 }
 
                 if (!document.GrantPackageDocument)
                 {
                     if (optionGrantTypes.Contains(grantType))
                     {
-                        //document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
-                          //  "o", grantId, SessionVars.CompanyID);
+                        document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
+                            "o", grantId, SessionVars.CompanyID);
                     }
                     else
                     {
-                        //document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
-                         //   "r", grantId, SessionVars.CompanyID);
+                        document = _communicationRepository.GetMergeTypeDocument(returnType, fileExtension, document,
+                            "r", grantId, SessionVars.CompanyID);
                     }
-
-                    EM.BusinessLogic.Documents.Document document1 = new BusinessLogic.Documents.Document()
-                    {
-                        Data = document.DocumentData,
-                        ContentType = "html"
-                    };
-
-                    Dictionary<string, string> dict = new Dictionary<string, string>()
-                    {
-                        {"SIGNATURE","{d:1;:1}" }, {"SIGNATURE_DATE","{4:5.5}"}
-                    };
-                    document1 = _documentManagementRepository.GetMergedDocument(BusinessLogic.Documents.Enums.DocumentFormat.PDF, document1, BusinessLogic.Documents.Enums.RecipientLinkType.EquityHolder, grantId, SessionVars.CompanyID, dict);
-                    document.DocumentData = document1.Data;  
                 }
 
                 if (document.GrantPackageDocument && string.IsNullOrEmpty(returnType))
@@ -486,7 +470,7 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        
+
         /// <summary>
         /// Get all notificaton for the given company and id
         /// </summary>
@@ -591,7 +575,7 @@ namespace EM.Services.Controllers
                                           new Dictionary<string, List<string>>();
 
                 var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
-                                       new SortDTO {SortColumn = "LASTMODDATETIME", SortDescending = true};
+                                       new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true };
 
                 // validate paging inputs
                 var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
@@ -752,9 +736,12 @@ namespace EM.Services.Controllers
         {
             AutomatedNotificationConfiguration automatedNotificationConfiguration;
 
-            try {
+            try
+            {
                 automatedNotificationConfiguration = Mapper.Map<AutomatedNotificationConfiguration>(dto);
-            } catch (Exception exception) {
+            }
+            catch (Exception exception)
+            {
                 Log.Error("Error while mapping notification preference dto to domain", exception);
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping Automated Notification Config dto to domain.");
