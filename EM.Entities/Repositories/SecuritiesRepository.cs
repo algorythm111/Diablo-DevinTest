@@ -968,9 +968,9 @@ namespace EM.Entities.Repositories
                     return errResult;
                 }
 
-                // update default security flag on the company if Long Shares feature is enabled
+                // update default ls security on the company if Long Shares feature is enabled
                 result.RecordsChanged += _companyRepository.UpdateCompanyDefaultLongShareSecurity(
-                    entity.COMPANYID.GetValueOrDefault().ToInt(), security.DefaultLongShareSecurity, entity.SECURITYID);
+                    entity.SECURITYID, security.DefaultLongShareSecurity);
 
                 trans.Commit();
             }

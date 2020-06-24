@@ -21,7 +21,7 @@
         };
 
         vm.isCapTableAnalyticsCompany = $localStorage["userProfileLocal"].isCapTableAnalyticsCompany;
-        vm.isLongSharesEnabled = $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+        vm.isLongSharesEnabled = typeof ($localStorage.userProfileLocal.enableLongShares) === "boolean" &&
             $localStorage.userProfileLocal.enableLongShares;
 
         vm.capAnalyticsParametersDisabled = function() {

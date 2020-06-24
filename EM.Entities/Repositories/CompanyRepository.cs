@@ -710,30 +710,35 @@ namespace EM.Entities.Repositories
             return options;
         }
 
-        public int UpdateCompanyDefaultLongShareSecurity(int companyId, bool isDefaultSecurity, decimal securityId)
+        public int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity)
         {
-            var lsFeature = this._featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId);
-            if (lsFeature == null || !lsFeature.Enabled)
+             var companyExtended = context.BS__EMS_SECURITIES
+                .Where(s => s.SECURITYID == securityId)
+                .Select(s => s.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED)
+                .FirstOrDefault();
+
+            if (companyExtended == null)
             {
                 return 0;
             }
-            var company = this.context.EMS_COMPANY_EXTENDED
-                .Where(ce => ce.COMPANYID == companyId)
-                .FirstOrDefault();
-            if (company == null)
+
+            var lsFeature = this._featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyExtended.COMPANYID.ToInt());
+            if (lsFeature == null || !lsFeature.Enabled)
             {
                 return 0;
             }
 
             if (isDefaultSecurity)
             {
-                company.DEFAULTLONGSHARESSECURITYID = securityId;
+                companyExtended.DEFAULTLONGSHARESSECURITYID = securityId;
+                return this.context.SaveChanges();
             }
-            else if (company.DEFAULTLONGSHARESSECURITYID == securityId)
+            else if (companyExtended.DEFAULTLONGSHARESSECURITYID == securityId)
             {
-                company.DEFAULTLONGSHARESSECURITYID = null;
+                companyExtended.DEFAULTLONGSHARESSECURITYID = null;
+                return this.context.SaveChanges();
             }
-            return this.context.SaveChanges();
+            return 0;
         }
 
         private static Dictionary<string, string> GetPossibleMinPriceIncrement()

@@ -38,6 +38,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         string GetTickerSymbol(int companyId);
         IDictionary<decimal, string> GetTickerSymbols(params decimal[] companyId);
-        int UpdateCompanyDefaultLongShareSecurity(int companyId, bool isDefaultSecurity, decimal securityId);
+        int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity);
     }
 }
