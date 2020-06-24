@@ -49,24 +49,24 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal("A", security.Series);
             Assert.Equal("QQ", security.TickerSymbol);
             Assert.Equal(new DateTime(2016,6,28), security.DateCreated);
-            Assert.True(String.IsNullOrEmpty(security.CertificatePrefix));
+            Assert.True(string.IsNullOrEmpty(security.CertificatePrefix));
             Assert.Equal(10000000, security.CurrentAuthorizedShares);
             Assert.Equal(0, security.TreasuryShares);
             Assert.Equal(0, security.TotalOutstandingShares);
-            Assert.Equal(false, security.VotingRights);
+            Assert.False(security.VotingRights);
             Assert.Equal(5, security.CurrentDividendRate);
             Assert.Equal(0, security.CurrentDividendAmount);
             Assert.Equal(1, security.SequenceNumber);
-            Assert.True(String.IsNullOrEmpty(security.ClientSecurityId));
-            Assert.Equal(false, security.GeneratedStockCertLink);
-            Assert.Equal(false, security.DefaultLongShareSecurity);
+            Assert.True(string.IsNullOrEmpty(security.ClientSecurityId));
+            Assert.False(security.GeneratedStockCertLink);
+            Assert.False(security.DefaultLongShareSecurity);
             Assert.Equal(0, security.TermMonths);
-            Assert.Equal(1, security.AuthorizedShares.Count);
-            Assert.Equal(true, security.AuthorizedShares.Any(x => x.Shares == 10000000));
-            Assert.Equal(1, security.BlackoutPeriods.Count);
-            Assert.True(security.BlackoutPeriods.Any(x => x.Name == "End of Year"));
-            Assert.False(security.BlackoutPeriods.Any(x => x.BlackoutAssignment.AllEquityHolders));
-            Assert.Equal(0, security.StockSplits.Count);
+            Assert.Single(security.AuthorizedShares);
+            Assert.Contains(security.AuthorizedShares, x => x.Shares == 10000000);
+            Assert.Single(security.BlackoutPeriods);
+            Assert.Contains(security.BlackoutPeriods, x => x.Name == "End of Year");
+            Assert.DoesNotContain(security.BlackoutPeriods, x => x.BlackoutAssignment.AllEquityHolders);
+            Assert.Empty(security.StockSplits);
         }
 
         [Fact(Skip = "Ignore")]

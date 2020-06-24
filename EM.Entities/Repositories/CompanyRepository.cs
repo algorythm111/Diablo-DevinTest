@@ -709,6 +709,33 @@ namespace EM.Entities.Repositories
             options.PossibleMinPriceIncrement = GetPossibleMinPriceIncrement();
             return options;
         }
+
+        public int UpdateCompanyDefaultLongShareSecurity(int companyId, bool isDefaultSecurity, decimal securityId)
+        {
+            var lsFeature = this._featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId);
+            if (lsFeature == null || !lsFeature.Enabled)
+            {
+                return 0;
+            }
+            var company = this.context.EMS_COMPANY_EXTENDED
+                .Where(ce => ce.COMPANYID == companyId)
+                .FirstOrDefault();
+            if (company == null)
+            {
+                return 0;
+            }
+
+            if (isDefaultSecurity)
+            {
+                company.DEFAULTLONGSHARESSECURITYID = securityId;
+            }
+            else if (company.DEFAULTLONGSHARESSECURITYID == securityId)
+            {
+                company.DEFAULTLONGSHARESSECURITYID = null;
+            }
+            return this.context.SaveChanges();
+        }
+
         private static Dictionary<string, string> GetPossibleMinPriceIncrement()
         {
             var data = new Dictionary<string,string>();

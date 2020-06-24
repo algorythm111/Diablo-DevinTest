@@ -33,15 +33,17 @@ namespace EM.Entities.Repositories
         private readonly SecurityEnumTranslator _securityEnumTranslator;
         private readonly BlackoutPeriodElectionTranslator _blackoutTrxTranslator;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ICompanyRepository _companyRepository;
         public SecuritiesRepository(
             IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator,
-            BlackoutPeriodElectionTranslator blackoutTrxTranslator, IFeatureRepository featureRepository)
+            BlackoutPeriodElectionTranslator blackoutTrxTranslator, IFeatureRepository featureRepository, ICompanyRepository companyRepository)
             : base(databaseContext)
         {
             _xignite = xignite;
             _securityEnumTranslator = securityEnumTranslator;
             _blackoutTrxTranslator = blackoutTrxTranslator;
             _featureRepository = featureRepository;
+            _companyRepository = companyRepository;
         }
 
         public int SecuritiesWithoutDefaultMarketPrices(int companyId)
@@ -780,8 +782,7 @@ namespace EM.Entities.Repositories
                 ParticipationCapMultiple = x.PARTICIPATIONCAPMULTIPLE,
                 PreMoneyValuation = x.PREMONEYVALUATION,
                 PostMoneyValuation = x.POSTMONEYVALUATION,
-               //script to add the column and the column will polulate the flag.
-
+                IsDefaultLongSharesSecurityId = x.SECURITYID == x.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.DEFAULTLONGSHARESSECURITYID
             }).OrderBy(x => x.SequenceNumber).ToList();
 
             var securities = new List<Security>();
@@ -818,8 +819,7 @@ namespace EM.Entities.Repositories
                 security.InterestRate = entity.InterestRate ?? 0;
                 security.TermMonths = entity.TermMonths?.ToInt() ?? 0;
                 security.GeneratedStockCertLink = entity.GenerateStockLink;
-                //security.DefaultLongShareSecurity 
-                //assign the default flag to the security flag
+                security.DefaultLongShareSecurity = entity.IsDefaultLongSharesSecurityId;
                 security.GeneralBasis = _securityEnumTranslator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
                 security.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 security.ClosedDate = entity.ClosedDate;
@@ -858,8 +858,6 @@ namespace EM.Entities.Repositories
             BS__EMS_SECURITIES entity;
             using (var trans = context.Database.BeginTransaction())
             {
-
-
                 if (createNew)
                 {
                     entity = new BS__EMS_SECURITIES();
@@ -897,9 +895,6 @@ namespace EM.Entities.Repositories
                     entity.CERTIFICATEPREFIX = security.CertificatePrefix;
                     entity.NEXTCERTIFICATENUMBER = security.NextCertificateNumber;
                     entity.ISDISPGENCERT = security.GeneratedStockCertLink ? "Y" : "N";
-                    entity.DEFAULTLONGSHARESECURITYFLAG = security.DefaultLongShareSecurity ? "Y" : "N"; //need to change the entity name once the column is created in the table for security
-                    //need to add DefaultLongShareSecurity which is false but When it's true that security 
-                    //should be used as the underlying security when creating long shares where the underlying security isn't specified i.e importer
                     entity.ORIGINALPRICE = security.OriginalPrice;
                     entity.INTERESTRATE = security.InterestRate;
                     entity.CLIENTSECURITYID = security.ClientSecurityId;
@@ -972,6 +967,11 @@ namespace EM.Entities.Repositories
                     trans.Rollback();
                     return errResult;
                 }
+
+                // update default security flag on the company if Long Shares feature is enabled
+                result.RecordsChanged += _companyRepository.UpdateCompanyDefaultLongShareSecurity(
+                    entity.COMPANYID.GetValueOrDefault().ToInt(), security.DefaultLongShareSecurity, entity.SECURITYID);
+
                 trans.Commit();
             }
             return result;
@@ -999,7 +999,6 @@ namespace EM.Entities.Repositories
             entity.DIVIDENDCOMPOUNDINGFREQUENCY = security.DividendsAccrualFrequency.ToDbString(usePascalCase);
             entity.DIVIDENDSPAIDCONVERTIBLE = security.DividendsPaidConvertible.ToDbString(usePascalCase);
         }
-
         #endregion
 
         public ISaveResult SaveStockSplits(List<StockSplit> splits, int securityId, int userId)
