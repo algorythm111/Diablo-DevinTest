@@ -3197,7 +3197,9 @@ namespace EM.Entities.Repositories
                 from c in cancelJoin.DefaultIfEmpty()
                 join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new {A = repurchase.RSAWARDID, B = repurchase.REPURCHASEDATE} into repurchaseJoin
                 from r in repurchaseJoin.DefaultIfEmpty()
-                where r == null
+                join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new {A = (decimal?)award.RSAWARDID, B = segment.VESTDATE} equals new {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
+                from t in taxEventJoin.DefaultIfEmpty()
+                where r == null && t == null
                 where award.STATUS.Equals("A")
                 select new
                 {

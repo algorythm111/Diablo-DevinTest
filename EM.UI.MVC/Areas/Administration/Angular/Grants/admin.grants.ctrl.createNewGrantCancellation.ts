@@ -67,7 +67,7 @@
                 });
 
                 //modify vesting segments with new column
-                this.cancellation.vestingSegments.forEach(function(item) {
+                this.cancellation.vestingSegments.forEach(item => {
 
                     item.exercised = item.exercised || 0;
                     item.cancelShares = item.cancelShares || 0;
