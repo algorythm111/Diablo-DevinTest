@@ -283,11 +283,11 @@
                         return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
                     }).map(s => s.enum),
                     statusDate: filters['statusDate'],
-                    grantDate: filters['grantDate'],
-                    grantNumber: filters['grantNumber'],
+                    awardDate: filters['awardDate'],
+                    awardNumber: filters['awardNumber'],
                     grantPackageCode: filters['grantPackageCode'],
-                    grantStatus: filters['grantStatus'],
-                    grantType: filters['grantType'],
+                    awardStatus: filters['awardStatus'],
+                    awardType: filters['awardType'],
                     planName: filters['planName']
                 };
             }

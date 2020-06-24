@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Translators
     public interface IAwardEnumTranslator
     {
         AwardType TranslateAwardType(string code);
-        string TranslateAwardType(AwardType code, string oracleTable);
+        string TranslateAwardType(AwardType code);
     }
 }

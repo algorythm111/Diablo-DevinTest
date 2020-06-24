@@ -105,10 +105,10 @@
         statusDate: string[];
         displayName: string[];
         equityHolderCode: string[];
-        grantNumber: string[];
-        grantType: string[];
-        grantDate: string[];
-        grantStatus: string[];
+        awardNumber: string[];
+        awardType: string[];
+        awardDate: string[];
+        awardStatus: string[];
         planName: string[];
         grantPackageCode: string[];
     }
