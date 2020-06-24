@@ -575,7 +575,7 @@ namespace EM.Services.Controllers
                                           new Dictionary<string, List<string>>();
 
                 var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
-                                       new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true };
+                                       new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true};
 
                 // validate paging inputs
                 var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
@@ -736,12 +736,9 @@ namespace EM.Services.Controllers
         {
             AutomatedNotificationConfiguration automatedNotificationConfiguration;
 
-            try
-            {
+            try {
                 automatedNotificationConfiguration = Mapper.Map<AutomatedNotificationConfiguration>(dto);
-            }
-            catch (Exception exception)
-            {
+            } catch (Exception exception) {
                 Log.Error("Error while mapping notification preference dto to domain", exception);
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping Automated Notification Config dto to domain.");
