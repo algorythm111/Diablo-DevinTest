@@ -58,6 +58,26 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
+        public bool IsTerminationDateBeforeRepurchaseDateForGrant(EquityHolder equityHolder)
+        {
+            var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
+                a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
+                a.EMS_EQUITYHOLDER_DATA.Any());
+
+            var data = eqh?.EMS_EQUITYHOLDER_DATA.OrderBy(a => a.ASOFDATE).ToList()[eqh.EMS_EQUITYHOLDER_DATA.Count - 1];
+
+            if (data != null && data.STATUSCODE.Equals("T")) return true;
+
+            var awardResult = context.EMS_RS_AWARDS.Any(a =>
+                a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
+                a.EMS_STOCK_REPURCHASE.Any(c =>
+                    c.REPURCHASEDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate));
+
+            if (awardResult) return false;
+
+            return true;
+        }
+
         public bool IsTerminationDateBeforeEventDateForGrant(EquityHolder equityHolder)
         {
             var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
