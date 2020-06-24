@@ -395,7 +395,7 @@
                                 });
                             });
                             item.isEventTrue = segments.filter(segment => segment.processed && segment.vestDate === item.vestDateForCancelledShares).length > 0;
-                            debugger;
+                            
                             if (!item.isEventTrue && isRepurchase) {
                                 const vestDateToCompare = new Date(item.vestDateForCancelledShares);
                                 item.isEventTrue = vestDateToCompare <= maxRepurchaseDate;
