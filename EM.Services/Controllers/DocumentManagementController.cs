@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
@@ -23,6 +24,7 @@ namespace EM.Services.Controllers
     public class DocumentManagementController : BaseController
     {
         private readonly IDocumentManagementService _documentManagementService;
+
         /// <summary>
         /// ctor for DI
         /// </summary>
