@@ -818,42 +818,48 @@ namespace EM.Entities.Repositories
 
         //DEVNOTE: The caller of this method is reponsible to have the oracle connection in open state and disposing it once done.
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
-        public Document GetMergedDocument(string returnType, Document document, string entityType,
-         int entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
+        public Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
+         int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
-            //TODO(Dheeraj)
-            //make entity type enum parametner
-            //make entity id nullable and handle in code
-            //return type to input type validation 
-            // validate for acceptable recipient link type
-            // Make return type as enum
+            if(!ValidateReturnFormatType(returnFormat, document.ContentType))
+            {
+                throw new InvalidOperationException();
+            }
+            string type = GetEntityTypeString(entityType);
+
             var conn = context.Database.Connection as OracleConnection;
             if (conn.State == 0)
             {
                 conn.Open();
             }
 
-            _communicationRepository.GenerateGrantMergeTable(returnType, entityType, entityId, companyId);
-            var documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
-            var documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
-
+            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = null;
+            Dictionary<string, string> documentMergeFields = null;
             var dt = new DataTable();
 
-            using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+            if (entityId != null)
             {
-                using (var reader = cmd.ExecuteReader())
-                {
-                    if (reader.HasRows)
-                    {
-                        dt.Load(reader);
-                    }
-                    reader.Close();
-                }
-            }
+                var returnFormatString = GetReturnFormatString(returnFormat);
+                _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
+                 documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+                 documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
 
-            foreach (DataRow row in dt.Rows)
-            {
-                row[1] = row[1].ToString().Trim();
+                using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                {
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.HasRows)
+                        {
+                            dt.Load(reader);
+                        }
+                        reader.Close();
+                    }
+                }
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    row[1] = row[1].ToString().Trim();
+                }
             }
 
             if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
@@ -862,12 +868,15 @@ namespace EM.Entities.Repositories
                 {
                     WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
 
-                    foreach (DataRow row in dt.Rows)
+                    if (entityId != null)
                     {
-                        var searchTag = documentMergeInfo.BeginMarker +
-                                        documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
-                                        documentMergeInfo.EndMarker;
-                        wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            var searchTag = documentMergeInfo.BeginMarker +
+                                            documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
+                                            documentMergeInfo.EndMarker;
+                            wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
+                        }
                     }
 
                     //replacement tags from library 
@@ -889,7 +898,7 @@ namespace EM.Entities.Repositories
                     var stream = new MemoryStream();
                     wordDocument.Save(stream, FormatType.Docx);
 
-                    if (returnType == "Word")
+                    if (returnFormat == DocumentFormat.Word)
                     {
                         using (var reader = new StreamReader(stream))
                         {
@@ -898,7 +907,7 @@ namespace EM.Entities.Repositories
                             return document;
                         }
                     }
-                    else if (returnType == "PDF")
+                    else if (returnFormat == DocumentFormat.PDF)
                     {
                         document.Data = ConvertWordToPdf(wordDocument);
                         wordDocument.Close();
@@ -915,10 +924,13 @@ namespace EM.Entities.Repositories
                     MergeDoc += (char)x;
                 }
 
-                foreach (DataRow row in dt.Rows)
+                if (entityId != null)
                 {
-                    var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
-                    MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
+                        MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
+                    }
                 }
 
                 //replacement tags from library 
@@ -928,16 +940,86 @@ namespace EM.Entities.Repositories
                     MergeDoc = MergeDoc.Replace(searchTag, tag.Value);
                 }
 
-                if (returnType.ToUpper() == "HTML")
+                if (returnFormat == DocumentFormat.HTML)
                 {
                     document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
                 }
-                else if (returnType.ToUpper() == "PDF")
+                else if (returnFormat == DocumentFormat.PDF)
                 {
                     document.Data = ConvertHtmlToPdf(MergeDoc);
                 }
             }
             return document;
+        }
+
+        private bool ValidateReturnFormatType(DocumentFormat returnFormat, string docFormat)
+        {
+            if( docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.HTML || 
+                docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.PDF ||
+                docFormat.ToUpper() == "Word" && returnFormat == DocumentFormat.Word ||
+                docFormat.ToUpper() == "Word" && returnFormat == DocumentFormat.PDF)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        private string GetEntityTypeString(RecipientLinkType entityType)
+        {
+            if (entityType == RecipientLinkType.CompanyContact ||
+                entityType == RecipientLinkType.DistributionGroup ||
+                entityType == RecipientLinkType.GrantPackageCode ||
+                entityType == RecipientLinkType.Plan ||
+                entityType == RecipientLinkType.Security)
+            {
+                throw new InvalidOperationException("Wrong entity type. Cannot generate merge table for this type: " + entityType);
+            }
+
+            if (entityType == RecipientLinkType.EquityHolder)
+            {
+                return "eq";
+            }
+            else if (entityType == RecipientLinkType.Exercise)
+            {
+                return "e";
+            }
+            else if (entityType == RecipientLinkType.RsAward)
+            {
+                return "r";
+            }
+            else if (entityType == RecipientLinkType.SecurityIssue)
+            {
+                return "s";
+            }
+            else if (entityType == RecipientLinkType.SeedCapitalIssue)
+            {
+                return "c";
+            }
+            else if (entityType == RecipientLinkType.StockOption)
+            {
+                return "o";
+            }
+            return "";
+        }
+
+        private string GetReturnFormatString(DocumentFormat documentFormat)
+        {
+            if(documentFormat == DocumentFormat.HTML)
+            {
+                return "HTML";
+            }
+            if (documentFormat == DocumentFormat.PDF)
+            {
+                return "PDF";
+            }
+            if (documentFormat == DocumentFormat.Word)
+            {
+                return "Word";
+            }
+            return "";
         }
 
         private byte[] ConvertHtmlToPdf(string html)

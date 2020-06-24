@@ -1,5 +1,4 @@
 ﻿using AutoMapper.Mappers;
-using Certent.EM.DocumentManagement.Abstractions;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
@@ -3181,8 +3180,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IPackageDeleteValidator packageDeleteValidator = null,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-            IEnvelopeService envelopeService = null)
+            IEquityHolderEnumTranslator equityHolderEnumTranslator = null)
         {
             return new DocumentManagementService(documentManagementRepository,
                 distributionCreateValidator,
@@ -3193,8 +3191,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 packageDeleteValidator,
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,
-                equityHolderEnumTranslator,
-                envelopeService);
+                equityHolderEnumTranslator);
         }
 
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)

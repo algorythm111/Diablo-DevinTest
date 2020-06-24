@@ -341,7 +341,7 @@ namespace EM.Services.Controllers
                     {
                         {"SIGNATURE","{d:1;:1}" }, {"SIGNATURE_DATE","{4:5.5}"}
                     };
-                    document1 = _documentManagementRepository.GetMergedDocument(returnType, document1, "o", grantId, SessionVars.CompanyID, dict);
+                    document1 = _documentManagementRepository.GetMergedDocument(BusinessLogic.Documents.Enums.DocumentFormat.PDF, document1, BusinessLogic.Documents.Enums.RecipientLinkType.EquityHolder, grantId, SessionVars.CompanyID, dict);
                     document.DocumentData = document1.Data;  
                 }
 
