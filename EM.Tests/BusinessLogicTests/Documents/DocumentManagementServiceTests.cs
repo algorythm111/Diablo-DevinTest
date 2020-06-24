@@ -157,8 +157,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 1",
-                        PropertyName = nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
-                        PropertyValues = new List<string>(){SerializeDateTime( now.AddDays(-1)), ""},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.EffectiveDate).FormatCamelCase(),  new List<string>(){SerializeDateTime( now.AddDays(-1)), ""}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
@@ -182,8 +184,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 2",
-                        PropertyName= nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
-                        PropertyValues=  new List<string>(){"", SerializeDateTime( now.AddDays(1))},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.EffectiveDate).FormatCamelCase(), new List<string>(){"", SerializeDateTime( now.AddDays(1))}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
@@ -207,8 +211,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 3",
-                        PropertyName = nameof(PackageDTO.EffectiveDate).FormatCamelCase(),
-                        PropertyValues = new List<string>(){ SerializeDateTime(now.AddDays(-1)), SerializeDateTime(now.AddDays(1))},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.EffectiveDate).FormatCamelCase(), new List<string>(){ SerializeDateTime(now.AddDays(-1)), SerializeDateTime(now.AddDays(1))}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
@@ -232,8 +238,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 1",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){RecipientDynamicType.LinkedEquityHolders.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedEquityHolders.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -255,8 +263,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 2",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){RecipientDynamicType.LinkedGrantPackageCodes.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrantPackageCodes.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -278,8 +288,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 3",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){RecipientDynamicType.LinkedGrants.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrants.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -301,8 +313,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 4",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){RecipientDynamicType.LinkedPlans.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedPlans.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -324,8 +338,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 5",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){RecipientDynamicType.LinkedSecurities.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedSecurities.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -347,8 +363,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 6",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){RecipientDynamicType.LinkedSecurityIssues.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedSecurityIssues.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -370,8 +388,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 7",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){RecipientDynamicType.LinkedSeedCapitalIssues.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedSeedCapitalIssues.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -393,13 +413,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 8",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){
                             RecipientDynamicType.LinkedEquityHolders.ToString(),
                             RecipientDynamicType.LinkedGrants.ToString(),
                             RecipientDynamicType.LinkedSecurities.ToString(),
                             RecipientDynamicType.LinkedSeedCapitalIssues.ToString()
-                        },
+                        }}},
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -424,12 +445,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 9",
-                        PropertyName = nameof(PackageDTO.LinkedType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){
                             RecipientDynamicType.LinkedGrantPackageCodes.ToString(),
                             RecipientDynamicType.LinkedPlans.ToString(),
                             RecipientDynamicType.LinkedSecurityIssues.ToString(),
-                        },
+                        }}},
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
@@ -454,8 +476,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 1",
-                        PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"aname" },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.Name).FormatCamelCase(), new List<string>(){"aname" }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
@@ -478,8 +502,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 2",
-                        PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"ANAME" },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.Name).FormatCamelCase(), new List<string>(){"ANAME" }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
@@ -502,8 +528,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 3",
-                        PropertyName = nameof(PackageDTO.Name).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"AnamE" },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.Name).FormatCamelCase(), new List<string>(){"AnamE" }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
@@ -527,8 +555,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 1",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){PackageType.Distribution.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.Distribution.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -549,8 +579,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 2",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){PackageType.ExerciseAcceptance.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.ExerciseAcceptance.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -571,8 +603,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 3",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){PackageType.GrantAcceptance.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.GrantAcceptance.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -593,8 +627,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 4",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){PackageType.SecurityCertificate.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.SecurityCertificate.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -615,8 +651,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 5",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){PackageType.SeedCapitalAcceptance.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.SeedCapitalAcceptance.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -637,8 +675,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 6",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){PackageType.Signature.ToString() },
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.Signature.ToString() }}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -659,12 +699,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 7",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){
                             PackageType.Distribution.ToString(),
                             PackageType.GrantAcceptance.ToString(),
                             PackageType.SeedCapitalAcceptance.ToString()
-                        },
+                        }}},
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -687,12 +728,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 8",
-                        PropertyName = nameof(PackageDTO.PackageType).FormatCamelCase(),
-                        PropertyValues = new List<string>(){
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){
                             PackageType.ExerciseAcceptance.ToString(),
                             PackageType.SecurityCertificate.ToString(),
                             PackageType.Signature.ToString()
-                        },
+                        }}},
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
@@ -716,10 +758,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 1",
-                        PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
-                        PropertyValues = new List<string>(){
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.Status).FormatCamelCase(), new List<string>(){
                             PackageStatus.PendingRelease.ToString()
-                        },
+                        }}                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
@@ -736,10 +779,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 2",
-                        PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
-                        PropertyValues = new List<string>(){
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.Status).FormatCamelCase(),  new List<string>(){
                             PackageStatus.Released.ToString()
-                        },
+                        }}},
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
@@ -756,10 +800,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 3",
-                        PropertyName = nameof(PackageDTO.Status).FormatCamelCase(),
-                        PropertyValues = new List<string>(){
-                            PackageStatus.PendingRelease.ToString(),
-                            PackageStatus.Released.ToString()
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.Status).FormatCamelCase(), new List<string>(){PackageStatus.PendingRelease.ToString(),PackageStatus.Released.ToString()}}
                         },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
@@ -779,8 +822,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 1",
-                        PropertyName = nameof(PackageDTO.TotalCompleted).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"2"},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.TotalCompleted).FormatCamelCase(), new List<string>(){"2"}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalCompleted = 0},
@@ -798,8 +843,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 3",
-                        PropertyName = nameof(PackageDTO.TotalCompleted).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"a"},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.TotalCompleted).FormatCamelCase(), new List<string>(){"a"}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalCompleted = 0},
@@ -820,8 +867,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 1",
-                        PropertyName = nameof(PackageDTO.TotalErrors).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"2"},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.TotalErrors).FormatCamelCase(), new List<string>(){"2"}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalErrors = 0},
@@ -839,8 +888,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 2",
-                        PropertyName = nameof(PackageDTO.TotalErrors).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"3"},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.TotalErrors).FormatCamelCase(), new List<string>(){"3"}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalErrors = 0},
@@ -858,8 +909,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 1",
-                        PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"2"},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.TotalReleased).FormatCamelCase(),  new List<string>(){"2"}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalReleased = 0},
@@ -877,8 +930,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 2",
-                        PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"3"},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.TotalReleased).FormatCamelCase(), new List<string>(){"3"}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalReleased = 0},
@@ -895,8 +950,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 3",
-                        PropertyName = nameof(PackageDTO.TotalReleased).FormatCamelCase(),
-                        PropertyValues = new List<string>(){"a"},
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(PackageDTO.TotalReleased).FormatCamelCase(),  new List<string>(){"a"}}
+                        },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalReleased = 0},
@@ -1208,9 +1265,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int companyId = 0;
                 int pageSize = 0;
                 int page = 1;
-                var filter = new Dictionary<string, List<string>>(){
-                    {filterData.PropertyName, filterData.PropertyValues }
-                };
                 SortDTO sortDTO = null;
 
                 List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>> filters = null;
@@ -1223,7 +1277,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
-                (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
+                (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filterData.Filter, sortDTO);
 
                 // Assert
                 IEnumerable<DocumentManagementService.PackageDtoQuery> filteredData = filterData.Data;
@@ -1800,7 +1854,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     return new object[]
                     {
-                        new SelectLinkedEquityHolderDataSerializable()
+                        new SelectLinkedEnvelopeDataSerializable<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>()
                         {
                             TestName = nameof(SelectLinkedEquityHolderData) + " " + (++id),
                             PackageDtoQuery = package,
@@ -1838,7 +1892,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.Department), (q, v) => q.Department = v);
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc" } } },
@@ -1862,7 +1916,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg" } } },
@@ -1884,7 +1938,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg, hij" } } },
@@ -1906,7 +1960,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
@@ -1927,7 +1981,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
@@ -1948,7 +2002,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
@@ -1969,7 +2023,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
@@ -1993,7 +2047,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
@@ -2012,7 +2066,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
@@ -2031,7 +2085,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
@@ -2052,7 +2106,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
@@ -2071,7 +2125,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
@@ -2090,7 +2144,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
@@ -2110,7 +2164,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
@@ -2134,7 +2188,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
@@ -2160,7 +2214,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
@@ -2179,7 +2233,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
@@ -2198,7 +2252,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
@@ -2219,7 +2273,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
@@ -2238,7 +2292,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
@@ -2257,7 +2311,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
@@ -2282,7 +2336,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     propSetter(noMatch, "noMatch");
                     return new object[]
                     {
-                        new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                         {
                             TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                             Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "abc" } } },
@@ -2300,7 +2354,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     propSetter(noMatch, "noMatch");
                     return new object[]
                     {
-                        new LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
                         {
                             TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
                             Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "the Abc thing" } } },
@@ -2991,7 +3045,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(SelectLinkedEquityHolderData))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_SelectLinkedEquityHolder(SelectLinkedEquityHolderDataSerializable selectLinkedEquityHolderDataSerializable)
+            internal void Should_SelectLinkedEquityHolder(SelectLinkedEnvelopeDataSerializable<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery> selectLinkedDataSerializable)
             {
                 // Arrange
                 int companyId = 2;
@@ -3005,14 +3059,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(selectLinkedEquityHolderDataSerializable.PackageDtoQuery);
+                    .Returns(selectLinkedDataSerializable.PackageDtoQuery);
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
                     Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Expression<Func<CompanyContactInfoRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
-                    .Returns(selectLinkedEquityHolderDataSerializable.Recipients);
+                    .Returns(selectLinkedDataSerializable.Recipients);
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
                     Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(e => selector = e),
@@ -3026,13 +3080,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                selector.Compile()(selectLinkedEquityHolderDataSerializable.Data).Should().BeEquivalentTo(selectLinkedEquityHolderDataSerializable.Expected);
+                selector.Compile()(selectLinkedDataSerializable.Data).Should().BeEquivalentTo(selectLinkedDataSerializable.Expected);
             }
 
             [Theory]
             [MemberData(nameof(FilterLinkedEquityHolderData))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterLinkedEquityHolder(LinkedEquityHolderFilter<DocumentManagementService.LinkedEquityHolderDtoQuery> linkedEquityHolderFilter)
+            internal void Should_FilterLinkedEquityHolder(FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery> linkedEquityHolderFilter)
             {
                 // Arrange
                 int companyId = 2;
@@ -3262,38 +3316,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
         internal class FilterData<T> : IXunitSerializable
         {
             public string TestName { get; set; }
-            public string PropertyName { get; set; }
-            public List<string> PropertyValues { get; set; }
-            public List<T> Data { get; set; }
-            public List<T> Expected { get; set; }
-
-            public void Deserialize(IXunitSerializationInfo info)
-            {
-                this.TestName = info.GetValue<string>(nameof(TestName));
-                this.PropertyName = info.GetValue<string>(nameof(PropertyName));
-                this.PropertyValues = JsonConvert.DeserializeObject<List<string>>(info.GetValue<string>(nameof(PropertyValues)));
-                this.Data = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Data)));
-                this.Expected = JsonConvert.DeserializeObject<List<T>>(info.GetValue<string>(nameof(Expected)));
-            }
-
-            public void Serialize(IXunitSerializationInfo info)
-            {
-                info.AddValue(nameof(TestName), this.TestName);
-                info.AddValue(nameof(PropertyName), this.PropertyName);
-                info.AddValue(nameof(PropertyValues), JsonConvert.SerializeObject(this.PropertyValues));
-                info.AddValue(nameof(Data), JsonConvert.SerializeObject(this.Data));
-                info.AddValue(nameof(Expected), JsonConvert.SerializeObject(this.Expected));
-            }
-
-            public override string ToString()
-            {
-                return this.TestName;
-            }
-        }
-
-        internal class LinkedEquityHolderFilter<T> : IXunitSerializable
-        {
-            public string TestName { get; set; }
             public Dictionary<string, List<string>> Filter { get; set; }
             public List<T> Data { get; set; }
             public List<T> Expected { get; set; }
@@ -3320,12 +3342,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
-        internal class SelectLinkedEquityHolderDataSerializable : IXunitSerializable
+        internal class SelectLinkedEnvelopeDataSerializable<TData, TExpected> : IXunitSerializable
+            where TData : LinkedRecipientQuery
+            where TExpected : DocumentManagementService.LinkedRecipientQueryBase
         {
             public DocumentManagementService.PackageDtoQuery PackageDtoQuery { get; set; }
             public List<DocumentManagementService.RecipientQuery> Recipients { get; set; }
-            public EquityHolderRecipientQuery Data { get; set; }
-            public DocumentManagementService.LinkedEquityHolderDtoQuery Expected { get; set; }
+            public TData Data { get; set; }
+            public TExpected Expected { get; set; }
             public string TestName { get; set; }
 
             public void Deserialize(IXunitSerializationInfo info)
@@ -3333,8 +3357,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 this.TestName = info.GetValue<string>(nameof(TestName));
                 this.PackageDtoQuery = JsonConvert.DeserializeObject<DocumentManagementService.PackageDtoQuery>(info.GetValue<string>(nameof(PackageDtoQuery)));
                 this.Recipients = JsonConvert.DeserializeObject<List<DocumentManagementService.RecipientQuery>>(info.GetValue<string>(nameof(Recipients)));
-                this.Data = JsonConvert.DeserializeObject<EquityHolderRecipientQuery>(info.GetValue<string>(nameof(Data)));
-                this.Expected = JsonConvert.DeserializeObject<DocumentManagementService.LinkedEquityHolderDtoQuery>(info.GetValue<string>(nameof(Expected)));
+                this.Data = JsonConvert.DeserializeObject<TData>(info.GetValue<string>(nameof(Data)));
+                this.Expected = JsonConvert.DeserializeObject<TExpected>(info.GetValue<string>(nameof(Expected)));
             }
 
             public void Serialize(IXunitSerializationInfo info)

@@ -701,7 +701,12 @@ namespace EM.Entities.Repositories
             return this.Materialize(linkAndEnvelopes, page, pageSize);
         }
 
-        public (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId, int packageId, Func<AwardRecipientQuery, T> selector, Func<IQueryable<T>, IQueryable<T>> sortAndFilter, int page, int pageSize)
+        public (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId, 
+            int packageId, 
+            Expression<Func<AwardRecipientQuery, T>> selector, 
+            Func<IQueryable<T>, IQueryable<T>> sortAndFilter, 
+            int page, 
+            int pageSize)
         {
             // General sub queries
             IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS

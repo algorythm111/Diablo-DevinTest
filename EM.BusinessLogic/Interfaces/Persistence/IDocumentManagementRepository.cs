@@ -63,7 +63,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                    int pageSize);
         (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId,
             int packageId,
-            Func<AwardRecipientQuery, T> selector,
+            Expression<Func<AwardRecipientQuery, T>> selector,
             Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
             int page,
             int pageSize);
