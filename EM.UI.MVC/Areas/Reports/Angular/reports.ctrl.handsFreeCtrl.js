@@ -8,9 +8,9 @@
         var me = this;
         me.reportService = reportSvc;
 
-        me.userProfile = $localStorage["userProfileLocal"] || {};
-        me.companyName = me.userProfile.companyName;
-        me.isBaml = /BAML/.test(me.companyName)
+        var userProfile = $localStorage["userProfileLocal"] || {};
+        var configCompanyName = userProfile.configCompanyName;
+        me.isBaml = /BAML/i.test(configCompanyName);
 
         me.run = function () {
             me.reportService.runHandsFree();
