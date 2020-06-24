@@ -936,8 +936,11 @@ namespace EM.Entities.Repositories
                 //replacement tags from library 
                 foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                 {
+                    var replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
                     var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                    MergeDoc = MergeDoc.Replace(searchTag, tag.Value);
+                    MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
+
+
                 }
 
                 if (returnFormat == DocumentFormat.HTML)
@@ -956,8 +959,12 @@ namespace EM.Entities.Repositories
         {
             if( docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.HTML || 
                 docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.PDF ||
-                docFormat.ToUpper() == "Word" && returnFormat == DocumentFormat.Word ||
-                docFormat.ToUpper() == "Word" && returnFormat == DocumentFormat.PDF)
+                docFormat.ToUpper() == "DOC" && returnFormat == DocumentFormat.Word ||
+                docFormat.ToUpper() == "DOCX" && returnFormat == DocumentFormat.Word ||
+                docFormat.ToUpper() == "MSWORD" && returnFormat == DocumentFormat.Word ||
+                docFormat.ToUpper() == "DOC" && returnFormat == DocumentFormat.PDF||
+                docFormat.ToUpper() == "DOCX" && returnFormat == DocumentFormat.PDF ||
+                docFormat.ToUpper() == "MSWORD" && returnFormat == DocumentFormat.PDF)
             {
                 return true;
             }
