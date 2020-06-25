@@ -508,6 +508,7 @@
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
     <Compile Include="Interfaces\Translators\IEquityHolderEnumTranslator.cs" />
+    <Compile Include="Logging\ILog.cs" />
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
     <Compile Include="LongShares\CompanyLotToUpdate.cs" />
     <Compile Include="LongShares\UtxLongSharesTransaction.cs" />

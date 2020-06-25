@@ -16,6 +16,7 @@ using Polly.Retry;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Logging;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -36,7 +37,7 @@ namespace EM.BusinessLogic.DomainServices
         private readonly ConcurrentDictionary<string, PartnerApiTokenCache> _tokenCache;
         private string _baseUrl { get; set; }
 
-        public PartnerAPIClient(HttpClient httpClient, log4net.ILog logger,
+        public PartnerAPIClient(HttpClient httpClient, ILog<PartnerAPIClient> logger,
             ConcurrentDictionary<string, PartnerApiTokenCache> tokenCache, Dictionary<string, string> partnerDictionary)
         {
             _logger = logger;
