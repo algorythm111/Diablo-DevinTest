@@ -23,7 +23,7 @@
         detailrelativeurl: string;
         selectedrows: TRESULT[];
         spinnerstatus: { active: boolean; };
-        serverfilterpromise: ng.IPromise<IListPageServerFilter[]> | IListPageServerFilter[];
+        serverfilterpromise: ng.IPromise<IListPageServerFilter[]>;
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
     }
