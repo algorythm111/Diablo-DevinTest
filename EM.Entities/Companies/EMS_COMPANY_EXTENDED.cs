@@ -802,6 +802,18 @@ namespace EM.Entities.Companies
         public string PPT_PCW_SHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PCW_PIU_GRANTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_PIU_VESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_PIU_UNVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_PIU_REPURCHASED { get; set; }
+
+        [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }
 
         [StringLength(1)]
