@@ -1,4 +1,7 @@
 //SubModule 1
+function getBackgroundColor() {
+    return '#ff7130';
+}
 var subModuleG = (function (jqxGrid, window) {
 
     var _generalMenuSource = [
@@ -6651,7 +6654,7 @@ var subModuleJ = (function (jqxGrid, window) {
             "text-decoration-line": _currentFontSetting['textdecorationline']
         });
         if (_currentFontSetting['fontweight'] != '' && _currentFontSetting['fontweight'] != 'normal') {
-            ctrls.ff_bold.css('background-color', '#ff7130');
+            ctrls.ff_bold.css('background-color', getBackgroundColor());
             ctrls.ff_bold.css('color', '#fff');
             popupboldcount = 1;
         } else {
@@ -6660,7 +6663,7 @@ var subModuleJ = (function (jqxGrid, window) {
             popupboldcount = 0;
         }
         if (_currentFontSetting['fontstyle'] != '' && _currentFontSetting['fontstyle'] != 'normal') {
-            ctrls.ff_italic.css('background-color', '#ff7130');
+            ctrls.ff_italic.css('background-color', getBackgroundColor());
             ctrls.ff_italic.css('color', '#fff');
             popupItaliccount = 1;
         } else {
@@ -6669,7 +6672,7 @@ var subModuleJ = (function (jqxGrid, window) {
             popupItaliccount = 0;
         }
         if (_currentFontSetting['textdecorationline'] != '' && _currentFontSetting['textdecorationline'] != 'none') {
-            ctrls.ff_underline.css('background-color', '#ff7130');
+            ctrls.ff_underline.css('background-color', getBackgroundColor());
             ctrls.ff_underline.css('color', '#fff');
             popupunderlinecount = 1;
         } else {
@@ -6962,7 +6965,7 @@ var subModuleJ = (function (jqxGrid, window) {
             popupboldcount = 1;
             _currentFontSetting['fontweight'] = "bold";
             ctrls.ff_previewbox.css("font-weight", "bold");
-            $(target).css('background-color', '#ff7130');
+            $(target).css('background-color', getBackgroundColor());
             $(target).css('color', '#fff');
 
         }
@@ -6979,7 +6982,7 @@ var subModuleJ = (function (jqxGrid, window) {
             gtpopupboldcount = 1;
             _currentGrandTotalFontSetting['fontweight'] = "bold";
             ctrls.gt_previewbox.css("font-weight", "bold");
-            $(target).css('background-color', '#ff7130');
+            $(target).css('background-color', getBackgroundColor());
             $(target).css('color', '#fff');
 
         }
@@ -6997,7 +7000,7 @@ var subModuleJ = (function (jqxGrid, window) {
             popupItaliccount = 1;
             _currentFontSetting['fontstyle'] = "italic";
             ctrls.ff_previewbox.css("font-style", "italic");
-            $(target).css('background-color', '#ff7130');
+            $(target).css('background-color', getBackgroundColor());
             $(target).css('color', '#fff');
         }
         else {
@@ -7013,7 +7016,7 @@ var subModuleJ = (function (jqxGrid, window) {
             gtpopupItaliccount = 1;
             _currentGrandTotalFontSetting['fontstyle'] = "italic";
             ctrls.gt_previewbox.css("font-style", "italic");
-            $(target).css('background-color', '#ff7130');
+            $(target).css('background-color', getBackgroundColor());
             $(target).css('color', '#fff');
         }
         else {
@@ -7030,7 +7033,7 @@ var subModuleJ = (function (jqxGrid, window) {
             popupunderlinecount = 1;
             _currentFontSetting['textdecorationline'] = "underline";
             ctrls.ff_previewbox.css("text-decoration-line", "underline");
-            $(target).css('background-color', '#ff7130');
+            $(target).css('background-color', getBackgroundColor());
             $(target).css('color', '#fff');
         }
         else {
@@ -7046,7 +7049,7 @@ var subModuleJ = (function (jqxGrid, window) {
             gtpopupunderlinecount = 1;
             _currentGrandTotalFontSetting['textdecorationline'] = "underline";
             ctrls.gt_previewbox.css("text-decoration-line", "underline");
-            $(target).css('background-color', '#ff7130');
+            $(target).css('background-color', getBackgroundColor());
             $(target).css('color', '#fff');
         }
         else {
@@ -7250,7 +7253,7 @@ var subModuleJ = (function (jqxGrid, window) {
             ctrls.ff_drpBackBtn.jqxDropDownButton('setContent', tContent);
         }
         if (selectedFormat.style.fontweight != '' && selectedFormat.style.fontweight != 'normal') {
-            ctrls.ff_bold.css('background-color', '#ff7130');
+            ctrls.ff_bold.css('background-color', getBackgroundColor());
             ctrls.ff_bold.css('color', '#fff');
             popupboldcount = 1;
         } else {
@@ -7259,7 +7262,7 @@ var subModuleJ = (function (jqxGrid, window) {
             popupboldcount = 0;
         }
         if (selectedFormat.style.fontstyle != '' && selectedFormat.style.fontstyle != 'normal') {
-            ctrls.ff_italic.css('background-color', '#ff7130');
+            ctrls.ff_italic.css('background-color', getBackgroundColor());
             ctrls.ff_italic.css('color', '#fff');
             popupItaliccount = 1;
         } else {
@@ -7268,7 +7271,7 @@ var subModuleJ = (function (jqxGrid, window) {
             popupItaliccount = 0;
         }
         if (selectedFormat.style.textdecorationline != '' && selectedFormat.style.textdecorationline != 'none') {
-            ctrls.ff_underline.css('background-color', '#ff7130');
+            ctrls.ff_underline.css('background-color', getBackgroundColor());
             ctrls.ff_underline.css('color', '#fff');
             popupunderlinecount = 1;
         } else {
@@ -8925,7 +8928,7 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.gt_previewbox[0].textContent = grandTotalName;
 
         if (_currentGrandTotalFontSetting['fontweight'] != '' && _currentGrandTotalFontSetting['fontweight'] != 'normal') {
-            ctrls.gt_bold.css('background-color', '#ff7130');
+            ctrls.gt_bold.css('background-color', getBackgroundColor());
             ctrls.gt_bold.css('color', '#fff');
             gtpopupboldcount = 1;
         } else {
@@ -8935,7 +8938,7 @@ var subModuleJ = (function (jqxGrid, window) {
         }
 
         if (_currentGrandTotalFontSetting['fontstyle'] != '' && _currentGrandTotalFontSetting['fontstyle'] != 'normal') {
-            ctrls.gt_italic.css('background-color', '#ff7130');
+            ctrls.gt_italic.css('background-color', getBackgroundColor());
             ctrls.gt_italic.css('color', '#fff');
             gtpopupItaliccount = 1;
         } else {
@@ -8945,7 +8948,7 @@ var subModuleJ = (function (jqxGrid, window) {
         }
 
         if (_currentGrandTotalFontSetting['textdecorationline'] != '' && _currentGrandTotalFontSetting['textdecorationline'] != 'none') {
-            ctrls.gt_underline.css('background-color', '#ff7130');
+            ctrls.gt_underline.css('background-color', getBackgroundColor());
             ctrls.gt_underline.css('color', '#fff');
             gtpopupunderlinecount = 1;
         } else {
@@ -11584,7 +11587,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     var createadvancefilterpopup = function () {
         var _appendHTML = '';
-        _appendHTML = '<div id=jqxadvancefilterpopup style=display:none><div id=divadvancefilterpopup><div>Advance Filter</div><div class=window-content><div id="afberrormsg" class="customerrormsg">All Fields are mandatory.</div><div class=cdf_height><div class=ctrl-label><label class=lbl_controls>Filter By:</label></div><div class=ctrl-box id=jqxaffilterbyropdown></div></div><div class=cdf_height><div class=ctrl-label><label class=lbl_controls>Condition:</label></div><div class=ctrl-box><div id=jqxafconditionropdown></div></div></div><div id=divconditioncontrols><div class=clearAll id=divcond1 style=display:none><div class=ctrl-long id=divafselectcontrols style=margin-top:5px;margin-bottom:5px><div id=jqxafrblspecify1 style=float:left>Specify literal value</div><div id=jqxafrbldatafield1>Use value from data field</div></div><div id=divafselectcontrols2><div id=divafselectedvalues1><div class=ctrl-label><label class=lbl_controls>Value:</label></div><div class=ctrl-box id=divafselectinputvalue1><input id=jqxaffinputselectvalue1></div><div class=ctrl-box id=jqxafInCondition></div><div class=ctrl-misc style=padding-top:10px><a href=javascript:void(0); id=hrefafselectValue1 style=margin-left:5px>Select Values</a>&nbsp;<a style="margin-left:3px; display:block" href="javascript:void(0);" id="hrefafbclearselectedvalues">Clear Selected Values</a></div><div class=ctrl-misc id=divafclearvalues><a href=javascript:void(0); id=hrefafclearvalues style=margin-left:5px>Clear Values</a></div></div><div id=divafselectedvalues12><div class=ctrl-long id=jqxdrpafselectedvalues1></div></div></div></div><div class=clearAll id=divcond2 style=display:none><div class=ctrl-long style=margin-top:10px><div id=jqxafrblspecify2 style=float:left>Specify literal value</div><div id=jqxafrbldatafield2>Use value from data field</div></div><div id=divafselectedvalues2><div class=ctrl-label><label class=lbl_controls>Value:</label></div><div class=ctrl-box><input id=jqxaffinputselectvalue2></div><div class=ctrl-misc style=padding-top:10px><a href=javascript:void(0); id=hrefafselectValue2 style=margin-left:5px>Select Values</a></div></div><div id=divafselectedvalues22><div class=ctrl-long id=jqxdrpafselectedvalues2></div></div></div><div class=clearAll id=divaffilterselectedvalues style=display:none><div class=clearAll><div class=ctrl-label><label class=lbl_controls>Find Value:</label></div><div class=ctrl-box><input id=jqxaffinputfindvalue> <input id=btnaffind type=button value=Find class=secButton><div class=clearAll><div id=jqxaflistselectvalues></div></div></div></div></div></div><div id=divafaddcondition style=margin-top:50px;margin-left:100px><div style=float:left><a href=javascript:void(0); id=hrefaddcondition>Add Condition</a></div><div style=float:left;margin-left:20px><a href=javascript:void(0); id=hrefchangecondition>Change Condition</a></div></div><div class="clearAll cdfsv_margin50"id=divaffilterbox><div>Filter</div><div style="border:1px solid;border-color:#ffd0ba;height:125px;padding:5px"><div id=jqxconditiontextarea style="width:80%;float:left;border:1px solid;border-color:#ffd0ba"></div><div style=width:25%;float:right><input id=btnafand type=button value=and class=secButton-small style=margin-right:10px> <input id=btnafor type=button value=or class=secButton-small> <input id=btnafnot type=button value=not class=secButton-small style=margin-right:10px> <input id=btnafright type=button value=( class=secButton-small> <input id=btnafleft type=button value=) class=secButton-small style=margin-right:10px> <input id=btnafdelete type=button value=Delete class=secButton-small> <input id=btnvalidate type=button value=Validate.. class=secButton-small style=width:100%></div></div></div><div class=cdfsv_margin20><div style=float:right;margin-top:15px><input id=btnadvancefilterOk type=button value=OK style=margin-right:10px> <input id=btnadvancefilterCancel type=button value=Cancel></div></div></div></div></div>';
+        _appendHTML = '<div id=jqxadvancefilterpopup style=display:none><div id=divadvancefilterpopup><div>Advance Filter</div><div class=window-content><div id="afberrormsg" class="customerrormsg">All Fields are mandatory.</div><div class=cdf_height><div class=ctrl-label><label class=lbl_controls>Filter By:</label></div><div class=ctrl-box id=jqxaffilterbyropdown></div></div><div class=cdf_height><div class=ctrl-label><label class=lbl_controls>Condition:</label></div><div class=ctrl-box><div id=jqxafconditionropdown></div></div></div><div id=divconditioncontrols><div class=clearAll id=divcond1 style=display:none><div class=ctrl-long id=divafselectcontrols style=margin-top:5px;margin-bottom:5px><div id=jqxafrblspecify1 style=float:left>Specify literal value</div><div id=jqxafrbldatafield1>Use value from data field</div></div><div id=divafselectcontrols2><div id=divafselectedvalues1><div class=ctrl-label><label class=lbl_controls>Value:</label></div><div class=ctrl-box id=divafselectinputvalue1><input id=jqxaffinputselectvalue1></div><div class=ctrl-box id=jqxafInCondition></div><div class=ctrl-misc style=padding-top:10px><a href=javascript:void(0); id=hrefafselectValue1 style=margin-left:5px>Select Values</a>&nbsp;<a style="margin-left:3px; display:block" href="javascript:void(0);" id="hrefafbclearselectedvalues">Clear Selected Values</a></div><div class=ctrl-misc id=divafclearvalues><a href=javascript:void(0); id=hrefafclearvalues style=margin-left:5px>Clear Values</a></div></div><div id=divafselectedvalues12><div class=ctrl-long id=jqxdrpafselectedvalues1></div></div></div></div><div class=clearAll id=divcond2 style=display:none><div class=ctrl-long style=margin-top:10px><div id=jqxafrblspecify2 style=float:left>Specify literal value</div><div id=jqxafrbldatafield2>Use value from data field</div></div><div id=divafselectedvalues2><div class=ctrl-label><label class=lbl_controls>Value:</label></div><div class=ctrl-box><input id=jqxaffinputselectvalue2></div><div class=ctrl-misc style=padding-top:10px><a href=javascript:void(0); id=hrefafselectValue2 style=margin-left:5px>Select Values</a></div></div><div id=divafselectedvalues22><div class=ctrl-long id=jqxdrpafselectedvalues2></div></div></div><div class=clearAll id=divaffilterselectedvalues style=display:none><div class=clearAll><div class=ctrl-label><label class=lbl_controls>Find Value:</label></div><div class=ctrl-box><input id=jqxaffinputfindvalue> <input id=btnaffind type=button value=Find class=secButton><div class=clearAll><div id=jqxaflistselectvalues></div></div></div></div></div></div><div id=divafaddcondition style=margin-top:50px;margin-left:100px><div style=float:left><a href=javascript:void(0); id=hrefaddcondition>Add Condition</a></div><div style=float:left;margin-left:20px><a href=javascript:void(0); id=hrefchangecondition>Change Condition</a></div></div><div class="clearAll cdfsv_margin50"id=divaffilterbox><div>Filter</div><div style="border:1px solid;border-color:#dfdfdf;height:125px;padding:5px"><div id=jqxconditiontextarea style="width:80%;float:left;border:1px solid;border-color:#dfdfdf"></div><div style=width:25%;float:right><input id=btnafand type=button value=and class=secButton-small style=margin-right:10px> <input id=btnafor type=button value=or class=secButton-small> <input id=btnafnot type=button value=not class=secButton-small style=margin-right:10px> <input id=btnafright type=button value=( class=secButton-small> <input id=btnafleft type=button value=) class=secButton-small style=margin-right:10px> <input id=btnafdelete type=button value=Delete class=secButton-small> <input id=btnvalidate type=button value=Validate.. class=secButton-small style=width:100%></div></div></div><div class=cdfsv_margin20><div style=float:right;margin-top:15px><input id=btnadvancefilterOk type=button value=OK style=margin-right:10px> <input id=btnadvancefilterCancel type=button value=Cancel></div></div></div></div></div>';
         $('body').append(_appendHTML);
     };
 

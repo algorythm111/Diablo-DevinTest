@@ -8,6 +8,8 @@ using System.Threading;
 using System.Net.Http;
 using NSubstitute;
 using System.Collections.Concurrent;
+using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.Logging;
 
 namespace EM.Tests.DomainServiceTests
 {
@@ -36,7 +38,7 @@ namespace EM.Tests.DomainServiceTests
             using (var httpClient = new HttpClient())
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                var logger = Substitute.For<log4net.ILog>();
+                var logger = Substitute.For<ILog<PartnerAPIClient>>();
                 var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
                 var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
 
@@ -50,6 +52,46 @@ namespace EM.Tests.DomainServiceTests
                 Assert.True(appleQuote.LastPrice.GetValueOrDefault() > 0);
                 Assert.NotNull(reedQuote);
                 Assert.True(reedQuote.LastPrice.GetValueOrDefault() > 0);
+            }
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task RSSaleRequest()
+        {
+            var partnerDictionary = new Dictionary<string, string>
+            {
+                { "LS_BaseURL", "https://apiext-ste0.tdameritrade.com"},
+                { "LS_RequestTokenURL", "/v1/oauth2/token"},
+                { "LS_RequestTokenUserName", "CERTENT@AMER.OAUTHAP"},
+                { "LS_RequestTokenPassword", "23232323"},
+                { "LS_RequestTokenGrantType", "client_credentials"},
+                { "LS_RequestTokenContentType", "application/x-www-form-urlencoded"},
+                { "LS_RequestTokenKeyName", "access_token"},
+                { "LS_Quotes", "/v2/marketdata/quotes"},
+                { "LS_RSSaleRequestUrl", "/sps/v2/lots/restricted-stock-sale" }
+            };
+            var rsSaleRequest = new RSSaleRequests
+            {
+                releases = new List<RSReleaseRequest>()
+                {
+                    new RSReleaseRequest()
+                    {
+                        CoverAmount = 3667.82m,
+                        LotId = 1000523
+                    }
+                }
+            };
+
+            using (var httpClient = new HttpClient())
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var logger = Substitute.For<ILog<PartnerAPIClient>>();
+                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
+                var res = await partnerApi.SendRSSaleRequestAsync(rsSaleRequest).ConfigureAwait(false);
+
+                Assert.NotNull(res);
+                Assert.NotEmpty(res);
             }
         }
     }

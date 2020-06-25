@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
@@ -28,16 +29,13 @@ namespace EM.Services.Controllers
     public class DocumentManagementController : BaseController
     {
         private readonly IDocumentManagementService _documentManagementService;
-        private readonly ILookupRepository _lookupRepository;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
-        public DocumentManagementController(IDocumentManagementService documentManagementService,
-            ILookupRepository lookupRepository)
+        public DocumentManagementController(IDocumentManagementService documentManagementService)
         {
             _documentManagementService = documentManagementService;
-            _lookupRepository = lookupRepository;
         }
 
         /// <summary>

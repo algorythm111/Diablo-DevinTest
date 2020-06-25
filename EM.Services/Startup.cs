@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
@@ -32,13 +33,11 @@ using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
 using log4net;
 using log4net.Core;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
 using Owin;
-using SimpleInjector;
-using SimpleInjector.Integration.WebApi;
-using SimpleInjector.Lifestyles;
 using Snork.FluentNHibernateTools;
 using System;
 using System.Collections.Generic;
@@ -46,6 +45,9 @@ using System.Configuration;
 using System.Linq;
 using System.Reflection;
 using System.Web.Http;
+using System.Web.Http.Dependencies;
+using System.Web.Http.Dispatcher;
+using System.Web.Mvc;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -108,9 +110,8 @@ namespace EM.Services
             HttpConfiguration config = new HttpConfiguration();
 
             // wire up IOC
-            var container = RegisterIOC(config, sendgridSandboxMode);
-            var resolver = new SimpleInjectorWebApiDependencyResolver(container);
-            WebApiConfig.Register(config, resolver);
+            var serviceProvider = this.GetServiceProvider(config, sendgridSandboxMode);
+            WebApiConfig.Register(config, new DependencyResolver(serviceProvider));
 
             string hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"];
 
@@ -119,7 +120,7 @@ namespace EM.Services
                 log.Info("Setting up hangfire");
                 var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
-                Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
+                Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
                 GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
                 var captureCultureFilter = GlobalJobFilters.Filters
                     .Where(x => x.Instance is CaptureCultureAttribute)
@@ -202,171 +203,163 @@ namespace EM.Services
 
         }
 
-        /// <summary>
-        /// Wire up DI container
-        /// </summary>
-        /// <param name="config"></param>
-        /// /// <param name="sendgridSandboxMode"></param>
-        /// <returns></returns>
-        protected Container RegisterIOC(HttpConfiguration config, string sendgridSandboxMode)
+        private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
         {
             log.Debug("Registering IOC");
 
-            // register IOC
-            var container = new Container();
-            container.Options.DefaultScopedLifestyle = new AsyncScopedLifestyle();
+            var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 
             // connection
-            container.Register<IOracleContext, OracleContext>(Lifestyle.Scoped);
+            collection.AddScoped<IOracleContext, OracleContext>();
 
             //session providers
-            container.Register<ISessionProvider, SessionProvider>(Lifestyle.Scoped);
+            collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            container.Register<ISessionInfoRepository, SessionInfoRepository>(Lifestyle.Scoped);
-            container.Register<IUserRepository, UserRepository>(Lifestyle.Scoped);
-            container.Register<ICompanyRepository, CompanyRepository>(Lifestyle.Scoped);
-            container.Register<IAwardRepository, AwardRepository>(Lifestyle.Scoped);
-            container.Register<IBrokerRepository, BrokerRepository>(Lifestyle.Scoped);
-            container.Register<IConnectorRepository, ConnectorRepository>(Lifestyle.Scoped);
-            container.Register<ITaxRepository, TaxRepository>(Lifestyle.Scoped);
-            container.Register<IEquityHolderRepository, EquityHolderRepository>(Lifestyle.Scoped);
-            container.Register<IPlanRepository, PlanRepository>(Lifestyle.Scoped);
-            container.Register<ISecuritiesRepository, SecuritiesRepository>(Lifestyle.Scoped);
-            container.Register<ILegacyRepository, LegacyRepository>(Lifestyle.Scoped);
-            container.Register<IWorkflowRepository, WorkflowRepository>(Lifestyle.Scoped);
-            container.Register<ITransactionRepository, TransactionRepository>(Lifestyle.Scoped);
-            container.Register<ISiteRepository, SiteRepository>(Lifestyle.Scoped);
-            container.Register<IESPPRepository, ESPPRepository>(Lifestyle.Scoped);
-            container.Register<IReportRepository, ReportRepository>(Lifestyle.Scoped);
-            container.Register<IXignite, Xignite>(Lifestyle.Scoped);
-            container.Register<IAccountingRepository, AccountingRepository>(Lifestyle.Scoped);
-            container.Register<IAwardValidationRepository, AwardValidationRepository>(Lifestyle.Scoped);
-            container.Register<IAccountingValidationRepository, AccountingValidationRepository>(Lifestyle.Scoped);
-            container.Register<IEquityHolderValidationRepository, EquityHolderValidationRepository>(Lifestyle.Scoped);
-            container.Register<IPlanValidationRepository, PlanValidationRepository>(Lifestyle.Scoped);
-            container.Register<ICompanyValidationRepository, CompanyValidationRepository>(Lifestyle.Scoped);
-            container.Register<ITaxValidationRepository, TaxValidationRepository>(Lifestyle.Scoped);
-            container.Register<ILookupRepository, LookupRepository>(Lifestyle.Scoped);
-            container.Register<ISection16Repository, Section16Repository>(Lifestyle.Scoped);
-            container.Register<IIntegrationRepository, IntegrationRepository>(Lifestyle.Scoped);
-            container.Register<ILookupValidationRepository, LookupValidationRepository>(Lifestyle.Scoped);
-            container.Register<ITransactionValidationRepository, TransactionValidationRepository>(Lifestyle.Scoped);
-            container.Register<IDividendRepository, DividendRepository>(Lifestyle.Scoped);
-            container.Register<IDividendValidationRepository, DividendValidationRepository>(Lifestyle.Scoped);
-            container.Register<ISearchRepository, SearchRepository>(Lifestyle.Scoped);
-            container.Register<ICommunicationRepository, CommunicationRepository>(Lifestyle.Scoped);
-            container.Register<IDocumentRepository, DocumentRepository>(Lifestyle.Scoped);
-            container.Register<IEventRepository, EventRepository>(Lifestyle.Scoped);
-            container.Register<IESPPProviderRepository, ESPPProviderRepository>(Lifestyle.Scoped);
-            container.Register<IESPPPlansRepository, ESPPPlansRepository>(Lifestyle.Scoped);
-            container.Register<IESPPOfferingPeriodsRepository, ESPPOfferingPeriodsRepository>(Lifestyle.Scoped);
-            container.Register<IESPPValidationRepository, ESPPValidationRepository>(Lifestyle.Scoped);
-            container.Register<IMetricsRepository, MetricsRepository>(Lifestyle.Scoped);
-            container.Register<IESPPDispositionsRepository, ESPPDispositionsRepository>(Lifestyle.Scoped);
-            container.Register<IESPPVolatilityRateRepository, ESPPVolatilityRateRepository>(Lifestyle.Scoped);
-            container.Register<IESPPForfeitureExpPercentRepository, ESPPForfeitureExpPercentRepository>(Lifestyle.Scoped);
-            container.Register<IESPPEquityholderPayrollDataRepository, ESPPEquityholderPayrollDataRepository>(Lifestyle.Scoped);
-            container.Register<IESPPParticipantPortalConfigRepository, ESPPParticipantPortalConfigRepository>(Lifestyle.Scoped);
-            container.Register<IAuditTableRepository, AuditTableRepository>(Lifestyle.Scoped);
-            container.Register<ISchemaPropertiesRepository, SchemaPropertiesRepository>(Lifestyle.Scoped);
-            container.Register<ICompanyInformationRepository, CompanyInformationRepository>(Lifestyle.Scoped);
-            container.Register<IESPPEligibilityRepository, ESPPEligibilityRepository>(Lifestyle.Scoped);
-            container.Register<IESPPEnrollmentRepository, ESPPEnrollmentRepository>(Lifestyle.Scoped);
-            container.Register<IESPPEnrollmentPeriodRepository, ESPPEnrollmentPeriodRepository>(Lifestyle.Scoped);
-            container.Register<IESPPEmployeeTransactionRepository, ESPPEmployeeTransactionRepository>(Lifestyle.Scoped);
-            container.Register<IESPPPayrollElectionRepository, ESPPPayrollElectionRepository>(Lifestyle.Scoped);
-            container.Register<IESPPPurchasePeriodRepository, ESPPPurchasePeriodRepository>(Lifestyle.Scoped);
-            container.Register<IESPPPurchaseRepository, ESPPPurchaseRepository>(Lifestyle.Scoped);
-            container.Register<IESPPTransactionsMoneyAmountRepository, ESPPTransactionsMoneyAmountRepository>(Lifestyle.Scoped);
-            container.Register<IUserManagementRepository, UserManagementRepository>(Lifestyle.Scoped);
-            container.Register<IESPPNotificationPreferenceRepository, ESPPNotificationPreferenceRepository>(Lifestyle.Scoped);
-            container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>(Lifestyle.Scoped);
-            container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Scoped);
-            container.Register<INotificationDal, NotificationDal>(Lifestyle.Scoped);
-            container.Register<INotificationQualifierRepository, NotificationQualifierRepository>(Lifestyle.Scoped);
-            container.Register<INotificationQualifierDal, NotificationQualifierDal>(Lifestyle.Scoped);
-            container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Scoped);
-            container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
-            container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
-            container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
-            container.Register<ILongSharesLotRepository, LongSharesLotRepository>(Lifestyle.Scoped);
-            container.Register<AwardEnumTranslator>(Lifestyle.Scoped);
-            container.Register<ESPPEnumTranslator>(Lifestyle.Scoped);
-            container.Register<ExerciseEnumTranslator>(Lifestyle.Scoped);
-            container.Register<FeatureCodeEnumTranslator>(Lifestyle.Scoped);
-            container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
-            container.Register<SecurityEnumTranslator>(Lifestyle.Scoped);
-            container.Register<NotificationEnumTranslator>(Lifestyle.Scoped);
-            container.Register<TaxEnumTranslator>(Lifestyle.Scoped);
-            container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
-            container.Register<WorkflowEnumTranslator>(Lifestyle.Scoped);
-            container.Register<FeatureFilterKeyEnumTranslator>(Lifestyle.Scoped);
-            container.Register<BlackoutPeriodElectionTranslator>(Lifestyle.Scoped);
-            container.Register<LookUpCategoryTranslator>(Lifestyle.Scoped);
-            container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
-            container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
-            container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
-            container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
-            container.Register<IFeatureService, FeatureService>(Lifestyle.Scoped);
-            container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature), typeof(ProfitInterestFeature) });
-            container.Register<IFeatureFilterRepository, FeatureFilterRepository>(Lifestyle.Scoped);
-            container.Register<ICompanyContactService, CompanyContactService>(Lifestyle.Scoped);
-            container.Register<ICompanyContactRepository, CompanyContactRepository>(Lifestyle.Scoped);
-            container.Register<IContactInfoRepository, ContactInfoRepository>(Lifestyle.Scoped);
-            container.Register<IDocumentManagementService, DocumentManagementService>(Lifestyle.Scoped);
-            container.Register<IDocumentManagementRepository, DocumentManagementRepository>(Lifestyle.Scoped);
-            container.Register<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>(Lifestyle.Scoped);
-            container.Register<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>(Lifestyle.Scoped);
-            container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
-            container.Register<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>(Lifestyle.Scoped);
-            container.Register<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>(Lifestyle.Scoped);
-            container.Register<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>(Lifestyle.Singleton);
-            container.Register<IAwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
-            container.Register<PhoneValidator>(Lifestyle.Scoped);
+            collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
+            collection.AddScoped<IUserRepository, UserRepository>();
+            collection.AddScoped<ICompanyRepository, CompanyRepository>();
+            collection.AddScoped<IAwardRepository, AwardRepository>();
+            collection.AddScoped<IBrokerRepository, BrokerRepository>();
+            collection.AddScoped<IConnectorRepository, ConnectorRepository>();
+            collection.AddScoped<ITaxRepository, TaxRepository>();
+            collection.AddScoped<IEquityHolderRepository, EquityHolderRepository>();
+            collection.AddScoped<IPlanRepository, PlanRepository>();
+            collection.AddScoped<ISecuritiesRepository, SecuritiesRepository>();
+            collection.AddScoped<ILegacyRepository, LegacyRepository>();
+            collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
+            collection.AddScoped<ITransactionRepository, TransactionRepository>();
+            collection.AddScoped<ISiteRepository, SiteRepository>();
+            collection.AddScoped<IESPPRepository, ESPPRepository>();
+            collection.AddScoped<IReportRepository, ReportRepository>();
+            collection.AddScoped<IXignite, Xignite>();
+            collection.AddScoped<IAccountingRepository, AccountingRepository>();
+            collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
+            collection.AddScoped<IAccountingValidationRepository, AccountingValidationRepository>();
+            collection.AddScoped<IEquityHolderValidationRepository, EquityHolderValidationRepository>();
+            collection.AddScoped<IPlanValidationRepository, PlanValidationRepository>();
+            collection.AddScoped<ICompanyValidationRepository, CompanyValidationRepository>();
+            collection.AddScoped<ITaxValidationRepository, TaxValidationRepository>();
+            collection.AddScoped<ILookupRepository, LookupRepository>();
+            collection.AddScoped<ISection16Repository, Section16Repository>();
+            collection.AddScoped<IIntegrationRepository, IntegrationRepository>();
+            collection.AddScoped<ILookupValidationRepository, LookupValidationRepository>();
+            collection.AddScoped<ITransactionValidationRepository, TransactionValidationRepository>();
+            collection.AddScoped<IDividendRepository, DividendRepository>();
+            collection.AddScoped<IDividendValidationRepository, DividendValidationRepository>();
+            collection.AddScoped<ISearchRepository, SearchRepository>();
+            collection.AddScoped<ICommunicationRepository, CommunicationRepository>();
+            collection.AddScoped<IDocumentRepository, DocumentRepository>();
+            collection.AddScoped<IEventRepository, EventRepository>();
+            collection.AddScoped<IESPPProviderRepository, ESPPProviderRepository>();
+            collection.AddScoped<IESPPPlansRepository, ESPPPlansRepository>();
+            collection.AddScoped<IESPPOfferingPeriodsRepository, ESPPOfferingPeriodsRepository>();
+            collection.AddScoped<IESPPValidationRepository, ESPPValidationRepository>();
+            collection.AddScoped<IMetricsRepository, MetricsRepository>();
+            collection.AddScoped<IESPPDispositionsRepository, ESPPDispositionsRepository>();
+            collection.AddScoped<IESPPVolatilityRateRepository, ESPPVolatilityRateRepository>();
+            collection.AddScoped<IESPPForfeitureExpPercentRepository, ESPPForfeitureExpPercentRepository>();
+            collection.AddScoped<IESPPEquityholderPayrollDataRepository, ESPPEquityholderPayrollDataRepository>();
+            collection.AddScoped<IESPPParticipantPortalConfigRepository, ESPPParticipantPortalConfigRepository>();
+            collection.AddScoped<IAuditTableRepository, AuditTableRepository>();
+            collection.AddScoped<ISchemaPropertiesRepository, SchemaPropertiesRepository>();
+            collection.AddScoped<ICompanyInformationRepository, CompanyInformationRepository>();
+            collection.AddScoped<IESPPEligibilityRepository, ESPPEligibilityRepository>();
+            collection.AddScoped<IESPPEnrollmentRepository, ESPPEnrollmentRepository>();
+            collection.AddScoped<IESPPEnrollmentPeriodRepository, ESPPEnrollmentPeriodRepository>();
+            collection.AddScoped<IESPPEmployeeTransactionRepository, ESPPEmployeeTransactionRepository>();
+            collection.AddScoped<IESPPPayrollElectionRepository, ESPPPayrollElectionRepository>();
+            collection.AddScoped<IESPPPurchasePeriodRepository, ESPPPurchasePeriodRepository>();
+            collection.AddScoped<IESPPPurchaseRepository, ESPPPurchaseRepository>();
+            collection.AddScoped<IESPPTransactionsMoneyAmountRepository, ESPPTransactionsMoneyAmountRepository>();
+            collection.AddScoped<IUserManagementRepository, UserManagementRepository>();
+            collection.AddScoped<IESPPNotificationPreferenceRepository, ESPPNotificationPreferenceRepository>();
+            collection.AddScoped<ICapControlsRepository, CapControlsRepository>();
+            collection.AddScoped<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>();
+            collection.AddScoped<ISeedCapitalRepository, SeedCapitalRepository>();
+            collection.AddScoped<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>();
+            collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
+            collection.AddScoped<INotificationRepository, NotificationRepository>();
+            collection.AddScoped<INotificationDal, NotificationDal>();
+            collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
+            collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
+            collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
+            collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
+            collection.AddScoped<IFeatureRepository, FeatureRepository>();
+            collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
+            collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
+            collection.AddSingleton<AwardEnumTranslator>();
+            collection.AddSingleton<IAwardEnumTranslator, AwardEnumTranslator>();
+            collection.AddScoped<ESPPEnumTranslator>();
+            collection.AddScoped<ExerciseEnumTranslator>();
+            collection.AddScoped<FeatureCodeEnumTranslator>();
+            collection.AddScoped<LongSharesEnumTranslator>();
+            collection.AddScoped<SecurityEnumTranslator>();
+            collection.AddScoped<NotificationEnumTranslator>();
+            collection.AddScoped<TaxEnumTranslator>();
+            collection.AddScoped<TransactionEnumTranslator>();
+            collection.AddScoped<WorkflowEnumTranslator>();
+            collection.AddScoped<FeatureFilterKeyEnumTranslator>();
+            collection.AddScoped<BlackoutPeriodElectionTranslator>();
+            collection.AddScoped<LookUpCategoryTranslator>();
+            collection.AddScoped<IFIXService, FIXService>();
+            collection.AddScoped<IOrderRepository, OrderRepository>();
+            collection.AddScoped<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>();
+            collection.AddScoped<ILongSharesQueryFactory, LongSharesQueryFactory>();
+            collection.AddScoped<IFeatureService, FeatureService>();
+            collection.AddScoped<IFeature, DocumentManagementFeature>();
+            collection.AddScoped<IFeature, ProfitInterestFeature>();
+            collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
+            collection.AddScoped<ICompanyContactService, CompanyContactService>();
+            collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
+            collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
+            collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
+            collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
+            collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
+            collection.AddScoped<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
+            collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
+            collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
+            collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
+            collection.AddScoped<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
+            collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
+            collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
+            collection.AddSingleton<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
+            collection.AddScoped<PhoneValidator>();
             // Register Partner API client and factory
-            container.RegisterSingleton<PartnerApiHttpClient>();
-            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
-            container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
-            container.Register<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>(Lifestyle.Scoped);
+            collection.AddSingleton<PartnerApiHttpClient>();
+            collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+            collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
+            collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
             {
                 log.Info("Sendgrid sandboxmode registered");
-                container.Register<ISendgrid, SendgridSandbox>(Lifestyle.Scoped);
+                collection.AddScoped<ISendgrid, SendgridSandbox>();
             }
             else
             {
-                container.Register<ISendgrid, Sendgrid>(Lifestyle.Scoped);
+                collection.AddScoped<ISendgrid, Sendgrid>();
             }
 
             // non-db dependency injection
-            container.Register<IPathProvider, ServerPathProvider>(Lifestyle.Scoped);
+            collection.AddScoped<IPathProvider, ServerPathProvider>();
 
             // setup DI for WebAPI
-            container.RegisterWebApiControllers(config);
+            // Logic taken from SimpleInjector. There exist extension method that performs this, but 
+            // brings in a larger part of Core (ASPNET CORE). So leaving as this for now.
+            IHttpControllerTypeResolver resolver = config.Services.GetHttpControllerTypeResolver();
+            foreach (Type controllerType in resolver.GetControllerTypes(config.Services.GetAssembliesResolver()))
+            {
+                collection.AddScoped(controllerType);
+            }
 
             //register logger with container
-            container.RegisterInstance(LogManager.GetLogger(typeof(object)).Logger);
-            container.RegisterConditional(typeof(ILog),
-                c => typeof(Log4NetAdapter<>).MakeGenericType(c.Consumer.ImplementationType),
-                Lifestyle.Singleton,
-                c => true);
+            collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
+            collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 
-            // verify IOC
-            container.Verify();
-            return container;
+            return collection.BuildServiceProvider(true);
         }
-
-
     }
 
     /// <summary>
@@ -374,12 +367,14 @@ namespace EM.Services
     /// </summary>
     public class ContainerJobActivator : JobActivator
     {
-        private Container _container;
+        private IServiceProvider _container;
+
+        //private Container _container;
 
         /// <summary>
         /// Override for container job activator
         /// </summary>
-        public ContainerJobActivator(Container container)
+        public ContainerJobActivator(IServiceProvider container)
         {
             this._container = container;
         }
@@ -389,7 +384,7 @@ namespace EM.Services
         /// </summary>
         public override object ActivateJob(Type type)
         {
-            return _container.GetInstance(type);
+            return _container.GetService(type);
         }
 
         /// <summary>
@@ -397,28 +392,26 @@ namespace EM.Services
         /// </summary>
         public override JobActivatorScope BeginScope()
         {
-            var scope = AsyncScopedLifestyle.BeginScope(_container);
-            return new SimpleInjectorScope(_container, scope);
+            IServiceScope scope = _container.CreateScope();
+            return new ScopeResolver(scope);
         }
     }
 
     /// <summary>
     /// Override for integrating SimpleInjectorScope with hangfire
     /// </summary>
-    internal class SimpleInjectorScope : JobActivatorScope
+    internal class ScopeResolver : JobActivatorScope
     {
-        private readonly Container _container;
-        private readonly Scope _scope;
+        private IServiceScope _scope;
 
-        public SimpleInjectorScope(Container container, Scope scope)
+        public ScopeResolver(IServiceScope scope)
         {
-            this._container = container;
             this._scope = scope;
         }
 
         public override object Resolve(Type type)
         {
-            return _container.GetInstance(type);
+            return _scope.ServiceProvider.GetService(type);
         }
 
         public override void DisposeScope()
@@ -430,11 +423,66 @@ namespace EM.Services
     /// <summary>
     /// Override for integrating logging with hangfire
     /// </summary>
-    public sealed class Log4NetAdapter<T> : LogImpl
+    public sealed class Log4NetAdapter<T> : LogImpl, ILog<T>
     {
         /// <summary>
         /// Override for integrating logging with hangfire
         /// </summary>
         public Log4NetAdapter() : base(LogManager.GetLogger(typeof(T)).Logger) { }
+    }
+
+    internal class DependencyResolver : System.Web.Http.Dependencies.IDependencyResolver
+    {
+        private ServiceProvider _serviceProvider;
+
+        public DependencyResolver(ServiceProvider serviceProvider)
+        {
+            _serviceProvider = serviceProvider;
+        }
+
+        public IDependencyScope BeginScope()
+        {
+            return new DependencyScope(_serviceProvider.CreateScope());
+        }
+
+        public void Dispose()
+        {
+            _serviceProvider.Dispose();
+        }
+
+        public object GetService(Type serviceType)
+        {
+            return _serviceProvider.GetService(serviceType);
+        }
+
+        public IEnumerable<object> GetServices(Type serviceType)
+        {
+            return _serviceProvider.GetServices(serviceType);
+        }
+    }
+
+    internal class DependencyScope : IDependencyScope
+    {
+        private IServiceScope _serviceScope;
+
+        public DependencyScope(IServiceScope serviceScope)
+        {
+            _serviceScope = serviceScope;
+        }
+
+        public void Dispose()
+        {
+            _serviceScope.Dispose();
+        }
+
+        public object GetService(Type serviceType)
+        {
+            return _serviceScope.ServiceProvider.GetService(serviceType);
+        }
+
+        public IEnumerable<object> GetServices(Type serviceType)
+        {
+            return _serviceScope.ServiceProvider.GetServices(serviceType);
+        }
     }
 }
