@@ -15,5 +15,15 @@
     </div>
 </div>
 <div class="modal-body">
-    <simple-list-page options="ctrl.vm.gridOptions" selected="selectedRows"></simple-list-page>
-</div>
+    <div class="card-heading">
+        GRANT PACKAGE CODES
+        <div class="col-sm-2 pull-right text-right">
+            <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addSelectedGrantPacakgeCodes()">
+                ADD SELECTED
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+    <simple-list-page options="ctrl.vm.gridOptions" selected="ctrl.vm.selectedRows"></simple-list-page>
+    </div>
+    </div>

@@ -44,6 +44,7 @@
                 participantListGridOptions: selectorDirectives.IGridOptions,
                 grantListGridOptions: selectorDirectives.IGridOptions,
                 planListGridOptions: selectorDirectives.IGridOptions,
+                grantPackageCodeGridOptions: selectorDirectives.IGridOptions,
 
                 selectedRows: recipients.ILink[],
             }
@@ -225,6 +226,12 @@
                             { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false },
                             { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false },
                         ]
+                    },
+                    grantPackageCodeGridOptions: {
+                        columnDefs: [
+                            { field: 'grantPackageCode.value', displayName: 'GRANT PACKAGE CODE', enableColumnMenu: false },
+                            { field: 'grantPackageCode.description', displayName: 'GRANT PACKAGE CODE DESCRIPTION', enableColumnMenu: false }
+                        ],
                     },
                     selectedRows: [],
                 }
@@ -728,6 +735,50 @@
                     size: 'bulk-edit',
                 });
 
+                modalInstance.result.then((result) => {
+                    if (result && result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.GrantAcceptanceCode) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                signOrder: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                authentication: recipients.AuthenticationType.None,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedGrantPackageCodes,
+                                links: [],
+                                recipientIndex: 0
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        angular.forEach(result, (value: settings.utilities.lookups.services.ILookupValueDto, key) => {
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    equityHolder: null,
+                                    plan: null,
+                                    grant: null,
+                                    grantPackageCode: {
+                                        id: value.id,
+                                        value: value.value
+                                    },
+                                    entityId: value.id,
+                                    Id: null,
+                                    type: recipients.RecipientLinkType.GrantPackageCode
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
+                        });
+                        this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    }
+                });
                 
             }
 
