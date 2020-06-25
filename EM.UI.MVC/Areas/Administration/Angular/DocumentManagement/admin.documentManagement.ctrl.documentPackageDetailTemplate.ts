@@ -244,6 +244,8 @@
                     this.uiAlertsService.clearAlerts();
                     var documentsAggregateSize = 0;
                     var exceededLimitAlert = false;
+                    var mergeTypesAlert = false;
+                    var invalidFileAlert = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
                         documentsAggregateSize = documentsAggregateSize + value.size;
                     });
@@ -253,10 +255,7 @@
                             let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, size: files[i].size };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
-                                this.uiAlertsService.addNewAlert({
-                                    type: "warning",
-                                    message: "doc, docx, html, htm only are merge types."
-                                });
+                                mergeTypesAlert = true;
                             }
                             documentsAggregateSize = documentsAggregateSize + newFile.size;
                             //restricting to 20MB i.e. 20000000 in KB
@@ -268,15 +267,23 @@
                             }
                         }
                         else {
-                            this.uiAlertsService.addNewAlert({
-                                type: "warning",
-                                message: "Some files were not accepted.doc, docx, html, htm, pdf files only."
-                            });
-                            $scope.$apply();
+                            invalidFileAlert = true;                          
                         }
                     }
                     if (exceededLimitAlert) {
                         this.uiAlertsService.createErrorAlert("Total size of all document templates may not exceed 20 megabytes (MB)");
+                    }
+                    if (mergeTypesAlert) {
+                        this.uiAlertsService.addNewAlert({
+                            type: "warning",
+                            message: "doc, docx, html, htm only are merge types."
+                        });
+                    }
+                    if (invalidFileAlert) {
+                        this.uiAlertsService.addNewAlert({
+                            type: "warning",
+                            message: "Some files were not accepted.doc, docx, html, htm, pdf files only."
+                        });
                     }
                     $scope.$apply();
                 });
@@ -780,6 +787,7 @@
             }
 
             private addLinks() {
+                this.uiAlertsService.clearAlerts();
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.addEquityHolderDocumentLinkModal();
                 }
