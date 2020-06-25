@@ -954,7 +954,6 @@ namespace EM.Entities.Repositories
 
         #region Merge Tags
 
-        //DEVNOTE: The caller of this method is reponsible to have the oracle connection in open state and disposing it once done.
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
         public Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
@@ -965,131 +964,129 @@ namespace EM.Entities.Repositories
             }
             string type = GetEntityTypeString(entityType);
 
-            var conn = context.Database.Connection as OracleConnection;
-            if (conn.State == 0)
+            using (context.Database.BeginTransaction())
             {
-                conn.Open();
-            }
+                BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = null;
+                Dictionary<string, string> documentMergeFields = null;
+                var dt = new DataTable();
 
-            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = null;
-            Dictionary<string, string> documentMergeFields = null;
-            var dt = new DataTable();
-
-            if (entityId != null)
-            {
-                var returnFormatString = GetReturnFormatString(returnFormat);
-                _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
-                 documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
-                 documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
-
-                using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                if (entityId != null)
                 {
-                    using (var reader = cmd.ExecuteReader())
+                    var returnFormatString = GetReturnFormatString(returnFormat);
+                    _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
+                    documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+                    documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+
+                    //Reading dictionary from database
+                    using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
                     {
-                        if (reader.HasRows)
+                        using (var reader = cmd.ExecuteReader())
                         {
-                            dt.Load(reader);
+                            if (reader.HasRows)
+                            {
+                                dt.Load(reader);
+                            }
+                            reader.Close();
                         }
-                        reader.Close();
+                    }
+
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        row[1] = row[1].ToString().Trim();
                     }
                 }
 
-                foreach (DataRow row in dt.Rows)
+                if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
                 {
-                    row[1] = row[1].ToString().Trim();
-                }
-            }
+                    using (var memStream = new MemoryStream(document.Data))
+                    {
+                        WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
 
-            if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
-            {
-                using (var memStream = new MemoryStream(document.Data))
+                        if (entityId != null)
+                        {
+                            foreach (DataRow row in dt.Rows)
+                            {
+                                var searchTag = documentMergeInfo.BeginMarker +
+                                                documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
+                                                documentMergeInfo.EndMarker;
+                                wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
+                            }
+                        }
+
+                        //replacement tags from library 
+                        foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                        {
+                            var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                            wordDocument.Replace(searchTag, tag.Value, false, false);
+
+                            //Make all signature tag types blend with background
+                            TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
+                            foreach (TextSelection textSelection in textSelections)
+                            {
+                                //Gets the found text as single text range and sets highlight color
+                                WTextRange textRange = textSelection.GetAsOneRange();
+                                textRange.CharacterFormat.TextColor = Color.Transparent;
+                            }
+                        }
+
+                        var stream = new MemoryStream();
+                        wordDocument.Save(stream, FormatType.Docx);
+
+                        if (returnFormat == DocumentFormat.Word)
+                        {
+                            using (var reader = new StreamReader(stream))
+                            {
+                                reader.BaseStream.CopyTo(stream);
+                                document.Data = stream.ToArray();
+                                return document;
+                            }
+                        }
+                        else if (returnFormat == DocumentFormat.PDF)
+                        {
+                            document.Data = ConvertWordToPdf(wordDocument);
+                            wordDocument.Close();
+                            return document;
+                        }
+                    }
+                }
+                else if (document.ContentType.Contains("html"))
                 {
-                    WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
+                    // create merged document with HTML 
+                    var MergeDoc = "";
+                    foreach (var x in document.Data)
+                    {
+                        MergeDoc += (char)x;
+                    }
 
                     if (entityId != null)
                     {
                         foreach (DataRow row in dt.Rows)
                         {
-                            var searchTag = documentMergeInfo.BeginMarker +
-                                            documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
-                                            documentMergeInfo.EndMarker;
-                            wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
+                            var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
+                            MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
                         }
                     }
 
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                     {
+                        //Giving the tag a white span so it becomes transparent
+                        var replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
                         var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                        wordDocument.Replace(searchTag, tag.Value, false, false);
-
-                        //Make all signature tag types blend with background
-                        TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
-                        foreach (TextSelection textSelection in textSelections)
-                        {
-                            //Gets the found text as single text range and sets highlight color
-                            WTextRange textRange = textSelection.GetAsOneRange();
-                            textRange.CharacterFormat.TextColor = Color.Transparent;
-                        }
+                        MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
                     }
 
-                    var stream = new MemoryStream();
-                    wordDocument.Save(stream, FormatType.Docx);
-
-                    if (returnFormat == DocumentFormat.Word)
+                    if (returnFormat == DocumentFormat.HTML)
                     {
-                        using (var reader = new StreamReader(stream))
-                        {
-                            reader.BaseStream.CopyTo(stream);
-                            document.Data = stream.ToArray();
-                            return document;
-                        }
+                        document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
                     }
                     else if (returnFormat == DocumentFormat.PDF)
                     {
-                        document.Data = ConvertWordToPdf(wordDocument);
-                        wordDocument.Close();
-                        return document;
+                        document.Data = ConvertHtmlToPdf(MergeDoc);
                     }
                 }
+                return document;
             }
-            else if(document.ContentType.Contains("html"))
-            {
-                // create merged document with HTML 
-                var MergeDoc = "";
-                foreach (var x in document.Data)
-                {
-                    MergeDoc += (char)x;
-                }
-
-                if (entityId != null)
-                {
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
-                        MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
-                    }
-                }
-
-                //replacement tags from library 
-                foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
-                {
-                    //Giving the tag a white span so it becomes transparent
-                    var replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
-                    var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                    MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
-                }
-
-                if (returnFormat == DocumentFormat.HTML)
-                {
-                    document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
-                }
-                else if (returnFormat == DocumentFormat.PDF)
-                {
-                    document.Data = ConvertHtmlToPdf(MergeDoc);
-                }
-            }
-            return document;
         }
 
         private bool ValidateReturnFormatType(DocumentFormat returnFormat, string docFormat)
