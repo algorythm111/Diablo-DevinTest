@@ -47,6 +47,7 @@
                     .delete()
                     .$promise;
             }
+
             getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/documentmanagement/packages", {
@@ -56,6 +57,12 @@
                         sort: sort
                     })
                     .query()
+                    .$promise;
+            }
+
+            releaseGrantEnvelopes(grantEnvelopes: ILinkedGrantSummaryDto[]): angular.IHttpPromise<any> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/releasegrants")
+                    .set(grantEnvelopes)
                     .$promise;
             }
         }

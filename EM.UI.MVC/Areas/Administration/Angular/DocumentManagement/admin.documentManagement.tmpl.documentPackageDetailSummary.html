@@ -77,6 +77,8 @@
 
         <div class="card card-default" ng-if="ctrl.vm.linkedEquityHolder">
             <list-page name="{{ctrl.vm.linkedEquityHolder.name}}"
+                       actionlist="ctrl.vm.linkedEquityHolder.actionlist"
+                       selectedrows="ctrl.vm.linkedEquityHolder.actionlist"
                        datapager="ctrl.vm.linkedEquityHolder.datapager"
                        columndefs="ctrl.vm.linkedEquityHolder.columndefs"
                        spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"
@@ -88,6 +90,8 @@
 
         <div class="card card-default" ng-if="ctrl.vm.linkedGrants">
             <list-page name="{{ctrl.vm.linkedGrants.name}}"
+                       actionlist="ctrl.vm.linkedGrants.actionlist"
+                       selectedrows="ctrl.vm.linkedGrants.actionlist"
                        datapager="ctrl.vm.linkedGrants.datapager"
                        columndefs="ctrl.vm.linkedGrants.columndefs"
                        spinnerstatus="ctrl.vm.linkedGrants.spinnerstatus"

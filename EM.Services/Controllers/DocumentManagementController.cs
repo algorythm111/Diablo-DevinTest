@@ -92,7 +92,7 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("packages/{id:int}/linkedAwards")]
-        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedAwardDTO>>))]
         public HttpResponseMessage GetLinkedAwards(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             (List<LinkedAwardDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
@@ -106,6 +106,13 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
 
+        [HttpGet]
+        [Route("packages/releasegrants")]
+        [ResponseType(typeof(MetaData<List<LinkedAwardDTO>>))]
+        public HttpResponseMessage ReleaseGrants(List<LinkedAwardDTO> linkedAwards)
+        {
+            return null;
+        }
 
         [HttpDelete]
         [Route("packages/{id:int}")]

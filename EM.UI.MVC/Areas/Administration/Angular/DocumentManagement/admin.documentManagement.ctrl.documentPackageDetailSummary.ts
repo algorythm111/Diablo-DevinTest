@@ -18,9 +18,9 @@
                 package: documentPackages.IPackageDto;
                 loading: boolean;
                 linkedEquityHolder: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
-                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise'>;
-                linkedGrants: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
-                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise'>;
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows'>;
+                linkedGrants: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedGrantSummaryDto>,
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows'>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -62,6 +62,14 @@
                             this.vm.jobTitles = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle);
                             this.vm.subsidiaries = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.Subsidiary);
                             this.vm.linkedEquityHolder = {
+                                actionlist: [
+                                    {
+                                        action: this.releaseSelectedEquityHolders.bind(this),
+                                        disabled: false,
+                                        displayName: "RELEASE SELECTED"
+                                    }
+                                ],
+                                selectedrows: [],
                                 columndefs: [
                                     { displayName: "NAME", field: "displayName", visible: true },
                                     { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
@@ -127,6 +135,14 @@
                             let gpcPromise = lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
 
                             this.vm.linkedGrants = {
+                                actionlist: [
+                                    {
+                                        action: this.releaseSelectedGrants.bind(this),
+                                        disabled: false,
+                                        displayName: "RELEASE SELECTED"
+                                    }
+                                ],
+                                selectedrows: [],
                                 columndefs: [
                                     { displayName: "NAME", field: "displayName", visible: true },
                                     { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
@@ -252,7 +268,9 @@
                 }
             }
 
-
+            private releaseSelectedEquityHolders() {
+                alert("release equity holders");
+            }
 
             private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentPackages.ILinkedGrantSummaryDto[]> {
                 this.vm.linkedGrants.spinnerstatus.active = true;
@@ -308,8 +326,9 @@
                 }
             }
 
-
-
+            private releaseSelectedGrants() {
+                this.documentPackageService.releaseGrantEnvelopes(this.vm.linkedGrants.selectedrows)
+            }
         }
     })();
 }

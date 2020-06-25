@@ -63,6 +63,10 @@
                 return defer.promise;
             }
 
+            releaseGrantEnvelopes(selectedEnvelopes: ILinkedGrantSummaryDto[]): angular.IHttpPromise<any> {
+                return this.gateway.releaseGrantEnvelopes(selectedEnvelopes);
+            }
+
             private setAdditionalFields(packageDto: IPackageDto) {
                 packageDto.lastModDateTime = new Date(packageDto.lastModDateTime);
                 packageDto.linkedTypeDetails = packageDto.linkedType == null ? null : this.recipientEnumDetailLookup.RecepientDynamicTypeLookup[packageDto.linkedType];
