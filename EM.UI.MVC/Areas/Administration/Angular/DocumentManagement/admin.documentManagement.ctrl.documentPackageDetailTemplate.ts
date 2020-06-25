@@ -762,9 +762,6 @@
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
                             if (!existingLink) {
                                 let link: recipients.ILink = {
-                                    equityHolder: null,
-                                    plan: null,
-                                    grant: null,
                                     grantPackageCode: {
                                         id: value.id,
                                         value: value.value
@@ -930,6 +927,7 @@
                 this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {
                     var index = this.vm.package.recipients.indexOf(placeHolderSigner);

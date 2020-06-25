@@ -5,7 +5,6 @@
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
-        getGrantPackageCodes: () => ng.IPromise<any>;
     }
 
     (function () {
@@ -46,13 +45,6 @@
                 var parsedDate = asOfDate.toJSON().slice(0, 10);
                 var getParticipantAddressPromise = this.gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/address', { id: equityHolderId, asOfDate: parsedDate, addressType: addressType });
                 return getParticipantAddressPromise.query().$promise;
-            }
-
-            public getGrantPackageCodes() {
-                return this.gatewaySvc
-                    .createResourceWithParams("/em/api/lookup/category/29")
-                    .query()
-                    .$promise;
             }
         }
 

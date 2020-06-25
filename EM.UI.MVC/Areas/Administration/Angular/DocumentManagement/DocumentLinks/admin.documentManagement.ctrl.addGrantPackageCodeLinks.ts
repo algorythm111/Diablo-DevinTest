@@ -2,16 +2,14 @@
     (function () {
         angular.module('admin.documentManagement').controller('adminDocMgmtAddGrantPackageCodeLinkController', [
             "$uibModalInstance",
-            "docMgmtSvc",
             "settings.utilities.lookups.services.lookupService",
             "$q",
-            ($uibModalInstance, docMgmtSvc, lookupSvc, $q) =>
-                new DocumentManagementAddGrantPackageCodeController($uibModalInstance, docMgmtSvc, lookupSvc, $q)]);
+            ($uibModalInstance, lookupSvc, $q) =>
+                new DocumentManagementAddGrantPackageCodeController($uibModalInstance, lookupSvc, $q)]);
 
         class DocumentManagementAddGrantPackageCodeController implements ng.IController {
             vm: {
                 selectedRows: any,
-                grantPackageCodes: settings.utilities.lookups.services.ILookupValueDto[],
                 gridOptions: selectorDirectives.IGridOptions
             };
             actions: {
@@ -21,7 +19,6 @@
 
             constructor(
                 private $uibModalInstance: any,
-                private docMgmtSvc: IDocumentManagementService,
                 private lookupSvc: settings.utilities.lookups.services.ILookupService,
                 private $q: ng.IQService) {
 
@@ -31,7 +28,6 @@
                 };
                 this.vm = {
                     selectedRows: [],
-                    grantPackageCodes: [],
                     gridOptions: {
                         columnDefs: [
                             { field: 'value', displayName: 'GRANT PACKAGE CODE', enableColumnMenu: false },
@@ -42,7 +38,6 @@
                 var grantPackageCodePromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
                     .then(results => this.vm.gridOptions.data  = results.data.lookupValues);
                 this.$q.all([grantPackageCodePromise]);
-                //this.vm.gridOptions.data = this.vm.grantPackageCodes;
             }
             private closeModal() {
                 this.$uibModalInstance.close();
