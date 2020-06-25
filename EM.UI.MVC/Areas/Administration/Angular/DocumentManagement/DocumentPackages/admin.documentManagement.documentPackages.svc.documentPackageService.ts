@@ -20,6 +20,15 @@
                 private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider) {
 
             }
+
+            getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]> {
+                let promise = this.gateway.getLinkedGrantSummaries(id, pageSize, page, filter, sort);
+                promise.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                }));
+                return promise;
+            }
+
             getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
                 let promise = this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort);
                 promise.then(r => r.data.forEach(d => {

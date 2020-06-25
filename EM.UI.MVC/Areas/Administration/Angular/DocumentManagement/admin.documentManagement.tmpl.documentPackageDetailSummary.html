@@ -85,5 +85,16 @@
                        preventRowClick="'true'">
             </list-page>
         </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedGrants">
+            <list-page name="{{ctrl.vm.linkedGrants.name}}"
+                       datapager="ctrl.vm.linkedGrants.datapager"
+                       columndefs="ctrl.vm.linkedGrants.columndefs"
+                       spinnerstatus="ctrl.vm.linkedGrants.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedGrants.serverfilterpromise"
+                       preventRowClick="'true'">
+            </list-page>
+        </div>
     </div>
 </treasure-overlay-spinner>

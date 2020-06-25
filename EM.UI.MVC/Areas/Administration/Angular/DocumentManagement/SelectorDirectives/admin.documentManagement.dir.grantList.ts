@@ -53,13 +53,13 @@
                 private directiveService: IDirectiveService) {
 
                 this.actions = {
-                    getDataPager : this.getDataPager.bind(this),
-                    dataTransformer : this.dataTransformer.bind(this),
+                    getDataPager: this.getDataPager.bind(this),
+                    dataTransformer: this.dataTransformer.bind(this),
                     addSelectedGrants: this.addSelectedGrants.bind(this)
                 }
 
                 this.vm = {
-                    columnDefs: 
+                    columnDefs:
                         [
                             // visible
                             { field: 'equityHolder.displayName', displayName: 'NAME', visible: true },
@@ -108,13 +108,26 @@
                             { field: 'performanceSchedule', displayName: 'PERFORMANCE SCHEDULE', visible: false },
                             { field: 'targetSharesGranted', displayName: 'TARGET SHARES GRANTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
                             { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-                            { field: 'actualSharesEarned', displayName: 'ACTUAL SHARES EARNED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header'},
-                            { field: 'sharesWithheldForTaxes', displayName: 'SHARES WITHHELD FOR TAXES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header'},
+                            { field: 'actualSharesEarned', displayName: 'ACTUAL SHARES EARNED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+                            { field: 'sharesWithheldForTaxes', displayName: 'SHARES WITHHELD FOR TAXES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
                             { field: 'finalPerformanceFactor', displayName: 'FINAL PERFORMANCE FACTOR', visible: false, type: 'number' }
                         ],
-                     awardTypes : [
-                        "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
-                        "CPSUB", "CPSUM"
+                    awardTypes: [
+                        admin.grants.AwardType.ISO,
+                        admin.grants.AwardType.NQSO,
+                        admin.grants.AwardType.PNQ,
+                        admin.grants.AwardType.CSAR,
+                        admin.grants.AwardType.SSAR,
+                        admin.grants.AwardType.RSA,
+                        admin.grants.AwardType.RSU,
+                        admin.grants.AwardType.RSP,
+                        admin.grants.AwardType.CRSU,
+                        admin.grants.AwardType.PSSM,
+                        admin.grants.AwardType.PSSB,
+                        admin.grants.AwardType.PSUM,
+                        admin.grants.AwardType.PSUB,
+                        admin.grants.AwardType.CPSUB,
+                        admin.grants.AwardType.CPSUM
                     ],
                     serverFilters: null,
                     grantsLoaded: 0,
@@ -174,54 +187,54 @@
             };
 
             private getDataPager() {
-            return (pageSize, pageNum, asOfDate, filters, sort, loadAll) => {
-                var deferredValue = this.$q.defer();
+                return (pageSize, pageNum, asOfDate, filters, sort, loadAll) => {
+                    var deferredValue = this.$q.defer();
 
-                if (angular.isUndefined(asOfDate)) {
+                    if (angular.isUndefined(asOfDate)) {
                         asOfDate = new Date();
-                }
-                if (angular.isUndefined(filters)) {
-                    filters = {}
-                }
-                if (angular.isUndefined(sort)) {
-                    sort = {
-                        sortColumn: "grantDate",
-                        sortDescending: true
                     }
-                }
-                var equityHolderIds = this.$sessionStorage["participant_ids"];
-                if (equityHolderIds && equityHolderIds.length > 0) {
-                    filters["equityHolderId"] = equityHolderIds;
-                }
-                if (this.$sessionStorage["grant_ids"] && this.$sessionStorage["grant_ids"].length > 0) {
-                    filters["id"] = this.$sessionStorage["grant_ids"];
-                }
-
-                // reset the loaded grants and awards count if we're on the first page... we can go back to first page if the sort changes.
-                if (pageNum == 1) {
-                    this.vm.grantsLoaded = this.vm.awardsLoaded = 0;
-                }
-                var grantDataPromise = this.directiveService.getAllGrantsList(pageSize, this.vm.grantsLoaded, this.vm.awardsLoaded, asOfDate, filters, sort, loadAll);
-                grantDataPromise.then((result) => {
-                    result.data.forEach((row) => {
-                        if (["ISO", "NQSO", "PNQ", "CSAR", "SSAR"].indexOf(row.awardType) >= 0) {
-                            this.vm.grantsLoaded += 1;
-                        } else {
-                            this.vm.awardsLoaded += 1;
+                    if (angular.isUndefined(filters)) {
+                        filters = {}
+                    }
+                    if (angular.isUndefined(sort)) {
+                        sort = {
+                            sortColumn: "grantDate",
+                            sortDescending: true
                         }
+                    }
+                    var equityHolderIds = this.$sessionStorage["participant_ids"];
+                    if (equityHolderIds && equityHolderIds.length > 0) {
+                        filters["equityHolderId"] = equityHolderIds;
+                    }
+                    if (this.$sessionStorage["grant_ids"] && this.$sessionStorage["grant_ids"].length > 0) {
+                        filters["id"] = this.$sessionStorage["grant_ids"];
+                    }
 
-                        // can't use the friendlyBoolFilter here because sometimes the columns are blank (which the filter equivalates to 'NO" but we need to show up blank)
-                        if (typeof row.releaseAtTermination === "boolean" && row.releaseAtTermination) {
-                            row.releaseAtTermination = "Yes";
-                        } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
-                            row.releaseAtTermination = "No";
-                        }
+                    // reset the loaded grants and awards count if we're on the first page... we can go back to first page if the sort changes.
+                    if (pageNum == 1) {
+                        this.vm.grantsLoaded = this.vm.awardsLoaded = 0;
+                    }
+                    var grantDataPromise = this.directiveService.getAllGrantsList(pageSize, this.vm.grantsLoaded, this.vm.awardsLoaded, asOfDate, filters, sort, loadAll);
+                    grantDataPromise.then((result) => {
+                        result.data.forEach((row) => {
+                            if (["ISO", "NQSO", "PNQ", "CSAR", "SSAR"].indexOf(row.awardType) >= 0) {
+                                this.vm.grantsLoaded += 1;
+                            } else {
+                                this.vm.awardsLoaded += 1;
+                            }
+
+                            // can't use the friendlyBoolFilter here because sometimes the columns are blank (which the filter equivalates to 'NO" but we need to show up blank)
+                            if (typeof row.releaseAtTermination === "boolean" && row.releaseAtTermination) {
+                                row.releaseAtTermination = "Yes";
+                            } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
+                                row.releaseAtTermination = "No";
+                            }
+                        });
+                        deferredValue.resolve(result);
                     });
-                    deferredValue.resolve(result);
-                });
 
-                return deferredValue.promise;
-            }
+                    return deferredValue.promise;
+                }
             }
 
             private dataTransformer(origData) {
