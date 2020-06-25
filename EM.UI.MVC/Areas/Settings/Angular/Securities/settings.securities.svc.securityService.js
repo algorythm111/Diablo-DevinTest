@@ -146,6 +146,8 @@
             if (security.securityType === "Preferred Stock - Nonconvertible") {
                 security.dividendsPaidConvertible = "Neither";
             }
+
+            
             return securityGatewaySvc.createSecurity(security);
         };
 
