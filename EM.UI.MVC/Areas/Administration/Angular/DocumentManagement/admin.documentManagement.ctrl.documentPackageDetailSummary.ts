@@ -137,7 +137,6 @@
                                     { displayName: 'GRANT PACKAGE CODE', field: 'grantPackageCode', visible: false, filter: { type: 'select' } },
                                     { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
                                     { displayName: 'STATUS DATE', field: 'statusDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                                    //{ displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
                                 serverfilterpromise: $q.all([gpcPromise])
                                     .then(r => {
@@ -148,7 +147,7 @@
                                             },
                                             {
                                                 id: "awardType",
-                                                value: [
+                                                value: _.sortBy([
                                                     admin.grants.AwardType.ISO,
                                                     admin.grants.AwardType.NQSO,
                                                     admin.grants.AwardType.PNQ,
@@ -164,7 +163,7 @@
                                                     admin.grants.AwardType.PSUB,
                                                     admin.grants.AwardType.CPSUB,
                                                     admin.grants.AwardType.CPSUM
-                                                ],
+                                                ], at => at),
                                             },
                                             {
                                                 id: "grantPackageCode",
