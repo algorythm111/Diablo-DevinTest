@@ -69,7 +69,7 @@
     </ItemGroup>
 
     <Copy SourceFiles="@(EMQTBinaries)"
-          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin"
+          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\QTBinaries"
           OverwriteReadOnlyFiles="true" />
   </Target>
   
