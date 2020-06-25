@@ -704,6 +704,7 @@ namespace EM.Entities
         public DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
         public DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
         public DbSet<DOCUMENT_PACKAGE_RELEASE> DOCUMENT_PACKAGE_RELEASES { get; set; }
+        public DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity

@@ -27,11 +27,6 @@
         type: recipients.RecipientLinkType
     }
 
-    export interface IEnumDetail<T> {
-        description: string;
-        enum: T;
-    }
-
     export interface IEnumDetailsProvider {
         AuthenticationLookup: {
             [key: string]: IEnumDetail<AuthenticationType>// Key here is the enum value. Because we are using const enum and binding it to strings, we can directly use enum as key

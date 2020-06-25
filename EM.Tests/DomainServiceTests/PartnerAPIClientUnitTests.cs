@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.LongShares;
 using Newtonsoft.Json;
 using NSubstitute;
@@ -54,7 +55,7 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
             });
 
-            var logger = Substitute.For<log4net.ILog>();
+            var logger = Substitute.For<ILog<PartnerAPIClient>>();
             using (var httpClient = new HttpClient(httpMessageHandler, true))
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -124,7 +125,7 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(response);
             });
 
-            var logger = Substitute.For<log4net.ILog>();
+            var logger = Substitute.For<ILog<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
             using (var httpClient = new HttpClient(httpMessageHandler, true))
             {
@@ -201,7 +202,7 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(response);
             });
 
-            var logger = Substitute.For<log4net.ILog>();
+            var logger = Substitute.For<ILog<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
             var tokenData = new PartnerApiTokenCache
             {
@@ -289,7 +290,7 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(response);
             });
 
-            var logger = Substitute.For<log4net.ILog>();
+            var logger = Substitute.For<ILog<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
             using (var httpClient = new HttpClient(httpMessageHandler, true))
             {

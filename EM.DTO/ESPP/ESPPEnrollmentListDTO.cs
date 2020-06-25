@@ -24,5 +24,6 @@ namespace EM.DTO.ESPP
         public int OfferingPeriodID { get; set; }
         public int EnrollmentId { get; set; }
         public string PayrollSiteId { get; set; }
+        public string PayrollLocation { get; set; }
     }
 }

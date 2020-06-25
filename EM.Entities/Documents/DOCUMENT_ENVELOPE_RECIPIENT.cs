@@ -1,7 +1,4 @@
-﻿using EM.Entities.CompanyContacts;
-using EM.Entities.Documents.Enums;
-using EM.Entities.Equityholders;
-using EM.Entities.Lookups;
+﻿using EM.Entities.Documents.Enums;
 using System;
 
 namespace EM.Entities.Documents

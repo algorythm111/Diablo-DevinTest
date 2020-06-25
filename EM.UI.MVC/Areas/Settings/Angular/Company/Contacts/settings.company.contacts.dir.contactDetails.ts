@@ -30,9 +30,9 @@
 
         class CompanyContactDetailsController implements ng.IController {
             // Directive properties
-            allowParticipant: uic.interfaces.IBindable<boolean>;
-            forceActive: uic.interfaces.IBindable<boolean>;
-            saving: uic.interfaces.IBindable<boolean>;
+            allowParticipant: uic.types.IBindable<boolean>;
+            forceActive: uic.types.IBindable<boolean>;
+            saving: uic.types.IBindable<boolean>;
             contactFormCallback: (form: ng.IFormController) => void = null;
             contact: IContact = null;
 
@@ -51,8 +51,8 @@
                 isopen: boolean;
                 loading: boolean;
                 actionList: any[];
-                titles: settings.company.dtos.ILookupValueDto[];
-                distributionGroups: settings.company.dtos.ILookupValueDto[];
+                titles: settings.utilities.lookups.services.ILookupValueDto[];
+                distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
             };
             // Actions
             actions: {
