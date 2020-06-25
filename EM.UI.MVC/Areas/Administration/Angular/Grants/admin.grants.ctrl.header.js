@@ -700,7 +700,7 @@
             uiAlertsService.addNewAlert(alert);
 
             var validData = true;
-            if (me.grantService.selectedEventType === 0) {
+            if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
                 var awards = [];
                 $scope.selectedRecords.rows.forEach(function(row) {
                     // Doesn't add duplicate id's because it will cause issues with save process
@@ -748,14 +748,16 @@
 
             if (validData) {
                 var savePromise;
-                if (me.grantService.selectedEventType !== 0) {
+                if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
+                }
+                else {
                     savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
                         me.grantService.selectedEventType,
                         me.grantService.processEventsFilters.performanceModel,
                         me.grantService.processEventsFilters.performanceFactor);
-                } else {
-                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
                 }
+
                 savePromise.then(function (result) {
                     if (result.successful) {
                         alert.type = 'success';

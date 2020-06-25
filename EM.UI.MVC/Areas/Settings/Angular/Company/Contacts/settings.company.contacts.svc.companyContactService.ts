@@ -15,7 +15,7 @@
                     .then(dto => dto.value);
             }
 
-            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
+            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: uic.types.ISort) {
                 return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
             }
 

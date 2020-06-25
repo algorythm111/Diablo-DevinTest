@@ -23,6 +23,7 @@ namespace EM.DTO.Awards
         public List<RestrictedAwardCancellationDTO> Cancellations { get; set; }
         public decimal? OriginalSharesAwarded { get; set; }
         public decimal UnvestedShares { get; set; }
+        public decimal GrantPrice { get; set; }
 
         public RestrictedAwardDTO()
         {

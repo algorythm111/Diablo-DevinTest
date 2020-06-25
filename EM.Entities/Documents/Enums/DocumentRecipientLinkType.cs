@@ -1,8 +1,10 @@
 ﻿namespace EM.Entities.Documents.Enums
 {
-    public enum DocumentPackageRecipientLinkType
+    public enum DocumentRecipientLinkType
     {
-        EquityHolder = 1,
+        CompanyContact = 1,
+        DistributionGroup,
+        EquityHolder,
         Exercise,
         GrantPackageCode,
         Plan,

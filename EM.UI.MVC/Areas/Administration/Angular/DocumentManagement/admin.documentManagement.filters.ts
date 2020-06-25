@@ -3,7 +3,7 @@
         angular.module("admin.documentManagement")
             .filter("recipientAuthFilter", () => {
                 return (values: {
-                    [key: string]: admin.documentManagement.recipients.IEnumDetail<recipients.AuthenticationType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                    [key: string]: IEnumDetail<recipients.AuthenticationType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, recipient: recipients.ISigner) => {
 
                     if (recipient?.type == admin.documentManagement.recipients.SignerSource.EquityHolder) {
@@ -19,7 +19,7 @@
             })
             .filter("recipientRoleFilter", () => {
                 return (values: {
-                    [key: string]: admin.documentManagement.recipients.IEnumDetail<recipients.SignerRole> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                    [key: string]: IEnumDetail<recipients.SignerRole> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, recipient: recipients.ISigner) => {
 
                     if (recipient?.isDistributionGroupSigner) {
@@ -31,7 +31,7 @@
             })
             .filter("packageTypesFilter", () => {
                 return (values: {
-                    [key: string]: admin.documentManagement.recipients.IEnumDetail<admin.documentManagement.documentPackages.PackageType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                    [key: string]: IEnumDetail<admin.documentManagement.documentPackages.PackageType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }) => {
                     return _.values(values).filter(v => v.enum !== admin.documentManagement.documentPackages.PackageType.Signature &&
                         v.enum !== admin.documentManagement.documentPackages.PackageType.SecurityCertificate &&
@@ -40,7 +40,7 @@
             })
             .filter("attachmentTypesFilter", () => {
                 return (values: {
-                    [key: string]: admin.documentManagement.recipients.IEnumDetail<admin.documentManagement.recipients.AttachmentType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                    [key: string]: IEnumDetail<admin.documentManagement.recipients.AttachmentType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, hasSigners: boolean) => {
                     if (hasSigners) {
                         return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers);

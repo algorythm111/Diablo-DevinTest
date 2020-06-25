@@ -15,10 +15,10 @@
 
         class DocumentPackagesController implements ng.IController {
             vm: {
-                columndefs: settings.company.contacts.IColumnDefinition[];
+                columndefs: uic.types.IListPageColumnDefinition[];
                 detailRelativeUrl: string;
-                filterOptions: ng.IPromise<settings.company.contacts.IServerFilter[]>;
-                actionList: settings.company.contacts.ICallbackAction[];
+                filterOptions: ng.IPromise<uic.types.IListPageServerFilter[]>;
+                actionList: uic.types.ICallbackAction[];
                 selectedPackages: documentPackages.IPackageDto[];
                 spinnerStatus: {
                     active: boolean
@@ -27,7 +27,7 @@
                 dontDeleteIds: number[];
             };
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: settings.company.dtos.ISort) => documentPackages.IPackageDto[];
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: uic.types.ISort) => documentPackages.IPackageDto[];
                 refreshAfterDelFn: (fn: () => void) => void;
                 reloadData: (idsNotToDelete: number[]) => void;
             }
@@ -41,12 +41,11 @@
                 private deleteService: util.interfaces.IDeleteService) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
 
-                let defer = $q.defer<settings.company.contacts.IServerFilter[]>();
+                let defer = $q.defer<uic.types.IListPageServerFilter[]>();
                 this.vm = {
                     columndefs: [
                         { displayName: "PACKAGE NAME", field: "name", visible: true },
                         { displayName: "PACKAGE TYPE", field: "packageTypeDetails.description", visible: true, filter: { type: "select" } },
-                        { displayName: "# OF TEMPLATE DOCS", field: "templateDocumentCounts", visible: true, type: "number" },
                         { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
                         { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
                         { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
@@ -125,7 +124,6 @@
                     name: filters["name"],
                     packageType: filters["packageTypeDetails.description"]?.map(t => _.values(this.enumDetailLookup.PackageTypeLookup).find(p => p.description == t).enum),
                     status: filters["statusDetails.description"]?.map(s => _.values(this.enumDetailLookup.PackageStatusLookup).find(p => p.description == s).enum),
-                    templateDocumentCounts: filters["templateDocumentCounts"],
                     totalCompleted: filters["totalCompleted"],
                     totalErrors: filters["totalErrors"],
                     totalReleased: filters["totalReleased"],
@@ -133,7 +131,7 @@
                 };
             }
 
-            private cleanupSort(sort: any): settings.company.dtos.ISort {
+            private cleanupSort(sort: any): uic.types.ISort {
                 if (sort === undefined || sort === null) {
                     return null;
                 }

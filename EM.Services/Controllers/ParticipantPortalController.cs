@@ -22,16 +22,14 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ILongSharesRepository _longSharesRepository;
-        private readonly ISecuritiesRepository _securityRepository;
 
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
         /// <param name="longSharesRepository"></param>
-        public ParticipantPortalController(ILongSharesRepository longSharesRepository, ISecuritiesRepository securityRepository)
+        public ParticipantPortalController(ILongSharesRepository longSharesRepository)
         {
             _longSharesRepository = longSharesRepository;
-            _securityRepository = securityRepository;
         }
 
         /// <summary>
@@ -44,18 +42,16 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetLongShares()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            List<LongSharesLot> equityHolderlongshares = _longSharesRepository.GetLongSharesForEquityHolder(
+            var equityHolderlongshares = _longSharesRepository.GetLongSharesForEquityHolder(
                 companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
-            // TODO refactor to make a single call after this hotfix goes out
-            var closePrice = _securityRepository.GetCommonStockLastClosePrice(companyId);
-            string tickerSymbol = _longSharesRepository.GetTickerSymbol(companyId);
-
-            var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares);
+            var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares.LongShareLots);
             HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse {
                 LongShares = dtos,
-                CompanyTicker = tickerSymbol,
-                CurrentMarketPrice = closePrice.HasValue ? decimal.ToDouble(closePrice.Value) : (double?)null
+                CompanyTicker = equityHolderlongshares.TickerSymbol,
+                CurrentMarketPrice = equityHolderlongshares.ClosePrice.HasValue ?
+                    decimal.ToDouble(equityHolderlongshares.ClosePrice.Value) :
+                    (double?)null
             });;
             return response;
         }
@@ -262,6 +258,24 @@ namespace EM.Services.Controllers
             var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
             var lastPrice = _longSharesRepository.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId).lastPrice;
             return Ok(lastPrice);
+        }
+
+        /// <summary>
+        /// Return a collection of Long Share Transactions for an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("utxlongsharetransactions")]
+        [ResponseType(typeof(IEnumerable<UtxLongSharesTransactionPptDto>))]
+        public HttpResponseMessage GetUtxLongShareTransactions()
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+            IEnumerable<UtxLongSharesTransaction> result = _longSharesRepository.GetUtxLongShareTransactionsForEquityHolder(companyId, role, equityHolderId);
+            IEnumerable<UtxLongSharesTransactionPptDto> transactionDtos = Mapper.Map<IEnumerable<UtxLongSharesTransactionPptDto>>(result);
+            HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
         }
     }
 }

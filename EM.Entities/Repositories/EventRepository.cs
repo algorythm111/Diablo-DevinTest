@@ -767,6 +767,7 @@ namespace EM.Entities.Repositories
                     switch (processAward.EventsFilters.TaxEventTypeCode)
                     {
                         case "83b":
+                        case "PIU83b":
                             sql.Append("SP_EMS_PROCESS_RS_83B(in_companyid => :in_companyid, in_userid => :in_userid);");
                             break;
                         case "NV":
@@ -790,7 +791,7 @@ namespace EM.Entities.Repositories
                     sql.AppendLine("END;");
 
 
-                    if (processAward.EventsFilters.TaxEventTypeCode.Equals("83b"))
+                    if (new[] { "83b", "PIU83b"}.Contains(processAward.EventsFilters.TaxEventTypeCode))
                     {
                         var p1 = new OracleParameter("in_companyid", companyId);
                         var p2 = new OracleParameter("in_userid", userId);
@@ -968,12 +969,12 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(a => a.COMPANYID == companyId);
             optionPredicate = optionPredicate.And(a => a.COMPANYID == companyId);
 
-            predicate = predicate.And(a => a.STATUS.Equals("A"));
             optionPredicate = optionPredicate.And(a => a.STATUS.Equals("A"));
 
             switch (performanceEventType)
             {
                 case PerformanceEventType.PerformanceBanking:
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     if (isPiuBased)
                     {
                         predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE == "PIU" && a.PIUVESTINGTYPE == "P");
@@ -988,8 +989,7 @@ namespace EM.Entities.Repositories
                     awards = GetBankingAwardsToProcess(companyId, performanceFactor, beginDate, endDate, predicate, optionPredicate);
                     break;
                 case PerformanceEventType.VestWithRelease:
-
-
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate = predicate.And(a =>
                         a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
                         (a.GRANTACTIONCHANGEDATETIME == null ||
@@ -1017,7 +1017,7 @@ namespace EM.Entities.Repositories
                         : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
                     break;
                 case PerformanceEventType.VestWithDeferral:
-
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate =
                         predicate.And(
                             a =>
@@ -1035,7 +1035,7 @@ namespace EM.Entities.Repositories
                     break;
 
                 case PerformanceEventType.CpsuPayoutWithRelease:
-
+                    predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate = predicate.And(a =>
                         a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
                         (a.GRANTACTIONCHANGEDATETIME == null ||
@@ -1635,11 +1635,10 @@ namespace EM.Entities.Repositories
                                               {
                                                   grp.Key.EQUITYHOLDERID,
                                                   AsOfDate = grp.Max(a => a.ASOFDATE)
-                                              })
+                                              }) 
                                   join ed1 in context.EMS_EQUITYHOLDER_DATA on new { A = ed.EQUITYHOLDERID, B = ed.AsOfDate } equals
                                   new { A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE }
                                   select new { ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed.AsOfDate, ed1.HOMECOUNTRYLOOKUPID };
-
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                                          join label in context.EMS_AWARD_LABELS on new { A = award.RSAWARDID } equals
@@ -3020,7 +3019,6 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters)
         {
-            processEventsFilters.TaxEventTypeCode = "PIU";
             var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters, true);
             return awards;
         }

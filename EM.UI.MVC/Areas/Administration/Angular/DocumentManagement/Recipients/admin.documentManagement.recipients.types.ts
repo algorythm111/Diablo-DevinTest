@@ -7,7 +7,8 @@
         authentication: recipients.AuthenticationType,
         email: string,
         phone: string,
-        ordinal: number,
+        recipientIndex: number,
+        signOrder: number,
         isPlaceHolderSigner: boolean,
         isDistributionGroupSigner: boolean,
         isParticipantContact: boolean,
@@ -18,23 +19,17 @@
     }
 
     interface ILink {
-        equityHolder: admin.participants.IEquityHolder,
-        plan: any,
-        grant: admin.grants.IGrant,
+        equityHolder?: admin.participants.IEquityHolder,
+        plan?: settings.plans.IPlan,
+        grant?: admin.grants.IGrant,
         entityId: number,
-        Id: number,
+        Id?: number,
         type: recipients.RecipientLinkType
-    }
-
-    //TODO(DocMgmt): Make this generic and update all consumers
-    export interface IEnumDetail<T> {
-        description: string;
-        enum: T;
     }
 
     export interface IEnumDetailsProvider {
         AuthenticationLookup: {
-            [key: string]: IEnumDetail<AuthenticationType>// Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+            [key: string]: IEnumDetail<AuthenticationType>// Key here is the enum value. Because we are using const enum and binding it to strings, we can directly use enum as key
         };
 
         SignerRoleLookup: {

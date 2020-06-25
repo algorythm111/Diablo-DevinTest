@@ -4,9 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Documents.Queries
+namespace EM.BusinessLogic.Logging
 {
-    public class RecipientQuery
-    {
-    }
+    public interface ILog<T> : log4net.ILog { }
 }

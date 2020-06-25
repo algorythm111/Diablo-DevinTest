@@ -13,7 +13,8 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.DOCID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
-            Property(x => x.ORDINAL).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTINDEX).HasPrecision(38, 0);
+            HasIndex(x => new { x.DOCUMENTPACKAGEID, x.DOCUMENTINDEX }).IsUnique();
         }
     }
 }

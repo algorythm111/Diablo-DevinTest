@@ -68,6 +68,7 @@ namespace EM.BusinessLogic.Equityholders
 
         public EquityHolderBrokerData EquityHolderBrokerData { get; set; }
         public string PayrollSiteId { get; set; }
+        public string PayrollLocation { get; set; }
         public EquityHolder()
         {
             ResidentialAddress = new Address { AddressType = AddressType.Residential };

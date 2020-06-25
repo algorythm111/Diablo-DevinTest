@@ -4,10 +4,8 @@ using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Services;
-using EM.DTO.Common;
-using EM.DTO.Documents;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,7 +31,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal AddNewPackage(SignaturePackage package, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
@@ -44,8 +41,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult;
-        T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer) where T : QueryResult;
+            Func<IQueryable<T>, IQueryable<T>> sorter);
+        T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
@@ -57,6 +54,21 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="completed"></param>
         /// <returns></returns>
         decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
-        bool HasEnvelopes(decimal id, decimal companyId);
+        (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
+                    int packageId,
+                    Expression<Func<EquityHolderRecipientQuery, T>> equityHolderSelector,
+                    Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+                   int page,
+                   int pageSize);
+        List<T> GetPackageRecipients<T>(int companyId,
+                    int packageId,
+                    int pageSize,
+                    int pageNumber,
+                    Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
+                    Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
+                    Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
+                    Func<IQueryable<T>, IQueryable<T>> filterAndSort);
+        decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
     }
 }

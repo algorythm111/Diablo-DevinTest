@@ -76,9 +76,10 @@
             { field: 'electionDate', displayName: 'ELECTION DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'payrollAmount', displayName: 'AMT OR PCT', visible: true, filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
             { field: 'enrollmentType', displayName: 'ENROLLMENT TYPE', visible: true, filter: { type: 'select' } },
-            { field: 'lastModDateTime', displayName: 'LAST MOD DATE', visible: true, type: 'date' }
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
-];
+            { field: 'lastModDateTime', displayName: 'LAST MOD DATE', visible: true, type: 'date' },
+            { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
+            { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false }
+        ];
 
         me.detailRelativeUrl = '/em/Administration/ESPPOfferingPeriods/Detail/';
         me.pageSource = 'ESPPEnrollments';

@@ -8,11 +8,10 @@ namespace EM.Entities.Documents
     {
         public decimal DOCUMENTPKGRCPTLINKID { get; set; }
         public decimal DOCUMENTPACKAGERECIPIENTID { get; set; }
-        public abstract DocumentPackageRecipientLinkType DocumentPackageRecipientLinkType { get; }
+        public abstract DocumentRecipientLinkType DocumentRecipientLinkType { get; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
 
         public virtual DocumentPackageRecipientDynamic DocumentPackageRecipentDynamic { get; set; }
-        public virtual ICollection<DOCUMENT_ENVELOPE_RECIPIENT> DOCUMENT_ENVELOPE_RECIPIENTS { get; set; }
     }
 }

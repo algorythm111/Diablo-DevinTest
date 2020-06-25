@@ -22,9 +22,15 @@ interface IUiAlertsService {
     addNewAlert: (alert: IAlert) => void;
     createErrorAlert: (response: any) => void;
     clearAlerts: () => void;
+    createSavingAlert: () => void;
 }
 
 interface IAlert {
     type: string;
     message: string;
+}
+
+interface IEnumDetail<T> {
+    description: string;
+    enum: T;
 }

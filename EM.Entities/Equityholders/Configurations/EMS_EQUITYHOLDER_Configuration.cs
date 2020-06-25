@@ -129,9 +129,6 @@ namespace EM.Entities.Equityholders.Configurations
             //HasMany(e => e.ESPP_EMPLOYEE_TRANSACTION)
             //    .WithOptional(e => e.EMS_EQUITYHOLDER)
             //    .WillCascadeOnDelete();
-
-
-
         }
     }
 }

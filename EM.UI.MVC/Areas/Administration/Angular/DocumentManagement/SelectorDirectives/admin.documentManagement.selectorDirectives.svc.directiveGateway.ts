@@ -21,6 +21,16 @@
                 });
                 return deferredValue.promise;
             }
+
+            getPlanListPromise() {
+                var planListResource = this.gatewaySvc.createResource('/EM/api/plan');
+                var deferredValue = this.$q.defer();
+                var actualPromise = planListResource.query().$promise;
+                actualPromise.then(function (result) {
+                    deferredValue.resolve(result.data);
+                });
+                return deferredValue.promise;
+            }
         }
     })();
 }

@@ -17,7 +17,7 @@ namespace EM.Entities.Equityholders
     /// Defines an equityholder
     /// </summary>
     [Table("EMS_EQUITYHOLDER")]
-    public partial class EMS_EQUITYHOLDER 
+    public partial class EMS_EQUITYHOLDER
     {
         public EMS_EQUITYHOLDER()
         {

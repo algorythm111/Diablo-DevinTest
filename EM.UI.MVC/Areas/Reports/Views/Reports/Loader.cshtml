@@ -834,9 +834,9 @@
                     localStorage.setItem("InteractiveReport-Construct", JSON.stringify(cunstructData));
                 }
                 if (window.opener && window.opener.constructObj)
-                    delete window.opener.constructObj;
+                    window.opener.constructObj = undefined;
                 if (window.opener && window.opener.reportBuilderModel)
-                    delete window.opener.reportBuilderModel;
+                    window.opener.reportBuilderModel = undefined;
             }
 
             return {
