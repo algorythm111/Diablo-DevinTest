@@ -56,6 +56,7 @@ namespace EM.DTO.Plans
         public string PiuCashDistAccountingMethod { get; set; } // enum
         public string PiuStockDistAccountingType { get; set; } // enum
         public string PiuStockDistAccountingMethod { get; set; } // enum
+        public bool PiuIncludeRepurchaseInReserveSharesCalculations { get; set; }
         public bool UseCalculateVolatilityDynamic { get; set; }
 
         public List<ReserveSharesDTO> ReserveShares { get; set; }

@@ -440,6 +440,7 @@
     <Compile Include="ToDTO\Awards\ToPSUMDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRestrictedAwardCancellationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRestrictedAwardDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToRestrictedAwardRepurchaseDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRSADTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRSPDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRSUDTOProfile.cs" />

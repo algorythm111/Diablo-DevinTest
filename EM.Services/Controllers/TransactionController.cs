@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -21,6 +22,7 @@ using EM.DTO.Transactions;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 
 namespace EM.Services.Controllers
@@ -71,6 +73,7 @@ namespace EM.Services.Controllers
               new Dictionary<string, List<string>>();
             var count = _transactionRepository.GetExerciseCount(SessionVars.CompanyID, deserializedFilters);
             count += _transactionRepository.GetRestrictedStockEventCount(SessionVars.CompanyID, deserializedFilters);
+            count += _transactionRepository.GetPiuRepurchaseEventCount(SessionVars.CompanyID, deserializedFilters);
 
             var transactions = _transactionRepository.GetExerciseAndEvents(SessionVars.CompanyID, pageSize, page,
                 deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
@@ -1074,7 +1077,93 @@ namespace EM.Services.Controllers
 
         #endregion piu performance distribution
 
+        #region piu repurchase
 
+        /// <summary>
+        /// Gets awards for repurchase
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("pirepurchase/awards")]
+        [ResponseType(typeof(MetaData<List<InterimAwardDTO>>))]
+        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var eventFiltersDto = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
+            var eventFiltersBo = Mapper.Map<ProcessEventsFilters>(eventFiltersDto);
+
+            var totalCount = _eventRepository.CountAllPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, deserializedFilters);
+            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var dto = Mapper.Map<List<InterimAwardDTO>>(processAwards);
+            var response = Request.CreateResponseMessage(dto, totalCount);
+            return response;
+
+        }
+
+
+        /// <summary>
+        /// Process awards for PIU distribution
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("pirepurchase/awards/process")]
+        [ResponseType(typeof(SaveAwardsProcessingResult))]
+        public HttpResponseMessage ProcessPiuRepurchaseEvent(ProcessInterimAwardDTO dto)
+        {
+            ProcessInterimAward processAward;
+            try
+            {
+                processAward = Mapper.Map<ProcessInterimAward>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to RS Awards Domain", ex);
+                var errResult = new SaveAwardsProcessingResult();
+                errResult.Errors.Add("Error while mapping DTO to RS award Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = processAward.ProcessPiuRepurchase(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
+
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Delete Piu Repurchase Event
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("pirepurchase/delete/{id:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePiuRepurchaseEvent(int id)
+        {
+            var result = _eventRepository.DeletePiuRepurchaseEvent(id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        #endregion  piu repurchase
 
         #endregion piu events
 
