@@ -5,6 +5,7 @@
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
+        getGrantPackageCodes: () => ng.IPromise<any>;
     }
 
     (function () {
@@ -38,6 +39,10 @@
             public getParticipantAddress(equityHolderId, asOfDate, addressType) {
                 var promise = this.docMgmtGatewaySvc.getParticipantAddress(equityHolderId, asOfDate, addressType);
                 return promise;
+            }
+
+            public getGrantPackageCodes() {
+                return this.docMgmtGatewaySvc.getGrantPackageCodes();
             }
         }
     })();

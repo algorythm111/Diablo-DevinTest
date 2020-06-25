@@ -66,6 +66,7 @@
                 addEquityHolderDocumentLinkModal: () => void,
                 addGrantLinkModal: () => void,
                 addPlanLinkModal: () => void,
+                addGrantPackageCodeModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
@@ -114,6 +115,7 @@
                     addEquityHolderDocumentLinkModal: this.addEquityHolderDocumentLinkModal.bind(this),
                     addGrantLinkModal: this.addGrantLinkModal.bind(this),
                     addPlanLinkModal: this.addPlanLinkModal.bind(this),
+                    addGrantPackageCodeModal: this.addGrantPackageCodeModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
@@ -717,6 +719,16 @@
 
             }
 
+            private addGrantPackageCodeModal() {
+
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addPlanLinks.html',
+                    controller: 'adminDocMgmtAddPlanLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                });
+            }
+
             private addLinks() {
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.addEquityHolderDocumentLinkModal();
@@ -726,6 +738,9 @@
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
                     this.addPlanLinkModal();
+                }
+                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
+                    this.addGrantPackageCodeModal();
                 }
             }
 
