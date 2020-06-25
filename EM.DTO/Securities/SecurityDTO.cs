@@ -34,6 +34,7 @@ namespace EM.DTO.Securities
         public decimal? InterestRate { get; set; }
         public int? TermMonths { get; set; }
         public bool GeneratedStockCertLink { get; set; }
+        public bool DefaultLongShareSecurity { get; set; }
         public string GeneralBasis { get; set; } // enum
         public int SequenceNumber { get; set; }
         public string DisplaySecurityName

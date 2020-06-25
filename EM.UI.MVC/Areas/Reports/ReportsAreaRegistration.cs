@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Web.Mvc;
 using System.Web.Optimization;
 
@@ -56,10 +57,22 @@ namespace EM.UI.MVC.Areas.Reports
 
             // CSS needed for Customized reports
             // Note that the bundle name (virtualPath) respects the non-standard path of images
-            bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")
+            if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
+                "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
+            {
+                bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")
+                .IncludeDirectory("~/Areas/Reports/JQWidgets/styles/", "*.css")
+                .Include("~/Areas/Reports/JQWidgets/customCSS.css")
+                .Include("~/Areas/Reports/JQWidgets/BAMLCSS.css")
+                );
+            }
+            else
+            {
+                bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")
                 .IncludeDirectory("~/Areas/Reports/JQWidgets/styles/", "*.css")
                 .Include("~/Areas/Reports/JQWidgets/customCSS.css")
                 );
+            }
         }
     }
 }

@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.Securities
         public decimal? InterestRate { get; set; }
         public int? TermMonths { get; set; }
         public bool GeneratedStockCertLink { get; set; }
+        public bool DefaultLongShareSecurity { get; set; }
         public GeneralBasis GeneralBasis { get; set; }
         public int SequenceNumber { get; set; }
         public List<MarketPrice> MarketPrices { get; set; }

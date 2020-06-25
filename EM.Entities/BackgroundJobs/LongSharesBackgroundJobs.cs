@@ -714,8 +714,7 @@ namespace EM.Entities.BackgroundJobs
                     var rsReleaseReq = new RSReleaseRequest
                     {
                         LotId = queuedEvent.LOTID.ToInt(),
-                        SaleAmount = queuedEvent.SALEAMOUNT,
-                        SaleAmountUnits = queuedEvent.SALEAMOUNTUNITS
+                        CoverAmount = queuedEvent.SALEAMOUNT
                     };
                     rsReleaseRequests.Add(rsReleaseReq);
 
@@ -730,7 +729,6 @@ namespace EM.Entities.BackgroundJobs
 
             var rsSaleRequests = new RSSaleRequests
             {
-                processReleases = true,
                 releases = rsReleaseRequests
             };
 
@@ -761,7 +759,6 @@ namespace EM.Entities.BackgroundJobs
                 rsSaleResponses = null;
                 RSSaleRequests batchRequests = new RSSaleRequests
                 {
-                    processReleases = rsSaleRequests.processReleases,
                     releases = batch
                 };
 

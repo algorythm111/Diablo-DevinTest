@@ -1,6 +1,7 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     export interface IDocumentPackageService {
         getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
+        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
@@ -8,6 +9,7 @@
 
     export interface IDocumentPackageGateway {
         getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
+        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
@@ -53,6 +55,14 @@
         setSigningOrder: boolean
     }
 
+    export interface ILinkedRecipientSummaryDto {
+        status: documentEnvelopes.EnvelopeStatus;
+        statusEnumDetail: IEnumDetail<documentEnvelopes.EnvelopeStatus>;
+        statusDate: string | Date;
+        displayName: string;
+        equityHolderCode: string;
+    }
+
     export interface ILinkedEquityHolderSummaryFilter {
         status: documentEnvelopes.EnvelopeStatus[];
         statusDate: string[];
@@ -68,14 +78,7 @@
         displayName: string[];
     }
 
-    export interface ILinkedRecipientSummaryDto {
-        status: documentEnvelopes.EnvelopeStatus;
-        statusEnumDetail: IEnumDetail<documentEnvelopes.EnvelopeStatus>;
-        statusDate: string;
-    }
-
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {
-        equityHolderCode: string;
         relationshipToCompany: admin.part.services.EquityHolderRelationship;
         relationshipToCompanyEnumDetail: IEnumDetail<admin.part.services.EquityHolderRelationship>;
         equityHolderStatus: admin.part.services.EquityHolderStatus;
@@ -86,7 +89,28 @@
         department: string;
         experienceGroup: string;
         subsidiary: string;
-        displayName: string;
+    }
+
+    export interface ILinkedGrantSummaryDto extends ILinkedRecipientSummaryDto {
+        grantNumber: string;
+        grantType: string;
+        awardDate: string | Date;
+        grantStatus: string;
+        planName: string;
+        grantPackageCode: string;
+    }
+
+    export interface ILinkedGrantSummaryFilter {
+        status: documentEnvelopes.EnvelopeStatus[];
+        statusDate: string[];
+        displayName: string[];
+        equityHolderCode: string[];
+        awardNumber: string[];
+        awardType: string[];
+        awardDate: string[];
+        awardStatus: string[];
+        planName: string[];
+        grantPackageCode: string[];
     }
 
     export interface IEnumDetailsProvider {
