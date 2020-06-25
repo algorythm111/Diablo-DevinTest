@@ -65,11 +65,11 @@
 
   <Target Name="CopyBinariesForSyncFusionQT">
     <ItemGroup>
-      <EMQTBinaries Include="$(BUILD_BINARIESDIRECTORY)\QTBinaries\**\*.*" />
+      <EMQTBinaries Include="$(BUILD_BINARIESDIRECTORY)\QTBinaries\**\*" />
     </ItemGroup>
 
     <Copy SourceFiles="@(EMQTBinaries)"
-          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\QTBinaries"
+          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\QTBinaries\%(RecursiveDir)"
           OverwriteReadOnlyFiles="true" />
   </Target>
   
