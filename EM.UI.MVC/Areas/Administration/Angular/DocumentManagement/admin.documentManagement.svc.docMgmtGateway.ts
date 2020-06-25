@@ -50,7 +50,7 @@
 
             public getGrantPackageCodes() {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/lookup/category/36")
+                    .createResourceWithParams("/em/api/lookup/category/29")
                     .query()
                     .$promise;
             }

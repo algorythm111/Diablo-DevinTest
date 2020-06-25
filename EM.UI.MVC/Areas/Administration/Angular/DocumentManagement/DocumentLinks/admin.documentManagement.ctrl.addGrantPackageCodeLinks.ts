@@ -2,12 +2,17 @@
     (function () {
         angular.module('admin.documentManagement').controller('adminDocMgmtAddGrantPackageCodeLinkController', [
             "$uibModalInstance",
-            ($uibModalInstance) =>
-                new DocumentManagementAddGrantPackageCodeController($uibModalInstance)]);
+            "docMgmtSvc",
+            "settings.utilities.lookups.services.lookupService",
+            "$q",
+            ($uibModalInstance, docMgmtSvc, lookupSvc, $q) =>
+                new DocumentManagementAddGrantPackageCodeController($uibModalInstance, docMgmtSvc, lookupSvc, $q)]);
 
         class DocumentManagementAddGrantPackageCodeController implements ng.IController {
             vm: {
-                grantPackageCodeSelectedRows: any
+                selectedRows: any,
+                grantPackageCodes: settings.utilities.lookups.services.ILookupValueDto[],
+                gridOptions: selectorDirectives.IGridOptions
             };
             actions: {
                 closeModal: () => void,
@@ -15,28 +20,36 @@
             };
 
             constructor(
-                private $uibModalInstance: any) {
+                private $uibModalInstance: any,
+                private docMgmtSvc: IDocumentManagementService,
+                private lookupSvc: settings.utilities.lookups.services.ILookupService,
+                private $q: ng.IQService) {
 
                 this.actions = {
                     addSelectedGrantPacakgeCodes: this.addSelectedGrantPacakgeCodes.bind(this),
                     closeModal: this.closeModal.bind(this),
                 };
                 this.vm = {
-                    grantPackageCodeSelectedRows: [],
+                    selectedRows: [],
+                    grantPackageCodes: [],
+                    gridOptions: {
+                        columnDefs: [
+                            { field: 'value', displayName: 'GRANT PACKAGE CODE', enableColumnMenu: false },
+                            { field: 'description', displayName: 'GRANT PACKAGE CODE DESCRIPTION', enableColumnMenu: false }
+                          ],
+                    },
                 }
-
-                //datafetch for distribution groups
-                let distributionGroupsPromise = this.contactService.getDistributionGroups()
-                    .then(results => this.vm.distributionGroups = results.data.lookupValues);
-                this.$q.all([distributionGroupsPromise])
-                    .finally(() => this.vm.loading = false);
+                var grantPackageCodePromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
+                    .then(results => this.vm.gridOptions.data  = results.data.lookupValues);
+                this.$q.all([grantPackageCodePromise]);
+                //this.vm.gridOptions.data = this.vm.grantPackageCodes;
             }
             private closeModal() {
                 this.$uibModalInstance.close();
             }
 
             private addSelectedGrantPacakgeCodes() {
-                this.$uibModalInstance.close(this.vm.grantPackageCodeSelectedRows);
+                this.$uibModalInstance.close(this.vm.selectedRows);
             };
 
         }

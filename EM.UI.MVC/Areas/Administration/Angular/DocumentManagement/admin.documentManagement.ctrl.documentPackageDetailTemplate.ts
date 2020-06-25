@@ -43,7 +43,7 @@
                 categoryOptions: any,
                 participantListGridOptions: selectorDirectives.IGridOptions,
                 grantListGridOptions: selectorDirectives.IGridOptions,
-                planListGridOptions: selectorDirectives.IGridOptions
+                planListGridOptions: selectorDirectives.IGridOptions,
 
                 selectedRows: recipients.ILink[],
             }
@@ -722,11 +722,13 @@
             private addGrantPackageCodeModal() {
 
                 var modalInstance = this.$uibModal.open({
-                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addPlanLinks.html',
-                    controller: 'adminDocMgmtAddPlanLinkController',
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantPackageCodeLinks.html',
+                    controller: 'adminDocMgmtAddGrantPackageCodeLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                 });
+
+                
             }
 
             private addLinks() {
