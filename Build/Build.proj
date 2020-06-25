@@ -65,7 +65,7 @@
 
   <Target Name="CopyBinariesForSyncFusionQT">
     <ItemGroup>
-      <EMQTBinaries Include="$(BUILD_BINARIESDIRECTORY)\QTBinaries\**\*" />
+      <EMQTBinaries Include="$(BUILD_BINARIESDIRECTORY)\QTBinaries\**\*.*" />
     </ItemGroup>
 
     <Copy SourceFiles="@(EMQTBinaries)"
