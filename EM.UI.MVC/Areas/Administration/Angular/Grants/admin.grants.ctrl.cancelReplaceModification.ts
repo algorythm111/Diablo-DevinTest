@@ -37,7 +37,7 @@
 
                 vm.loadingMarketPrice = true;
                 var marketPricePromise = grantService
-                    .getMarketPrice(vm.newGrant.grantDate, vm.newGrant.planId);
+                    .getMarketPrice(vm.newGrant.grantDate, vm.newGrant.planId, vm.newGrant.awardType);
                 marketPricePromise.then(function (result) {
                     if (vm.newGrant.awardType === "PIU") {
                         vm.newGrant.marketPriceAtAward = result.value;
