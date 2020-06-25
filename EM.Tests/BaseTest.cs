@@ -228,6 +228,7 @@ namespace EM.Tests
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotRepository, LongSharesLotRepository>(Lifestyle.Scoped);
             container.Register<AwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
+            container.Register<IAwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
             container.Register<ExerciseEnumTranslator, ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator, FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator, LongSharesEnumTranslator>(Lifestyle.Scoped);

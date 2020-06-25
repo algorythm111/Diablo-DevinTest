@@ -910,25 +910,25 @@ namespace EM.BusinessLogic.Services
                 return q => q.OrderBy(a => a.AwardId);
             }
 
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardDate))
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardDate).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.AwardDate) : q.OrderBy(a => a.AwardDate);
             }
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardNumber))
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardNumber).FormatCamelCase())
             {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.AwardDate) : q.OrderBy(a => a.AwardDate);
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.AwardNumber) : q.OrderBy(a => a.AwardNumber);
             }
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardType))
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardType).FormatCamelCase())
             {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.AwardDate) : q.OrderBy(a => a.AwardDate);
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.AwardType) : q.OrderBy(a => a.AwardType);
             }
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantPackageCode))
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase())
             {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.AwardDate) : q.OrderBy(a => a.AwardDate);
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantPackageCode) : q.OrderBy(a => a.GrantPackageCode);
             }
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.PlanName))
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.PlanName).FormatCamelCase())
             {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.AwardDate) : q.OrderBy(a => a.AwardDate);
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.PlanName) : q.OrderBy(a => a.PlanName);
             }
 
             Func<IQueryable<LinkedAwardDtoQuery>, IQueryable<LinkedAwardDtoQuery>> commonSort = this.GetGeneralLinkSort<LinkedAwardDtoQuery>(sortDto);
