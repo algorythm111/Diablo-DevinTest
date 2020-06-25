@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class EquityHolderRecipientQuery
+    public class EquityHolderRecipientQuery : LinkedRecipientQuery
     {
         public EquityHolderQuery EquityHolder { get; set; }
-        public RecipientAuth AuthType { get; set; }
-        public EnvelopeStatus? EnvelopeStatus { get; set; }
-        public DateTime? EnvelopeStatusLastModDateTime { get; set; }
     }
 }

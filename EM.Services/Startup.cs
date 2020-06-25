@@ -288,7 +288,8 @@ namespace EM.Services
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
             collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
             collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
-            collection.AddScoped<AwardEnumTranslator>();
+            collection.AddSingleton<AwardEnumTranslator>();
+            collection.AddSingleton<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ESPPEnumTranslator>();
             collection.AddScoped<ExerciseEnumTranslator>();
             collection.AddScoped<FeatureCodeEnumTranslator>();

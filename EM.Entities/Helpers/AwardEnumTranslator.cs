@@ -1,10 +1,11 @@
 ﻿using System;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.Entities.Helpers
 {
-    public class AwardEnumTranslator
+    public class AwardEnumTranslator : IAwardEnumTranslator
     {
         public AwardType TranslateAwardType(string code)
         {
@@ -38,6 +39,11 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "CPSU-M") return AwardType.CPSUM;
             if (code.ToUpper().Trim() == "PIU") return AwardType.PIU;
             throw new ArgumentException("Cannot translate " + code + " to a AwardType enum");
+        }
+
+        public string TranslateAwardType(AwardType code)
+        {
+            return this.TranslateAwardType(code, string.Empty);
         }
 
         public string TranslateAwardType(AwardType code, string oracleTable)
@@ -314,7 +320,7 @@ namespace EM.Entities.Helpers
 
             return status;
         }
-        
+
         public GrantStatus TranslateGrantStatus(string code)
         {
             if (code.ToUpper().Trim() == "V") return GrantStatus.Replaced;
@@ -326,7 +332,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "I") return GrantStatus.Inactive;
             throw new ArgumentException("Cannot translate " + code + " to a GrantStatus enum");
         }
-        
+
         public string TranslateGrantStatus(GrantStatus code)
         {
             if (code == GrantStatus.Replaced) return "V";
@@ -525,5 +531,6 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "Y") return "Year(s)";
             throw new ArgumentException("Cannot translate " + code + " to a long time unit");
         }
+
     }
 }

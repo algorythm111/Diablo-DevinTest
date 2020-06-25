@@ -21,7 +21,7 @@ namespace EM.Entities.Documents.Configurations
                 .HasForeignKey(x => x.DOCUMENTPACKAGERECIPIENTID);
             Property(x => x.DOCUMENTENVELOPERECIPIENTID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTPACKAGERECIPIENTID).HasPrecision(38, 0);
-            Property(x => x.DocumentRecipientType).HasColumnName("DOCUMENTRECIPIENTLINKTYPEID");
+            Property(x => x.DocumentRecipientLinkType).HasColumnName("DOCUMENTRECIPIENTLINKTYPEID");
         }
     }
 }
