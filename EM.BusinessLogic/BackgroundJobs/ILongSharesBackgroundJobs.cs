@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.BackgroundJobs
+{
+    public interface ILongSharesBackgroundJobs
+    {
+        void CancelPendingBlackoutOrders();
+        void CancelPendingBlackoutOrdersForSecurity(int securityId);
+        void ProcessQueuedLotTransactions();
+        void SendBeginProcessingNotification();
+    }
+}

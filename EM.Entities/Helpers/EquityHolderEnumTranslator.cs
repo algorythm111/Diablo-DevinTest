@@ -1,10 +1,11 @@
 ﻿using System;
 using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Enums;
 
 namespace EM.Entities.Helpers
 {
-    public class EquityHolderEnumTranslator
+    public class EquityHolderEnumTranslator : IEquityHolderEnumTranslator
     {
 
         public EquityHolderStatus TranslateEquityHolderStatus(string code)
@@ -28,7 +29,7 @@ namespace EM.Entities.Helpers
         public EquityHolderRelationship TranslateEquityHolderRelationship(string code)
         {
             if (code == null) return EquityHolderRelationship.Unknown;
-            
+
             switch (code.ToUpper().Trim())
             {
                 case "E":

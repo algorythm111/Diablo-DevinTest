@@ -6,8 +6,12 @@
     cursor: move;
     align-self: center;
     padding-left: 5px;
-    padding-right:5px;
+    padding-right: 5px;
     padding-top: 30px;
+}
+
+.documentPackageList .treasure-overlay-spinner-container {
+    height: 100%;
 }
 
 #packageCreationId .documentManagement-alert {
@@ -19,36 +23,73 @@
 }
 
 #packageCreationId .documentManagement-addMessage {
-    padding-top: 20px
+    padding-top: 20px;
+    padding-bottom: 20px;
+    cursor: pointer;
+}
+
+#packageCreationId .icon-lg {
+    width: 50px;
+    height: 50px;
 }
 
 #packageCreationId .panel-body {
     padding: 0px;
 }
 
+#packageCreationId .card-body {
+    padding: 0px;
+}
+
+#packageCreationId .card-body-element-pad {
+    padding: 1rem;
+    padding-left: 25px;
+}
+
+#packageCreationId .documentManagement-divider {
+    margin-top: 0px;
+    margin-bottom: 0px;
+}
+
+#packageCreationId .card-body .list-group-item {
+    margin-bottom: 0px;
+}
+
+#packageCreationId .place-holder {
+    background-color: #eee;
+    font-weight: bold;
+}
+
+#packageCreationId .list-group {
+    margin-bottom: 0px;
+}
+
 .documentManagement-left-margin-padding {
     margin-left: 15px;
 }
 
-.documentManagement-display-inline-block {
+.documentManagement-display-inline-block-left-pad {
     display: inline-block;
     padding-left: 30px;
 }
 
-@media only screen and (max-width: 1130px) and (min-width: 600px)  {
+.documentPackageDetail .static-first-row {
+    min-height: 58px;
+}
+
+.documentManagement-display-inline-block {
+    display: inline-block;
+}
+
+@media only screen and (max-width: 700px) and (min-width: 500px)  {
     .documentManagement-myHandle {
         padding-top: 0px;
+        padding-bottom: 40px;
     }
 }
 
-@media only screen and (max-width: 1340px) and (min-width: 400px) {
-    #packageCreationId .panel-group .panel-heading {
-        padding-bottom: 30px;
-    }
-}
-
- @media only screen and (max-width: 800px) {
+@media only screen and (max-width: 800px) {
     #packageCreationId .documentManagement-chevron {
-        padding-left: 2px;
+        padding-left: 1px;
     }
 }

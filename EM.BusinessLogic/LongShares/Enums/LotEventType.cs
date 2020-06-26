@@ -6,6 +6,7 @@
         Deposit,
         RSSale,
         UpdateLot,
-        AddLot
+        AddLot,
+        BeginProcessing
     }
 }

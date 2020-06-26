@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Common;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Results;
@@ -114,6 +115,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteExperienceGroupHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteResidenceAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteBusinessAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
+        Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType);
 
         ISaveResult GetEquityholderReport(int companyId, int equityholderId, DateTime asOfDate);
 

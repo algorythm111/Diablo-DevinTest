@@ -8,13 +8,14 @@
     padding: 0 !important;
 }
 
-.no-padding-right{
+.no-padding-right {
     padding-right: 0 !important;
 }
 
 .no-padding-left {
     padding-left: 0 !important;
 }
+
 .no-padding-bottom {
     padding-bottom: 0 !important;
 }
@@ -72,53 +73,53 @@
 }
 
 .align-center {
-    text-align:center;
+    text-align: center;
 }
 
 .align-right {
     text-align: right;
 }
 
-.align-left{
+.align-left {
     text-align: left;
 }
 
-.no-border{
+.no-border {
     border: none;
 }
 
-.no-margin-top{
+.no-margin-top {
     margin-top: 0 !important;
 }
 
-.no-margin-bottom{
+.no-margin-bottom {
     margin-bottom: 0 !important;
 }
 
 .no-margin {
-    margin : 0;
+    margin: 0;
 }
 
-.label-text {    
+.label-text {
     font-family: "Open Sans";
     font-size: .82em;
     color: $certent-text-light;
     font-weight: 600;
 }
 
-// 
+//
 .row-bottom-padding {
     padding-bottom: 15px;
 }
 
 td.input-cell {
-    padding:0;
+    padding: 0;
 }
 
 input.no-border-input {
-    height:100%;
-    width:100%;
-    border:none;
+    height: 100%;
+    width: 100%;
+    border: none;
 }
 
 .quarter-length {
@@ -139,15 +140,18 @@ input.no-border-input {
 
 .master-detail {
     width: 100%;
+
     & .master {
         width: 35%;
         border-left: none;
         padding: 15px 0 15px 15px;
-        & .master-header{
+
+        & .master-header {
             padding: 15px;
             border: solid 1px $certent-card;
             font-weight: 600;
         }
+
         & .master-body {
             border-bottom: solid 1px $certent-card;
             border-left: solid 1px $certent-card;
@@ -155,34 +159,41 @@ input.no-border-input {
             max-height: 500px;
             min-height: 500px;
             overflow: hidden;
+
             &:hover {
                 overflow: scroll;
             }
+
             & .master-item {
                 padding: 15px;
                 cursor: pointer;
                 border-bottom: solid 1px $certent-card;
+
                 &:hover {
                     background-color: $certent-card;
                 }
-                &.selected-item{
+
+                &.selected-item {
                     background-color: $certent-primary;
                     color: white
                 }
             }
         }
     }
+
     & .detail {
         width: 65%;
         border-right: none;
         padding: 15px 15px 15px 0;
-        & .detail-header{
+
+        & .detail-header {
             padding: 15px;
             border-right: solid 1px $certent-card;
             border-top: solid 1px $certent-card;
             border-bottom: solid 1px $certent-card;
             font-weight: 600;
         }
+
         & .detail-body {
             max-height: 500px;
             overflow: auto;
@@ -190,6 +201,7 @@ input.no-border-input {
             min-height: 500px;
             border-right: solid 1px $certent-card;
             border-bottom: solid 1px $certent-card;
+
             & .detail-item {
                 padding: 0 0 5px 15px;
             }
@@ -199,15 +211,18 @@ input.no-border-input {
 
 .master-detail.master-20-80 {
     width: 100%;
+
     & .master {
         width: 20%;
         border-left: none;
         padding: 15px 0 15px 15px;
-        & .master-header{
+
+        & .master-header {
             padding: 15px;
             border: solid 1px $certent-card;
             font-weight: 600;
         }
+
         & .master-body {
             border-bottom: solid 1px $certent-card;
             border-left: solid 1px $certent-card;
@@ -215,37 +230,45 @@ input.no-border-input {
             max-height: 500px;
             min-height: 500px;
             overflow: hidden;
+
             &:hover {
                 overflow: scroll;
             }
+
             & .master-item {
                 padding: 15px;
                 cursor: pointer;
                 border-bottom: solid 1px $certent-card;
+
                 &:hover {
                     background-color: $certent-card;
                 }
-                &.selected-item{
+
+                &.selected-item {
                     background-color: $certent-primary;
                     color: white
                 }
             }
         }
     }
+
     & .detail {
         width: 80%;
         border-right: none;
         padding: 15px 15px 15px 0;
+
         & .detail-header {
             padding: 15px;
             border-right: solid 1px $certent-card;
             border-top: solid 1px $certent-card;
             border-bottom: solid 1px $certent-card;
             font-weight: 600;
+
             & button {
                 margin-left: 4px;
             }
         }
+
         & .detail-body {
             max-height: 500px;
             overflow: scroll;
@@ -253,6 +276,7 @@ input.no-border-input {
             min-height: 500px;
             border-right: solid 1px $certent-card;
             border-bottom: solid 1px $certent-card;
+
             & .detail-item {
                 padding: 0 0 5px 15px;
             }
@@ -277,61 +301,66 @@ div.blocks .link-block {
     overflow-y: scroll;
 }
 
-div.form.vertical-align-checkbox{
-    margin-top:25px;
+div.form.vertical-align-checkbox {
+    margin-top: 25px;
 }
 
 .top-buffer5 {
-    margin-top:5px !important;
-}
-.top-buffer10 {
-    margin-top:10px;
-}
-.top-buffer15 {
-    margin-top:15px;
-}
-.top-buffer20 {
-    margin-top:20px;
-}
-.top-buffer25 {
-    margin-top:25px;
-}
-.top-buffer30{
-    margin-top:30px;
+    margin-top: 5px !important;
 }
 
-.padding-left10{
+.top-buffer10 {
+    margin-top: 10px;
+}
+
+.top-buffer15 {
+    margin-top: 15px;
+}
+
+.top-buffer20 {
+    margin-top: 20px;
+}
+
+.top-buffer25 {
+    margin-top: 25px;
+}
+
+.top-buffer30 {
+    margin-top: 30px;
+}
+
+.padding-left10 {
     padding-left: 10px;
 }
 
-.padding-right10{
+.padding-right10 {
     padding-right: 10px;
 }
 
-.padding-left5{
+.padding-left5 {
     padding-left: 5px;
 }
 
-.font-size16{
+.font-size16 {
     font-size: 16px; // for modal section title
 }
 
 .padding-right20 {
     text-align: right;
-    padding-right:20px;
-    display: block;    
+    padding-right: 20px;
+    display: block;
 }
 
-.text-centerblock{
+.text-centerblock {
     text-align: center;
-    display: block;  
+    display: block;
 }
 
 .vertical-align-middle {
     vertical-align: middle !important;
 }
 
-.buffer15{
+.buffer15 {
     margin: 15px;
 }
 
@@ -343,13 +372,14 @@ div.form.vertical-align-checkbox{
 
 .hyperlink-text {
     color: #FF7934;
+
     &:hover {
-      text-decoration: underline;
-      color: #F37130;
+        text-decoration: underline;
+        color: #F37130;
     }
 }
 
-.d-inline{
+.d-inline {
     display: inline;
 }
 
@@ -366,7 +396,7 @@ div.form.vertical-align-checkbox{
 }
 
 .float-left {
-    float:left;
+    float: left;
 }
 
 .full-width {
@@ -453,13 +483,15 @@ input[type="number"]::-webkit-inner-spin-button {
     animation-delay: 1s;
 }
 
-@keyframes ericOverlay{
+@keyframes ericOverlay {
     0% {
         right: 0;
     }
+
     50% {
         right: 100px;
     }
+
     100% {
         right: 0px;
     }
@@ -479,8 +511,8 @@ input[type="number"]::-webkit-inner-spin-button {
 
 // Change for library awesome-bootstrap-checkbox.scss
 .checkbox {
-    label {     
-        &::after {          
+    label {
+        &::after {
             padding-top: 3px;
         }
     }
@@ -642,7 +674,7 @@ div[id="reports.audit"] {
 
 .audit-filter-tag {
     margin: 0 5px 5px 0;
-    
+
     .fa {
         margin-left: 10px;
     }
@@ -700,11 +732,11 @@ div[id="reports.audit"] {
             .body-box {
                 fill: rgba($certent-primary, .5) !important;
                 cursor: pointer !important;
-            }            
+            }
         }
     }
 }
-    
+
 .noselect {
     user-select: none;
 }
@@ -719,4 +751,9 @@ div[id="reports.audit"] {
 
 .overflow-auto {
     overflow: auto;
+}
+
+
+.color-gray {
+    color: gray;
 }

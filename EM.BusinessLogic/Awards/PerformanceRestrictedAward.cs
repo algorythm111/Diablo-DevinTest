@@ -113,7 +113,7 @@ namespace EM.BusinessLogic.Awards
                     // create vesting schedules
                     repo.CreateVestingSchedules(Id, userId, "RS");
 
-                    if (!AwardType.IsBankingModel())
+                    if (!AwardType.IsBankingModel(PerformanceAwardType))
                     {
                         repo.CreateRestrictedAwardPerformanceSchedules(Id, userId, MinimumPerformanceFactor.GetValueOrDefault(), MaximumPerformanceFactor.GetValueOrDefault(), MetricName);
                     }
@@ -149,7 +149,7 @@ namespace EM.BusinessLogic.Awards
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
                     !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
                 {
-                    repo.CreateVestingSchedules(Id, userId, "RS");
+                    repo.CreateVestingSchedules(Id, userId, "RS", original.VestingStartDate);
                     vestingScheduleUpdated = true;
                 }
 
@@ -158,7 +158,7 @@ namespace EM.BusinessLogic.Awards
 
                 if (vestingScheduleUpdated)
                 {
-                    if (!AwardType.IsBankingModel())
+                    if (!AwardType.IsBankingModel(PerformanceAwardType))
                     {
                         var metricName = PerformanceCycleSegments.Any() ? (PerformanceCycleSegments[0].PerformanceMetricSegments.Any() ? PerformanceCycleSegments[0].PerformanceMetricSegments[0].MetricName : null) : null;
                         repo.CreateRestrictedAwardPerformanceSchedules(Id, userId, MinimumPerformanceFactorForCreationOfPerformanceSchedule, MaximumPerformanceFactorForCreationOfPerformanceSchedule, metricName);

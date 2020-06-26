@@ -1,0 +1,42 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
+using EM.DTO.Documents;
+using EM.Utilities.Extensions;
+using System;
+
+namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
+{
+    public class PackageTypeConverter : TypeConverter<PackageDetailDTO, IPackage>
+    {
+        protected override IPackage ConvertCore(PackageDetailDTO source)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
+            if (string.IsNullOrWhiteSpace(source.PackageType))
+            {
+                throw new InvalidOperationException($"Property \"{nameof(source.PackageType)}\" must not be null or whitespace.");
+            }
+            var packageType = source.PackageType.EnumParse<PackageType>();
+            switch(packageType)
+            {
+                case PackageType.Distribution:
+                    return Mapper.Map<DistributionPackage>(source);
+                case PackageType.ExerciseAcceptance:
+                    return Mapper.Map<ExerciseAcceptancePackage>(source);
+                case PackageType.GrantAcceptance:
+                    return Mapper.Map<GrantAcceptancePackage>(source);
+                case PackageType.SecurityCertificate:
+                    return Mapper.Map<SecurityCertificatePackage>(source);
+                case PackageType.SeedCapitalAcceptance:
+                    return Mapper.Map<SeedCapitalAcceptancePackage>(source);
+                case PackageType.Signature:
+                    return Mapper.Map<SignaturePackage>(source);
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+    }
+}

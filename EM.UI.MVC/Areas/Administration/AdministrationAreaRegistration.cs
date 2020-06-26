@@ -4,11 +4,11 @@ using System.Web.Optimization;
 
 namespace EM.UI.MVC.Areas.Administration
 {
-    public class AdministrationAreaRegistration : AreaRegistration 
+    public class AdministrationAreaRegistration : AreaRegistration
     {
         public override string AreaName => "Administration";
 
-        public override void RegisterArea(AreaRegistrationContext context) 
+        public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterBundles(BundleTable.Bundles);
             RegisterRoutes(context);
@@ -40,10 +40,20 @@ namespace EM.UI.MVC.Areas.Administration
                 .IncludeDirectory("~/Areas/Administration/Angular/ESPPOfferingPeriods", "*.js", true)
                          .Include("~/Areas/Administration/Angular/Status/admin.status.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/Status", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/Participants/Services/admin.part.services.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Participants/Services", "*.js", true)
                          .Include("~/Areas/Administration/Angular/Participants/admin.part.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/Participants", "*.js", true)
+                        .Include("~/Areas/Settings/Angular/Utilities/Lookups/Services/settings.utilities.lookups.services.module.js")
+                .IncludeDirectory("~/Areas/Settings/Angular/Utilities/Lookups/Services", "*.js", true)
                          .Include("~/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/Company/Contacts", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/DocumentManagement/DocumentEnvelopes/admin.documentManagement.documentEnvelopes.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/DocumentEnvelopes", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/DocumentManagement/DocumentPackages/admin.documentManagement.documentPackages.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/DocumentPackages", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.selectorDirectives.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/SelectorDirectives", "*.js", true)
                            .Include("~/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement", "*.js", true)
                         .Include("~/Areas/Administration/Angular/ESPPDispositions/admin.esppDispositions.module.js")

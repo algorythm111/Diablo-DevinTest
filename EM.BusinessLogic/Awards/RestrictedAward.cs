@@ -27,6 +27,7 @@ namespace EM.BusinessLogic.Awards
         public DateTime? FilingDate83b { get; set; }
         public decimal SharesReleased { get; set; }
         public decimal DeferredShares { get; set; }
+        public decimal GrantPrice { get; set; }
         public decimal VestedAndDeferredShares => SharesVested ?? 0 + DeferredShares;
         public decimal VestedAndReleasedShares => SharesVested ?? 0 + SharesReleased;
         public List<RestrictedAwardCancellation> Cancellations { get; set; }
@@ -142,7 +143,7 @@ namespace EM.BusinessLogic.Awards
                     (original.SharesGranted != SharesGranted && GrantStatus == GrantStatus.Pending &&
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
                     !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
-                    repo.CreateVestingSchedules(Id, userId, "RS");
+                    repo.CreateVestingSchedules(Id, userId, "RS", original.VestingStartDate);   
 
                 return updateResult;
             }

@@ -45,6 +45,11 @@ namespace EM.Entities.Awards
 
         public decimal? ELECTIONPERIODCLOSEDAYS { get; set; }
 
+        [Key]
+        [Column(Order = 3)]
+        [StringLength(1)]
+        public string PIUVESTINGTYPE { get; set; }
+
         public virtual BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }
 
         public virtual EMS_TRANSACTION_TYPE EMS_TRANSACTION_TYPE { get; set; }

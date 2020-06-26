@@ -5,6 +5,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
@@ -18,6 +19,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
+using Hangfire;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 
@@ -31,15 +33,17 @@ namespace EM.Entities.Repositories
         private readonly SecurityEnumTranslator _securityEnumTranslator;
         private readonly BlackoutPeriodElectionTranslator _blackoutTrxTranslator;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ICompanyRepository _companyRepository;
         public SecuritiesRepository(
             IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator,
-            BlackoutPeriodElectionTranslator blackoutTrxTranslator, IFeatureRepository featureRepository)
+            BlackoutPeriodElectionTranslator blackoutTrxTranslator, IFeatureRepository featureRepository, ICompanyRepository companyRepository)
             : base(databaseContext)
         {
             _xignite = xignite;
             _securityEnumTranslator = securityEnumTranslator;
             _blackoutTrxTranslator = blackoutTrxTranslator;
             _featureRepository = featureRepository;
+            _companyRepository = companyRepository;
         }
 
         public int SecuritiesWithoutDefaultMarketPrices(int companyId)
@@ -777,8 +781,8 @@ namespace EM.Entities.Repositories
                 DividendYield = x.DIVIDENDYIELD,
                 ParticipationCapMultiple = x.PARTICIPATIONCAPMULTIPLE,
                 PreMoneyValuation = x.PREMONEYVALUATION,
-                PostMoneyValuation = x.POSTMONEYVALUATION
-
+                PostMoneyValuation = x.POSTMONEYVALUATION,
+                IsDefaultLongSharesSecurityId = x.SECURITYID == x.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.DEFAULTLONGSHARESSECURITYID
             }).OrderBy(x => x.SequenceNumber).ToList();
 
             var securities = new List<Security>();
@@ -815,6 +819,7 @@ namespace EM.Entities.Repositories
                 security.InterestRate = entity.InterestRate ?? 0;
                 security.TermMonths = entity.TermMonths?.ToInt() ?? 0;
                 security.GeneratedStockCertLink = entity.GenerateStockLink;
+                security.DefaultLongShareSecurity = entity.IsDefaultLongSharesSecurityId;
                 security.GeneralBasis = _securityEnumTranslator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
                 security.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 security.ClosedDate = entity.ClosedDate;
@@ -853,8 +858,6 @@ namespace EM.Entities.Repositories
             BS__EMS_SECURITIES entity;
             using (var trans = context.Database.BeginTransaction())
             {
-
-
                 if (createNew)
                 {
                     entity = new BS__EMS_SECURITIES();
@@ -964,6 +967,11 @@ namespace EM.Entities.Repositories
                     trans.Rollback();
                     return errResult;
                 }
+
+                // update default ls security on the company if Long Shares feature is enabled
+                result.RecordsChanged += _companyRepository.UpdateCompanyDefaultLongShareSecurity(
+                    entity.SECURITYID, security.DefaultLongShareSecurity);
+
                 trans.Commit();
             }
             return result;
@@ -991,7 +999,6 @@ namespace EM.Entities.Repositories
             entity.DIVIDENDCOMPOUNDINGFREQUENCY = security.DividendsAccrualFrequency.ToDbString(usePascalCase);
             entity.DIVIDENDSPAIDCONVERTIBLE = security.DividendsPaidConvertible.ToDbString(usePascalCase);
         }
-
         #endregion
 
         public ISaveResult SaveStockSplits(List<StockSplit> splits, int securityId, int userId)
@@ -1195,6 +1202,14 @@ namespace EM.Entities.Repositories
                     return errResult;
                 }
                 trans.Commit();
+            }
+
+            // Enqueue cancel pending ls sale orders due to the blackout job
+            // job will handle blackout period boundaries and all proper cancellation rules
+            if (period.BlackoutMethods != null &&
+                period.BlackoutMethods.Contains(BlackoutTransactionType.LongShares))
+            {
+                BackgroundJob.Enqueue<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrdersForSecurity(securityId));
             }
 
             return result;

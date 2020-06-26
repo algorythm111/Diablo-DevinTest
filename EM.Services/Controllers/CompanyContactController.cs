@@ -1,12 +1,14 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Equityholders;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Services.Services.Interfaces;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using System;
@@ -46,30 +48,43 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("contacts")]
-        [ResponseType(typeof(MetaData<List<ContactDTO>>))]
+        [ResponseType(typeof(MetaData<List<CompanyContactDTO>>))]
         public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
             SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
-            (List<ContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
+            (List<CompanyContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
 
             return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
 
         [HttpPost]
         [Route("contacts")]
-        [ResponseType(typeof(MetaData<ContactDTO>))]
-        public HttpResponseMessage CreateCompanyContact(ContactDTO contactDTO)
+        [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        public HttpResponseMessage CreateCompanyContact(CompanyContactDTO contactDTO)
         {
-            List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
-            if (errors.Any())
-            {
-                var errorResult = new SaveResult();
-                errorResult.Errors.AddRange(errors);
-                return Request.CreateResponse(errorResult);
-            }
-            ContactDTO newContact = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
-            return Request.CreateResponseMessage(newContact);
+            contactDTO.CompanyId = SessionVars.CompanyID;
+            ISaveResultOfT<CompanyContactDTO> saveResult = Mapper.Map<ICompanyContact>(contactDTO).Create(_companyContactService);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpGet]
+        [Route("contacts/{id:int}")]
+        [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        public HttpResponseMessage GetCompanyContact(int id)
+        {
+            CompanyContactDTO contactDTO = _companyContactService.GetContact(SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(contactDTO);
+        }
+
+        [HttpPut]
+        [Route("contacts")]
+        [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        public HttpResponseMessage UpdateCompanyContact(CompanyContactDTO contactDTO)
+        {
+            contactDTO.CompanyId = SessionVars.CompanyID;
+            ISaveResultOfT<CompanyContactDTO> saveResult = Mapper.Map<ICompanyContact>(contactDTO).Update(_companyContactService);
+            return Request.CreateResponse(saveResult);
         }
 
         [HttpDelete]

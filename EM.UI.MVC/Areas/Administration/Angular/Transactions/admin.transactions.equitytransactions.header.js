@@ -33,7 +33,9 @@
 
         vm.viewRelatedParticipant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent") {
+                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
+                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" ||
+                vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.rsEvent.equityHolder.id;
 
             }
@@ -42,10 +44,16 @@
 
         vm.viewRelatedGrant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent") {
-                window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
-
+                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" || 
+                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" || 
+                vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
+                if (vm.transactionSvc.rsEvent.restrictedAward.performanceAwardType && vm.transactionSvc.rsEvent.restrictedAward.awardType === "PIU") {
+                    window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
+                } else {
+                    window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
+                }
             }
+
             window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
         };
 
@@ -237,6 +245,37 @@
                     action: vm.viewRelatedGrant
                 }
             ];
+        }
+        else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
+
+            vm.transactionSvc.transactionType = "PIU Event";
+            vm.transactionSvc.isPerformancePiu = vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent';
+
+            vm.actionList = [
+                {
+                    displayName: 'SAVE',
+                    action: vm.save,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: 'SAVE AND EXIT',
+                    action: vm.saveAndExit,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: 'EXIT WITHOUT SAVING',
+                    action: vm.exit,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: "VIEW PARTICIPANT RECORD",
+                    action: vm.viewRelatedParticipant
+                },
+                {
+                    displayName: "VIEW GRANT RECORD",
+                    action: vm.viewRelatedGrant
+                }
+            ];
         } else {
             vm.transactionSvc.transactionType = "Exercise";
 
@@ -298,7 +337,8 @@
             var activeForm = $scope.rsEventDetailForm.eventDetailForm;
 
             var savePromise;
-            if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+            if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent' ||
+                vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
 
                 if (activeForm.$invalid) {
                     uiAlertsService.clearAlerts();
@@ -366,6 +406,12 @@
                 else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
                     $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: $stateParams.id }, { reload: true });
                 }
+                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
+                    $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: $stateParams.id }, { reload: true });
+                }
+                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
+                    $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: $stateParams.id }, { reload: true });
+                }
                 else if (window.location.href.endsWith("/Order")) {
                     $state.go("Transactions.EquityTransactions.Details.OrdersTab",
                         { id: $stateParams.id },
@@ -389,7 +435,8 @@
             savePromise.finally(function () {
                 if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent") {
                     vm.transactionSvc.initializeRSEventDetail();
-                } else {
+                } else if (vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
+                    && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                     vm.transactionSvc.initializeExercise(); // use initializeExercise to reload the transaction
                 }
             });
@@ -411,7 +458,7 @@
         }
 
         function updateActionMenu() {
-            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                 vm.actionList.forEach(function (action) {
                     if (action.displayName === "RECALCULATE AND SAVE") {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;

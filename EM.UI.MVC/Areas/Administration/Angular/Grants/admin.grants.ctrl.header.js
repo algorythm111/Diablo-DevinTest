@@ -43,6 +43,9 @@
         var pathArray = window.location.pathname.split('/');
         me.grantId = pathArray.pop();
         me.grantType = pathArray.pop();
+        if (me.grantType === "PPIU") {
+            me.grantType = "PIU";
+        }
         $scope.detailForm = {};
         $scope.newGrantDetailsForm = {};
 
@@ -170,21 +173,25 @@
         me.newPerformanceEvent = function () {
             window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
         }
+
+        me.newPiuEvent = function () {
+            window.location.href = '/em/Administration/Grants/ViewProcessEvents#/ProfitInterest';
+        }
+
         me.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + me.grantService.grant.equityHolder.id;
         }
         // init from mvc controller
-        $scope.getAwardType = function (awardType) {
-
+        $scope.getAwardType = function (model) {
             var pathArray = window.location.pathname.split('/');
             var grantId = pathArray.pop();
             // the second pop() will be PSSM, PSUB, PNQ..., so checking the first char to determine if awardType is performance
             var grantType = pathArray.pop();
-            me.isPerformanceType = grantType[0] === 'P' || grantType.substring(0, 2) === 'CP';
+            me.isPerformanceType = (grantType[0] === 'P' && grantType !== 'PIU') || grantType.substring(0, 2) === 'CP' || grantType === 'PPIU'; 
 
-            me.grantService.assignAwardType(awardType.AwardType);
+            me.grantService.assignAwardType(model.AwardType, me.isPerformanceType);
             me.grantService.grantId = grantId;
-            me.isNotIso = awardType.AwardType !== 'ISO';
+            me.isNotIso = model.AwardType !== 'ISO';
 
             var initPromises = me.grantService.initialize();
             if (initPromises) {
@@ -193,7 +200,6 @@
                         me.grantHeading = me.grantService.grant.grantNumberWithPrefixAndSuffix;
 
                         if (angular.isUndefined(me.grantService.grant.marketPriceAtAward)) {
-
                             var getMarketPricePromise = me.grantService
                                 .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId);
                             getMarketPricePromise.then(function (result) {
@@ -228,7 +234,7 @@
 
                         // set up shares granted / original shares granted string
                         me.grantService.grant.sharesOriginalGrantedLabel = "";
-                        if (me.grantService.isOptionGrant(awardType.AwardType)) {
+                        if (me.grantService.isOptionGrant(model.AwardType)) {
                             if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesGranted) {
                                 me.grantService.grant.sharesOriginalGrantedLabel =
                                     parseFloat(me.grantService.grant.sharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString() +
@@ -296,18 +302,25 @@
             {
                 displayName: "New RS Event",
                 action: me.newRSEvent,
-                disabled: true,
                 safeForReadOnly: false,
-                hide: me.readonlyMenu
+                hide: me.readonlyMenu,
+                disabled: ["PIU"].indexOf(me.grantType) === -1,
             },
             {
                 displayName: "New Performance Event",
                 action: me.newPerformanceEvent,
-                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB"]
+                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB", "PIU"]
                     .indexOf(me.grantType) ===
                     -1,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu
+            },
+            {
+                displayName: "New PIU Event",
+                action: me.newPiuEvent,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu || !me.grantService.showPIU,
+                disabled: "PIU" !== me.grantType,
             },
             {
                 displayName: "View Participant Record",
@@ -535,6 +548,9 @@
                         },
                         showingExtraInfo: function () {
                             return true;
+                        },
+                        isPiu: function () {
+                            return false;
                         }
                     }
                 });
@@ -653,6 +669,157 @@
                             },
                             showingExtraInfo: function () {
                                 return showingExtraInfo;
+                            },
+                            isPiu: function () {
+                                return false;
+                            }
+                        }
+                    });
+                });
+                savePromise.catch(function (err) {
+                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.createErrorAlert(err);
+                    me.grantService.isInitialized.intialized = true;
+                });
+
+                savePromise.finally(function () {
+                    me.grantService.isInitialized.intialized = true;
+                });
+            }
+        }
+
+        me.processSelectedEventsForPiu = function () {
+            uiAlertsService.clearAlerts();
+
+            me.grantService.isInitialized.intialized = false;
+
+            var alert = {
+                type: 'info',
+                message: 'Processing selected records....'
+            }
+            uiAlertsService.addNewAlert(alert);
+
+            var validData = true;
+            if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+                var awards = [];
+                $scope.selectedRecords.rows.forEach(function(row) {
+                    // Doesn't add duplicate id's because it will cause issues with save process
+                    var idFound = false;
+                    for (var i = 0; i < awards.length; i++) {
+                        if (awards[i].id === row.id && awards[i].eventDate === row.vestDate) {
+                            idFound = true;
+                            break;
+                        }
+                    }
+                    if (!idFound) {
+                        var award = { id: row.id, eventDate: row.vestDate };
+                        awards.push(award);
+                    }
+                });
+                me.grantService.processInterimSelectedAward.awards = awards;
+            } else {
+                me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
+                me.grantService.processPerformanceAward.awards.forEach(function (item) {
+                    if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
+                        if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
+                            if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
+                                uiAlertsService.clearAlerts();
+                                var alert = {
+                                    type: 'danger',
+                                    message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
+                                }
+                                uiAlertsService.addNewAlert(alert);
+                                validData = false;
+                                me.grantService.isInitialized.intialized = true;
+                            }
+                        } else {
+                            uiAlertsService.clearAlerts();
+                            var alert = {
+                                type: 'danger',
+                                message: 'Override Date must be selected.'
+                            }
+                            uiAlertsService.addNewAlert(alert);
+                            validData = false;
+                            me.grantService.isInitialized.intialized = true;
+                        }
+                    }
+                });
+            }
+
+            if (validData) {
+                var savePromise;
+                if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
+                }
+                else {
+                    savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
+                        me.grantService.selectedEventType,
+                        me.grantService.processEventsFilters.performanceModel,
+                        me.grantService.processEventsFilters.performanceFactor);
+                }
+
+                savePromise.then(function (result) {
+                    if (result.successful) {
+                        alert.type = 'success';
+                        alert.message = 'Processed records sucessfully.';
+                        // totango tracking
+                        if (useTotango) {
+                            totango.track("Processing Tax Events - Profits Interest", totangoModules.grant);
+                        }
+                    } else {
+                        alert.type = 'warning';
+                        alert.message = 'Unable to process the selected records.';
+                    }
+
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert(alert);
+                    $scope.selectedRecords.rows = [];
+
+                    // set up variables for modal
+                    // since the promise result is successful, one of them must be great than 0 and the other two are 0.
+                    var eventsProcessedNum;
+                    var processedType;
+                    var showingExtraInfo = true;
+                    var eventType = '';
+
+                    if (result.taxEventsProcessed) {
+                        eventsProcessedNum = result.taxEventsProcessed;
+                        processedType = 'Tax';
+                    } else {
+                        eventsProcessedNum = result.bankingEventsProcessed;
+                        processedType = 'Banking';
+                        showingExtraInfo = false;
+                    }
+
+                    // confirmation pop up
+                    $uibModal.open({
+                        templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
+                        controller: 'adminGrantsRSEventConfirmController',
+                        controllerAs: 'ctrl',
+                        backdrop: 'static',
+                        keyboard: false,
+                        size: 'sm',
+                        resolve: {
+                            eventType: function () {
+                                return eventType;
+                            },
+                            processedType: function () {
+                                return processedType;
+                            },
+                            eventsProcessed: function () {
+                                return eventsProcessedNum;
+                            },
+                            rsuDeferralsProcessed: function () {
+                                return result.rsuDeferralsProcessed;
+                            },
+                            securityIssuesProcessed: function () {
+                                return result.securityIssuesProcessed;
+                            },
+                            showingExtraInfo: function () {
+                                return showingExtraInfo;
+                            },
+                            isPiu: function () {
+                                return true;
                             }
                         }
                     });
@@ -716,7 +883,25 @@
                         action: me.exit
                     });
 
-                }
+                } else if (stateName === 'ProfitInterest') {
+                    me.title = "Process PIU Events";
+                    me.grantService.initPiuEvents();
+
+                    for (var j = me.actionList.length - 1; j >= 0; j--) {
+                        me.actionList.splice(j, 1);
+                    }
+
+                    me.actionList.push({
+                        displayName: "PROCESS SELECTED",
+                        action: me.processSelectedEventsForPiu,
+                        disabled: true
+                    });
+
+                    me.actionList.push({
+                        displayName: "EXIT WITHOUT SAVING",
+                        action: me.exit
+                    });
+                } 
             });
         }
 
@@ -808,8 +993,8 @@
                     alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
                 } else if (!isValidAccountingCreateDate) {
                     alert.message = "Accounting create date cannot be prior to Grant Date.";
-                //} else if (!isValidVestStartDate) {
-                //    alert.message = "Vesting start date cannot be prior to Grant Date.";
+                    //} else if (!isValidVestStartDate) {
+                    //    alert.message = "Vesting start date cannot be prior to Grant Date.";
                 } else if (grant.sharesGranted <= 0) {
                     alert.message = "Shares Granted must be greater than 0.";
                 } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
@@ -830,6 +1015,9 @@
                 }
                 else if (grantType === 'ISO' && isAnyNonemployee()) {
                     alert.message = "ISO cannot be granted to a non-employee. Please re-select participant(s).";
+                }
+                else if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
+                    alert.message = "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan";
                 }
                 //else if (isGrantDateAfterAnyTerminationDate()) {//TODO: need more clarification on this
                 //    alert.message = "Grant date cannot be after termination date.";
@@ -1024,6 +1212,16 @@
                 confirm.then(function () {
                     updateAwards(shouldExitAfterwards, grant, grantType, true);
                 });
+                return;
+            }
+            // check piu plan settings
+            if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert({
+                    "type": "danger",
+                    "message": "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan"
+                });
+                me.grantService.isInitialized.initialized = true;
                 return;
             }
 

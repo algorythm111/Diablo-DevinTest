@@ -198,6 +198,7 @@ namespace EM.Entities.Helpers
                 if (code.ToUpper().Trim() == "P") return FairMarketValueCategory.Proxy;
                 if (code.ToUpper().Trim() == "E") return FairMarketValueCategory.ESPP;
                 if (code.ToUpper().Trim() == "R") return FairMarketValueCategory.RestrictedStock;
+                if (code.ToUpper().Trim() == "I") return FairMarketValueCategory.ProfitInterest;
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a FairMarketValueCategory enum");
@@ -210,6 +211,7 @@ namespace EM.Entities.Helpers
             if (code == FairMarketValueCategory.Proxy) return "P";
             if (code == FairMarketValueCategory.ESPP) return "E";
             if (code == FairMarketValueCategory.RestrictedStock) return "R";
+            if (code == FairMarketValueCategory.ProfitInterest) return "I";
             throw new ArgumentException("Unsupported value for " + code);
         }
 
@@ -278,6 +280,16 @@ namespace EM.Entities.Helpers
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a RoundingCategory enum");
+        }
+
+        public RoundingPurposeCodes TranslateRoundingPurposeCode(decimal code)
+        {
+            if (code != default)
+            {
+                return (RoundingPurposeCodes)Convert.ToInt32(code);
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a RoundingPurposeCodes enum");
         }
 
         public string TranslateRoundingCategory(RoundingCategory code)
@@ -410,5 +422,64 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        internal PiuDistributionMethod TranslatePiuDistributionMethod(string code)
+        {
+            if (code == "C") return PiuDistributionMethod.Cash;
+            if (code == "S") return PiuDistributionMethod.Stock;
+            if (code == "") return PiuDistributionMethod.Unspecified;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionMethod)}");
+        }
+
+        internal string TranslatePiuDistributionMethod(PiuDistributionMethod method)
+        {
+            if (method == PiuDistributionMethod.Cash) return "C";
+            if (method == PiuDistributionMethod.Stock) return "S";
+            if (method == PiuDistributionMethod.Unspecified) return "";
+            throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionMethod)}: {method}");
+        }
+
+        internal PiuVestingType TranslatePiuVestingType(string code)
+        {
+            if (code == "U" || code == string.Empty) return PiuVestingType.Unused;
+            if (code == "T") return PiuVestingType.TimeBased;
+            if (code == "P") return PiuVestingType.PerformanceBased;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuVestingType)}");
+        }
+
+        internal string TranslatePiuVestingType(PiuVestingType vestingType)
+        {
+            if (vestingType == PiuVestingType.Unused) return "U";
+            if (vestingType == PiuVestingType.PerformanceBased) return "P";
+            if (vestingType == PiuVestingType.TimeBased) return "T";
+            throw new ArgumentException($"Unsupported value for {nameof(PiuVestingType)}: {vestingType}");
+        }
+
+        internal string TranslatePiuDistributionAccountingMethod(PiuDistributionAccountingMethod piuDistAccountingMethod)
+        {
+            if (piuDistAccountingMethod == PiuDistributionAccountingMethod.Variable) return "V";
+            if (piuDistAccountingMethod == PiuDistributionAccountingMethod.Fixed) return "F";
+            throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionAccountingMethod)}: {piuDistAccountingMethod}");
+        }
+
+        internal PiuDistributionAccountingMethod TranslatePiuDistributionAccountingMethod(string code)
+        {
+            if (code == "F") return PiuDistributionAccountingMethod.Fixed;
+            if (code == "V") return PiuDistributionAccountingMethod.Variable;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionAccountingMethod)}");
+        }
+
+        internal string TranslatePiuDistributionAccountingType(PiuDistributionAccountingType piuDistAccountingType)
+        {
+            if (piuDistAccountingType == PiuDistributionAccountingType.BlackScholesModel) return "B";
+            if (piuDistAccountingType == PiuDistributionAccountingType.IntrinsicValueMethod) return "I";
+            throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionAccountingType)}: {piuDistAccountingType}");
+        }
+
+        internal PiuDistributionAccountingType TranslatePiuDistributionAccountingType(string code)
+        {
+            if (code == "B") return PiuDistributionAccountingType.BlackScholesModel;
+            if (code == "I") return PiuDistributionAccountingType.IntrinsicValueMethod;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionAccountingType)}");
+        }
     }
 }

@@ -1,10 +1,11 @@
 ﻿using System;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.Entities.Helpers
 {
-    public class AwardEnumTranslator
+    public class AwardEnumTranslator : IAwardEnumTranslator
     {
         public AwardType TranslateAwardType(string code)
         {
@@ -36,7 +37,13 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "PSU-M") return AwardType.PSUM;
             if (code.ToUpper().Trim() == "CPSU-B") return AwardType.CPSUB;
             if (code.ToUpper().Trim() == "CPSU-M") return AwardType.CPSUM;
+            if (code.ToUpper().Trim() == "PIU") return AwardType.PIU;
             throw new ArgumentException("Cannot translate " + code + " to a AwardType enum");
+        }
+
+        public string TranslateAwardType(AwardType code)
+        {
+            return this.TranslateAwardType(code, string.Empty);
         }
 
         public string TranslateAwardType(AwardType code, string oracleTable)
@@ -95,6 +102,7 @@ namespace EM.Entities.Helpers
             if (code == AwardType.RSA) return "A";
             if (code == AwardType.RSP) return "P";
             if (code == AwardType.RSU) return "U";
+            if (code == AwardType.PIU) return "PIU";
 
             throw new ArgumentException("Unsupported value for " + code);
         }
@@ -312,7 +320,7 @@ namespace EM.Entities.Helpers
 
             return status;
         }
-        
+
         public GrantStatus TranslateGrantStatus(string code)
         {
             if (code.ToUpper().Trim() == "V") return GrantStatus.Replaced;
@@ -324,7 +332,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "I") return GrantStatus.Inactive;
             throw new ArgumentException("Cannot translate " + code + " to a GrantStatus enum");
         }
-        
+
         public string TranslateGrantStatus(GrantStatus code)
         {
             if (code == GrantStatus.Replaced) return "V";
@@ -480,7 +488,7 @@ namespace EM.Entities.Helpers
         {
             if (code.ToUpper().Trim() == "CANT") return CancellationReason.Termination;
             if (code.ToUpper().Trim() == "CANP") return CancellationReason.Performance;
-            if (code.ToUpper().Trim() == "EXP" && comment.ToLower().Equals("manual cancellation")) return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "EXP" && (string.IsNullOrEmpty(comment) || comment.ToLower().Equals("manual cancellation"))) return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return CancellationReason.Expiration;
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
             if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC") return CancellationReason.Cancellation;
@@ -523,5 +531,6 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "Y") return "Year(s)";
             throw new ArgumentException("Cannot translate " + code + " to a long time unit");
         }
+
     }
 }

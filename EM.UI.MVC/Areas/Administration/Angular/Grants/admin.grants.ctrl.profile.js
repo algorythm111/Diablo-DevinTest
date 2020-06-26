@@ -124,7 +124,7 @@
         }
 
         me.defaultSet_3 = {
-            taxEvents: ["CRSU - Normal Vesting w/ Payout", "CPSU - Normal Vesting w/ Payout"],
+            taxEvents: ["Cash Payout Time Based", "Cash Payout Performance Based"],
             electionMethods: [],
             taxPaymentMethods: ["Cash/Check", "From Account", "Payroll Withholding", "Loan"],
             shareElections: []
@@ -153,6 +153,20 @@
 
             return true;
 
+        }
+
+        me.loadDefaultGrantAction = function () {
+            if (me.grantService.grant.planId !== 0) {
+                var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
+                planPromise.then(function (result) {
+                    var plan = result;                
+                    if (plan && plan.piuDistributionMethod) {
+                        me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
+                    } else {
+                        me.grantService.piuPlanDistributionMethod = null;
+                    }            
+                });
+            }
         }
 
         $scope.prorateContinueVestAlert = function (value) {

@@ -17,7 +17,8 @@
 
                 <!-- Performance Earning Detail -->
                 <uib-accordion-group ng-if="ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PNQ' ||
-                                 ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUB'"
+                                 ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUB' ||
+                                     (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based')"
                                      class="card card-default" is-open="ctrl.performanceSection.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Performance Earning Details</span>
@@ -65,7 +66,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="cancelledPerfSharesEarningless">CANCELLED SHARES</label>
-                                    <input type="text" class="form-control input-sm text-right" id="cancelledPerfSharesEarningless" name="cancelledPerfSharesEarningless" ng-model="ctrl.grantService.grant.sharesCancelledDueToPerformance" valuetype="shares" format-numbers readonly />
+                                    <input type="text" class="form-control input-sm text-right" id="cancelledPerfSharesEarningless" name="cancelledPerfSharesEarningless" ng-model="ctrl.grantService.grant.sharesCancelledDueToPerformance" valuetype="shares" format-numbers readonly/>
                                 </div>
                             </div>
 

@@ -118,7 +118,7 @@ namespace EM.Tests.RepositoryTests
             int companyId = 106371; // abcc sample
             int planId = 72664; // RSA Reg
 
-            var defs = PlanRepository.GetRoundingRuleDefinitions(planId, companyId);
+            var defs = PlanRepository.GetRoundingRuleDefinitions(companyId, planId);
             Assert.NotEmpty(defs);
             //Assert.Equal(13,defs.Count);
             Assert.Equal(true, defs.Any(x => x.RoundingPurpose == "Vesting"));
@@ -136,8 +136,8 @@ namespace EM.Tests.RepositoryTests
             var defs = PlanRepository.GetPlanTaxPaymentConfigurations(planId, companyId);
             Assert.NotEmpty(defs);
             Assert.Equal(16,defs.Count);
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "CPSU - Normal Vesting w/ Payout" && x.AwardType == AwardType.CPSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "CRSU - Normal Vesting w/ Payout" && x.AwardType == AwardType.CRSU));
+            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Cash Payout Performance Based" && x.AwardType == AwardType.CPSU));
+            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Cash Payout Time Based" && x.AwardType == AwardType.CRSU));
             Assert.Equal(true, defs.Any(x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.PSS));
             Assert.Equal(true, defs.Any(x => x.TaxEvent == "RSA, PSS, RSP 83(b) Election" && x.AwardType == AwardType.PSS));
             Assert.Equal(true, defs.Any(x => x.TaxEvent == "Deferred Release" && x.AwardType == AwardType.PSU));
@@ -259,7 +259,7 @@ namespace EM.Tests.RepositoryTests
             var rules = PlanRepository.GetPlanOptionGrantNamingRules(planId, companyId);
             var provisions = PlanRepository.GetPlanProvisions(planId, companyId);
             var fmvs = PlanRepository.GetFairMarketValueDefinitions(planId, companyId);
-            var roundings = PlanRepository.GetRoundingRuleDefinitions(planId, companyId);
+            var roundings = PlanRepository.GetRoundingRuleDefinitions(companyId, planId);
             var taxes = PlanRepository.GetPlanTaxPaymentConfigurations(planId, companyId);
             var deus = PlanRepository.GetPlanDividendEquivalentConfigurations(planId, companyId);
             var terms = PlanRepository.GetPlanTerminationConfigurations(planId, companyId);

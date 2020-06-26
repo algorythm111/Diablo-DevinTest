@@ -16,3 +16,27 @@ interface ITotangoModules {
 interface TotangoContext {
     track: (area: string, module: string) => void;
 }
+
+interface IUiAlertsService {
+    addNew: (event: any, eventItem: any, errorMessage: any) => void;
+    addNewAlert: (alert: IAlert) => void;
+    createErrorAlert: (response: any) => void;
+    clearAlerts: () => void;
+    createSavingAlert: () => void;
+}
+
+interface IAlert {
+    type: string;
+    message: string;
+}
+
+interface IEnumDetail<T> {
+    description: string;
+    enum: T;
+}
+
+// FILL THIS OUT AS PROPERTIES ARE NEEDED
+interface IUIGridConstants {
+    ASC: string;
+    DESC: string;
+}

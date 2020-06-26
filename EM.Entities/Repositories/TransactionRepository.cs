@@ -14,6 +14,7 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
@@ -46,10 +47,13 @@ namespace EM.Entities.Repositories
         private readonly ISeedCapitalRepository _seedCapRepo;
         private readonly ILongSharesQueryFactory _longSharesQuery;
         private readonly ILongSharesLotRepository _longSharesLotRepository;
+        private readonly IPlanRepository _planRepository;
+        private readonly IPlanRoundingProvider _planRoundingProvider;
 
         public TransactionRepository(IOracleContext databaseContext, IAwardRepository awardRepo, ITaxRepository taxRepo,
             IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo,
-            ISeedCapitalRepository seedCapRepo, ILongSharesQueryFactory longSharesQuery, ILongSharesLotRepository longSharesLotRepository)
+            ISeedCapitalRepository seedCapRepo, ILongSharesQueryFactory longSharesQuery, ILongSharesLotRepository longSharesLotRepository,
+            IPlanRepository planRepository, IPlanRoundingProvider planRoundingProvider)
             : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -60,6 +64,8 @@ namespace EM.Entities.Repositories
             _seedCapRepo = seedCapRepo;
             _longSharesQuery = longSharesQuery;
             _longSharesLotRepository = longSharesLotRepository;
+            _planRepository = planRepository;
+            _planRoundingProvider = planRoundingProvider;
         }
 
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
@@ -149,7 +155,7 @@ namespace EM.Entities.Repositories
                 transaction.AwardType = awardTranslator.TranslateAwardType(entity.AwardTypeString);
                 transaction.IsEvent = entity.IsEvent;
                 transaction.GrantId = entity.GrantId;
-
+                transaction.IsPiuPerformance = entity.IsPiuPerformance;
                 // group all option exercise transaction types into "Option Exercise". Only show one type of option exercise
                 if (transaction.SequenceNumber != null && transaction.ExerciseStatusString != null)
                 {
@@ -194,7 +200,7 @@ namespace EM.Entities.Repositories
                         },
                         GrantNumber = e.EMS_RS_AWARD.AWARDNUMBER,
                         GrantDate = e.EMS_RS_AWARD.AWARDDATE,
-                        GrantPrice = null,
+                        GrantPrice = e.EMS_RS_AWARD.GRANTPRICE,
                         SharesGranted = e.EMS_RS_AWARD.SHARESORUNITSISSUED,
                         TransactionTypeString = e.RSTAXEVENTTYPECODE,
                         ExerciseStatusString = null,
@@ -204,7 +210,8 @@ namespace EM.Entities.Repositories
                         IsEvent = true,
                         GrantId = e.EMS_RS_AWARD.RSAWARDID,
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
-                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
+                        IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P"
                     });
             return entities;
         }
@@ -252,7 +259,8 @@ namespace EM.Entities.Repositories
                         IsEvent = false,
                         GrantId = e.BS__EMS_OPTION_GRANT.GRANTID,
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
-                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
+                        IsPiuPerformance = false
                     });
             return entities;
 
@@ -2231,6 +2239,8 @@ namespace EM.Entities.Repositories
         {
             var lotQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
 
+            var roundingRules = _planRepository.GetRoundingRuleDefinitions(companyId);
+
             var entities = context.BS__EMS_STOCK_OPTION_EXERCISES
                 .AsExpandable()
                 .Where(predicate)
@@ -2579,16 +2589,21 @@ namespace EM.Entities.Repositories
                     exer.NetProceeds = entity.NetProceeds;
                     exer.SarAppreciationValue = entity.SARVALUE;
                     exer.SarAppreciationShares = entity.SARAPPRECIATIONSHARES;
-
                 }
 
-                exer.SharesWithheldGrantPrice = Math.Round(entity.SHARESWHGRANTPRICE, 6);
-                exer.SharesWithheldTax = Math.Round(entity.SHARESWHTAX, 6);
+                var grantPriceRoundingRule = roundingRules.FirstOrDefault(rr => rr.StockOptionPlanId == entity.PlanId
+                    && rr.RoundingPurposeCode == RoundingPurposeCodes.OptionGrantPricePaymentWithholdToCover);
+
+                var sarTaxPaymentRoundingRule = roundingRules.FirstOrDefault(rr => rr.StockOptionPlanId == entity.PlanId
+                    && rr.RoundingPurposeCode == RoundingPurposeCodes.OptionSARsTaxPaymentWithholdToCover);
+
+                exer.SharesWithheldGrantPrice = _planRoundingProvider.Round(entity.SHARESWHGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
+                exer.SharesWithheldTax = _planRoundingProvider.Round(entity.SHARESWHTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
                 exer.SharesWithheldValue = Math.Round(entity.SHARESWHVALUE, 2);
                 exer.SharesWithheldTotal = entity.SHARESWHTOTAL;
 
-                exer.SharesSwapGrantPrice = Math.Round(entity.SHARESSWAPGRANTPRICE, 6);
-                exer.SharesSwapTax = Math.Round(entity.SHARESSWAPTAX, 6);
+                exer.SharesSwapGrantPrice = _planRoundingProvider.Round(entity.SHARESSWAPGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
+                exer.SharesSwapTax = _planRoundingProvider.Round(entity.SHARESSWAPTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
                 exer.SharesSwapValue = Math.Round(entity.SHARESSWAPVALUE, 2);
                 exer.SharesSwapTotal = entity.SHARESSWAPTOTAL;
 
@@ -2936,7 +2951,8 @@ namespace EM.Entities.Repositories
                     GrantPrice = x.EMS_RS_AWARD.MARKETPRICEATAWARD,
                     SharesGranted = x.EMS_RS_AWARD.SHARESORUNITSISSUED,
                     PerfAwardType = x.EMS_RS_AWARD.PERFAWARDTYPEID,
-                    IsAuto = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.EMS_RS_AWARD.PERFSCHEDULEID).Max(y => y.AUTOGENERATED)
+                    IsAuto = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.EMS_RS_AWARD.PERFSCHEDULEID).Max(y => y.AUTOGENERATED),
+                    IsPerformanceBased = x.EMS_RS_AWARD.EMS_RS_AWARD_BANKING.Any()
                 }
             }).Sort(sortColumn, sortDescending);
 
@@ -2984,11 +3000,10 @@ namespace EM.Entities.Repositories
                 }
                 var fac = new RestrictedAwardFactory();
                 var awardType = awardTrans.TranslateAwardType(entity.Award.AwardType);
-                if (awardType.IsPerformance())
+                if (awardType.IsPerformance(entity.Award.IsPerformanceBased))
                 {
-                    var perfAwardType = awardTrans.TranslatePerformanceAwardType(entity.Award.PerfAwardType.ToInt());
                     var isAuto = entity.Award.IsAuto == "Y";
-                    evt.RestrictedAward = fac.ConstructPerformanceAward(awardType,perfAwardType,isAuto);
+                    evt.RestrictedAward = fac.ConstructPerformanceAward(awardType, isAuto);
                 }
                 else
                 {

@@ -831,7 +831,12 @@
                     if (angular.isDefined(vm.pagesource)) {
                         if (vm.pagesource === 'award') {
                             var extraInfo = row.entity.awardType;
-                            window.location.href = vm.detailRelativeUrl + extraInfo + '/' + targetId;
+                            var perfInfo = row.entity.performanceAwardType;
+                            if (perfInfo && row.entity.awardType === 'PIU') {
+                                window.location.href = vm.detailRelativeUrl + 'P' + extraInfo + '/' + targetId;
+                            } else {
+                                window.location.href = vm.detailRelativeUrl + extraInfo + '/' + targetId;
+                            }
                         } else if (vm.pagesource === "ESPPOfferingPeriods") {
                             window.location.href = vm.detailRelativeUrl + targetId + "#/Profile";
                         } else if (vm.pagesource === "ESPPPurchasePeriods") {

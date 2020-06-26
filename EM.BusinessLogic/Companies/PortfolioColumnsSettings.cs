@@ -134,5 +134,23 @@
         public bool HDAvailable { get; set; }
         public bool HDEstimatedGain { get; set; }
         public bool HDEstimatedProceed { get; set; }
+
+        // Profit Interest
+        public bool PIGrantAgreementAction { get; set; }
+        public bool PIGrantNumber { get; set; }
+        public bool PIGrantDate { get; set; }
+        public bool PIGrantType { get; set; }
+        public bool PIGrantPrice { get; set; }
+        public bool PIValueAtGrant { get; set; }
+        public bool PIPlan { get; set; }
+        public bool PIGranted { get; set; }
+        public bool PIVested { get; set; }
+        public bool PIUnvested { get; set; }
+        public bool PIReleased { get; set; }
+        public bool PICancelled { get; set; }
+        public bool PICurrentFairValue { get; set; }
+        public bool PIVestedValue { get; set; }
+        public bool PIUnvestedValue { get; set; }
+        public bool PITotalRow { get; set; }
     }
 }

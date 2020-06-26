@@ -23,7 +23,7 @@ namespace EM.Entities.CompanyContacts.Configurations
                 .HasForeignKey(dg => dg.COMPANYCONTACTID);
 
             this.HasRequired(dg => dg.DistGroupLookupValue)
-                .WithMany(v => v.COMPANY_CONTACT_DISTGROUPS)
+                .WithMany()
                 .HasForeignKey(dg => dg.DISTGROUPLOOKUPVALUEID);
 
         }

@@ -3,12 +3,14 @@
 @using EM.UI.MVC.Helpers
 @{
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var isBamlEnv = companyName.ToLower() == "baml";
 }
 <!DOCTYPE html>
 
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
+    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE11" />
     <meta charset="utf-8" />
     <title></title>
     <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
@@ -250,143 +252,151 @@
 
     @*Javascript files reference for interactive report*@
     @Scripts.Render("~/bundles/js/Reports/JQWidgets/")
-
+    @if(isBamlEnv)
+    {
     <script type="text/javascript">
-        function linkReport(reportCodeLinked, value, valueId, rowIndex) {
-            var protocol = location.protocol;
-            var host = location.host;
-            var reportURL = protocol + "//" + host + "/em/Reports/Interactive";
-            var standardLaunchUrl = protocol + "//" + host + "/em/Reports/Loader";
-
-            var xhr = new XMLHttpRequest();
-            var url = reportURL;
-
-
-            var reportName = "";
-            var bodyTag = document.getElementsByTagName("body")[0];
-
-            xhr.open("POST", url, true);
-            xhr.setRequestHeader("Content-type", "application/json");
-            xhr.onreadystatechange = function () {
-                if (xhr.readyState === 4 && xhr.status === 200) {
-                    var htmlStr = xhr.responseText;
-                    var target = "child" + rowIndex;
-                    var w = window.open(standardLaunchUrl,
-                        target,
-                        "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
-                    var ie = navigator.userAgent.indexOf("Trident") >= 0;
-
-                    // elements to load
-                    var div = w.document.createElement("div");
-
-                    div.innerHTML = htmlStr;
-
-                    if (ie) {
-                        w.onload = new function () {
-                            var doc = w.document;
-                            doc.title = reportName;
-                            // It keeps checking if doc state is ready and then appendChild.
-                            // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
-                            var tid = setInterval(function () {
-                                if (doc.readyState !== 'complete') return;
-                                doc.body.appendChild(div);
-                                clearInterval(tid);
-                            }, 1000);
-                        }
-                    }
-                    else {
-                        w.onload = function () {
-                            var doc = w.document;
-                            doc.title = reportName;
-                            doc.body.appendChild(div);
-                        };
-                    }
-                    w.focus();
-                }
-                bodyTag.style.cursor = "auto";
-            };
-
-            // setting the values for the new report
-            var newFilterObj = initFilterObj();
-            newFilterObj.reportCode = reportCodeLinked;
-            var filter = {};
-            if (reportCodeLinked === "AWARD_DETAIL") {
-                reportName = "Award Detail";
-                var newFilter = initFilter();
-                newFilter.filterCode = "AwardNumber";
-                newFilter.filterName = "Grant Number:";
-                newFilter.filterType = "SearchAndAdd";
-                newFilter.sortOrder = 100003;
-                newFilter.id = 19;
-
-                var reportFilterItem = initReportFilterItem();
-                reportFilterItem.id = valueId;
-                reportFilterItem.value = value;
-
-                var selectedFilterItem = initReportFilterItem();
-                selectedFilterItem.id = valueId;
-                selectedFilterItem.value = value;
-
-                newFilter.reportFilterItems.push(reportFilterItem);
-                newFilter.selectedFilterItems.push(selectedFilterItem);
-                newFilterObj.filters.push(newFilter);
-
-                for (var i = 0, m = filterObj.filters.length; i < m; i++) {
-                    filter = filterObj.filters[i];
-
-                    if (filter.filterCode === "AcctStandard") {
-                        newFilterObj.filters.push(filter);
-                    } else if (filter.filterCode === "AwardType") {
-                        newFilterObj.filters.push(filter);
-                    } else if (filter.filterCode === "MonthQuarter") {
-                        newFilterObj.filters.push(filter);
-                    } else if (filter.filterCode === "ReportDateRange") {
-                        newFilterObj.filters.push(filter);
-                    } else if (filter.filterCode === "ReportType") {
-                        newFilterObj.filters.push(filter);
-                    }
-                }
-            }
-            var data = JSON.stringify(newFilterObj);
-            bodyTag.style.cursor = "wait";
-
-            xhr.send(data);
-        }
-
-        function initFilterObj() {
-            return {
-                isSummary: false,
-                isBirtReport: false,
-                isCustomBirt: false,
-                userLegacyReport: false,
-                includeCSV: false,
-                emailOnComplete: false,
-                reportCode: "",
-                filters: []
-            }
-        }
-
-        function initFilter() {
-            return {
-                id: 0,
-                filterType: "",
-                filterCode: "",
-                filterName: "",
-                sortOrder: 0,
-                isRange: false,
-                reportFilterItems: [],
-                selectedFilterItems: []
-            }
-        }
-
-        function initReportFilterItem() {
-            return {
-                id: 0,
-                value: 0,
-                isSelected: false
-            }
+        function getBackgroundColor() {
+            return '#012169';
         }
     </script>
+    }
+
+        <script type="text/javascript">
+            function linkReport(reportCodeLinked, value, valueId, rowIndex) {
+                var protocol = location.protocol;
+                var host = location.host;
+                var reportURL = protocol + "//" + host + "/em/Reports/Interactive";
+                var standardLaunchUrl = protocol + "//" + host + "/em/Reports/Loader";
+
+                var xhr = new XMLHttpRequest();
+                var url = reportURL;
+
+
+                var reportName = "";
+                var bodyTag = document.getElementsByTagName("body")[0];
+
+                xhr.open("POST", url, true);
+                xhr.setRequestHeader("Content-type", "application/json");
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4 && xhr.status === 200) {
+                        var htmlStr = xhr.responseText;
+                        var target = "child" + rowIndex;
+                        var w = window.open(standardLaunchUrl,
+                            target,
+                            "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
+                        var ie = navigator.userAgent.indexOf("Trident") >= 0;
+
+                        // elements to load
+                        var div = w.document.createElement("div");
+
+                        div.innerHTML = htmlStr;
+
+                        if (ie) {
+                w.onload = new function () {
+                    var doc = w.document;
+                    doc.title = reportName;
+                    // It keeps checking if doc state is ready and then appendChild.
+                    // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
+                    var tid = setInterval(function () {
+                        if (doc.readyState !== 'complete') return;
+                        doc.body.appendChild(div);
+                        clearInterval(tid);
+                    }, 1000);
+                }
+            }
+                        else {
+                w.onload = function () {
+                    var doc = w.document;
+                    doc.title = reportName;
+                    doc.body.appendChild(div);
+                };
+                        }
+                        w.focus();
+                    }
+                    bodyTag.style.cursor = "auto";
+                };
+
+                // setting the values for the new report
+                var newFilterObj = initFilterObj();
+                newFilterObj.reportCode = reportCodeLinked;
+                var filter = {};
+                if (reportCodeLinked === "AWARD_DETAIL") {
+                reportName = "Award Detail";
+                    var newFilter = initFilter();
+                    newFilter.filterCode = "AwardNumber";
+                    newFilter.filterName = "Grant Number:";
+                    newFilter.filterType = "SearchAndAdd";
+                    newFilter.sortOrder = 100003;
+                    newFilter.id = 19;
+
+                    var reportFilterItem = initReportFilterItem();
+                    reportFilterItem.id = valueId;
+                    reportFilterItem.value = value;
+
+                    var selectedFilterItem = initReportFilterItem();
+                    selectedFilterItem.id = valueId;
+                    selectedFilterItem.value = value;
+
+                    newFilter.reportFilterItems.push(reportFilterItem);
+                    newFilter.selectedFilterItems.push(selectedFilterItem);
+                    newFilterObj.filters.push(newFilter);
+
+            for (var i = 0, m = filterObj.filters.length; i < m; i++) {
+                filter = filterObj.filters[i];
+
+                        if (filter.filterCode === "AcctStandard") {
+                newFilterObj.filters.push(filter);
+                        } else if (filter.filterCode === "AwardType") {
+                newFilterObj.filters.push(filter);
+                        } else if (filter.filterCode === "MonthQuarter") {
+                newFilterObj.filters.push(filter);
+                        } else if (filter.filterCode === "ReportDateRange") {
+                newFilterObj.filters.push(filter);
+                        } else if (filter.filterCode === "ReportType") {
+                newFilterObj.filters.push(filter);
+                        }
+                    }
+                }
+                var data = JSON.stringify(newFilterObj);
+                bodyTag.style.cursor = "wait";
+
+                xhr.send(data);
+            }
+
+            function initFilterObj() {
+                return {
+                isSummary: false,
+                    isBirtReport: false,
+                    isCustomBirt: false,
+                    userLegacyReport: false,
+                    includeCSV: false,
+                    emailOnComplete: false,
+                    reportCode: "",
+                    filters: []
+                }
+            }
+
+            function initFilter() {
+                return {
+                id: 0,
+                    filterType: "",
+                    filterCode: "",
+                    filterName: "",
+                    sortOrder: 0,
+                    isRange: false,
+                    reportFilterItems: [],
+                    selectedFilterItems: []
+                }
+            }
+
+            function initReportFilterItem() {
+                return {
+                id: 0,
+                    value: 0,
+                    isSelected: false
+                }
+            }
+</script>
 
     <script type="text/javascript">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
@@ -824,9 +834,9 @@
                     localStorage.setItem("InteractiveReport-Construct", JSON.stringify(cunstructData));
                 }
                 if (window.opener && window.opener.constructObj)
-                    delete window.opener.constructObj;
+                    window.opener.constructObj = undefined;
                 if (window.opener && window.opener.reportBuilderModel)
-                    delete window.opener.reportBuilderModel;
+                    window.opener.reportBuilderModel = undefined;
             }
 
             return {

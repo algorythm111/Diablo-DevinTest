@@ -23,7 +23,7 @@
         }
         me.localStorage = $localStorage["userProfileLocal"];
         var readonlyMenus = me.localStorage["readOnlyMenusPerRole"];
-
+        me.showPIU = me.localStorage.showPIU;
         me.readonlyMenu = false;
         if (angular.isDefined(readonlyMenus) &&
             readonlyMenus.length > 0 &&
@@ -32,7 +32,13 @@
             readonlyMenus.indexOf("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.EXERCISEDETAILS") > -1) {
             me.readonlyMenu = true;
         }
-
+        me.awardTypes = [
+            "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
+            "CPSUB", "CPSUM"
+        ];
+        if (me.grantService.showPIU) {
+            me.awardTypes.push("PIU");
+        }
         me.justAddedGrantIdsToStorage = false;
         me.justAddedEquityHolderIdsToStorage = false;
         // selected grants
@@ -48,7 +54,7 @@
             var newData = [];
             origData.forEach(function (item) {
                 // modify data here
-                if (!item.grantPrice) {
+                if (!item.grantPrice && item.awardType !== "PIU") {
                     item.grantPrice = item.marketPriceAtAward;
                 }
                 item.systemEntryDate = new Date(item.systemEntryDate);
@@ -254,9 +260,14 @@
             window.location.href = '/em/Administration/Participants/Detail/' + $scope.selectedGrants[0].equityHolder.id;
         }
 
+        me.viewProcessPiuEvents = function () {
+            window.location.href = '/em/Administration/Grants/ViewProcessEvents#/ProfitInterest';
+        }
+
         me.newExercise = function() {
             window.location.href = "/em/Administration/Transactions/Index#/Transactions/NewTransaction";
         }
+
 
         me.viewTransactions = function() {
             if ($scope.selectedGrants.length > 0) {
@@ -305,6 +316,12 @@
                 action: me.processPerformanceEvents,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu
+            },
+            {
+                displayName: 'NEW PIU EVENT',
+                action: me.viewProcessPiuEvents,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu || !me.showPIU
             },
             {
                 displayName: "VIEW PARTICIPANT RECORD",
@@ -387,11 +404,9 @@
         filterOptionsObj.push({ id: 'planProvisionOverride.requireExerciseApproval', value: ['Yes', 'No'] });
         filterOptionsObj.push({
             id: "awardType",
-            value: [
-                "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
-                "CPSUB", "CPSUM"
-            ]
+            value: me.awardTypes
         });
+
         filterOptionsObj.push({ id: "grantStatus", value: ["Active", "Inactive", "Pending", "Repriced"] });
         filterOptionsObj.push({ id: "awardSuspensionType", value: ["None", "Termination", "Other"]});
         filterOptionsObj.push({ id: "specialInstructions", value: ["None", "Bypass", "No Reporting", "Special Process"]});

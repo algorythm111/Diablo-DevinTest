@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories.Validation
             return _companyRepository.IsPublicCompany(companyId);
         }
 
-        public int VerifyScheduleEndDates(AwardType awardType, int performanceScheduleId, int vestingTemplateId)
+        public int VerifyScheduleEndDates(AwardType awardType, PerformanceAwardType performanceAwardType, int performanceScheduleId, int vestingTemplateId)
         {
             var parameters = new[]
             {
@@ -67,7 +67,7 @@ namespace EM.Entities.Repositories.Validation
                 new OracleParameter("InVestingtemplateid", OracleDbType.Int32).Value = vestingTemplateId,
             };
 
-            if (awardType.IsMultiplierModel())
+            if (awardType.IsMultiplierModel(performanceAwardType))
             {
                 return 1;
             }

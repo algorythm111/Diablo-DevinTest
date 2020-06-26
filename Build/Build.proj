@@ -9,7 +9,7 @@
     <Platform Condition=" '$(Platform)' == '' ">Any CPU</Platform>
     
     <!-- Extract App Version from TFS Build Number -->
-    <AppVersionStartPos>$([MSBuild]::Add(1,$(BUILD_BUILDNUMBER.IndexOf('_'))))</AppVersionStartPos>
+    <AppVersionStartPos>$([MSBuild]::Add(1,$(BUILD_BUILDNUMBER.LastIndexOf('_'))))</AppVersionStartPos>
     <AppVersion>$(BUILD_BUILDNUMBER.Substring($(AppVersionStartPos)))</AppVersion>
 
     <EMPartnerSharedBinDir>\\tfsbldem.easiadmin.local\drops\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>

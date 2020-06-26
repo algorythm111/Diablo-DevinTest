@@ -89,6 +89,15 @@ namespace EM.BusinessLogic.Plans
         public List<AwardType> LinkedAwardTypes { get; set; }
         public string ExercisePackage { get; set; }
         public int SharePrecision { get; set; }
+        public PiuVestingType PiuVestingType { get; set; }
+        public PiuDistributionMethod PiuDistributionMethod { get; set; }
+        public bool PiuWithholdDistAtPayout { get; set; }
+        public bool PiuReq100PctVesting { get; set; }
+        public PiuDistributionAccountingType PiuCashDistAccountingType { get; set; }
+        public PiuDistributionAccountingMethod PiuCashDistAccountingMethod { get; set; }
+        public PiuDistributionAccountingType PiuStockDistAccountingType { get; set; }
+        public PiuDistributionAccountingMethod PiuStockDistAccountingMethod { get; set; }
+        public bool UseCalculateVolatilityDynamic { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
@@ -99,7 +108,7 @@ namespace EM.BusinessLogic.Plans
         public List<RoundingRuleDefinition> RoundingRuleDefinitions { get; set; }
         public List<TaxPaymentConfiguration> TaxPaymentConfigurations { get; set; }
         public List<DividendEquivalentConfiguration> DividendEquivalentConfigurations { get; set; }
-        public List<AwardTerminationConfiguration>  TerminationConfigurations { get; set; }
+        public List<AwardTerminationConfiguration> TerminationConfigurations { get; set; }
         public List<ExercisePaymentShareElectionConfiguration> ExercisePaymentShareElections { get; set; }
 
         // backing fields
@@ -157,7 +166,7 @@ namespace EM.BusinessLogic.Plans
             {
                 throw new InvalidOperationException("Cannot delete a plan with assigned grants/awards");
             }
-            var result = planRepo.DeletePlan(Id, CompanyId,userId);
+            var result = planRepo.DeletePlan(Id, CompanyId, userId);
             return result;
         }
 
@@ -166,7 +175,7 @@ namespace EM.BusinessLogic.Plans
             CorrectNamingLevel();
 
             var validator = new StockIncentivePlanValidator();
-            var result =  validator.Validate(this);
+            var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;
         }

@@ -33,6 +33,7 @@ namespace EM.DTO.ESPP
         public int? MasterPurchaseId { get; set; }
         public string Qualified423Plan { get; set; }
         public string PayrollSiteId { get; set; }
+        public string PayrollLocation { get; set; }
         public int EquityholderId { get; set; }
     }
 }

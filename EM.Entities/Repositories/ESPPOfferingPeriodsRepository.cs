@@ -1081,17 +1081,17 @@ namespace EM.Entities.Repositories
 
         private string GetSelectSql4Purchases(int companyId, int purchasePeriodId,int includetemptable)
         {
-            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u from ( ";
+            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v from ( ";
             sql += "select 1, 'APPROVED' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'INITIAL ELECTION DATE' d, 'TOTAL CONTRIBUTIONS' e, 'TRANSACTION SHARES' f, 'PURCHASE PRICE' g, 'GRANT DATE' h, 'GRANT DATE FMV' i, 'PURCHASE DATE' j, ";
             sql += "'PURCHASE DATE FMV' k, 'PURCHASE TOTAL' l, 'VALUE AS OF GRANT DATE' m, 'LIMIT RESIDUAL' n, 'FRACTIONAL RESIDUAL' o, 'CARRY FORWARD RESIDUAL' p, 'SETTLEMENT DATE' q, 'MASTER PURCHASE ID' r, 'REASON' s, 'QUALIFIED 423' t ";
-            sql += " ,'PAYROLLSITEID' u from dual ";
+            sql += " ,'PAYROLLSITEID' u, 'PAYROLLLOCATION' v from dual ";
             sql += "union ";
             sql += "select 9, e.approved, nvl('\"'||e.DisplayName||'\"', ' '), nvl(equityholdercode, ' '),nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(TotalContributionsCollected as varchar2(100)), ' '), ";
             sql += "nvl(cast(TransactionShares as varchar2(100)), ' '),nvl(cast(PurchasePrice as varchar2(100)), ' '),nvl(to_char(GrantDate,'MM/DD/YYYY'), ' '),nvl(cast(GrantDateFairMarketValue as varchar2(100)), ' '), ";
             sql += "nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(PurchaseDateFmv as varchar2(100)), ' '),nvl(cast(PurchaseTotal as varchar2(100)), ' '),nvl(cast(ValueAsOfGrantDate as varchar2(100)), ' '), ";
             sql += "nvl(cast(LimitResidual as varchar2(100)), ' '),nvl(cast(FractionResidual as varchar2(100)), ' '),nvl(cast(CarryForwardResidual as varchar2(100)), ' '),nvl(to_char(settlementdate,'MM/DD/YYYY'), ' '),  ";
             sql += "nvl(cast(masterpurchaseid as varchar2(100)), ' '),nvl(Reason, ' '),nvl(QUALIFIED423PLAN, ' ') ";
-            sql += " ,nvl(PAYROLLSITEID, ' ') ";
+            sql += " ,nvl(PAYROLLSITEID, ' '), nvl(PAYROLLLOCATION, ' ') ";
             sql += "from ( ";
             sql += "select eqh.equityholdercode, et.employeetransactionid Id, et.employeetransactionid, et.purchaseperiodid, op.offeringperiodid,p.esppplanid PlanId ,et.purchaseid, ";
             sql += "et.transactionshares, et.purchaseprice, et.transactiondate purchasedate, et.transactionamountus PurchaseTotal, p.fmvonpurchdate PurchaseDateFMV, p.settlementdate, p.masterpurchaseid, ";
@@ -1118,11 +1118,12 @@ namespace EM.Entities.Repositories
             sql += ",replace( et.description,'<br/>','') reason ";
             sql += ",pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(eqh.equityholderid,pp.purchaseperiodid,op.offeringperiodid,op.esppplanid) QUALIFIED423PLAN ";
             sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID ";
+            sql += ", pkg_espp_offeringperiods.get_payrollLocation(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLLOCATION ";
             sql += "from espp_employee_transaction et, espp_purchase_period pp, espp_offering_period op, espp_purchase p, ems_equityholder eqh, espp_employee_enrollment ee ";
             sql += "where et.purchaseperiodid = " + purchasePeriodId.ToString() + " and et.transactiontypecode = 'PURCHASE' ";
             sql += "and et.purchaseperiodid = pp.purchaseperiodid and pp.offeringperiodid = op.offeringperiodid ";
             sql += "and et.purchaseid = p.purchaseid and et.equityholderid = eqh.equityholderid and eqh.companyid = " + companyId.ToString();
-            sql += "and et.equityholderid = ee.equityholderid and  ee.offeringperiodid = op.offeringperiodid ";
+            sql += " and et.equityholderid = ee.equityholderid and  ee.offeringperiodid = op.offeringperiodid ";
             sql += "and ee.asofdate  = (select max(enn.asofdate)   from espp_employee_enrollment enn ";
             sql += "where enn.equityholderid = ee.equityholderid   and enn.offeringperiodid = ee.offeringperiodid ";
             sql += "and enn.enrollmentstatus = 'Y' and enn.asofdate < et.transactiondate) ";
@@ -1138,6 +1139,7 @@ namespace EM.Entities.Repositories
             sql += " ,pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(t.equityholderid, t.purchaseperiodid, t.offeringperiodid, op.esppplanid) ";
             sql += " QUALIFIED423PLAN ";
             sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
+            sql += ", pkg_espp_offeringperiods.get_payrollLocation(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLLOCATION";
             sql += " from EMS_TempPurchasePreview t, espp_offering_period op , ems_equityholder eqh ";
             sql += " where t.offeringperiodid = op.offeringperiodid and t.purchaseperiodid = " + purchasePeriodId.ToString();
             sql += " and t.equityholderid = eqh.equityholderid and 1 = "+  includetemptable ;
@@ -2321,6 +2323,16 @@ namespace EM.Entities.Repositories
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
                             });
+                            break;       
+                        case "payrollLocation":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLLOCATION",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
                             break;
                     }
                 }
@@ -2351,6 +2363,7 @@ namespace EM.Entities.Repositories
                 case "masterPurchaseId": return "MASTERPURCHASEID";
                 case "qualified423Plan": return "QUALIFIED423PLAN";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "payrollLocation": return "PAYROLLLOCATION";
                 default: return "APPROVED";
             }
         }
@@ -5826,7 +5839,7 @@ namespace EM.Entities.Repositories
             OracleDataAdapter da = new OracleDataAdapter(cmd);
             da.Fill(dataTable);
             StringBuilder sb = new StringBuilder();
-            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE,PAYROLLSITEID" + Environment.NewLine);
+            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE,PAYROLLSITEID,PAYROLLLOCATION" + Environment.NewLine);
             foreach (DataRow dr in dataTable.Rows)
             {
                 List<string> fields = new List<string>();
@@ -5846,7 +5859,7 @@ namespace EM.Entities.Repositories
             var sql = "select nvl('\"'||NAME||'\"', ' '),nvl(EQUITYHOLDERCODE, ' '),nvl(PLANNAME, ' '),nvl(OPNAME, ' '),nvl(to_char(OPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(OPENDDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(PPNAME, ' '),nvl(to_char(PPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(PPENDDATE,'MM/DD/YYYY'), ' '),nvl(to_char(TERMINATIONDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(ENROLLMENTSTATUS, ' '),nvl(to_char(ELECTIONDATE,'MM/DD/YYYY'), ' '),nvl(PAYROLLAMOUNT, ' '),nvl(ENROLLMENTTYPE, ' '),nvl(to_char(LastModDateTime,'MM/DD/YYYY HH24:MI'), ' ') ";
-            sql += ", nvl(PAYROLLSITEID,' ') PAYROLLSITEID from ( ";
+            sql += ", nvl(PAYROLLSITEID,' ') PAYROLLSITEID, nvl(PAYROLLLOCATION,' ') PAYROLLLOCATION from ( ";
             sql += "select f_ems_equityholder_name(ele.equityholderid, 'H') Name,eqh.equityholdercode,p.esppplanname as PLANNAME, ";
             sql += "to_char(op.offeringperiodnum) OPName, trunc(op.offeringbegindate) OPBegindate, trunc(op.offeringenddate) OPEndDate, ";
             sql += "to_char(pp.purchaseperiodnum) PPName, trunc(pp.periodbegindate) PPBeginDate, trunc(pp.periodenddate) PPEndDate,  en.enrollmentid, ";
@@ -5859,6 +5872,7 @@ namespace EM.Entities.Repositories
             sql += "decode(ele.percentordollar, '%', ele.electionamt ||'%',  '$', '$'||ele.electionamt, 'L', ele.electionamt, null) PAYROLLAMOUNT, ";
             sql += "decode(ele.electiontype,'E','Enrollment Period Change', decode(ele.enrollmenttype, 'Initial', 'Enrollment Period Change', ele.enrollmenttype))ENROLLMENTTYPE, ele.lastmoddatetime,op.offeringperiodid ";
             sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
+            sql += " , pkg_espp_offeringperiods.get_payrollLocation(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLLOCATION";
             sql += " from espp_offering_period op ";
             sql += "inner join ESPP_PLAN p  on op.esppplanid = p.esppplanid and op.companyid = " + companyId.ToString();
             sql += " inner join espp_employee_enrollment en on en.offeringperiodid = op.offeringperiodid  and en.enrollmentstatus = 'Y' ";
@@ -6090,6 +6104,16 @@ namespace EM.Entities.Repositories
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
                             });
+                            break;     
+                        case "PAYROLLLOCATION":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLLOCATION",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
                             break;
                         case "ELECTIONDATE":
                             {
@@ -6171,6 +6195,7 @@ namespace EM.Entities.Repositories
                 case "state": return "STATE";
                 case "country": return "COUNTRY";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "payrollLocation": return "PAYROLLLOCATION";
                 default: return "NAME";
             }
         }

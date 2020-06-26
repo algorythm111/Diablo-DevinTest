@@ -4,11 +4,11 @@ using System.Web.Optimization;
 
 namespace EM.UI.MVC.Areas.Settings
 {
-    public class SettingsAreaRegistration : AreaRegistration 
+    public class SettingsAreaRegistration : AreaRegistration
     {
         public override string AreaName => "Settings";
 
-        public override void RegisterArea(AreaRegistrationContext context) 
+        public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterRoutes(context);
             RegisterBundles(BundleTable.Bundles);
@@ -25,11 +25,14 @@ namespace EM.UI.MVC.Areas.Settings
 
             // Scripts needed for this Area
             bundles.Add(new ScriptBundle("~/bundles/js/Settings/")
+
+                .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/Recipients", "*.js")
+
                 .Include("~/Areas/Settings/Angular/Plans/settings.plans.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/Plans", "*.js", true)
                 .Include("~/Areas/Settings/Angular/ESPP Plans/settings.esppplans.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/ESPP Plans", "*.js", true)
-               
+
                 .Include("~/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/ESPPSalaries", "*.js", true)
 
@@ -53,6 +56,9 @@ namespace EM.UI.MVC.Areas.Settings
 
                 .Include("~/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/DashboardEditor", "*.js", true)
+
+                .Include("~/Areas/Settings/Angular/Utilities/Lookups/Services/settings.utilities.lookups.services.module.js")
+                .IncludeDirectory("~/Areas/Settings/Angular/Utilities/Lookups/Services", "*.js", true)
 
                 .Include("~/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.module.js")
 

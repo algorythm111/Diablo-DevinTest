@@ -9,13 +9,16 @@
         class CompanyContactListController implements ng.IController {
             listVm: contacts.ICompanyContactListVM = null;
             vm: {
-                actionList: contacts.IListAction[]
+                actionList: uic.types.ICallbackAction[];
+                detailrelativeurl: string;
             };
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
-                onClick: (contact: settings.company.dtos.ICompanyContactDto) => void;
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
                 createContact: () => void;
+                deleteSelectedContacts: () => void;
+                refreshAfterDelFn: (fn: () => void) => void;
             };
+            refreshAfterDelCallback: () => void;
 
             constructor(private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
                 private uiAlertsService: any) {
@@ -23,7 +26,8 @@
                 this.actions = {
                     createContact: this.createContact.bind(this),
                     dataPager: this.dataPager.bind(this),
-                    onClick: this.onClick.bind(this)
+                    deleteSelectedContacts: this.deleteSelectedContacts.bind(this),
+                    refreshAfterDelFn: this.refreshAfterDelFn.bind(this),
                 }
 
                 this.vm = {
@@ -32,24 +36,34 @@
                             action: this.actions.createContact,
                             disabled: false,
                             displayName: "NEW CONTACT"
+                        },
+                        {
+                            action: this.actions.deleteSelectedContacts,
+                            disabled: false,
+                            displayName: "DELETE SELECTED"
                         }
-                    ]
+                    ],
+                    detailrelativeurl: "/em/Settings/Company/CompanyContactDetails/"
                 };
 
                 this.listVm = this.contactListControllerService.getViewModel();
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
                 return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
 
-            private onClick(contact: settings.company.dtos.ICompanyContactDto) {
-                return this.contactListControllerService.onClick(contact);
+            private createContact() {
+                window.location.href = this.vm.detailrelativeurl;
             }
 
-            private createContact() {
-                return this.contactListControllerService.createContact();
+            private refreshAfterDelFn(fn: () => void) {
+                this.refreshAfterDelCallback = fn;
+            }
+
+            private deleteSelectedContacts() {
+                this.contactListControllerService.deleteSelectedContacts(this.listVm, this.refreshAfterDelCallback)
             }
         }
     })()

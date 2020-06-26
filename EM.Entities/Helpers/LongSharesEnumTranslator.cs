@@ -46,6 +46,7 @@ namespace EM.Entities.Helpers
                 case LotEventType.RSSale: return "RSSale";
                 case LotEventType.UpdateLot: return "UpdateLot";
                 case LotEventType.AddLot: return "AddLot";
+                case LotEventType.BeginProcessing: return "BeginProcessing";
                 default:
                     throw new ArgumentException("Unsupported value for " + code);
             }
@@ -58,6 +59,7 @@ namespace EM.Entities.Helpers
                 case LSTransactionType.Sale: return "Sale";
                 case LSTransactionType.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
                 case LSTransactionType.TransferOutOfPartnerAccount: return "TransferOutOfPartnerAccount";
+                case LSTransactionType.TransferIntoNewLot: return "TransferIntoNewLot";
                 default:
                     throw new ArgumentException($"Unsupported value for {code}");
             }
@@ -70,6 +72,7 @@ namespace EM.Entities.Helpers
                 case "SALE": return LSTransactionType.Sale;
                 case "TRANSFERINTOPARTNERACCOUNT": return LSTransactionType.TransferIntoPartnerAccount;
                 case "TRANSFEROUTOFPARTNERACCOUNT": return LSTransactionType.TransferOutOfPartnerAccount;
+                case "TRANSFERINTONEWLOT": return LSTransactionType.TransferIntoNewLot;
                 default:
                     throw new ArgumentException($"Cannot translate {code} to LSTransactionType");
             }
@@ -84,6 +87,7 @@ namespace EM.Entities.Helpers
                 case "RSSALE": return LotEventType.RSSale;
                 case "UPDATELOT": return LotEventType.UpdateLot;
                 case "ADDLOT": return LotEventType.AddLot;
+                case "BEGINPROCESSING": return LotEventType.BeginProcessing;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotEventType enum");
             }
@@ -197,11 +201,11 @@ namespace EM.Entities.Helpers
                 case "CASH":
                 case "LOAN":
                 case "PAYROLL":
-                case "PROCEEDS":
                 case "STOCKSWAP":
                      return "IssuerCash";
                 case "ACCOUNT":
                      return "TDACash";
+                case "PROCEEDS":
                 case "STC":
                      return "Sell";
                 case "WHTC":

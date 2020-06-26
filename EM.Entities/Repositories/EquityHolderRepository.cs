@@ -654,18 +654,20 @@ namespace EM.Entities.Repositories
                 {
                     EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
                     List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
-                    decimal jobLookup = context.BS__LOOKUP_VALUES
+                    string title = eqhContactInfo.EquityHolderCompanyInfo?.Title;
+                    decimal? jobLookup = string.IsNullOrEmpty(title) ? null as decimal? : context.BS__LOOKUP_VALUES
                             .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
                                 v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
-                                v.VALUE == eqhContactInfo.EquityHolderCompanyInfo.Title)
+                                v.VALUE == title)
                             .Select(v => v.LOOKUPID)
                             .FirstOrDefault();
-                    string resCellPhone = context.EMS_EQUITYHOLDERS.Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
+                    string resCellPhone = context.EMS_EQUITYHOLDERS
+                        .Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
                         .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
                         .Where(l => l.LOCATIONTYPECODE == "R")
                         .Select(l => l.CELLPHONE)
                         .FirstOrDefault();
-                    foreach (var contact in contacts)
+                    foreach (COMPANY_CONTACT contact in contacts)
                     {
                         contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
                         {
@@ -680,7 +682,7 @@ namespace EM.Entities.Repositories
                             FIRSTNAME = eqhContactInfo.FirstName,
                             //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
                             LASTNAME = eqhContactInfo.LastName,
-                            MIDDLEINITIAL = eqhContactInfo.MiddleName.Select(c => c.ToString()).FirstOrDefault(),
+                            MIDDLEINITIAL = eqhContactInfo.MiddleName?.Select(c => c.ToString()).FirstOrDefault(),
                             //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
                             //STATE = eqhContactInfo.ResidentialAddress.State,
                             //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
@@ -3905,7 +3907,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        private Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
+        public Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
         {
             string addressCode = "";
             if (addressType == AddressType.Residential) addressCode = "R";
@@ -3937,6 +3939,7 @@ namespace EM.Entities.Repositories
             address.CountryCode = entity.COUNTRYCODE;
             address.Phone = entity.OFFICEPHONE;
             address.Fax = entity.FAXPHONE;
+            address.CellPhone = entity.CELLPHONE;
             address.AddressType = addressType;
 
             return address;
@@ -5285,6 +5288,7 @@ namespace EM.Entities.Repositories
                 case "equityHolderCompanyInfo.suspendAwardVestUponTerm": return "SuspendVestOnTerm";
                 case "equityHolderCompanyInfo.ownershipPercent": return "OwnershipPercent";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "payrollLocation": return "PAYROLLLOCATION";
                 case "prohibitEsppLongShares": return "ProhibitEsppLongShares";
                 case "prohibitOptionLongShares": return "ProhibitOptionLongShares";
                 case "prohibitRsLongShares": return "ProhibitRsLongShares";
@@ -6533,6 +6537,7 @@ namespace EM.Entities.Repositories
                 eqh.ProhibitOptionLongShares = (entity.ProhibitOptionLongShares ?? "N") == "Y";
                 eqh.ProhibitRsLongShares = (entity.ProhibitRsLongShares ?? "N") == "Y";
                 eqh.PayrollSiteId = entity.PayrollSiteId;
+                eqh.PayrollLocation = entity.PayrollLocation;
 
                 // date cleanup
                 if (eqh.DateOfBirth?.Year < 1910)
@@ -6780,6 +6785,16 @@ namespace EM.Entities.Repositories
                 filterGraph.Filters.Add(new ReportFilter
                 {
                     FilterName = "PAYROLLSITEID",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }  
+            if (filters.ContainsKey("payrollLocation") && filters["payrollLocation"].Count > 0)
+            {
+                var searchItem = filters["payrollLocation"].FirstOrDefault();
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PAYROLLLOCATION",
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });

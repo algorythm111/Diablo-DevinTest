@@ -12,13 +12,13 @@
         companyName: string;
         firstName: string;
         lastName: string;
-        displayName: string;
         lastModifiedDate: string;
+        authType: string;
+        authTypeDetails: IEnumDetail<admin.documentManagement.recipients.AuthenticationType>;
     }
 
-    export interface ISort {
-        sortDescending: boolean;
-        sortColumn: string;
+    export interface ISaveResultOfT<T> {
+        value: T;
     }
 
     export interface ICompanyContactFilter {
@@ -30,22 +30,13 @@
         phone: string[];
         distributionGroups: string[];
         active: string[];
+        authType: string[];
     }
 
     export interface IEquityHolderFilter {
         equityHolderCode?: string[];
         displayName?: string[];
     }
-
-    export interface ILookupCategory {
-        lookupValues: ILookupValueDto[]
-    }
-
-    export interface ILookupValueDto {
-        id: number;
-        value: string;
-    }
-
     // TODO: Move dto to appropriate location
     export interface IEquityHolderDto {
         id: number;
@@ -70,17 +61,5 @@
 
     export interface IEquityHolderCompanyInfo {
         title: string;
-    }
-
-    export interface IContact {
-        firstName: string;
-        lastName: string;
-        company: string;
-        email: string;
-        phone: string;
-        isActive: boolean;
-        distributionGroups: settings.company.dtos.ILookupValueDto[];
-        title: settings.company.dtos.ILookupValueDto;
-        participant: settings.company.dtos.IEquityHolderDto
     }
 }
