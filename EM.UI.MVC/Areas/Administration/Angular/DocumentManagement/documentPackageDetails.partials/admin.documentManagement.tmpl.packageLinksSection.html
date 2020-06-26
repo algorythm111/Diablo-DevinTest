@@ -74,6 +74,12 @@
                                   noRowClick="'true'"
                                   enablecheckboxremoved="true"></simple-list-page>
             </div>
+            <div ng-if="ctrl.vm.attachmentType === 'GrantAcceptanceCode'">
+                <simple-list-page options="ctrl.vm.grantPackageCodeGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
         </div>
     </div>
 </uib-accordion-group>
