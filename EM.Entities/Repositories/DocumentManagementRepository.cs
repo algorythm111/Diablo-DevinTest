@@ -1022,11 +1022,14 @@ namespace EM.Entities.Repositories
 
                             //Make all signature tag types blend with background
                             TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
-                            foreach (TextSelection textSelection in textSelections)
+                            if(textSelections != null)
                             {
-                                //Gets the found text as single text range and sets highlight color
-                                WTextRange textRange = textSelection.GetAsOneRange();
-                                textRange.CharacterFormat.TextColor = Color.Transparent;
+                                foreach (TextSelection textSelection in textSelections)
+                                {
+                                    //Gets the found text as single text range and sets highlight color
+                                    WTextRange textRange = textSelection.GetAsOneRange();
+                                    textRange.CharacterFormat.TextColor = Color.Transparent;
+                                }
                             }
                         }
 
