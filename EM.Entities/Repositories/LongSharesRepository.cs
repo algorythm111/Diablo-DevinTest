@@ -73,6 +73,8 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_CANNOT_CANCEL = "LSSaleCannotBeCancelled";
         public const string LOT_SALE_CANNOT_UPDATE = "LSSaleOrderCannotBeUpdated";
         public const string LOT_SALE_ORDER_UPDATE_INVALID_REQUEST = "LSSaleOrderUpdateInvalidRequest";
+        public const int QDLotSaleFromPurchaseYears = 1;
+        public const int QDLotSaleFromOfferingPeriodYears = 2;
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
@@ -1052,20 +1054,31 @@ namespace EM.Entities.Repositories
                 var statusFilter = new[] { activeStatus, pendingStatus };
                 List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter, true);
                 RecalculateAvailableShares(lots);
-                lots = lots
-                    .Where(lot =>
+
+                var lotDDDateLkp = GetDisqualifyingDateForLotLkp(lots.Select(l => (decimal)l.lotid).Distinct().ToArray());
+                List<LongSharesLot> lotsToDisplay = new List<LongSharesLot>();
+                foreach (var lot in lots)
+                {
+                    bool includeLot = false;
+                    if (lot.status == pendingStatusStr)
                     {
-                        if (lot.status == pendingStatusStr)
-                        {
-                            return true;
-                        }
-                        else if (lot.status == activeStatusStr)
-                        {
-                            return lot.availableshares > 0 || lot.sharesPending > 0;
-                        }
-                        return false;
-                    })
-                    .ToList();
+                        includeLot = true;
+                    }
+                    else if (lot.status == activeStatusStr)
+                    {
+                        includeLot = lot.availableshares > 0 || lot.sharesPending > 0;
+                    }
+                    if (!includeLot)
+                    {
+                        continue;
+                    }
+                    lotsToDisplay.Add(lot);
+
+                    if (lotDDDateLkp.TryGetValue(lot.lotid, out DateTime ddBeforDate))
+                    {
+                        lot.disqualifyingDispositionBeforeDate = ddBeforDate;
+                    }
+                }
 
                 var brokerId = this._brokerRepository.GetBrokerId(companyId);
                 CompanyBroker orderSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
@@ -1075,7 +1088,7 @@ namespace EM.Entities.Repositories
                 {
                     CompanyTicker = ticker,
                     CurrentMarketPrice = lastPrice,
-                    LongShares = lots,
+                    LongShares = lotsToDisplay,
                     OrderSettings = orderSettings
                 };
             }
@@ -2729,6 +2742,7 @@ namespace EM.Entities.Repositories
                     transferInPartner = 0,
                     transferOutPartner = 0,
                     sourceid = null,
+                    disqualifyingDispositionBeforeDate = null
                 })
                 .OrderByDescending(x => x.lotdate)
                 .ToList();
@@ -2869,6 +2883,100 @@ namespace EM.Entities.Repositories
             }
 
             return lotDetails;
+        }
+
+        public IDictionary<decimal, DateTime> GetDisqualifyingDateForLotLkp(params decimal[] lotIds)
+        {
+            var esppQry = this.context.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking()
+                .Select(e => new
+                {
+                    e.EMPLOYEETRANSACTIONID,
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.GRANTDATEDEF,
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.QUALIFIED423PLAN,
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE,
+                    e.ESPP_PURCHASE_PERIOD.PERIODBEGINDATE,
+                    EsppEmployeeEnrollmentDate = e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
+                            .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == e.EQUITYHOLDERID)
+                            .Select(ee => ee.GRANTDATE)
+                            .FirstOrDefault()
+                });
+
+            var grantQry = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
+                .Select(e => new
+                {
+                    e.EXERCISEID,
+                    e.BS__EMS_OPTION_GRANT.GRANTDATE,
+                    e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE
+                });
+
+
+            var rawDDLotData = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                .Where(l => lotIds.Contains(l.LOTID))
+                .LeftJoin(
+                    esppQry,
+                    l => l.EMPLOYEETRANSACTIONID,
+                    espp => espp.EMPLOYEETRANSACTIONID,
+                    (lot, espp) => new
+                    {
+                        lot,
+                        espp
+                    }
+                )
+                .LeftJoin(
+                    grantQry,
+                    x => x.lot.EXERCISEID,
+                    g => g.EXERCISEID,
+                    (x, grant) => new
+                    {
+                        x.lot.LOTID,
+                        x.lot.ACQUISITIONSOURCE,
+                        x.lot.LOTDATE,
+                        x.espp,
+                        grant
+                    }
+                )
+                .ToArray();
+
+            var lkp = new Dictionary<decimal, DateTime>(rawDDLotData.Length);
+            foreach (var dd in rawDDLotData)
+            {
+                if (!dd.LOTDATE.HasValue)
+                {
+                    continue;
+                }
+
+                LotSource lotSource = _lsEnumTranslator.TranslateLotSource(dd.ACQUISITIONSOURCE);
+                DateTime? qdFromGrantDate = null;
+                DateTime qdFromPurchase = dd.LOTDATE.GetValueOrDefault().AddYears(QDLotSaleFromPurchaseYears).Date;
+
+                if (lotSource == LotSource.OptionExercise && dd.grant != null && dd.grant.GRANTDATE.HasValue)
+                {
+                    qdFromGrantDate = _awardEnumTranslator.TranslateAwardType(dd.grant.OPTIONTYPECODE) == AwardType.ISO ?
+                        dd.grant.GRANTDATE.Value.AddYears(QDLotSaleFromOfferingPeriodYears).Date : (DateTime?)null;
+                }
+                else if (lotSource == LotSource.ESPP && dd.espp != null && dd.espp.GRANTDATEDEF.HasValue)
+                {
+                    bool isQualified423Plan = !string.IsNullOrEmpty(dd.espp.QUALIFIED423PLAN) &&
+                        !dd.espp.QUALIFIED423PLAN.StartsWith("n", StringComparison.OrdinalIgnoreCase);
+                    DateTime? esppGrantDate = null;
+                    switch (_esppEnumTranslator.TranslatePlanGrantDateDefinition(dd.espp.GRANTDATEDEF.GetValueOrDefault().ToInt().ToString()))
+                    {
+                        case ESPPPlanGrantDateDefinition.EnrollmentDate:
+                            esppGrantDate = dd.espp.EsppEmployeeEnrollmentDate;
+                            break;
+                        case ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod:
+                            esppGrantDate = dd.espp.OFFERINGBEGINDATE;
+                            break;
+                        case ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod:
+                            esppGrantDate = dd.espp.PERIODBEGINDATE;
+                            break;
+                    }
+                    qdFromGrantDate = isQualified423Plan && esppGrantDate.HasValue ?
+                        esppGrantDate.Value.AddYears(QDLotSaleFromOfferingPeriodYears).Date : (DateTime?)null;
+                }
+                lkp[dd.LOTID] = new DateTime(Math.Max(qdFromPurchase.Ticks, qdFromGrantDate.GetValueOrDefault().Ticks));
+            }
+            return lkp;
         }
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
@@ -3578,7 +3686,7 @@ namespace EM.Entities.Repositories
 
             // get market price for a ticker
             decimal? fees = this.GetLotSaleFees(totalSharesToSell, lastPrice, companyId);
-
+            var lotDDDateLkp = GetDisqualifyingDateForLotLkp(lotSales.Select(l => (decimal)l.LotId).Distinct().ToArray());
             return new LotSaleReviewResult
             {
                 CompanyTicker = ticker,
@@ -3611,7 +3719,9 @@ namespace EM.Entities.Repositories
                         taxpaymentmethod = l.Lot.taxpaymentmethod,
                         transferInPartner = l.Lot.transferInPartner,
                         transferOutPartner = l.Lot.transferOutPartner,
-                        sharesPending = l.Lot.sharesPending
+                        sharesPending = l.Lot.sharesPending,
+                        disqualifyingDispositionBeforeDate = lotDDDateLkp.TryGetValue(l.LotId, out DateTime ddDate) ?
+                            ddDate : (DateTime?)null
                     }).ToList()
             };
         }
@@ -4212,8 +4322,6 @@ namespace EM.Entities.Repositories
             return totalFees;
         }
 
-        public const int QDLotSaleFromPurchaseYears = 1;
-        public const int QDLotSaleFromOfferingPeriodYears = 2;
         public virtual void ProcessLongShareSaleDispositions(LSSaleDDInfo sale)
         {   
             if (sale == null ||

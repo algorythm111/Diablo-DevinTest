@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Enums;
 using EM.DTO.LongShares;
+using EM.Entities.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,6 +55,35 @@ namespace EM.Tests.RepositoryTests
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             LongSharesRepository.CompleteSoldLongShareSales(108791, new List<decimal> { 1000244 });
+        }
+
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void GetLotsForSale_DDQD()
+        {
+            var lots = LongSharesRepository.GetLongSharesForSale(108791, 2, 4176061);
+            Assert.NotNull(lots);
+            Assert.NotEmpty(lots.LongShares);
+        }
+
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void GetDisqualifyingDateForLotLkp()
+        {
+            var lotsToLookup = new[]
+            {
+                1000603m,   // iso
+                1000604,    // nq
+                1000609,    // espp
+                363,        // dividend
+                1000583,    // rsa
+                1000545     // transfer in
+            };
+            var lkp = ((LongSharesRepository)LongSharesRepository).GetDisqualifyingDateForLotLkp(lotsToLookup);
+
+            Assert.NotEmpty(lkp);
+            Assert.Equal(lotsToLookup.Length, lkp.Keys.Count);
+            Assert.True(lkp.Values.All(v => v.Year > 0));
         }
     }
 }
