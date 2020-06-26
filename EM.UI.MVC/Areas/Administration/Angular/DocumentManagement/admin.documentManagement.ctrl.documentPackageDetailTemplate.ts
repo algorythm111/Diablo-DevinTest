@@ -771,7 +771,8 @@
                                 let link: recipients.ILink = {
                                     grantPackageCode: {
                                         id: value.id,
-                                        value: value.value
+                                        value: value.value,
+                                        description: value.description
                                     },
                                     entityId: value.id,
                                     Id: null,

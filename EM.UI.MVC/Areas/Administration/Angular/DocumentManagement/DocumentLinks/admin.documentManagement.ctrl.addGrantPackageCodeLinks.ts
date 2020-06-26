@@ -10,7 +10,8 @@
         class DocumentManagementAddGrantPackageCodeController implements ng.IController {
             vm: {
                 selectedRows: any,
-                gridOptions: selectorDirectives.IGridOptions
+                gridOptions: selectorDirectives.IGridOptions,
+                spinner: boolean
             };
             actions: {
                 closeModal: () => void,
@@ -34,10 +35,12 @@
                             { field: 'description', displayName: 'GRANT PACKAGE CODE DESCRIPTION', enableColumnMenu: false }
                           ],
                     },
+                    spinner: true
                 }
                 var grantPackageCodePromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
-                    .then(results => this.vm.gridOptions.data  = results.data.lookupValues);
-                this.$q.all([grantPackageCodePromise]);
+                    .then(results => this.vm.gridOptions.data = results.data.lookupValues);
+                this.$q.all([grantPackageCodePromise])
+                    .finally(() => this.vm.spinner = false);
             }
             private closeModal() {
                 this.$uibModalInstance.close();
