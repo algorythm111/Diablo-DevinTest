@@ -1174,7 +1174,7 @@ namespace EM.Entities.Repositories
             WebKitConverterSettings settings = new WebKitConverterSettings();
 
             //Set WebKit path   - QtLibraries is copied to bin folder from resolved nuget packages as a post build event. 
-            settings.WebKitPath = HttpRuntime.BinDirectory + "QTBinaries";
+            settings.WebKitPath = Path.Combine(HttpRuntime.BinDirectory, "QTBinaries");
 
             //Assign WebKit settings to HTML converter
             htmlConverter.ConverterSettings = settings;
