@@ -36,7 +36,7 @@
                 return getOptionsResource.query().$promise;
             }
 
-            public getDocumentOptionDefaults = function () {
+            public getDocumentOptionDefaults() {
                 var getDocumentOptionDefaults = this.gatewaySvc.createResourceWithParams("/EM/api/documents/options", null, false);
                 return getDocumentOptionDefaults.query().$promise;
             }

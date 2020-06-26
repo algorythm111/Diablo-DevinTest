@@ -22,6 +22,7 @@
         equityHolder?: admin.participants.IEquityHolder,
         plan?: settings.plans.IPlan,
         grant?: admin.grants.IGrant,
+        grantPackageCode?: settings.utilities.lookups.services.ILookupValueDto,
         entityId: number,
         Id?: number,
         type: recipients.RecipientLinkType
