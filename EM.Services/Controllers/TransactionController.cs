@@ -1088,7 +1088,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("pirepurchase/awards")]
         [ResponseType(typeof(MetaData<List<InterimAwardDTO>>))]
-        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "{\"sortColumn\":\"awardNumber\",\"sortDescending\":true}")
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
