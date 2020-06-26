@@ -27,6 +27,8 @@ using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Documents.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -41,6 +43,7 @@ namespace EM.Services.Controllers
         private readonly INotificationRepository _notificationRepository;
         private readonly IWorkflowRepository _workflowRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
+        private readonly IDocumentManagementService _documentManagementService;
 
         /// <summary>
         /// Default ctor with DI
@@ -48,12 +51,13 @@ namespace EM.Services.Controllers
         /// <param name="communicationRepository"></param>
         /// <param name="notificationRepository"></param>
         /// <param name="workflowRepository"></param>
-        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository, IDocumentManagementRepository documentManagementRepository)
+        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository, IDocumentManagementRepository documentManagementRepository, IDocumentManagementService documentManagementService)
         {
             _communicationRepository = communicationRepository;
             _notificationRepository = notificationRepository;
             _workflowRepository = workflowRepository;
             _documentManagementRepository = documentManagementRepository;
+            _documentManagementService = documentManagementService;
         }
 
         #region online grant communication center
@@ -336,11 +340,34 @@ namespace EM.Services.Controllers
                         Data = document.DocumentData,
                         ContentType = document.ContentType
                     };
-
-                    Dictionary<string, string> dict = new Dictionary<string, string>()
+                    var recipients = new List<IRecipient>()
+                {
+                    new DynamicRecipient()
                     {
-                        {"SIGNATURE","{d:1;:1}" }, {"SIGNATURE_DATE","{4:5.5}"}
-                    };
+                        Authentication = RecipientAuth.Portal,
+                        DynamicType = RecipientDynamicType.LinkedGrants,
+                        SignOrder = 1,
+                        Role = RecipientRole.Signer,
+                        RecipientIndex = 1
+                    },
+                    new EquityHolderRecipient()
+                    {
+                        Authentication = RecipientAuth.None,
+                        EquityHolderId = 5470498,
+                        SignOrder = 2,
+                        Role = RecipientRole.CarbonCopy,
+                        RecipientIndex = 2
+                    },
+                    new EquityHolderRecipient()
+                    {
+                        Authentication = RecipientAuth.None,
+                        EquityHolderId = 5470499,
+                        SignOrder = 2,
+                        Role = RecipientRole.CarbonCopy,
+                        RecipientIndex = 3
+                    }
+                };
+                    Dictionary<string, string> dict = _documentManagementService.GetVendorReplacementTags(recipients);
                     document1 = _documentManagementRepository.GetMergedDocument(BusinessLogic.Documents.Enums.DocumentFormat.PDF, document1, BusinessLogic.Documents.Enums.RecipientLinkType.StockOption, grantId, SessionVars.CompanyID, dict);
                     document.DocumentData = document1.Data;
                 }
