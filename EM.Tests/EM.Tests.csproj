@@ -443,6 +443,8 @@
     <Compile Include="MappingTests\LookupMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
+    <Compile Include="OracleContextTestingExtensions.cs" />
+    <Compile Include="RepositoryTests\EquityHolderRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FeatureFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\LongSharesLotRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
@@ -483,7 +485,7 @@
     <Compile Include="RepositoryTests\EnumMapperTests\TransactionEnumTranslatorTests.cs" />
     <Compile Include="RepositoryTests\EnumMapperTests\WorkflowEnumTranslatorTests.cs" />
     <Compile Include="RepositoryTests\CapControlsRepositoryTests.cs" />
-    <Compile Include="RepositoryTests\EquityHolderRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\EquityHolderRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\ESPPEmployeeTransactionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPEligibilityRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPEnrollmentPeriodRepositoryTests.cs" />

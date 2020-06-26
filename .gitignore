@@ -179,6 +179,15 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.processPIUEvents.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.rsEventConfirm.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.cancellations.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.factory.grantConstants.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.createNewGrantCancellation.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.cancelReplaceModification.js
+
+# Participant files converted to TypeScript
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.piuTaxDistribution.js
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 
 *.js.map
 

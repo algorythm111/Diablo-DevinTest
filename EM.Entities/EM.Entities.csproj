@@ -198,6 +198,7 @@
     <Compile Include="Awards\Configurations\EMS_RS_EXP_OVR_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_RS_FAIR_VALUE_DETAILS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_SERVICE_PERIOD_OVERRIDE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_STOCK_REPURCHASE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_VIEW_ROUTE_SECURITY_Configuration.cs" />
     <Compile Include="Awards\EMS_AWARD_GRANT_CODE.cs" />
     <Compile Include="Awards\EMS_AWARD_LABEL.cs" />
@@ -230,6 +231,7 @@
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
+    <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
@@ -371,8 +373,10 @@
     <Compile Include="CompanyContacts\Configurations\COMPANY_CONTACT_DISTGROUP_Configuration.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT_DISTGROUP.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQH_TAX_DISTRIBUTION_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_EQH_TAX_DISTRIBUTION.cs" />
     <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />
     <Compile Include="Equityholders\EMS_PARTICIPANT_DOCUMENT_CNTR.cs" />
     <Compile Include="ESPP\Configurations\ESPP_ACTIVATION_Configuration.cs" />
@@ -787,6 +791,7 @@
     <Compile Include="Integrations\Configurations\EMS_INTG_TYPE_Configuration.cs" />
     <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
     <Compile Include="IOracleContext.cs" />
+    <Compile Include="ISequence.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_LOG_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_LOT_Configuration.cs" />
@@ -955,6 +960,7 @@
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
+    <Compile Include="Sequence.cs" />
     <Compile Include="Repositories\LongSharesLotRepository.cs" />
     <Compile Include="Repositories\NotificationQualifierRepository.cs" />
     <Compile Include="Repositories\OrderRepository.cs" />

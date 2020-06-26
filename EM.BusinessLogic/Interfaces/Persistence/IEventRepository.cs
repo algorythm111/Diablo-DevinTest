@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
@@ -28,5 +29,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters);
 
         ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
+
+        List<InterimAward> GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "awardDate", bool sortDescending = false);
+        int CountAllPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, Dictionary<string, List<string>> filters = null);
+        ISaveAwardsProcessingResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward processAward);
+
+        ISaveResult DeletePiuRepurchaseEvent(int repurchaseEventId);
+
     }
 }

@@ -190,6 +190,7 @@
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
     <Compile Include="Awards\ProfitInterest.cs" />
     <Compile Include="Awards\Queries\AwardQuery.cs" />
+    <Compile Include="Awards\RestrictedAwardRepurchase.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
     <Compile Include="Awards\BaseCancellation.cs" />
@@ -404,6 +405,7 @@
     <Compile Include="Equityholders\EquityHolderDataShallow.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerData.cs" />
     <Compile Include="Equityholders\Queries\EquityHolderQuery.cs" />
+    <Compile Include="Equityholders\TaxDistributionEntry.cs" />
     <Compile Include="Equityholders\UserCodes.cs" />
     <Compile Include="Equityholders\Validation\ParticipantAdvisorValidator.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFile.cs" />
