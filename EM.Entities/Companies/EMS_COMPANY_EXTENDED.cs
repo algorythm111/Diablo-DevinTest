@@ -806,7 +806,8 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string HIDESTATISTICALVOLATILITY { get; set; }
-
+        
+        public decimal? DEFAULTLONGSHARESSECURITYID { get; set; }
 
         /// <summary>
         /// allow the creation of 0 tax items when annual salary limit reached

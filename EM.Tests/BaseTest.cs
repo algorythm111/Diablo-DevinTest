@@ -232,6 +232,7 @@ namespace EM.Tests
             collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
             collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
             collection.AddScoped<AwardEnumTranslator>();
+            collection.AddScoped<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ExerciseEnumTranslator>();
             collection.AddScoped<FeatureCodeEnumTranslator>();
             collection.AddScoped<LongSharesEnumTranslator>();

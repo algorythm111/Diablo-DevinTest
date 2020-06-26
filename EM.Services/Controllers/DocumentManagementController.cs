@@ -1,5 +1,8 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -9,7 +12,9 @@ using EM.DTO.Documents;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http;
@@ -83,6 +88,22 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
             return Request.CreateResponseMessage(data, totalRecords: totalCount);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/linkedAwards")]
+        [ResponseType(typeof(MetaData<List<LinkedAwardDTO>>))]
+        public HttpResponseMessage GetLinkedAwards(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            (List<LinkedAwardDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
 
 

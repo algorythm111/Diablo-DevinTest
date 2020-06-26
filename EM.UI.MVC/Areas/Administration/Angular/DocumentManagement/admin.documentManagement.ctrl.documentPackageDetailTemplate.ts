@@ -663,7 +663,7 @@
                                     },
                                     entityId: value.id,
                                     Id: null,
-                                    type: recipients.RecipientLinkType.RsAward
+                                    type: value.awardType === admin.grants.AwardType.ISO ? recipients.RecipientLinkType.StockOption : recipients.RecipientLinkType.RsAward
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
                             }
