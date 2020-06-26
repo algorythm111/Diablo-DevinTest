@@ -38,6 +38,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Web;
 
 namespace EM.Entities.Repositories
 {
@@ -1170,7 +1171,7 @@ namespace EM.Entities.Repositories
             WebKitConverterSettings settings = new WebKitConverterSettings();
 
             //Set WebKit path   - QtLibraries is copied to bin folder from resolved nuget packages as a post build event. 
-            settings.WebKitPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().GetName().CodeBase).Substring(6)+ "\\QtBinaries";
+            settings.WebKitPath = HttpRuntime.BinDirectory + "QTBinaries";
 
             //Assign WebKit settings to HTML converter
             htmlConverter.ConverterSettings = settings;
