@@ -887,6 +887,7 @@ namespace EM.Services.Controllers
             dto.BrokerId = SessionVars.BrokerID;
             dto.RootDirectory = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
             dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));
+            dto.ConfigCompanyName = ConfigurationManager.AppSettings["CompanyName"];
             dto.CompanyCount = _companyRepo.GetAccessCount(SessionVars.UserID);
             dto.RoleCount = _userRepo.GetRoleCount(dto.UserId);
             dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);

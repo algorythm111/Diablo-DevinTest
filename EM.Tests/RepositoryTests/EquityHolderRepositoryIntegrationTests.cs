@@ -2736,5 +2736,37 @@ namespace EM.Tests.RepositoryTests
             var saveresult = model.SaveAdvisor(EquityHolderRepository, EquityHolderValidationRepository, userId, companyId);
             Assert.False(saveresult.Successful);
         }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void FindByQualifier()
+        {
+            var eqHolderId = EquityHolderRepository.FindIdByQualifier(106371, new EquityHolderQualifier
+            {
+                CaseInsensitive = false,
+                AsOfDate = DateTime.Today,
+                DateOfBirth = new DateTime(1954, 01, 27),
+                ResidentialPostalCodeFirstFive = "06123",
+                TaxIdLastFour = "2345"
+            });
+
+            Assert.Equal(2485865, eqHolderId);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void FindByQualifier_MultipleMatches()
+        {
+            var eqHolderId = EquityHolderRepository.FindIdByQualifier(153928, new EquityHolderQualifier
+            {
+                CaseInsensitive = true,
+                AsOfDate = DateTime.Today,
+                DateOfBirth = new DateTime(1970, 01, 01),
+                ResidentialPostalCodeFirstFive = "KY1-1104",
+                TaxIdLastFour = "0000"
+            });
+
+            Assert.Null(eqHolderId);
+        }
     }
 }

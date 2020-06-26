@@ -1,0 +1,73 @@
+﻿.jqx-dropdownlist-light.jqx-fill-state-pressed-light {
+    background-color: #012169;
+    border-color: #012169;
+}
+.jqx-button-light {
+    border-color: #012169;
+    background-color: #012169;
+}
+
+    .jqx-button-light.jqx-fill-state-hover {
+        background-color: rgba(1, 33, 105, 0.8) !important;
+        border-color: #012169 !important;
+    }
+    .jqx-button-light.jqx-fill-state-pressed {
+        background-color: #012169 !important;
+        border-color: #012169 !important;
+    }
+.jqx-radiobutton-check-checked-light {
+    background: #012169;
+}
+/*applied to a list item when the item is selected.*/
+.jqx-listitem-state-hover-light, .jqx-menu-item-hover-light, .jqx-tree-item-hover-light, .jqx-calendar-cell-hover-light, .jqx-grid-cell-hover-light,
+.jqx-menu-vertical-light .jqx-menu-item-top-hover-light, .jqx-input-popup-light .jqx-fill-state-hover-light,
+.jqx-input-popup-light .jqx-fill-state-pressed-light {
+    border-color: #a5b1ca;
+    background-color: #a5b1ca;
+    background: #a5b1ca; /* Old browsers */
+}
+.jqx-scheduler-cell-hover-light {
+    border-color: #a5b1ca !important;
+    background: #a5b1ca !important;
+}
+
+/* .jqx-grid-cell-selected-light, */
+.jqx-listitem-state-selected-light, .jqx-menu-item-selected-light, .jqx-tree-item-selected-light, .jqx-calendar-cell-selected-light,
+.jqx-menu-vertical-light .jqx-menu-item-top-selected-light, .jqx-grid-selectionarea-light, .jqx-input-button-header-light, .jqx-input-button-innerHeader-light {
+    background-color: #a5b1ca !important;
+    /*border-color: #a5b1ca !important;*/
+    background: #a5b1ca; /* Old browsers */
+}
+.jqx-scheduler-cell-selected-light {
+    border-color: #a5b1ca !important;
+    background: #a5b1ca !important;
+}
+.jqx-combobox-content-focus-light, .jqx-combobox-state-focus-light, .jqx-fill-state-focus-light,
+.jqx-numberinput-focus-light {
+    border-color: #012169;
+}
+.btn-primary,
+.btn-primary:focus,
+.btn-primary:visited {
+    background-color: #012169 !important;
+    border-color: #012169 !important;
+}
+.btn-primary:hover, .btn-primary:active {
+    background-color: rgba(1, 33, 105, 0.8) !important;
+}
+.secButton {
+    border: 1px solid #ece6dd;
+    background: #a5b1ca;
+}
+
+.secButton-small {
+    border: 1px solid #ece6dd;
+    background: #a5b1ca;
+}
+
+.btnSquare {
+    border: 1px solid #a5b1ca !important;
+}
+.sortcount {
+    border: 1px solid #012169;
+}

@@ -28,6 +28,7 @@
         me.participantPortalChoice = 0;
         me.suid = "";
         me.companyName = "";
+        me.configCompanyName = "";
         me.userEmail = "";
         me.hasBoxApiKey = false;
         me.rootDirectory = ""; //<- get
@@ -63,6 +64,7 @@
             me.companyId = 0;
             me.brokerId = 0;
             me.companyName = "";
+            me.configCompanyName = "";
             me.companyDateFormat = "";
             me.isCapTableAnalyticsCompany = false;
             me.proxyCompanyId = 0;
@@ -141,6 +143,7 @@
                     me.brokerId = result.brokerId;
                     me.companyId = result.company.id;
                     me.companyName = result.company.companyName;
+                    me.configCompanyName = result.configCompanyName;
                     me.companyDateFormat = result.company.dateFormat;
                     me.isCapTableAnalyticsCompany = result.company.isCapTableAnalyticsCompany;
                     me.proxyCompanyId = result.proxyCompanyId;
@@ -211,6 +214,7 @@
             me.companyId = me.storage["companyId"];
             me.brokerId = me.storage["brokerId"];
             me.companyName = me.storage["companyName"];
+            me.configCompanyName = me.storage["configCompanyName"];
             me.userEmail = me.storage["userEmail"];
             me.companyDateFormat = me.storage["companyDateFormat"];
             me.isCapTableAnalyticsCompany = me.storage["isCapTableAnalyticsCompany"];
@@ -262,6 +266,7 @@
             me.storage["companyId"] = me.companyId;
             me.storage["brokerId"] = me.brokerId;
             me.storage["companyName"] = me.companyName;
+            me.storage["configCompanyName"] = me.configCompanyName;
             me.storage["companyDateFormat"] = me.companyDateFormat;
             me.storage["isCapTableAnalyticsCompany"] = me.isCapTableAnalyticsCompany;
             me.storage["proxyCompanyId"] = me.proxyCompanyId;

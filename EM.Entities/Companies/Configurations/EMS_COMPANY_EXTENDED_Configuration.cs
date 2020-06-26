@@ -596,6 +596,8 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.DEFAULTLONGSHARESSECURITYID)
+                .HasPrecision(38, 0);
         }
     }
 }
