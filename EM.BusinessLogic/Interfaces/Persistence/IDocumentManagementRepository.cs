@@ -78,9 +78,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Func<IQueryable<T>, IQueryable<T>> filterAndSort);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
-        /// <summary>
-        ///The caller of this method is reponsible to pass the oracle connection in open state and disposing it once done.
-        /// </summary>
         Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
     }
 }
