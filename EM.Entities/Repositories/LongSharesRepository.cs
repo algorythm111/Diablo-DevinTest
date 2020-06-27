@@ -2951,7 +2951,18 @@ namespace EM.Entities.Repositories
 
                 if (lotSource == LotSource.OptionExercise && dd.grant != null && dd.grant.GRANTDATE.HasValue)
                 {
-                    qdFromGrantDate = _awardEnumTranslator.TranslateAwardType(dd.grant.OPTIONTYPECODE) == AwardType.ISO ?
+                    AwardType grantType = AwardType.ALL;
+                    try
+                    {
+                        // invalid values will throw
+                        grantType = _awardEnumTranslator.TranslateAwardType(dd.grant.OPTIONTYPECODE);
+                    }
+                    catch (Exception _)
+                    {
+                        // noop
+                    }
+
+                    qdFromGrantDate = grantType == AwardType.ISO ?
                         dd.grant.GRANTDATE.Value.AddYears(QDLotSaleFromOfferingPeriodYears).Date : (DateTime?)null;
                 }
                 else if (lotSource == LotSource.ESPP && dd.espp != null && dd.espp.GRANTDATEDEF.HasValue)
@@ -2959,7 +2970,20 @@ namespace EM.Entities.Repositories
                     bool isQualified423Plan = !string.IsNullOrEmpty(dd.espp.QUALIFIED423PLAN) &&
                         !dd.espp.QUALIFIED423PLAN.StartsWith("n", StringComparison.OrdinalIgnoreCase);
                     DateTime? esppGrantDate = null;
-                    switch (_esppEnumTranslator.TranslatePlanGrantDateDefinition(dd.espp.GRANTDATEDEF.GetValueOrDefault().ToInt().ToString()))
+
+                    ESPPPlanGrantDateDefinition grantDef;
+                    int grantDefIntVal = dd.espp.GRANTDATEDEF.GetValueOrDefault().ToInt();
+                    try
+                    {
+                        // invalid values will throw
+                        grantDef = _esppEnumTranslator.TranslatePlanGrantDateDefinition(grantDefIntVal.ToString());
+                    }
+                    catch (Exception _)
+                    {
+                        grantDef = (ESPPPlanGrantDateDefinition)grantDefIntVal;
+                    }
+
+                    switch (grantDef)
                     {
                         case ESPPPlanGrantDateDefinition.EnrollmentDate:
                             esppGrantDate = dd.espp.EsppEmployeeEnrollmentDate;
