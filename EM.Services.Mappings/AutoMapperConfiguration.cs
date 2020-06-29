@@ -937,6 +937,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToLongShareOrderDto());
                 config.AddProfile(new ToLongSharesOrderSettingsDto());
                 config.AddProfile(new ToUtxLongSharesTransactionPptDto());
+                config.AddProfile(new ToUtxLotTransactionDtoProfile());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());

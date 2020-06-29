@@ -1231,7 +1231,6 @@ namespace EM.Entities.Repositories
                 })
                 .ToArray();
 
-            SetDDBeforeDate(transfers);
             return transfers;
         }
 
@@ -1270,7 +1269,6 @@ namespace EM.Entities.Repositories
                 })
                 .ToArray();
 
-            SetDDBeforeDate(transfers);
             return transfers;
         }
 
@@ -1291,7 +1289,7 @@ namespace EM.Entities.Repositories
                     continue;
                 }
                 trx.DisqualifyingDispositionBeforeDate = ddDate;
-                trx.IsDisqualifyingDisposition = today >= ddDate;
+                trx.IsDisqualifyingDisposition = today <= ddDate;
             }
         }
 

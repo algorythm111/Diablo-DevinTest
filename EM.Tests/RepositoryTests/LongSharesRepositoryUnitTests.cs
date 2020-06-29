@@ -1962,8 +1962,8 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [InlineData(2020, 2021, true)]
-        [InlineData(2021, 2020, false)]
+        [InlineData(2020, 2021, false)]
+        [InlineData(2021, 2020, true)]
         [Trait("TestCategory", "UnitTest")]
         public void SetDDBeforeDate(int ddBeforeYear, int todayYear, bool expectedDdFlag)
         {
@@ -2096,8 +2096,6 @@ namespace EM.Tests.RepositoryTests
             uut.WhenForAnyArgs(x => x.GetToday()).DoNotCallBase();
 
             uut.LongSharesAndUtxEnabledForParticipant(companyId).Returns(true);
-            uut.GetToday().Returns(new DateTime(2020, 1, 1));
-            uut.GetLotsDisqualifyingBeforeDatesLookup(new[] { 1000m }).Returns(new Dictionary<decimal, DateTime>());
 
             var actual = uut.GetUtxLotTransferInOutTransactions(eqHolderId, companyId, trxId);
 
@@ -2106,7 +2104,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(1000, actual[0].LotId);
             Assert.Equal(trxId, actual[0].TransactionId);
             uut.Received(1).LongSharesAndUtxEnabledForParticipant(companyId);
-            uut.Received(1).GetLotsDisqualifyingBeforeDatesLookup(new[] { 1000m });
+            uut.Received(0).GetLotsDisqualifyingBeforeDatesLookup(Arg.Any<decimal[]>());
         }
 
         [Fact]
@@ -2139,8 +2137,6 @@ namespace EM.Tests.RepositoryTests
             uut.WhenForAnyArgs(x => x.GetToday()).DoNotCallBase();
 
             uut.LongSharesAndUtxEnabledForParticipant(companyId).Returns(true);
-            uut.GetToday().Returns(new DateTime(2020, 1, 1));
-            uut.GetLotsDisqualifyingBeforeDatesLookup(new[] { (decimal)trxId }).Returns(new Dictionary<decimal, DateTime>());
 
             var actual = uut.GetUtxLotTransferInNewLotTransactions(eqHolderId, companyId, trxId);
 
@@ -2149,7 +2145,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(trxId, actual[0].LotId);
             Assert.Equal(trxId, actual[0].TransactionId);
             uut.Received(1).LongSharesAndUtxEnabledForParticipant(companyId);
-            uut.Received(1).GetLotsDisqualifyingBeforeDatesLookup(new[] { (decimal)trxId });
+            uut.Received(0).GetLotsDisqualifyingBeforeDatesLookup(Arg.Any<decimal[]>());
         }
 
         private LongSharesRepository CreateLongSharesRepoMock(
