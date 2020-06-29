@@ -6,6 +6,7 @@
     export interface ILookupValueDto {
         id: number;
         value: string;
+        description?: string;
     }
 
     const enum LookupCategories {

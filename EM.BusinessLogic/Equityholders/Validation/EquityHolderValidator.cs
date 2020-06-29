@@ -29,6 +29,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x.ResidentialAddress).SetValidator(new AddressValidator());
             RuleFor(x => x.BusinessAddress).SetValidator(new AddressValidator());
             RuleFor(x => x).Must(x => ValidateTermination(repo, x)).WithMessage("Termination date cannot be prior to any cancellation as of date.");
+            RuleFor(x => x).Must(x => ValidateTerminationWithRepurchase(repo, x)).WithMessage("Termination date cannot be prior to any repurchase as of date.");
             RuleFor(x => x).Must(x => ValidateTerminationWithEventDate(repo, x)).WithMessage("Termination date must be on or after any taxable event date for this participant.");
         }
 
@@ -51,6 +52,15 @@ namespace EM.BusinessLogic.Equityholders.Validation
             if (equityHolder.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
             {
                 return repo.IsTerminationDateBeforeCancellationDateForGrant(equityHolder);
+            }
+            return true;
+        }
+
+        private bool ValidateTerminationWithRepurchase(IEquityHolderValidationRepository repo, EquityHolder equityHolder)
+        {
+            if (equityHolder.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
+            {
+                return repo.IsTerminationDateBeforeRepurchaseDateForGrant(equityHolder);
             }
             return true;
         }

@@ -116,7 +116,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void EquityHolderTest_CodeLength()
         {
             var badEqh = new EquityHolder();
@@ -133,7 +133,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void EquityHolderTest_CodeNull()
         {
             var badEqh = new EquityHolder();
@@ -149,7 +149,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void EquityHolderTest_NameNull()
         {
             var badEqh = new EquityHolder();

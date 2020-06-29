@@ -264,6 +264,12 @@
             return deletePromise;
         }
 
+        vm.deletePiuRepurchase = function(eventId) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pirepurchase/delete/:id', { id: eventId });
+            var deletePromise = apiResource.delete().$promise;
+            return deletePromise;
+        }
+
         vm.getPerfAward = function (grantId) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/:id', { id: grantId });
             var grantPromise = apiResource.query().$promise;

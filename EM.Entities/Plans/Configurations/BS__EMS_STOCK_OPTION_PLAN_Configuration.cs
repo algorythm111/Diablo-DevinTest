@@ -262,6 +262,10 @@ namespace EM.Entities.Plans.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.PIUINCLUDEREPURCHASEDSHARES)
+                .IsFixedLength()
+                .IsUnicode(false);
+
 
             HasMany(e => e.BS__EMS_OPTION_GRANT)
             .WithOptional(e => e.BS__EMS_STOCK_OPTION_PLAN)
