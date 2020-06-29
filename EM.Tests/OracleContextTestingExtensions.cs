@@ -64,6 +64,7 @@ namespace EM.Tests
 
             dbSet.When(s => s.Add(Arg.Any<T>())).Do(ci => data.Add(ci.Arg<T>()));
             dbSet.When(s => s.AddRange(Arg.Any<IEnumerable<T>>())).Do(ci => data.AddRange(ci.Arg<IEnumerable<T>>()));
+            dbSet.When(s => s.AsNoTracking()).DoNotCallBase();
             dbSet.Remove(Arg.Any<T>()).Returns(ci =>
             {
                 T arg = ci.Arg<T>();
@@ -82,6 +83,7 @@ namespace EM.Tests
                 }
                 return removedItems;
             });
+            dbSet.AsNoTracking().Returns(dbSet);
 
             return dbSet;
         }
