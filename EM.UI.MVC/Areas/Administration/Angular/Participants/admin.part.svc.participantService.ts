@@ -385,7 +385,7 @@
                 });
         }
 
-        var tempParticipantAdvisor = [];
+        var tempParticipantAdvisor: any = {};
         var initializeBrokerageInformation = function () {
             if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
                 var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
