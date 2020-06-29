@@ -1911,7 +1911,7 @@ namespace EM.Tests.RepositoryTests
                     }
                 }
             };
-            oracleContextMock.WithMockDataNoTracking(x => x.ESPP_EMPLOYEE_TRANSACTIONS, empTrxData);
+            oracleContextMock.WithMockData(x => x.ESPP_EMPLOYEE_TRANSACTIONS, empTrxData);
 
             var exercises = new List<BS__EMS_STOCK_OPTION_EXERCISE>()
             {
@@ -1929,7 +1929,7 @@ namespace EM.Tests.RepositoryTests
                     }
                 },
             };
-            oracleContextMock.WithMockDataNoTracking(x => x.BS__EMS_STOCK_OPTION_EXERCISES, exercises);
+            oracleContextMock.WithMockData(x => x.BS__EMS_STOCK_OPTION_EXERCISES, exercises);
 
             var lots = new List<EMS_LONG_SHARES_LOT>()
             {
@@ -1943,7 +1943,7 @@ namespace EM.Tests.RepositoryTests
                     EMPLOYEETRANSACTIONID = emplTrxId
                 }
             };
-            oracleContextMock.WithMockDataNoTracking(x => x.EMS_LONG_SHARES_LOTS, lots);
+            oracleContextMock.WithMockData(x => x.EMS_LONG_SHARES_LOTS, lots);
 
             var uut = CreateLongSharesRepoPartialMock(dbCtx: oracleContextMock);
             var actual = uut.GetLotsDisqualifyingBeforeDatesLookup(lotId);
@@ -2032,7 +2032,7 @@ namespace EM.Tests.RepositoryTests
             };
 
             var ctxSub = Substitute.For<IOracleContext>();
-            ctxSub.WithMockDataNoTracking(x => x.EMS_LONG_SHARES_TRANSACTIONS, trx);
+            ctxSub.WithMockData(x => x.EMS_LONG_SHARES_TRANSACTIONS, trx);
 
             var uut = CreateLongSharesRepoPartialMock(dbCtx: ctxSub);
             uut.WhenForAnyArgs(x => x.LongSharesAndUtxEnabledForParticipant(Arg.Any<int>())).DoNotCallBase();
@@ -2083,7 +2083,7 @@ namespace EM.Tests.RepositoryTests
             };
 
             var ctxSub = Substitute.For<IOracleContext>();
-            ctxSub.WithMockDataNoTracking(x => x.EMS_LONG_SHARES_TRANSACTIONS, trx);
+            ctxSub.WithMockData(x => x.EMS_LONG_SHARES_TRANSACTIONS, trx);
 
             var uut = CreateLongSharesRepoPartialMock(dbCtx: ctxSub);
             uut.WhenForAnyArgs(x => x.LongSharesAndUtxEnabledForParticipant(Arg.Any<int>())).DoNotCallBase();
@@ -2124,7 +2124,7 @@ namespace EM.Tests.RepositoryTests
             };
 
             var ctxSub = Substitute.For<IOracleContext>();
-            ctxSub.WithMockDataNoTracking(x => x.EMS_LONG_SHARES_LOTS, trx);
+            ctxSub.WithMockData(x => x.EMS_LONG_SHARES_LOTS, trx);
 
             var uut = CreateLongSharesRepoPartialMock(dbCtx: ctxSub);
             uut.WhenForAnyArgs(x => x.LongSharesAndUtxEnabledForParticipant(Arg.Any<int>())).DoNotCallBase();
