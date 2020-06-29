@@ -1055,7 +1055,7 @@ namespace EM.Entities.Repositories
                 List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter, true);
                 RecalculateAvailableShares(lots);
 
-                var lotDDDateLkp = GetDisqualifyingDateForLotLkp(lots.Select(l => (decimal)l.lotid).Distinct().ToArray());
+                var lotDDDateLkp = GetLotsDisqualifyingBeforeDatesLookup(lots.Select(l => (decimal)l.lotid).Distinct().ToArray());
                 List<LongSharesLot> lotsToDisplay = new List<LongSharesLot>();
                 foreach (var lot in lots)
                 {
@@ -2885,7 +2885,21 @@ namespace EM.Entities.Repositories
             return lotDetails;
         }
 
-        public IDictionary<decimal, DateTime> GetDisqualifyingDateForLotLkp(params decimal[] lotIds)
+        /// <summary>
+        /// Calculate disqualifying disposition dates for requested lots.
+        /// To qualify, lot must be disposed after one year of the purchase date (lot date) and two years after the offering/grant date.
+        /// Not all lots will have an offering/grant date. Offering/grant date is applicable for the following lots:
+        /// 1. Created from ISO exercise. Use option grant date.
+        /// -- or --
+        /// 2. Created from ESPP under qualified 423 plan. Offering date is based on plan's grant date definition:
+        ///     a. Beginning of Offering Period -> ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE
+        ///     b. Beginning of Purchase Period -> ESPP_PURCHASE_PERIOD.PERIODBEGINDATE
+        ///     c. Enrollment Date -> ESPP_EMPLOYEE_ENROLLMENT.GRANTDATE
+        /// In all other scenarios, Disqualifying Disposition before date will be a year after the lot's purchase date
+        /// </summary>
+        /// <param name="lotIds"></param>
+        /// <returns></returns>
+        public IDictionary<decimal, DateTime> GetLotsDisqualifyingBeforeDatesLookup(params decimal[] lotIds)
         {
             var esppQry = this.context.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking()
                 .Select(e => new
@@ -2954,7 +2968,7 @@ namespace EM.Entities.Repositories
                     AwardType grantType = AwardType.ALL;
                     try
                     {
-                        // invalid values will throw
+                        // invalid value will throw
                         grantType = _awardEnumTranslator.TranslateAwardType(dd.grant.OPTIONTYPECODE);
                     }
                     catch (Exception _)
@@ -2970,12 +2984,11 @@ namespace EM.Entities.Repositories
                     bool isQualified423Plan = !string.IsNullOrEmpty(dd.espp.QUALIFIED423PLAN) &&
                         !dd.espp.QUALIFIED423PLAN.StartsWith("n", StringComparison.OrdinalIgnoreCase);
                     DateTime? esppGrantDate = null;
-
                     ESPPPlanGrantDateDefinition grantDef;
                     int grantDefIntVal = dd.espp.GRANTDATEDEF.GetValueOrDefault().ToInt();
                     try
                     {
-                        // invalid values will throw
+                        // invalid value will throw
                         grantDef = _esppEnumTranslator.TranslatePlanGrantDateDefinition(grantDefIntVal.ToString());
                     }
                     catch (Exception _)
@@ -3710,7 +3723,7 @@ namespace EM.Entities.Repositories
 
             // get market price for a ticker
             decimal? fees = this.GetLotSaleFees(totalSharesToSell, lastPrice, companyId);
-            var lotDDDateLkp = GetDisqualifyingDateForLotLkp(lotSales.Select(l => (decimal)l.LotId).Distinct().ToArray());
+            var lotDDDateLkp = GetLotsDisqualifyingBeforeDatesLookup(lotSales.Select(l => (decimal)l.LotId).Distinct().ToArray());
             return new LotSaleReviewResult
             {
                 CompanyTicker = ticker,

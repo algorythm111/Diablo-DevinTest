@@ -79,7 +79,7 @@ namespace EM.Tests.RepositoryTests
                 1000583,    // rsa
                 1000545     // transfer in
             };
-            var lkp = ((LongSharesRepository)LongSharesRepository).GetDisqualifyingDateForLotLkp(lotsToLookup);
+            var lkp = ((LongSharesRepository)LongSharesRepository).GetLotsDisqualifyingBeforeDatesLookup(lotsToLookup);
 
             Assert.NotEmpty(lkp);
             Assert.Equal(lotsToLookup.Length, lkp.Keys.Count);

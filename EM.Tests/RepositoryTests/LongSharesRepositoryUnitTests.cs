@@ -31,6 +31,8 @@ using EM.BusinessLogic.Interfaces.Results;
 using System.Data.Entity;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
+using System.Linq.Expressions;
+using EM.Tests.Helpers;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -542,18 +544,6 @@ namespace EM.Tests.RepositoryTests
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
                 longSharesLotRepository, companyRepository, securitiesRepository);
             return uut;
-        }
-
-        // TODO move to a helper
-        public DbSet<T> ConfigureMockDbSet<T>(IQueryable<T> data)
-            where T : class
-        {
-            DbSet<T> dbset = Substitute.For<DbSet<T>, IQueryable<T>>();
-            ((IQueryable<T>)dbset).Provider.Returns(data.Provider);
-            ((IQueryable<T>)dbset).Expression.Returns(data.Expression);
-            ((IQueryable<T>)dbset).ElementType.Returns(data.ElementType);
-            ((IQueryable<T>)dbset).GetEnumerator().Returns(data.GetEnumerator());
-            return dbset;
         }
 
         [Fact]
@@ -1919,7 +1909,7 @@ namespace EM.Tests.RepositoryTests
             decimal eqHolderId = 100;
 
             IOracleContext oracleContextMock = Substitute.For<IOracleContext>();
-            var esspEmplTransactions = this.ConfigureMockDbSet(new List<ESPP_EMPLOYEE_TRANSACTION>()
+            var empTrxData = new List<ESPP_EMPLOYEE_TRANSACTION>()
             {
                 new ESPP_EMPLOYEE_TRANSACTION()
                 {
@@ -1967,11 +1957,10 @@ namespace EM.Tests.RepositoryTests
                         }
                     }
                 }
-            }.AsQueryable());
-            oracleContextMock.ESPP_EMPLOYEE_TRANSACTIONS.Returns(esspEmplTransactions);
-            oracleContextMock.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking().Returns(esspEmplTransactions);
+            };
+            DbContextHelper.ConfigureMockDbSet(x => x.ESPP_EMPLOYEE_TRANSACTIONS, oracleContextMock, empTrxData);
 
-            var exercises = this.ConfigureMockDbSet(new List<BS__EMS_STOCK_OPTION_EXERCISE>()
+            var exercises = new List<BS__EMS_STOCK_OPTION_EXERCISE>()
             {
                 new BS__EMS_STOCK_OPTION_EXERCISE()
                 {
@@ -1986,11 +1975,10 @@ namespace EM.Tests.RepositoryTests
                         OPTIONTYPECODE = grantType
                     }
                 },
-            }.AsQueryable());
-            oracleContextMock.BS__EMS_STOCK_OPTION_EXERCISES.Returns(exercises);
-            oracleContextMock.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking().Returns(exercises);
+            };
+            DbContextHelper.ConfigureMockDbSet(x => x.BS__EMS_STOCK_OPTION_EXERCISES, oracleContextMock, exercises);
 
-            var lots = this.ConfigureMockDbSet(new List<EMS_LONG_SHARES_LOT>()
+            var lots = new List<EMS_LONG_SHARES_LOT>()
             {
                 new EMS_LONG_SHARES_LOT(),
                 new EMS_LONG_SHARES_LOT()
@@ -2001,12 +1989,11 @@ namespace EM.Tests.RepositoryTests
                     EXERCISEID = exerciseId,
                     EMPLOYEETRANSACTIONID = emplTrxId
                 }
-            }.AsQueryable());
-            oracleContextMock.EMS_LONG_SHARES_LOTS.Returns(lots);
-            oracleContextMock.EMS_LONG_SHARES_LOTS.AsNoTracking().Returns(lots);
+            };
+            DbContextHelper.ConfigureMockDbSet(x => x.EMS_LONG_SHARES_LOTS, oracleContextMock, lots);
 
             var uut = CreateLongSharesRepoPartialMock(dbCtx: oracleContextMock);
-            var actual = uut.GetDisqualifyingDateForLotLkp(lotId);
+            var actual = uut.GetLotsDisqualifyingBeforeDatesLookup(lotId);
 
             DateTime expectedDate = DateTime.Parse(expectedDdQdDateStr);
             Assert.Single(actual);
