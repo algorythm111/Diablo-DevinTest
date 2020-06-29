@@ -24,6 +24,15 @@ namespace EM.Tests
             return db;
         }
 
+        public static IOracleContext WithMockDataNoTracking<T>(this IOracleContext db, Func<IOracleContext, DbSet<T>> exp, ICollection<T> data)
+            where T : class
+        {
+            DbSet<T> dbSet = CreateMockDbSet(data);
+            exp(db).Returns(dbSet);
+            exp(db).AsNoTracking().Returns(dbSet);
+            return db;
+        }
+
         public static IOracleContext WithMockSequence(this IOracleContext db, string sequencename, decimal start = 1)
         {
             ISequence seq = CreateMockSequence(sequencename, start);

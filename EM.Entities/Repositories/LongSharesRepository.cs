@@ -1099,7 +1099,6 @@ namespace EM.Entities.Repositories
             return new GetLongSharesForSaleResult();
         }
 
-
         public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
         {
             try
@@ -1159,6 +1158,141 @@ namespace EM.Entities.Repositories
             }
 
             return Enumerable.Empty<LotTransactionDetails>();
+        }
+
+        public UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderId)
+        {
+            if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                return new UtxLotTransaction[0];
+            }
+
+            // get all transactions
+            var sales = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
+                .Where(t =>
+                    t.ORDERID == orderId &&
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+                .Select(t => new UtxLotTransaction
+                {
+                    LotId = t.LOTID,
+                    TransactionId = t.TRANSACTIONID,
+                    Type = t.TRANSACTIONTYPE,
+                    Status = t.STATUS,
+                    OrderStatus = t.EMS_ORDER != null && t.EMS_ORDER.STATUS != null ?
+                        t.EMS_ORDER.STATUS.ToUpper() : null,
+
+                    SharesRequested = t.SHARESREQUESTED,
+                    SharesSold = t.SHARESFILLED,
+                    SalePrice = t.SALEPRICE,
+                    SellDate = t.FULFILLDATETIME,
+                    TransactionDate = t.DATETIMECREATED,
+
+                    PurchaseDate = t.EMS_LONG_SHARES_LOT.LOTDATE,
+                    CostBasis = t.EMS_LONG_SHARES_LOT.COSTBASIS
+                })
+                .ToArray();
+
+            SetDDBeforeDate(sales);
+            return sales;
+        }
+
+        public UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId)
+        {
+            if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                return new UtxLotTransaction[0];
+            }
+
+            // get all transactions
+            var transfers = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
+                .Where(t =>
+                    t.TRANSACTIONID == transactionId &&
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+                .Select(t => new UtxLotTransaction
+                {
+                    LotId = t.LOTID,
+                    TransactionId = t.TRANSACTIONID,
+                    Type = t.TRANSACTIONTYPE,
+                    Status = t.STATUS,
+                    OrderStatus = null,
+
+                    SharesRequested = t.SHARESREQUESTED > 0 ? t.SHARESREQUESTED : t.SHARESFILLED ?? 0,
+                    SharesSold = null,
+                    SalePrice = null,
+                    SellDate = null,
+                    TransactionDate = t.DATETIMECREATED,
+
+                    PurchaseDate = t.EMS_LONG_SHARES_LOT.LOTDATE,
+                    CostBasis = t.EMS_LONG_SHARES_LOT.COSTBASIS
+                })
+                .ToArray();
+
+            SetDDBeforeDate(transfers);
+            return transfers;
+        }
+
+        public UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId)
+        {
+            if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                return new UtxLotTransaction[0];
+            }
+            var transferNewLotTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoNewLot);
+            var transferNewLotComplStat = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+
+            // get all transactions
+            var transfers = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                .Where(t =>
+                    t.LOTID == transactionId &&
+                    t.EQUITYHOLDERID == equityHolderId &&
+                    t.COMPANYID == companyId)
+                .Select(t => new UtxLotTransaction
+                {
+                    LotId = t.LOTID,
+                    TransactionId = t.LOTID,
+                    Type = transferNewLotTrxType,
+                    Status = transferNewLotComplStat,
+                    OrderStatus = null,
+
+                    SharesRequested = t.NUMBEROFSHARES ?? 0,
+                    SharesSold = null,
+                    SalePrice = null,
+                    SellDate = null,
+                    TransactionDate = t.LOTDATE ?? new DateTime(),
+
+                    PurchaseDate = t.LOTDATE,
+                    CostBasis = t.COSTBASIS
+                })
+                .ToArray();
+
+            SetDDBeforeDate(transfers);
+            return transfers;
+        }
+
+        public virtual DateTime GetToday()
+        {
+            return DateTime.Now.Date;
+        }
+
+        public void SetDDBeforeDate(UtxLotTransaction[] transactions)
+        {
+            var lotIds = transactions.Select(s => s.LotId).Distinct().ToArray();
+            var ddLkp = this.GetLotsDisqualifyingBeforeDatesLookup(lotIds);
+            var today = this.GetToday();
+            foreach (var trx in transactions)
+            {
+                if (!ddLkp.TryGetValue(trx.LotId, out DateTime ddDate))
+                {
+                    continue;
+                }
+                trx.DisqualifyingDispositionBeforeDate = ddDate;
+                trx.IsDisqualifyingDisposition = today >= ddDate;
+            }
         }
 
         public ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds)
@@ -2728,6 +2862,12 @@ namespace EM.Entities.Repositories
             return enabled;
         }
 
+        public virtual bool LongSharesAndUtxEnabledForParticipant(int companyId)
+        {
+            return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled &&
+                LongSharesFeatureEnabledForParticipant(companyId);
+        }
+
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
@@ -2926,7 +3066,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="lotIds"></param>
         /// <returns></returns>
-        public IDictionary<decimal, DateTime> GetLotsDisqualifyingBeforeDatesLookup(params decimal[] lotIds)
+        public virtual IDictionary<decimal, DateTime> GetLotsDisqualifyingBeforeDatesLookup(params decimal[] lotIds)
         {
             var esppQry = this.context.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking()
                 .Select(e => new

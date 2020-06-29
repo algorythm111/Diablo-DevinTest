@@ -430,7 +430,6 @@
     <Compile Include="Helpers\AssertHelper.cs" />
     <Compile Include="Helpers\CertificateLoader.cs" />
     <Compile Include="Helpers\ContextGenerator.cs" />
-    <Compile Include="Helpers\DbContextHelper.cs" />
     <Compile Include="Helpers\TestMiddleware.cs" />
     <Compile Include="Helpers\SAMLHelper.cs" />
     <Compile Include="Helpers\PlanSampleData.cs" />
