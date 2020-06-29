@@ -327,7 +327,7 @@
             }
 
             private releaseSelectedGrants() {
-                this.documentPackageService.releaseGrantEnvelopes(this.vm.linkedGrants.selectedrows)
+                this.documentPackageService.releaseGrantEnvelopes(this.vm.package.id, this.vm.linkedGrants.selectedrows)
             }
         }
     })();

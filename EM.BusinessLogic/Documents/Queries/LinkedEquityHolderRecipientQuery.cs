@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Equityholders.Queries;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,10 +9,8 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedRecipientQuery
+    public class LinkedEquityHolderRecipientQuery : LinkedPackageRecipientQuery
     {
-        public RecipientAuth AuthType { get; set; }
-        public EnvelopeStatus? EnvelopeStatus { get; set; }
-        public DateTime? EnvelopeStatusLastModDateTime { get; set; }
+        public EquityHolderQuery EquityHolder { get; set; }
     }
 }

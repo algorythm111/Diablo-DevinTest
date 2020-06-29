@@ -102,16 +102,24 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
-
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
 
-        [HttpGet]
-        [Route("packages/releasegrants")]
-        [ResponseType(typeof(MetaData<List<LinkedAwardDTO>>))]
-        public HttpResponseMessage ReleaseGrants(List<LinkedAwardDTO> linkedAwards)
+        [HttpPost]
+        [Route("packages/releaseequityholders")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        public HttpResponseMessage ReleaseEquityholders(List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
         {
             return null;
+        }
+
+        [HttpPost]
+        [Route("packages/{id:int}/releasegrants")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ReleaseGrants(int id, List<LinkedAwardDTO> linkedAwards)
+        {
+            ISaveResult saveResult = _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, id, linkedAwards);
+            return Request.CreateResponse(saveResult);
         }
 
         [HttpDelete]

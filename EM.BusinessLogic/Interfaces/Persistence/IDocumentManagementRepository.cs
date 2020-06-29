@@ -47,23 +47,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
-
-        /// <summary>
-        /// Dummy method, do not use for real functionality.
-        /// </summary>
-        /// <param name="packageId"></param>
-        /// <param name="completed"></param>
-        /// <returns></returns>
-        decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
         (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                     int packageId,
-                    Expression<Func<EquityHolderRecipientQuery, T>> equityHolderSelector,
+                    Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
                     Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
                    int page,
                    int pageSize);
         (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId,
             int packageId,
-            Expression<Func<AwardRecipientQuery, T>> selector,
+            Expression<Func<LinkedAwardRecipientQuery, T>> selector,
             Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
             int page,
             int pageSize);
@@ -75,7 +67,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
                     Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
                     Func<IQueryable<T>, IQueryable<T>> filterAndSort);
+        PackageRelease CreateRelease(int companyId);
+        Envelope CreateEnvelope(Envelope envelope, int userId);
+        EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, EnvelopeDocument envelopeDocument, Document documentData);
+        EnvelopeRecipient CreateEnvelopeRecipient(EnvelopeRecipient envelopeRecipient);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
+        List<Document> GetDocuments(int companyId, int packageId);
     }
 }

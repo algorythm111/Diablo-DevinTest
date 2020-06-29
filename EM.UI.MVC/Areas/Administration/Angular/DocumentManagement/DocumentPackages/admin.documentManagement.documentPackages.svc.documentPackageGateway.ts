@@ -60,9 +60,9 @@
                     .$promise;
             }
 
-            releaseGrantEnvelopes(grantEnvelopes: ILinkedGrantSummaryDto[]): angular.IHttpPromise<any> {
-                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/releasegrants")
-                    .set(grantEnvelopes)
+            releaseGrantEnvelopes(packageId: number, linkedAwards: ILinkedGrantSummaryDto[]): angular.IHttpPromise<any> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releasegrants")
+                    .set(linkedAwards)
                     .$promise;
             }
         }

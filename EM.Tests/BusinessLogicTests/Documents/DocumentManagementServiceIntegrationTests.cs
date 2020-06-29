@@ -517,20 +517,20 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 package.Name += " envelope";
                 created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
-                this.DocumentManagementRepository.SaveTransaction(() =>
-                {
-                    return new List<decimal>()
-                    {
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
-                    };
-                }).Errors.Should().BeEmpty();
+                //this.DocumentManagementRepository.SaveTransaction(() =>
+                //{
+                //    return new List<decimal>()
+                //    {
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                //    };
+                //}).Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
                 {
@@ -573,23 +573,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 package.Name += " envelope";
                 created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
-                this.DocumentManagementRepository.SaveTransaction(() =>
-                {
-                    return new List<decimal>()
-                    {
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
-                    };
-                }).Errors.Should().BeEmpty();
+                //this.DocumentManagementRepository.SaveTransaction(() =>
+                //{
+                //    return new List<decimal>()
+                //    {
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                //    };
+                //}).Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
                 {
@@ -630,46 +630,46 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 package.Name += " envelope";
                 created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
-                this.DocumentManagementRepository.SaveTransaction(() =>
-                {
-                    return new List<decimal>()
-                    {
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
-                    };
-                }).Errors.Should().BeEmpty();
+                //this.DocumentManagementRepository.SaveTransaction(() =>
+                //{
+                //    return new List<decimal>()
+                //    {
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                //    };
+                //}).Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
                 {
@@ -709,23 +709,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 package.Name += " envelope";
                 created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
-                this.DocumentManagementRepository.SaveTransaction(() =>
-                {
-                    return new List<decimal>()
-                    {
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
-                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
-                    };
-                }).Errors.Should().BeEmpty();
+                //this.DocumentManagementRepository.SaveTransaction(() =>
+                //{
+                //    return new List<decimal>()
+                //    {
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                //        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                //    };
+                //}).Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
                 {

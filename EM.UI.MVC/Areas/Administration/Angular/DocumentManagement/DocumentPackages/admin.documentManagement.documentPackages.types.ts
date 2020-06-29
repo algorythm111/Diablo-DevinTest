@@ -5,7 +5,7 @@
         getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        releaseGrantEnvelopes(selectedrows: ILinkedGrantSummaryDto[]): ng.IHttpPromise<any>;
+        releaseGrantEnvelopes(packageId: number, selectedrows: ILinkedGrantSummaryDto[]): ng.IHttpPromise<any>;
     }
 
     export interface IDocumentPackageGateway {
@@ -14,7 +14,7 @@
         getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        releaseGrantEnvelopes(selectedrows: ILinkedGrantSummaryDto[]): ng.IHttpPromise<any>;
+        releaseGrantEnvelopes(packageId: number, selectedrows: ILinkedGrantSummaryDto[]): ng.IHttpPromise<any>;
     }
 
     export interface IPackagetDtoFilter {
