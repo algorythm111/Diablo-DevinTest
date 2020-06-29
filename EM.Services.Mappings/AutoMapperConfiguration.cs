@@ -750,6 +750,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBasicCancellationDTOProfile());
                 config.AddProfile(new FromProfitInterestDTOProfile());
                 config.AddProfile(new FromPerformanceProfitInterestDTOProfile());
+                config.AddProfile(new FromRestrictedAwardRepurchaseDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());
