@@ -111,6 +111,7 @@
     <Compile Include="FromDTO\Awards\FromPSUMDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRestrictedAwardCancellationDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRestrictedAwardDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromRestrictedAwardRepurchaseDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRSADTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRSPDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRSUDTOProfile.cs" />

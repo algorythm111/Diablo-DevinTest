@@ -364,7 +364,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.isodd.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.overrides.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.profile.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.profile.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.securityTransactions.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.taxableEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.transactions.js" />

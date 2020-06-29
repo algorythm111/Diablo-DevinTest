@@ -235,7 +235,8 @@
                                         <label class="control-label" for="distributionMethod">DISTRIBUTION METHOD</label>
                                         <select id="veestingType" class="form-control input-sm" name="distributionMethod" element-modifier="inputValModifier" required
                                                 ng-model="ctrl.grantService.grant.piuDistributionMethod"
-                                                ng-options="item as item for item in ctrl.grantService.awardOptions.piuDistributionMethods"></select>
+                                                ng-options="item as item for item in ctrl.grantService.awardOptions.piuDistributionMethods"
+                                                ng-disabled="ctrl.grantService.isPiuDistributionDisabled"></select>
                                     </div>
                                 </div>
                             </div>

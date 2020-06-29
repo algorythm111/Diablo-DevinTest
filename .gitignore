@@ -183,6 +183,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.factory.grantConstants.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.createNewGrantCancellation.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.cancelReplaceModification.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.profile.js
 
 # Participant files converted to TypeScript
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js

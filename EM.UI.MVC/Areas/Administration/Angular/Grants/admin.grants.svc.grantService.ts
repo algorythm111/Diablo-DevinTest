@@ -38,6 +38,7 @@
             vm.retirementEligibilityDateHolder = null;
             vm.piuPlanDistributionMethod = null;
             vm.showPIU = $localStorage.userProfileLocal.showPIU;
+            vm.isPiuDistributionDisabled = false;
 
             //setting fixed options
             vm.awardOptions.grantTypes = [
@@ -331,11 +332,11 @@
                     return null;
                 }
 
-                $q.all(dataPromises).then(function(results) {
+                $q.all(dataPromises).then(function (results) {
 
                     // store grant
                     vm.grant = results.grant;
-                    vm.grant.cancellations.forEach(function(item) {
+                    vm.grant.cancellations.forEach(function (item) {
                         item.displayCancellationDate = item.cancellationDate;
                         item.cancellationDate = new Date(item.cancellationDate);
                         item.displaySysEntryDate = item.systemEntryDate;
@@ -344,7 +345,7 @@
                         item.effectiveDate = new Date(item.effectiveDate);
                     });
                     if (vm.grant.performanceCycleSegments) {
-                        vm.grant.performanceCycleSegments.forEach(function(item) {
+                        vm.grant.performanceCycleSegments.forEach(function (item) {
                             if (item.datePerformanceFactorApplied) {
                                 item.datePerformanceFactorApplied = moment(new Date(item.datePerformanceFactorApplied))
                                     .format('MM/DD/YYYY');
@@ -377,11 +378,11 @@
                     if (['CPSU', 'CPSUM', 'CPSUB', 'CRSU', 'PSU', 'PSUM', 'PSUB', 'RSU'].indexOf(vm.grant.awardType) >=
                         0) {
                         var promise = grantGateway.getDividendEquivalentOptions(vm.grant.planId);
-                        promise.then(function(divConfig) {
+                        promise.then(function (divConfig) {
                             var awardType;
 
                             if (divConfig.data.length > 0) {
-                                divConfig.data.forEach(function(item) {
+                                divConfig.data.forEach(function (item) {
                                     if (item.hasOwnProperty('dividendEquivalentType') &&
                                         !angular.isUndefined(item['dividendEquivalentType']) &&
                                         item['dividendEquivalentType'] === 'Cash Payout') {
@@ -398,7 +399,7 @@
                                 awardType = vm.grant.awardType;
                             }
                             var planDivEquiSetting = _.find<IDividendEquivalentConfiguration>(divConfig.data,
-                                function(item) { return item.awardType === awardType; });
+                                function (item) { return item.awardType === awardType; });
                             if (planDivEquiSetting) {
                                 var divOptions = [];
                                 if (planDivEquiSetting.dividendEquivalentType === 'N/A') {
@@ -434,7 +435,7 @@
                                 vm.awardOptions.divEquivalentConfigs = divOptions;
                             }
 
-                            var isStockDeu = vm.grant.dividendEquivalents.some(function(item) {
+                            var isStockDeu = vm.grant.dividendEquivalents.some(function (item) {
                                 return item.payoutType === 'Stock';
                             });
                             vm.grant.dividenEquivalentIsStockDeuAvailable =
@@ -560,7 +561,7 @@
 
                     // store ISODDs
                     if (results.isodds) {
-                        results.isodds.data.forEach(function(item) {
+                        results.isodds.data.forEach(function (item) {
 
                             item.exerciseDate = item.exerciseDate ? new Date(item.exerciseDate) : null;
                             item.dispositionDate = item.dispositionDate ? new Date(item.dispositionDate) : null;
@@ -577,7 +578,7 @@
                         vm.schedule.awardNumber = vm.grant.awardNumber;
                         vm.schedule.vestingSchedules = [];
 
-                        vm.grant.vestingSchedules.forEach(function(itemSchedule) {
+                        vm.grant.vestingSchedules.forEach(function (itemSchedule) {
                             var vestingSchedule = {} as IVestingSchedule;
                             vestingSchedule.id = itemSchedule.id;
                             vestingSchedule.awardId = itemSchedule.awardId;
@@ -594,7 +595,7 @@
                             vestingSchedule.vestingSegments = [];
 
                             if (itemSchedule.vestingSegments) {
-                                itemSchedule.vestingSegments.forEach(function(itemSegment) {
+                                itemSchedule.vestingSegments.forEach(function (itemSegment) {
                                     var segment = {} as IVestingSegment;
                                     segment.segmentNumber = itemSegment.segmentNumber;
                                     segment.shares = itemSegment.shares;
@@ -622,7 +623,7 @@
                             vm.awardOptions.performanceSchedules = angular.copy(vm.awardOptions.vestingTemplates);
                             vm.grant.performanceScheduleId = vm.grant.vestingTemplateId;
 
-                            vm.awardOptions.performanceSchedules.forEach(function(performanceSchedule) {
+                            vm.awardOptions.performanceSchedules.forEach(function (performanceSchedule) {
                                 performanceSchedule.value = performanceSchedule.scheduleName;
                             });
                             vm.awardOptions.performanceSchedules.unshift({
@@ -634,13 +635,17 @@
                     }
 
                     var customTemplates = _.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
-                        function(item) { return item.id === 0; });
+                        function (item) { return item.id === 0; });
                     if (vm.grant.vestingTemplateId === 0 && !customTemplates) {
                         vm.awardOptions.vestingTemplates.unshift({
                             id: 0,
                             value: "-- Custom --",
                             scheduleName: "-- Custom --"
                         });
+                    }
+
+                    if (vm.grant.awardType === 'PIU' && (vm.grant.repurchases.length > 0 || (vm.grant.taxableEvents.length > 0 && vm.grant.taxableEvents.find(x => x.taxEventType != '83b') !== undefined))) {
+                        vm.isPiuDistributionDisabled = true;
                     }
 
                     vm.isInitialized.initialized = true;
