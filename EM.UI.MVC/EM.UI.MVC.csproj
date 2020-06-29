@@ -528,8 +528,8 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.module.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.piuTaxDistribution.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.route.ts" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.svc.participantGateway.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.svc.participantService.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.svc.participantGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.svc.participantService.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.compensation.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.contact.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.employment.html" />
