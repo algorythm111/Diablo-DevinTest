@@ -68,6 +68,18 @@ namespace EM.Entities.Repositories
             _planRoundingProvider = planRoundingProvider;
         }
 
+        /// <summary>
+        /// If an exercise was created by a role in this collection then lot creation is allowed.
+        /// </summary>
+        public static HashSet<RoleEnum> RolesAllowedForLotCreation { get; } =
+            new HashSet<RoleEnum>
+            {
+                RoleEnum.Advisor,
+                RoleEnum.Broker_CSR,
+                RoleEnum.Employee,
+                RoleEnum.NewAdvisor
+            };
+
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
             DateTime searchEnd)
         {
@@ -2559,15 +2571,6 @@ namespace EM.Entities.Repositories
             var taxTranslator = new TaxEnumTranslator();
             var transTranslator = new TransactionEnumTranslator();
 
-            // don't create lot if exercise was not created by employee, broker csr, or advisors
-            var rolesAllowedForLotCreation = new[]
-                    {
-                        RoleEnum.Advisor,
-                        RoleEnum.Broker_CSR,
-                        RoleEnum.Employee,
-                        RoleEnum.NewAdvisor
-                    };
-
             foreach (var entity in materializedEntities)
             {
                 var exer = new OptionExercise();
@@ -2793,9 +2796,8 @@ namespace EM.Entities.Repositories
 
                 exer.Residual = entity.Residual;
 
-                exer.RoleAllowedToCreateLots = entity.CreatedByRoleId.HasValue &&
-                    entity.CreatedByRoleId.Value > 0 &&
-                    rolesAllowedForLotCreation.Any(r => r == (RoleEnum)entity.CreatedByRoleId);
+                exer.RoleAllowedToCreateLots = entity.CreatedByRoleId.HasValue && entity.CreatedByRoleId.Value > 0 &&
+                    RolesAllowedForLotCreation.Contains((RoleEnum)entity.CreatedByRoleId);
 
                 exercises.Add(exer);
             }
