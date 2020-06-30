@@ -2538,14 +2538,18 @@ namespace EM.Entities.Repositories
                         x.SHARESSWAPTOTAL,
                         Residual = OracleFunctions.F_WRAP_EXER_RESIDUAL_AMOUNT(x.EXERCISEID),
 
-
                         x.SARVALUE,
                         x.SARAPPRECIATIONSHARES,
-                        NetProceeds=OracleFunctions.F_WRAP_PKG_EXER_NET_PROCEEDS(x.EXERCISEID),
+                        NetProceeds = OracleFunctions.F_WRAP_PKG_EXER_NET_PROCEEDS(x.EXERCISEID),
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
-                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
+                        CreatedByRoleId = (decimal?)x.EMS_EXERCISE_ACTION
+                            .Where(ea => "CREATED".Equals(ea.EMS_EXERCISE_ACTION_TYPE.ACTIONCODE.ToUpper()))
+                            .Select(ea => ea.ROLEID)
+                            .FirstOrDefault()
                     })
                 .Sort(sortColumn, sortDescending);
+
             var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
 
             var exercises = new List<OptionExercise>();
@@ -2554,6 +2558,16 @@ namespace EM.Entities.Repositories
             var awardTranslator = new AwardEnumTranslator();
             var taxTranslator = new TaxEnumTranslator();
             var transTranslator = new TransactionEnumTranslator();
+
+            // don't create lot if exercise was not created by employee, broker csr, or advisors
+            var rolesAllowedForLotCreation = new[]
+                    {
+                        RoleEnum.Advisor,
+                        RoleEnum.Broker_CSR,
+                        RoleEnum.Employee,
+                        RoleEnum.NewAdvisor
+                    };
+
             foreach (var entity in materializedEntities)
             {
                 var exer = new OptionExercise();
@@ -2778,6 +2792,10 @@ namespace EM.Entities.Repositories
                 exer.SharesSwapTotal = entity.SHARESSWAPTOTAL;
 
                 exer.Residual = entity.Residual;
+
+                exer.RoleAllowedToCreateLots = entity.CreatedByRoleId.HasValue &&
+                    entity.CreatedByRoleId.Value > 0 &&
+                    rolesAllowedForLotCreation.Any(r => r == (RoleEnum)entity.CreatedByRoleId);
 
                 exercises.Add(exer);
             }

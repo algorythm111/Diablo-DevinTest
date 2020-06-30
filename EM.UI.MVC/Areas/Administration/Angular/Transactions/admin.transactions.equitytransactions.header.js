@@ -149,7 +149,7 @@
                 var shouldCreateLotForWhtc = isWhtc && newStatus === exerciseStatusEnum.settled;
                 var shouldCreateLotForNonWhtc = !isWhtc && (newStatus === exerciseStatusEnum.transacted || newStatus === exerciseStatusEnum.settled);
                 var shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null &&
-                    (shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
+                    (vm.transactionSvc.exercise.transaction.roleAllowedToCreateLots || shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
 
                 if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
