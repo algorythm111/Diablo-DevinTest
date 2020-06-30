@@ -1824,30 +1824,31 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        // espp
+        // qualified espp
         [InlineData(LotSource.ESPP, "Aug 2, 2020", 11, ESPPPlanGrantDateDefinition.EnrollmentDate, true, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", null, null, null, "Aug 2, 2021")]
         [InlineData(LotSource.ESPP, "Aug 2, 2016", 22, ESPPPlanGrantDateDefinition.EnrollmentDate, true, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", null, null, null, "Jan 1, 2018")]
-        [InlineData(LotSource.ESPP, "Aug 2, 2016", 33, ESPPPlanGrantDateDefinition.EnrollmentDate, false, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", null, null, null, "Aug 2, 2017")]
         [InlineData(LotSource.ESPP, "Aug 2, 2016", 44, ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod, true, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", null, null, null, "Jan 1, 2019")]
         [InlineData(LotSource.ESPP, "Aug 2, 2015", 55, ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod, true, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", null, null, null, "Jan 1, 2017")]
-        [InlineData(LotSource.ESPP, "Aug 2, 2016", 66, ESPPPlanGrantDateDefinition.EnrollmentDate, false, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", 7, "May 31, 2020", "ISO", "Aug 2, 2017")]
-        // exercise
+        // non-qualified espp
+        [InlineData(LotSource.ESPP, "Aug 2, 2016", 66, ESPPPlanGrantDateDefinition.EnrollmentDate, false, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", 7, "May 31, 2020", "ISO", null)]
+        // qualified exercise
         [InlineData(LotSource.OptionExercise, "Aug 2, 2020", null, null, null, null, null, null, 111, "Jan 1, 2017", "ISO", "Aug 2, 2021")]
         [InlineData(LotSource.OptionExercise, "Aug 2, 2020", null, null, null, null, null, null, 222, "Jan 1, 2017", "I", "Aug 2, 2021")]
-        [InlineData(LotSource.OptionExercise, "Aug 2, 2020", null, null, null, null, null, null, 333, "Jan 1, 2017", "NQSO", "Aug 2, 2021")]
         [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 444, "Jan 1, 2017", "ISO", "Jan 1, 2019")]
         [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 555, "Jan 1, 2017", "I", "Jan 1, 2019")]
-        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 666, "Jan 1, 2017", "NQSO", "Aug 2, 2018")]
-        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 777, "Jan 1, 2017", "SSAR", "Aug 2, 2018")]
-        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 888, "Jan 1, 2017", "CSAR", "Aug 2, 2018")]
-        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 999, "Jan 1, 2017", "PNQ", "Aug 2, 2018")]
-        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", 123, ESPPPlanGrantDateDefinition.EnrollmentDate, false, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", 5, "Jan 1, 2017", "PNQ", "Aug 2, 2018")]
-        // other sources
-        [InlineData(LotSource.RSRelease, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, "Aug 2, 2021")]
-        [InlineData(LotSource.Dividend, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, "Aug 2, 2021")]
-        [InlineData(LotSource.TransferIntoPartnerAccount, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, "Aug 2, 2021")]
-        [InlineData(LotSource.Other, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, "Aug 2, 2021")]
-        [InlineData(LotSource.RSRelease, "Aug 2, 2020", 111, ESPPPlanGrantDateDefinition.EnrollmentDate, true, "Jan 1, 2020", "Jan 1, 2020", "Jan 1, 2020", 123, "Jan 1, 2020", "I", "Aug 2, 2021")]
+        // non-qualified exercises
+        [InlineData(LotSource.OptionExercise, "Aug 2, 2020", null, null, null, null, null, null, 333, "Jan 1, 2017", "NQSO", null)]
+        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 666, "Jan 1, 2017", "NQSO", null)]
+        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 777, "Jan 1, 2017", "SSAR", null)]
+        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 888, "Jan 1, 2017", "CSAR", null)]
+        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", null, null, null, null, null, null, 999, "Jan 1, 2017", "PNQ", null)]
+        [InlineData(LotSource.OptionExercise, "Aug 2, 2017", 123, ESPPPlanGrantDateDefinition.EnrollmentDate, false, "Jan 1, 2015", "Jan 1, 2016", "Jan 1, 2017", 5, "Jan 1, 2017", "PNQ", null)]
+        // other sources, no dd dates
+        [InlineData(LotSource.RSRelease, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, null)]
+        [InlineData(LotSource.Dividend, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, null)]
+        [InlineData(LotSource.TransferIntoPartnerAccount, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, null)]
+        [InlineData(LotSource.Other, "Aug 2, 2020", null, null, null, null, null, null, null, null, null, null)]
+        [InlineData(LotSource.RSRelease, "Aug 2, 2020", 111, ESPPPlanGrantDateDefinition.EnrollmentDate, true, "Jan 1, 2020", "Jan 1, 2020", "Jan 1, 2020", 123, "Jan 1, 2020", "I", null)]
         [Trait("TestCategory", "UnitTest")]
         public void GetDisqualifyingDateForLotLkp(
             LotSource lotSource, string lotDateStr, int? emplTrxId, ESPPPlanGrantDateDefinition? esppGrandDateDef, bool? qualified423,
@@ -1947,10 +1948,18 @@ namespace EM.Tests.RepositoryTests
 
             var uut = CreateLongSharesRepoPartialMock(dbCtx: oracleContextMock);
             var actual = uut.GetLotsDisqualifyingBeforeDatesLookup(lotId);
+            
+            if (string.IsNullOrEmpty(expectedDdQdDateStr))
+            {
+                Assert.Empty(actual);
+            }
+            else
+            {
+                Assert.Single(actual);
+                DateTime expectedDate = DateTime.Parse(expectedDdQdDateStr);
+                Assert.Equal(expectedDate, actual[lotId]);
+            }
 
-            DateTime expectedDate = DateTime.Parse(expectedDdQdDateStr);
-            Assert.Single(actual);
-            Assert.Equal(expectedDate, actual[lotId]);
             oracleContextMock.ESPP_EMPLOYEE_TRANSACTIONS.Received(1).AsNoTracking();
             oracleContextMock.BS__EMS_STOCK_OPTION_EXERCISES.Received(1).AsNoTracking();
             oracleContextMock.EMS_LONG_SHARES_LOTS.Received(1).AsNoTracking();
