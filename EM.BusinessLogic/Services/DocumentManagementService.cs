@@ -514,6 +514,15 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int packageId, List<LinkedAwardDTO> linkedAwards)
         {
+            var result = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = 0,
+                Warnings = new List<string>()
+            };
+
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -587,7 +596,7 @@ namespace EM.BusinessLogic.Services
 
                 PackageRelease release = _documentManagementRepository.CreateRelease(companyId);
 
-                _documentManagementRepository.SaveTransaction(() =>
+                ISaveResult envResult = _documentManagementRepository.SaveTransaction(() =>
                 {
                     Envelope envelope = _documentManagementRepository.CreateEnvelope(new Envelope()
                     {
@@ -658,10 +667,17 @@ namespace EM.BusinessLogic.Services
 
                     return new List<decimal>(envelope.Id);
                 });
+
+                result.CreatedIds.AddRange(envResult.CreatedIds);
+                result.Errors.AddRange(envResult.Errors);
+                result.Messages.AddRange(envResult.Messages);
+                result.RecordsChanged += envResult.RecordsChanged;
+                result.Warnings.AddRange(envResult.Warnings);
             }
 
             //  Call doc mngmt library to submit envelope
-            throw new NotImplementedException();
+
+            return result;
         }
 
         #endregion

@@ -18,13 +18,15 @@
                 package: documentPackages.IPackageDto;
                 loading: boolean;
                 linkedEquityHolder: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
-                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows'>;
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager'>;
                 linkedGrants: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedGrantSummaryDto>,
-                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows'>;
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager'>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 subsidiaries: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                callingLinkedEquityHolderDataPagerCallback: () => void;
+                callingLinkedGrantDataPagerCallback: () => void;
             };
 
             constructor(
@@ -48,7 +50,9 @@
                     experienceGroups: null,
                     jobTitles: null,
                     subsidiaries: null,
-                    linkedGrants: null
+                    linkedGrants: null,
+                    callingLinkedEquityHolderDataPagerCallback: null,
+                    callingLinkedGrantDataPagerCallback: null
                 };
 
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
@@ -84,7 +88,6 @@
                                     { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
                                     { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
-
                                 serverfilterpromise: $q.all([
                                     this.vm.departments,
                                     this.vm.jobTitles,
@@ -124,7 +127,8 @@
                                 }),
                                 spinnerstatus: { active: false },
                                 datapager: this.equityHolderDatapager.bind(this),
-                                name: "Signature Documents"
+                                name: "Signature Documents",
+                                callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this)
                             }
                         }
                     });
@@ -189,7 +193,8 @@
                                     }),
                                 spinnerstatus: { active: false },
                                 datapager: this.grantDatapager.bind(this),
-                                name: "Signature Documents"
+                                name: "Signature Documents",
+                                callingDataPager: this.callingLinkedGrantDataPager.bind(this)
                             }
                         }
                     })
@@ -272,6 +277,10 @@
                 alert("release equity holders");
             }
 
+            private callingLinkedEquityHolderDataPager(fn: () => void) {
+                this.vm.callingLinkedEquityHolderDataPagerCallback = fn;
+            }
+
             private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentPackages.ILinkedGrantSummaryDto[]> {
                 this.vm.linkedGrants.spinnerstatus.active = true;
                 let promise = this.documentPackageService.getLinkedGrantSummaries(this.existingPackage.id, pageSize, pageNum,
@@ -327,7 +336,13 @@
             }
 
             private releaseSelectedGrants() {
+                this.vm.linkedGrants.spinnerstatus.active = true;
                 this.documentPackageService.releaseGrantEnvelopes(this.vm.package.id, this.vm.linkedGrants.selectedrows)
+                    .then(() => this.vm.callingLinkedGrantDataPagerCallback());
+            }
+
+            private callingLinkedGrantDataPager(fn: () => void) {
+                this.vm.callingLinkedGrantDataPagerCallback = fn;
             }
         }
     })();
