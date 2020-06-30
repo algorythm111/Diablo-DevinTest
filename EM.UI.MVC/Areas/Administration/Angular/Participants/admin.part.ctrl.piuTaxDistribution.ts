@@ -58,12 +58,14 @@
                                 direction: uiGridConstants.ASC
                             },
                             type: "date",
-                            cellFilter: "date:'MM/dd/yyyy'"
+                            cellFilter: "date:'MM/dd/yyyy'",
+                            enableColumnMenu: false
                         },
                         {
                             field: nameof<ITaxDistributionEntryDTO>("distributionAmount"),
                             displayName: "Distribution Amount",
-                            type: "number"
+                            type: "number",
+                            enableColumnMenu: false
                         }
                     ]
                 };
