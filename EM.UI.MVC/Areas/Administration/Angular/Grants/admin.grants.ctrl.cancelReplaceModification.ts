@@ -94,6 +94,11 @@
                 if (vm.newGrant.awardType !== "PIU") {
                     vm.newGrant.marketPriceAtAward = vm.newGrant.grantPrice;
                 }
+
+                if (vm.newGrant.awardType === "PIU" && !vm.newGrant.grantPrice) {
+                    vm.newGrant.grantPrice = 0;
+                }
+
                 vm.newGrant.id = vm.grantSvc.grant.id;
                 vm.grantsList = [vm.newGrant];
 
