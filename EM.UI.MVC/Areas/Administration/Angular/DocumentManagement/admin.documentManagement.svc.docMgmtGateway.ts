@@ -1,6 +1,8 @@
 ﻿namespace admin.documentManagement {
     export interface IDocumentManagementGateway {
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        updatePackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        getPackageTemplate: (packageId: number) => ng.IPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
@@ -18,6 +20,17 @@
                var apiResource = this.gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement/packages');
                 var postPromise = apiResource.set(docPackage).$promise;
                 return postPromise;
+            }
+
+            public updatePackage(packageId, docPackage) {
+                var apiResource = this.gatewaySvc.createPutWithMultipleFiles('/em/api/documentmanagement/packages');
+                var postPromise = apiResource.set(docPackage).$promise;
+                return postPromise;
+            }
+
+            public getPackageTemplate(packageId) {
+                var getPackageTemplateResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/template");
+                return getPackageTemplateResource.query().$promise;
             }
 
             public getParticipantListPromise(pageSize, pageNum, asOfDate, filters) {

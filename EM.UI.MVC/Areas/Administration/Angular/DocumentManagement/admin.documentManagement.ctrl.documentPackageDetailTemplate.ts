@@ -14,8 +14,10 @@
             "$localStorage",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             "setActions",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions)
+            "package",
+            "$q",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q) =>
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -44,8 +46,8 @@
                 participantListGridOptions: selectorDirectives.IGridOptions,
                 grantListGridOptions: selectorDirectives.IGridOptions,
                 planListGridOptions: selectorDirectives.IGridOptions
-
                 selectedRows: recipients.ILink[],
+                loading: boolean;
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -73,6 +75,7 @@
                 onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
                 clearLinks: () => void,
+                initiateExistingPackage: () => void,
             }
 
             constructor(private $scope: any,
@@ -88,7 +91,9 @@
                 $localStorage: any,
                 // docpackagesEnumDetailProvider is used by html
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
-                setActions: (actions: uic.types.ICallbackAction[]) => void) {
+                setActions: (actions: uic.types.ICallbackAction[]) => void,
+                private existingPackage: documentPackages.IPackageDto,
+                $q: ng.IQService) {
 
                 uiAlertsService.clearAlerts();
 
@@ -121,6 +126,7 @@
                     onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
                     deleteSelectedRows: this.deleteSelectedRows.bind(this),
                     clearLinks: this.clearLinks.bind(this),
+                    initiateExistingPackage: this.initiateExistingPackage.bind(this),
                 };
 
                 this.selection = {
@@ -225,6 +231,7 @@
                         ]
                     },
                     selectedRows: [],
+                    loading: true
                 }
 
                 this.vm.documentsSection.open = true;
@@ -278,6 +285,32 @@
                 });
 
                 setActions(this.vm.actionList);
+
+                if (existingPackage === null) {
+                    console.log("new package");
+                    this.vm.loading = false;
+                }
+                else {
+                    let packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
+                        .then(p => this.vm.package = p.data);
+
+                    $q.all([packagePromise])
+                        .finally(() => this.actions.initiateExistingPackage());
+                }
+
+            }
+
+            private initiateExistingPackage() {
+                this.vm.loading = false;
+                this.vm.hasSigners = true;
+                this.vm.package.packageType = "Signature";
+                if (this.vm.package.packageType === "Signature" && this.vm.package.recipients.length > 0) {
+                    this.vm.hasSigners = true;
+                }
+                if (this.vm.package.packageType === "Distribution") {
+
+                }
+                console.log(this.vm.package);
             }
 
             private deleteDocument(file) {
@@ -901,32 +934,62 @@
                     this.validationService.setFormDirty(activeForm);
                 }
                 else {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavingAlert();
-                    var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
-                    savePromise.then((result) => {
-                        if (result.successful) {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({
-                                type: "success",
-                                message: "Package created successfully."
-                            });
-                        } else {
-                            this.uiAlertsService.clearAlerts();
-                            for (var i = 0; i < result.errors.length; i++) {
-                                this.uiAlertsService.createErrorAlert(result.errors[i]);
-                            }
-                            return savePromise;
-                        }
-                    });
-                    savePromise.catch((err) => {
+                    if (this.vm.package.id !== null && this.vm.package.id !== 0) {
                         this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createErrorAlert(err);
-                    });
-                    savePromise.finally(() => {
-                        activeForm.$setPristine();
-                    });
-                    return savePromise;
+                        this.uiAlertsService.createSavingAlert();
+                        var updatePromise = this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
+                        updatePromise.then((result) => {
+                            if (result.successful) {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({
+                                    type: "success",
+                                    message: "Package updated successfully."
+                                });
+                            } else {
+                                this.uiAlertsService.clearAlerts();
+                                for (var i = 0; i < result.errors.length; i++) {
+                                    this.uiAlertsService.createErrorAlert(result.errors[i]);
+                                }
+                                return updatePromise;
+                            }
+                        });
+                        updatePromise.catch((err) => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(err);
+                        });
+                        updatePromise.finally(() => {
+                            activeForm.$setPristine();
+                        });
+                        return updatePromise;
+                    }
+                    else {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createSavingAlert();
+                        var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
+                        savePromise.then((result) => {
+                            if (result.successful) {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({
+                                    type: "success",
+                                    message: "Package created successfully."
+                                });
+                            } else {
+                                this.uiAlertsService.clearAlerts();
+                                for (var i = 0; i < result.errors.length; i++) {
+                                    this.uiAlertsService.createErrorAlert(result.errors[i]);
+                                }
+                                return savePromise;
+                            }
+                        });
+                        savePromise.catch((err) => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(err);
+                        });
+                        savePromise.finally(() => {
+                            activeForm.$setPristine();
+                        });
+                        return savePromise;
+                    }
                 }
             }
 

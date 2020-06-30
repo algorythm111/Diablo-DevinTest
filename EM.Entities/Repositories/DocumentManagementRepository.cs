@@ -455,6 +455,7 @@ namespace EM.Entities.Repositories
         }
 
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
+            Expression<Func<DyanamicPackageRecipientQuery,T>> dynSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolderSelector,
             Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,

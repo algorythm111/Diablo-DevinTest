@@ -13,4 +13,9 @@ namespace EM.BusinessLogic.Documents.Queries
         public DateTime? EnvelopeStatusLastModDateTime { get; set; }
         public int PackageRecipientId { get; set; }
     }
+
+    public class DyanamicPackageRecipientQuery: LinkedPackageRecipientQuery
+    {
+
+    }
 }

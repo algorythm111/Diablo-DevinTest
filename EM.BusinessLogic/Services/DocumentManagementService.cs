@@ -349,6 +349,52 @@ namespace EM.BusinessLogic.Services
             return this.CreateDto(package);
         }
 
+        public PackageDetailDTO GetPackageTemplate(int companyId, int packageId)
+        {
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            List<Document> documents =  _documentManagementRepository.GetDocuments(companyId, packageId);
+            List<RecipientQuery> packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1, null,
+                eqh => new RecipientQuery()
+                {
+                    AuthType = eqh.AuthType,
+                    RecipientRole = eqh.RecipientRole,
+                    RecipientType = eqh.RecipientType,
+                    Email = eqh.EquityHolder.Email,
+                    Cell = eqh.EquityHolder.HomeCellPhone,
+                    FistName = eqh.EquityHolder.FirstName,
+                    LastName = eqh.EquityHolder.LastName,
+                    RecipientIndex = eqh.RecipientIndex,
+                    SignOrder = eqh.SignOrder,
+                },
+                ccEqh => new RecipientQuery()
+                {
+                    AuthType = ccEqh.AuthType,
+                    RecipientRole = ccEqh.RecipientRole,
+                    RecipientType = ccEqh.RecipientType,
+                    Email = ccEqh.EquityHolder.Email,
+                    Cell = ccEqh.EquityHolder.HomeCellPhone,
+                    FistName = ccEqh.EquityHolder.FirstName,
+                    LastName = ccEqh.EquityHolder.LastName,
+                    RecipientIndex = ccEqh.RecipientIndex,
+                    SignOrder = ccEqh.SignOrder,
+                },
+                ccCi => new RecipientQuery()
+                {
+                    AuthType = ccCi.AuthType,
+                    RecipientRole = ccCi.RecipientRole,
+                    RecipientType = ccCi.RecipientType,
+                    Email = ccCi.ContactInfo.EmailAddress,
+                    Cell = ccCi.ContactInfo.CellPhone,
+                    FistName = ccCi.ContactInfo.FirstName,
+                    LastName = ccCi.ContactInfo.LastName,
+                    RecipientIndex = ccCi.RecipientIndex,
+                    SignOrder = ccCi.SignOrder,
+                },
+                q => q.OrderBy(d => d.RecipientIndex));
+            //usefilterand sort to order by
+            return CreatePackageDetailDto(package, documents,packageRecipients);
+        }
+
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
@@ -516,7 +562,7 @@ namespace EM.BusinessLogic.Services
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
-            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,null,
                 eqh => new RecipientQuery()
                 {
                     AuthType = eqh.AuthType,
@@ -863,6 +909,56 @@ namespace EM.BusinessLogic.Services
             };
         }
 
+        private PackageDetailDTO CreatePackageDetailDto(PackageDtoQuery package, List<Document> documents, List<RecipientQuery> packageRecipients)
+        {
+            var packageDetailDto = new PackageDetailDTO()
+            {
+                CompanyId = package.CompanyId,
+                Description = package.Description,
+                EffectiveDate = package.EffectiveDate,
+                Id = package.Id,
+                LastModDateTime = package.LastModDateTime,
+                LastModUserId = package.LastModUserId,
+                Name = package.Name,
+                PackageType = "",
+                PublicToParticipantPortal = package.PublicToParticipantPortal,
+                Status = ""
+           };
+
+            packageDetailDto.Documents = documents.Select(d => new DocumentDTO()
+            {
+                CategoryId = d.CategoryId,
+                //ContentLength = (int)d.ContentLength,
+                ContentType = d.ContentType,
+                Data = d.Data,
+                Description = d.Description,
+                DocumentIndex = d.DocumentIndex,
+                FileName = d.FileName,
+                //Id = d.Id,
+                Name = d.Name,
+                UseMergeTags = d.UseMergeTags
+            }).ToList();
+
+            packageDetailDto.Recipients = packageRecipients.Select(r => new RecipientDTO()
+            {
+                Authentication = "",
+                DynamicType = "",
+                Email = r.Email,
+                EntityId = 0,
+                FirstName = r.FistName,
+                Id = 0,
+                LastName = r.LastName,
+                Links = null,
+                Phone = "",
+                RecipientIndex = (ushort)r.RecipientIndex,
+                Role = "",
+                SignOrder = (ushort)r.SignOrder,
+                Type = ""
+            }).ToList();
+
+           return packageDetailDto;
+        }
+
         private (DateTime start, DateTime end) ParseDateFilter(List<string> filterVals)
         {
             string startStr = filterVals.ElementAtOrDefault(0);
@@ -1178,6 +1274,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetPackageRecipients(companyId, packageId,
                  1,
                  1,
+                 null,
                  eqh => new RecipientQuery()
                  {
                      AuthType = eqh.AuthType,
