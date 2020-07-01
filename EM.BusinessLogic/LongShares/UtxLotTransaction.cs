@@ -24,6 +24,6 @@ namespace EM.BusinessLogic.LongShares
         public decimal? CostBasis { get; set; }
         public DateTime TransactionDate { get; set; }
         public DateTime? DisqualifyingDispositionBeforeDate { get; set; }
-        public bool IsDisqualifyingDisposition { get; set; }
+        public bool? IsDisqualifyingDisposition { get; set; }
     }
 }

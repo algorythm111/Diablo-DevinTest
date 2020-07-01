@@ -382,8 +382,8 @@
             const initializeCancellationDetails = () => {
                 if (!angular.isUndefined(this.grantService.grant.cancellations) && this.grantService.grant.cancellations.length > 0) {
 
-                    const isRepurchase = this.grantService.grant.repurchases && this.grantService.grant.repurchases.length > 0;
-                    const maxRepurchaseDate = new Date(Math.max(...this.grantService.grant.repurchases.map(repurchase => new Date(repurchase.repurchasedate))));
+                    const isRepurchase = (this.grantService.grant.repurchases && this.grantService.grant.repurchases.length > 0) || false;
+                    const maxRepurchaseDate = isRepurchase ? new Date(Math.max(...this.grantService.grant.repurchases.map(repurchase => new Date(repurchase.repurchasedate)))) : null;
 
                     if (this.baseType() === this.constants.baseGrantType.award) {
                         this.grantService.grant.cancellations.forEach(item => {
