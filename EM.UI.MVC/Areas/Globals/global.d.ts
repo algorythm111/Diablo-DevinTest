@@ -40,3 +40,17 @@ interface IUIGridConstants {
     ASC: string;
     DESC: string;
 }
+
+interface ISaveResult {
+    successful: boolean;
+    errors: string[];
+    messages: string[];
+    warnings: string[];
+    recordsChanged: number;
+    createdIds: number[];
+}
+
+interface ISaveResultOfT<T> extends ISaveResult {
+    value: T;
+}
+

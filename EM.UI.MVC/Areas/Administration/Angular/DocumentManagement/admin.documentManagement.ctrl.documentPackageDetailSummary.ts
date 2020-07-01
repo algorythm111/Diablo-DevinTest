@@ -8,9 +8,9 @@
             "$q",
             "admin.part.services.enumProvider",
             "admin.documentManagement.documentEnvelopes.enumProvider",
-            "uiGridConstants",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiGridConstants) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiGridConstants)
+            "uiAlertsService",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService)
         ]);
 
         class DocumentPackageDetailSummaryController implements ng.IController {
@@ -37,7 +37,7 @@
                 $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
-                uiGridConstants: IUIGridConstants,
+                private alertService: IUiAlertsService
             ) {
 
                 setActions([]);
@@ -274,7 +274,18 @@
             }
 
             private releaseSelectedEquityHolders() {
-                alert("release equity holders");
+                this.vm.linkedEquityHolder.spinnerstatus.active = true;
+                this.documentPackageService.releaseEquityHolderEnvelopes(this.vm.package.id, this.vm.linkedEquityHolder.selectedrows)
+                    .then(r => {
+                        this.vm.callingLinkedEquityHolderDataPagerCallback();
+                        r.messages.forEach(m => {
+                            this.alertService.addNewAlert({
+                                message: m,
+                                type: "success",
+                            });
+                        })
+                    })
+                    .catch(() => this.vm.linkedGrants.spinnerstatus.active = false);
             }
 
             private callingLinkedEquityHolderDataPager(fn: () => void) {
@@ -338,7 +349,16 @@
             private releaseSelectedGrants() {
                 this.vm.linkedGrants.spinnerstatus.active = true;
                 this.documentPackageService.releaseGrantEnvelopes(this.vm.package.id, this.vm.linkedGrants.selectedrows)
-                    .then(() => this.vm.callingLinkedGrantDataPagerCallback());
+                    .then(r => {
+                        this.vm.callingLinkedGrantDataPagerCallback();
+                        r.messages.forEach(m => {
+                            this.alertService.addNewAlert({
+                                message: m,
+                                type: "success",
+                            });
+                        })
+                    })
+                    .catch(() => this.vm.linkedGrants.spinnerstatus.active = false);
             }
 
             private callingLinkedGrantDataPager(fn: () => void) {

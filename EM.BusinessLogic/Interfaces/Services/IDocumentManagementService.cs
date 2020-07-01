@@ -45,5 +45,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedAwardDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int packageId, List<LinkedAwardDTO> linkedAwards);
+        ISaveResult ReleaseEquityHolderEnvelopes(int companyID, int userID, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
     }
 }

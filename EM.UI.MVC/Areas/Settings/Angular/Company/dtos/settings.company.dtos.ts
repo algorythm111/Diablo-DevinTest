@@ -17,10 +17,6 @@
         authTypeDetails: IEnumDetail<admin.documentManagement.recipients.AuthenticationType>;
     }
 
-    export interface ISaveResultOfT<T> {
-        value: T;
-    }
-
     export interface ICompanyContactFilter {
         displayName: string[];
         equityHolderCode: string[];

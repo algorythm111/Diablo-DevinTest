@@ -69,7 +69,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/summary")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
-        public HttpResponseMessage GetPackages(int id)
+        public HttpResponseMessage GetPackageSummary(int id)
         {
             PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(package);
@@ -106,11 +106,12 @@ namespace EM.Services.Controllers
         }
 
         [HttpPost]
-        [Route("packages/releaseequityholders")]
+        [Route("packages/{id:int}/releaseequityholders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        public HttpResponseMessage ReleaseEquityholders(List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
+        public HttpResponseMessage ReleaseEquityholders(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
         {
-            return null;
+            ISaveResult saveResult = _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, id, linkedEquityHolderEnvelopeDTOs);
+            return Request.CreateResponse(saveResult);
         }
 
         [HttpPost]
