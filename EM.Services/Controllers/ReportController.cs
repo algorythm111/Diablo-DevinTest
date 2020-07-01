@@ -539,10 +539,10 @@ namespace EM.Services.Controllers
             #endregion
         }
         /// <summary>
-        /// 
+        /// Cancel batch report job
         /// </summary>
         /// <param name="batchId"></param>
-        /// <returns></returns>
+        /// <returns>HttpResponseMessage</returns>
         [Route("batch/CancelReport")]
         [HttpPost]
         [ResponseType(typeof(ReportPoolingResultDTO))]

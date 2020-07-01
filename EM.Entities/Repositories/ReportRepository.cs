@@ -1155,7 +1155,7 @@ namespace EM.Entities.Repositories
         /// Cancel batch report job
         /// </summary>
         /// <param name="batchReportJobId"></param>
-        /// <returns></returns>
+        /// <returns>SaveResult</returns>
         public ISaveResult CancelBatchReportJob(int batchReportJobId)
         {
             var result = new SaveResult();            
