@@ -2248,6 +2248,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PONETSHARES = pc.PONetShares ? "Y" : "N";
             entity.PPT_PC_PONETSHAREVALUES = pc.PONetShareValues ? "Y" : "N";
             entity.PPT_PC_POSHARESWTHELDFTAXES = pc.POSharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PC_POEARNABLESHARES = pc.POEarnableShares ? "Y" : "N";
             // cash dividends
             entity.PPT_PC_DIDIVID = pc.DIDivId ? "Y" : "N";
             entity.PPT_PC_DITRANSACTIONID = pc.DITransactionId ? "Y" : "N";
@@ -2572,6 +2573,7 @@ namespace EM.Entities.Repositories
                 PONetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PONetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POSHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 // Holdings
                 HDAcquiredDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDACQUIREDDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDSource = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDSOURCE, "Y", StringComparison.InvariantCultureIgnoreCase),
