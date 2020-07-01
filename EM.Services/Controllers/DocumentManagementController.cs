@@ -30,6 +30,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("documentmanagement")]
     public class DocumentManagementController : BaseController
     {
+        private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementService _documentManagementService;
 
         /// <summary>
@@ -154,24 +155,19 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("webhook")]
-        //public async Task<HttpResponseMessage> EnvelopeStatusWebhook(string signature)
         public HttpResponseMessage EnvelopeStatusWebhook(string signature)
         {
+            //secrete: B65316474157429B847F46F56F2CE851
             try
             {
-                (List<EnvelopeEvent> pageData, int totalCount) = _documentManagementService.GetEnvelopeEvents(
-                   SessionVars.CompanyID,
-                   12345,
-                   100,
-                   0,
-                   JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(""),
-                   JsonConvert.DeserializeObject<SortDTO>(""));
-
-                var dto = Mapper.Map<List<EnvelopeEventDTO>>(pageData);
+                signature = string.IsNullOrWhiteSpace(signature) ? "null" : $"\"{signature}\"";
+                string requestInfo = $"{{\"signature\": {signature},\"body\": {Request?.Content?.ReadAsStringAsync()?.Result ?? "null"}}}";
+                System.IO.Directory.CreateDirectory(@"C:\Logs\Webhook\");
+                System.IO.File.WriteAllText($@"C:\Logs\Webhook\{System.DateTime.Now:yyyyMMddHHmmssfffffff}_Request.json", requestInfo);
             }
             catch (Exception ex)
             {
-                var a = ex.Message;
+                _log.Error(ex?.GetType()?.Name ?? "null", ex);
             }
             return Request.CreateResponse(System.Net.HttpStatusCode.OK);
         }

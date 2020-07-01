@@ -8,7 +8,7 @@ namespace EM.Entities.Documents
         public string EXTERNALID { get; set; }
         public decimal DOCUMENTENVELOPEID { get; set; }
         public decimal DOCID { get; set; }
-        public decimal ORDINAL { get; set; }
+        public decimal DOCUMENTINDEX { get; set; }
         public decimal? SIGNEDDOCID { get; set; }
         public decimal? CERTIFICATEDOCID { get; set; }
 

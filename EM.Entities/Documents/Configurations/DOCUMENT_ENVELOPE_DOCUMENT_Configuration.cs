@@ -17,7 +17,7 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.DOCUMENTENVELOPEDOCUMENTID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTENVELOPEID).HasPrecision(38, 0);
             Property(x => x.EXTERNALID).IsUnicode(false).HasMaxLength(64);
-            Property(x => x.ORDINAL).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTINDEX).HasPrecision(38, 0);
             Property(x => x.SIGNEDDOCID).HasPrecision(38, 0);
         }
     }
