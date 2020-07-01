@@ -25,4 +25,9 @@
 			params?: any,
 			callback?: (bool) => void) => void;
 	}
+
+    
+	export interface IUiMessageProvider {
+        ActiveLotsWarning: string;
+    }
 }
