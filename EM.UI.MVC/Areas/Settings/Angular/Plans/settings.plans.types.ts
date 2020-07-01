@@ -180,6 +180,7 @@
         interestRate?: number;
         termMonths?: number;
         generatedStockCertLink: boolean;
+        defaultLongShareSecurity: boolean;
         generalBasis: string;
         sequenceNumber: number;
         displaySecurityName: string;

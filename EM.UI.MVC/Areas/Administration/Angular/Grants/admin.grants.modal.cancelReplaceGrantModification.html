@@ -99,7 +99,7 @@
                 <div class="form-group">
                     <label class="form-label" for="newGrantType">NEW GRANT TYPE</label>
                     <select class="form-control input-sm" id="newGrantType" name="newGrantType" element-modifier="inputValModifier" ng-model="ctrl.newGrant.awardType" required="required"
-                            ng-options="option for option in ctrl.grantSvc.awardOptions.grantTypes" ng-change="ctrl.newGrant.newGrantUseBankingModel = null"></select>
+                            ng-options="option for option in ctrl.grantSvc.awardOptions.grantTypes" ng-change="ctrl.grantTypeUpdate()"></select>
                 </div>
             </div>
             <div class="col-sm-4">
@@ -155,6 +155,16 @@
                     <select name="vestingTemplate" ng-model="ctrl.newGrant.vestingTemplateId" class="form-control input-sm" ng-required="!ctrl.newGrant.useOriginalVestingSchedule" element-modifier="inputValModifier"
                             ng-disabled="ctrl.newGrant.useOriginalVestingSchedule"
                             ng-options="item.id * 1 as item.scheduleName for item in ctrl.grantSvc.awardOptions.singleSegmentVestingTemplates | orderBy: 'value'" id="vestingTemplate">
+                        <option value=""></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-if="ctrl.newGrant.awardType === 'PIU'">
+                <div class="form form-group">
+                    <label class="control-label" for="vestingType">VESTING TYPE</label>
+                    <select name="vestingType" ng-model="ctrl.newGrant.piuVestingType" class="form-control input-sm" ng-required="ctrl.newGrant.awardType === 'PIU'" element-modifier="inputValModifier"
+                            ng-options="item as item for item in ctrl.grantSvc.awardOptions.piuVestingTypes" id="vestingType">
                         <option value=""></option>
                     </select>
                 </div>
@@ -222,7 +232,7 @@
             </div>
         </div>
 
-        <div class="row" ng-if="['PSS', 'CPSU', 'PSU'].indexOf(ctrl.newGrant.awardType) >= 0">
+        <div class="row" ng-if="['PSS', 'CPSU', 'PSU'].indexOf(ctrl.newGrant.awardType) >= 0 || (ctrl.newGrant.awardType === 'PIU' && ctrl.newGrant.piuVestingType === 'Performance Based')">
 
             <div class="col-sm-4">
                 <div class="form form-group">
@@ -296,7 +306,7 @@
                            required="required" ng-model="ctrl.newGrant.sharesGranted" step="{{ctrl.newGrant.planShareStep}}" min="{{ctrl.newGrant.planShareMin}}" />
                 </div>
             </div>
-            <div class="col-sm-4">
+            <div class="col-sm-4" ng-if="ctrl.newGrant.awardType !== 'PIU'">
                 <div class="form-group">
                     <label class="form-label" for="newGrantPrice">NEW GRANT PRICE/FMV AT GRANT</label>
                     <div class="input-group">
@@ -308,9 +318,29 @@
                             <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
                         </span>
                     </div>
-
                 </div>
-
+            </div>
+            <div class="col-sm-4" ng-if="ctrl.newGrant.awardType === 'PIU'">
+                <div class="form-group">
+                    <label class="form-label" for="newGrantPrice">NEW FMV AT GRANT</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.marketPriceAtAward" required step="0.000001" min="0.000001" />
+                        <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.getPrice()">
+                            <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
+                        </span>
+                        <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">
+                            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4" ng-if="ctrl.newGrant.awardType === 'PIU'">
+                <div class="form-group">
+                    <label class="form-label" for="newGrantPrice">NEW GRANT PRICE</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.grantPrice" step="0.000001" min="0"/>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -359,6 +389,13 @@
                                  selected-header="options selected" multiple="true"
                                  enable-filter="true" filter-placeholder="Filter..">
                     </multiselect>
+                </div>
+            </div>
+            <div class="col-sm-4" ng-if="ctrl.newGrant.awardType === 'PIU'">
+                <div class="form form-group">
+                    <label class="control-label" for="accountingMethod">ACCOUNTING METHOD</label>
+                    <select class="form-control input-sm" id="accountingMethod" ng-model="ctrl.newGrant.employeeAwardAccountingMethod"
+                            ng-options="item as item for item in ctrl.employeeAwardAccountingMethods"></select>
                 </div>
             </div>
         </div>

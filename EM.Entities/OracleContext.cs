@@ -372,6 +372,7 @@ namespace EM.Entities
         public DbSet<EMS_AWARDTYPE_TRNXTYPE> EMS_AWARDTYPE_TRNXTYPES { get; set; }
         public DbSet<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHODS { get; set; }
         public DbSet<EMS_RS_AWARD_CANCELLATION> EMS_RS_AWARD_CANCELLATIONS { get; set; }
+        public DbSet<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASES { get; set; }
         public DbSet<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
         public DbSet<EMS_ISO_DD> EMS_ISO_DD { get; set; }
         public DbSet<EMS_LOAN> EMS_LOANS { get; set; }
@@ -485,6 +486,7 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_DOCUMENT_CNTR> EMS_PARTICIPANT_DOCUMENT_CNTR { get; set; }
         public DbSet<EMS_EQUITYHOLDER_YTD_COMP> EMS_EQUITYHOLDER_YTD_COMP { get; set; }
         public DbSet<EMS_OPTIONEE_USER_CODES> EMS_OPTIONEE_USER_CODES { get; set; }
+        public DbSet<EMS_EQH_TAX_DISTRIBUTION> EMS_EQH_TAX_DISTRIBUTIONS { get; set; }
 
 
         // espp
@@ -1091,6 +1093,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_YTD_COMP_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTIONEE_USER_CODES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQH_TAX_DISTRIBUTION_Configuration());
 
 
             // espp
@@ -1325,6 +1328,11 @@ namespace EM.Entities
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
+        }
+
+        public ISequence GetSequence(string sequenceName)
+        {
+            return new Sequence(this, sequenceName);
         }
     }
 }

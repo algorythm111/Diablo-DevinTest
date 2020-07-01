@@ -68,6 +68,18 @@ namespace EM.Entities.Repositories
             _planRoundingProvider = planRoundingProvider;
         }
 
+        /// <summary>
+        /// If an exercise was created by a role in this collection then lot creation is allowed.
+        /// </summary>
+        public static HashSet<RoleEnum> RolesAllowedForLotCreation { get; } =
+            new HashSet<RoleEnum>
+            {
+                RoleEnum.Advisor,
+                RoleEnum.Broker_CSR,
+                RoleEnum.Employee,
+                RoleEnum.NewAdvisor
+            };
+
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
             DateTime searchEnd)
         {
@@ -111,9 +123,10 @@ namespace EM.Entities.Repositories
             var exercisesAndEvents = new List<ExerciseAndEvent>();
             var exercises = QueryExerciseEntities(companyId, filters);
             var events = QueryRSEventsEntities(companyId, filters);
+            var piuRepurchase = QueryPiuRepurchaseEventsEntities(companyId, filters);
             var entities = sortDescending
-                ? events.Union(exercises).OrderByDescending(GetSortExpression(sortColumn))
-                : events.Union(exercises).OrderBy(GetSortExpression(sortColumn));
+                ? piuRepurchase.Union(events).Union(exercises).OrderByDescending(GetSortExpression(sortColumn))
+                : piuRepurchase.Union(events).Union(exercises).OrderBy(GetSortExpression(sortColumn));
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             var transactionTranslator = new TransactionEnumTranslator();
             var exerciseTranslator = new ExerciseEnumTranslator();
@@ -264,6 +277,48 @@ namespace EM.Entities.Repositories
                     });
             return entities;
 
+        }
+
+        private IQueryable<ExerciseAndEvent> QueryPiuRepurchaseEventsEntities(int companyId, Dictionary<string, List<string>> filters)
+        {
+            var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
+            predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildPiuRepurchaseEventFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+            var entities = context.EMS_STOCK_REPURCHASES.AsExpandable().Where(predicate).Select(e => new ExerciseAndEvent
+                {
+                 Id = (int)e.ID,
+                        SequenceNumber = null,
+                        ClientSequenceNumber = null,
+                        TransactionReferenceId = null,
+                        EquityHolder = new EquityHolder
+                        {
+                            EquityHolderId = (int)e.EMS_RS_AWARD.EQUITYHOLDERID.Value,
+                            EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
+                            FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
+                            MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
+                            LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.LASTNAME),
+                            OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.OWNERNAME),
+                        },
+                        GrantNumber = e.EMS_RS_AWARD.AWARDNUMBER,
+                        GrantDate = e.EMS_RS_AWARD.AWARDDATE,
+                        GrantPrice = e.EMS_RS_AWARD.GRANTPRICE,
+                        SharesGranted = e.EMS_RS_AWARD.SHARESORUNITSISSUED,
+                        TransactionTypeString = "PIU Repurchase",
+                        ExerciseStatusString = null,
+                        EventDate = e.REPURCHASEDATE,
+                        EventShares = e.SHARESREPURCHASED,
+                        AwardTypeString = e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
+                        IsEvent = true,
+                        GrantId = e.EMS_RS_AWARD.RSAWARDID,
+                        HasLongSharesLots = false,
+                        HasCreatedLongSharesLots = false,
+                        IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P"
+                });
+            return entities;
         }
 
         private Expression<Func<ExerciseAndEvent, object>> GetSortExpression(string sortCol)
@@ -1654,6 +1709,133 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault().Value;
         }
 
+        public int GetPiuRepurchaseEventCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
+            predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildPiuRepurchaseEventFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+            var count = context.EMS_STOCK_REPURCHASES.AsExpandable().Where(predicate).Count();
+            return count;
+        }
+
+        private Expression<Func<EMS_STOCK_REPURCHASE, bool>> BuildPiuRepurchaseEventFilterPredicate(Dictionary<string, List<string>> filters)
+        {
+            var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
+            var awardTrans = new AwardEnumTranslator();
+            var transTrans = new TransactionEnumTranslator();
+            // in case of sequence number or client sequence number we just return false because these are just for exercises
+            if (filters.ContainsKey("sequenceNumber") || filters.ContainsKey("clientSequenceNumber"))
+            {
+                predicate = predicate.And(x => x.ID == -1);
+            }
+            if (filters.ContainsKey("transactionReferenceId") && filters["transactionReferenceId"].Count > 0)
+            {
+                predicate = predicate.And(x => x.ID == -1);
+            }
+            if (filters.ContainsKey("exerciseStatus") && filters["exerciseStatus"].Count > 0)
+            {
+                predicate = predicate.And(x => x.ID == -1);
+            }
+
+            if (filters.ContainsKey("id") && filters["id"].Count > 0)
+            {
+                var searchItems = filters["id"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.ID));
+            }
+            if (filters.ContainsKey("equityHolderId") && filters["equityHolderId"].Count > 0)
+            {
+                var searchItems = filters["equityHolderId"].Select(x => x.ToDecimal()).ToList();
+                predicate =
+                    predicate.And(x => searchItems.Contains(x.EMS_RS_AWARD.EQUITYHOLDERID.Value));
+            }
+
+            if (filters.ContainsKey("grantId") && filters["grantId"].Count > 0)
+            {
+                var searchItems = filters["grantId"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.RSAWARDID));
+            }
+            if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
+            {
+                var searchItem = filters["equityHolder.displayName"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+            }
+            if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
+            {
+                var searchItem = filters["equityHolder.equityHolderCode"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem));
+            }
+            //grant/award number is modified with prefix and suffix
+            if (filters.ContainsKey("grantNumber") && filters["grantNumber"].Count > 0)
+            {
+                var searchItem = filters["grantNumber"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.AWARDNUMBER.ToLower().Contains(searchItem));
+            }
+            if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
+            {
+                var searchItems = filters["awardType"].ToList();
+                var codes = new List<string>();
+                foreach (var item in searchItems)
+                {
+                    var code = awardTrans.TranslateAwardType(item.GetValueFromDescription<AwardType>(), "");
+                    codes.Add(code);
+                }
+                predicate = predicate.And(x => codes.Contains(x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE));
+            }
+            if (filters.ContainsKey("grantDate") && filters["grantDate"].Count == 2)
+            {
+                var startDate = filters["grantDate"][0].ToDateTime();
+                var endDate = filters["grantDate"][1].ToDateTime();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.AWARDDATE >= startDate && x.EMS_RS_AWARD.AWARDDATE <= endDate);
+            }
+            if (filters.ContainsKey("grantPrice") && filters["grantPrice"].Count > 0)
+            {
+                var searchItem = filters["grantPrice"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.GRANTPRICE == searchItem);
+            }
+            if (filters.ContainsKey("eventShares") && filters["eventShares"].Count > 0)
+            {
+                var searchItem = filters["eventShares"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.SHARESREPURCHASED == searchItem);
+            }
+            if (filters.ContainsKey("transactionType") && filters["transactionType"].Count > 0)
+            {
+                var searchItems = filters["transactionType"].ToList();
+                var codes = new List<string>();
+                foreach (var item in searchItems)
+                {
+                    var code = transTrans.TranslateTransactionType(item.GetValueFromDescription<TransactionType>(), true, "EMS_STOCK_REPURCHASE");
+                    codes.Add(code);
+                }
+                predicate = predicate.And(x => codes.Contains("PIU Repurchase"));
+            }
+            if (filters.ContainsKey("eventDate") && filters["eventDate"].Count == 2)
+            {
+                var startDate = filters["eventDate"][0].ToDateTime();
+                var endDate = filters["eventDate"][1].ToDateTime();
+                predicate = predicate.And(x => x.REPURCHASEDATE >= startDate && x.REPURCHASEDATE <= endDate);
+            }
+            if (filters.ContainsKey("sharesExercised") && filters["sharesExercised"].Count > 0)
+            {
+                predicate = predicate.And(x => x.ID == -1);
+            }
+            if (filters.ContainsKey("sharesGranted") && filters["sharesGranted"].Count > 0)
+            {
+                var searchItem = filters["sharesGranted"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.SHARESORUNITSISSUED == searchItem);
+            }
+            if (filters.ContainsKey("sharesDistributed") && filters["sharesDistributed"].Count > 0)
+            {
+                predicate = predicate.And(x => x.ID == -1);
+            }
+
+
+            return predicate;
+        }
+
         private ISaveResult PersistSecurityIssuance(int companyId, SecurityTransaction securityTransaction)
         {
             var result = new SaveResult();
@@ -2368,14 +2550,18 @@ namespace EM.Entities.Repositories
                         x.SHARESSWAPTOTAL,
                         Residual = OracleFunctions.F_WRAP_EXER_RESIDUAL_AMOUNT(x.EXERCISEID),
 
-
                         x.SARVALUE,
                         x.SARAPPRECIATIONSHARES,
-                        NetProceeds=OracleFunctions.F_WRAP_PKG_EXER_NET_PROCEEDS(x.EXERCISEID),
+                        NetProceeds = OracleFunctions.F_WRAP_PKG_EXER_NET_PROCEEDS(x.EXERCISEID),
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
-                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
+                        CreatedByRoleId = (decimal?)x.EMS_EXERCISE_ACTION
+                            .Where(ea => "CREATED".Equals(ea.EMS_EXERCISE_ACTION_TYPE.ACTIONCODE.ToUpper()))
+                            .Select(ea => ea.ROLEID)
+                            .FirstOrDefault()
                     })
                 .Sort(sortColumn, sortDescending);
+
             var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
 
             var exercises = new List<OptionExercise>();
@@ -2384,6 +2570,7 @@ namespace EM.Entities.Repositories
             var awardTranslator = new AwardEnumTranslator();
             var taxTranslator = new TaxEnumTranslator();
             var transTranslator = new TransactionEnumTranslator();
+
             foreach (var entity in materializedEntities)
             {
                 var exer = new OptionExercise();
@@ -2608,6 +2795,9 @@ namespace EM.Entities.Repositories
                 exer.SharesSwapTotal = entity.SHARESSWAPTOTAL;
 
                 exer.Residual = entity.Residual;
+
+                exer.RoleAllowedToCreateLots = entity.CreatedByRoleId.HasValue && entity.CreatedByRoleId.Value > 0 &&
+                    RolesAllowedForLotCreation.Contains((RoleEnum)entity.CreatedByRoleId);
 
                 exercises.Add(exer);
             }
@@ -2948,7 +3138,8 @@ namespace EM.Entities.Repositories
                     AwardNumber = x.EMS_RS_AWARD.AWARDNUMBER,
                     GrantDate = x.EMS_RS_AWARD.AWARDDATE,
                     AwardType = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
-                    GrantPrice = x.EMS_RS_AWARD.MARKETPRICEATAWARD,
+                    MarketPriceAtAward = x.EMS_RS_AWARD.MARKETPRICEATAWARD,
+                    GrantPrice = x.EMS_RS_AWARD.GRANTPRICE,
                     SharesGranted = x.EMS_RS_AWARD.SHARESORUNITSISSUED,
                     PerfAwardType = x.EMS_RS_AWARD.PERFAWARDTYPEID,
                     IsAuto = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.EMS_RS_AWARD.PERFSCHEDULEID).Max(y => y.AUTOGENERATED),
@@ -3011,7 +3202,8 @@ namespace EM.Entities.Repositories
                 }
                 evt.RestrictedAward.AwardNumber = entity.Award.AwardNumber;
                 evt.RestrictedAward.GrantDate = entity.Award.GrantDate.Value.Date;
-                evt.RestrictedAward.MarketPriceAtAward = entity.Award.GrantPrice ?? 0;
+                evt.RestrictedAward.MarketPriceAtAward = entity.Award.MarketPriceAtAward ?? 0;
+                evt.RestrictedAward.GrantPrice = entity.Award.GrantPrice ?? 0;
                 evt.RestrictedAward.SharesGranted = entity.Award.SharesGranted ?? 0;
 
                 if (pageSize == 1)

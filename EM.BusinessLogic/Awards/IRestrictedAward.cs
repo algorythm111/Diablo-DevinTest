@@ -28,6 +28,7 @@ namespace EM.BusinessLogic.Awards
         decimal VestedAndReleasedShares { get; }
         List<RestrictedAwardCancellation> Cancellations { get; set; }
         List<CancellationSegment> CombinedCancellations { get; }
+        List<RestrictedAwardRepurchase> Repurchases { get; set; }
         decimal? OriginalSharesAwarded { get; set; }
         decimal UnvestedShares { get; }
         decimal GrantPrice { get; set; }

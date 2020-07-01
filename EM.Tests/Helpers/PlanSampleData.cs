@@ -429,7 +429,7 @@ namespace EM.Tests.Helpers
                             RoundingCategory = RoundingCategory.ShareCalculation,
                             RoundingPurpose = "Performance - Cancelled Shares",
                             RoundingResidualTreatment = RoundingResidualTreatment.Ignore,
-                            RoundingRule =RoundingRule.Down
+                            RoundingRule = RoundingRule.Down
                         },
                         new EM.BusinessLogic.Plans.RoundingRuleDefinition
                         {
@@ -520,7 +520,7 @@ namespace EM.Tests.Helpers
                     },
                     CertificatePrefix = "SPT",
                     ClientSecurityId = "SPTA",
-                    ConversionPrice = 0m, 
+                    ConversionPrice = 0m,
                     ConversionShares = 1m,
                     CurrentAuthorizedShares = 500000000m,
                     CurrentDividendAmount = 0m,
@@ -528,6 +528,7 @@ namespace EM.Tests.Helpers
                     DateCreated = new DateTime(2013, 12, 12),
                     GeneralBasis = GeneralBasis.Close,
                     GeneratedStockCertLink = false,
+                    DefaultLongShareSecurity = false,
                     Id = 65635,
                     IncludeInBrokerInterface = false,
                     InterestRate = 0m,

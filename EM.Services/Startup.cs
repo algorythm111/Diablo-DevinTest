@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.BackgroundJobs;
+﻿using Certent.EM.DocumentManagement.Abstractions;
+using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
@@ -33,11 +35,14 @@ using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
 using log4net;
 using log4net.Core;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
 using Owin;
+using Polly;
 using Snork.FluentNHibernateTools;
 using System;
 using System.Collections.Generic;
@@ -330,6 +335,33 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+
+            //Add .Net Core Style Configuration
+            collection.AddScoped(isp =>
+            {
+                var sectionHashtable = ConfigurationManager.GetSection("coreStyleConfiguration") as System.Collections.Hashtable;
+                var keyValues = sectionHashtable.Cast<System.Collections.DictionaryEntry>().Select(x => new KeyValuePair<string, string>(x.Key.ToString(), x.Value.ToString()));
+                return new Microsoft.Extensions.Configuration.ConfigurationBuilder().AddInMemoryCollection(keyValues).Build();
+            });
+
+            //Document Management Library (for vendor interaction)
+            collection.AddScoped(isp =>
+            {
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("ESignGenieClientOptions").Get<ESignGenieClientOptions>());
+            });
+            collection.AddScoped(isp =>
+            {
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("EnvelopeServiceOptions").Get<EnvelopeServiceOptions>());
+            });
+            collection.AddMemoryCache();
+            collection.AddHttpClient<IESignGenieClient, ESignGenieClient>()
+                .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
+                {
+                    TimeSpan.FromSeconds(2),
+                    TimeSpan.FromSeconds(4),
+                    TimeSpan.FromSeconds(8)
+                }));
+            collection.AddScoped<IEnvelopeService, EnvelopeService>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

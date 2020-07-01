@@ -265,5 +265,6 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_RS_DTA_BALANCE> EMS_RS_DTA_BALANCE { get; set; }
 
         public virtual ICollection<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHOD { get; set; }
+        public virtual ICollection<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASE { get; set; }
     }
 }

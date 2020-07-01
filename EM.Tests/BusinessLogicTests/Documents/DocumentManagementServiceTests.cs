@@ -1,29 +1,30 @@
-﻿//using AutoMapper.Mappers;
-//using EM.BusinessLogic.Awards.Enums;
-//using EM.BusinessLogic.Awards.Queries;
-//using EM.BusinessLogic.CompanyContacts.Queries;
-//using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
-//using EM.BusinessLogic.Documents.Enums;
-//using EM.BusinessLogic.Documents.Envelopes;
-//using EM.BusinessLogic.Documents.Queries;
-//using EM.BusinessLogic.Equityholders.Enums;
-//using EM.BusinessLogic.Equityholders.Queries;
-//using EM.BusinessLogic.Interfaces.Persistence;
-//using EM.BusinessLogic.Interfaces.Translators;
-//using EM.BusinessLogic.Services;
-//using EM.DTO.Common;
-//using EM.DTO.Documents;
-//using EM.Entities.Helpers;
-//using EM.Utilities.Extensions;
-//using FluentAssertions;
-//using Newtonsoft.Json;
-//using NSubstitute;
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Linq.Expressions;
-//using Xunit;
-//using Xunit.Abstractions;
+﻿using AutoMapper.Mappers;
+using Certent.EM.DocumentManagement.Abstractions;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.CompanyContacts.Queries;
+using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
+using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Documents.Queries;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Equityholders.Queries;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Services;
+using EM.DTO.Common;
+using EM.DTO.Documents;
+using EM.Entities.Helpers;
+using EM.Utilities.Extensions;
+using FluentAssertions;
+using Newtonsoft.Json;
+using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using Xunit;
+using Xunit.Abstractions;
 
 //namespace EM.Tests.BusinessLogicTests.Documents
 //{
@@ -4835,30 +4836,32 @@
 //            }
 //        }
 
-//        private static DocumentManagementService CreateUUT(IDocumentManagementRepository documentManagementRepository = null,
-//            IDistributionPackageCreateValidator distributionCreateValidator = null,
-//            IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator = null,
-//            IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
-//            IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
-//            ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator = null,
-//            IPackageDeleteValidator packageDeleteValidator = null,
-//            ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
-//            ISignaturePackageCreateValidator signatureCreateValidator = null,
-//            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-//            IAwardEnumTranslator awardEnumTranslator = null)
-//        {
-//            return new DocumentManagementService(documentManagementRepository,
-//                distributionCreateValidator,
-//                exerciseAcceptanceCreateValidator,
-//                grantAcceptanceCreateValidator,
-//                grantAcceptanceUpdateValidator,
-//                securityCertificatePackageCreateValidator,
-//                packageDeleteValidator,
-//                seedCapitalAcceptanceCreateValidator,
-//                signatureCreateValidator,
-//                equityHolderEnumTranslator,
-//                awardEnumTranslator);
-//        }
+        private static DocumentManagementService CreateUUT(IDocumentManagementRepository documentManagementRepository = null,
+            IDistributionPackageCreateValidator distributionCreateValidator = null,
+            IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator = null,
+            IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
+            IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
+            ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator = null,
+            IPackageDeleteValidator packageDeleteValidator = null,
+            ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
+            ISignaturePackageCreateValidator signatureCreateValidator = null,
+            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
+            IAwardEnumTranslator awardEnumTranslator = null,
+            IEnvelopeService envelopeService= null)
+        {
+            return new DocumentManagementService(documentManagementRepository,
+                distributionCreateValidator,
+                exerciseAcceptanceCreateValidator,
+                grantAcceptanceCreateValidator,
+                grantAcceptanceUpdateValidator,
+                securityCertificatePackageCreateValidator,
+                packageDeleteValidator,
+                seedCapitalAcceptanceCreateValidator,
+                signatureCreateValidator,
+                equityHolderEnumTranslator,
+                awardEnumTranslator,
+                envelopeService);
+        }
 
 //        private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)
 //        {

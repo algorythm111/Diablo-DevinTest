@@ -95,6 +95,7 @@
     <Compile Include="Awards\PPIUDTO.cs" />
     <Compile Include="Awards\ProcessedBankingEventDTO.cs" />
     <Compile Include="Awards\ProfitInterestDTO.cs" />
+    <Compile Include="Awards\RestrictedAwardRepurchaseDTO.cs" />
     <Compile Include="Awards\VestingTemplateOptionDTO.cs" />
     <Compile Include="BaseDto.cs" />
     <Compile Include="Brokers\AdvisorDTO.cs" />
@@ -161,6 +162,7 @@
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
     <Compile Include="Equityholders\ParticipantAdvisorDTO.cs" />
+    <Compile Include="Equityholders\TaxDistributionEntryDTO.cs" />
     <Compile Include="Equityholders\UserCodesDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFileDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferStatusEventDTO.cs" />
@@ -244,6 +246,7 @@
     <Compile Include="LongShares\TransactionDTO.cs" />
     <Compile Include="LongShares\UpdateLongSharesOrderDto.cs" />
     <Compile Include="LongShares\UtxLongSharesTransactionPptDto.cs" />
+    <Compile Include="LongShares\UtxLotTransactionDto.cs" />
     <Compile Include="Lookup\ExchangeRateOptionsDTO.cs" />
     <Compile Include="Lookup\LookupCategoryDTO.cs" />
     <Compile Include="Lookup\LookupCategoryValueDTO.cs" />

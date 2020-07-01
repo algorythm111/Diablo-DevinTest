@@ -19,7 +19,8 @@
             "admin.documentManagement.documentPackages",
             "settings.utilities.lookups.services",
             "admin.part.services",
-            "admin.documentManagement.documentEnvelopes"
+            "admin.documentManagement.documentEnvelopes",
+            "treasure-overlay-spinner",
         ]);
 
     angular.element(document).ready(function () {

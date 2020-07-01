@@ -21,6 +21,8 @@
         };
 
         vm.isCapTableAnalyticsCompany = $localStorage["userProfileLocal"].isCapTableAnalyticsCompany;
+        vm.isLongSharesEnabled = typeof ($localStorage.userProfileLocal.enableLongShares) === "boolean" &&
+            $localStorage.userProfileLocal.enableLongShares;
 
         vm.capAnalyticsParametersDisabled = function() {
             return angular.isDefined(vm.securitySvc.securityDetail.securityType) &&

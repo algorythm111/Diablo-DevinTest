@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions.Impl;
+using Certent.EM.DocumentManagement.Abstractions;
+using Certent.EM.DocumentManagement.Abstractions.Models;
 using ComponentSpace.SAML2.Protocols;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Documents;
@@ -33,6 +35,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using System.Runtime.Remoting;
 using System.Text.RegularExpressions;
 using System.Web;
+using Document = EM.BusinessLogic.Documents.Document;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -59,6 +62,12 @@ namespace EM.BusinessLogic.Services
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
+        private readonly IEnvelopeService _envelopeSerivce;
+
+        public const string TAG_SIGNATURE = "SIGNATURE";
+        public const string TAG_SIGNDATE = "SIGNATURE_DATE";
+        public const string TAG_SIGNATUREINITIAL = "SIGNATURE_INITIAL";
+        public const string TAG_SIGNERNAME = "SIGNATURE_NAME";
 
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
@@ -71,7 +80,8 @@ namespace EM.BusinessLogic.Services
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
-            IAwardEnumTranslator awardEnumTranslator)
+            IAwardEnumTranslator awardEnumTranslator,
+            IEnvelopeService envelopeService)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -93,6 +103,7 @@ namespace EM.BusinessLogic.Services
             };
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
             _awardEnumTranslator = awardEnumTranslator;
+            _envelopeSerivce = envelopeService;
         }
 
         #region link
@@ -882,6 +893,40 @@ namespace EM.BusinessLogic.Services
             result.Messages.Add($"{released} envelope(s) released, {failedRelease} envelope(s) unable to be released, {alreadyReleasedCount} envelope(s) were already released");
 
             return result;
+        }
+
+        #endregion
+
+        #region Merge Tags
+        public Dictionary<string, string> GetVendorReplacementTags(List<Documents.Recipients.IRecipient> recipients)
+        {
+            Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
+
+            IEnumerable<TagSpec> tagSpecs = recipients.Select(r => new TagSpec() { RecipientIndex = r.RecipientIndex });
+
+            List<ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
+
+            foreach (var tag in vendorMergeTags)
+            {
+                fieldDictionary.Add(TAG_SIGNATURE + "_" + tag.RecipientIndex, tag.TagSignature);
+                fieldDictionary.Add(TAG_SIGNDATE + "_" + tag.RecipientIndex, tag.TagDateSigned);
+                fieldDictionary.Add(TAG_SIGNATUREINITIAL + "_" + tag.RecipientIndex, tag.TagSignerInitials);
+                fieldDictionary.Add(TAG_SIGNERNAME + "_" + tag.RecipientIndex, tag.TagSignerName);
+
+                //This is for backward compatibility for tags that have [[SIGNATURE]], [[SIGNATURE_DATE]]
+                if (tag.RecipientIndex == 1)
+                {
+                    fieldDictionary.Add(TAG_SIGNATURE, tag.TagSignature);
+                    fieldDictionary.Add(TAG_SIGNDATE, tag.TagDateSigned);
+                }
+            }
+
+            return fieldDictionary;
+        }
+
+        private List<ITag> GetSignatureMergeTags(IEnumerable<ITagSpec> tagSpecs)
+        {
+            return tagSpecs.Select(t => _envelopeSerivce.GetRecipientTags(t)).ToList();
         }
 
         #endregion
