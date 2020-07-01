@@ -153,7 +153,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpPost]
-        [AllowAnonymous]
+        //[AllowAnonymous]
         [Route("webhook")]
         public HttpResponseMessage EnvelopeStatusWebhook(string signature)
         {
