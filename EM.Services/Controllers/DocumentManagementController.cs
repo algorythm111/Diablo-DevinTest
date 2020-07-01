@@ -101,6 +101,17 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
+        [Route("packages/{id:int}/packageLinkedEquityHolders")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderDetailDTO>>))]
+        public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
+        {
+            List<LinkedEquityHolderDetailDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders(id, this.SessionVars.CompanyID);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+
+
+        [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedEquityHolders(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")

@@ -208,6 +208,33 @@ namespace EM.Entities.Repositories
             });
             return link.Id.Value;
         }
+
+        public List<LinkedEquityHolderDetail> GetLinkedEquityHolderDetails(int companyId, int packageId)
+        {
+            var equityHolderLinks =
+             (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
+              where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+              join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
+                 .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
+                 .Max(ed3 => ed3.ASOFDATE)) on rl.EQUITYHOLDERID equals ed.EQUITYHOLDERID
+              select new LinkedEquityHolderDetail()
+              {
+                  LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                  Id = (int)rl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                  FirstName = rl.EMS_EQUITYHOLDER.FIRSTNAME,
+                  LastName = rl.EMS_EQUITYHOLDER.LASTNAME,
+                  EquityHolderCode = rl.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                  Email = rl.EMS_EQUITYHOLDER.EMAILADDRESS,
+                  EquityHolderStatus = ed.STATUSCODE,
+                  RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                  HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
+                  TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(rl.EQUITYHOLDERID, DateTime.Now)
+              });
+
+            return equityHolderLinks.ToList();
+
+
+        }
         #endregion
 
         #region package

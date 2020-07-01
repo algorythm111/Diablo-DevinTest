@@ -31,6 +31,7 @@ using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Runtime.Remoting;
+using System.Security.Cryptography.Xml;
 using System.Text.RegularExpressions;
 using System.Web;
 
@@ -409,6 +410,28 @@ namespace EM.BusinessLogic.Services
                 q => q.OrderBy(d => d.RecipientIndex));
             //usefilterand sort to order by
             return CreatePackageDetailDto(package, documents,packageRecipients);
+        }
+
+        public List<LinkedEquityHolderDetailDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
+        {
+            var linkedEquityHolders =  _documentManagementRepository.GetLinkedEquityHolderDetails(companyId, packageId).Select(l => new LinkedEquityHolderDetailDTO() { 
+                LinkId = l.LinkId,
+                Id = l.Id,
+                FirstName = l.FirstName,
+                LastName = l.LastName,
+                DisplayName = "",
+                EquityHolderCode = l.EquityHolderCode,
+                EmailAddress = l.Email,
+                EquityHolderCompanyInfo =
+                {
+                    HireDate = l.HireDate,
+                    Relationship = l.RelationshipToCompany,
+                    Status = l.EquityHolderStatus,
+                    TerminationDate = l.TerminationDate
+                }
+            }).ToList();
+
+            return linkedEquityHolders;
         }
 
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)

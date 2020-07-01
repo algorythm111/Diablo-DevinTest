@@ -26,4 +26,9 @@ namespace EM.BusinessLogic.Equityholders.Queries
         public string Subsidiary { get; set; }
         public DateTime? TerminationDate { get; set; }
     }
+
+    public class LinkedEquityHolderDetail : EquityHolderQuery
+    {
+        public int LinkId { get; set; }
+    }
 }
