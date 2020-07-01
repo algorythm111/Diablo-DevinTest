@@ -694,6 +694,7 @@ namespace EM.Entities
         //document management
         public DbSet<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_DOCUMENT> DOCUMENT_ENVELOPE_DOCUMENTS { get; set; }
+        public DbSet<DOCUMENT_ENVELOPE_EVENT> DOCUMENT_ENVELOPE_EVENTS { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_RECIPIENT> DOCUMENT_ENVELOPE_RECIPIENTS { get; set; }
         public DbSet<DOCUMENT_PACKAGE> DOCUMENT_PACKAGES { get; set; }
         public DbSet<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
@@ -1297,10 +1298,14 @@ namespace EM.Entities
             //document management
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_DOCUMENT_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_EVENT_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_MESSAGE_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RCPT_LINK_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RECIPIENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RECIPIENT_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PKG_RCPT_LINK_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
@@ -1319,8 +1324,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurity_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurityIssue_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSeedCapitalIssue_Configuration());
-            modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
-            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RCPT_LINK_Configuration());
 
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());

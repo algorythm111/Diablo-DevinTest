@@ -1,9 +1,9 @@
-﻿using EM.Entities.Documents.Enums;
+﻿using EM.BusinessLogic.Documents.Enums;
 
 namespace EM.Entities.Documents
 {
     public class DocumentPackageSecurityCertificate : DOCUMENT_PACKAGE
     {
-        public override DocumentPackageType DocumentPackageType { get { return DocumentPackageType.SecurityCertificate; } }
+        public override PackageType PackageType { get { return PackageType.SecurityCertificate; } }
     }
 }

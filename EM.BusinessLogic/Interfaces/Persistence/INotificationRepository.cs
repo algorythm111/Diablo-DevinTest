@@ -33,5 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
 
         ISaveResult UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfiguration configuration, int companyId);
+        bool QueueIdExists(decimal id, decimal companyId);
     }
 }

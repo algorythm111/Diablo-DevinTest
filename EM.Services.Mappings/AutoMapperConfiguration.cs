@@ -950,6 +950,7 @@ namespace EM.Services.Mappings
 
                 //document management
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
+                config.AddProfile(new FromDTO.Documents.FromEnvelopeEventDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToDistributionGroupLinkProfile());
@@ -974,6 +975,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToRecipientBase());
+                config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeEventTypeEnumProfile());
+                config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeMessageTypeEnumProfile());
+                config.AddProfile(new ToDTO.Documents.ToEnvelopeEventDTOProfile());
             });
             log.Debug("Automapper initialization complete");
         }

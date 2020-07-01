@@ -19,6 +19,8 @@ using System.Net.Http;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NHibernate.Mapping;
+using EM.Identity;
 
 namespace EM.Services.Controllers
 {
@@ -106,7 +108,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
 
-
         [HttpDelete]
         [Route("packages/{id:int}")]
         public HttpResponseMessage DeletePackage(int id)
@@ -120,6 +121,59 @@ namespace EM.Services.Controllers
                 RecordsChanged = saveResult.RecordsChanged,
                 Warnings = saveResult.Warnings
             });
+        }
+
+        [HttpGet]
+        [Route("envelopes/{id:int}/events")]
+        [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
+        public HttpResponseMessage GetEnvelopeEvents(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<EnvelopeEvent> pageData, int totalCount) = _documentManagementService.GetEnvelopeEvents(
+                SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            var dto = Mapper.Map<List<EnvelopeEventDTO>>(pageData);
+
+            return Request.CreateResponseMessage(dto, totalRecords: totalCount);
+        }
+
+        [HttpPost]
+        [Route("envelopes/{id:int}/event")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateEnvelopeEvent(int id, EnvelopeEventDTO dto)
+        {
+            var bo = Mapper.Map<EnvelopeEvent>(dto);
+            ISaveResult saveResult = _documentManagementService.CreateEnvelopeEvent(id, bo, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [Route("webhook")]
+        //public async Task<HttpResponseMessage> EnvelopeStatusWebhook(string signature)
+        public HttpResponseMessage EnvelopeStatusWebhook(string signature)
+        {
+            try
+            {
+                (List<EnvelopeEvent> pageData, int totalCount) = _documentManagementService.GetEnvelopeEvents(
+                   SessionVars.CompanyID,
+                   12345,
+                   100,
+                   0,
+                   JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(""),
+                   JsonConvert.DeserializeObject<SortDTO>(""));
+
+                var dto = Mapper.Map<List<EnvelopeEventDTO>>(pageData);
+            }
+            catch (Exception ex)
+            {
+                var a = ex.Message;
+            }
+            return Request.CreateResponse(System.Net.HttpStatusCode.OK);
         }
     }
 }

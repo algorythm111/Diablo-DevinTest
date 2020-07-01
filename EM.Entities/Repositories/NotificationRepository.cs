@@ -1231,6 +1231,11 @@ namespace EM.Entities.Repositories
 
         #endregion
 
+        public bool QueueIdExists(decimal id, decimal companyId)
+        {
+            return _notificationDal.QueueIdExists(id, companyId);
+        }
+
         #region private methods
 
         /// <summary>

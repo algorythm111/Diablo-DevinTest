@@ -5,6 +5,7 @@ using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
@@ -4835,8 +4836,188 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
-        private static DocumentManagementService CreateUUT(IDocumentManagementRepository documentManagementRepository = null,
+        public class GetEnvelopeEvents
+        {
+            public static IEnumerable<object[]> FilterData()
+            {
+                DateTime now = DateTime.Now;
+                yield return new object[]
+                {
+                    new FilterData<EnvelopeEvent>()
+                    {
+                        TestName = "Time Stamp 1",
+                        Filter = new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeEvent.TimeStamp).FormatCamelCase(),  new List<string>(){SerializeDateTime(now.AddDays(-1)), ""}}
+                        },
+                        Data = new List<EnvelopeEvent>()
+                        {
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(-2)},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(-1)},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(1)},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(2)},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = null},
+                        },
+                        Expected = new List<EnvelopeEvent>()
+                        {
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(-1)},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(1)},
+                            new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(2)}
+                        }
+                    }
+                };
+            }
+
+            [Theory]
+            [MemberData(nameof(FilterData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_Filter(FilterData<EnvelopeEvent> filterData)
+            {
+                // Arrange
+                decimal companyId = 0;
+                decimal envelopeId = 0;
+                int page = 1;
+                int pageSize = 0;
+                SortDTO sortDTO = null;
+
+                Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> filters = null;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetEnvelopeEvents(
+                    companyId,
+                    envelopeId,
+                    Arg.Do<Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>>>(f => filters = f),
+                    page,
+                    pageSize)
+                .Returns((0, new List<EnvelopeEvent>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                (List<EnvelopeEvent> pageData, int filterCount) = uut.GetEnvelopeEvents(companyId, envelopeId, pageSize, page, filterData.Filter, sortDTO);
+
+                // Assert
+                var filteredData = filters(filterData.Data.AsQueryable()).ToList();
+                filteredData.Should().BeEquivalentTo(filterData.Expected);
+            }
+
+            [Theory]
+            [InlineData(nameof(EnvelopeEvent.EventType), false)]
+            [InlineData(nameof(EnvelopeEvent.EventType), true)]
+            [InlineData(nameof(EnvelopeEvent.Message), false)]
+            [InlineData(nameof(EnvelopeEvent.Message), true)]
+            [InlineData(nameof(EnvelopeEvent.NotificationQueueId), false)]
+            [InlineData(nameof(EnvelopeEvent.NotificationQueueId), true)]
+            [InlineData(nameof(EnvelopeEvent.PerformedBy), false)]
+            [InlineData(nameof(EnvelopeEvent.PerformedBy), true)]
+            [InlineData(nameof(EnvelopeEvent.RecipientId), false)]
+            [InlineData(nameof(EnvelopeEvent.RecipientId), true)]
+            [InlineData(nameof(EnvelopeEvent.TimeStamp), false)]
+            [InlineData(nameof(EnvelopeEvent.TimeStamp), true)]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_Sort(string propertyName, bool desc)
+            {
+                // Arrange
+                decimal companyId = 0;
+                decimal envelopeId = 0;
+                int page = 1;
+                int pageSize = 0;
+                Dictionary<string, List<string>> filter = null;
+                var sortDTO = new SortDTO()
+                {
+                    SortColumn = propertyName.FormatCamelCase(),
+                    SortDescending = desc
+                };
+                
+                var now = DateTime.Now;
+                var data = new List<EnvelopeEvent>()
+                {
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.Created, PerformedBy = "Space Ghost", TimeStamp = now},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.Queued, PerformedBy = "System", TimeStamp = now.AddDays(1)},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.Released, PerformedBy = "System", TimeStamp = now.AddDays(2)},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.NotificationQueueIdCreated, PerformedBy = "System", TimeStamp = now.AddDays(3), NotificationQueueId = 5},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.NotificationQueueIdCreated, PerformedBy = "System", TimeStamp = now.AddDays(3), NotificationQueueId = 3},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.NotificationQueueIdCreated, PerformedBy = "System", TimeStamp = now.AddDays(3), NotificationQueueId = 7},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "Chief Bigwig", TimeStamp = now.AddDays(4), RecipientId = 6},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "John Doe", TimeStamp = now.AddDays(5), RecipientId = 4},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "Meatloaf", TimeStamp = now.AddDays(6), RecipientId = 10},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientSigned, PerformedBy = "John Doe", TimeStamp = now.AddDays(7), RecipientId = 4},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientApproved, PerformedBy = "Chief Bigwig", TimeStamp = now.AddDays(8), RecipientId = 6},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientDeclined, PerformedBy = "Meatloaf", TimeStamp = now.AddDays(9), RecipientId = 10},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(10)},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.DeletedAtVendor, PerformedBy = "System", TimeStamp = now.AddDays(11)},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.Voided, PerformedBy = "Space Ghost", TimeStamp = now.AddDays(12)},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientValidationError, PerformedBy = "System", TimeStamp = now.AddDays(13), RecipientId = 4, MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." },
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.Error, PerformedBy = "System", TimeStamp = now.AddDays(14), MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." },
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientError, PerformedBy = "System", TimeStamp = now.AddDays(15), RecipientId = 10, MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." }
+                }.AsQueryable();
+
+                Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sorter = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId,
+                    Arg.Do<Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>>>(s => sorter = s),
+                    page,
+                    pageSize)
+                .Returns((0, new List<EnvelopeEvent>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                (List<EnvelopeEvent> pageData, int filterCount) = uut.GetEnvelopeEvents(companyId, envelopeId, pageSize, page, filter, sortDTO);
+
+                // Assert
+                IQueryable<EnvelopeEvent> sorted = sorter(data);
+                if (sortDTO.SortColumn == nameof(EnvelopeEvent.EventType).FormatCamelCase())
+                {
+                    if (sortDTO.SortDescending)
+                        sorted.Should().BeInDescendingOrder(s => s.EventType);
+                    else
+                        sorted.Should().BeInAscendingOrder(s => s.EventType);
+                }
+                else if (sortDTO.SortColumn == nameof(EnvelopeEvent.Message).FormatCamelCase())
+                {
+                    if (sortDTO.SortDescending)
+                        sorted.Should().BeInDescendingOrder(s => s.Message);
+                    else
+                        sorted.Should().BeInAscendingOrder(s => s.Message);
+                }
+                else if (sortDTO.SortColumn == nameof(EnvelopeEvent.NotificationQueueId).FormatCamelCase())
+                {
+                    if (sortDTO.SortDescending)
+                        sorted.Should().BeInDescendingOrder(s => s.NotificationQueueId);
+                    else
+                        sorted.Should().BeInAscendingOrder(s => s.NotificationQueueId);
+                }
+                else if (sortDTO.SortColumn == nameof(EnvelopeEvent.PerformedBy).FormatCamelCase())
+                {
+                    if (sortDTO.SortDescending)
+                        sorted.Should().BeInDescendingOrder(s => s.PerformedBy);
+                    else
+                        sorted.Should().BeInAscendingOrder(s => s.PerformedBy);
+                }
+                else if (sortDTO.SortColumn == nameof(EnvelopeEvent.RecipientId).FormatCamelCase())
+                {
+                    if (sortDTO.SortDescending)
+                        sorted.Should().BeInDescendingOrder(s => s.RecipientId);
+                    else
+                        sorted.Should().BeInAscendingOrder(s => s.RecipientId);
+                }
+                else if (sortDTO.SortColumn == nameof(EnvelopeEvent.TimeStamp).FormatCamelCase())
+                {
+                    if (sortDTO.SortDescending)
+                        sorted.Should().BeInDescendingOrder(s => s.TimeStamp);
+                    else
+                        sorted.Should().BeInAscendingOrder(s => s.TimeStamp);
+                }
+                else
+                    throw new Exception("Column not tested");
+            }
+        }
+
+        private static DocumentManagementService CreateUUT(
+            IDocumentManagementRepository documentManagementRepository = null,
             IDistributionPackageCreateValidator distributionCreateValidator = null,
+            IEnvelopeEventValidator envelopeEventValidator = null,
             IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator = null,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
@@ -4845,10 +5026,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
             IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-            IAwardEnumTranslator awardEnumTranslator = null)
+            IAwardEnumTranslator awardEnumTranslator = null,
+            IUserManagementRepository userManagementRepository = null)
         {
-            return new DocumentManagementService(documentManagementRepository,
+            return new DocumentManagementService(
+                documentManagementRepository,
                 distributionCreateValidator,
+                envelopeEventValidator,
                 exerciseAcceptanceCreateValidator,
                 grantAcceptanceCreateValidator,
                 grantAcceptanceUpdateValidator,
@@ -4857,7 +5041,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,
                 equityHolderEnumTranslator,
-                awardEnumTranslator);
+                awardEnumTranslator,
+                userManagementRepository);
         }
 
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)
