@@ -54,6 +54,7 @@
 }
 .btn-primary:hover, .btn-primary:active {
     background-color: rgba(1, 33, 105, 0.8) !important;
+    border-color: rgba(1, 33, 105, 0.8) !important;
 }
 .secButton {
     border: 1px solid #ece6dd;
