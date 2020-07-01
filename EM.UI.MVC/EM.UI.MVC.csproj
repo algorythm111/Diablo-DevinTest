@@ -367,7 +367,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.overrides.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.profile.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.securityTransactions.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.taxableEvents.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.taxableEvents.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.transactions.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.viewGrantPackage.js" />
@@ -1400,7 +1400,7 @@
     <Content Include="Scripts\Angular\modules\util\util.roleEnum.js" />
     <Content Include="Scripts\Angular\modules\util\util.routeManager.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.removeHTMLTags.js" />
-    <Content Include="Scripts\Angular\modules\util\util.uiMessageProvider.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
     <Content Include="Scripts\contivio.js" />
     <Content Include="Scripts\csh.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.statisticalVolatilityCalculation.html" />
