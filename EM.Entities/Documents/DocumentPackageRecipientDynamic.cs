@@ -5,6 +5,11 @@ namespace EM.Entities.Documents
 {
     public class DocumentPackageRecipientDynamic : DOCUMENT_PACKAGE_RECIPIENT
     {
+
+        public DocumentPackageRecipientDynamic()
+        {
+            DOCUMENT_PKG_RCPT_LINKS = new HashSet<DOCUMENT_PKG_RCPT_LINK>();
+        }
         public override DocumentRecipientType DocumentRecipientType { get { return DocumentRecipientType.Dynamic; } }
         public DocumentRecipientDynamicType DocumentRecipientDynamicType { get; set; }
 

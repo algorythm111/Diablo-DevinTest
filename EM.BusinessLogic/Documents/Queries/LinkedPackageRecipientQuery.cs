@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.Documents.Envelopes;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Documents.Links;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,8 +16,8 @@ namespace EM.BusinessLogic.Documents.Queries
         public int PackageRecipientId { get; set; }
     }
 
-    public class DyanamicPackageRecipientQuery: LinkedPackageRecipientQuery
+    public class DyanamicPackageRecipientQuery: PackageRecipientQuery
     {
-
+        public int PackageRecipientId { get; set; }
     }
 }

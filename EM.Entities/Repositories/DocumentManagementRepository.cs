@@ -594,7 +594,21 @@ namespace EM.Entities.Repositories
                 })
                 .Select(ciSelector);
 
-            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).ToList();
+            IQueryable<T> dynamicRecipientQuery = recipients
+                .OfType<DocumentPackageRecipientDynamic>()
+                .Select(r => new DyanamicPackageRecipientQuery()
+                {
+                    AuthType = (RecipientAuth)r.DocumentRecipientAuth,
+                    RecipientIndex = (int)r.RECIPIENTINDEX,
+                    RecipientRole = (RecipientRole)r.DocumentRecipientRole,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = (int)r.SIGNORDER,
+                    PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID
+                })
+                .Select(dynSelector);
+
+
+            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).Union(dynamicRecipientQuery).ToList();
         }
         #endregion
 

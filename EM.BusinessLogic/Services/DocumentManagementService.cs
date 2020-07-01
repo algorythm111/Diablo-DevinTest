@@ -353,7 +353,19 @@ namespace EM.BusinessLogic.Services
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             List<Document> documents =  _documentManagementRepository.GetDocuments(companyId, packageId);
-            List<RecipientQuery> packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1, null,
+            List<RecipientQuery> packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                 dyn => new RecipientQuery()
+                 {
+                     AuthType = dyn.AuthType,
+                     RecipientRole = dyn.RecipientRole,
+                     RecipientType = dyn.RecipientType,
+                     Email = null,
+                     Cell =null,
+                     FistName = "PARTICIPANT SIGNER",
+                     LastName = null,
+                     RecipientIndex = dyn.RecipientIndex,
+                     SignOrder = dyn.SignOrder,
+                 },
                 eqh => new RecipientQuery()
                 {
                     AuthType = eqh.AuthType,
@@ -920,43 +932,43 @@ namespace EM.BusinessLogic.Services
                 LastModDateTime = package.LastModDateTime,
                 LastModUserId = package.LastModUserId,
                 Name = package.Name,
-                PackageType = "",
+                PackageType = package.PackageType.ToString(),
                 PublicToParticipantPortal = package.PublicToParticipantPortal,
-                Status = ""
-           };
+                Status = package.Status.ToString()
+            };
 
             packageDetailDto.Documents = documents.Select(d => new DocumentDTO()
             {
                 CategoryId = d.CategoryId,
-                //ContentLength = (int)d.ContentLength,
+                ContentLength = d.ContentLength ?? 0,
                 ContentType = d.ContentType,
                 Data = d.Data,
                 Description = d.Description,
                 DocumentIndex = d.DocumentIndex,
                 FileName = d.FileName,
-                //Id = d.Id,
+                Id = d.Id,
                 Name = d.Name,
                 UseMergeTags = d.UseMergeTags
             }).ToList();
 
             packageDetailDto.Recipients = packageRecipients.Select(r => new RecipientDTO()
             {
-                Authentication = "",
-                DynamicType = "",
+                Authentication = r.AuthType.ToString(),
+                DynamicType = null,
                 Email = r.Email,
                 EntityId = 0,
                 FirstName = r.FistName,
                 Id = 0,
                 LastName = r.LastName,
                 Links = null,
-                Phone = "",
+                Phone = r.Cell,
                 RecipientIndex = (ushort)r.RecipientIndex,
-                Role = "",
+                Role = r.RecipientRole.ToString(),
                 SignOrder = (ushort)r.SignOrder,
-                Type = ""
-            }).ToList();
+                Type = r.RecipientType.ToString()
+            }).OrderBy(r => r.RecipientIndex).ToList();
 
-           return packageDetailDto;
+            return packageDetailDto;
         }
 
         private (DateTime start, DateTime end) ParseDateFilter(List<string> filterVals)
@@ -1353,6 +1365,7 @@ namespace EM.BusinessLogic.Services
             public string LastName { get; internal set; }
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
+            public RecipientDynamicType? LinkedType { get; set; }
         }
 
         internal class LinkedRecipientQueryBase
