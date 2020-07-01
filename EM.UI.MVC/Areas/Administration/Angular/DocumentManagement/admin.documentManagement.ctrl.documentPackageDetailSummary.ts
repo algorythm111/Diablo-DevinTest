@@ -294,7 +294,13 @@
                             });
                         })
                     })
-                    .catch(() => this.vm.linkedGrants.spinnerstatus.active = false);
+                    .catch(() => {
+                        this.vm.linkedEquityHolder.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
             }
 
             private callingLinkedEquityHolderDataPager(fn: () => void) {
@@ -377,7 +383,13 @@
                             });
                         })
                     })
-                    .catch(() => this.vm.linkedGrants.spinnerstatus.active = false);
+                    .catch(() => {
+                        this.vm.linkedGrants.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
             }
 
             private callingLinkedGrantDataPager(fn: () => void) {

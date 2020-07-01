@@ -862,8 +862,11 @@ namespace EM.Entities.Repositories
 
         public PackageRelease CreateRelease(int companyId)
         {
-            int count = this.context.DOCUMENT_PACKAGE_RELEASES.Where(dpr => dpr.COMPANYID == companyId)
-                .Max(dpr => (int)dpr.COUNTER) + 1;
+            int count = this.context.DOCUMENT_PACKAGE_RELEASES
+                .Where(dpr => dpr.COMPANYID == companyId)
+                .Select(dpr => (int)dpr.COUNTER)
+                .DefaultIfEmpty(0)
+                .Max(c => c) + 1;
 
             var release = new DOCUMENT_PACKAGE_RELEASE()
             {
@@ -1086,7 +1089,7 @@ namespace EM.Entities.Repositories
         public Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
-            if(!ValidateReturnFormatType(returnFormat, document.ContentType))
+            if (!ValidateReturnFormatType(returnFormat, document.ContentType))
             {
                 throw new InvalidOperationException();
             }
@@ -1149,7 +1152,7 @@ namespace EM.Entities.Repositories
 
                             //Make all signature tag types blend with background
                             TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
-                            if(textSelections != null)
+                            if (textSelections != null)
                             {
                                 foreach (TextSelection textSelection in textSelections)
                                 {
@@ -1279,7 +1282,7 @@ namespace EM.Entities.Repositories
 
         private string GetReturnFormatString(DocumentFormat documentFormat)
         {
-            if(documentFormat == DocumentFormat.HTML)
+            if (documentFormat == DocumentFormat.HTML)
             {
                 return "HTML";
             }
