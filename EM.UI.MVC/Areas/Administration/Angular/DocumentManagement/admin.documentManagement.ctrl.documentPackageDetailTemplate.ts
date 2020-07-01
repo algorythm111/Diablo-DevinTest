@@ -302,10 +302,44 @@
 
             private initiateExistingPackage() {
                 this.vm.loading = false;
-                this.vm.hasSigners = true;
-                this.vm.package.packageType = "Signature";
                 if (this.vm.package.packageType === "Signature" && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
+                    this.vm.package.setSigningOrder = false;
+                    angular.forEach(this.vm.package.recipients, (value, key) => {
+                        value.isDistributionGroupSigner = false;
+                        value.isParticipantContact = false;
+                        value.isPlaceHolderSigner = false;
+                        if (value.signOrder !== 1) {
+                            this.vm.package.setSigningOrder = true;
+                        }
+                    });
+
+                    let dynamicSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
+                    if (dynamicSigner) {
+                        dynamicSigner.isPlaceHolderSigner = true;
+                        dynamicSigner.isDistributionGroupSigner = false;
+                        dynamicSigner.isParticipantContact = false;
+                        if (dynamicSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
+
+                        }
+                        else if (dynamicSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
+
+                        }
+                        else if (dynamicSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
+
+                        }
+                        else if (dynamicSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
+
+                        }
+
+                    }
+                    let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
+                    if (distributionGroupSigner) {
+                        distributionGroupSigner.isDistributionGroupSigner = true;
+                        distributionGroupSigner.firstName = "DISTRIBUTION GROUP - HARDCODED";
+                        distributionGroupSigner.isPlaceHolderSigner = false;
+                        distributionGroupSigner.isParticipantContact = false;
+                    }
                 }
                 if (this.vm.package.packageType === "Distribution") {
 

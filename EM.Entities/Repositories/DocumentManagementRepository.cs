@@ -601,9 +601,10 @@ namespace EM.Entities.Repositories
                     AuthType = (RecipientAuth)r.DocumentRecipientAuth,
                     RecipientIndex = (int)r.RECIPIENTINDEX,
                     RecipientRole = (RecipientRole)r.DocumentRecipientRole,
-                    RecipientType = RecipientType.CompanyContact,
+                    RecipientType = RecipientType.Dynamic,
                     SignOrder = (int)r.SIGNORDER,
-                    PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID
+                    PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
+                    LinkedType = (RecipientDynamicType?)r.DocumentRecipientDynamicType
                 })
                 .Select(dynSelector);
 

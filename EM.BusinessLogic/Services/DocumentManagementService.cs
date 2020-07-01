@@ -365,6 +365,7 @@ namespace EM.BusinessLogic.Services
                      LastName = null,
                      RecipientIndex = dyn.RecipientIndex,
                      SignOrder = dyn.SignOrder,
+                     LinkedType = dyn.LinkedType
                  },
                 eqh => new RecipientQuery()
                 {
@@ -377,6 +378,7 @@ namespace EM.BusinessLogic.Services
                     LastName = eqh.EquityHolder.LastName,
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
+                    LinkedType = null
                 },
                 ccEqh => new RecipientQuery()
                 {
@@ -389,6 +391,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccEqh.EquityHolder.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
+                    LinkedType = null
                 },
                 ccCi => new RecipientQuery()
                 {
@@ -401,6 +404,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccCi.ContactInfo.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
+                    LinkedType = null
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
             //usefilterand sort to order by
@@ -954,7 +958,7 @@ namespace EM.BusinessLogic.Services
             packageDetailDto.Recipients = packageRecipients.Select(r => new RecipientDTO()
             {
                 Authentication = r.AuthType.ToString(),
-                DynamicType = null,
+                DynamicType = r.LinkedType.ToString(),
                 Email = r.Email,
                 EntityId = 0,
                 FirstName = r.FistName,
