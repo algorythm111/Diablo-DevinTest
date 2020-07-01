@@ -56,10 +56,5 @@ namespace EM.Utilities.Extensions
         {
             return (T)Enum.Parse(typeof(T), value);
         }
-
-        public static T Convert<T>(this Enum value) where T : Enum
-        {
-            return (T)Enum.Parse(typeof(T), Enum.GetName(value.GetType(), value));
-        }
     }
 }

@@ -1,5 +1,5 @@
 ﻿using EM.Entities.Companies;
-using EM.Entities.Documents.Enums;
+using EM.BusinessLogic.Documents.Enums;
 using System;
 using System.Collections.Generic;
 
@@ -9,7 +9,7 @@ namespace EM.Entities.Documents
     {
         public decimal DOCUMENTPACKAGEID { get; set; }
         public decimal COMPANYID { get; set; }
-        public abstract DocumentPackageType DocumentPackageType { get; }
+        public abstract PackageType PackageType { get; }
         public string NAME { get; set; }
         public string DESCRIPTION { get; set; }
         public string ISDELETED { get; set; }

@@ -9,6 +9,7 @@ using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
@@ -19,11 +20,13 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Users;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Transactions;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using FluentValidation;
 using FluentValidation.Results;
 using SendGrid.Helpers.Mail;
 using System;
@@ -45,6 +48,7 @@ namespace EM.BusinessLogic.Services
     {
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly IDistributionPackageCreateValidator _distributionCreateValidator;
+        private readonly IEnvelopeEventValidator _envelopeEventValidator;
         private readonly IExerciseAcceptancePackageCreateValidator _exerciseAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageCreateValidator _grantAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageUpdateValidator _grantAcceptanceUpdateValidator;
@@ -59,10 +63,14 @@ namespace EM.BusinessLogic.Services
         private readonly LazyEnumLookup<EquityHolderRelationship> _eqhRelationshipLookup = new LazyEnumLookup<EquityHolderRelationship>();
         private readonly LazyEnumLookup<EquityHolderStatus> _eqhStatusLookup = new LazyEnumLookup<EquityHolderStatus>();
         private readonly LazyEnumLookup<AwardType> _awardTypeLookup = new LazyEnumLookup<AwardType>();
+        private readonly LazyEnumLookup<EnvelopeEventType> _envelopeEventTypeLookup = new LazyEnumLookup<EnvelopeEventType>();
+        private readonly LazyEnumLookup<EnvelopeMessageType> _envelopeMessageTypeLookup = new LazyEnumLookup<EnvelopeMessageType>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly DocLib.IEnvelopeService _envelopeSerivce;
+        private readonly IEnvelopeService _envelopeSerivce;
+        private readonly IUserManagementRepository _userManagementRepository;
 
         public const string TAG_SIGNATURE = "SIGNATURE";
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
@@ -72,6 +80,7 @@ namespace EM.BusinessLogic.Services
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
             IDistributionPackageCreateValidator distributionCreateValidator,
+            IEnvelopeEventValidator envelopeEventValidator,
             IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator,
@@ -81,10 +90,12 @@ namespace EM.BusinessLogic.Services
             ISignaturePackageCreateValidator signatureCreateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
+            IUserManagementRepository userManagementRepository,
             DocLib.IEnvelopeService envelopeService)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
+            _envelopeEventValidator = envelopeEventValidator;
             _exerciseAcceptanceCreateValidator = exerciseAcceptanceCreateValidator;
             _grantAcceptanceCreateValidator = grantAcceptanceCreateValidator;
             _grantAcceptanceUpdateValidator = grantAcceptanceUpdateValidator;
@@ -103,6 +114,7 @@ namespace EM.BusinessLogic.Services
             };
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
             _awardEnumTranslator = awardEnumTranslator;
+            _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
         }
 
@@ -387,6 +399,56 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region envelope
+        public ISaveResult CreateEnvelopeEvent(decimal envelopeId, EnvelopeEvent envelopeEvent, decimal companyId, decimal? userId = null, decimal? roleId = null)
+        {
+            if (envelopeEvent.IsValid)
+            {
+                if (string.IsNullOrWhiteSpace(envelopeEvent.PerformedBy))
+                {
+                    if (envelopeEvent.EventType == EnvelopeEventType.RecipientApproved
+                        || envelopeEvent.EventType == EnvelopeEventType.RecipientDeclined
+                        || envelopeEvent.EventType == EnvelopeEventType.RecipientSigned
+                        || envelopeEvent.EventType == EnvelopeEventType.RecipientViewed)
+                    {
+                        //TODO: Set envelopeEvent.PerformedBy by getting the envelope recipient's full name
+                    }
+                    else if (userId.HasValue)
+                    {
+                        var user = _userManagementRepository.GetUser(userId.Value.ToInt());
+                        envelopeEvent.PerformedBy = string.IsNullOrWhiteSpace(user?.FirstName) ? user?.LastName
+                            : (string.IsNullOrWhiteSpace(user?.LastName) ? user.FirstName : string.Join(" ", user.FirstName, user.LastName));
+                    }
+                    else
+                    {
+                        envelopeEvent.PerformedBy = "System";
+                    }
+                }
+                return _documentManagementRepository.AddNewEnvelopeEvent(envelopeEvent, userId, roleId);
+            }
+            envelopeEvent.EnvelopeId = envelopeId;
+            envelopeEvent.CompanyId = companyId;
+            var result = _envelopeEventValidator.Validate(envelopeEvent);
+            envelopeEvent.IsValid = result.IsValid;
+            return result.IsValid ? CreateEnvelopeEvent(envelopeId, envelopeEvent, companyId, userId, roleId) : new ResultErrorFactory().GetErrorResult(result);
+        }
+
+        public (List<EnvelopeEvent> pageData, int totalCount) GetEnvelopeEvents(decimal companyId,
+            decimal envelopeId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDTO)
+        {
+            (int filterCount, List<EnvelopeEvent> envelopeEvents) = _documentManagementRepository.GetEnvelopeEvents(
+                companyId,
+                envelopeId,
+                this.GetEnvelopeEventSortAndFilter(filters, sortDTO),
+                page,
+                pageSize);
+
+            return (envelopeEvents, filterCount);
+        }
+
         public (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyId,
             int packageId,
             int pageSize,
@@ -421,7 +483,7 @@ namespace EM.BusinessLogic.Services
                     Subsidiary = s.EquityHolder.Subsidiary,
                     TerminationDate = s.EquityHolder.TerminationDate,
                     Status = package.PackageType == PackageType.Distribution ?
-                        (package.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released) :
+                        (package.EffectiveDate < DateTime.Now ? EnvelopeStatus.Released : EnvelopeStatus.Pending) :
                         (s.EnvelopeStatus != null ?
                             s.EnvelopeStatus.Value : (hasInvalidRecipients ?
                                 EnvelopeStatus.Invalid :
@@ -487,7 +549,7 @@ namespace EM.BusinessLogic.Services
                     GrantPackageCode = s.AwardQuery.GrantPackageCode,
                     PlanName = s.AwardQuery.PlanName,
                     Status = package.PackageType == PackageType.Distribution ?
-                           (package.EffectiveDate > DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released) :
+                           (package.EffectiveDate < DateTime.Now ? EnvelopeStatus.Released : EnvelopeStatus.Pending) :
                            (s.EnvelopeStatus != null ?
                                s.EnvelopeStatus.Value : (hasInvalidRecipients ?
                                    EnvelopeStatus.Invalid :
@@ -960,8 +1022,8 @@ namespace EM.BusinessLogic.Services
                 LinkType = d.LinkedType,
                 Name = d.Name,
                 PackageType = PackageType.Distribution,
-                Status = d.EffectiveDate != null ? d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released :
-                    d.TotalEnvelopes > d.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease,
+                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) :
+                    (d.TotalEnvelopes > d.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease),
                 TotalCompleted = d.TotalCompleted,
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,
@@ -1133,8 +1195,8 @@ namespace EM.BusinessLogic.Services
             string startStr = filterVals.ElementAtOrDefault(0);
             string endStr = filterVals.ElementAtOrDefault(1);
             DateTime start, end;
-            start = DateTime.TryParse(startStr, out start) ? start : DateTime.MinValue;
-            end = DateTime.TryParse(endStr, out end) ? end : DateTime.MaxValue;
+            start = DateTime.TryParse(startStr, out start) ? start : DateTimeOffset.MinValue.UtcDateTime;
+            end = DateTime.TryParse(endStr, out end) ? end : DateTimeOffset.MaxValue.UtcDateTime;
 
             return (start, end);
         }
@@ -1433,6 +1495,98 @@ namespace EM.BusinessLogic.Services
             return null;
         }
 
+        private Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> GetEnvelopeEventSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto)
+        {
+            return q =>
+            {
+                IQueryable<EnvelopeEvent> qF = q;
+                foreach (Expression<Func<EnvelopeEvent, bool>> filter in this.GetEnvelopeEventFilters(filterDictionary))
+                {
+                    qF = qF.Where(filter);
+                }
+
+                return this.GetEnvelopeEventSort(sortDto)(qF);
+            };
+        }
+
+        private List<Expression<Func<EnvelopeEvent, bool>>> GetEnvelopeEventFilters(Dictionary<string, List<string>> filter)
+        {
+            return GetFilters().ToList();
+            IEnumerable<Expression<Func<EnvelopeEvent, bool>>> GetFilters()
+            {
+                if (filter == null)
+                {
+                    yield break;
+                }
+
+                if (this.TryGet(filter, nameof(EnvelopeEvent.EventType), out List<string> eventTypes) && eventTypes.Any())
+                {
+                    var types = eventTypes.Select(x => _envelopeEventTypeLookup.Value[x.ToUpper()]).ToList();
+                    yield return q => types.Contains(q.EventType);
+                }
+                if (this.TryGet(filter, nameof(EnvelopeEvent.MessageType), out List<string> messageTypes) && messageTypes.Any())
+                {
+                    var types = messageTypes.Select(x => _envelopeMessageTypeLookup.Value[x.ToUpper()]).ToList();
+                    yield return q => q.MessageType.HasValue && types.Contains(q.MessageType.Value);
+                }
+                if (this.TryGet(filter, nameof(EnvelopeEvent.NotificationQueueId), out List<string> notificationQueueIds) && notificationQueueIds.Any())
+                {
+                    string id = notificationQueueIds.FirstOrDefault()?.ToUpper();
+                    yield return q => q.NotificationQueueId.HasValue && q.NotificationQueueId.Value.ToString().Contains(id);
+                }
+                if (this.TryGet(filter, nameof(EnvelopeEvent.PerformedBy), out List<string> performers) && performers.Any())
+                {
+                    string performedBy = performers.FirstOrDefault()?.ToUpper();
+                    yield return q => q.PerformedBy != null && q.PerformedBy.ToUpper().Contains(performedBy);
+                }
+                if (this.TryGet(filter, nameof(EnvelopeEvent.RecipientId), out List<string> recipientIds) && recipientIds.Any())
+                {
+                    string id = recipientIds.FirstOrDefault()?.ToUpper();
+                    yield return q => q.RecipientId.HasValue && q.RecipientId.Value.ToString().Contains(id);
+                }
+                if (this.TryGet(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any())
+                {
+                    (DateTimeOffset start, DateTimeOffset end) = this.ParseDateFilter(eventDates);
+                    yield return q => q.TimeStamp.HasValue && start <= q.TimeStamp.Value && q.TimeStamp.Value <= end;
+                }
+            }
+        }
+
+        private Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> GetEnvelopeEventSort(SortDTO sortDto)
+        {
+            if (sortDto == null || string.IsNullOrWhiteSpace(sortDto.SortColumn))
+            {
+                return q => q.OrderBy(e => e.TimeStamp);
+            }
+
+            if (sortDto.SortColumn == nameof(EnvelopeEvent.EventType).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.EventType) : q.OrderBy(e => e.EventType);
+            }
+            if (sortDto.SortColumn == nameof(EnvelopeEvent.Message).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.Message) : q.OrderBy(e => e.Message);
+            }
+            if (sortDto.SortColumn == nameof(EnvelopeEvent.NotificationQueueId).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.NotificationQueueId) : q.OrderBy(e => e.NotificationQueueId);
+            }
+            if (sortDto.SortColumn == nameof(EnvelopeEvent.PerformedBy).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.PerformedBy) : q.OrderBy(e => e.PerformedBy);
+            }
+            if (sortDto.SortColumn == nameof(EnvelopeEvent.RecipientId).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.RecipientId) : q.OrderBy(e => e.RecipientId);
+            }
+            if (sortDto.SortColumn == nameof(EnvelopeEvent.TimeStamp).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.TimeStamp) : q.OrderBy(e => e.TimeStamp);
+            }
+
+            return q => q.OrderBy(e => e.TimeStamp);
+        }
+
         private bool TryGet(Dictionary<string, List<string>> filter, string property, out List<string> values)
         {
             return filter.TryGetValue(property.FormatCamelCase(), out values);
@@ -1530,7 +1684,7 @@ namespace EM.BusinessLogic.Services
             public string LastName { get; set; }
             public string MiddleName { get; set; }
             public EnvelopeStatus Status { get; set; }
-            public DateTime? StatusDate { get; set; }
+            public DateTimeOffset? StatusDate { get; set; }
         }
 
         internal class LinkedEquityHolderDtoQuery : LinkedRecipientQueryBase

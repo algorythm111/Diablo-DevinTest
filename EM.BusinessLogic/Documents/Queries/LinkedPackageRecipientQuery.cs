@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Documents.Queries
     public class LinkedPackageRecipientQuery : PackageRecipientQuery
     {
         public EnvelopeStatus? EnvelopeStatus { get; set; }
-        public DateTime? EnvelopeStatusLastModDateTime { get; set; }
+        public DateTimeOffset? EnvelopeStatusLastModDateTime { get; set; }
         public int PackageRecipientId { get; set; }
     }
 }
