@@ -1256,7 +1256,8 @@
                 promise.then(function (results) {
                     var data = _.reduce(results, function (memo, result) {
                         var r = angular.isArray(result) ? result :
-                            result.data && angular.isArray(result.data) ? result.data : [];
+                            result.data && angular.isArray(result.data) ?
+                                result.data : [];
                         return memo.concat(r);
                     }, []);
 
@@ -1266,7 +1267,9 @@
                     // build csv data rows
                     var csvData = _.map(data, function (x) {
                         return _.map(vm.columndefs, function (c) {
-                            return _.reduce(c.field.split('.'), function (memo, obj) { return memo && memo[obj]; }, x);
+                            return _.reduce(c.field.split('.'), function (memo, obj) {
+                                return memo && memo[obj];
+                            }, x);
                         });
                     });
 
@@ -1280,6 +1283,7 @@
                         }).join();
                     }).join("\n");
 
+                    // download CSV file
                     var fileName = (vm.pagename || 'export') + '.csv';
                     downloadFileSvc.downloadFile(fileContent, fileName, 'text/csv');
                 }).finally(function () {
