@@ -447,24 +447,24 @@
                             } else if (alreadyHasDynamic || this.vm.hasDocumentAttachments) {
                                 this.uiAlertsService.addNewAlert({
                                     type: "warning",
-                                    message: "Contact Distribution Group may not be used on a Linked package"
-                                });
-                                return;
-                            }
+                                        message: "Contact Distribution Group may not be used on a Linked package"
+                                    });
+                                    return;
+                                }
 
-                            this.vm.newSigner = {
-                                firstName: result.distributionGroup.value,
-                                lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.Signer,
+                                this.vm.newSigner = {
+                                    firstName: result.distributionGroup.value,
+                                    lastName: null,
+                                    role: admin.documentManagement.recipients.SignerRole.Signer,
                                 signOrder: null,
-                                isPlaceHolderSigner: false,
-                                isDistributionGroupSigner: true,
-                                isParticipantContact: false,
-                                authentication: admin.documentManagement.recipients.AuthenticationType.None,
-                                phone: null,
-                                email: null,
+                                    isPlaceHolderSigner: false,
+                                    isDistributionGroupSigner: true,
+                                    isParticipantContact: false,
+                                    authentication: admin.documentManagement.recipients.AuthenticationType.None,
+                                    phone: null,
+                                    email: null,
                                 type: admin.documentManagement.recipients.SignerSource.Dynamic,
-                                entityId: result.distributionGroup.id,
+                                    entityId: result.distributionGroup.id,
                                 dynamicType: admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups,
                                 links: [
                                     {
@@ -473,10 +473,10 @@
                                     }
                                 ],
                                 recipientIndex: 0
-                            };
-                            this.actions.assignNewSignerSigningOrder();
-                            this.vm.package.recipients.push(this.vm.newSigner);
-                        }
+                                };
+                                this.actions.assignNewSignerSigningOrder();
+                                this.vm.package.recipients.push(this.vm.newSigner);
+                            }
                         else if (result.source === admin.documentManagement.recipients.SignerSource.NewContact) {
                             this.vm.newSigner = {
                                 firstName: result.newContact.firstName,
@@ -583,28 +583,28 @@
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
-                                    equityHolder: {
-                                        id: value.id,
-                                        emailAddress: value.emailAddress,
-                                        firstName: value.firstName,
-                                        lastName: value.lastName,
-                                        displayName: value.displayName,
+                            let link: recipients.ILink = {
+                                equityHolder: {
+                                    id: value.id,
+                                    emailAddress: value.emailAddress,
+                                    firstName: value.firstName,
+                                    lastName: value.lastName,
+                                    displayName: value.displayName,
                                         equityHolderCode: value.equityHolderCode,
-                                        equityHolderCompanyInfo: {
-                                            hireDate: value.equityHolderCompanyInfo.hireDate,
-                                            relationship: value.equityHolderCompanyInfo.relationship,
-                                            status: value.equityHolderCompanyInfo.status,
-                                            terminationDate: value.equityHolderCompanyInfo.terminationDate
-                                        },
+                                    equityHolderCompanyInfo: {
+                                        hireDate: value.equityHolderCompanyInfo.hireDate,
+                                        relationship: value.equityHolderCompanyInfo.relationship,
+                                        status: value.equityHolderCompanyInfo.status,
+                                        terminationDate: value.equityHolderCompanyInfo.terminationDate
                                     },
-                                    plan: null,
-                                    grant: null,
-                                    entityId: value.id,
-                                    Id: null,
-                                    type: recipients.RecipientLinkType.EquityHolder
-                                };
-                                this.vm.newPlaceHolderSigner.links.push(link);
+                                },
+                                plan: null,
+                                grant: null,
+                                entityId: value.id,
+                                Id: null,
+                                type: recipients.RecipientLinkType.EquityHolder
+                            };
+                            this.vm.newPlaceHolderSigner.links.push(link);
                             }
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -820,7 +820,7 @@
                     });
                 confirmResult.finally(() => {
                     if (accepted) {
-                        var alert = {
+                        let alert: IAlert = {
                             type: "info",
                             message: infoStr
                         };
@@ -839,7 +839,7 @@
                                 this.vm.package.recipients.splice(index, 1);
                             }
                         }
-                        var alert = {
+                        alert = {
                             type: "success",
                             message: alertStr
                         };

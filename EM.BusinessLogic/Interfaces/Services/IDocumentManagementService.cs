@@ -46,5 +46,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         public (List<EnvelopeEvent> pageData, int totalCount) GetEnvelopeEvents(decimal companyId, decimal envelopeId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedAwardDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
     }
 }

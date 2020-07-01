@@ -83,7 +83,7 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row" ng-if="false">
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10"></div>
                             <div class="col-sm-8">
@@ -94,6 +94,22 @@
                                            ng-disabled="!ctrl.enableControls" />
                                     <label class="control-label" for="cbWithholdTaxDistAtPayout">
                                         Withhold Tax Distribution at Payout
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1 top-buffer10"></div>
+                            <div class="col-sm-3 top-buffer10"></div>
+                            <div class="col-sm-8">
+                                <div class="checkbox checkbox-primary">
+                                    <input id="cbIncludeRepurchaseInReserveSharesCalc" type="checkbox"
+                                           name="includeRepurchaseInReserveSharesCalc"
+                                           ng-model="ctrl.planSvc.planDetail.piuIncludeRepurchaseInReserveSharesCalculations"
+                                           ng-disabled="!ctrl.enableControls" />
+                                    <label class="control-label" for="cbIncludeRepurchaseInReserveSharesCalc">
+                                        Include Repurchase in Reserve Shares Calculation
                                     </label>
                                 </div>
                             </div>

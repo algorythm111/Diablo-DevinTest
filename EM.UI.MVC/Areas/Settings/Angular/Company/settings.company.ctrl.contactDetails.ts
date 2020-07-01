@@ -25,7 +25,7 @@
             constructor(private $window: ng.IWindowService,
                 $localStorage: any,
                 private contactDetailControllerService: settings.company.contacts.IContactDetailControllerService,
-                private uiAlertsService: any,
+                private uiAlertsService: IUiAlertsService,
                 private validationService: any) {
 
                 if ($localStorage.userProfileLocal.accessibleMenus.indexOf("SETTINGS.COMPANY.CONTACTS.DETAILS") < 0) {

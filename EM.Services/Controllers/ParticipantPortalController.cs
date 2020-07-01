@@ -277,5 +277,56 @@ namespace EM.Services.Controllers
             HttpResponseMessage response = Request.CreateResponse(transactionDtos);
             return response;
         }
+
+        /// <summary>
+        /// Return a collection of UTX Long Share Sale Transactions for an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("getutxlotsaletransactions/{orderId}")]
+        [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
+        public HttpResponseMessage GetUtxLotSaleTransactions(int orderId)
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotSaleTransactions(equityHolderId, companyId, orderId);
+            IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
+            HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Return a collection of UTX Long Share Tranfser In/Out Transactions for an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("getutxlottransferinouttransactions/{transactionId}")]
+        [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
+        public HttpResponseMessage GetUtxLotTransferInOutTransactions(int transactionId)
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotTransferInOutTransactions(equityHolderId, companyId, transactionId);
+            IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
+            HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Return a collection of UTX Long Share Transfer Into New Lot Transactions for an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("getutxlottransferinnewlottransactions/{transactionId}")]
+        [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
+        public HttpResponseMessage GetUtxLotTransferInNewLotTransactions(int transactionId)
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotTransferInNewLotTransactions(equityHolderId, companyId, transactionId);
+            IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
+            HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using AutoMapper.Mappers;
+using Certent.EM.DocumentManagement.Abstractions;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
@@ -5027,7 +5028,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ISignaturePackageCreateValidator signatureCreateValidator = null,
             IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
             IAwardEnumTranslator awardEnumTranslator = null,
-            IUserManagementRepository userManagementRepository = null)
+            IUserManagementRepository userManagementRepository = null,
+            IEnvelopeService envelopeService= null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -5042,7 +5044,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 signatureCreateValidator,
                 equityHolderEnumTranslator,
                 awardEnumTranslator,
-                userManagementRepository);
+                userManagementRepository,
+                envelopeService);
         }
 
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)

@@ -456,7 +456,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        private void GenerateGrantMergeTable(string returnType, string grantType,
+        public void GenerateGrantMergeTable(string returnType, string grantType,
             int grantId, int companyId)
         {
             var p1 = new OracleParameter("InCompanyID", companyId);

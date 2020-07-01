@@ -111,6 +111,7 @@
     <Compile Include="FromDTO\Awards\FromPSUMDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRestrictedAwardCancellationDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRestrictedAwardDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromRestrictedAwardRepurchaseDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRSADTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRSPDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromRSUDTOProfile.cs" />
@@ -215,6 +216,7 @@
     <Compile Include="FromDTO\Equityholders\FromEquityholderDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromParticipantGroupDTOProfile.cs" />
+    <Compile Include="FromDTO\Equityholders\FromTaxDistributionEntryDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromUserCodesDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\ReverseEquityHolderEnumMapping.cs" />
     <Compile Include="FromDTO\ESPPProvider\FromESPPProviderDTOProfile.cs" />
@@ -440,6 +442,7 @@
     <Compile Include="ToDTO\Awards\ToPSUMDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRestrictedAwardCancellationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRestrictedAwardDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToRestrictedAwardRepurchaseDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRSADTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRSPDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToRSUDTOProfile.cs" />
@@ -562,6 +565,7 @@
     <Compile Include="ToDTO\Equityholders\ToEquityHolderOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityholderStatementHeaderDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToParticipantGroupDTOProfile.cs" />
+    <Compile Include="ToDTO\Equityholders\ToTaxDistributionEntryDTOProfile.cs" />
     <Compile Include="ToDTO\ESPPProvider\ToESPPProviderDTOProfile.cs" />
     <Compile Include="ToDTO\ESPPProvider\ToESPPTransferFileDTOProfile.cs" />
     <Compile Include="ToDTO\ESPPProvider\ToESPPTransferStatusEventDTOProfile.cs" />
@@ -653,6 +657,7 @@
     <Compile Include="ToDTO\LongShares\ToSharesDepositConfirmedResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToUtxLongSharesTransactionPptDto.cs" />
+    <Compile Include="ToDTO\LongShares\ToUtxLotTransactionDtoProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToExchangeRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryValueDTOProfile.cs" />

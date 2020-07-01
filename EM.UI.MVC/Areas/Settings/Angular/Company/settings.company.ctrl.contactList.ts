@@ -21,7 +21,7 @@
             refreshAfterDelCallback: () => void;
 
             constructor(private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
-                private uiAlertsService: any) {
+                private uiAlertsService: IUiAlertsService) {
 
                 this.actions = {
                     createContact: this.createContact.bind(this),

@@ -140,7 +140,7 @@
             var hasAnyLots = isExercise && (
                 vm.transactionSvc.exercise.transaction.hasLongSharesLots ||
                 vm.transactionSvc.exercise.transaction.hasCreatedLongSharesLots);
-            if (isExercise && !hasAnyLots && vm.isLongSharesEnabled()) {
+            if (isExercise && !hasAnyLots && vm.isLongSharesEnabled() && vm.transactionSvc.exercise.transaction.roleAllowedToCreateLots) {
                 // If previous Exercise Status is not 'Transacted' or 'Settled 
                 // That means lot is not yet created.
                 
@@ -148,8 +148,7 @@
                 var isWhtc = isWhtcExercise();
                 var shouldCreateLotForWhtc = isWhtc && newStatus === exerciseStatusEnum.settled;
                 var shouldCreateLotForNonWhtc = !isWhtc && (newStatus === exerciseStatusEnum.transacted || newStatus === exerciseStatusEnum.settled);
-                var shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null &&
-                    (shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
+                var shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null && (shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
 
                 if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.

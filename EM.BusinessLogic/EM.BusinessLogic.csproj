@@ -45,6 +45,9 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.7.0.2, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.7.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -187,6 +190,7 @@
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
     <Compile Include="Awards\ProfitInterest.cs" />
     <Compile Include="Awards\Queries\AwardQuery.cs" />
+    <Compile Include="Awards\RestrictedAwardRepurchase.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
     <Compile Include="Awards\BaseCancellation.cs" />
@@ -321,6 +325,7 @@
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
+    <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
@@ -405,6 +410,7 @@
     <Compile Include="Equityholders\EquityHolderDataShallow.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerData.cs" />
     <Compile Include="Equityholders\Queries\EquityHolderQuery.cs" />
+    <Compile Include="Equityholders\TaxDistributionEntry.cs" />
     <Compile Include="Equityholders\UserCodes.cs" />
     <Compile Include="Equityholders\Validation\ParticipantAdvisorValidator.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFile.cs" />
@@ -520,6 +526,7 @@
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
     <Compile Include="LongShares\CompanyLotToUpdate.cs" />
     <Compile Include="LongShares\UtxLongSharesTransaction.cs" />
+    <Compile Include="LongShares\UtxLotTransaction.cs" />
     <Compile Include="LongShares\UtxLotTransactionRaw.cs" />
     <Compile Include="LongShares\GetLongSharesForEquityHolderResult.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />

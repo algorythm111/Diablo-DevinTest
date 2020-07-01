@@ -39,6 +39,9 @@ namespace EM.BusinessLogic.Transactions.Enums
         [Description("RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date")]
         RSUREVestWDef,
         [Description("Long Share Sales")]
-        LongSharesSale
+        LongSharesSale,
+        [Description("PIU Repurchase")]
+        PIURepurchase
+        
     }
 }

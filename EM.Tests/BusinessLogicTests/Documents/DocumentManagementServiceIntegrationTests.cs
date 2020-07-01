@@ -476,6 +476,48 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        internal void GetReplacementTagsReturnsVendorTags()
+        {
+            //Arrange
+            var recipients = new List<IRecipient>()
+                {
+                    new DynamicRecipient()
+                    {
+                        Authentication = RecipientAuth.Portal,
+                        DynamicType = RecipientDynamicType.LinkedGrants,
+                        SignOrder = 1,
+                        Role = RecipientRole.Signer,
+                        RecipientIndex = 1
+                    },
+                    new EquityHolderRecipient()
+                    {
+                        Authentication = RecipientAuth.None,
+                        EquityHolderId = 5470498,
+                        SignOrder = 2,
+                        Role = RecipientRole.CarbonCopy,
+                        RecipientIndex = 2
+                    },
+                    new EquityHolderRecipient()
+                    {
+                        Authentication = RecipientAuth.None,
+                        EquityHolderId = 5470499,
+                        SignOrder = 2,
+                        Role = RecipientRole.CarbonCopy,
+                        RecipientIndex = 3
+                    }
+                };
+
+            //Act
+            Dictionary<string, string> vendorTags = this.DocumentManagementService.GetVendorReplacementTags(recipients);
+
+            //Assert
+            vendorTags.Should().HaveCount(14);
+            vendorTags.Should().ContainKey("SIGNATURE_1");
+            vendorTags.Should().ContainKey("SIGNATURE");
+        }
+
         private List<PackageDTO> GetPackageDTOs()
         {
             return JsonConvert.DeserializeObject<List<PackageDTO>>(File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json")));

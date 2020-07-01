@@ -9,5 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsUniqueEquityholderCode(string equityholderCode, int companyId, int equityHolderId);
         bool IsTerminationDateBeforeCancellationDateForGrant(EquityHolder equityHolder);
         bool IsTerminationDateBeforeEventDateForGrant(EquityHolder equityHolder);
+        bool IsTerminationDateBeforeRepurchaseDateForGrant(EquityHolder equityHolder);
     }
 }

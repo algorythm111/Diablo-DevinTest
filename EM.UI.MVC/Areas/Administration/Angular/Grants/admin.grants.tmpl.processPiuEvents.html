@@ -23,8 +23,8 @@
                     </div>
 
                     <!-- Unsuspended -->
-                    <div class="col-sm-3">
-                        <div class="form form-group" ng-if="[0, 4].indexOf(ctrl.grantService.selectedEventType) > -1">
+                    <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType === 0">
+                        <div class="form form-group">
                             <label></label>
                             <div class="checkbox checkbox-primary">
                                 <input type="checkbox" id="Unsuspended" name="Unsuspended" ng-model="ctrl.processEventsFilters.isUnsuspended" ng-disabled="ctrl.isUnsuspendedCheckboxDisabled || ctrl.isFilterDisabled" />
@@ -33,7 +33,16 @@
                         </div>
                     </div>
                     <!-- Reset button -->
-                    <div class="col-sm-offset-2 col-sm-2">
+                    <div class="col-sm-offset-2 col-sm-2" ng-if="ctrl.grantService.selectedEventType === 0">
+                        <div class="form form-group">
+                            <label></label>
+                            <button type="button" class="form-control input-sm btn btn-primary" id="viewButton" name="viewButton" ng-disabled="ctrl.isFilterDisabled"
+                                    ng-click="ctrl.viewRecords()">
+                                VIEW RECORDS
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-offset-5 col-sm-2"  ng-if="ctrl.grantService.selectedEventType !== 0">
                         <div class="form form-group">
                             <label></label>
                             <button type="button" class="form-control input-sm btn btn-primary" id="viewButton" name="viewButton" ng-disabled="ctrl.isFilterDisabled"
@@ -65,7 +74,7 @@
                         </div>
                     </div>
                     <!-- Banking or multiplier Type -->
-                    <div class="col-sm-3" ng-if="[1, 2, 3].indexOf(ctrl.grantService.selectedEventType) > -1">
+                    <div class="col-sm-3" ng-if="[1, 2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0">
                         <div class="form form-group">
                             <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
                             <select class="form-control input-sm" ng-model="ctrl.processEventsFilters.performanceModel" id="performanceModel" name="performanceModel" ng-required="ctrl.grantService.selectedEventType >= 1" element-modifier="inputValModifier"
@@ -74,17 +83,17 @@
                         </div>
                     </div>
                     <!-- Performance Factor (Percent) -->
-                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="[1, 2, 3].indexOf(ctrl.grantService.selectedEventType) > -1">
+                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="[1, 2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0">
                         <div class="form form-group">
                             <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
-                                   ng-required="([2, 3].indexOf(ctrl.grantService.selectedEventType) > -1) && ctrl.processEventsFilters.performanceModel && ctrl.processEventsFilters.performanceModel === 1  || (ctrl.grantService.selectedEventType === 1 && ctrl.processEventsFilters.performanceModel === 2)"
+                                   ng-required="([2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0) && ctrl.processEventsFilters.performanceModel && ctrl.processEventsFilters.performanceModel === 1  || ctrl.grantService.selectedEventType === 1"
                                    element-modifier="inputValModifier" ng-model="ctrl.processEventsFilters.performanceFactor"
-                                   ng-disabled="ctrl.isPerformanceFactorDisabled || ctrl.processEventsFilters.performanceModel === 2 && [2, 3].indexOf(ctrl.grantService.selectedEventType) > -1" ng-keyup="ctrl.resettingLabel()" />
+                                   ng-disabled="ctrl.isPerformanceFactorDisabled || ctrl.processEventsFilters.performanceModel === 2 && [2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0" ng-keyup="ctrl.resettingLabel()" />
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-12" ng-if="[1].indexOf(ctrl.grantService.selectedEventType) > -1">
+                <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1">
                     <!-- Perf Date Range -->
                     <div class="col-sm-6">
                         <div class="form form-group">
@@ -96,15 +105,15 @@
                 </div>
                 <div class="col-sm-12">
                     <!-- Vest Date Range -->
-                    <div class="col-sm-6" ng-if="[0, 2, 3].indexOf(ctrl.grantService.selectedEventType) > -1">
+                    <div class="col-sm-6" ng-if="[0, 2, 3, 5].indexOf(ctrl.grantService.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label">VEST DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="vestDateStart" from-name="vestDateStart" to-id="vestDateEnd" to-name="vestDateEnd"
-                                        from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled" is-required="ctrl.grantService.selectedEventType === 2 || ctrl.grantService.selectedEventType === 3"></date-range>
+                                        from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled" is-required="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0"></date-range>
                         </div>
                     </div>
                     <!-- Award Date Range -->
-                    <div class="col-sm-6" ng-if="[0, 4].indexOf(ctrl.grantService.selectedEventType) > -1">
+                    <div class="col-sm-6" ng-if="[0, 4, 5].indexOf(ctrl.grantService.selectedEventType) >= 0">
                         <div class="form form-group">
                             <label class="control-label">GRANT DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="grantDateStart" from-name="grantDateStart" to-id="grantDateEnd" to-name="grantDateEnd"
@@ -232,7 +241,7 @@
                             <br />
                             <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
                         </div>
-                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0">
+                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 &&  ctrl.grantService.selectedEventType < 5">
 
                             <list-page name="Records"
                                        staticdata="ctrl.gridOptions.data"
@@ -245,9 +254,22 @@
                                        onfilterchangedfunc="ctrl.onFilterChangedFunc()">
                             </list-page>
                         </div>
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 5">
+                            <div class="form form-group">
+                                <list-page name="Repurchase Records"
+                                           datapager="ctrl.repurchaseGrid.dataPager"
+                                           enablecheckboxremoved="true"
+                                           columndefs="ctrl.repurchaseOptions.columnDefs"
+                                           selectedrows="selectedRecords.rows"
+                                           preventrowclick="true"
+                                           spinnerstatus="ctrl.repurchaseOptions.spinnerStatus"
+                                           callingDataPager="ctrl.repurchaseGrid.setCallingDataPagerFn(theDirFn)">
+                                </list-page>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+        </div>
         </treasure-overlay-spinner>
     </div>
 </div>

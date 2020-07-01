@@ -31,6 +31,8 @@ using System.Data.Entity.Infrastructure;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.CompanyContacts;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -39,12 +41,15 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
+        private readonly IFeatureRepository _featureRepo;
 
-        public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository)
+        public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository,
+            IFeatureRepository featureRepo)
             : base(databaseContext)
         {
             _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
+            _featureRepo = featureRepo;
         }
 
         /// <summary>
@@ -7761,6 +7766,191 @@ namespace EM.Entities.Repositories
                 .OrderByDescending(l => l.ASOFDATE)
                 .Select(l => l.CELLPHONE)
                 .FirstOrDefault();
+        }
+
+        public List<TaxDistributionEntry> GetTaxDistributions(int equityHolderId, int companyId)
+        {
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                return new List<TaxDistributionEntry>();
+            }
+
+            IQueryable<EMS_EQH_TAX_DISTRIBUTION> qEntities = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .OrderBy(d => d.DISTRIBUTIONDATE)
+                .ThenBy(d => d.LASTMODDATETIME);
+
+            var entities = qEntities
+                .Select(d => new TaxDistributionEntry()
+                {
+                    Id = d.ID,
+                    DistributionAmount = d.DISTRIBUTIONAMOUNT,
+                    DistributionDate = d.DISTRIBUTIONDATE
+                })
+                .ToList();
+
+            return entities;
+        }
+
+        public ISaveResult CreateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry newTaxDist, int userId)
+        {
+            var saveResult = new SaveResult();
+
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                saveResult.AddError("Profit interest features are not enabled");
+                return saveResult;
+            }
+
+            // Validation
+            bool duplicateDist = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => d.DISTRIBUTIONAMOUNT == newTaxDist.DistributionAmount)
+                .Where(d => d.DISTRIBUTIONDATE == newTaxDist.DistributionDate)
+                .Any();
+
+            if (duplicateDist)
+            {
+                saveResult.Errors.Add("A distribution with this date and amount already exists");
+                return saveResult;
+            }
+
+            try
+            {
+                // Generate a new PK
+                ISequence seq = context.GetSequence("SEQ_EMS_EQH_TAX_DIST");
+                decimal primaryKey = seq.GetNextVal();
+
+                // Populate a new entity
+                EMS_EQH_TAX_DISTRIBUTION newTaxDistEntity = new EMS_EQH_TAX_DISTRIBUTION()
+                {
+                    ID = primaryKey,
+                    DISTRIBUTIONAMOUNT = newTaxDist.DistributionAmount,
+                    DISTRIBUTIONDATE = newTaxDist.DistributionDate,
+                    EQUITYHOLDERID = equityHolderId,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId
+                };
+
+                // Save
+                context.EMS_EQH_TAX_DISTRIBUTIONS.Add(newTaxDistEntity);
+                context.SaveChanges();
+
+                saveResult.CreatedIds.Add(primaryKey.ToInt());
+                saveResult.RecordsChanged = 1;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to save new tax distribution for equity holder {equityHolderId}", ex);
+                saveResult.Errors.Add("Database error during save operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
+        }
+
+        public ISaveResult UpdateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry updatedTaxDist, int userID)
+        {
+            var saveResult = new SaveResult();
+
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                saveResult.AddError("Profit interest features are not enabled");
+                return saveResult;
+            }
+
+            // Validation
+            bool duplicateDist = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => d.DISTRIBUTIONAMOUNT == updatedTaxDist.DistributionAmount)
+                .Where(d => d.DISTRIBUTIONDATE == updatedTaxDist.DistributionDate)
+                .Where(d => d.ID != updatedTaxDist.Id)
+                .Any();
+
+            if (duplicateDist)
+            {
+                saveResult.Errors.Add("A distribution with this date and amount already exists");
+                return saveResult;
+            }
+
+            EMS_EQH_TAX_DISTRIBUTION targetEntity = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => d.ID == updatedTaxDist.Id)
+                .SingleOrDefault();
+
+            if (targetEntity == null)
+            {
+                saveResult.AddError("Tax distribution record no longer exists");
+                return saveResult;
+            }
+
+            try
+            {
+                // Update the entity
+                targetEntity.DISTRIBUTIONDATE = updatedTaxDist.DistributionDate;
+                targetEntity.DISTRIBUTIONAMOUNT = updatedTaxDist.DistributionAmount;
+                targetEntity.LASTMODDATETIME = DateTime.Now;
+                targetEntity.LASTMODUSERID = userID;
+
+                context.SaveChanges();
+                saveResult.RecordsChanged = 1;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to update tax distribution for equity holder {equityHolderId}", ex);
+                saveResult.Errors.Add("Database error during save operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
+        }
+
+        public ISaveResult DeleteTaxDistributions(int equityHolderId, int companyId, ICollection<decimal> distributionsIds)
+        {
+            var saveResult = new SaveResult();
+
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                saveResult.AddError("Profit interest features are not enabled");
+                return saveResult;
+            }
+
+            List<EMS_EQH_TAX_DISTRIBUTION> distributionsToDelete = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .AsExpandable()
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => distributionsIds.Contains(d.ID))
+                .ToList();
+
+            try
+            {
+                context.EMS_EQH_TAX_DISTRIBUTIONS.RemoveRange(distributionsToDelete);
+                context.SaveChanges();
+
+                saveResult.RecordsChanged = distributionsToDelete.Count;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to delete tax distributions for equity holder {equityHolderId}", ex);
+                saveResult.Errors.Add("Database error during delete operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
         }
     }
 }

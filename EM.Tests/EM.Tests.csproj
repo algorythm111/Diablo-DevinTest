@@ -49,6 +49,9 @@
     <Reference Include="Castle.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.4.4.0\lib\net45\Castle.Core.dll</HintPath>
     </Reference>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.7.0.2, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.7.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
     </Reference>
@@ -440,6 +443,8 @@
     <Compile Include="MappingTests\LookupMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
+    <Compile Include="OracleContextTestingExtensions.cs" />
+    <Compile Include="RepositoryTests\EquityHolderRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FeatureFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\LongSharesLotRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
@@ -480,7 +485,7 @@
     <Compile Include="RepositoryTests\EnumMapperTests\TransactionEnumTranslatorTests.cs" />
     <Compile Include="RepositoryTests\EnumMapperTests\WorkflowEnumTranslatorTests.cs" />
     <Compile Include="RepositoryTests\CapControlsRepositoryTests.cs" />
-    <Compile Include="RepositoryTests\EquityHolderRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\EquityHolderRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\ESPPEmployeeTransactionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPEligibilityRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPEnrollmentPeriodRepositoryTests.cs" />

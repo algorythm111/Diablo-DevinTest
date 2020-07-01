@@ -1,9 +1,5 @@
-﻿
-namespace admin.grants {
-    (function() {
-        angular.module("admin.grants")
-            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal",
-                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal)]);
+﻿namespace admin.grants {
+    (() => {
 
         interface IProfitInterestControllerScope extends ng.IScope {
             piuViewProcessEventForm: ng.IFormController;
@@ -16,10 +12,11 @@ namespace admin.grants {
             PIUBanking = 1,
             PIUPerformanceCash = 2,
             PIUPerformanceStock = 3,
-            PIU83b = 4
+            PIU83b = 4,
+            PIURepurchase = 5
         }
 
-        interface ProcessEventsFilters {
+        interface IProcessEventsFilters {
             grantNumber: number;
             vestDateStart: Date;
             vestDateEnd: Date;
@@ -43,7 +40,7 @@ namespace admin.grants {
         }
 
         interface IProcessInterimSelectedAward {
-            eventsFilters: ProcessEventsFilters;
+            eventsFilters: IProcessEventsFilters;
             overrideEventDate: Date;
             overrideTaxCompensationFmv: number;
             overrideWhtcFmv: number;
@@ -52,27 +49,49 @@ namespace admin.grants {
             awards: any[];
         }
 
-        interface GridOptions {
+
+        interface IGridOptions {
             data: any[];
             columnDefs: any[];
+        }
+
+        interface IGridOptionColumnDefs {
+            columnDefs: any[];
+            spinnerStatus: {
+                active: boolean;
+            };
         }
 
         interface IDateHash {
             [details: string]: boolean;
         }
 
+        interface ISort {
+            sortDescending: boolean;
+            sortColumn: string;
+        }
+
+        interface IDictionary<T> {
+            [key: string]: T;
+        }
+
+        interface IRepurchaseGrid {
+            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => ng.IHttpPromise<any>;
+            setCallingDataPagerFn: (fn: () => void) => void;
+            callingDataPagerDirFn: () => void;
+        }
+
         class GrantsProcessPiuEventsController implements ng.IController {
-            columnDefsRS: any;
-            columnDefsPerf: any;
             showRecords: boolean;
             noRecordsFound: boolean;
             isFilterDisabled: boolean;
             isViewClicked: boolean;
-            processEventsFilters: ProcessEventsFilters;
+            processEventsFilters: IProcessEventsFilters;
             processInterimSelectedAward: IProcessInterimSelectedAward;
-            gridOptions: GridOptions;
+            gridOptions: IGridOptions;
+            repurchaseOptions: IGridOptionColumnDefs;
             isUnsuspendedCheckboxDisabled: boolean;
-            isUnsuspended: boolean; 
+            isUnsuspended: boolean;
             precision: number;
             todayDate: Date;
             beginDate: Date;
@@ -87,7 +106,20 @@ namespace admin.grants {
             useValidLabel: boolean;
             isPerformanceFactorDisabled: boolean;
 
-            constructor(private grantService: any, private $scope: IProfitInterestControllerScope, private uiAlertsService: IUiAlertsService, private validationService: any, private $localStorage: Storage, private $uibModal: ng.ui.bootstrap.IModalService) {
+            defaultFilter: IDictionary<string[]>;
+            defaultSort: ISort;
+            
+
+            repurchaseGrid: IRepurchaseGrid;
+
+
+            constructor(private grantService: any,
+                private $scope: IProfitInterestControllerScope,
+                private uiAlertsService: IUiAlertsService,
+                private validationService: any,
+                private $localStorage: Storage,
+                private $uibModal: ng.ui.bootstrap.IModalService,
+                private $q: ng.IQService) {
                 this.todayDate = new Date();
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
@@ -136,16 +168,20 @@ namespace admin.grants {
                     awards: []
                 };
 
-                this.gridOptions = {
-                    data: [],
-                    columnDefs: []
-                }
+                this.gridOptions = { data: [], columnDefs: [] };
+                this.defaultSort = { sortColumn: "awardNumber", sortDescending: false };
+                this.repurchaseGrid = {
+                    dataPager: this.dataPager.bind(this),
+                    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
+                    callingDataPagerDirFn: null
+            };
 
-                this.$scope.$on('manualValidation', value => {
-                    if (angular.isDefined(value)) {
-                        validationService.setFormDirty($scope.piuViewProcessEventForm);
-                    };
-                });
+                 this.$scope.$on('manualValidation',
+                    value => {
+                        if (angular.isDefined(value)) {
+                            validationService.setFormDirty($scope.piuViewProcessEventForm);
+                        };
+                    });
 
                 this.$scope.$watch('selectedRecords.rows',
                     (newVal: string, oldVal: string) => {
@@ -161,10 +197,50 @@ namespace admin.grants {
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
 
+            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any => {
+                if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
+                    this.repurchaseOptions.spinnerStatus.active = true;
+                    filters = filters ? filters : this.defaultFilter;
+                    sort = sort ? sort : this.defaultSort;
+                    const eventFilters = JSON.stringify(this.processEventsFilters);
+                    const promise = this.grantService.getRecordsForPiuRepurchase(eventFilters, pageSize, pageNum, filters, sort);
+                    const todayDate = new Date(this.todayDate.getFullYear(),
+                        this.todayDate.getMonth(),
+                        this.todayDate.getDate());
+                    promise.then((result) => {
+                        result.data.forEach((item) => {
+                            let dt = new Date(item.eventDate);
+                            if (dt > todayDate) {
+                                item.isCheckboxRemoved = true;
+                            }
+                        });
+                    });
+                    promise.catch(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: 'danger',
+                            message: 'Unable to retrieve repurchase records.'
+                        });
+                    });
+                    promise.finally(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.repurchaseOptions.spinnerStatus.active = false;
+                        this.grantService.isInitialized.intialized = true;
+                    });
+                    return promise;
+                } else {
+                    this.repurchaseOptions.spinnerStatus.active = false;
+                    const defer = this.$q.defer();
+                    this.repurchaseOptions.spinnerStatus.active = true;
+                    return defer.promise;
+                }
+            };
+
+
             generateEventGrid = () => {
                 let columns = [];
 
-                if(PiuEventType.PIU83b === this.grantService.selectedEventType) {
+                if (this.grantService.selectedEventType === PiuEventType.PIU83b) {
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -205,16 +281,16 @@ namespace admin.grants {
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableColumnMenu: false, minWidth: 150 },
                         { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableColumnMenu: false, minWidth: 150 },
                         { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
-                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true,  minWidth: 150 },
-                        { field: 'beginDate', displayName: 'BEGIN DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center'  ,filterCellFiltered: true,  minWidth: 150 },
-                        { field: 'endDate', displayName: 'END DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center',  minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'beginDate', displayName: 'BEGIN DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'endDate', displayName: 'END DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', minWidth: 150 },
                         { field: 'metricName', displayName: 'METRIC NAME', visible: true, enableColumnMenu: false, minWidth: 150 },
                         { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
                         { field: 'cancelledShares', displayName: 'SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
                         { field: 'incrementalShares', displayName: "INCREMENTAL SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: this.grantService.formatShareNumber() },
                         { field: 'actualPerformanceFactor', displayName: "ACTUAL PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 220, cellFilter: "number" },
                         { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() }
-            
+
                     ];
                 } else if ([PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) { // PIU Cash distributon and PIU Share distribution
 
@@ -241,9 +317,32 @@ namespace admin.grants {
                         { field: 'branch', displayName: 'BRANCH', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
                         { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
                     ];
+                } else if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
+                    columns = [
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'eventType', displayName: 'EVENT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'eventDate', displayName: 'Event Date', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
+                        { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 }
+                    ];
                 }
 
-                this.gridOptions.columnDefs = columns;
+                if (this.grantService.selectedEventType < 4) {
+                    this.gridOptions.columnDefs = columns;
+                } else {
+                    this.repurchaseOptions = {
+                        columnDefs: columns,
+                        spinnerStatus: { active: false }
+                    };
+                    this.repurchaseOptions.columnDefs = columns;
+                }
 
             };
 
@@ -282,26 +381,24 @@ namespace admin.grants {
                     grantTypes: ['PIU']
                 }
 
-                this.gridOptions = {
-                    data: [],
-                    columnDefs: []
-                }
+                this.gridOptions = { data: [], columnDefs: [] }
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
-                if (this.grantService.selectedEventType === PiuEventType.PIUDistribution) {
+                if ([PiuEventType.PIUDistribution, PiuEventType.PIURepurchase].indexOf(this.grantService.selectedEventType) >= 0) {
                     const monthAgoDate = new Date();
                     monthAgoDate.setMonth(monthAgoDate.getMonth() - 1);
                     this.processEventsFilters.vestDateStart = monthAgoDate;
                     this.processEventsFilters.vestDateEnd = this.todayDate;
                     this.processEventsFilters.vestBeginDate = monthAgoDate;
                     this.processEventsFilters.vestEndDate = this.todayDate;
-                    this.isUnsuspendedCheckboxDisabled = false;
-                }
-                else if (this.grantService.selectedEventType === PiuEventType.PIUBanking) {
+                    if (this.grantService.selectedEventType === PiuEventType.PIUDistribution) {
+                        this.isUnsuspendedCheckboxDisabled = false;
+                    }
+                } else if (this.grantService.selectedEventType === PiuEventType.PIUBanking) {
                     this.processEventsFilters.performanceModel = 2;
                     this.isPerfModelSelectDisabled = true;
-                    this.isPerformanceFactorDisabled = this.grantService.selectedEventType !==  PiuEventType.PIUBanking;
+                    this.isPerformanceFactorDisabled = this.grantService.selectedEventType !== PiuEventType.PIUBanking;
                     this.processEventsFilters.performanceFactor = null;
 
                 } else {
@@ -350,10 +447,8 @@ namespace admin.grants {
                 this.grantService.processEventsFilters = this.processEventsFilters;
                 this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
 
-                this.gridOptions = {
-                    data: [],
-                    columnDefs: []
-                }
+                this.gridOptions = { data: [], columnDefs: [] }
+
                 this.$scope.selectedRecords.rows = [];
 
                 if (activeForm.eventType.$invalid) {
@@ -401,6 +496,7 @@ namespace admin.grants {
                 }
 
                 this.grantService.isInitialized.intialized = false;
+                
                 this.isViewClicked = true;
 
                 this.uiAlertsService.clearAlerts();
@@ -415,10 +511,9 @@ namespace admin.grants {
 
                 this.uiAlertsService.addNewAlert(alert);
 
-                if ([PiuEventType.PIUDistribution, PiuEventType.PIU83b].indexOf(this.grantService.selectedEventType) > -1) {
+                if ([PiuEventType.PIUDistribution, PiuEventType.PIU83b].indexOf(this.grantService.selectedEventType) >= 0) {
                     this.processEventsFilters.isUnsuspended = this.isUnsuspended;
-                    this.processEventsFilters.taxEventTypeCode = this.grantService.selectedEventType === PiuEventType.PIU83b
-                        ? 'PIU83b' : 'PIU';
+                    this.processEventsFilters.taxEventTypeCode = this.grantService.selectedEventType === PiuEventType.PIU83b ? 'PIU83b' : 'PIU';
                     this.processInterimSelectedAward.eventsFilters = this.processEventsFilters;
                     this.processInterimSelectedAward.eventsFilters.isUnsuspended = this.isUnsuspended;
                     this.processInterimSelectedAward.overrideEventDate = null;
@@ -446,14 +541,19 @@ namespace admin.grants {
                             if (this.grantService.processAward.isWithoutMarketPrice) {
                                 const col = _.findWhere<any, any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
                                 if (col && col.filters) {
-                                    if (col.filters.length === 2 && this.grantService.processAward.isWithoutMarketPrice) {
-                                        const array = _.reject(this.grantService.processAward.marketPriceZeros, item => this.filterMarketPriceDates(item, col.filters[0].term, col.filters[1].term));
+                                    if (col.filters.length === 2 &&
+                                        this.grantService.processAward.isWithoutMarketPrice) {
+                                        const array = _.reject(this.grantService.processAward.marketPriceZeros,
+                                            item => this.filterMarketPriceDates(item,
+                                                col.filters[0].term,
+                                                col.filters[1].term));
                                         if (array.length > 0) {
                                             marketPriceDates = this.getDatesFromArray(array);
                                         }
                                     }
                                 } else {
-                                    marketPriceDates = this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
+                                    marketPriceDates =
+                                        this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
                                 }
                             }
 
@@ -472,7 +572,8 @@ namespace admin.grants {
                             });
 
                             if (this.noMarketPriceErrorList.length > 0) {
-                                this.noMarketPriceError = "No Market Price exists for the following date(s). Processing cannot occur until a Market Price has been entered for the following date(s):";
+                                this.noMarketPriceError =
+                                    "No Market Price exists for the following date(s). Processing cannot occur until a Market Price has been entered for the following date(s):";
                             }
 
                             // remove checkbox
@@ -490,8 +591,7 @@ namespace admin.grants {
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if ([PiuEventType.PIUBanking, PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock]
-                    .indexOf(this.grantService.selectedEventType) > -1) {
+                } else if ([PiuEventType.PIUBanking, PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
                     this.processEventsFilters.vestBeginDate = this.processEventsFilters.vestDateStart;
                     this.processEventsFilters.vestEndDate = this.processEventsFilters.vestDateEnd;
                     this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;
@@ -520,6 +620,10 @@ namespace admin.grants {
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
+                } else if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
+                    if (this.repurchaseGrid.callingDataPagerDirFn) {
+                        this.repurchaseGrid.callingDataPagerDirFn();
+                    }
                 }
 
             } // it could be -1, if entity not found
@@ -531,7 +635,8 @@ namespace admin.grants {
 
                 modifiedRecords.forEach(record => {
 
-                    if (angular.isDefined(record.marketPriceAtVest) && record.marketPriceAtVest <= 0) { // it could be -1, if entity not found
+                    if (angular.isDefined(record.marketPriceAtVest) && record.marketPriceAtVest <= 0
+                    ) { // it could be -1, if entity not found
                         marketPriceDates.push(record.marketPriceDate);
                         record.isCheckboxRemoved = true;
                     }
@@ -548,9 +653,10 @@ namespace admin.grants {
                         this.noMarketPriceErrorList.push(dateStr);
                     }
                 });
-                
+
                 if (this.noMarketPriceErrorList.length > 0) {
-                    this.noMarketPriceError = "No Market Price exists for the following date(s). Processing cannot occur until a Market Price has been entered for the following date(s):";
+                    this.noMarketPriceError =
+                        "No Market Price exists for the following date(s). Processing cannot occur until a Market Price has been entered for the following date(s):";
                 }
 
                 if (this.bankingNotFullyProcessedErrorList.length > 0) {
@@ -586,13 +692,17 @@ namespace admin.grants {
 
             viewAwardsOutsideRange = () => {
                 this.$uibModal.open({
-                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.awardsOutOfRange.details.html',
+                    templateUrl:
+                        '/em/Areas/Administration/Angular/Grants/admin.grants.modal.awardsOutOfRange.details.html',
                     controller: 'adminGrantsAwardsOutOfRangeDetailsController',
                     controllerAs: 'ctrl',
                     size: 'new-grant-confirm',
                     resolve: {
                         param: () => {
-                            return { data: this.grantService.processPerformanceAward.awardsOutsideRange, performanceFactor: this.processEventsFilters.performanceFactor };
+                            return {
+                                data: this.grantService.processPerformanceAward.awardsOutsideRange,
+                                performanceFactor: this.processEventsFilters.performanceFactor
+                            };
                         }
                     }
                 });
@@ -602,7 +712,7 @@ namespace admin.grants {
                 return 'formatNumberLocale:' + this.precision;
             }
 
-            filterMarketPriceDates = (term, from, to) : boolean => {
+            filterMarketPriceDates = (term, from, to): boolean => {
                 term = term.replace(/\\/g, "");
 
                 if (from === undefined) from = '';
@@ -642,9 +752,17 @@ namespace admin.grants {
                 return true;
             }
 
-            getDatesFromArray = (array) : Date[] => {
-                return _.map(array, function (item: string) { return new Date(item) });
+            getDatesFromArray = (array): Date[] => {
+                return _.map(array, (item: string) => new Date(item));
+            }
+
+            setCallingDataPagerFn = (fn: () => void):void => {
+                this.repurchaseGrid.callingDataPagerDirFn = fn;
             }
         }
+
+        angular.module("admin.grants")
+            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal", "$q",
+                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $q) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal, $q)]);
     })();
 }

@@ -4,7 +4,7 @@
     angular.module("devops.auditTable").controller("devopsAuditTableHeaderController", headerControlFunction);
 
     headerControlFunction.$inject = ["devopsAuditTableService", "$scope", "uiAlertsService", "$uibModal"];
-    function headerControlFunction(devopsAuditTableService, $scope, uiAlertsService, $uibModal) {
+    function headerControlFunction(devopsAuditTableService, $scope, uiAlertsService: IUiAlertsService, $uibModal: ng.ui.bootstrap.IModalService) {
         var vm = this;
         vm.columnDefs = [];
 
