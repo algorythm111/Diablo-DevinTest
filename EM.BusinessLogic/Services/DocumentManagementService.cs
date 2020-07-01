@@ -69,7 +69,6 @@ namespace EM.BusinessLogic.Services
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly DocLib.IEnvelopeService _envelopeSerivce;
-        private readonly IEnvelopeService _envelopeSerivce;
         private readonly IUserManagementRepository _userManagementRepository;
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -688,7 +687,6 @@ namespace EM.BusinessLogic.Services
                         ReleaseId = release.Id,
                         Status = EnvelopeStatus.Processing,
                         VendorUrl = null,
-                        VoidedReason = null
                     }, userId);
 
                     foreach (Document doc in packageDocuments)
@@ -758,6 +756,7 @@ namespace EM.BusinessLogic.Services
                 {
                     ++failedRelease;
                 }
+
                 result.CreatedIds.AddRange(envResult.CreatedIds);
                 result.Errors.AddRange(envResult.Errors);
                 result.Messages.AddRange(envResult.Messages);
@@ -874,7 +873,6 @@ namespace EM.BusinessLogic.Services
                         ReleaseId = release.Id,
                         Status = EnvelopeStatus.Processing,
                         VendorUrl = null,
-                        VoidedReason = null
                     }, userId);
 
                     foreach (Document doc in packageDocuments)

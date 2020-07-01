@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents.Envelopes;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.Documents.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,6 +15,5 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public int ReleaseId { get; set; }
         public string ExternalId { get; set; }
         public string VendorUrl { get; set; }
-        public string VoidedReason { get; set; }
     }
 }

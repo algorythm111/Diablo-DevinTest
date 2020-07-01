@@ -525,7 +525,7 @@ namespace EM.Entities.Repositories
                                                                 TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(r.EQUITYHOLDERID, DateTime.Now)
                                                             },
                                                             RecipientIndex = (int)r.RECIPIENTINDEX,
-                                                            RecipientRole = (RecipientRole)r.DocumentRecipientRole,
+                                                            RecipientRole = (RecipientRole)r.RecipientRole,
                                                             RecipientType = RecipientType.EquityHolder,
                                                             SignOrder = (int)r.SIGNORDER
                                                         })
@@ -580,7 +580,7 @@ namespace EM.Entities.Repositories
                                                                        TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, DateTime.Now),
                                                                    },
                                                                    RecipientIndex = (int)r.RECIPIENTINDEX,
-                                                                   RecipientRole = (RecipientRole)r.DocumentRecipientRole,
+                                                                   RecipientRole = (RecipientRole)r.RecipientRole,
                                                                    RecipientType = RecipientType.CompanyContact,
                                                                    SignOrder = (int)r.SIGNORDER
                                                                })
@@ -600,7 +600,7 @@ namespace EM.Entities.Repositories
                         LastName = cc.COMPANY_CONTACT.ContactInfo.LASTNAME,
                     },
                     RecipientIndex = (int)cc.RECIPIENTINDEX,
-                    RecipientRole = (RecipientRole)cc.DocumentRecipientRole,
+                    RecipientRole = (RecipientRole)cc.RecipientRole,
                     RecipientType = RecipientType.CompanyContact,
                     SignOrder = (int)cc.SIGNORDER
                 })
@@ -640,7 +640,7 @@ namespace EM.Entities.Repositories
                     context.SaveChanges();
                     result.CreatedIds.Add(id.ToInt());
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     _log.Error($"{nameof(AddNewEnvelopeEvent)} failed", ex);
                     result.Errors.Add("Error during save operation");
@@ -704,11 +704,11 @@ namespace EM.Entities.Repositories
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
                 .OfType<DocumentPackageRecipientLinkEquityHolder>();
 
-            var eqhLinks = packageRecpientLinks.LeftJoin(packageEnvelopeRecipientLinks.Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Voided),
+            var eqhLinks = packageRecpientLinks.LeftJoin(packageEnvelopeRecipientLinks.Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
                 prl => prl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                 perl => perl.ENTITYLINKID,
                 (prl, perl) => new { prl, perl });
-            var eqhVoid = packageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Voided)
+            var eqhVoid = packageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided)
                 .LeftJoin(packageRecpientLinks,
                     perl => perl.ENTITYLINKID,
                     prl => prl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -764,10 +764,10 @@ namespace EM.Entities.Repositories
                                             TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now)
                                         },
                                         EnvelopeStatus = (EnvelopeStatus?)r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
-                                        EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(envR.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => x.TIMESTAMP as DateTimeOffset?)),
+                                        EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => x.TIMESTAMP as DateTimeOffset?)),
                                         PackageRecipientId = (int)r.prl.DOCUMENTPACKAGERECIPIENTID,
                                         RecipientIndex = (int)r.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
-                                        RecipientRole = (RecipientRole)r.prl.DocumentPackageRecipentDynamic.DocumentRecipientRole,
+                                        RecipientRole = (RecipientRole)r.prl.DocumentPackageRecipentDynamic.RecipientRole,
                                         RecipientType = RecipientType.Dynamic,
                                         SignOrder = (int)r.prl.DocumentPackageRecipentDynamic.SIGNORDER,
                                     }
@@ -826,10 +826,10 @@ namespace EM.Entities.Repositories
                     EMS_EQUITYHOLDER = rs.prl.EMS_RS_AWARD.EMS_EQUITYHOLDER,
                     EnvelopeRecipientLink = rs.perl,
                     PackageRecpientId = (int)rs.prl.DOCUMENTPACKAGERECIPIENTID,
-                    LinkType = DocumentRecipientLinkType.RsAward,
+                    LinkType = RecipientLinkType.RsAward,
                     RecipientIndex = (int)rs.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
-                    RecipientRole = rs.prl.DocumentPackageRecipentDynamic.DocumentRecipientRole,
-                    RecipientType = DocumentRecipientType.Dynamic,
+                    RecipientRole = rs.prl.DocumentPackageRecipentDynamic.RecipientRole,
+                    RecipientType = RecipientType.Dynamic,
                     SignOrder = (int)rs.prl.DocumentPackageRecipentDynamic.SIGNORDER,
                 });
 
@@ -860,10 +860,10 @@ namespace EM.Entities.Repositories
                     EMS_EQUITYHOLDER = so.prl.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER,
                     EnvelopeRecipientLink = so.perl,
                     PackageRecpientId = (int)so.prl.DOCUMENTPACKAGERECIPIENTID,
-                    LinkType = DocumentRecipientLinkType.StockOption,
+                    LinkType = RecipientLinkType.StockOption,
                     RecipientIndex = (int)so.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
-                    RecipientRole = so.prl.DocumentPackageRecipentDynamic.DocumentRecipientRole,
-                    RecipientType = DocumentRecipientType.Dynamic,
+                    RecipientRole = so.prl.DocumentPackageRecipentDynamic.RecipientRole,
+                    RecipientType = RecipientType.Dynamic,
                     SignOrder = (int)so.prl.DocumentPackageRecipentDynamic.SIGNORDER,
                 });
 
@@ -962,27 +962,22 @@ namespace EM.Entities.Repositories
         {
             DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
             {
-                CREATED = DateTime.Now,
-                CREATEDBYUSERID = userId,
                 DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual").First(),
-                DocumentEnvelopeStatus = DocumentEnvelopeStatus.Processing,
+                EnvelopeStatus = envelope.Status,
                 DOCUMENTPACKAGEID = envelope.PackageId,
                 DOCUMENTPACKAGERELEASEID = envelope.ReleaseId,
                 EXTERNALID = null,
-                STATUSLASTMODDATETIME = DateTime.Now,
-                VENDORURL = null,
-                VOIDEDREASON = null
+                VENDORURL = null
             });
 
             return new Envelope()
             {
                 Id = (int)documentEnvelope.DOCUMENTENVELOPEID,
-                Status = (EnvelopeStatus)documentEnvelope.DocumentEnvelopeStatus,
+                Status = documentEnvelope.EnvelopeStatus,
                 PackageId = (int)documentEnvelope.DOCUMENTPACKAGEID,
                 ReleaseId = (int)documentEnvelope.DOCUMENTPACKAGERELEASEID,
                 ExternalId = documentEnvelope.EXTERNALID,
                 VendorUrl = documentEnvelope.VENDORURL,
-                VoidedReason = documentEnvelope.VOIDEDREASON
             };
         }
 
@@ -1001,7 +996,7 @@ namespace EM.Entities.Repositories
                 DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual").First(),
                 DOCUMENTENVELOPEID = envelopeDocument.EnvelopeId,
                 EXTERNALID = envelopeDocument.ExternalId,
-                ORDINAL = envelopeDocument.DocumentIndex,
+                DOCUMENTINDEX = envelopeDocument.DocumentIndex,
                 SIGNEDDOCID = null
             });
 
@@ -1010,21 +1005,21 @@ namespace EM.Entities.Repositories
                 Id = (int)document.DOCUMENTENVELOPEDOCUMENTID,
                 EnvelopeId = (int)document.DOCUMENTENVELOPEID,
                 ExternalId = document.EXTERNALID,
-                DocumentIndex = (int)document.ORDINAL,
+                DocumentIndex = (int)document.DOCUMENTINDEX,
                 SignedDocId = (int?)document.SIGNEDDOCID
             };
         }
 
         public EnvelopeRecipient CreateEnvelopeRecipient(EnvelopeRecipient recipient)
         {
-            var envelopeRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
+            DOCUMENT_ENVELOPE_RECIPIENT envelopeRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
             {
                 DOCUMENTENVELOPEID = recipient.EnvelopeId,
-                DocumentEnvelopeRecipientStatus = (DocumentEnvelopeRecipientStatus)recipient.RecipientStatus,
+                RecipientStatus = recipient.RecipientStatus,
                 DOCUMENTENVELOPERECIPIENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_rcpt.nextval from dual").First(),
-                DocumentRecipientAuth = (DocumentRecipientAuth)recipient.RecipientAuth,
-                DocumentRecipientRole = (DocumentRecipientRole)recipient.RecipientRole,
-                DocumentRecipientType = (DocumentRecipientType)recipient.RecipientType,
+                RecipientAuth = recipient.RecipientAuth,
+                RecipientRole = recipient.RecipientRole,
+                RecipientType = recipient.RecipientType,
                 EMAIL = recipient.Email,
                 EXTERNALID = recipient.ExternalId,
                 FIRSTNAME = recipient.FirstName,
@@ -1032,16 +1027,15 @@ namespace EM.Entities.Repositories
                 RECIPIENTINDEX = recipient.RecipientIndex,
                 SIGNORDER = recipient.SignOrder,
                 SMSPHONE = recipient.SmsPhone,
-                STATUSLASTMODDATETIME = DateTime.Now,
             });
 
             if (recipient.RecipientLinkType.HasValue && recipient.PackageRecipientId.HasValue && recipient.EntityId.HasValue)
             {
-                var recipientLink = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.Add(new DOCUMENT_ENVELOPE_RCPT_LINK()
+                DOCUMENT_ENVELOPE_RCPT_LINK recipientLink = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.Add(new DOCUMENT_ENVELOPE_RCPT_LINK()
                 {
                     DOCUMENTENVELOPERCPTLINKID = this.context.Database.SqlQuery<decimal>("select seq_document_envl_rcpt_link.nextval from dual").First(),
                     DOCUMENTPACKAGERECIPIENTID = recipient.PackageRecipientId.Value,
-                    DocumentRecipientLinkType = (DocumentRecipientLinkType)recipient.RecipientLinkType,
+                    RecipientLinkType = recipient.RecipientLinkType.Value,
                     ENTITYLINKID = recipient.EntityId.Value,
                     DOCUMENT_ENVELOPE_RECIPIENT = envelopeRecipient
                 });
@@ -1051,11 +1045,11 @@ namespace EM.Entities.Repositories
                     Id = (int)recipientLink.DOCUMENTENVELOPERECIPIENTID,
                     EnvelopeId = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
                     PackageRecipientId = (int)recipientLink.DOCUMENTPACKAGERECIPIENTID,
-                    RecipientStatus = (RecipientStatus)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DocumentEnvelopeRecipientStatus,
-                    RecipientAuth = (RecipientAuth)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DocumentRecipientAuth,
-                    RecipientRole = (RecipientRole)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DocumentRecipientRole,
-                    RecipientType = (RecipientType)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DocumentRecipientType,
-                    RecipientLinkType = (RecipientLinkType)recipientLink.DocumentRecipientLinkType,
+                    RecipientStatus = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientStatus,
+                    RecipientAuth = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientAuth,
+                    RecipientRole = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientRole,
+                    RecipientType = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType,
+                    RecipientLinkType = recipientLink.RecipientLinkType,
                     Email = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
                     SmsPhone = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.SMSPHONE,
                     FirstName = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.FIRSTNAME,
@@ -1072,10 +1066,10 @@ namespace EM.Entities.Repositories
                 Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
                 EnvelopeId = (int)envelopeRecipient.DOCUMENTENVELOPEID,
                 PackageRecipientId = null,
-                RecipientStatus = (RecipientStatus)envelopeRecipient.DocumentEnvelopeRecipientStatus,
-                RecipientAuth = (RecipientAuth)envelopeRecipient.DocumentRecipientAuth,
-                RecipientRole = (RecipientRole)envelopeRecipient.DocumentRecipientRole,
-                RecipientType = (RecipientType)envelopeRecipient.DocumentRecipientType,
+                RecipientStatus = (RecipientStatus)envelopeRecipient.RecipientStatus,
+                RecipientAuth = (RecipientAuth)envelopeRecipient.RecipientAuth,
+                RecipientRole = (RecipientRole)envelopeRecipient.RecipientRole,
+                RecipientType = (RecipientType)envelopeRecipient.RecipientType,
                 RecipientLinkType = null,
                 Email = envelopeRecipient.EMAIL,
                 SmsPhone = envelopeRecipient.SMSPHONE,
