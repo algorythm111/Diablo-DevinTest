@@ -5,9 +5,7 @@ using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
-using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,6 +45,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
+        bool EnvelopeExists(decimal id, decimal companyId);
+        bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId);
+        ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId);
+        (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId, decimal envelopeId, Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter, int page, int pageSize);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
 
         /// <summary>

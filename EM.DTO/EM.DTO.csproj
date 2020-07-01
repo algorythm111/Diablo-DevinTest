@@ -158,6 +158,7 @@
     <Compile Include="Documents\PackageBaseDTO.cs" />
     <Compile Include="Documents\PackageDetailDTO.cs" />
     <Compile Include="Documents\PackageDTO.cs" />
+    <Compile Include="Documents\EnvelopeEventDTO.cs" />
     <Compile Include="Documents\RecipientDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />

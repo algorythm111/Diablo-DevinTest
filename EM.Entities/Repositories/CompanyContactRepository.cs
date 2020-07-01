@@ -4,7 +4,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Common;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
-using EM.Entities.Documents.Enums;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
@@ -15,15 +14,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
     public class CompanyContactRepository : ICompanyContactRepository
     {
         private readonly IOracleContext _oracleContext;
-        private static readonly LazyEnumLookup<DocumentRecipientAuth> _documentAuthLookup = new LazyEnumLookup<DocumentRecipientAuth>();
+        private static readonly LazyEnumLookup<RecipientAuth> _documentAuthLookup = new LazyEnumLookup<RecipientAuth>();
 
         public CompanyContactRepository(IOracleContext oracleContext)
         {
@@ -58,7 +55,7 @@ namespace EM.Entities.Repositories
                 JobTitleLookupValue = jobTitle,
                 ISACTIVE = companyContact.IsActive ? "Y" : "N",
                 LASTMODIFIEDDATE = DateTime.Now,
-                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType.Convert<DocumentRecipientAuth>()
+                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
             };
             var distGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -92,7 +89,7 @@ namespace EM.Entities.Repositories
                 Id = (int)contact.ID,
                 JobTitleId = (int?)contact.JobTitleLookupValue?.LOOKUPID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE,
-                AuthType = contact.DOCUMENTRECIPIENTAUTHID.Convert<RecipientAuth>()
+                AuthType = contact.DOCUMENTRECIPIENTAUTHID
             };
         }
 
@@ -113,7 +110,7 @@ namespace EM.Entities.Repositories
                 EquityHolder = eqtHolder,
                 EQUITYHOLDERID = eqtHolder.EQUITYHOLDERID,
                 LASTMODIFIEDDATE = DateTime.Now,
-                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType.Convert<DocumentRecipientAuth>()
+                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
             };
             contact.DistributionGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -138,7 +135,7 @@ namespace EM.Entities.Repositories
                 EquityHolderId = (int)eqtHolder.EQUITYHOLDERID,
                 Id = (int)contact.ID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE,
-                AuthType = contact.DOCUMENTRECIPIENTAUTHID.Convert<RecipientAuth>()
+                AuthType = contact.DOCUMENTRECIPIENTAUTHID
             };
         }
 
@@ -254,7 +251,7 @@ namespace EM.Entities.Repositories
 
             contact.ISACTIVE = updateCompanyContact.IsActive ? "Y" : "N";
             contact.LASTMODIFIEDDATE = DateTime.Now;
-            contact.DOCUMENTRECIPIENTAUTHID = updateCompanyContact.AuthType.Convert<DocumentRecipientAuth>();
+            contact.DOCUMENTRECIPIENTAUTHID = updateCompanyContact.AuthType;
 
             return contact;
         }
@@ -413,7 +410,7 @@ namespace EM.Entities.Repositories
                 Id = (int)entity.Contact.ID,
                 IsActive = entity.IsActive == "Y",
                 LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
-                AuthType = entity.DocumentRecipientAuthId.Convert<RecipientAuth>()
+                AuthType = entity.DocumentRecipientAuthId
             } : (ICompanyContact)new ContactInfoCompanyContact()
             {
                 CompanyId = (int)entity.Contact.COMPANYID,
@@ -428,7 +425,7 @@ namespace EM.Entities.Repositories
                 JobTitleId = (int?)entity.JobTitle?.LOOKUPID,
                 LastName = entity.LastName,
                 Phone = entity.CellPhone,
-                AuthType = entity.DocumentRecipientAuthId.Convert<RecipientAuth>()
+                AuthType = entity.DocumentRecipientAuthId
             };
         }
 
@@ -444,7 +441,7 @@ namespace EM.Entities.Repositories
             public string Email { get; set; }
             public string CellPhone { get; set; }
             public string IsActive { get; set; }
-            public DocumentRecipientAuth DocumentRecipientAuthId { get; internal set; }
+            public RecipientAuth DocumentRecipientAuthId { get; internal set; }
         }
     }
 }

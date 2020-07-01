@@ -2,7 +2,7 @@
 {
     public enum RecipientRole
     {
-        Approver,
+        Approver = 1,
         CarbonCopy,
         Reviewer,
         Signer,

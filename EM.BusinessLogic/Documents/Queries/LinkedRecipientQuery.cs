@@ -12,6 +12,6 @@ namespace EM.BusinessLogic.Documents.Queries
     {
         public RecipientAuth AuthType { get; set; }
         public EnvelopeStatus? EnvelopeStatus { get; set; }
-        public DateTime? EnvelopeStatusLastModDateTime { get; set; }
+        public DateTimeOffset? EnvelopeStatusLastModDateTime { get; set; }
     }
 }
