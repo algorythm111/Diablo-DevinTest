@@ -879,7 +879,7 @@ namespace EM.BusinessLogic.Services
             }
 
             //  Call doc mngmt library to submit envelope
-            result.Messages.Add($"{released} envelope(s) released, {failedRelease} envelopes unable to be released, {alreadyReleasedCount} envelopes were already released");
+            result.Messages.Add($"{released} envelope(s) released, {failedRelease} envelope(s) unable to be released, {alreadyReleasedCount} envelope(s) were already released");
 
             return result;
         }

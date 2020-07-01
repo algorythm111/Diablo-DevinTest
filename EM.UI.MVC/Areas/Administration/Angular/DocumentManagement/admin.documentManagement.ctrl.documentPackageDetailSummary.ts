@@ -274,6 +274,15 @@
             }
 
             private releaseSelectedEquityHolders() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedEquityHolder.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
                 this.vm.linkedEquityHolder.spinnerstatus.active = true;
                 this.documentPackageService.releaseEquityHolderEnvelopes(this.vm.package.id, this.vm.linkedEquityHolder.selectedrows)
                     .then(r => {
@@ -347,6 +356,16 @@
             }
 
             private releaseSelectedGrants() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedGrants.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+
                 this.vm.linkedGrants.spinnerstatus.active = true;
                 this.documentPackageService.releaseGrantEnvelopes(this.vm.package.id, this.vm.linkedGrants.selectedrows)
                     .then(r => {
