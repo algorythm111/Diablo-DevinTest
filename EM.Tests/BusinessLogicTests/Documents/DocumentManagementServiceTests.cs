@@ -4499,7 +4499,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 AwardType = awardType.ToString(),
                                 AwardNumber = linkedAwardDtoQuery.AwardNumber,
                                 GrantPackageCode = linkedAwardDtoQuery.GrantPackageCode,
-                                PlanName = linkedAwardDtoQuery.PlanName
+                                PlanName = linkedAwardDtoQuery.PlanName,
+                                AwardId = linkedAwardDtoQuery.AwardId
                             }
                         }
                     };
