@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions.Impl;
-using Certent.EM.DocumentManagement.Abstractions;
-using Certent.EM.DocumentManagement.Abstractions.Models;
+using DocLib = Certent.EM.DocumentManagement.Abstractions;
+using DocLibModels = Certent.EM.DocumentManagement.Abstractions.Models;
 using ComponentSpace.SAML2.Protocols;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Documents;
@@ -62,7 +62,7 @@ namespace EM.BusinessLogic.Services
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
-        private readonly IEnvelopeService _envelopeSerivce;
+        private readonly DocLib.IEnvelopeService _envelopeSerivce;
 
         public const string TAG_SIGNATURE = "SIGNATURE";
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
@@ -81,7 +81,7 @@ namespace EM.BusinessLogic.Services
             ISignaturePackageCreateValidator signatureCreateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
-            IEnvelopeService envelopeService)
+            DocLib.IEnvelopeService envelopeService)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -706,7 +706,7 @@ namespace EM.BusinessLogic.Services
             //  Call doc mngmt library to submit envelope
 
             result.Messages.Add($"{released} envelope(s) released, {failedRelease} envelopes unable to be released, {alreadyReleasedCount} envelopes were already released");
-        
+
             return result;
         }
 
@@ -902,9 +902,9 @@ namespace EM.BusinessLogic.Services
         {
             Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
 
-            IEnumerable<TagSpec> tagSpecs = recipients.Select(r => new TagSpec() { RecipientIndex = r.RecipientIndex });
+            IEnumerable<DocLibModels.TagSpec> tagSpecs = recipients.Select(r => new DocLibModels.TagSpec() { RecipientIndex = r.RecipientIndex });
 
-            List<ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
+            List<DocLib.ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
 
             foreach (var tag in vendorMergeTags)
             {
@@ -924,7 +924,7 @@ namespace EM.BusinessLogic.Services
             return fieldDictionary;
         }
 
-        private List<ITag> GetSignatureMergeTags(IEnumerable<ITagSpec> tagSpecs)
+        private List<DocLib.ITag> GetSignatureMergeTags(IEnumerable<DocLib.ITagSpec> tagSpecs)
         {
             return tagSpecs.Select(t => _envelopeSerivce.GetRecipientTags(t)).ToList();
         }

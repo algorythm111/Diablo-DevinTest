@@ -1476,7 +1476,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return SelectInternal(
                     new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
                     new List<DocumentManagementService.RecipientQuery>() { },
-                    new EquityHolderRecipientQuery()
+                    new LinkedEquityHolderRecipientQuery()
                     {
                         AuthType = RecipientAuth.EmailTwoFactor,
                         EnvelopeStatus = null,
@@ -1506,7 +1506,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return SelectInternal(
                     new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(-1) },
                     new List<DocumentManagementService.RecipientQuery>() { },
-                    new EquityHolderRecipientQuery()
+                    new LinkedEquityHolderRecipientQuery()
                     {
                         AuthType = RecipientAuth.EmailTwoFactor,
                         EnvelopeStatus = null,
@@ -1537,7 +1537,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
                     // That this list contains entries should flag that there are invalid static recipients
                     new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
-                    new EquityHolderRecipientQuery()
+                    new LinkedEquityHolderRecipientQuery()
                     {
                         AuthType = RecipientAuth.EmailTwoFactor,
                         EnvelopeStatus = null,
@@ -1568,7 +1568,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
                     // That this list contains entries should flag that there are invalid static recipients
                     new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
-                    new EquityHolderRecipientQuery()
+                    new LinkedEquityHolderRecipientQuery()
                     {
                         AuthType = RecipientAuth.EmailTwoFactor,
                         EnvelopeStatus = null,
@@ -1599,7 +1599,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery() { PackageType = PackageType.Distribution, EffectiveDate = now.AddDays(1) },
                     // That this list contains entries should flag that there are invalid static recipients
                     new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
-                    new EquityHolderRecipientQuery()
+                    new LinkedEquityHolderRecipientQuery()
                     {
                         AuthType = RecipientAuth.SmsTwoFactor,
                         EnvelopeStatus = null,
@@ -1632,7 +1632,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return SelectInternal(
                         new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
                         new List<DocumentManagementService.RecipientQuery>() { },
-                        new EquityHolderRecipientQuery()
+                        new LinkedEquityHolderRecipientQuery()
                         {
                             AuthType = RecipientAuth.EmailTwoFactor,
                             EnvelopeStatus = null,
@@ -1664,7 +1664,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         yield return SelectInternal(
                             new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
                             new List<DocumentManagementService.RecipientQuery>() { },
-                            new EquityHolderRecipientQuery()
+                            new LinkedEquityHolderRecipientQuery()
                             {
                                 AuthType = RecipientAuth.EmailTwoFactor,
                                 EnvelopeStatus = envelopeType,
@@ -1694,7 +1694,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         yield return SelectInternal(
                             new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
                             new List<DocumentManagementService.RecipientQuery>() { new DocumentManagementService.RecipientQuery() },
-                            new EquityHolderRecipientQuery()
+                            new LinkedEquityHolderRecipientQuery()
                             {
                                 AuthType = RecipientAuth.EmailTwoFactor,
                                 EnvelopeStatus = envelopeType,
@@ -1724,7 +1724,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         yield return SelectInternal(
                             new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
                             new List<DocumentManagementService.RecipientQuery>() { },
-                            new EquityHolderRecipientQuery()
+                            new LinkedEquityHolderRecipientQuery()
                             {
                                 AuthType = RecipientAuth.EmailTwoFactor,
                                 EnvelopeStatus = envelopeType,
@@ -1754,7 +1754,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         yield return SelectInternal(
                             new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
                             new List<DocumentManagementService.RecipientQuery>() { },
-                            new EquityHolderRecipientQuery()
+                            new LinkedEquityHolderRecipientQuery()
                             {
                                 AuthType = RecipientAuth.SmsTwoFactor,
                                 EnvelopeStatus = envelopeType,
@@ -1786,7 +1786,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return SelectInternal(
                         new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
                         new List<DocumentManagementService.RecipientQuery>() { },
-                        new EquityHolderRecipientQuery()
+                        new LinkedEquityHolderRecipientQuery()
                         {
                             AuthType = RecipientAuth.EmailTwoFactor,
                             EnvelopeStatus = null,
@@ -1816,7 +1816,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return SelectInternal(
                         new DocumentManagementService.PackageDtoQuery() { PackageType = packageType },
                         new List<DocumentManagementService.RecipientQuery>() { },
-                        new EquityHolderRecipientQuery()
+                        new LinkedEquityHolderRecipientQuery()
                         {
                             AuthType = RecipientAuth.SmsTwoFactor,
                             EnvelopeStatus = null,
@@ -1846,13 +1846,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 object[] SelectInternal(DocumentManagementService.PackageDtoQuery package,
                     List<DocumentManagementService.RecipientQuery> recipients,
-                    EquityHolderRecipientQuery equityHolderRecipientQuery,
+                    LinkedEquityHolderRecipientQuery equityHolderRecipientQuery,
                     EnvelopeStatus envelopeStatus,
                     DateTime? statusDateTime)
                 {
                     return new object[]
                     {
-                        new SelectLinkedEnvelopeDataSerializable<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>()
+                        new SelectLinkedEnvelopeDataSerializable<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>()
                         {
                             TestName = nameof(SelectLinkedEquityHolderData) + " " + (++id),
                             PackageDtoQuery = package,
@@ -2939,7 +2939,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.RecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     page,
                     pageSize)
@@ -3026,7 +3026,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.RecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     page,
                     pageSize)
@@ -3043,7 +3043,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(SelectLinkedEquityHolderData))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_SelectLinkedEquityHolder(SelectLinkedEnvelopeDataSerializable<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery> selectLinkedDataSerializable)
+            internal void Should_SelectLinkedEquityHolder(SelectLinkedEnvelopeDataSerializable<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery> selectLinkedDataSerializable)
             {
                 // Arrange
                 int companyId = 2;
@@ -3053,7 +3053,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>> selector = null;
+                Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -3067,7 +3067,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(selectLinkedDataSerializable.Recipients);
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(e => selector = e),
+                    Arg.Do<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(e => selector = e),
                     Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     page,
                     pageSize)
@@ -3107,7 +3107,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.RecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     Arg.Do<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(f => filterFunc = f),
                     page,
                     pageSize)
@@ -3153,7 +3153,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.RecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     Arg.Do<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(f => filterAndSortFunc = f),
                     page,
                     pageSize)
@@ -3197,7 +3197,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.RecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     page,
                     pageSize)
@@ -4561,7 +4561,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.RecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     page,
                     pageSize)
@@ -4648,7 +4648,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.RecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>, IQueryable<DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
                     page,
                     pageSize)
