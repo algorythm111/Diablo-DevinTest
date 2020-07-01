@@ -225,6 +225,7 @@ namespace EM.Entities.Repositories
                     OtherSettings = new OtherSettings()
                     {
                         EnableCashDivVisibility = string.Equals(raw.PPT_ENBL_CASHDIV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ApplyMaxPerfFactorToEarnableShares = string.Equals(raw.PPT_APPLY_MAXPERFFACTOR ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnableExerciseVisibility = string.Equals(raw.PPT_ENBL_EXER ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnablePublicCompanyExerciseWizard = string.Equals(raw.PPT_ENBL_EXER_FIXORDERS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PaymentInstructionsForEmployeeExercise = raw.EMPEXERCISEMESSAGE,
@@ -2095,6 +2096,7 @@ namespace EM.Entities.Repositories
             entity.PPT_ENBL_EXER = os.EnableExerciseVisibility ? "Y" : "N";
             entity.PPT_ENBL_EXER_FIXORDERS = os.EnablePublicCompanyExerciseWizard ? "Y" : "N";
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
+            entity.PPT_APPLY_MAXPERFFACTOR = os.ApplyMaxPerfFactorToEarnableShares ? "Y" : "N";
             entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
             entity.PPT_GRANT_ACCEPTANCE = os.EnableGrantAcceptance ? "Y" : "N";
@@ -2391,6 +2393,7 @@ namespace EM.Entities.Repositories
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ApplyMaxPerfFactorToEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_APPLY_MAXPERFFACTOR, "Y", StringComparison.InvariantCultureIgnoreCase),
                 Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject<DecimalizationSettings>(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
                 SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT,
                 EnableGrantAcceptance = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE, "Y", StringComparison.InvariantCultureIgnoreCase)
