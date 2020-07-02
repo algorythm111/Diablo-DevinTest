@@ -464,6 +464,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_POSHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_POEARNABLESHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }
 
         [StringLength(1)]
@@ -569,6 +572,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_ENBL_CASHDIV { get; set; }
+
+        [StringLength(1)]
+        public string PPT_APPLY_MAXPERFFACTOR { get; set; }
 
         [StringLength(10)]
         public string NETSUITECASENUMBER { get; set; }
