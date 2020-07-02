@@ -2,7 +2,7 @@
 {
     public class Document
     {
-        public int ContentLength { get; set; }
+        public int? ContentLength { get; set; }
         public string ContentType { get; set; }
         public byte[] Data { get; set; }
         public string Description { get; set; }

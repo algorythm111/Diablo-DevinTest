@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Queries;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Equityholders.Queries;
 using System;
 using System.Collections.Generic;
@@ -8,9 +9,8 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class AwardRecipientQuery : LinkedRecipientQuery
+    public class LinkedEquityHolderRecipientQuery : LinkedPackageRecipientQuery
     {
         public EquityHolderQuery EquityHolder { get; set; }
-        public AwardQuery AwardQuery { get; set; }
     }
 }

@@ -72,7 +72,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/summary")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
-        public HttpResponseMessage GetPackages(int id)
+        public HttpResponseMessage GetPackageSummary(int id)
         {
             PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(package);
@@ -105,8 +105,25 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
-
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        [HttpPost]
+        [Route("packages/{id:int}/releaseequityholders")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        public HttpResponseMessage ReleaseEquityholders(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
+        {
+            ISaveResult saveResult = _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpPost]
+        [Route("packages/{id:int}/releasegrants")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ReleaseGrants(int id, List<LinkedAwardDTO> linkedAwards)
+        {
+            ISaveResult saveResult = _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
+            return Request.CreateResponse(saveResult);
         }
 
         [HttpDelete]

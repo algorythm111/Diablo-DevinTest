@@ -63,6 +63,14 @@
                 return defer.promise;
             }
 
+            releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gateway.releaseEquityHolderEnvelopes(packageId, equityHolders);
+            }
+
+            releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gateway.releaseGrantEnvelopes(packageId, grants);
+            }
+
             private setAdditionalFields(packageDto: IPackageDto) {
                 packageDto.lastModDateTime = new Date(packageDto.lastModDateTime);
                 packageDto.linkedTypeDetails = packageDto.linkedType == null ? null : this.recipientEnumDetailLookup.RecepientDynamicTypeLookup[packageDto.linkedType];
