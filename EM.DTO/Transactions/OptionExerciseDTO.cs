@@ -125,6 +125,7 @@ namespace EM.DTO.Transactions
         public bool RequireSoaReleaseForSettlementOfNonSale { get; set; }
         public bool HasLongSharesLots { get; set; }
         public bool HasCreatedLongSharesLots { get; set; }
+        public bool RoleAllowedToCreateLots { get; set; }
 
         public OptionExerciseDTO()
         {

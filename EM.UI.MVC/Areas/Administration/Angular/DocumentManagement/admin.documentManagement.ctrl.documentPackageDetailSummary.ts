@@ -8,9 +8,9 @@
             "$q",
             "admin.part.services.enumProvider",
             "admin.documentManagement.documentEnvelopes.enumProvider",
-            "uiGridConstants",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiGridConstants) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiGridConstants)
+            "uiAlertsService",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService)
         ]);
 
         class DocumentPackageDetailSummaryController implements ng.IController {
@@ -18,13 +18,15 @@
                 package: documentPackages.IPackageDto;
                 loading: boolean;
                 linkedEquityHolder: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedEquityHolderSummaryDto>,
-                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows'>;
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager'>;
                 linkedGrants: Pick<uic.types.IListPageViewModel<documentPackages.ILinkedGrantSummaryDto>,
-                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows'>;
+                    'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager'>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 subsidiaries: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
+                callingLinkedEquityHolderDataPagerCallback: () => void;
+                callingLinkedGrantDataPagerCallback: () => void;
             };
 
             constructor(
@@ -35,7 +37,7 @@
                 $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
-                uiGridConstants: IUIGridConstants,
+                private alertService: IUiAlertsService
             ) {
 
                 setActions([]);
@@ -48,7 +50,9 @@
                     experienceGroups: null,
                     jobTitles: null,
                     subsidiaries: null,
-                    linkedGrants: null
+                    linkedGrants: null,
+                    callingLinkedEquityHolderDataPagerCallback: null,
+                    callingLinkedGrantDataPagerCallback: null
                 };
 
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
@@ -84,7 +88,6 @@
                                     { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
                                     { displayName: "STATUS DATE", field: "statusDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                                 ],
-
                                 serverfilterpromise: $q.all([
                                     this.vm.departments,
                                     this.vm.jobTitles,
@@ -124,7 +127,8 @@
                                 }),
                                 spinnerstatus: { active: false },
                                 datapager: this.equityHolderDatapager.bind(this),
-                                name: "Signature Documents"
+                                name: "Signature Documents",
+                                callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this)
                             }
                         }
                     });
@@ -189,7 +193,8 @@
                                     }),
                                 spinnerstatus: { active: false },
                                 datapager: this.grantDatapager.bind(this),
-                                name: "Signature Documents"
+                                name: "Signature Documents",
+                                callingDataPager: this.callingLinkedGrantDataPager.bind(this)
                             }
                         }
                     })
@@ -269,7 +274,37 @@
             }
 
             private releaseSelectedEquityHolders() {
-                alert("release equity holders");
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedEquityHolder.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+                this.vm.linkedEquityHolder.spinnerstatus.active = true;
+                this.documentPackageService.releaseEquityHolderEnvelopes(this.vm.package.id, this.vm.linkedEquityHolder.selectedrows)
+                    .then(r => {
+                        this.vm.callingLinkedEquityHolderDataPagerCallback();
+                        r.messages.forEach(m => {
+                            this.alertService.addNewAlert({
+                                message: m,
+                                type: "success",
+                            });
+                        })
+                    })
+                    .catch(() => {
+                        this.vm.linkedEquityHolder.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
+            }
+
+            private callingLinkedEquityHolderDataPager(fn: () => void) {
+                this.vm.callingLinkedEquityHolderDataPagerCallback = fn;
             }
 
             private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentPackages.ILinkedGrantSummaryDto[]> {
@@ -327,7 +362,38 @@
             }
 
             private releaseSelectedGrants() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedGrants.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+
+                this.vm.linkedGrants.spinnerstatus.active = true;
                 this.documentPackageService.releaseGrantEnvelopes(this.vm.package.id, this.vm.linkedGrants.selectedrows)
+                    .then(r => {
+                        this.vm.callingLinkedGrantDataPagerCallback();
+                        r.messages.forEach(m => {
+                            this.alertService.addNewAlert({
+                                message: m,
+                                type: "success",
+                            });
+                        })
+                    })
+                    .catch(() => {
+                        this.vm.linkedGrants.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
+            }
+
+            private callingLinkedGrantDataPager(fn: () => void) {
+                this.vm.callingLinkedGrantDataPagerCallback = fn;
             }
         }
     })();

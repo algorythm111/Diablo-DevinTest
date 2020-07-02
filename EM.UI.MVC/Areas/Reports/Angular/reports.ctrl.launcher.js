@@ -28,7 +28,7 @@
         vm.lastTimeUpdate = new Date();
         vm.waitingTime = 15 * 60000;
 
-        
+
         var pathArray = window.location.pathname.split("/");
         var reportCode = pathArray.pop();
         if (reportCode === "") {
@@ -286,35 +286,35 @@
                     uiAlertsService.clearAlerts();
                     vm.lastTimeUpdate = currTime;
                     switch (action) {
-                    case 1:
-                    {
-                        vm.runStandard(true);
-                        break;
-                    }
-                    case 2:
-                    {
-                        vm.runStandardV1(true);
-                        break;
-                    }
-                    case 3:
-                    {
-                        vm.runInteractive(true);
-                        break;
-                    }
-                    case 4:
-                    {
-                        vm.runInteractiveV1(true);
-                        break;
-                    }
-                    case 5:
-                    {
-                        vm.runHandsFree(true);
-                        break;
-                    }
-                    default:
-                    {
-                        console.log("Session time is updated");
-                    }
+                        case 1:
+                            {
+                                vm.runStandard(true);
+                                break;
+                            }
+                        case 2:
+                            {
+                                vm.runStandardV1(true);
+                                break;
+                            }
+                        case 3:
+                            {
+                                vm.runInteractive(true);
+                                break;
+                            }
+                        case 4:
+                            {
+                                vm.runInteractiveV1(true);
+                                break;
+                            }
+                        case 5:
+                            {
+                                vm.runHandsFree(true);
+                                break;
+                            }
+                        default:
+                            {
+                                console.log("Session time is updated");
+                            }
                     }
                 });
                 promise.catch(function() {
@@ -398,12 +398,12 @@
                 hide: true, //!vm.hideInteractive || vm.hideVersion1,
                 origDisable: true,
                 title: "PDF and XLSX not available"
-            },            
-            {
+            },
+            {  //REMOVE WHOLE SECTION FOR ACTUATE CLEAN UP
                 displayName: "RUN INTERACTIVE",
-                action: vm.runInteractiveV1,
+                action: null, //vm.runInteractiveV1,
                 disabled: true,
-                hide: vm.hideVersion1,
+                hide: true, //vm.hideVersion1, 
                 origDisable: true
             },
             {
@@ -428,46 +428,46 @@
         function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
             var reportPromise = promise;
             reportPromise.then(function(response) {
-                    //if(response)
-                    if (response.headers !== undefined &&
-                        response.headers["content-type"] === "application/octet-stream") {
-                        var headers = response.headers;
-                        var fileName = headers["content-disposition"].split("=").splice(-1)[0];
-                        var contentType = headers["content-type"];
+                //if(response)
+                if (response.headers !== undefined &&
+                    response.headers["content-type"] === "application/octet-stream") {
+                    var headers = response.headers;
+                    var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                    var contentType = headers["content-type"];
 
-                        vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
-                        vm.reportService.isInitialized.initialized = true;
-                        return;
-                    }
-                    if (response.successful) {
+                    vm.reportService.isInitialized.initialized = true;
+                    return;
+                }
+                if (response.successful) {
 
-                        var modalInstance = $uibModal.open({
-                            templateUrl: templateUrl,
-                            controller: ctrlName,
-                            controllerAs: "ctrl",
-                            size: "bulk-edit",
-                            resolve: ctrlName !== "interactiveViewCtrl"
-                                ? {
-                                    headerData: function() { return response.selectedParameters; },
-                                    reportData: function() { return response.reportData; },
-                                    reportInfo: function() { return response.report; },
-                                    columnData: function() { return response.columnInformation; },
-                                    profileData: function() { return vm.reportService.state; }
-                                }
-                                : {
-                                    reportInfo: function() { return response; },
-                                    profileData: function() { return vm.reportService.state; }
-                                }
-                        }).closed.then(function() {
-                            //for (var key in actuate) {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: templateUrl,
+                        controller: ctrlName,
+                        controllerAs: "ctrl",
+                        size: "bulk-edit",
+                        resolve: ctrlName !== "interactiveViewCtrl"
+                            ? {
+                                headerData: function() { return response.selectedParameters; },
+                                reportData: function() { return response.reportData; },
+                                reportInfo: function() { return response.report; },
+                                columnData: function() { return response.columnInformation; },
+                                profileData: function() { return vm.reportService.state; }
+                            }
+                            : {
+                                reportInfo: function() { return response; },
+                                profileData: function() { return vm.reportService.state; }
+                            }
+                    }).closed.then(function() {
+                        //for (var key in actuate) {
 
-                            //}
-                        });
-                    } else {
-                        uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
-                    }
-                },
+                        //}
+                    });
+                } else {
+                    uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
+                }
+            },
                 function(fail) {
                     vm.reportService.isInitialized.initialized = true;
                     uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
@@ -555,20 +555,21 @@
         //      must show old link
         //    - If reports aren't enabled in Batch then it can't run in new Standard
         $scope.$watch(function() {
-                return vm.reportService.report;
-         },
+            return vm.reportService.report;
+        },
             function(newVal) {
                 if (typeof (newVal.isInteractive) != "undefined") {
                     vm.actionList.forEach(function(action) {
                         if (action.displayName === "RUN INTERACTIVE") {
-                            //if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
-                            action.disabled = !newVal.isBirtReport || newVal.isInteractive;
-                            //if BIRT is disabled and report is new interactive, then hide Birt
-                            if (!action.hide && action.disabled && newVal.isInteractive)
-                                action.hide = true;
-                            // old code has the following code instead
-                            // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
-                            action.displayName = (vm.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
+                            action.disabled = true;
+                            action.hide = true;
+                            //DISABLING AND HIDING INTERACTIVE CLASSIC
+                            ////if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
+                            //action.disabled = !newVal.isBirtReport || newVal.isInteractive;
+                            ////if BIRT is disabled and report is new interactive, then hide Birt
+                            //if (!action.hide && action.disabled && newVal.isInteractive)
+                            //    action.hide = true;
+                            //action.displayName = (vm.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
                         } else if (action.displayName === "RUN STANDARD") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                             //If it is a BIRT report and not new Interactive then disable New Standard reports
@@ -601,6 +602,6 @@
                     });
                 }
             });
-     }
-   
+    }
+
 })();

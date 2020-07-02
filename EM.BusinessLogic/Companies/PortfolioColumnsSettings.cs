@@ -111,6 +111,7 @@
         public bool PONetShareValues { get; set; }
 
         public bool POSharesWithheldForTaxes { get; set; }
+        public bool POEarnableShares { get; set; }
 
         //Cash Dividends Columns
         public bool DIDivId { get; set; }

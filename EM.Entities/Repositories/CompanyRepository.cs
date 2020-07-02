@@ -225,6 +225,7 @@ namespace EM.Entities.Repositories
                     OtherSettings = new OtherSettings()
                     {
                         EnableCashDivVisibility = string.Equals(raw.PPT_ENBL_CASHDIV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ApplyMaxPerfFactorToEarnableShares = string.Equals(raw.PPT_APPLY_MAXPERFFACTOR ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnableExerciseVisibility = string.Equals(raw.PPT_ENBL_EXER ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnablePublicCompanyExerciseWizard = string.Equals(raw.PPT_ENBL_EXER_FIXORDERS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PaymentInstructionsForEmployeeExercise = raw.EMPEXERCISEMESSAGE,
@@ -709,6 +710,38 @@ namespace EM.Entities.Repositories
             options.PossibleMinPriceIncrement = GetPossibleMinPriceIncrement();
             return options;
         }
+
+        public int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity)
+        {
+             var companyExtended = context.BS__EMS_SECURITIES
+                .Where(s => s.SECURITYID == securityId)
+                .Select(s => s.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED)
+                .FirstOrDefault();
+
+            if (companyExtended == null)
+            {
+                return 0;
+            }
+
+            var lsFeature = this._featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyExtended.COMPANYID.ToInt());
+            if (lsFeature == null || !lsFeature.Enabled)
+            {
+                return 0;
+            }
+
+            if (isDefaultSecurity)
+            {
+                companyExtended.DEFAULTLONGSHARESSECURITYID = securityId;
+                return this.context.SaveChanges();
+            }
+            else if (companyExtended.DEFAULTLONGSHARESSECURITYID == securityId)
+            {
+                companyExtended.DEFAULTLONGSHARESSECURITYID = null;
+                return this.context.SaveChanges();
+            }
+            return 0;
+        }
+
         private static Dictionary<string, string> GetPossibleMinPriceIncrement()
         {
             var data = new Dictionary<string,string>();
@@ -2063,6 +2096,7 @@ namespace EM.Entities.Repositories
             entity.PPT_ENBL_EXER = os.EnableExerciseVisibility ? "Y" : "N";
             entity.PPT_ENBL_EXER_FIXORDERS = os.EnablePublicCompanyExerciseWizard ? "Y" : "N";
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
+            entity.PPT_APPLY_MAXPERFFACTOR = os.ApplyMaxPerfFactorToEarnableShares ? "Y" : "N";
             entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
             entity.PPT_GRANT_ACCEPTANCE = os.EnableGrantAcceptance ? "Y" : "N";
@@ -2214,6 +2248,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PONETSHARES = pc.PONetShares ? "Y" : "N";
             entity.PPT_PC_PONETSHAREVALUES = pc.PONetShareValues ? "Y" : "N";
             entity.PPT_PC_POSHARESWTHELDFTAXES = pc.POSharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PC_POEARNABLESHARES = pc.POEarnableShares ? "Y" : "N";
             // cash dividends
             entity.PPT_PC_DIDIVID = pc.DIDivId ? "Y" : "N";
             entity.PPT_PC_DITRANSACTIONID = pc.DITransactionId ? "Y" : "N";
@@ -2359,6 +2394,7 @@ namespace EM.Entities.Repositories
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ApplyMaxPerfFactorToEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_APPLY_MAXPERFFACTOR, "Y", StringComparison.InvariantCultureIgnoreCase),
                 Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject<DecimalizationSettings>(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
                 SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT,
                 EnableGrantAcceptance = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE, "Y", StringComparison.InvariantCultureIgnoreCase)
@@ -2537,6 +2573,7 @@ namespace EM.Entities.Repositories
                 PONetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PONetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POSHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 // Holdings
                 HDAcquiredDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDACQUIREDDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDSource = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDSOURCE, "Y", StringComparison.InvariantCultureIgnoreCase),

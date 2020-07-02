@@ -45,5 +45,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum roleId, int equityHolderId);
         void CreateLongSharesEventError(int lotId, int eventId, int errorCode);
         List<decimal> CreateBeginProcessingEvents(decimal[] lotIds);
+        UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderId);
+        UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId);
+        UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId);
     }
 }

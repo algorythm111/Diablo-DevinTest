@@ -63,8 +63,12 @@
                 return defer.promise;
             }
 
-            releaseGrantEnvelopes(packageId: number, selectedEnvelopes: ILinkedGrantSummaryDto[]): angular.IHttpPromise<any> {
-                return this.gateway.releaseGrantEnvelopes(packageId, selectedEnvelopes);
+            releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gateway.releaseEquityHolderEnvelopes(packageId, equityHolders);
+            }
+
+            releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gateway.releaseGrantEnvelopes(packageId, grants);
             }
 
             private setAdditionalFields(packageDto: IPackageDto) {

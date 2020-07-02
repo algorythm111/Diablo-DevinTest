@@ -5,7 +5,8 @@
         getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        releaseGrantEnvelopes(packageId: number, selectedrows: ILinkedGrantSummaryDto[]): ng.IHttpPromise<any>;
+        releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
+        releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
@@ -14,7 +15,8 @@
         getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        releaseGrantEnvelopes(packageId: number, selectedrows: ILinkedGrantSummaryDto[]): ng.IHttpPromise<any>;
+        releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
+        releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IPackagetDtoFilter {

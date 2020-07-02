@@ -19,7 +19,7 @@
         };
 
         interface Card {
-            isOpen: boolean
+            isOpen: boolean;
         }
 
         interface ProfitInterestControllerScope extends ng.IScope {
@@ -27,8 +27,8 @@
         }
 
         interface SelectOption {
-            description: string,
-            value: string
+            description: string;
+            value: string;
         }
 
         class ProfitInterestController implements ng.IController {
