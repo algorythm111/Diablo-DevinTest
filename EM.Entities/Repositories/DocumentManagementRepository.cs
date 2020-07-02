@@ -221,10 +221,29 @@ namespace EM.Entities.Repositories
             });
             return link.Id.Value;
         }
-        #endregion
 
-        #region package
-        public decimal AddNewPackage(DistributionPackage package, decimal userId)
+        public List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId)
+        {
+            var planLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
+                             where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                             join sop in this.context.BS__EMS_STOCK_OPTION_PLANS
+                             on rl.STOCKOPTIONPLANID equals sop.STOCKOPTIONPLANID
+                             select new PlanQuery()
+                             {
+                                 EffectiveDate = sop.EFFECTIVEDATE,
+                                 Id = (int)sop.STOCKOPTIONPLANID,
+                                 LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                 PlanName = rl.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                                 SecurityName = rl.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.SECURITYNAME,
+                                 SequenceNumber = rl.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM
+                             }).ToList();
+
+            return planLinks;
+        }
+            #endregion
+
+            #region package
+            public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -468,6 +487,7 @@ namespace EM.Entities.Repositories
         }
 
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
+            Expression<Func<DyanamicPackageRecipientQuery,T>> dynSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolderSelector,
             Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
@@ -606,7 +626,22 @@ namespace EM.Entities.Repositories
                 })
                 .Select(ciSelector);
 
-            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).ToList();
+            IQueryable<T> dynamicRecipientQuery = recipients
+                .OfType<DocumentPackageRecipientDynamic>()
+                .Select(r => new DyanamicPackageRecipientQuery()
+                {
+                    AuthType = (RecipientAuth)r.RecipientAuth,
+                    RecipientIndex = (int)r.RECIPIENTINDEX,
+                    RecipientRole = (RecipientRole)r.RecipientRole,
+                    RecipientType = RecipientType.Dynamic,
+                    SignOrder = (int)r.SIGNORDER,
+                    PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
+                    LinkedType = (RecipientDynamicType?)r.RecipientDynamicType
+                })
+                .Select(dynSelector);
+
+
+            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).Union(dynamicRecipientQuery).ToList();
         }
         #endregion
 
@@ -744,6 +779,7 @@ namespace EM.Entities.Repositories
 
                                     select new LinkedEquityHolderRecipientQuery
                                     {
+                                        LinkId = (int)r.prl.DOCUMENTPKGRCPTLINKID,
                                         AuthType = (RecipientAuth)r.prl.DocumentPackageRecipentDynamic.RecipientAuth,
                                         EquityHolder = new EquityHolderQuery()
                                         {
@@ -823,6 +859,7 @@ namespace EM.Entities.Repositories
                         Id = (int)rs.prl.EMS_RS_AWARD.RSAWARDID,
                         PlanName = rs.prl.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
                     },
+                    rs.prl.DOCUMENTPKGRCPTLINKID,
                     rs.prl.DocumentPackageRecipentDynamic.RecipientAuth,
                     EMS_EQUITYHOLDER = rs.prl.EMS_RS_AWARD.EMS_EQUITYHOLDER,
                     EnvelopeRecipientLink = rs.perl,
@@ -857,6 +894,7 @@ namespace EM.Entities.Repositories
                         Id = (int)so.prl.BS__EMS_OPTION_GRANT.GRANTID,
                         PlanName = so.prl.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
                     },
+                    so.prl.DOCUMENTPKGRCPTLINKID,
                     so.prl.DocumentPackageRecipentDynamic.RecipientAuth,
                     EMS_EQUITYHOLDER = so.prl.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER,
                     EnvelopeRecipientLink = so.perl,
@@ -898,6 +936,7 @@ namespace EM.Entities.Repositories
 
                          select new LinkedAwardRecipientQuery()
                          {
+                             LinkId = (int)r.DOCUMENTPKGRCPTLINKID,
                              AuthType = (RecipientAuth)r.RecipientAuth,
                              AwardQuery = r.AwardQuery,
                              EnvelopeStatus = (EnvelopeStatus?)r.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,

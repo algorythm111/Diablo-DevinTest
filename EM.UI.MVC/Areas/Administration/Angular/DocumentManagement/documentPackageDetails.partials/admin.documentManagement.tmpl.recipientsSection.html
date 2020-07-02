@@ -11,11 +11,11 @@
                 <span class="form form-group card-body-element-pad">
                     Does this package have signers
                     <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasSignersTrue" name="hasSignersTrue" ng-model="ctrl.vm.hasSigners" ng-value="true" ng-change='ctrl.actions.onHasSignersChanged()'>
+                        <input type="radio" id="hasSignersTrue" name="hasSignersTrue" ng-model="ctrl.vm.hasSigners" ng-value="true" ng-change='ctrl.actions.onHasSignersChanged()' ng-disabled="ctrl.vm.isPackageReleased">
                         <label class="control-label" for="hasSignersTrue">Yes</label>
                     </span>
                     <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasSignersFalse" name="hasSignersFalse" ng-model="ctrl.vm.hasSigners" ng-value="false" ng-change='ctrl.actions.onHasSignersChanged()'>
+                        <input type="radio" id="hasSignersFalse" name="hasSignersFalse" ng-model="ctrl.vm.hasSigners" ng-value="false" ng-change='ctrl.actions.onHasSignersChanged()' ng-disabled="ctrl.vm.isPackageReleased">
                         <label class="control-label" for="hasSignersFalse">No</label>
                     </span>
                 </span>
@@ -24,7 +24,7 @@
                 <div class="pull-right">
                     <span class="form form-group vertical-align-checkbox">
                         <span class="checkbox checkbox-primary">
-                            <input type="checkbox" ng-model="ctrl.vm.package.setSigningOrder" ng-change="ctrl.actions.evaluateSigningOrder(ctrl.vm.package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" ng-disabled="!ctrl.vm.hasSigners" />
+                            <input type="checkbox" ng-model="ctrl.vm.package.setSigningOrder" ng-change="ctrl.actions.evaluateSigningOrder(ctrl.vm.package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased" />
                             <label for="setSigningOrder">Set Signing Order</label>
                         </span>
                     </span>
@@ -32,7 +32,7 @@
             </div>
             <div class="col-sm-2">
                 <div class="pull-right card-body-element-pad">
-                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners">ADD SIGNER</button>
+                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased">ADD SIGNER</button>
                 </div>
             </div>
         </div>
@@ -101,7 +101,7 @@
                 </div>
             </li>
         </ul>
-        <div class="list-group-item" ng-click="ctrl.actions.addSignerModal();" ng-if="ctrl.vm.hasSigners">
+        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.addSignerModal();" ng-if="ctrl.vm.hasSigners">
             <span class="row text-centerblock documentManagement-addMessage">
                 <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
             </span>
