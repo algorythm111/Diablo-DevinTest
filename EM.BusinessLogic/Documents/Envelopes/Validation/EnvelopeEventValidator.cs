@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Documents.Envelopes.Validation
             {
                 return notificationRepository.QueueIdExists(i.Value, e.CompanyId);
             }).When(x => x.EventType == EnvelopeEventType.NotificationQueueIdCreated);
-            RuleFor(x => x.RecipientId).NotNull().Must((e, i) =>
+            RuleFor(x => x.EnvelopeRecipientId).NotNull().Must((e, i) =>
             {
                 return documentManagementRepository.EnvelopeRecipientExists(i.Value, e.EnvelopeId, e.CompanyId);
             }).When(x => IsRecipientEvent(x.EventType));
