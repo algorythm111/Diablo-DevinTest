@@ -2088,6 +2088,10 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_WARRANTS = npo.PCWWarrants ? "Y" : "N";
             entity.PPT_PCW_NET_SHARES = npo.PCWNetShares ? "Y" : "N";
             entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWSharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PCW_PIU_GRANTED = npo.PCWPiuGranted ? "Y" : "N";
+            entity.PPT_PCW_PIU_VESTED = npo.PCWPiuVested ? "Y" : "N";
+            entity.PPT_PCW_PIU_UNVESTED = npo.PCWPiuUnvested ? "Y" : "N";
+            entity.PPT_PCW_PIU_REPURCHASED = npo.PCWPiuRepurchased ? "Y" : "N";
 
             // Other Settings 
             var os = company.ParticipantPortalConfiguration.OtherSettings;
@@ -2366,8 +2370,13 @@ namespace EM.Entities.Repositories
                 PCWSharesOwned = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESOWNED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_WARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWNetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_NET_SHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PCWSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase)
+                PCWSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuUnvested= String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase)
                 //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
+
             };
         }
 
