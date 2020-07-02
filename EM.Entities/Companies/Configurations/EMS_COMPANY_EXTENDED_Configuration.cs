@@ -293,6 +293,10 @@ namespace EM.Entities.Companies.Configurations
             .IsFixedLength()
             .IsUnicode(false);
 
+            Property(e => e.PPT_APPLY_MAXPERFFACTOR)
+            .IsFixedLength()
+            .IsUnicode(false);
+
 
             Property(e => e.PPT_ENBL_EXER_MULTIGRANT)
             .IsFixedLength()
@@ -596,6 +600,8 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.DEFAULTLONGSHARESSECURITYID)
+                .HasPrecision(38, 0);
         }
     }
 }

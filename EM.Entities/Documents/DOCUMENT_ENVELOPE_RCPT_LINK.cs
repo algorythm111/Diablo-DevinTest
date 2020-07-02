@@ -1,4 +1,4 @@
-﻿using EM.Entities.Documents.Enums;
+﻿using EM.BusinessLogic.Documents.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace EM.Entities.Documents
         public virtual decimal DOCUMENTENVELOPERCPTLINKID { get; set; }
         public virtual decimal DOCUMENTENVELOPERECIPIENTID { get; set; }
         public virtual decimal DOCUMENTPACKAGERECIPIENTID { get; set; }
-        public virtual DocumentRecipientType DocumentRecipientType { get; set; }
+        public virtual RecipientLinkType RecipientLinkType { get; set; }
         public virtual decimal ENTITYLINKID { get; set; }
 
         public virtual DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }

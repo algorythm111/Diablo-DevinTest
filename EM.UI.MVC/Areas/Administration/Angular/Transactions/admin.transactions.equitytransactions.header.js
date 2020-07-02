@@ -140,7 +140,7 @@
             var hasAnyLots = isExercise && (
                 vm.transactionSvc.exercise.transaction.hasLongSharesLots ||
                 vm.transactionSvc.exercise.transaction.hasCreatedLongSharesLots);
-            if (isExercise && !hasAnyLots && vm.isLongSharesEnabled()) {
+            if (isExercise && !hasAnyLots && vm.isLongSharesEnabled() && vm.transactionSvc.exercise.transaction.roleAllowedToCreateLots) {
                 // If previous Exercise Status is not 'Transacted' or 'Settled 
                 // That means lot is not yet created.
                 
@@ -148,8 +148,7 @@
                 var isWhtc = isWhtcExercise();
                 var shouldCreateLotForWhtc = isWhtc && newStatus === exerciseStatusEnum.settled;
                 var shouldCreateLotForNonWhtc = !isWhtc && (newStatus === exerciseStatusEnum.transacted || newStatus === exerciseStatusEnum.settled);
-                var shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null &&
-                    (shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
+                var shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null && (shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
 
                 if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
@@ -337,7 +336,8 @@
             var activeForm = $scope.rsEventDetailForm.eventDetailForm;
 
             var savePromise;
-            if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+            if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent' ||
+                vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
 
                 if (activeForm.$invalid) {
                     uiAlertsService.clearAlerts();
@@ -405,6 +405,12 @@
                 else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
                     $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: $stateParams.id }, { reload: true });
                 }
+                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
+                    $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: $stateParams.id }, { reload: true });
+                }
+                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
+                    $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: $stateParams.id }, { reload: true });
+                }
                 else if (window.location.href.endsWith("/Order")) {
                     $state.go("Transactions.EquityTransactions.Details.OrdersTab",
                         { id: $stateParams.id },
@@ -428,7 +434,8 @@
             savePromise.finally(function () {
                 if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent") {
                     vm.transactionSvc.initializeRSEventDetail();
-                } else {
+                } else if (vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
+                    && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                     vm.transactionSvc.initializeExercise(); // use initializeExercise to reload the transaction
                 }
             });
@@ -450,7 +457,7 @@
         }
 
         function updateActionMenu() {
-            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                 vm.actionList.forEach(function (action) {
                     if (action.displayName === "RECALCULATE AND SAVE") {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;

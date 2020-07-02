@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Interfaces.Results;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -34,5 +35,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup);
         bool IsAuditUIEnabled(int companyId);
         bool IsPIUEnabled(int companyId);
+
+        string GetTickerSymbol(int companyId);
+        IDictionary<decimal, string> GetTickerSymbols(params decimal[] companyId);
+        int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity);
     }
 }

@@ -1,0 +1,15 @@
+﻿using EM.BusinessLogic.Awards.Enums;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Interfaces.Translators
+{
+    public interface IAwardEnumTranslator
+    {
+        AwardType TranslateAwardType(string code);
+        string TranslateAwardType(AwardType code);
+    }
+}

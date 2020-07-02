@@ -34,6 +34,10 @@ namespace EM.BusinessLogic.Companies
         public bool PCWWarrants { get; set; }
         public bool PCWNetShares { get; set; }
         public bool PCWSharesWithheldForTaxes { get; set; }
+        public bool PCWPiuGranted { get; set; }
+        public bool PCWPiuVested { get; set; }
+        public bool PCWPiuUnvested { get; set; }
+        public bool PCWPiuRepurchased { get; set; }
 
         public DashboardSettings()
         { }

@@ -206,6 +206,58 @@
                         </div>
                     </td>
                 </tr>
+                <tr class="form form-group" ng-if="ctrl.showPIU">
+                    <td>PIU's Granted</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_granted" /></td>
+                    <td>Total of all PIU's Shares Granted</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwPiuGranted" id="pcwPiuGranted"
+                                   element-modifier="inputValModifier" ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwPiuGranted" />
+                            <label class="control-label" for="pcwPiuGranted"></label>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="form form-group" ng-if="ctrl.showPIU">
+                    <td>PIU's Vested</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_vested" /></td>
+                    <td>Total of all Vested Shares from PIU's Grants</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwPiuVested" id="pcwPiuVested"
+                                   element-modifier="inputValModifier" ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwPiuVested" />
+                            <label class="control-label" for="pcwPiuVested"></label>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="form form-group" ng-if="ctrl.showPIU">
+                    <td>PIU's Unvested</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_unvested" /></td>
+                    <td>Total of all Unvested Shares from PIU's Grants</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwPiuUnvested" id="pcwPiuUnvested"
+                                   element-modifier="inputValModifier" ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwPiuUnvested" />
+                            <label class="control-label" for="pcwPiuUnvested"></label>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="form form-group" ng-if="ctrl.showPIU">
+                    <td>PIU Shares Repurchased</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_repurchased" /></td>
+                    <td>Total of all PIU Shares that have been repurchased</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwPiuRepurchased" id="pcwPiuRepurchased"
+                                   element-modifier="inputValModifier" ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwPiuRepurchased" />
+                            <label class="control-label" for="pcwPiuRepurchased"></label>
+                        </div>
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>

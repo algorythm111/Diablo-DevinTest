@@ -50,6 +50,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ActivationNoticeOptions GetActivationNoticeOptions(int companyId);
 
         List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId);
-
+        void GenerateGrantMergeTable(string returnType, string grantType, int grantId, int companyId);
     }
 }

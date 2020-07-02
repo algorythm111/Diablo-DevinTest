@@ -11,6 +11,10 @@ namespace EM.BusinessLogic.Transactions.Enums
         [Description("PIU Performance - Cash")]
         PIUPerformanceCash,
         [Description("PIU Performance - Stock")]
-        PIUPerformanceStock
+        PIUPerformanceStock,
+        [Description("PIU 83b Election")]
+        PIU83b,
+        [Description("PIU Repurchase")]
+        PIURepurchase
     }
 }

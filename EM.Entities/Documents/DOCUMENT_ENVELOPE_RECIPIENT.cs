@@ -1,8 +1,6 @@
-﻿using EM.Entities.CompanyContacts;
-using EM.Entities.Documents.Enums;
-using EM.Entities.Equityholders;
-using EM.Entities.Lookups;
+﻿using EM.BusinessLogic.Documents.Enums;
 using System;
+using System.Collections.Generic;
 
 namespace EM.Entities.Documents
 {
@@ -13,16 +11,16 @@ namespace EM.Entities.Documents
         public decimal DOCUMENTENVELOPEID { get; set; }
         public decimal RECIPIENTINDEX { get; set; }
         public decimal SIGNORDER { get; set; }
-        public DocumentEnvelopeRecipientStatus DocumentEnvelopeRecipientStatus { get; set; }
-        public DateTime STATUSLASTMODDATETIME { get; set; }
-        public DocumentRecipientType DocumentRecipientType { get; set; }
-        public DocumentRecipientRole DocumentRecipientRole { get; set; }
-        public DocumentRecipientAuth DocumentRecipientAuth { get; set; }
+        public RecipientStatus RecipientStatus { get; set; }
+        public RecipientType RecipientType { get; set; }
+        public RecipientRole RecipientRole { get; set; }
+        public RecipientAuth RecipientAuth { get; set; }
         public string FIRSTNAME { get; set; }
         public string LASTNAME { get; set; }
         public string EMAIL { get; set; }
         public string SMSPHONE { get; set; }
 
         public virtual DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
+        public virtual ICollection<DOCUMENT_ENVELOPE_EVENT> DOCUMENT_ENVELOPE_EVENTS { get; set; }
     }
 }

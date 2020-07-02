@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.LongShares.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,5 +11,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface ILongSharesLotRepository
     {
         ISaveResult RecalculateLotSharesForRSEvent(int rsEventId, int companyId);
+        void UpdateLotStatus(decimal lotId, LotStatus lotStatus);
     }
 }

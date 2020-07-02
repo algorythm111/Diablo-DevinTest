@@ -169,6 +169,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
+        public int GetPiuRepurchaseEventCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            throw new NotImplementedException();
+        }
+
         public List<RestrictedStockEvent> GetRestrictedStockEvents(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null,string sortColumn = "Id", bool sortDescending = false)
         {

@@ -47,6 +47,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteRestrictedStockEvent(int companyId, int eventId, int userId);
         DateTime GetTransactionDate(int transactionId);
 
+        int GetPiuRepurchaseEventCount(int companyId, Dictionary<string, List<string>> filters = null);
+
         List<Warrant> GetWarrants(int companyId);
         Warrant GetWarrant(int companyId, int warrantId);
         ISaveResult SaveWarrant(int companyId, Warrant warrant, bool createNew, int roleId, int userId);

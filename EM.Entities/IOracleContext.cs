@@ -160,6 +160,7 @@ namespace EM.Entities
         DbSet<EMS_AWARDTYPE_TRNXTYPE> EMS_AWARDTYPE_TRNXTYPES { get; set; }
         DbSet<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHODS { get; set; }
         DbSet<EMS_RS_AWARD_CANCELLATION> EMS_RS_AWARD_CANCELLATIONS { get; set; }
+        DbSet<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASES { get; set; }
         DbSet<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
         DbSet<EMS_ISO_DD> EMS_ISO_DD { get; set; }
         DbSet<EMS_LOAN> EMS_LOANS { get; set; }
@@ -226,6 +227,7 @@ namespace EM.Entities
         DbSet<EMS_EQUITYHOLDER_LOOKUP_CATEG> EMS_EQUITYHOLDER_LOOKUP_CATEG { get; set; }
         DbSet<EMS_PARTICIPANT_ADVISOR> EMS_PARTICIPANT_ADVISORS { get; set; }
         DbSet<EMS_EQUITYHOLDER_TAX_ENTITY> EMS_EQUITYHOLDER_TAX_ENTITIES { get; set; }
+        DbSet<EMS_EQH_TAX_DISTRIBUTION> EMS_EQH_TAX_DISTRIBUTIONS { get; set; }
         DbSet<EMS_EQH_COST_SHARING> EMS_EQH_COST_SHARING { get; set; }
         DbSet<EMS_PARTICIPANT_DOCUMENT> EMS_PARTICIPANT_DOCUMENTS { get; set; }
         DbSet<EMS_PARTICIPANT_DOCUMENT_CAT> EMS_PARTICIPANT_DOCUMENT_CAT { get; set; }
@@ -480,12 +482,14 @@ namespace EM.Entities
         //Document Management
         DbSet<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
         DbSet<DOCUMENT_ENVELOPE_DOCUMENT> DOCUMENT_ENVELOPE_DOCUMENTS { get; set; }
+        DbSet<DOCUMENT_ENVELOPE_EVENT> DOCUMENT_ENVELOPE_EVENTS { get; set; }
         DbSet<DOCUMENT_ENVELOPE_RECIPIENT> DOCUMENT_ENVELOPE_RECIPIENTS { get; set; }
         DbSet<DOCUMENT_PACKAGE> DOCUMENT_PACKAGES { get; set; }
         DbSet<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
         DbSet<DOCUMENT_PKG_RCPT_LINK> DOCUMENT_PKG_RCPT_LINKS { get; set; }
         DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
         DbSet<DOCUMENT_PACKAGE_RELEASE> DOCUMENT_PACKAGE_RELEASES { get; set; }
+        DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
 
 
         // Company Contact related properties
@@ -501,5 +505,8 @@ namespace EM.Entities
         Database Database { get; }
         DbChangeTracker ChangeTracker { get; }
         void Dispose();
+
+        // Get an abstraction for a sequence
+        ISequence GetSequence(string sequenceName);
     }
 }

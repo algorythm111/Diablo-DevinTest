@@ -64,5 +64,11 @@ namespace EM.Entities.DataAccess
                 .Select(pn => pn.TYPETEMPLATEID)
                 .FirstOrDefault();
         }
+
+        public bool QueueIdExists(decimal id, decimal companyId)
+        {
+            return _context.NOTIFICATION_QUEUE.Any(x => x.QUEUEID == id
+                && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+        }
     }
 }

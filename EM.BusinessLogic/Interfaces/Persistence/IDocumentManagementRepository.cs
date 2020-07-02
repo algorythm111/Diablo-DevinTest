@@ -1,13 +1,11 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Services;
-using EM.DTO.Common;
-using EM.DTO.Documents;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,6 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
+        List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
@@ -43,21 +42,43 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult;
-        T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer) where T : QueryResult;
+            Func<IQueryable<T>, IQueryable<T>> sorter);
+        T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
+        bool EnvelopeExists(decimal id, decimal companyId);
+        bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId);
+        ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId);
+        (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId, decimal envelopeId, Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter, int page, int pageSize);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
-
-        /// <summary>
-        /// Dummy method, do not use for real functionality.
-        /// </summary>
-        /// <param name="packageId"></param>
-        /// <param name="completed"></param>
-        /// <returns></returns>
-        decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
-        bool HasEnvelopes(decimal id, decimal companyId);
+        (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
+                    int packageId,
+                    Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
+                    Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+                   int page,
+                   int pageSize);
+        (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedAwardRecipientQuery, T>> selector,
+            Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+            int page,
+            int pageSize);
+        List<T> GetPackageRecipients<T>(int companyId,
+                    int packageId,
+                    int pageSize,
+                    int pageNumber,
+                    Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
+                    Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
+                    Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
+                    Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
+                    Func<IQueryable<T>, IQueryable<T>> filterAndSort);
+        PackageRelease CreateRelease(int companyId);
+        Envelope CreateEnvelope(Envelope envelope, int userId);
+        EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, EnvelopeDocument envelopeDocument, Document documentData);
+        EnvelopeRecipient CreateEnvelopeRecipient(EnvelopeRecipient envelopeRecipient);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
+        Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
+        List<Document> GetDocuments(int companyId, int packageId);
     }
 }

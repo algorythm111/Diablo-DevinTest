@@ -91,6 +91,14 @@ namespace EM.Entities.Repositories
                 )
                 .FirstOrDefault();
         }
+
+        public void UpdateLotStatus(decimal lotId, LotStatus lotStatus)
+        {
+            var lot = this.dbContext.EMS_LONG_SHARES_LOTS.Find(lotId);
+            if (lot == null) { return; }
+            lot.STATUS = lsEnumTranslator.TranslateLotStatus(lotStatus);
+            lot.LASTMODDATETIME = DateTime.Now;
+        }
     }
 
     public class RsLotRecalcData

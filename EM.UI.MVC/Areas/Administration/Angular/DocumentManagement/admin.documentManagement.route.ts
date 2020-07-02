@@ -6,7 +6,7 @@
 
         // default route
         $urlRouterProvider.when('', 'DocumentLibrary');
-        let detailActions: settings.company.contacts.ICallbackAction[] = [];
+        let detailActions: uic.types.ICallbackAction[] = [];
         $stateProvider
             .state('DocumentLibrary',
                 {
@@ -33,7 +33,7 @@
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
                 },
                 resolve: {
-                    getActions: [() => (): settings.company.contacts.ICallbackAction[] => detailActions],
+                    getActions: [() => (): uic.types.ICallbackAction[] => detailActions],
                     package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
                 }
             })
@@ -44,7 +44,7 @@
                         templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html',
                         controller: 'adminDocumentPackageDetailTemplateController as ctrl',
                         resolve: {
-                            setActions: [() => (actions: settings.company.contacts.ICallbackAction[]) => {
+                            setActions: [() => (actions: uic.types.ICallbackAction[]) => {
                                 while (detailActions.pop()) { }
                                 actions.forEach(a => detailActions.push(a));
                             }],
@@ -63,7 +63,7 @@
                         templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailSummary.html',
                         controller: 'adminDocumentPackageDetailSummaryController as ctrl',
                         resolve: {
-                            setActions: [() => (actions: settings.company.contacts.ICallbackAction[]) => {
+                            setActions: [() => (actions: uic.types.ICallbackAction[]) => {
                                 while (detailActions.pop()) { }
                                 actions.forEach(a => detailActions.push(a));
                             }],

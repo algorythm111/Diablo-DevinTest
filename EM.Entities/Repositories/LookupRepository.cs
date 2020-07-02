@@ -1537,20 +1537,17 @@ namespace EM.Entities.Repositories
 
         public LookupCategoryDomain GetJobTitleOptions(int companyId)
         {
-            return context.BS__LOOKUP_CATEGORIES
-                .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
-                .Select(lc => new LookupCategoryDomain()
-                {
-                    Category = lc.LOOKUPCATEGORY,
-                    Id = (int)lc.LOOKUPCATEGORYID,
-                    LookupValues = lc.BS__LOOKUP_VALUE.Where(lv => lv.COMPANYID == companyId).Select(lv => new LookupValueDomain()
-                    {
-                        Description = lv.DESCRIPTION,
-                        Id = (int)lv.LOOKUPID,
-                        Value = lv.VALUE
-                    }).ToList()
-                })
-                .FirstOrDefault();
+            return this.GetLookupCategoriesByLookupId((int)LookupCategory.JobTitle, companyId);
+        }
+
+        public LookupCategoryDomain GetDepartmentOptions(int companyId)
+        {
+            return this.GetLookupCategoriesByLookupId((int)LookupCategory.Department, companyId);
+        }
+
+        public LookupCategoryDomain GetExperienceGroups(int companyId)
+        {
+            return this.GetLookupCategoriesByLookupId((int)LookupCategory.ExperienceGroup, companyId);
         }
     }
 }

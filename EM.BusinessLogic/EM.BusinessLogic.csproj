@@ -45,6 +45,9 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.7.0.2, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.7.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -186,6 +189,8 @@
     <Compile Include="Awards\PPIU.cs" />
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
     <Compile Include="Awards\ProfitInterest.cs" />
+    <Compile Include="Awards\Queries\AwardQuery.cs" />
+    <Compile Include="Awards\RestrictedAwardRepurchase.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
     <Compile Include="Awards\BaseCancellation.cs" />
@@ -217,6 +222,7 @@
     <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
     <Compile Include="Brokers\Enums\TierScheduleType.cs" />
+    <Compile Include="Brokers\EquityHolderAccountAndAdvisorId.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
@@ -267,6 +273,7 @@
     <Compile Include="CompanyContacts\CreateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\EquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\ICompanyContact.cs" />
+    <Compile Include="CompanyContacts\Queries\CompanyContactInfoQuery.cs" />
     <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />
@@ -318,14 +325,25 @@
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
+    <Compile Include="Documents\Enums\DocumentFormat.cs" />
+    <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
+    <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
-    <Compile Include="Documents\Envelopes\EnvelopeStatus.cs" />
+    <Compile Include="Documents\Enums\RecipientStatus.cs" />
+    <Compile Include="Documents\Envelopes\EnvelopeEvent.cs" />
+    <Compile Include="Documents\Enums\EnvelopeStatus.cs" />
+    <Compile Include="Documents\Envelopes\Envelope.cs" />
+    <Compile Include="Documents\Envelopes\EnvelopeDocument.cs" />
+    <Compile Include="Documents\Envelopes\EnvelopeRecipient.cs" />
     <Compile Include="Documents\Enums\PackageType.cs" />
     <Compile Include="Documents\Enums\RecipientAuth.cs" />
     <Compile Include="Documents\Enums\RecipientDynamicType.cs" />
     <Compile Include="Documents\Enums\RecipientLinkType.cs" />
     <Compile Include="Documents\Enums\RecipientRole.cs" />
     <Compile Include="Documents\Enums\RecipientType.cs" />
+    <Compile Include="Documents\Envelopes\Validation\EnvelopeEventValidator.cs" />
+    <Compile Include="Documents\Envelopes\Validation\Interfaces\IEnvelopeEventValidator.cs" />
+    <Compile Include="Documents\Envelopes\PackageRelease.cs" />
     <Compile Include="Documents\Links\CompanyContactLink.cs" />
     <Compile Include="Documents\Links\DistributionGroupLink.cs" />
     <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />
@@ -358,14 +376,18 @@
     <Compile Include="Documents\Links\Validation\SecurityLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\SeedCapitalIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\StockOptionLinkValidator.cs" />
+    <Compile Include="Documents\Queries\DyanamicPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedEquityHolderRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedAwardRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\CompanyContactInfoRecipientQuery.cs" />
     <Compile Include="Documents\Queries\DistributionPackageQuery.cs" />
     <Compile Include="Documents\Queries\DocumentPackageQuery.cs" />
+    <Compile Include="Documents\Queries\EquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\IDocumentPackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
-    <Compile Include="Documents\Queries\DynamicRecipientQuery.cs" />
-    <Compile Include="Documents\Queries\EnvelopeQuery.cs" />
-    <Compile Include="Documents\Queries\QueryResult.cs" />
-    <Compile Include="Documents\Queries\RecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />
@@ -395,6 +417,8 @@
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallow.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerData.cs" />
+    <Compile Include="Equityholders\Queries\EquityHolderQuery.cs" />
+    <Compile Include="Equityholders\TaxDistributionEntry.cs" />
     <Compile Include="Equityholders\UserCodes.cs" />
     <Compile Include="Equityholders\Validation\ParticipantAdvisorValidator.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFile.cs" />
@@ -504,10 +528,15 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="Interfaces\Translators\IAwardEnumTranslator.cs" />
+    <Compile Include="Interfaces\Translators\IEquityHolderEnumTranslator.cs" />
+    <Compile Include="Logging\ILog.cs" />
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
     <Compile Include="LongShares\CompanyLotToUpdate.cs" />
     <Compile Include="LongShares\UtxLongSharesTransaction.cs" />
+    <Compile Include="LongShares\UtxLotTransaction.cs" />
     <Compile Include="LongShares\UtxLotTransactionRaw.cs" />
+    <Compile Include="LongShares\GetLongSharesForEquityHolderResult.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />

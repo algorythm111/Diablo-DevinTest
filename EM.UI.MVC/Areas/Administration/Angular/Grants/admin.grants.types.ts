@@ -56,4 +56,72 @@
         dividendEquivalentType: string;
         dividendEquivalentVestingMethod: string;
     }
+
+    export interface IGrantConstants {
+        stockDeuType: string,
+        cashDeuType: string,
+        baseGrantType: {
+            option: string,
+            award: string,
+            perfAward: string,
+            perfOption: string
+        },
+        cancellationReason: {
+            cancellation: string,
+            expiration: string,
+            performance: string,
+            termination: string
+        },
+        expenseTreatments: string[],
+        awardOrSecurityType: {
+            iso: string,
+            nqso: string,
+            ssar: string,
+            csar: string,
+            rsa: string,
+            rsp: string,
+            rsu: string,
+            crsu: string,
+            pssb: string,
+            psub: string,
+            cpsub: string,
+            pssm: string,
+            psum: string,
+            cpsum: string,
+            pnq: string,
+            piu: string
+        }
+    }
+
+    export const enum AwardType {
+        ALL = "ALL",
+        ISO = "ISO",
+        NQSO = "NQSO",
+        CSAR = "CSAR",
+        SSAR = "SSAR",
+        PNQ = "PNQ",
+        CPSU = "CPSU",
+        CRSU = "CRSU",
+        PSS = "PSS",
+        PSU = "PSU",
+        RSA = "RSA",
+        RSP = "RSP",
+        RSU = "RSU",
+        UKA = "UKA",
+        UKU = "UKU",
+        PSA = "PSA",
+        DSU = "DSU",
+        CPSUM = "CPSUM",
+        CPSUB = "CPSUB",
+        PSSB = "PSSB",
+        PSSM = "PSSM",
+        PSUM = "PSUM",
+        PSUB = "PSUB",
+        PIU = "PIU",
+        SEC = "SEC",
+        SAR = "SAR",
+        RS = "RS",
+        ISONQSO = "ISONQSO",
+        OPTIONSARONLY = "OPTIONSARONLY"
+    }
 }

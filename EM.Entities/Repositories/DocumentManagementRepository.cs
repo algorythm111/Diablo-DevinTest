@@ -1,25 +1,45 @@
-﻿using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.CompanyContacts.Queries;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Users;
+using EM.DTO.Documents;
 using EM.Entities.Documents;
-using EM.Entities.Documents.Enums;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using LinqKit;
+using Microsoft.AspNet.Identity;
+using Oracle.ManagedDataAccess.Client;
+using Syncfusion.DocIO;
+using Syncfusion.DocIO.DLS;
+using Syncfusion.DocToPDFConverter;
+using Syncfusion.HtmlConverter;
+using Syncfusion.Pdf;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
+using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Web;
 
 namespace EM.Entities.Repositories
 {
@@ -28,16 +48,12 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly LookUpCategoryTranslator _lookUpCategoryTranslator;
-        private readonly LazyEnumLookup<DocumentPackageType> _packageTypeEnum = new LazyEnumLookup<DocumentPackageType>();
-        private readonly LazyEnumLookup<PackageStatus> _packageStatusEnum = new LazyEnumLookup<PackageStatus>();
-        private readonly LazyEnumLookup<DocumentRecipientDynamicType> _documentRecipientDynamicTypeEnum = new LazyEnumLookup<DocumentRecipientDynamicType>();
-        private readonly LazyEnumNameLookup<DocumentPackageType> _packageTypeName = new LazyEnumNameLookup<DocumentPackageType>();
-        private readonly LazyEnumNameLookup<PackageStatus> _packageStatusName = new LazyEnumNameLookup<PackageStatus>();
-        private readonly LazyEnumNameLookup<DocumentRecipientDynamicType> _documentRecipientDynamicTypeName = new LazyEnumNameLookup<DocumentRecipientDynamicType>();
+        private readonly ICommunicationRepository _communicationRepository;
 
-        public DocumentManagementRepository(IOracleContext databaseContext, LookUpCategoryTranslator lookUpCategoryTranslator) : base(databaseContext)
+        public DocumentManagementRepository(IOracleContext databaseContext, LookUpCategoryTranslator lookUpCategoryTranslator, ICommunicationRepository communicationRepository) : base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
+            _communicationRepository = communicationRepository;
         }
 
         #region link
@@ -55,6 +71,7 @@ namespace EM.Entities.Repositories
             });
             return link.Id.Value;
         }
+
         public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -69,6 +86,7 @@ namespace EM.Entities.Repositories
             });
             return link.Id.Value;
         }
+
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -203,10 +221,29 @@ namespace EM.Entities.Repositories
             });
             return link.Id.Value;
         }
-        #endregion
 
-        #region package
-        public decimal AddNewPackage(DistributionPackage package, decimal userId)
+        public List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId)
+        {
+            var planLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
+                             where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                             join sop in this.context.BS__EMS_STOCK_OPTION_PLANS
+                             on rl.STOCKOPTIONPLANID equals sop.STOCKOPTIONPLANID
+                             select new PlanQuery()
+                             {
+                                 EffectiveDate = sop.EFFECTIVEDATE,
+                                 Id = (int)sop.STOCKOPTIONPLANID,
+                                 LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                 PlanName = rl.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                                 SecurityName = rl.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.SECURITYNAME,
+                                 SequenceNumber = rl.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM
+                             }).ToList();
+
+            return planLinks;
+        }
+            #endregion
+
+            #region package
+            public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -318,10 +355,9 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer) where T : QueryResult
+        public T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer)
         {
-            T package = this.GetPackagesQuery(companyId, queryContainer)
-                .FirstOrDefault(t => t.Id == id);
+            T package = this.GetPackagesQuery(companyId, queryContainer, id: id).FirstOrDefault();
 
             return package;
         }
@@ -329,7 +365,7 @@ namespace EM.Entities.Repositories
         public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult
+            Func<IQueryable<T>, IQueryable<T>> sorter)
         {
             var query = this.GetPackagesQuery(companyId, queryContainer);
 
@@ -338,19 +374,9 @@ namespace EM.Entities.Repositories
                 query = query.Where(filter);
             }
 
-            if (sorter != null)
-            {
-                query = sorter(query);
-            }
-            else
-            {
-                query = query.OrderBy(q => q.Id);
-            }
+            query = sorter(query);
 
-            int count = query.Count();
-            var data = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            return (count, data);
+            return this.Materialize(query, page, pageSize);
         }
 
         public void DeletePackage(decimal id, decimal companyId)
@@ -364,9 +390,9 @@ namespace EM.Entities.Repositories
         public decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId)
         {
             decimal categoryId = document.CategoryId;
-            if(categoryId == 0)
+            if (categoryId == 0)
             {
-                 categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+                categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
             }
             this.AddNewParticipantDocument(document, userId, companyId, categoryId);
             return context.DOCUMENT_PACKAGE_DOCUMENTS.Add(new DOCUMENT_PACKAGE_DOCUMENT()
@@ -379,6 +405,29 @@ namespace EM.Entities.Repositories
             }).DOCID;
         }
 
+        public List<Document> GetDocuments(int companyId, int packageId)
+        {
+            var dbDocs = this.context.DOCUMENT_PACKAGE_DOCUMENTS
+                .Where(pd => pd.DOCUMENTPACKAGEID == packageId && pd.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .ToList();
+
+            return dbDocs.Select(d => new Document()
+            {
+                CategoryId = d.EMS_PARTICIPANT_DOCUMENT.CATEGORYID,
+                ContentLength = (int?)d.EMS_PARTICIPANT_DOCUMENT.FILESIZE,
+                ContentType = d.EMS_PARTICIPANT_DOCUMENT.CONTENTTYPE,
+                Data = d.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
+                Description = d.EMS_PARTICIPANT_DOCUMENT.DESCR,
+                FileName = d.EMS_PARTICIPANT_DOCUMENT.FILENAME,
+                Id = null,
+                Name = d.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
+                UseMergeTags = d.EMS_PARTICIPANT_DOCUMENT.MERGETYPEDOCUMENT == "Y",
+
+                DocId = d.DOCID,
+                DocumentIndex = (ushort)d.DOCUMENTINDEX
+            }).ToList();
+        }
+
         #region recipient
         public decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
@@ -389,8 +438,8 @@ namespace EM.Entities.Repositories
                 COMPANYCONTACTID = recipient.CompanyContactId,
                 DOCUMENTPACKAGEID = packageId,
                 DOCUMENTPACKAGERECIPIENTID = recipient.Id.Value,
-                DocumentRecipientAuth = recipient.Authentication.Convert<DocumentRecipientAuth>(),
-                DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
+                RecipientAuth = recipient.Authentication,
+                RecipientRole = recipient.Role,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 SIGNORDER = recipient.SignOrder,
@@ -407,9 +456,9 @@ namespace EM.Entities.Repositories
             {
                 DOCUMENTPACKAGEID = packageId,
                 DOCUMENTPACKAGERECIPIENTID = recipient.Id.Value,
-                DocumentRecipientAuth = recipient.Authentication.Convert<DocumentRecipientAuth>(),
-                DocumentRecipientDynamicType = recipient.DynamicType.Convert<DocumentRecipientDynamicType>(),
-                DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
+                RecipientAuth = recipient.Authentication,
+                RecipientDynamicType = recipient.DynamicType,
+                RecipientRole = recipient.Role,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 SIGNORDER = recipient.SignOrder,
@@ -426,8 +475,8 @@ namespace EM.Entities.Repositories
             {
                 DOCUMENTPACKAGEID = packageId,
                 DOCUMENTPACKAGERECIPIENTID = recipient.Id.Value,
-                DocumentRecipientAuth = recipient.Authentication.Convert<DocumentRecipientAuth>(),
-                DocumentRecipientRole = recipient.Role.Convert<DocumentRecipientRole>(),
+                RecipientAuth = recipient.Authentication,
+                RecipientRole = recipient.Role,
                 EQUITYHOLDERID = recipient.EquityHolderId,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
@@ -436,6 +485,642 @@ namespace EM.Entities.Repositories
             });
             return recipient.Id.Value;
         }
+
+        public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
+            Expression<Func<DyanamicPackageRecipientQuery,T>> dynSelector,
+            Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
+            Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolderSelector,
+            Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
+            Func<IQueryable<T>, IQueryable<T>> filterAndSort)
+        {
+            IQueryable<DOCUMENT_PACKAGE_RECIPIENT> recipients = this.context.DOCUMENT_PACKAGE_RECIPIENTS
+                .Where(eqh => eqh.DOCUMENT_PACKAGE.COMPANYID == companyId && eqh.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId);
+
+            IQueryable<T> equityHolderRecipientQuery = (from r in recipients.OfType<DocumentPackageRecipientEquityHolder>()
+                                                        join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
+                                                                      .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
+                                                                      .Max(ed3 => ed3.ASOFDATE)) on r.EQUITYHOLDERID equals ed.EQUITYHOLDERID into edGroup
+                                                        from ed in edGroup.DefaultIfEmpty()
+
+                                                        join jt in this.GetEquityHolderLookupCategoryQuery(LookupCategory.JobTitle) on r.EQUITYHOLDERID equals jt.EQUITYHOLDERID into jtGroup
+                                                        from jt in jtGroup.DefaultIfEmpty()
+
+                                                        join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on r.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
+                                                        from dep in depGroup.DefaultIfEmpty()
+
+                                                        join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on r.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                                                        from eg in egGroup.DefaultIfEmpty()
+
+                                                        join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on r.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
+                                                        from sub in subGroup.DefaultIfEmpty()
+
+                                                        join loc in this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                                           .Where(loc1 => loc1.LOCATIONTYPECODE == "R")
+                                                           .Where(loc1 => loc1.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                                               .Where(loc2 => loc2.LOCATIONTYPECODE == "R")
+                                                               .Where(loc2 => loc2.EQUITYHOLDERID == loc1.EQUITYHOLDERID)
+                                                               .Where(loc2 => loc2.ASOFDATE <= DateTime.Now)
+                                                               .Max(loc2 => loc2.ASOFDATE)) on r.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
+                                                        from loc in locGroup.DefaultIfEmpty()
+
+                                                        select new EquityHolderRecipientQuery()
+                                                        {
+                                                            AuthType = (RecipientAuth)r.RecipientAuth,
+                                                            EquityHolder = new EquityHolderQuery
+                                                            {
+                                                                Id = (int)r.EQUITYHOLDERID,
+                                                                Department = dep.BS__LOOKUP_VALUE.VALUE,
+                                                                EquityHolderCode = r.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                                                                Email = r.EMS_EQUITYHOLDER.EMAILADDRESS,
+                                                                EquityHolderStatus = ed.STATUSCODE,
+                                                                ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
+                                                                FirstName = r.EMS_EQUITYHOLDER.FIRSTNAME,
+                                                                HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(r.EQUITYHOLDERID, "A", DateTime.Now),
+                                                                HomeCellPhone = loc.CELLPHONE,
+                                                                JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
+                                                                LastName = r.EMS_EQUITYHOLDER.LASTNAME,
+                                                                MiddleName = r.EMS_EQUITYHOLDER.MIDDLENAME,
+                                                                RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                                                                Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
+                                                                TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(r.EQUITYHOLDERID, DateTime.Now)
+                                                            },
+                                                            RecipientIndex = (int)r.RECIPIENTINDEX,
+                                                            RecipientRole = (RecipientRole)r.RecipientRole,
+                                                            RecipientType = RecipientType.EquityHolder,
+                                                            SignOrder = (int)r.SIGNORDER
+                                                        })
+                .Select(eqhSelector);
+
+            IQueryable<T> equityHolderContactRecipientQuery = (from r in recipients.OfType<DocumentPackageRecipientCompanyContact>().Where(rep => rep.COMPANY_CONTACT.EquityHolder != null)
+                                                               join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
+                                                                             .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
+                                                                             .Max(ed3 => ed3.ASOFDATE)) on r.COMPANY_CONTACT.EQUITYHOLDERID equals ed.EQUITYHOLDERID into edGroup
+                                                               from ed in edGroup.DefaultIfEmpty()
+
+                                                               join jt in this.GetEquityHolderLookupCategoryQuery(LookupCategory.JobTitle) on r.COMPANY_CONTACT.EQUITYHOLDERID equals jt.EQUITYHOLDERID into jtGroup
+                                                               from jt in jtGroup.DefaultIfEmpty()
+
+                                                               join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on r.COMPANY_CONTACT.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
+                                                               from dep in depGroup.DefaultIfEmpty()
+
+                                                               join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on r.COMPANY_CONTACT.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                                                               from eg in egGroup.DefaultIfEmpty()
+
+                                                               join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on r.COMPANY_CONTACT.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
+                                                               from sub in subGroup.DefaultIfEmpty()
+
+                                                               join loc in this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                                                  .Where(loc1 => loc1.LOCATIONTYPECODE == "R")
+                                                                  .Where(loc1 => loc1.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                                                      .Where(loc2 => loc2.LOCATIONTYPECODE == "R")
+                                                                      .Where(loc2 => loc2.EQUITYHOLDERID == loc1.EQUITYHOLDERID)
+                                                                      .Where(loc2 => loc2.ASOFDATE <= DateTime.Now)
+                                                                      .Max(loc2 => loc2.ASOFDATE)) on r.COMPANY_CONTACT.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
+                                                               from loc in locGroup.DefaultIfEmpty()
+
+                                                               select new EquityHolderRecipientQuery()
+                                                               {
+                                                                   AuthType = (RecipientAuth)r.RecipientAuth,
+                                                                   EquityHolder = new EquityHolderQuery
+                                                                   {
+                                                                       Id = (int)r.COMPANY_CONTACT.EQUITYHOLDERID,
+                                                                       Department = dep.BS__LOOKUP_VALUE.VALUE,
+                                                                       EquityHolderCode = r.COMPANY_CONTACT.EquityHolder.EQUITYHOLDERCODE,
+                                                                       Email = r.COMPANY_CONTACT.EquityHolder.EMAILADDRESS,
+                                                                       EquityHolderStatus = ed.STATUSCODE,
+                                                                       ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
+                                                                       FirstName = r.COMPANY_CONTACT.EquityHolder.FIRSTNAME,
+                                                                       HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, "A", DateTime.Now),
+                                                                       HomeCellPhone = loc.CELLPHONE,
+                                                                       JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
+                                                                       LastName = r.COMPANY_CONTACT.EquityHolder.LASTNAME,
+                                                                       MiddleName = r.COMPANY_CONTACT.EquityHolder.MIDDLENAME,
+                                                                       RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                                                                       Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
+                                                                       TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, DateTime.Now),
+                                                                   },
+                                                                   RecipientIndex = (int)r.RECIPIENTINDEX,
+                                                                   RecipientRole = (RecipientRole)r.RecipientRole,
+                                                                   RecipientType = RecipientType.CompanyContact,
+                                                                   SignOrder = (int)r.SIGNORDER
+                                                               })
+                .Select(eqhSelector);
+
+            IQueryable<T> ccRecipientQuery = recipients
+                .OfType<DocumentPackageRecipientCompanyContact>()
+                .Where(cc => cc.COMPANY_CONTACT.ContactInfo != null)
+                .Select(cc => new CompanyContactInfoRecipientQuery()
+                {
+                    AuthType = (RecipientAuth)cc.RecipientAuth,
+                    ContactInfo = new CompanyContactInfoQuery()
+                    {
+                        EmailAddress = cc.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                        CellPhone = cc.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                        FirstName = cc.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
+                        LastName = cc.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                    },
+                    RecipientIndex = (int)cc.RECIPIENTINDEX,
+                    RecipientRole = (RecipientRole)cc.RecipientRole,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = (int)cc.SIGNORDER
+                })
+                .Select(ciSelector);
+
+            IQueryable<T> dynamicRecipientQuery = recipients
+                .OfType<DocumentPackageRecipientDynamic>()
+                .Select(r => new DyanamicPackageRecipientQuery()
+                {
+                    AuthType = (RecipientAuth)r.RecipientAuth,
+                    RecipientIndex = (int)r.RECIPIENTINDEX,
+                    RecipientRole = (RecipientRole)r.RecipientRole,
+                    RecipientType = RecipientType.Dynamic,
+                    SignOrder = (int)r.SIGNORDER,
+                    PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
+                    LinkedType = (RecipientDynamicType?)r.RecipientDynamicType
+                })
+                .Select(dynSelector);
+
+
+            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).Union(dynamicRecipientQuery).ToList();
+        }
+        #endregion
+
+        #region envelopes
+        public ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId)
+        {
+            var result = new SaveResult();
+            if (envelopeEvent == null)
+            {
+                _log.Error($"{nameof(AddNewEnvelopeEvent)} failed, value cannot be null. Parameter name: {nameof(envelopeEvent)}.");
+                result.Errors.Add("Error during save operation");
+            }
+            else
+            {
+                try
+                {
+                    var id = context.Database.SqlQuery<decimal>("select seq_document_envelope_event.nextval from dual").Single();
+                    context.DOCUMENT_ENVELOPE_EVENTS.Add(new DOCUMENT_ENVELOPE_EVENT()
+                    {
+                        DOCUMENTENVELOPEEVENTID = id,
+                        EnvelopeEventType = envelopeEvent.EventType,
+                        DOCUMENTENVELOPEID = envelopeEvent.EnvelopeId,
+                        EnvelopeMessageType = envelopeEvent.MessageType,
+                        DOCUMENTENVELOPERECIPIENTID = envelopeEvent.EnvelopeRecipientId,
+                        NOTIFICATIONQUEUEID = envelopeEvent.NotificationQueueId,
+                        PERFORMEDBY = envelopeEvent.PerformedBy,
+                        TIMESTAMP = envelopeEvent.TimeStamp ?? DateTimeOffset.Now,
+                        ROLEID = roleId,
+                        USERID = userId
+                    });
+                    context.SaveChanges();
+                    result.CreatedIds.Add(id.ToInt());
+                }
+                catch (Exception ex)
+                {
+                    _log.Error($"{nameof(AddNewEnvelopeEvent)} failed", ex);
+                    result.Errors.Add("Error during save operation");
+                }
+            }
+            return result;
+        }
+
+        public bool EnvelopeExists(decimal id, decimal companyId)
+        {
+            return context.DOCUMENT_ENVELOPES.Any(x => x.DOCUMENTENVELOPEID == id
+                && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+        }
+
+        public bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId)
+        {
+            return context.DOCUMENT_ENVELOPE_RECIPIENTS.Any(x => x.DOCUMENTENVELOPERECIPIENTID == recipientId
+                && x.DOCUMENTENVELOPEID == envelopeId
+                && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
+        }
+
+        public (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId,
+            decimal envelopeId,
+            Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter,
+            int page,
+            int pageSize)
+        {
+            var query = context.DOCUMENT_ENVELOPE_EVENTS
+                .Where(x => x.DOCUMENTENVELOPEID == envelopeId
+                    && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Select(x => new EnvelopeEvent()
+                {
+                    EventType = x.EnvelopeEventType,
+                    Message = x.DOCUMENT_ENVELOPE_MESSAGE.MESSAGE,
+                    MessageType = x.EnvelopeMessageType,
+                    NotificationQueueId = x.NOTIFICATIONQUEUEID,
+                    PerformedBy = x.PERFORMEDBY,
+                    EnvelopeRecipientId = x.DOCUMENTENVELOPERECIPIENTID,
+                    TimeStamp = x.TIMESTAMP
+                });
+            query = sortAndFilter(query);
+            return this.Materialize(query, page, pageSize);
+        }
+
+        public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
+                   int packageId,
+                   Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
+                   Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+                   int page,
+                   int pageSize)
+        {
+            // General sub queries
+            IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
+                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            IQueryable<DocumentPackageRecipientLinkEquityHolder> packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .OfType<DocumentPackageRecipientLinkEquityHolder>();
+
+            var eqhLinks = packageRecpientLinks.LeftJoin(packageEnvelopeRecipientLinks.Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
+                prl => prl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                perl => perl.ENTITYLINKID,
+                (prl, perl) => new { prl, perl });
+            var eqhVoid = packageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided)
+                .LeftJoin(packageRecpientLinks,
+                    perl => perl.ENTITYLINKID,
+                    prl => prl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                    (perl, prl) => new { prl, perl });
+
+            var linkAndEnvelopes = (from r in eqhLinks.Concat(eqhVoid).Where(eqh => eqh.prl.EMS_EQUITYHOLDER.COMPANYID == companyId)
+
+                                    join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
+                                       .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
+                                       .Max(ed3 => ed3.ASOFDATE)) on r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID equals ed.EQUITYHOLDERID into edGroup
+                                    from ed in edGroup.DefaultIfEmpty()
+
+                                    join jt in this.GetEquityHolderLookupCategoryQuery(LookupCategory.JobTitle) on r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID equals jt.EQUITYHOLDERID into jtGroup
+                                    from jt in jtGroup.DefaultIfEmpty()
+
+                                    join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
+                                    from dep in depGroup.DefaultIfEmpty()
+
+                                    join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                                    from eg in egGroup.DefaultIfEmpty()
+
+                                    join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
+                                    from sub in subGroup.DefaultIfEmpty()
+
+                                    join loc in this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                       .Where(loc1 => loc1.LOCATIONTYPECODE == "R")
+                                       .Where(loc1 => loc1.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                           .Where(loc2 => loc2.LOCATIONTYPECODE == "R")
+                                           .Where(loc2 => loc2.EQUITYHOLDERID == loc1.EQUITYHOLDERID)
+                                           .Where(loc2 => loc2.ASOFDATE <= DateTime.Now)
+                                           .Max(loc2 => loc2.ASOFDATE)) on r.prl.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
+                                    from loc in locGroup.DefaultIfEmpty()
+
+                                    select new LinkedEquityHolderRecipientQuery
+                                    {
+                                        LinkId = (int)r.prl.DOCUMENTPKGRCPTLINKID,
+                                        AuthType = (RecipientAuth)r.prl.DocumentPackageRecipentDynamic.RecipientAuth,
+                                        EquityHolder = new EquityHolderQuery()
+                                        {
+                                            FirstName = r.prl.EMS_EQUITYHOLDER.FIRSTNAME,
+                                            LastName = r.prl.EMS_EQUITYHOLDER.LASTNAME,
+                                            MiddleName = r.prl.EMS_EQUITYHOLDER.MIDDLENAME,
+                                            EquityHolderCode = r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                                            Department = dep.BS__LOOKUP_VALUE.VALUE,
+                                            ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
+                                            JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
+                                            Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
+                                            Email = r.prl.EMS_EQUITYHOLDER.EMAILADDRESS,
+                                            EquityHolderStatus = ed.STATUSCODE,
+                                            HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
+                                            HomeCellPhone = loc.CELLPHONE,
+                                            Id = (int)r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                                            RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                                            TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now)
+                                        },
+                                        EnvelopeStatus = (EnvelopeStatus?)r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
+                                        EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP)),
+                                        PackageRecipientId = (int)r.prl.DOCUMENTPACKAGERECIPIENTID,
+                                        RecipientIndex = (int)r.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
+                                        RecipientRole = (RecipientRole)r.prl.DocumentPackageRecipentDynamic.RecipientRole,
+                                        RecipientType = RecipientType.Dynamic,
+                                        SignOrder = (int)r.prl.DocumentPackageRecipentDynamic.SIGNORDER,
+                                        LinkType = RecipientLinkType.EquityHolder
+                                    }
+                        ).Select(equityHolderSelector);
+
+            linkAndEnvelopes = sortAndFilter(linkAndEnvelopes);
+
+            return this.Materialize(linkAndEnvelopes, page, pageSize);
+        }
+
+        public (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedAwardRecipientQuery, T>> selector,
+            Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+            int page,
+            int pageSize)
+        {
+            // General sub queries
+            IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
+                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                            .Where(erl => erl.DOCUMENT_PACKAGE_RECIPIENT.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> rsPackageEnvelopeRecipientLinks = packageEnvelopeRecipientLinks.Where(perl => perl.RecipientLinkType == RecipientLinkType.RsAward);
+            IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> soPackageEnvelopeRecipientLinks = packageEnvelopeRecipientLinks.Where(perl => perl.RecipientLinkType == RecipientLinkType.StockOption);
+
+            IQueryable<DOCUMENT_PKG_RCPT_LINK> packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            // Get Restricted Stock links
+            var rsLinks = packageRecpientLinks.OfType<DocumentPackageRecipientLinkRsAward>()
+                .LeftJoin(rsPackageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
+                    prl => prl.EMS_RS_AWARD.RSAWARDID,
+                    perl => perl.ENTITYLINKID,
+                    (prl, perl) => new { prl, perl });
+            var rsVoided = rsPackageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided)
+                .LeftJoin(packageRecpientLinks.OfType<DocumentPackageRecipientLinkRsAward>(),
+                    perl => perl.ENTITYLINKID,
+                    prl => prl.EMS_RS_AWARD.RSAWARDID,
+                    (perl, prl) => new { prl, perl });
+            var rsRecipients = rsLinks.Concat(rsVoided)
+                .Select(rs => new
+                {
+                    AwardQuery = new AwardQuery()
+                    {
+                        AwardDate = rs.prl.EMS_RS_AWARD.AWARDDATE,
+                        AwardNumber = rs.prl.EMS_RS_AWARD.AWARDNUMBER,
+                        AwardType = rs.prl.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
+                        GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == rs.prl.EMS_RS_AWARD.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
+                        Id = (int)rs.prl.EMS_RS_AWARD.RSAWARDID,
+                        PlanName = rs.prl.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
+                    },
+                    rs.prl.DOCUMENTPKGRCPTLINKID,
+                    rs.prl.DocumentPackageRecipentDynamic.RecipientAuth,
+                    EMS_EQUITYHOLDER = rs.prl.EMS_RS_AWARD.EMS_EQUITYHOLDER,
+                    EnvelopeRecipientLink = rs.perl,
+                    PackageRecpientId = (int)rs.prl.DOCUMENTPACKAGERECIPIENTID,
+                    LinkType = RecipientLinkType.RsAward,
+                    RecipientIndex = (int)rs.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
+                    RecipientRole = rs.prl.DocumentPackageRecipentDynamic.RecipientRole,
+                    RecipientType = RecipientType.Dynamic,
+                    SignOrder = (int)rs.prl.DocumentPackageRecipentDynamic.SIGNORDER,
+                });
+
+            // Get StockOption links
+            var soLinks = packageRecpientLinks.OfType<DocumentPackageRecipientLinkStockOption>()
+                .LeftJoin(soPackageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
+                    prl => prl.BS__EMS_OPTION_GRANT.GRANTID,
+                    perl => perl.ENTITYLINKID,
+                    (prl, perl) => new { prl, perl });
+            var soVoided = soPackageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided)
+                .LeftJoin(packageRecpientLinks.OfType<DocumentPackageRecipientLinkStockOption>(),
+                    perl => perl.ENTITYLINKID,
+                    prl => prl.BS__EMS_OPTION_GRANT.GRANTID,
+                    (perl, prl) => new { prl, perl });
+            var soRecipients = soLinks.Concat(soVoided)
+                .Select(so => new
+                {
+                    AwardQuery = new AwardQuery()
+                    {
+                        AwardDate = so.prl.BS__EMS_OPTION_GRANT.GRANTDATE,
+                        AwardNumber = so.prl.BS__EMS_OPTION_GRANT.GRANTNUMBER,
+                        AwardType = so.prl.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
+                        GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == so.prl.BS__EMS_OPTION_GRANT.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
+                        Id = (int)so.prl.BS__EMS_OPTION_GRANT.GRANTID,
+                        PlanName = so.prl.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
+                    },
+                    so.prl.DOCUMENTPKGRCPTLINKID,
+                    so.prl.DocumentPackageRecipentDynamic.RecipientAuth,
+                    EMS_EQUITYHOLDER = so.prl.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER,
+                    EnvelopeRecipientLink = so.perl,
+                    PackageRecpientId = (int)so.prl.DOCUMENTPACKAGERECIPIENTID,
+                    LinkType = RecipientLinkType.StockOption,
+                    RecipientIndex = (int)so.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
+                    RecipientRole = so.prl.DocumentPackageRecipentDynamic.RecipientRole,
+                    RecipientType = RecipientType.Dynamic,
+                    SignOrder = (int)so.prl.DocumentPackageRecipentDynamic.SIGNORDER,
+                });
+
+            var query = (from r in soRecipients.Concat(rsRecipients)
+
+                         join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
+                            .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
+                            .Max(ed3 => ed3.ASOFDATE)) on r.EMS_EQUITYHOLDER.EQUITYHOLDERID equals ed.EQUITYHOLDERID into edGroup
+                         from ed in edGroup.DefaultIfEmpty()
+
+                         join jt in this.GetEquityHolderLookupCategoryQuery(LookupCategory.JobTitle) on r.EMS_EQUITYHOLDER.EQUITYHOLDERID equals jt.EQUITYHOLDERID into jtGroup
+                         from jt in jtGroup.DefaultIfEmpty()
+
+                         join dep in this.GetEquityHolderLookupCategoryQuery(LookupCategory.Department) on r.EMS_EQUITYHOLDER.EQUITYHOLDERID equals dep.EQUITYHOLDERID into depGroup
+                         from dep in depGroup.DefaultIfEmpty()
+
+                         join eg in this.GetEquityHolderLookupCategoryQuery(LookupCategory.ExperienceGroup) on r.EMS_EQUITYHOLDER.EQUITYHOLDERID equals eg.EQUITYHOLDERID into egGroup
+                         from eg in egGroup.DefaultIfEmpty()
+
+                         join sub in this.GetEquityHolderLookupCategoryQuery(LookupCategory.SubsidiaryCode) on r.EMS_EQUITYHOLDER.EQUITYHOLDERID equals sub.EQUITYHOLDERID into subGroup
+                         from sub in subGroup.DefaultIfEmpty()
+
+                         join loc in this.context.EMS_EQUITYHOLDER_LOCATIONS
+                            .Where(loc1 => loc1.LOCATIONTYPECODE == "R")
+                            .Where(loc1 => loc1.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOCATIONS
+                                .Where(loc2 => loc2.LOCATIONTYPECODE == "R")
+                                .Where(loc2 => loc2.EQUITYHOLDERID == loc1.EQUITYHOLDERID)
+                                .Where(loc2 => loc2.ASOFDATE <= DateTime.Now)
+                                .Max(loc2 => loc2.ASOFDATE)) on r.EMS_EQUITYHOLDER.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
+                         from loc in locGroup.DefaultIfEmpty()
+
+                         select new LinkedAwardRecipientQuery()
+                         {
+                             LinkId = (int)r.DOCUMENTPKGRCPTLINKID,
+                             AuthType = (RecipientAuth)r.RecipientAuth,
+                             AwardQuery = r.AwardQuery,
+                             EnvelopeStatus = (EnvelopeStatus?)r.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
+                             EnvelopeStatusLastModDateTime = r.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP),
+                             PackageRecipientId = r.PackageRecpientId,
+                             LinkType = (RecipientLinkType)r.LinkType,
+                             EquityHolder = new EquityHolderQuery()
+                             {
+                                 FirstName = r.EMS_EQUITYHOLDER.FIRSTNAME,
+                                 LastName = r.EMS_EQUITYHOLDER.LASTNAME,
+                                 MiddleName = r.EMS_EQUITYHOLDER.MIDDLENAME,
+                                 EquityHolderCode = r.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                                 Department = dep.BS__LOOKUP_VALUE.VALUE,
+                                 ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
+                                 JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
+                                 Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
+                                 Email = r.EMS_EQUITYHOLDER.EMAILADDRESS,
+                                 EquityHolderStatus = ed.STATUSCODE,
+                                 HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(r.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
+                                 HomeCellPhone = loc.CELLPHONE,
+                                 Id = (int)r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                                 RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                                 TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(r.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now)
+                             },
+                             RecipientIndex = r.RecipientIndex,
+                             RecipientRole = (RecipientRole)r.RecipientRole,
+                             RecipientType = (RecipientType)r.RecipientType,
+                             SignOrder = r.SignOrder,
+                         })
+                        .Select(selector)
+                        .AsQueryable();
+
+            query = sortAndFilter(query);
+            return this.Materialize(query, page, pageSize);
+        }
+
+        public PackageRelease CreateRelease(int companyId)
+        {
+            int count = this.context.DOCUMENT_PACKAGE_RELEASES
+                .Where(dpr => dpr.COMPANYID == companyId)
+                .Select(dpr => (int)dpr.COUNTER)
+                .DefaultIfEmpty(0)
+                .Max(c => c) + 1;
+
+            var release = new DOCUMENT_PACKAGE_RELEASE()
+            {
+                COMPANYID = companyId,
+                COUNTER = count,
+                DOCUMENTPACKAGERELEASEID = this.context.Database.SqlQuery<decimal>("select seq_document_package_release.nextval from dual").First()
+            };
+            release = this.context.DOCUMENT_PACKAGE_RELEASES.Add(release);
+            this.context.SaveChanges();
+
+            return new PackageRelease()
+            {
+                CompanyId = (int)release.COMPANYID,
+                Counter = (int)release.COUNTER,
+                Id = (int)release.DOCUMENTPACKAGERELEASEID
+            };
+        }
+
+        public Envelope CreateEnvelope(Envelope envelope, int userId)
+        {
+            DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
+            {
+                DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual").First(),
+                EnvelopeStatus = envelope.Status,
+                DOCUMENTPACKAGEID = envelope.PackageId,
+                DOCUMENTPACKAGERELEASEID = envelope.ReleaseId,
+                EXTERNALID = null,
+                VENDORURL = null
+            });
+
+            return new Envelope()
+            {
+                Id = (int)documentEnvelope.DOCUMENTENVELOPEID,
+                Status = documentEnvelope.EnvelopeStatus,
+                PackageId = (int)documentEnvelope.DOCUMENTPACKAGEID,
+                ReleaseId = (int)documentEnvelope.DOCUMENTPACKAGERELEASEID,
+                ExternalId = documentEnvelope.EXTERNALID,
+                VendorUrl = documentEnvelope.VENDORURL,
+            };
+        }
+
+        public EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, EnvelopeDocument envelopeDocument, Document documentData)
+        {
+            decimal categoryId = documentData.CategoryId;
+            if (categoryId == 0)
+            {
+                categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            }
+            this.AddNewParticipantDocument(documentData, userId, companyId, categoryId);
+
+            DOCUMENT_ENVELOPE_DOCUMENT document = this.context.DOCUMENT_ENVELOPE_DOCUMENTS.Add(new DOCUMENT_ENVELOPE_DOCUMENT()
+            {
+                DOCID = documentData.DocId.Value,
+                DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual").First(),
+                DOCUMENTENVELOPEID = envelopeDocument.EnvelopeId,
+                EXTERNALID = envelopeDocument.ExternalId,
+                DOCUMENTINDEX = envelopeDocument.DocumentIndex,
+                SIGNEDDOCID = null
+            });
+
+            return new EnvelopeDocument()
+            {
+                Id = (int)document.DOCUMENTENVELOPEDOCUMENTID,
+                EnvelopeId = (int)document.DOCUMENTENVELOPEID,
+                ExternalId = document.EXTERNALID,
+                DocumentIndex = (int)document.DOCUMENTINDEX,
+                SignedDocId = (int?)document.SIGNEDDOCID
+            };
+        }
+
+        public EnvelopeRecipient CreateEnvelopeRecipient(EnvelopeRecipient recipient)
+        {
+            DOCUMENT_ENVELOPE_RECIPIENT envelopeRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
+            {
+                DOCUMENTENVELOPEID = recipient.EnvelopeId,
+                RecipientStatus = recipient.RecipientStatus,
+                DOCUMENTENVELOPERECIPIENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_rcpt.nextval from dual").First(),
+                RecipientAuth = recipient.RecipientAuth,
+                RecipientRole = recipient.RecipientRole,
+                RecipientType = recipient.RecipientType,
+                EMAIL = recipient.Email,
+                EXTERNALID = recipient.ExternalId,
+                FIRSTNAME = recipient.FirstName,
+                LASTNAME = recipient.LastName,
+                RECIPIENTINDEX = recipient.RecipientIndex,
+                SIGNORDER = recipient.SignOrder,
+                SMSPHONE = recipient.SmsPhone,
+            });
+
+            if (recipient.RecipientLinkType.HasValue && recipient.PackageRecipientId.HasValue && recipient.EntityId.HasValue)
+            {
+                DOCUMENT_ENVELOPE_RCPT_LINK recipientLink = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.Add(new DOCUMENT_ENVELOPE_RCPT_LINK()
+                {
+                    DOCUMENTENVELOPERCPTLINKID = this.context.Database.SqlQuery<decimal>("select seq_document_envl_rcpt_link.nextval from dual").First(),
+                    DOCUMENTPACKAGERECIPIENTID = recipient.PackageRecipientId.Value,
+                    RecipientLinkType = recipient.RecipientLinkType.Value,
+                    ENTITYLINKID = recipient.EntityId.Value,
+                    DOCUMENT_ENVELOPE_RECIPIENT = envelopeRecipient
+                });
+
+                return new EnvelopeRecipient()
+                {
+                    Id = (int)recipientLink.DOCUMENTENVELOPERECIPIENTID,
+                    EnvelopeId = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
+                    PackageRecipientId = (int)recipientLink.DOCUMENTPACKAGERECIPIENTID,
+                    RecipientStatus = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientStatus,
+                    RecipientAuth = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientAuth,
+                    RecipientRole = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientRole,
+                    RecipientType = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType,
+                    RecipientLinkType = recipientLink.RecipientLinkType,
+                    Email = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
+                    SmsPhone = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.SMSPHONE,
+                    FirstName = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.FIRSTNAME,
+                    LastName = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.LASTNAME,
+                    RecipientIndex = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RECIPIENTINDEX,
+                    ExternalId = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.EXTERNALID,
+                    SignOrder = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.SIGNORDER,
+                    EntityId = (int)recipientLink.ENTITYLINKID
+                };
+            }
+
+            return new EnvelopeRecipient()
+            {
+                Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
+                EnvelopeId = (int)envelopeRecipient.DOCUMENTENVELOPEID,
+                PackageRecipientId = null,
+                RecipientStatus = (RecipientStatus)envelopeRecipient.RecipientStatus,
+                RecipientAuth = (RecipientAuth)envelopeRecipient.RecipientAuth,
+                RecipientRole = (RecipientRole)envelopeRecipient.RecipientRole,
+                RecipientType = (RecipientType)envelopeRecipient.RecipientType,
+                RecipientLinkType = null,
+                Email = envelopeRecipient.EMAIL,
+                SmsPhone = envelopeRecipient.SMSPHONE,
+                FirstName = envelopeRecipient.FIRSTNAME,
+                LastName = envelopeRecipient.LASTNAME,
+                RecipientIndex = (int)envelopeRecipient.RECIPIENTINDEX,
+                ExternalId = envelopeRecipient.EXTERNALID,
+                SignOrder = (int)envelopeRecipient.SIGNORDER,
+                EntityId = null
+            };
+        }
         #endregion
 
         public decimal? GetExercisePackageCodeId(decimal companyId, string value)
@@ -443,6 +1128,7 @@ namespace EM.Entities.Repositories
             if (string.IsNullOrWhiteSpace(value)) return null;
             var lookUpCategoryId = _lookUpCategoryTranslator.translateLookUpCategory(LookupCategory.ExercisePackageCode);
             return context.BS__LOOKUP_VALUES
+                .Select(lv => new { lv.COMPANYID, lv.LOOKUPCATEGORYID, lv.VALUE, lv.LOOKUPID })
                 .Where(x => x.COMPANYID == companyId
                     && x.LOOKUPCATEGORYID == lookUpCategoryId
                     && x.VALUE != null
@@ -455,6 +1141,7 @@ namespace EM.Entities.Repositories
             if (string.IsNullOrWhiteSpace(value)) return null;
             var lookUpCategoryId = _lookUpCategoryTranslator.translateLookUpCategory(LookupCategory.GrantPackageCode);
             return context.BS__LOOKUP_VALUES
+                .Select(lv => new { lv.COMPANYID, lv.LOOKUPCATEGORYID, lv.VALUE, lv.LOOKUPID })
                 .Where(x => x.COMPANYID == companyId
                     && x.LOOKUPCATEGORYID == lookUpCategoryId
                     && x.VALUE != null
@@ -503,41 +1190,263 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        // Dummy method to add envelope for dev tests. 
-        private static decimal maxCount = 0;
-        public decimal AddNewEnvelope(int packageId, EnvelopeStatus completed)
+        #region Merge Tags
+
+        //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
+        public Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
+         int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
-            DOCUMENT_PACKAGE package = this.context.DOCUMENT_PACKAGES.FirstOrDefault(p => p.DOCUMENTPACKAGEID == packageId);
-            if (maxCount == 0)
+            if (!ValidateReturnFormatType(returnFormat, document.ContentType))
             {
-                maxCount = this.context.DOCUMENT_PACKAGE_RELEASES
-                    .Select(r => r.COUNTER)
-                    .DefaultIfEmpty(0)
-                    .Max();
+                throw new InvalidOperationException();
             }
+            string type = GetEntityTypeString(entityType);
 
-            var release = new DOCUMENT_PACKAGE_RELEASE()
+            using (context.Database.BeginTransaction())
             {
-                COMPANYID = package.COMPANYID,
-                COUNTER = ++maxCount,
-                DOCUMENTPACKAGERELEASEID = this.context.Database.SqlQuery<decimal>("select seq_document_package_release.nextval from dual").First()
-            };
-            this.context.DOCUMENT_PACKAGE_RELEASES.Add(release);
+                BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = null;
+                Dictionary<string, string> documentMergeFields = null;
+                var dt = new DataTable();
 
-            return this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
-            {
-                CREATED = DateTime.Now,
-                DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual").First(),
-                DOCUMENTPACKAGEID = packageId,
-                DocumentEnvelopeStatus = completed.Convert<DocumentEnvelopeStatus>(),
-                EXTERNALID = $"ext id {Guid.NewGuid()}",
-                STATUSLASTMODDATETIME = DateTime.Now,
-                DOCUMENT_PACKAGE_RELEASE = release,
-                VENDORURL = "Some URL",
-                VOIDEDREASON = null
-            }).DOCUMENTENVELOPEID;
+                if (entityId != null)
+                {
+                    var returnFormatString = GetReturnFormatString(returnFormat);
+                    _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
+                    documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+                    documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+
+                    //Reading dictionary from database
+                    using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                    {
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                dt.Load(reader);
+                            }
+                            reader.Close();
+                        }
+                    }
+
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        row[1] = row[1].ToString().Trim();
+                    }
+                }
+
+                if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
+                {
+                    using (var memStream = new MemoryStream(document.Data))
+                    {
+                        WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
+
+                        if (entityId != null)
+                        {
+                            foreach (DataRow row in dt.Rows)
+                            {
+                                var searchTag = documentMergeInfo.BeginMarker +
+                                                documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
+                                                documentMergeInfo.EndMarker;
+                                wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
+                            }
+                        }
+
+                        //replacement tags from library 
+                        foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                        {
+                            var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                            wordDocument.Replace(searchTag, tag.Value, false, false);
+
+                            //Make all signature tag types blend with background
+                            TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
+                            if (textSelections != null)
+                            {
+                                foreach (TextSelection textSelection in textSelections)
+                                {
+                                    //Gets the found text as single text range and sets highlight color
+                                    WTextRange textRange = textSelection.GetAsOneRange();
+                                    textRange.CharacterFormat.TextColor = Color.Transparent;
+                                }
+                            }
+                        }
+
+                        var stream = new MemoryStream();
+                        wordDocument.Save(stream, FormatType.Docx);
+
+                        if (returnFormat == DocumentFormat.Word)
+                        {
+                            using (var reader = new StreamReader(stream))
+                            {
+                                reader.BaseStream.CopyTo(stream);
+                                document.Data = stream.ToArray();
+                                return document;
+                            }
+                        }
+                        else if (returnFormat == DocumentFormat.PDF)
+                        {
+                            document.Data = ConvertWordToPdf(wordDocument);
+                            wordDocument.Close();
+                            return document;
+                        }
+                    }
+                }
+                else if (document.ContentType.Contains("html"))
+                {
+                    // create merged document with HTML 
+                    var MergeDoc = "";
+                    foreach (var x in document.Data)
+                    {
+                        MergeDoc += (char)x;
+                    }
+
+                    if (entityId != null)
+                    {
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
+                            MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
+                        }
+                    }
+
+                    //replacement tags from library 
+                    foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                    {
+                        //Giving the tag a white span so it becomes transparent
+                        var replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
+                        var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                        MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
+                    }
+
+                    if (returnFormat == DocumentFormat.HTML)
+                    {
+                        document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                    }
+                    else if (returnFormat == DocumentFormat.PDF)
+                    {
+                        document.Data = ConvertHtmlToPdf(MergeDoc);
+                    }
+                }
+                return document;
+            }
         }
 
+        private bool ValidateReturnFormatType(DocumentFormat returnFormat, string docFormat)
+        {
+            if (docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.HTML ||
+                docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.PDF ||
+                docFormat.ToUpper() == "DOC" && returnFormat == DocumentFormat.Word ||
+                docFormat.ToUpper() == "DOCX" && returnFormat == DocumentFormat.Word ||
+                docFormat.ToUpper() == "MSWORD" && returnFormat == DocumentFormat.Word ||
+                docFormat.ToUpper() == "DOC" && returnFormat == DocumentFormat.PDF ||
+                docFormat.ToUpper() == "DOCX" && returnFormat == DocumentFormat.PDF ||
+                docFormat.ToUpper() == "MSWORD" && returnFormat == DocumentFormat.PDF)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        private string GetEntityTypeString(RecipientLinkType entityType)
+        {
+            if (entityType == RecipientLinkType.CompanyContact ||
+                entityType == RecipientLinkType.DistributionGroup ||
+                entityType == RecipientLinkType.GrantPackageCode ||
+                entityType == RecipientLinkType.Plan ||
+                entityType == RecipientLinkType.Security)
+            {
+                throw new InvalidOperationException("Wrong entity type. Cannot generate merge table for this type: " + entityType);
+            }
+
+            if (entityType == RecipientLinkType.EquityHolder)
+            {
+                return "eq";
+            }
+            else if (entityType == RecipientLinkType.Exercise)
+            {
+                return "e";
+            }
+            else if (entityType == RecipientLinkType.RsAward)
+            {
+                return "r";
+            }
+            else if (entityType == RecipientLinkType.SecurityIssue)
+            {
+                return "s";
+            }
+            else if (entityType == RecipientLinkType.SeedCapitalIssue)
+            {
+                return "c";
+            }
+            else if (entityType == RecipientLinkType.StockOption)
+            {
+                return "o";
+            }
+            return "";
+        }
+
+        private string GetReturnFormatString(DocumentFormat documentFormat)
+        {
+            if (documentFormat == DocumentFormat.HTML)
+            {
+                return "HTML";
+            }
+            if (documentFormat == DocumentFormat.PDF)
+            {
+                return "PDF";
+            }
+            if (documentFormat == DocumentFormat.Word)
+            {
+                return "Word";
+            }
+            return "";
+        }
+
+        private byte[] ConvertHtmlToPdf(string html)
+        {
+            HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.WebKit);
+
+            WebKitConverterSettings settings = new WebKitConverterSettings();
+
+            //Set WebKit path   - QtLibraries is copied to bin folder from resolved nuget packages as a post build event. 
+            settings.WebKitPath = Path.Combine(HttpRuntime.BinDirectory, "QTBinaries");
+
+            //Assign WebKit settings to HTML converter
+            htmlConverter.ConverterSettings = settings;
+
+            //Convert HTML string to PDF
+            PdfDocument document = htmlConverter.Convert(html, "");
+
+            var PDFStream = new MemoryStream();
+            document.Save(PDFStream);
+
+            document.Close(true);
+
+            using (StreamReader sr = new StreamReader(PDFStream))
+            {
+                sr.BaseStream.CopyTo(PDFStream);
+                return PDFStream.ToArray();
+            }
+        }
+
+        private byte[] ConvertWordToPdf(WordDocument wordDocument)
+        {
+            DocToPDFConverter converter = new DocToPDFConverter();
+            PdfDocument pdfDocument = converter.ConvertToPDF(wordDocument);
+            var PDFStream = new MemoryStream();
+            pdfDocument.Save(PDFStream);
+
+            pdfDocument.Close(true);
+
+            using (StreamReader sr = new StreamReader(PDFStream))
+            {
+                sr.BaseStream.CopyTo(PDFStream);
+                return PDFStream.ToArray();
+            }
+        }
+        #endregion
         #region private
         private void AddNewParticipantDocument(Document document, decimal userId, decimal companyId, decimal categoryId, bool isPublic = false)
         {
@@ -582,40 +1491,23 @@ namespace EM.Entities.Repositories
         }
 
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
-            IDocumentPackageQueryContainer<T> queryContainer)
-            where T : QueryResult
+            IDocumentPackageQueryContainer<T> queryContainer,
+            decimal? id = null)
         {
-            IOrderedQueryable<DOCUMENT_PACKAGE> companyPackages = this.context.DOCUMENT_PACKAGES
-                  .Where(p => p.COMPANYID == companyId && p.ISDELETED != "Y")
-                  .OrderBy(p => p.DOCUMENTPACKAGEID);
+            IQueryable<DOCUMENT_PACKAGE> companyPackages = this.context.DOCUMENT_PACKAGES
+                  .Where(p => p.COMPANYID == companyId)
+                  .Where(p => p.ISDELETED != "Y")
+                  .Where(p => id == null || p.DOCUMENTPACKAGEID == id);
 
-            // Query to get distribution packages
-            IQueryable<T> distPackages = companyPackages.OfType<DocumentPackageDistribution>()
-                .Select(d => new DistributionPackageQuery()
-                {
-                    CompanyId = d.COMPANYID,
-                    Description = d.DESCRIPTION,
-                    EffectiveDate = d.EFFECTIVEDATE,
-                    Id = d.DOCUMENTPACKAGEID,
-                    LastModDateTime = d.LASTMODDATETIME,
-                    LastModUserId = (int)d.LASTMODUSERID,
-                    Name = d.NAME,
-                    DynamicRecipients = d.DOCUMENT_PACKAGE_RECIPIENTS
-                        .OfType<DocumentPackageRecipientDynamic>()
-                        .Select(r => new DynamicRecipientQuery() { DynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType })
-                        .AsQueryable(),
-                    TemplateDocuments = d.DOCUMENT_PACKAGE_DOCUMENTS.Select(doc => new DocumentQuery()
-                    {
-                    }).AsQueryable(),
-                    Envelopes = d.DOCUMENT_ENVELOPES.Select(e => new EnvelopeQuery()
-                    {
-                        Status = (EnvelopeStatus)e.DocumentEnvelopeStatus
-                    }).AsQueryable(),
-                    PublicToParticipantPortal = d.PUBLICTOPARTICIPANTPORTAL == "Y"
-                }).Select(queryContainer.DistSelector);
+            Expression<Func<DistributionPackageQuery, T>> distSelector = queryContainer.DistSelector;
+            Expression<Func<DocumentPackageQuery, T>> exerSelector = queryContainer.ExerciseSelector;
+            Expression<Func<DocumentPackageQuery, T>> grantSelector = queryContainer.GrantSelector;
+            Expression<Func<DocumentPackageQuery, T>> secSelector = queryContainer.SecurityCertificateSelector;
+            Expression<Func<DocumentPackageQuery, T>> seedSelector = queryContainer.SeedCapitalSelector;
+            Expression<Func<DocumentPackageQuery, T>> signSelector = queryContainer.SignatureSelector;
 
             // General query to get shared properties
-            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> getSharedProperties = p => new DocumentPackageQuery()
+            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> generalSelector = p => new DocumentPackageQuery()
             {
                 CompanyId = p.COMPANYID,
                 Description = p.DESCRIPTION,
@@ -623,41 +1515,49 @@ namespace EM.Entities.Repositories
                 LastModDateTime = p.LASTMODDATETIME,
                 LastModUserId = (int)p.LASTMODUSERID,
                 Name = p.NAME,
-                DynamicRecipients = p.DOCUMENT_PACKAGE_RECIPIENTS
-                        .OfType<DocumentPackageRecipientDynamic>()
-                        .Select(r => new DynamicRecipientQuery() { DynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType })
-                        .AsQueryable(),
-                TemplateDocuments = p.DOCUMENT_PACKAGE_DOCUMENTS.Select(doc => new DocumentQuery()
-                {
-                }).AsQueryable(),
-                Envelopes = p.DOCUMENT_ENVELOPES.Select(e => new EnvelopeQuery()
-                {
-                    Status = (EnvelopeStatus)e.DocumentEnvelopeStatus
-                }).AsQueryable()
+                LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
             };
 
-            // Query to get exercise acceptance package
-            IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
-                    .Select(getSharedProperties).Select(queryContainer.ExerciseSelector);
-            // Query to get grant acceptance package
-            IQueryable<T> grantPackages = companyPackages.OfType<DocumentPackageGrantAcceptance>()
-                    .Select(getSharedProperties).Select(queryContainer.GrantSelector);
-            // Query to get security certificate package
-            IQueryable<T> securityCertPackages = companyPackages.OfType<DocumentPackageSecurityCertificate>()
-                    .Select(getSharedProperties).Select(queryContainer.SecurityCertificateSelector);
-            // Query to get seed capital package
-            IQueryable<T> seedCapitalPackages = companyPackages.OfType<DocumentPackageSeedCapitalAcceptance>()
-                    .Select(getSharedProperties).Select(queryContainer.SeedCapitalSelector);
-            // Query to get signature package
-            IQueryable<T> signaturePackages = companyPackages.OfType<DocumentPackageSignature>()
-                    .Select(getSharedProperties).Select(queryContainer.SignatureSelector);
+            // Query to get distribution packages
+            IQueryable<T> query = companyPackages
+                .AsExpandable()
+                .Select(p =>
+                    p is DocumentPackageDistribution ? distSelector.Invoke(new DistributionPackageQuery()
+                    {
+                        CompanyId = p.COMPANYID,
+                        Description = p.DESCRIPTION,
+                        EffectiveDate = (p as DocumentPackageDistribution).EFFECTIVEDATE,
+                        Id = p.DOCUMENTPACKAGEID,
+                        LastModDateTime = p.LASTMODDATETIME,
+                        LastModUserId = (int)p.LASTMODUSERID,
+                        Name = p.NAME,
+                        LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                        TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                        TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                        TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                        TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
+                        TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                        PublicToParticipantPortal = (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
+                    }) :
+                        p is DocumentPackageExerciseAcceptance ? exerSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageSecurityCertificate ? secSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageSeedCapitalAcceptance ? seedSelector.Invoke(generalSelector.Invoke(p)) :
+                        signSelector.Invoke(generalSelector.Invoke(p))
+                    );
 
-            return distPackages
-                .Union(exercisePackages)
-                .Union(grantPackages)
-                .Union(securityCertPackages)
-                .Union(seedCapitalPackages)
-                .Union(signaturePackages);
+            return query;
+        }
+
+        private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)
+        {
+            int skipCount = (page - 1) * pageSize;
+            return (q.Count(), q.Skip(() => skipCount).Take(() => pageSize).ToList());
         }
 
         private EMS_PARTICIPANT_DOCUMENT_CNTR GetParticipantDocumentCounter(decimal companyId)
@@ -672,12 +1572,19 @@ namespace EM.Entities.Repositories
             return entity;
         }
 
-        public bool HasEnvelopes(decimal id, decimal companyId)
+        private IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(LookupCategory lookupCategory)
         {
-            return context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == id)
-                .SelectMany(p => p.DOCUMENT_ENVELOPES)
-                .Any();
+            return this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                       .Where(lc => lc.LOOKUPCATEGORYID == (int)lookupCategory)
+                                       .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                           .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)lookupCategory)
+                                           .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
+                                           .Max(lc2 => lc2.ASOFDATE));
         }
+
         #endregion
     }
+
+
+
 }

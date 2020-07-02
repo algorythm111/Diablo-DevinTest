@@ -16,25 +16,25 @@
         class DocumentManagementAddSignersController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
-                contactListActionList: settings.company.contacts.ICallbackAction[],
-                newContactActionList: settings.company.contacts.ICallbackAction[],
+                contactListActionList: uic.types.ICallbackAction[],
+                newContactActionList: uic.types.ICallbackAction[],
                 addSignerSource: recipients.SignerSource,
                 participantSelectedRows: [],
-                distributionGroups: settings.company.dtos.ILookupValueDto[],
-                selectedDistributionGroup: settings.company.dtos.ILookupValueDto,
+                distributionGroups: settings.utilities.lookups.services.ILookupValueDto[],
+                selectedDistributionGroup: settings.utilities.lookups.services.ILookupValueDto,
                 loading: boolean,
                 contactForm: ng.IFormController,
-                contactSaving: uic.interfaces.IBindable<boolean>,
+                contactSaving: uic.types.IBindable<boolean>,
             };
             detailsVm: settings.company.contacts.IContactDetailVM;
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) => ng.IHttpPromise<settings.company.contacts.ICompanyContactVM>,
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) => ng.IHttpPromise<settings.company.contacts.ICompanyContactVM>,
                 addSelectedCompanyContacts: () => void,
                 onSignerSourceSelectionChange: () => void,
                 addSelectedEquityholders: () => void,
                 closeModal: () => void,
                 addDistributionGroup: () => void,
-                onDistributionGroupSelect: (distributionGroup: settings.company.dtos.ILookupValueDto) => void,
+                onDistributionGroupSelect: (distributionGroup: settings.utilities.lookups.services.ILookupValueDto) => void,
                 contactFormFn: (form: ng.IFormController) => void;
             };           
 
@@ -45,7 +45,7 @@
                 private contactDetailControllerService: settings.company.contacts.IContactDetailControllerService,
                 private contactService: settings.company.contacts.ICompanyContactService,
                 private $q: ng.IQService,
-                private uiAlertsService: any,
+                private uiAlertsService: IUiAlertsService,
                 private validationService: any,
                 private packageType: string) {
 
@@ -146,7 +146,7 @@
             }
 
             //CONTACT LIST DEFINITIONS
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
                 return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
 

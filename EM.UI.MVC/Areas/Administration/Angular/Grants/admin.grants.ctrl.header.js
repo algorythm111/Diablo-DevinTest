@@ -585,7 +585,7 @@
                     if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
                         if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
                             uiAlertsService.clearAlerts();
-                            var alert = {
+                            alert = {
                                 type: 'danger',
                                 message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
                             }
@@ -595,7 +595,7 @@
                         }
                     } else {
                         uiAlertsService.clearAlerts();
-                        var alert = {
+                        alert = {
                             type: 'danger',
                             message: 'Override Date must be selected.'
                         }
@@ -700,7 +700,7 @@
             uiAlertsService.addNewAlert(alert);
 
             var validData = true;
-            if (me.grantService.selectedEventType === 0) {
+            if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
                 var awards = [];
                 $scope.selectedRecords.rows.forEach(function(row) {
                     // Doesn't add duplicate id's because it will cause issues with save process
@@ -717,14 +717,14 @@
                     }
                 });
                 me.grantService.processInterimSelectedAward.awards = awards;
-            } else {
+            } else if([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
                 me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
                 me.grantService.processPerformanceAward.awards.forEach(function (item) {
                     if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
                         if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
                             if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
                                 uiAlertsService.clearAlerts();
-                                var alert = {
+                                alert = {
                                     type: 'danger',
                                     message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
                                 }
@@ -734,7 +734,7 @@
                             }
                         } else {
                             uiAlertsService.clearAlerts();
-                            var alert = {
+                            alert = {
                                 type: 'danger',
                                 message: 'Override Date must be selected.'
                             }
@@ -744,22 +744,28 @@
                         }
                     }
                 });
-            }
+            } else if (me.grantService.selectedEventType === 5) {
+                me.grantService.processInterimSelectedAward.awards = $scope.selectedRecords.rows;
+            } 
 
             if (validData) {
                 var savePromise;
-                if (me.grantService.selectedEventType !== 0) {
+
+                if ([0, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
+                } else if ([1, 2, 3].indexOf(me.grantService.selectedEventType) >= 0) {
                     savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
                         me.grantService.selectedEventType,
                         me.grantService.processEventsFilters.performanceModel,
                         me.grantService.processEventsFilters.performanceFactor);
                 } else {
-                    savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
+                    savePromise = me.grantService.processPiuRepurchase(me.grantService.processInterimSelectedAward);
                 }
+
                 savePromise.then(function (result) {
                     if (result.successful) {
                         alert.type = 'success';
-                        alert.message = 'Processed records sucessfully.';
+                        alert.message = 'Processed records successfully.';
                         // totango tracking
                         if (useTotango) {
                             totango.track("Processing Tax Events - Profits Interest", totangoModules.grant);
@@ -783,9 +789,13 @@
                     if (result.taxEventsProcessed) {
                         eventsProcessedNum = result.taxEventsProcessed;
                         processedType = 'Tax';
-                    } else {
+                    } else if(result.bankingEventsProcessed) {
                         eventsProcessedNum = result.bankingEventsProcessed;
                         processedType = 'Banking';
+                        showingExtraInfo = false;
+                    } else { //result.recordsChanged is greater than 0
+                        eventsProcessedNum = result.recordsChanged;
+                        processedType = 'PIU Repurchase';
                         showingExtraInfo = false;
                     }
 
