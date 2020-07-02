@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Awards.Queries;
-using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -11,18 +10,14 @@ using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Users;
-using EM.DTO.Documents;
 using EM.Entities.Documents;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
-using EM.Utilities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Microsoft.AspNet.Identity;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -37,8 +32,6 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Reflection;
-using System.Security.Cryptography;
 using System.Web;
 
 namespace EM.Entities.Repositories
@@ -529,6 +522,7 @@ namespace EM.Entities.Repositories
                                                             RecipientType = RecipientType.EquityHolder,
                                                             SignOrder = (int)r.SIGNORDER
                                                         })
+                .AsExpandable()
                 .Select(eqhSelector);
 
             IQueryable<T> equityHolderContactRecipientQuery = (from r in recipients.OfType<DocumentPackageRecipientCompanyContact>().Where(rep => rep.COMPANY_CONTACT.EquityHolder != null)
@@ -584,6 +578,7 @@ namespace EM.Entities.Repositories
                                                                    RecipientType = RecipientType.CompanyContact,
                                                                    SignOrder = (int)r.SIGNORDER
                                                                })
+                .AsExpandable()
                 .Select(eqhSelector);
 
             IQueryable<T> ccRecipientQuery = recipients
@@ -604,9 +599,10 @@ namespace EM.Entities.Repositories
                     RecipientType = RecipientType.CompanyContact,
                     SignOrder = (int)cc.SIGNORDER
                 })
+                .AsExpandable()
                 .Select(ciSelector);
 
-            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).ToList();
+            return filterAndSort(equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery)).ToList();
         }
         #endregion
 
@@ -772,7 +768,9 @@ namespace EM.Entities.Repositories
                                         SignOrder = (int)r.prl.DocumentPackageRecipentDynamic.SIGNORDER,
                                         LinkType = RecipientLinkType.EquityHolder
                                     }
-                        ).Select(equityHolderSelector);
+                        )
+                        .AsExpandable()
+                        .Select(equityHolderSelector);
 
             linkAndEnvelopes = sortAndFilter(linkAndEnvelopes);
 
@@ -1151,6 +1149,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        // TODO: Move to RepositoryHelper interface
+        public Expression<Func<string, bool>> CreateRegexExpression(string pattern)
+        {
+            return s => OracleFunctions.F_REGEXP_INSTR(s, pattern) >= 1;
+        }
         #region Merge Tags
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
@@ -1542,7 +1545,6 @@ namespace EM.Entities.Repositories
                                            .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
                                            .Max(lc2 => lc2.ASOFDATE));
         }
-
         #endregion
     }
 

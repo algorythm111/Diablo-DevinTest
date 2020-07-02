@@ -1,10 +1,4 @@
-﻿using AutoMapper;
-using AutoMapper.QueryableExtensions.Impl;
-using DocLib = Certent.EM.DocumentManagement.Abstractions;
-using DocLibModels = Certent.EM.DocumentManagement.Abstractions.Models;
-using ComponentSpace.SAML2.Protocols;
-using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
@@ -19,25 +13,20 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
-using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.Users;
 using EM.DTO.Common;
 using EM.DTO.Documents;
-using EM.DTO.Transactions;
 using EM.Utilities;
 using EM.Utilities.Extensions;
-using FluentValidation;
 using FluentValidation.Results;
-using SendGrid.Helpers.Mail;
+using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Runtime.Remoting;
-using System.Text.RegularExpressions;
 using System.Web;
+using DocLib = Certent.EM.DocumentManagement.Abstractions;
+using DocLibModels = Certent.EM.DocumentManagement.Abstractions.Models;
 using Document = EM.BusinessLogic.Documents.Document;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
@@ -242,8 +231,14 @@ namespace EM.BusinessLogic.Services
                     var createdIds = new List<decimal>();
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     createdIds.Add(packageId);
-                    package.Documents?.ForEach(doc => createdIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, packageId, userId)));
-                    package.Recipients?.ForEach(r => createdIds.Add(r.AddNew(this, packageId, userId)));
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        createdIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, packageId, userId));
+                    }
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
+                    {
+                        createdIds.Add(r.AddNew(this, packageId, userId));
+                    }
 
                     return createdIds;
                 });
@@ -461,7 +456,7 @@ namespace EM.BusinessLogic.Services
                 return (null, 0);
             }
 
-            bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(companyId, packageId);
+            Expression<Func<LinkedEquityHolderRecipientQuery, EnvelopeStatus>> statusSelector = this.GetLinkedEquityHolderStatus(companyId, package);
 
             (int filterCount, List<LinkedEquityHolderDtoQuery> equityHoldersLinks) = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
                 s => new LinkedEquityHolderDtoQuery
@@ -481,12 +476,7 @@ namespace EM.BusinessLogic.Services
                     RelationshipToCompany = s.EquityHolder.RelationshipToCompany,
                     Subsidiary = s.EquityHolder.Subsidiary,
                     TerminationDate = s.EquityHolder.TerminationDate,
-                    Status = package.PackageType == PackageType.Distribution ?
-                        (package.EffectiveDate < DateTime.Now ? EnvelopeStatus.Released : EnvelopeStatus.Pending) :
-                        (s.EnvelopeStatus != null ?
-                            s.EnvelopeStatus.Value : (hasInvalidRecipients ?
-                                EnvelopeStatus.Invalid :
-                                (string.IsNullOrEmpty(s.EquityHolder.Email) || (s.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(s.EquityHolder.HomeCellPhone))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending)),
+                    Status = statusSelector.Invoke(s),
                     StatusDate = package.PackageType == PackageType.Distribution ?
                         (package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate) :
                         s.EnvelopeStatusLastModDateTime
@@ -517,6 +507,20 @@ namespace EM.BusinessLogic.Services
                 .ToList();
 
             return (dtos, filterCount);
+        }
+
+        private Expression<Func<LinkedEquityHolderRecipientQuery, EnvelopeStatus>> GetLinkedEquityHolderStatus(int companyId, PackageDtoQuery package)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                return q => package.EffectiveDate >= DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released;
+            }
+
+            bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(companyId, (int)package.Id);
+
+            return q => q.EnvelopeStatus == null ?
+                (hasInvalidRecipients ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending) :
+                (q.EnvelopeStatus.Value);
         }
 
         public (List<LinkedAwardDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyId,
@@ -1620,34 +1624,32 @@ namespace EM.BusinessLogic.Services
 
         private bool DoesPackageHaveInvalidStaticRecipients(int companyId, int packageId)
         {
-            return _documentManagementRepository.GetPackageRecipients(companyId, packageId,
-                 1,
-                 1,
-                 eqh => new RecipientQuery()
-                 {
-                     AuthType = eqh.AuthType,
-                     Email = eqh.EquityHolder.Email,
-                     Cell = eqh.EquityHolder.HomeCellPhone
-                 },
-                 eqh => new RecipientQuery()
-                 {
-                     AuthType = eqh.AuthType,
-                     Email = eqh.EquityHolder.Email,
-                     Cell = eqh.EquityHolder.HomeCellPhone
-                 },
-                 cc => new RecipientQuery()
-                 {
-                     AuthType = cc.AuthType,
-                     Email = cc.ContactInfo.EmailAddress,
-                     Cell = cc.ContactInfo.CellPhone
-                 },
-                 q => q.Where(r => string.IsNullOrEmpty(r.Email) || (r.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(r.Cell))))
-                .Any();
-        }
+            var phoneValidator = _documentManagementRepository.CreateRegexExpression(@"\d[10,14]");
+            var emailValidator = _documentManagementRepository.CreateRegexExpression(".*@.*");
 
-        private Expression<Func<EquityHolderRecipientQuery, bool>> IsValidRecipient()
-        {
-            return equ => Regex.IsMatch(equ.EquityHolder.Email, ".{1,}@.{1,}");
+            // Company contact contact info is valid if
+            Expression<Func<CompanyContactInfoRecipientQuery, bool>> ciPb = cc =>
+                // It is sms twofactor with valid phone or not sms two factor
+                (cc.AuthType == RecipientAuth.SmsTwoFactor && phoneValidator.Invoke(cc.ContactInfo.CellPhone) || cc.AuthType != RecipientAuth.SmsTwoFactor) &&
+                // Has valid email
+                emailValidator.Invoke(cc.ContactInfo.EmailAddress);
+
+            // Equity holder is valid if
+            Expression<Func<EquityHolderRecipientQuery, bool>> eqhPb = eqh =>
+                // It is sms twofactor with valid phone or not sms two factor
+                (eqh.AuthType == RecipientAuth.SmsTwoFactor && phoneValidator.Invoke(eqh.EquityHolder.HomeCellPhone) || eqh.AuthType != RecipientAuth.SmsTwoFactor) &&
+                // Has valid email
+                emailValidator.Invoke(eqh.EquityHolder.Email);
+
+            var data = _documentManagementRepository.GetPackageRecipients(companyId, packageId,
+                 1,
+                 1,
+                 eqhPb,
+                 eqhPb,
+                 ciPb,
+                 q => q.Where(valid => !valid));
+
+            return data.Any();
         }
         #endregion
 

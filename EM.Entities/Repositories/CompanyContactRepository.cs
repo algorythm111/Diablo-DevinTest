@@ -55,7 +55,7 @@ namespace EM.Entities.Repositories
                 JobTitleLookupValue = jobTitle,
                 ISACTIVE = companyContact.IsActive ? "Y" : "N",
                 LASTMODIFIEDDATE = DateTime.Now,
-                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
+                RecipientAuthType = companyContact.AuthType
             };
             var distGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -89,7 +89,7 @@ namespace EM.Entities.Repositories
                 Id = (int)contact.ID,
                 JobTitleId = (int?)contact.JobTitleLookupValue?.LOOKUPID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE,
-                AuthType = contact.DOCUMENTRECIPIENTAUTHID
+                AuthType = contact.RecipientAuthType
             };
         }
 
@@ -110,7 +110,7 @@ namespace EM.Entities.Repositories
                 EquityHolder = eqtHolder,
                 EQUITYHOLDERID = eqtHolder.EQUITYHOLDERID,
                 LASTMODIFIEDDATE = DateTime.Now,
-                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
+                RecipientAuthType = companyContact.AuthType
             };
             contact.DistributionGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -135,7 +135,7 @@ namespace EM.Entities.Repositories
                 EquityHolderId = (int)eqtHolder.EQUITYHOLDERID,
                 Id = (int)contact.ID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE,
-                AuthType = contact.DOCUMENTRECIPIENTAUTHID
+                AuthType = contact.RecipientAuthType
             };
         }
 
@@ -251,7 +251,7 @@ namespace EM.Entities.Repositories
 
             contact.ISACTIVE = updateCompanyContact.IsActive ? "Y" : "N";
             contact.LASTMODIFIEDDATE = DateTime.Now;
-            contact.DOCUMENTRECIPIENTAUTHID = updateCompanyContact.AuthType;
+            contact.RecipientAuthType = updateCompanyContact.AuthType;
 
             return contact;
         }
@@ -273,7 +273,7 @@ namespace EM.Entities.Repositories
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
                     IsActive = cc.ISACTIVE,
-                    DocumentRecipientAuthId = cc.DOCUMENTRECIPIENTAUTHID
+                    DocumentRecipientAuthId = cc.RecipientAuthType
                 });
 
             // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to
@@ -315,7 +315,7 @@ namespace EM.Entities.Repositories
                                                                   Email = eqh.EMAILADDRESS,
                                                                   CellPhone = l.CELLPHONE,
                                                                   IsActive = cc.ISACTIVE,
-                                                                  DocumentRecipientAuthId = cc.DOCUMENTRECIPIENTAUTHID
+                                                                  DocumentRecipientAuthId = cc.RecipientAuthType
                                                               });
 
             IQueryable<CompanyContactQueryEntity> query = contactQuery.Union(eqhQuery);
