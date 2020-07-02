@@ -661,13 +661,13 @@ namespace EM.Entities.Repositories
                 .OfType<DocumentPackageRecipientDynamic>()
                 .Select(r => new DyanamicPackageRecipientQuery()
                 {
-                    AuthType = (RecipientAuth)r.DocumentRecipientAuth,
+                    AuthType = (RecipientAuth)r.RecipientAuth,
                     RecipientIndex = (int)r.RECIPIENTINDEX,
-                    RecipientRole = (RecipientRole)r.DocumentRecipientRole,
+                    RecipientRole = (RecipientRole)r.RecipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = (int)r.SIGNORDER,
                     PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
-                    LinkedType = (RecipientDynamicType?)r.DocumentRecipientDynamicType
+                    LinkedType = (RecipientDynamicType?)r.RecipientDynamicType
                 })
                 .Select(dynSelector);
 

@@ -917,14 +917,14 @@ namespace EM.BusinessLogic.Services
                 RecordsChanged = 0,
                 Warnings = new List<string>()
             };
-
+            
             int alreadyReleasedCount = 0;
             int released = 0;
             int failedRelease = 0;
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
-            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,null,
                 eqh => new RecipientQuery()
                 {
                     AuthType = eqh.AuthType,
