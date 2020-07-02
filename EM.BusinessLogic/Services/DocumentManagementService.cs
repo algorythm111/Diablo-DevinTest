@@ -449,11 +449,13 @@ namespace EM.BusinessLogic.Services
                     EquityHolderStatus = sel.EquityHolder.EquityHolderStatus,
                     RelationshipToCompany = sel.EquityHolder.RelationshipToCompany,
                     HireDate = sel.EquityHolder.HireDate,
-                    TerminationDate = sel.EquityHolder.TerminationDate
+                    TerminationDate = sel.EquityHolder.TerminationDate,
+                    EnvelopeStatus = sel.EnvelopeStatus
                 },
+                q => q.Where(d => d.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.Id),
                 1,
                 int.MaxValue
-                ) ;
+                ).envelopes ;
 
             List<EquityHolderDetailLinkDTO> dtos =
                  linkedEquityHolders.Select(l => new EquityHolderDetailLinkDTO

@@ -30,5 +30,6 @@ namespace EM.BusinessLogic.Equityholders.Queries
     public class LinkedEquityHolderDetail : EquityHolderQuery
     {
         public int LinkId { get; set; }
+        public EnvelopeStatus? EnvelopeStatus { get; set; }
     }
 }
