@@ -436,7 +436,24 @@ namespace EM.BusinessLogic.Services
 
         public List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
         {
-            List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetLinkedEquityHolderDetails(companyId, packageId);
+            List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                sel => new Equityholders.Queries.LinkedEquityHolderDetail()
+                {
+                    LinkId = sel.LinkId,
+                    FirstName = sel.EquityHolder.FirstName,
+                    LastName = sel.EquityHolder.LastName,
+                    Id = sel.EquityHolder.Id,
+                    Email = sel.EquityHolder.Email,
+                    Department = sel.EquityHolder.Department,
+                    EquityHolderCode = sel.EquityHolder.EquityHolderCode,
+                    EquityHolderStatus = sel.EquityHolder.EquityHolderStatus,
+                    RelationshipToCompany = sel.EquityHolder.RelationshipToCompany,
+                    HireDate = sel.EquityHolder.HireDate,
+                    TerminationDate = sel.EquityHolder.TerminationDate
+                },
+                1,
+                int.MaxValue
+                ) ;
 
             List<EquityHolderDetailLinkDTO> dtos =
                  linkedEquityHolders.Select(l => new EquityHolderDetailLinkDTO
@@ -734,6 +751,7 @@ namespace EM.BusinessLogic.Services
                     LastName = null,
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
+                    LinkedType = null
                 },
                 eqh => new RecipientQuery()
                 {
@@ -746,6 +764,7 @@ namespace EM.BusinessLogic.Services
                     LastName = eqh.EquityHolder.LastName,
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
+                    LinkedType = null
                 },
                 ccEqh => new RecipientQuery()
                 {
@@ -758,6 +777,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccEqh.EquityHolder.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
+                    LinkedType = null
                 },
                 ccCi => new RecipientQuery()
                 {
@@ -770,6 +790,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccCi.ContactInfo.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
+                    LinkedType = null
                 },
                 q => q.Where(d => d != null).OrderBy(d => d.RecipientIndex));
 
@@ -947,6 +968,7 @@ namespace EM.BusinessLogic.Services
                     LastName = null,
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
+                    LinkedType = null
                 },
                 eqh => new RecipientQuery()
                 {
@@ -959,6 +981,7 @@ namespace EM.BusinessLogic.Services
                     LastName = eqh.EquityHolder.LastName,
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
+                    LinkedType = null
                 },
                 ccEqh => new RecipientQuery()
                 {
@@ -971,6 +994,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccEqh.EquityHolder.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
+                    LinkedType = null
                 },
                 ccCi => new RecipientQuery()
                 {
@@ -983,6 +1007,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccCi.ContactInfo.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
+                    LinkedType = null
                 },
                 q => q.Where(d => d != null).OrderBy(d => d.RecipientIndex));
 
@@ -1829,24 +1854,46 @@ namespace EM.BusinessLogic.Services
                       LastName = null,
                       RecipientIndex = dyn.RecipientIndex,
                       SignOrder = dyn.SignOrder,
+                      LinkedType = null
                   },
                  eqh => new RecipientQuery()
                  {
                      AuthType = eqh.AuthType,
+                     RecipientRole = eqh.RecipientRole,
+                     RecipientType = eqh.RecipientType,
                      Email = eqh.EquityHolder.Email,
-                     Cell = eqh.EquityHolder.HomeCellPhone
+                     Cell = eqh.EquityHolder.HomeCellPhone,
+                     FistName = null,
+                     LastName = null,
+                     RecipientIndex = eqh.RecipientIndex,
+                     SignOrder = eqh.SignOrder,
+                     LinkedType = null
                  },
                  eqh => new RecipientQuery()
                  {
                      AuthType = eqh.AuthType,
+                     RecipientRole = eqh.RecipientRole,
+                     RecipientType = eqh.RecipientType,
                      Email = eqh.EquityHolder.Email,
-                     Cell = eqh.EquityHolder.HomeCellPhone
+                     Cell = eqh.EquityHolder.HomeCellPhone,
+                     FistName = null,
+                     LastName = null,
+                     RecipientIndex = eqh.RecipientIndex,
+                     SignOrder = eqh.SignOrder,
+                     LinkedType = null
                  },
                  cc => new RecipientQuery()
                  {
                      AuthType = cc.AuthType,
+                     RecipientRole = cc.RecipientRole,
+                     RecipientType = cc.RecipientType,
                      Email = cc.ContactInfo.EmailAddress,
-                     Cell = cc.ContactInfo.CellPhone
+                     Cell = cc.ContactInfo.CellPhone,
+                     FistName = null,
+                     LastName = null,
+                     RecipientIndex = cc.RecipientIndex,
+                     SignOrder = cc.SignOrder,
+                     LinkedType = null
                  },
                  q => q.Where(r=> r != null).Where(r => string.IsNullOrEmpty(r.Email) || (r.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(r.Cell))))
                 .Any();

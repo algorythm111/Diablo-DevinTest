@@ -222,37 +222,6 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public List<LinkedEquityHolderDetail> GetLinkedEquityHolderDetails(int companyId, int packageId)
-        {
-            EquityHolderEnumTranslator translator = new EquityHolderEnumTranslator();
-            var equityHolderLinks =
-             (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
-              where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
-              join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
-                 .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
-                 .Max(ed3 => ed3.ASOFDATE)) on rl.EQUITYHOLDERID equals ed.EQUITYHOLDERID
-              select new LinkedEquityHolderDetail()
-              {
-                  LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
-                  Id = (int)rl.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                  FirstName = rl.EMS_EQUITYHOLDER.FIRSTNAME,
-                  LastName = rl.EMS_EQUITYHOLDER.LASTNAME,
-                  EquityHolderCode = rl.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                  Email = rl.EMS_EQUITYHOLDER.EMAILADDRESS,
-                  EquityHolderStatus = ed.STATUSCODE,
-                  RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
-                  HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
-                  TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(rl.EQUITYHOLDERID, DateTime.Now)
-              }).ToList();
-
-            equityHolderLinks.All(eq => { 
-                eq.EquityHolderStatus = translator.TranslateEquityHolderStatus(eq.EquityHolderStatus).ToString();
-                eq.RelationshipToCompany = translator.TranslateEquityHolderRelationship(eq.RelationshipToCompany).ToString();
-                return true; });
-
-            return equityHolderLinks;
-        }
-
         public List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId)
         {
             var planLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
@@ -810,6 +779,7 @@ namespace EM.Entities.Repositories
 
                                     select new LinkedEquityHolderRecipientQuery
                                     {
+                                        LinkId = (int)r.prl.DOCUMENTPKGRCPTLINKID,
                                         AuthType = (RecipientAuth)r.prl.DocumentPackageRecipentDynamic.RecipientAuth,
                                         EquityHolder = new EquityHolderQuery()
                                         {
@@ -889,6 +859,7 @@ namespace EM.Entities.Repositories
                         Id = (int)rs.prl.EMS_RS_AWARD.RSAWARDID,
                         PlanName = rs.prl.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
                     },
+                    rs.prl.DOCUMENTPKGRCPTLINKID,
                     rs.prl.DocumentPackageRecipentDynamic.RecipientAuth,
                     EMS_EQUITYHOLDER = rs.prl.EMS_RS_AWARD.EMS_EQUITYHOLDER,
                     EnvelopeRecipientLink = rs.perl,
@@ -923,6 +894,7 @@ namespace EM.Entities.Repositories
                         Id = (int)so.prl.BS__EMS_OPTION_GRANT.GRANTID,
                         PlanName = so.prl.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
                     },
+                    so.prl.DOCUMENTPKGRCPTLINKID,
                     so.prl.DocumentPackageRecipentDynamic.RecipientAuth,
                     EMS_EQUITYHOLDER = so.prl.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER,
                     EnvelopeRecipientLink = so.perl,
@@ -964,6 +936,7 @@ namespace EM.Entities.Repositories
 
                          select new LinkedAwardRecipientQuery()
                          {
+                             LinkId = (int)r.DOCUMENTPKGRCPTLINKID,
                              AuthType = (RecipientAuth)r.RecipientAuth,
                              AwardQuery = r.AwardQuery,
                              EnvelopeStatus = (EnvelopeStatus?)r.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
