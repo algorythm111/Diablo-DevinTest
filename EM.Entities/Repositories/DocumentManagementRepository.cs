@@ -239,10 +239,29 @@ namespace EM.Entities.Repositories
 
             return equityHolderLinks;
         }
-        #endregion
 
-        #region package
-        public decimal AddNewPackage(DistributionPackage package, decimal userId)
+        public List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId)
+        {
+            var planLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
+                             where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                             join sop in this.context.BS__EMS_STOCK_OPTION_PLANS
+                             on rl.STOCKOPTIONPLANID equals sop.STOCKOPTIONPLANID
+                             select new PlanQuery()
+                             {
+                                 EffectiveDate = sop.EFFECTIVEDATE,
+                                 Id = (int)sop.STOCKOPTIONPLANID,
+                                 LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                 PlanName = rl.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                                 SecurityName = rl.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.SECURITYNAME,
+                                 SequenceNumber = rl.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM
+                             }).ToList();
+
+            return planLinks;
+        }
+            #endregion
+
+            #region package
+            public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 

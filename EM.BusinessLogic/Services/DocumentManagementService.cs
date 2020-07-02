@@ -412,33 +412,60 @@ namespace EM.BusinessLogic.Services
             return CreatePackageDetailDto(package, documents,packageRecipients);
         }
 
-        public List<EquityHolderDetailLinkDetailDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
+        public List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
         {
             List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetLinkedEquityHolderDetails(companyId, packageId);
 
-           List<EquityHolderDetailLinkDetailDTO> dtos =
-                linkedEquityHolders.Select(l => new EquityHolderDetailLinkDetailDTO
+            List<EquityHolderDetailLinkDTO> dtos =
+                 linkedEquityHolders.Select(l => new EquityHolderDetailLinkDTO
+                 {
+                     EntityId = l.Id,
+                     Id = l.LinkId,
+                     Type = RecipientLinkType.EquityHolder.ToString(),
+                     EquityHolder = new LinkedEquityHolderDetailDTO
+                     {
+                         Id = l.Id,
+                         FirstName = l.FirstName,
+                         LastName = l.LastName,
+                         DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                         EquityHolderCode = l.EquityHolderCode,
+                         EmailAddress = l.Email,
+                         EquityHolderCompanyInfo =
+                         new LinkedEquityHolderCompanyInfoDTO
+                            {
+                                HireDate = l.HireDate,
+                                Relationship = l.RelationshipToCompany,
+                                Status = l.EquityHolderStatus,
+                                TerminationDate = l.TerminationDate
+                            }
+                     }
+                 }).ToList();
+
+            return dtos;
+        }
+
+        public List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId)
+        {
+            List<PlanQuery> linkedPlans = _documentManagementRepository.GetLinkedPlanDetails(companyId, packageId);
+
+            List<PlanDetailLinkDTO> dtos =
+                linkedPlans.Select(l => new PlanDetailLinkDTO
                 {
                     EntityId = l.Id,
                     Id = l.LinkId,
-                    Type = RecipientLinkType.EquityHolder.ToString(),
-                    EquityHolder = new LinkedEquityHolderDetailDTO
+                    Type = RecipientLinkType.Plan.ToString(),
+                    Plan = new LinkedPlanDetailDTO
                     {
+                        EffectiveDate = l.EffectiveDate,
                         Id = l.Id,
-                        FirstName = l.FirstName,
-                        LastName = l.LastName,
-                        DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
-                        EquityHolderCode = l.EquityHolderCode,
-                        EmailAddress = l.Email,
-                        EquityHolderCompanyInfo =
-                new LinkedEquityHolderCompanyInfoDTO
-                {
-                    HireDate = l.HireDate,
-                    Relationship = l.RelationshipToCompany,
-                    Status = l.EquityHolderStatus,
-                    TerminationDate = l.TerminationDate
-                }
+                        PlanName = l.PlanName,
+                        SequenceNumber = l.SequenceNumber,
+                        Security = new PlanLinkedSecurityDetailDTO
+                        {
+                            SecurityName = l.SecurityName
+                        }
                     }
+
                 }).ToList();
 
             return dtos;

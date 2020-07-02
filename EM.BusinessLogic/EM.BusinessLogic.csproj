@@ -377,6 +377,7 @@
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />

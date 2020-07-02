@@ -4,6 +4,7 @@
         updatePackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
         getPackageTemplate: (packageId: number) => ng.IPromise<any>;
         getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
+        getLinkedPlans: (packageId: number) => ng.IPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
@@ -37,6 +38,11 @@
             public getLinkedEquityHolders(packageId) {
                 var getLinkedEquityHoldersResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedEquityHolders");
                 return getLinkedEquityHoldersResource.query().$promise;
+            }
+
+            public getLinkedPlans(packageId) {
+                var getLinkedPlansResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedPlans");
+                return getLinkedPlansResource.query().$promise;
             }
 
             public getParticipantListPromise(pageSize, pageNum, asOfDate, filters) {

@@ -316,8 +316,8 @@
 
             }
 
-            private initiateExistingPackage() {                
-                if (this.vm.package.packageType === "Signature" && this.vm.package.recipients.length > 0) {
+            private initiateExistingPackage() {
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                     this.vm.package.setSigningOrder = false;
                     angular.forEach(this.vm.package.recipients, (value, key) => {
@@ -329,29 +329,6 @@
                         }
                     });
 
-                    this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
-                    if (this.vm.newPlaceHolderSigner) {
-                        this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
-                        this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
-                        this.vm.newPlaceHolderSigner.isParticipantContact = false;
-                        if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
-                                this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
-                                .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                    this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                    this.vm.hasDocumentAttachments = true,
-                                    this.vm.attachmentType = recipients.AttachmentType.EquityHolder));
-                        }
-                        else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
-
-                        }
-                        else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
-
-                        }
-                        else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
-
-                        }
-
-                    }
                     let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                     if (distributionGroupSigner) {
                         distributionGroupSigner.isDistributionGroupSigner = true;
@@ -360,9 +337,35 @@
                         distributionGroupSigner.isParticipantContact = false;
                     }
                 }
-                if (this.vm.package.packageType === "Distribution") {
+
+                this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
+                if (this.vm.newPlaceHolderSigner) {
+                    this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
+                    this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
+                    this.vm.newPlaceHolderSigner.isParticipantContact = false;
+                    if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
+                        this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.EquityHolder));
+                    }
+                    else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
+
+                    }
+                    else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
+                        this.docMgmtSvc.getLinkedPlans(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.Plans));
+                    }
+                    else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
+
+                    }
 
                 }
+
                 this.vm.loading = false;
                 console.log(this.vm.package);
             }

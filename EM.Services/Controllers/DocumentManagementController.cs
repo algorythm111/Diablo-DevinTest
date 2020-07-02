@@ -102,10 +102,19 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedEquityHolders")]
-        [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDetailDTO>>))]
+        [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDTO>>))]
         public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
         {
-            List<EquityHolderDetailLinkDetailDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders( this.SessionVars.CompanyID, id);
+            List<EquityHolderDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders( this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedPlans")]
+        [ResponseType(typeof(MetaData<List<PlanDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedPlans(int id)
+        {
+            List<PlanDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
         }
 
