@@ -72,3 +72,6 @@
 .sortcount {
     border: 1px solid #012169;
 }
+.report-table-header-border {
+    outline: 1px solid #a5b1ca;
+}
