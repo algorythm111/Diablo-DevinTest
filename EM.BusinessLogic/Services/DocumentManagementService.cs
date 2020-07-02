@@ -724,7 +724,17 @@ namespace EM.BusinessLogic.Services
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                dyn => null,
+                dyn => new RecipientQuery() {
+                    AuthType = dyn.AuthType,
+                    RecipientRole = dyn.RecipientRole,
+                    RecipientType = dyn.RecipientType,
+                    Email = null,
+                    Cell = null,
+                    FistName = null,
+                    LastName = null,
+                    RecipientIndex = dyn.RecipientIndex,
+                    SignOrder = dyn.SignOrder,
+                },
                 eqh => new RecipientQuery()
                 {
                     AuthType = eqh.AuthType,
@@ -926,7 +936,18 @@ namespace EM.BusinessLogic.Services
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                dyn => null,
+                dyn => new RecipientQuery()
+                {
+                    AuthType = dyn.AuthType,
+                    RecipientRole = dyn.RecipientRole,
+                    RecipientType = dyn.RecipientType,
+                    Email = null,
+                    Cell = null,
+                    FistName = null,
+                    LastName = null,
+                    RecipientIndex = dyn.RecipientIndex,
+                    SignOrder = dyn.SignOrder,
+                },
                 eqh => new RecipientQuery()
                 {
                     AuthType = eqh.AuthType,
@@ -1797,7 +1818,18 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetPackageRecipients(companyId, packageId,
                  1,
                  1,
-                 dyn => null,
+                  dyn => new RecipientQuery()
+                  {
+                      AuthType = dyn.AuthType,
+                      RecipientRole = dyn.RecipientRole,
+                      RecipientType = dyn.RecipientType,
+                      Email = null,
+                      Cell = null,
+                      FistName = null,
+                      LastName = null,
+                      RecipientIndex = dyn.RecipientIndex,
+                      SignOrder = dyn.SignOrder,
+                  },
                  eqh => new RecipientQuery()
                  {
                      AuthType = eqh.AuthType,
