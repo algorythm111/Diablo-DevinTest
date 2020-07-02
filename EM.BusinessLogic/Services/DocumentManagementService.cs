@@ -584,7 +584,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
-        public ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int packageId, List<LinkedAwardDTO> linkedAwards)
+        public ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedAwardDTO> linkedAwards)
         {
             var result = new DocumentManagementSaveResult()
             {
@@ -689,6 +689,20 @@ namespace EM.BusinessLogic.Services
                         VendorUrl = null,
                     }, userId);
 
+                    ISaveResult envelopeEvent = _documentManagementRepository.AddNewEnvelopeEvent(new EnvelopeEvent()
+                    {
+                        CompanyId = companyId,
+                        EnvelopeId = envelope.Id,
+                        EventType = EnvelopeEventType.Created,
+                        IsValid = true,
+                        Message = null,
+                        MessageType = null,
+                        NotificationQueueId = null,
+                        PerformedBy = null,
+                        RecipientId = awardLink.PackageRecipientId,
+                        TimeStamp = DateTimeOffset.Now
+                    }, userId, roleId);
+
                     foreach (Document doc in packageDocuments)
                     {
                         // TODO: Merge documents
@@ -771,7 +785,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        public ISaveResult ReleaseEquityHolderEnvelopes(int companyId, int userId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders)
+        public ISaveResult ReleaseEquityHolderEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders)
         {
             var result = new DocumentManagementSaveResult()
             {
@@ -874,6 +888,20 @@ namespace EM.BusinessLogic.Services
                         Status = EnvelopeStatus.Processing,
                         VendorUrl = null,
                     }, userId);
+
+                    ISaveResult envelopeEvent = _documentManagementRepository.AddNewEnvelopeEvent(new EnvelopeEvent()
+                    {
+                        CompanyId = companyId,
+                        EnvelopeId = envelope.Id,
+                        EventType = EnvelopeEventType.Created,
+                        IsValid = true,
+                        Message = null,
+                        MessageType = null,
+                        NotificationQueueId = null,
+                        PerformedBy = null,
+                        RecipientId = eqhLink.PackageRecipientId,
+                        TimeStamp = DateTimeOffset.Now
+                    }, userId, roleId);
 
                     foreach (Document doc in packageDocuments)
                     {

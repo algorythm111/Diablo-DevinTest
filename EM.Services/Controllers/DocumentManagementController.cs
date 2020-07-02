@@ -113,7 +113,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
         public HttpResponseMessage ReleaseEquityholders(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
         {
-            ISaveResult saveResult = _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, id, linkedEquityHolderEnvelopeDTOs);
+            ISaveResult saveResult = _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
             return Request.CreateResponse(saveResult);
         }
 
@@ -122,7 +122,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<ISaveResult>))]
         public HttpResponseMessage ReleaseGrants(int id, List<LinkedAwardDTO> linkedAwards)
         {
-            ISaveResult saveResult = _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, id, linkedAwards);
+            ISaveResult saveResult = _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
             return Request.CreateResponse(saveResult);
         }
 

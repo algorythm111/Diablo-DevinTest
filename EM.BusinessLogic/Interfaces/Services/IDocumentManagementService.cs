@@ -46,8 +46,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         (List<EnvelopeEvent> pageData, int totalCount) GetEnvelopeEvents(decimal companyId, decimal envelopeId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedAwardDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
-        ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int packageId, List<LinkedAwardDTO> linkedAwards);
-        ISaveResult ReleaseEquityHolderEnvelopes(int companyID, int userID, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
+        ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedAwardDTO> linkedAwards);
+        ISaveResult ReleaseEquityHolderEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
     }
 }

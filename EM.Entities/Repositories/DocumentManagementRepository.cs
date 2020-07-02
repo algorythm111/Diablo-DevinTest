@@ -764,7 +764,7 @@ namespace EM.Entities.Repositories
                                             TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(r.prl.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now)
                                         },
                                         EnvelopeStatus = (EnvelopeStatus?)r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
-                                        EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => x.TIMESTAMP as DateTimeOffset?)),
+                                        EnvelopeStatusLastModDateTime = DbFunctions.TruncateTime(r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP)),
                                         PackageRecipientId = (int)r.prl.DOCUMENTPACKAGERECIPIENTID,
                                         RecipientIndex = (int)r.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
                                         RecipientRole = (RecipientRole)r.prl.DocumentPackageRecipentDynamic.RecipientRole,
@@ -900,7 +900,7 @@ namespace EM.Entities.Repositories
                              AuthType = (RecipientAuth)r.RecipientAuth,
                              AwardQuery = r.AwardQuery,
                              EnvelopeStatus = (EnvelopeStatus?)r.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
-                             EnvelopeStatusLastModDateTime = r.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => x.TIMESTAMP as DateTimeOffset?),
+                             EnvelopeStatusLastModDateTime = r.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP),
                              PackageRecipientId = r.PackageRecpientId,
                              LinkType = (RecipientLinkType)r.LinkType,
                              EquityHolder = new EquityHolderQuery()
