@@ -13,6 +13,5 @@ namespace EM.BusinessLogic.Documents.Queries
     {
         public EquityHolderQuery EquityHolder { get; set; }
         public AwardQuery AwardQuery { get; set; }
-        public RecipientLinkType? LinkType { get; set; }
     }
 }

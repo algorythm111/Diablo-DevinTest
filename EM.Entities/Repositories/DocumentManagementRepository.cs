@@ -770,6 +770,7 @@ namespace EM.Entities.Repositories
                                         RecipientRole = (RecipientRole)r.prl.DocumentPackageRecipentDynamic.RecipientRole,
                                         RecipientType = RecipientType.Dynamic,
                                         SignOrder = (int)r.prl.DocumentPackageRecipentDynamic.SIGNORDER,
+                                        LinkType = RecipientLinkType.EquityHolder
                                     }
                         ).Select(equityHolderSelector);
 

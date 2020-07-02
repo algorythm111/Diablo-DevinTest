@@ -1499,7 +1499,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             RelationshipToCompany = "the relationship",
                             Subsidiary = "the sub",
                             TerminationDate = now.AddYears(1)
-                        }
+                        },
+                        LinkType = RecipientLinkType.EquityHolder
                     },
                     EnvelopeStatus.Pending,
                     null
@@ -1529,7 +1530,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             RelationshipToCompany = "the relationship",
                             Subsidiary = "the sub",
                             TerminationDate = now.AddYears(1)
-                        }
+                        },
+                        LinkType = RecipientLinkType.EquityHolder
                     },
                     EnvelopeStatus.Released,
                     now.AddDays(-1)
@@ -1560,7 +1562,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             RelationshipToCompany = "the relationship",
                             Subsidiary = "the sub",
                             TerminationDate = now.AddYears(1)
-                        }
+                        },
+                        LinkType = RecipientLinkType.EquityHolder
                     },
                     EnvelopeStatus.Pending,
                     null
@@ -1591,7 +1594,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             RelationshipToCompany = "the relationship",
                             Subsidiary = "the sub",
                             TerminationDate = now.AddYears(1)
-                        }
+                        },
+                        LinkType = RecipientLinkType.EquityHolder
                     },
                     EnvelopeStatus.Pending,
                     null
@@ -1622,7 +1626,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             RelationshipToCompany = "the relationship",
                             Subsidiary = "the sub",
                             TerminationDate = now.AddYears(1)
-                        }
+                        },
+                        LinkType = RecipientLinkType.EquityHolder
                     },
                     EnvelopeStatus.Pending,
                     null
@@ -1655,7 +1660,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 RelationshipToCompany = "the relationship",
                                 Subsidiary = "the sub",
                                 TerminationDate = now.AddYears(1)
-                            }
+                            },
+                            LinkType = RecipientLinkType.EquityHolder
                         },
                         EnvelopeStatus.Pending,
                         null
@@ -1687,7 +1693,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     RelationshipToCompany = "the relationship",
                                     Subsidiary = "the sub",
                                     TerminationDate = now.AddYears(1)
-                                }
+                                },
+                                LinkType = RecipientLinkType.EquityHolder
                             },
                             envelopeType,
                             now.AddDays(-2)
@@ -1717,7 +1724,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     RelationshipToCompany = "the relationship",
                                     Subsidiary = "the sub",
                                     TerminationDate = now.AddYears(1)
-                                }
+                                },
+                                LinkType = RecipientLinkType.EquityHolder
                             },
                             envelopeType,
                             now.AddDays(-2)
@@ -1747,7 +1755,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     RelationshipToCompany = "the relationship",
                                     Subsidiary = "the sub",
                                     TerminationDate = now.AddYears(1)
-                                }
+                                },
+                                LinkType = RecipientLinkType.EquityHolder
                             },
                             envelopeType,
                             now.AddDays(-2)
@@ -1777,7 +1786,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     RelationshipToCompany = "the relationship",
                                     Subsidiary = "the sub",
                                     TerminationDate = now.AddYears(1)
-                                }
+                                },
+                                LinkType = RecipientLinkType.EquityHolder
                             },
                             envelopeType,
                             now.AddDays(-2)
@@ -1809,7 +1819,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 RelationshipToCompany = "the relationship",
                                 Subsidiary = "the sub",
                                 TerminationDate = now.AddYears(1)
-                            }
+                            },
+                            LinkType = RecipientLinkType.EquityHolder
                         },
                         EnvelopeStatus.Invalid,
                         null
@@ -1839,7 +1850,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 RelationshipToCompany = "the relationship",
                                 Subsidiary = "the sub",
                                 TerminationDate = now.AddYears(1)
-                            }
+                            },
+                            LinkType = RecipientLinkType.EquityHolder
                         },
                         EnvelopeStatus.Invalid,
                         null);
