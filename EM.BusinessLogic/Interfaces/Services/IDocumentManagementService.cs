@@ -35,7 +35,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);
-        List<LinkedEquityHolderDetailDTO> GetPackageLinkedEquityHolders(int companyId, int packageId);
+        List<EquityHolderDetailLinkDetailDTO> GetPackageLinkedEquityHolders(int companyId, int packageId);
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);

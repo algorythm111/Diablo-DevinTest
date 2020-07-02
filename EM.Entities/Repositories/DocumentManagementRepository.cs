@@ -211,6 +211,7 @@ namespace EM.Entities.Repositories
 
         public List<LinkedEquityHolderDetail> GetLinkedEquityHolderDetails(int companyId, int packageId)
         {
+            EquityHolderEnumTranslator translator = new EquityHolderEnumTranslator();
             var equityHolderLinks =
              (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>()
               where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
@@ -229,11 +230,14 @@ namespace EM.Entities.Repositories
                   RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
                   HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(rl.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
                   TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(rl.EQUITYHOLDERID, DateTime.Now)
-              });
+              }).ToList();
 
-            return equityHolderLinks.ToList();
+            equityHolderLinks.All(eq => { 
+                eq.EquityHolderStatus = translator.TranslateEquityHolderStatus(eq.EquityHolderStatus).ToString();
+                eq.RelationshipToCompany = translator.TranslateEquityHolderRelationship(eq.RelationshipToCompany).ToString();
+                return true; });
 
-
+            return equityHolderLinks;
         }
         #endregion
 

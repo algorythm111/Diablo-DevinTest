@@ -412,26 +412,36 @@ namespace EM.BusinessLogic.Services
             return CreatePackageDetailDto(package, documents,packageRecipients);
         }
 
-        public List<LinkedEquityHolderDetailDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
+        public List<EquityHolderDetailLinkDetailDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
         {
-            var linkedEquityHolders =  _documentManagementRepository.GetLinkedEquityHolderDetails(companyId, packageId).Select(l => new LinkedEquityHolderDetailDTO() { 
-                LinkId = l.LinkId,
-                Id = l.Id,
-                FirstName = l.FirstName,
-                LastName = l.LastName,
-                DisplayName = "",
-                EquityHolderCode = l.EquityHolderCode,
-                EmailAddress = l.Email,
-                EquityHolderCompanyInfo =
+            List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetLinkedEquityHolderDetails(companyId, packageId);
+
+           List<EquityHolderDetailLinkDetailDTO> dtos =
+                linkedEquityHolders.Select(l => new EquityHolderDetailLinkDetailDTO
+                {
+                    EntityId = l.Id,
+                    Id = l.LinkId,
+                    Type = RecipientLinkType.EquityHolder.ToString(),
+                    EquityHolder = new LinkedEquityHolderDetailDTO
+                    {
+                        Id = l.Id,
+                        FirstName = l.FirstName,
+                        LastName = l.LastName,
+                        DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                        EquityHolderCode = l.EquityHolderCode,
+                        EmailAddress = l.Email,
+                        EquityHolderCompanyInfo =
+                new LinkedEquityHolderCompanyInfoDTO
                 {
                     HireDate = l.HireDate,
                     Relationship = l.RelationshipToCompany,
                     Status = l.EquityHolderStatus,
                     TerminationDate = l.TerminationDate
                 }
-            }).ToList();
+                    }
+                }).ToList();
 
-            return linkedEquityHolders;
+            return dtos;
         }
 
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
