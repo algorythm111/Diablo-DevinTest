@@ -3,9 +3,9 @@
 
     angular.module('settings.company').controller('settingsCompanyConfigPPTPortalController', controllerFn);
     
-    controllerFn.$inject = ["companySvc", "$scope", "validationService", "uiAlertsService", "$uibModal"];
+    controllerFn.$inject = ["companySvc", "$scope", "validationService", "uiAlertsService", "$uibModal", "$localStorage"];
 
-    function controllerFn(companySvc, $scope, validationService, uiAlertsService, $uibModal) {
+    function controllerFn(companySvc, $scope, validationService, uiAlertsService, $uibModal, $localStorage) {
         var me = this;
 
         me.alertsSvc = uiAlertsService;
@@ -44,6 +44,8 @@
         me.shareQuantityPrecisions = availablePrecisions;
         me.stockPricePrecisions = availablePrecisions;
         me.dollarAmountPrecisions = availablePrecisions;
+        me.showPIU = $localStorage.userProfileLocal.showPIU;
+
         me.roundingTreatments = [
             {
                 id: 1,

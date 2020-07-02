@@ -64,7 +64,7 @@
                     <td>CPSU</td>
                     <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.grantType.CPSU" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
                 </tr>
-                <tr class="form form-group">
+                <tr class="form form-group" ng-if="ctrl.showPIU">
                     <td>PIU</td>
                     <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.grantType.PIU" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
                 </tr>
