@@ -206,7 +206,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr class="form form-group">
+                <tr class="form form-group" ng-if="ctrl.showPIU">
                     <td>PIU's Granted</td>
                     <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_granted" /></td>
                     <td>Total of all PIU's Shares Granted</td>
@@ -219,7 +219,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr class="form form-group">
+                <tr class="form form-group" ng-if="ctrl.showPIU">
                     <td>PIU's Vested</td>
                     <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_vested" /></td>
                     <td>Total of all Vested Shares from PIU's Grants</td>
@@ -232,7 +232,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr class="form form-group">
+                <tr class="form form-group" ng-if="ctrl.showPIU">
                     <td>PIU's Unvested</td>
                     <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_unvested" /></td>
                     <td>Total of all Unvested Shares from PIU's Grants</td>
@@ -245,7 +245,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr class="form form-group">
+                <tr class="form form-group" ng-if="ctrl.showPIU">
                     <td>PIU Shares Repurchased</td>
                     <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.piu_repurchased" /></td>
                     <td>Total of all PIU Shares that have been repurchased</td>
