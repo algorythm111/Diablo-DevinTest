@@ -630,7 +630,7 @@ namespace EM.Entities.Repositories
                         EnvelopeEventType = envelopeEvent.EventType,
                         DOCUMENTENVELOPEID = envelopeEvent.EnvelopeId,
                         EnvelopeMessageType = envelopeEvent.MessageType,
-                        DOCUMENTENVELOPERECIPIENTID = envelopeEvent.RecipientId,
+                        DOCUMENTENVELOPERECIPIENTID = envelopeEvent.EnvelopeRecipientId,
                         NOTIFICATIONQUEUEID = envelopeEvent.NotificationQueueId,
                         PERFORMEDBY = envelopeEvent.PerformedBy,
                         TIMESTAMP = envelopeEvent.TimeStamp ?? DateTimeOffset.Now,
@@ -678,7 +678,7 @@ namespace EM.Entities.Repositories
                     MessageType = x.EnvelopeMessageType,
                     NotificationQueueId = x.NOTIFICATIONQUEUEID,
                     PerformedBy = x.PERFORMEDBY,
-                    RecipientId = x.DOCUMENTENVELOPERECIPIENTID,
+                    EnvelopeRecipientId = x.DOCUMENTENVELOPERECIPIENTID,
                     TimeStamp = x.TIMESTAMP
                 });
             query = sortAndFilter(query);

@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public EnvelopeMessageType? MessageType { get; set; }
         public decimal? NotificationQueueId { get; set; }
         public string PerformedBy { get; set; }
-        public decimal? RecipientId { get; set; }
+        public decimal? EnvelopeRecipientId { get; set; }
         public DateTimeOffset? TimeStamp { get; set; }
     }
 }

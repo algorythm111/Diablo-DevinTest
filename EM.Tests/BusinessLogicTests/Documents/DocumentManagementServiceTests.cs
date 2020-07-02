@@ -4924,8 +4924,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [InlineData(nameof(EnvelopeEvent.NotificationQueueId), true)]
             [InlineData(nameof(EnvelopeEvent.PerformedBy), false)]
             [InlineData(nameof(EnvelopeEvent.PerformedBy), true)]
-            [InlineData(nameof(EnvelopeEvent.RecipientId), false)]
-            [InlineData(nameof(EnvelopeEvent.RecipientId), true)]
+            [InlineData(nameof(EnvelopeEvent.EnvelopeRecipientId), false)]
+            [InlineData(nameof(EnvelopeEvent.EnvelopeRecipientId), true)]
             [InlineData(nameof(EnvelopeEvent.TimeStamp), false)]
             [InlineData(nameof(EnvelopeEvent.TimeStamp), true)]
             [Trait("TestCategory", "UnitTest")]
@@ -4952,18 +4952,18 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new EnvelopeEvent(){EventType = EnvelopeEventType.NotificationQueueIdCreated, PerformedBy = "System", TimeStamp = now.AddDays(3), NotificationQueueId = 5},
                     new EnvelopeEvent(){EventType = EnvelopeEventType.NotificationQueueIdCreated, PerformedBy = "System", TimeStamp = now.AddDays(3), NotificationQueueId = 3},
                     new EnvelopeEvent(){EventType = EnvelopeEventType.NotificationQueueIdCreated, PerformedBy = "System", TimeStamp = now.AddDays(3), NotificationQueueId = 7},
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "Chief Bigwig", TimeStamp = now.AddDays(4), RecipientId = 6},
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "John Doe", TimeStamp = now.AddDays(5), RecipientId = 4},
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "Meatloaf", TimeStamp = now.AddDays(6), RecipientId = 10},
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientSigned, PerformedBy = "John Doe", TimeStamp = now.AddDays(7), RecipientId = 4},
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientApproved, PerformedBy = "Chief Bigwig", TimeStamp = now.AddDays(8), RecipientId = 6},
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientDeclined, PerformedBy = "Meatloaf", TimeStamp = now.AddDays(9), RecipientId = 10},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "Chief Bigwig", TimeStamp = now.AddDays(4), EnvelopeRecipientId = 6},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "John Doe", TimeStamp = now.AddDays(5), EnvelopeRecipientId = 4},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientViewed, PerformedBy = "Meatloaf", TimeStamp = now.AddDays(6), EnvelopeRecipientId = 10},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientSigned, PerformedBy = "John Doe", TimeStamp = now.AddDays(7), EnvelopeRecipientId = 4},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientApproved, PerformedBy = "Chief Bigwig", TimeStamp = now.AddDays(8), EnvelopeRecipientId = 6},
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientDeclined, PerformedBy = "Meatloaf", TimeStamp = now.AddDays(9), EnvelopeRecipientId = 10},
                     new EnvelopeEvent(){EventType = EnvelopeEventType.Completed, PerformedBy = "System", TimeStamp = now.AddDays(10)},
                     new EnvelopeEvent(){EventType = EnvelopeEventType.DeletedAtVendor, PerformedBy = "System", TimeStamp = now.AddDays(11)},
                     new EnvelopeEvent(){EventType = EnvelopeEventType.Voided, PerformedBy = "Space Ghost", TimeStamp = now.AddDays(12)},
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientValidationError, PerformedBy = "System", TimeStamp = now.AddDays(13), RecipientId = 4, MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." },
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientValidationError, PerformedBy = "System", TimeStamp = now.AddDays(13), EnvelopeRecipientId = 4, MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." },
                     new EnvelopeEvent(){EventType = EnvelopeEventType.Error, PerformedBy = "System", TimeStamp = now.AddDays(14), MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." },
-                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientError, PerformedBy = "System", TimeStamp = now.AddDays(15), RecipientId = 10, MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." }
+                    new EnvelopeEvent(){EventType = EnvelopeEventType.RecipientError, PerformedBy = "System", TimeStamp = now.AddDays(15), EnvelopeRecipientId = 10, MessageType = EnvelopeMessageType.UnknownError, Message = "The application has encountered an unknown error." }
                 }.AsQueryable();
 
                 Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sorter = null;
@@ -5009,12 +5009,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     else
                         sorted.Should().BeInAscendingOrder(s => s.PerformedBy);
                 }
-                else if (sortDTO.SortColumn == nameof(EnvelopeEvent.RecipientId).FormatCamelCase())
+                else if (sortDTO.SortColumn == nameof(EnvelopeEvent.EnvelopeRecipientId).FormatCamelCase())
                 {
                     if (sortDTO.SortDescending)
-                        sorted.Should().BeInDescendingOrder(s => s.RecipientId);
+                        sorted.Should().BeInDescendingOrder(s => s.EnvelopeRecipientId);
                     else
-                        sorted.Should().BeInAscendingOrder(s => s.RecipientId);
+                        sorted.Should().BeInAscendingOrder(s => s.EnvelopeRecipientId);
                 }
                 else if (sortDTO.SortColumn == nameof(EnvelopeEvent.TimeStamp).FormatCamelCase())
                 {

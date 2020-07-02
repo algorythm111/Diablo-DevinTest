@@ -699,7 +699,7 @@ namespace EM.BusinessLogic.Services
                         MessageType = null,
                         NotificationQueueId = null,
                         PerformedBy = null,
-                        RecipientId = awardLink.PackageRecipientId,
+                        EnvelopeRecipientId = null,
                         TimeStamp = DateTimeOffset.Now
                     }, userId, roleId);
 
@@ -899,7 +899,7 @@ namespace EM.BusinessLogic.Services
                         MessageType = null,
                         NotificationQueueId = null,
                         PerformedBy = null,
-                        RecipientId = eqhLink.PackageRecipientId,
+                        EnvelopeRecipientId = null,
                         TimeStamp = DateTimeOffset.Now
                     }, userId, roleId);
 
@@ -1565,10 +1565,10 @@ namespace EM.BusinessLogic.Services
                     string performedBy = performers.FirstOrDefault()?.ToUpper();
                     yield return q => q.PerformedBy != null && q.PerformedBy.ToUpper().Contains(performedBy);
                 }
-                if (this.TryGet(filter, nameof(EnvelopeEvent.RecipientId), out List<string> recipientIds) && recipientIds.Any())
+                if (this.TryGet(filter, nameof(EnvelopeEvent.EnvelopeRecipientId), out List<string> recipientIds) && recipientIds.Any())
                 {
                     string id = recipientIds.FirstOrDefault()?.ToUpper();
-                    yield return q => q.RecipientId.HasValue && q.RecipientId.Value.ToString().Contains(id);
+                    yield return q => q.EnvelopeRecipientId.HasValue && q.EnvelopeRecipientId.Value.ToString().Contains(id);
                 }
                 if (this.TryGet(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any())
                 {
@@ -1601,9 +1601,9 @@ namespace EM.BusinessLogic.Services
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(e => e.PerformedBy) : q.OrderBy(e => e.PerformedBy);
             }
-            if (sortDto.SortColumn == nameof(EnvelopeEvent.RecipientId).FormatCamelCase())
+            if (sortDto.SortColumn == nameof(EnvelopeEvent.EnvelopeRecipientId).FormatCamelCase())
             {
-                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.RecipientId) : q.OrderBy(e => e.RecipientId);
+                return q => sortDto.SortDescending ? q.OrderByDescending(e => e.EnvelopeRecipientId) : q.OrderBy(e => e.EnvelopeRecipientId);
             }
             if (sortDto.SortColumn == nameof(EnvelopeEvent.TimeStamp).FormatCamelCase())
             {
