@@ -36,7 +36,6 @@ using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Runtime.Remoting;
-using System.Security.Cryptography.Xml;
 using System.Text.RegularExpressions;
 using System.Web;
 using Document = EM.BusinessLogic.Documents.Document;
@@ -794,7 +793,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = ccCi.SignOrder,
                     LinkedType = null
                 },
-                q => q.Where(d => d != null).OrderBy(d => d.RecipientIndex));
+                q => q.Where(d => d.RecipientType!= RecipientType.Dynamic).OrderBy(d => d.RecipientIndex));
 
             // TODO: Validate package recipients
 
@@ -1011,7 +1010,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = ccCi.SignOrder,
                     LinkedType = null
                 },
-                q => q.Where(d => d != null).OrderBy(d => d.RecipientIndex));
+                q => q.Where(d => d.RecipientType != RecipientType.Dynamic).OrderBy(d => d.RecipientIndex));
 
             // TODO: Validate package recipients
 
