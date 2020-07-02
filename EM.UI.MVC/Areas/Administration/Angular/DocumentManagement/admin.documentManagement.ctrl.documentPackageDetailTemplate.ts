@@ -48,6 +48,7 @@
                 planListGridOptions: selectorDirectives.IGridOptions
                 selectedRows: recipients.ILink[],
                 loading: boolean;
+                isPackageReleased: boolean;
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -146,11 +147,21 @@
                     signatureWorkflowSection: {},
                     documentLinkingSection: {},
                     documentsSortableOptions: {
-                        handle: '.documentManagement-myHandle'
+                        handle: '.documentManagement-myHandle',
+                        update: (e, ui) => {
+                            if (this.vm.isPackageReleased) {
+                                ui.item.sortable.cancel();
+                            }
+                        }
                     },
                     dropindex: 0,
                     signersSortableOptions: {
                         handle: '.documentManagement-myHandle',
+                        update: (e, ui) => {
+                            if (this.vm.isPackageReleased) {
+                                ui.item.sortable.cancel();
+                            }
+                        },
                         stop: (e, ui) => {
                             let dropindex = ui.item.sortable.dropindex;
                             if (!this.vm.package.setSigningOrder) {
@@ -231,7 +242,8 @@
                         ]
                     },
                     selectedRows: [],
-                    loading: true
+                    loading: true,
+                    isPackageReleased: false
                 }
 
                 this.vm.documentsSection.open = true;
@@ -293,6 +305,10 @@
                 else {
                     let packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
                         .then(p => this.vm.package = p.data);
+
+                    if (existingPackage.status === "Released") {
+                        this.vm.isPackageReleased = true;
+                    }
 
                     $q.all([packagePromise])
                         .finally(() => this.actions.initiateExistingPackage());
