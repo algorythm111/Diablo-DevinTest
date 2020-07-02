@@ -723,7 +723,8 @@ namespace EM.BusinessLogic.Services
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
-            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,null,
+            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                dyn => null,
                 eqh => new RecipientQuery()
                 {
                     AuthType = eqh.AuthType,
@@ -760,7 +761,7 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
                 },
-                q => q.OrderBy(d => d.RecipientIndex));
+                q => q.Where(d => d != null).OrderBy(d => d.RecipientIndex));
 
             // TODO: Validate package recipients
 
@@ -924,7 +925,8 @@ namespace EM.BusinessLogic.Services
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
-            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,null,
+            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                dyn => null,
                 eqh => new RecipientQuery()
                 {
                     AuthType = eqh.AuthType,
@@ -961,7 +963,7 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
                 },
-                q => q.OrderBy(d => d.RecipientIndex));
+                q => q.Where(d => d != null).OrderBy(d => d.RecipientIndex));
 
             // TODO: Validate package recipients
 
@@ -1795,7 +1797,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetPackageRecipients(companyId, packageId,
                  1,
                  1,
-                 null,
+                 dyn => null,
                  eqh => new RecipientQuery()
                  {
                      AuthType = eqh.AuthType,
@@ -1814,7 +1816,7 @@ namespace EM.BusinessLogic.Services
                      Email = cc.ContactInfo.EmailAddress,
                      Cell = cc.ContactInfo.CellPhone
                  },
-                 q => q.Where(r => string.IsNullOrEmpty(r.Email) || (r.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(r.Cell))))
+                 q => q.Where(r=> r != null).Where(r => string.IsNullOrEmpty(r.Email) || (r.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrEmpty(r.Cell))))
                 .Any();
         }
 
