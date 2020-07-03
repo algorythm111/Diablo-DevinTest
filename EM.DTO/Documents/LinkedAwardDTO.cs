@@ -13,5 +13,6 @@ namespace EM.DTO.Documents
         public DateTime? AwardDate { get; set; }
         public string PlanName { get; set; }
         public string GrantPackageCode { get; set; }
+        public int AwardId { get; set; }
     }
 }

@@ -1762,15 +1762,8 @@ namespace EM.Entities.Repositories
                         return result;
                     }
 
-                    // don't create lot if exercise was not created by employee, broker csr, or advisors
-                    var rolesAllowedForLotCreation = new[]
-                    {
-                        RoleEnum.Employee,
-                        RoleEnum.Broker_CSR,
-                        RoleEnum.Advisor,
-                        RoleEnum.NewAdvisor
-                    };
-                    if (!rolesAllowedForLotCreation.Contains((RoleEnum)exerciseCreatedByRole.GetValueOrDefault()))
+                    //// don't create lot if exercise was not created by employee, broker csr, or advisors
+                    if (!TransactionRepository.RolesAllowedForLotCreation.Contains((RoleEnum)exerciseCreatedByRole.GetValueOrDefault()))
                     {
                         return result;
                     }
@@ -3126,8 +3119,6 @@ namespace EM.Entities.Repositories
 
                 LotSource lotSource = _lsEnumTranslator.TranslateLotSource(dd.ACQUISITIONSOURCE);
                 DateTime? qdFromGrantDate = null;
-                DateTime qdFromPurchase = dd.LOTDATE.GetValueOrDefault().AddYears(QDLotSaleFromPurchaseYears).Date;
-
                 if (lotSource == LotSource.OptionExercise && dd.grant != null && dd.grant.GRANTDATE.HasValue)
                 {
                     AwardType grantType = AwardType.ALL;
@@ -3140,14 +3131,23 @@ namespace EM.Entities.Repositories
                     {
                         // noop
                     }
+                    if (grantType != AwardType.ISO)
+                    {
+                        // non-ISOs shouldn't have dd date
+                        continue;
+                    }
 
-                    qdFromGrantDate = grantType == AwardType.ISO ?
-                        dd.grant.GRANTDATE.Value.AddYears(QDLotSaleFromOfferingPeriodYears).Date : (DateTime?)null;
+                    qdFromGrantDate = dd.grant.GRANTDATE.Value.AddYears(QDLotSaleFromOfferingPeriodYears).Date;
                 }
                 else if (lotSource == LotSource.ESPP && dd.espp != null && dd.espp.GRANTDATEDEF.HasValue)
                 {
                     bool isQualified423Plan = !string.IsNullOrEmpty(dd.espp.QUALIFIED423PLAN) &&
                         !dd.espp.QUALIFIED423PLAN.StartsWith("n", StringComparison.OrdinalIgnoreCase);
+                    if (!isQualified423Plan)
+                    {
+                        // non-423 espp plans shouldn't have dd date
+                        continue;
+                    }
                     DateTime? esppGrantDate = null;
                     ESPPPlanGrantDateDefinition grantDef;
                     int grantDefIntVal = dd.espp.GRANTDATEDEF.GetValueOrDefault().ToInt();
@@ -3173,9 +3173,16 @@ namespace EM.Entities.Repositories
                             esppGrantDate = dd.espp.PERIODBEGINDATE;
                             break;
                     }
-                    qdFromGrantDate = isQualified423Plan && esppGrantDate.HasValue ?
+                    qdFromGrantDate = esppGrantDate.HasValue ?
                         esppGrantDate.Value.AddYears(QDLotSaleFromOfferingPeriodYears).Date : (DateTime?)null;
                 }
+                else
+                {
+                    // DD date should be calculated for ISOs and qualifying ESPPs only
+                    continue;
+                }
+
+                DateTime qdFromPurchase = dd.LOTDATE.GetValueOrDefault().AddYears(QDLotSaleFromPurchaseYears).Date;
                 lkp[dd.LOTID] = new DateTime(Math.Max(qdFromPurchase.Ticks, qdFromGrantDate.GetValueOrDefault().Ticks));
             }
             return lkp;

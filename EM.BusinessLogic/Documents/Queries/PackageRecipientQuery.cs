@@ -8,10 +8,12 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedRecipientQuery
+    public class PackageRecipientQuery
     {
+        public RecipientRole RecipientRole { get; set; }
+        public RecipientType RecipientType { get; set; }
         public RecipientAuth AuthType { get; set; }
-        public EnvelopeStatus? EnvelopeStatus { get; set; }
-        public DateTime? EnvelopeStatusLastModDateTime { get; set; }
+        public int RecipientIndex { get; set; }
+        public int SignOrder { get; set; }
     }
 }

@@ -1,11 +1,11 @@
-﻿using EM.Entities.CompanyContacts;
-using EM.Entities.Documents.Enums;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.Entities.CompanyContacts;
 
 namespace EM.Entities.Documents
 {
     public class DocumentPackageRecipientCompanyContact : DOCUMENT_PACKAGE_RECIPIENT
     {
-        public override DocumentRecipientType DocumentRecipientType { get { return DocumentRecipientType.CompanyContact; } }
+        public override RecipientType RecipientType { get { return RecipientType.CompanyContact; } }
         public decimal COMPANYCONTACTID { get; set; }
 
         public virtual COMPANY_CONTACT COMPANY_CONTACT { get; set; }

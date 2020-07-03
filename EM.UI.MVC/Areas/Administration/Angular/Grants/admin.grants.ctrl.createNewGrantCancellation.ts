@@ -59,12 +59,8 @@
                 const deuDisabled = {};
 
                 const isOption = this.baseType() === this.constants.baseGrantType.option || this.baseType() === this.constants.baseGrantType.perfOption;
-
-                this.grantService.grant.repurchases.forEach(x => {
-                    if (!this.cancellation.repurchaseLatestDate || this.cancellation.repurchaseLatestDate < new Date(x.repurchasedate)) {
-                        this.cancellation.repurchaseLatestDate = new Date(x.repurchasedate);
-                    }
-                });
+                const isRepurchase = (!isOption && this.grantService.grant.repurchases && this.grantService.grant.repurchases.length > 0) || false;
+                this.cancellation.repurchaseLatestDate = !isOption && isRepurchase ? new Date(Math.max(...this.grantService.grant.repurchases.map(repurchase => new Date(repurchase.repurchasedate)))) : null;
 
                 //modify vesting segments with new column
                 this.cancellation.vestingSegments.forEach(item => {
@@ -81,7 +77,7 @@
                     if (isOption) {
                         item.disabled = availableShares <= 0;
                     } else {
-                        item.disabled = item.processed || item.vestDate < this.cancellation.cancellationDate || item.vestDate <= this.cancellation.repurchaseLatestDate;
+                        item.disabled = item.processed || item.vestDate < this.cancellation.cancellationDate || (this.cancellation.repurchaseLatestDate !== null && item.vestDate <= this.cancellation.repurchaseLatestDate);
                     }
 
 
@@ -209,7 +205,7 @@
                     return;
                 }
 
-                if (!effectiveDateCheck && cancellationDate <= this.cancellation.repurchaseLatestDate) {
+                if (!effectiveDateCheck && this.cancellation.repurchaseLatestDate !== null && cancellationDate <= this.cancellation.repurchaseLatestDate) {
                     alert.type = 'danger';
                     alert.message = 'Cancellation date should be greater than Repurchase date.';
                     uiAlertsService.addNewAlert(alert);

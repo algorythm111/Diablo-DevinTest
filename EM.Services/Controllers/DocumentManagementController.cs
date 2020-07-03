@@ -19,6 +19,8 @@ using System.Net.Http;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NHibernate.Mapping;
+using EM.Identity;
 
 namespace EM.Services.Controllers
 {
@@ -28,6 +30,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("documentmanagement")]
     public class DocumentManagementController : BaseController
     {
+        private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementService _documentManagementService;
 
         /// <summary>
@@ -54,6 +57,22 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="model">Document package detailed data</param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("packages")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdatePackage()
+        {
+            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
+            var package = Mapper.Map<IPackage>(packageModel);
+            //var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
+            return Request.CreateResponse("");
+        }
+
         [HttpGet]
         [Route("packages")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
@@ -69,11 +88,39 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/summary")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
-        public HttpResponseMessage GetPackages(int id)
+        public HttpResponseMessage GetPackageSummary(int id)
         {
             PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(package);
         }
+
+        [HttpGet]
+        [Route("packages/{id:int}/template")]
+        [ResponseType(typeof(MetaData<PackageDetailDTO>))]
+        public HttpResponseMessage GetPackageTemplate(int id)
+        {
+            PackageDetailDTO package = _documentManagementService.GetPackageTemplate(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(package);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedEquityHolders")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
+        {
+            List<EquityHolderDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders( this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedPlans")]
+        [ResponseType(typeof(MetaData<List<PlanDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedPlans(int id)
+        {
+            List<PlanDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
 
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
@@ -102,10 +149,26 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
-
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
 
+        [HttpPost]
+        [Route("packages/{id:int}/releaseequityholders")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        public HttpResponseMessage ReleaseEquityholders(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
+        {
+            ISaveResult saveResult = _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpPost]
+        [Route("packages/{id:int}/releasegrants")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ReleaseGrants(int id, List<LinkedAwardDTO> linkedAwards)
+        {
+            ISaveResult saveResult = _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
+            return Request.CreateResponse(saveResult);
+        }
 
         [HttpDelete]
         [Route("packages/{id:int}")]
@@ -120,6 +183,54 @@ namespace EM.Services.Controllers
                 RecordsChanged = saveResult.RecordsChanged,
                 Warnings = saveResult.Warnings
             });
+        }
+
+        [HttpGet]
+        [Route("envelopes/{id:int}/events")]
+        [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
+        public HttpResponseMessage GetEnvelopeEvents(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<EnvelopeEvent> pageData, int totalCount) = _documentManagementService.GetEnvelopeEvents(
+                SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            var dto = Mapper.Map<List<EnvelopeEventDTO>>(pageData);
+
+            return Request.CreateResponseMessage(dto, totalRecords: totalCount);
+        }
+
+        [HttpPost]
+        [Route("envelopes/{id:int}/event")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateEnvelopeEvent(int id, EnvelopeEventDTO dto)
+        {
+            var bo = Mapper.Map<EnvelopeEvent>(dto);
+            ISaveResult saveResult = _documentManagementService.CreateEnvelopeEvent(id, bo, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpPost]
+        //[AllowAnonymous]
+        [Route("webhook")]
+        public HttpResponseMessage EnvelopeStatusWebhook(string signature)
+        {
+            //secrete: B65316474157429B847F46F56F2CE851
+            try
+            {
+                signature = string.IsNullOrWhiteSpace(signature) ? "null" : $"\"{signature}\"";
+                string requestInfo = $"{{\"signature\": {signature},\"body\": {Request?.Content?.ReadAsStringAsync()?.Result ?? "null"}}}";
+                System.IO.Directory.CreateDirectory(@"C:\Logs\Webhook\");
+                System.IO.File.WriteAllText($@"C:\Logs\Webhook\{System.DateTime.Now:yyyyMMddHHmmssfffffff}_Request.json", requestInfo);
+            }
+            catch (Exception ex)
+            {
+                _log.Error(ex?.GetType()?.Name ?? "null", ex);
+            }
+            return Request.CreateResponse(System.Net.HttpStatusCode.OK);
         }
     }
 }

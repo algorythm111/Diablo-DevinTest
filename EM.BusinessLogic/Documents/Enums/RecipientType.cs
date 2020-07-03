@@ -2,7 +2,7 @@
 {
     public enum RecipientType
     {
-        CompanyContact,
+        CompanyContact = 1,
         Dynamic,
         EquityHolder
     }

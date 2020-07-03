@@ -2,7 +2,7 @@
 {
     public enum RecipientLinkType
     {
-        CompanyContact,
+        CompanyContact = 1,
         DistributionGroup,
         EquityHolder,
         Exercise,

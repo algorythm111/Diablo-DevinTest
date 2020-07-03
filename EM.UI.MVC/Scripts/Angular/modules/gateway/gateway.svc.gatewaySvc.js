@@ -234,6 +234,30 @@
 			return genericResource;
 		};
 
+		svc.createPutWithMultipleFiles = function (endpointUrl, params, isArray, stripTrailingSlash) {
+			var actions = svc.defaultResourceActions();
+			// no need to include get, puts, delete 
+			actions.set = svc.defaultAction();
+			actions.set.method = "PUT";
+			if (isArray) {
+				actions.set.isArray = isArray;
+			}
+			// TRANSFORMER AND DATA
+			actions.set.transformRequest = svc.transformRequestWithFiles;
+			// required content-type as undefined so the browser will set the correct content type (multipart-formdata)?
+			actions.set.headers = angular.extend(actions.set.headers || {}, { "Content-Type": undefined });
+
+			var stripper = true;
+			if (angular.isDefined(stripTrailingSlash)) {
+				stripper = stripTrailingSlash;
+			}
+
+			var genericResource = $resource(
+				endpointUrl, params, actions, { stripTrailingSlashes: stripper }
+			);
+			return genericResource;
+		};
+
 		return svc;
 	}
 

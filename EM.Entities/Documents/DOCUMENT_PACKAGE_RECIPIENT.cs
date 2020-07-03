@@ -1,4 +1,4 @@
-﻿using EM.Entities.Documents.Enums;
+﻿using EM.BusinessLogic.Documents.Enums;
 using System;
 
 namespace EM.Entities.Documents
@@ -9,9 +9,9 @@ namespace EM.Entities.Documents
         public decimal DOCUMENTPACKAGEID { get; set; }
         public decimal RECIPIENTINDEX { get; set; }
         public decimal SIGNORDER { get; set; }
-        public abstract DocumentRecipientType DocumentRecipientType { get; }
-        public DocumentRecipientRole DocumentRecipientRole { get; set; }
-        public DocumentRecipientAuth DocumentRecipientAuth { get; set; }
+        public abstract RecipientType RecipientType { get; }
+        public RecipientRole RecipientRole { get; set; }
+        public RecipientAuth RecipientAuth { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
 

@@ -184,6 +184,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.createNewGrantCancellation.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.cancelReplaceModification.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.profile.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.taxableEvents.js
 
 # Participant files converted to TypeScript
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
@@ -231,3 +232,4 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/*.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
