@@ -1,16 +1,16 @@
 ﻿(function () {
     angular.module('uic').controller('exportController', controllerFn);
 
-    controllerFn.$inject = ["$uibModalInstance", "$scope", "$q", "$filter", "downloadFileSvc"];
+    controllerFn.$inject = ['$uibModalInstance', '$scope', '$q', '$filter', 'downloadFileSvc', 'uiGridExporterService'];
 
-    function controllerFn($uibModalInstance, $scope, $q, $filter, downloadFileSvc) {
+    function controllerFn($uibModalInstance, $scope, $q, $filter, downloadFileSvc, uiGridExporterService) {
         var me = this;
         var vm = $scope.$parent.vm;
 
         me.value = 1;
-        me.title = "Export " + vm.pagename;
-        me.class = "progress-striped active";
-        me.status = "Initializing...";
+        me.title = 'Export ' + vm.pagename;
+        me.class = 'progress-striped active';
+        me.status = 'Initializing...';
 
         var promise = null;
 
@@ -46,7 +46,8 @@
                 promises.push(vm.dataPromise);
             } else {
                 var pageSize = getPageSize(vm.totalRecords);
-                for (var page = 1; page <= Math.ceil(vm.totalRecords / pageSize); page++) {
+                var lastPage = Math.ceil(vm.totalRecords / pageSize);
+                for (var page = 1; page <= lastPage; page++) {
                     promises.push(vm.dataPager()(pageSize, page));
                 }
             }
@@ -61,28 +62,17 @@
                     return memo.concat(r);
                 }, []);
 
-                // build csv headers row
-                var csvHeaders = _.pluck(vm.columndefs, 'displayName');
-
                 // build csv data rows
-                var csvData = _.map(data, function (x) {
+                var exportData = _.map(data, function (x) {
                     return _.map(vm.columndefs, function (c) {
-                        return _.reduce(c.field.split('.'), function (memo, obj) {
+                        var value = _.reduce(c.field.split('.'), function (memo, obj) {
                             return memo && memo[obj];
                         }, x);
+                        return { value: value };
                     });
                 });
 
-                // join headers and data
-                var csvContent = [csvHeaders].concat(csvData);
-
-                // convert two-dimensional array to the CSV string
-                var fileContent = _.map(csvContent, function (x) {
-                    return _.map(x, function (a) {
-                        // return angular.isDefined(a) ? '"' + a + '"' : '""'
-                        return '"' + $filter('yesNo')(a, a) + '"';
-                    }).join();
-                }).join("\n");
+                var fileContent = uiGridExporterService.formatAsCsv(vm.columndefs, exportData, ',');
 
                 // download CSV file
                 var fileName = (vm.pagename || 'export') + '.csv';
