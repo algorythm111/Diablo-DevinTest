@@ -866,7 +866,7 @@ namespace EM.Entities.Repositories
                     SignOrder = (int)so.prl.DocumentPackageRecipentDynamic.SIGNORDER,
                 });
 
-            var query = (from r in soRecipients.Concat(rsRecipients)
+            IQueryable<T> query = (from r in soRecipients.Concat(rsRecipients)
 
                          join ed in this.context.EMS_EQUITYHOLDER_DATA.Where(ed2 => ed2.ASOFDATE == this.context.EMS_EQUITYHOLDER_DATA
                             .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
@@ -925,8 +925,8 @@ namespace EM.Entities.Repositories
                              RecipientType = (RecipientType)r.RecipientType,
                              SignOrder = r.SignOrder,
                          })
-                        .Select(selector)
-                        .AsQueryable();
+                         .AsExpandable()
+                        .Select(selector);
 
             query = sortAndFilter(query);
             return this.Materialize(query, page, pageSize);
