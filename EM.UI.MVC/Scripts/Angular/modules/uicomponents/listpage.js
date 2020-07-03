@@ -4,8 +4,8 @@
 
     angular.module("uic").directive("listPage", directiveFunction);
 
-    directiveFunction.$inject = ["$location", "uiGridConstants", "$uibModal", "$q", "$sessionStorage", "$timeout", "$localStorage", "downloadFileSvc"];
-    function directiveFunction($location, uiGridConstants, $uibModal, $q, $sessionStorage, $timeout, $localStorage, downloadFileSvc) {
+    directiveFunction.$inject = ["$location", "uiGridConstants", "$uibModal", "$q", "$sessionStorage", "$timeout", "$localStorage"];
+    function directiveFunction($location, uiGridConstants, $uibModal, $q, $sessionStorage, $timeout, $localStorage) {
 
         // although this directive controller uses $scope (for watch/emit/etc), the caller doesn't need this
         var controller = function ($scope, $element) {
@@ -1240,54 +1240,14 @@
             }
 
             function exportAllFunction() {
-                var promises = [];
-
-                if (vm.dataPromise) {
-                    promises.push(vm.dataPromise);
-                } else {
-                    for (var page = 1; page <= Math.ceil(vm.totalRecords / vm.pageSize); page++) {
-                        promises.push(vm.dataPager()(vm.pageSize, page));
-                    }
-                }
-
-                vm.gridSpinner.active = true;
-                var promise = $q.all(promises);
-
-                promise.then(function (results) {
-                    var data = _.reduce(results, function (memo, result) {
-                        var r = angular.isArray(result) ? result :
-                            result.data && angular.isArray(result.data) ?
-                                result.data : [];
-                        return memo.concat(r);
-                    }, []);
-
-                    // build csv headers row
-                    var csvHeaders = _.pluck(vm.columndefs, 'displayName');
-
-                    // build csv data rows
-                    var csvData = _.map(data, function (x) {
-                        return _.map(vm.columndefs, function (c) {
-                            return _.reduce(c.field.split('.'), function (memo, obj) {
-                                return memo && memo[obj];
-                            }, x);
-                        });
-                    });
-
-                    // join headers and data
-                    var csvContent = [csvHeaders].concat(csvData);
-
-                    // convert two-dimensional array to CSV string
-                    var fileContent = _.map(csvContent, function (x) {
-                        return _.map(x, function (a) {
-                            return angular.isDefined(a) ? '"' + a + '"' : '""'
-                        }).join();
-                    }).join("\n");
-
-                    // download CSV file
-                    var fileName = (vm.pagename || 'export') + '.csv';
-                    downloadFileSvc.downloadFile(fileContent, fileName, 'text/csv');
-                }).finally(function () {
-                    vm.gridSpinner.active = false;
+                $uibModal.open({
+                    templateUrl: '/em/Scripts/Angular/modules/uicomponents/listpage.export.template.html',
+                    controller: 'exportController',
+                    controllerAs: 'ctrl',
+                    size: 'sm',
+                    scope: $scope,
+                    keyboard: false,
+                    backdrop: 'static'
                 });
             }
 
@@ -1587,19 +1547,22 @@
             }
 
             $scope.$watch(function () {
+                return vm.totalRecords;
+            }, function (newVal, oldVal) {
+                // Disable EXPORT ALL when there are no records
+                if ((vm.dataPromise && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
+                    var exportAllItem = _.find(vm.actionlist, { action: exportAllFunction });
+                    if (exportAllItem) {
+                        exportAllItem.disabled = newVal <= 0;
+                    }
+                }
+            });
+
+            $scope.$watch(function () {
                 return vm.gridSpinner.active;
             },
                 function (newVal, oldVal) {
                     if (angular.isDefined(newVal) && newVal !== oldVal) {
-
-                        // Disable EXPORT ALL when load spinner is shown
-                        if ((vm.dataPromise && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
-                            var exportAllItem = _.find(vm.actionlist, { action: exportAllFunction });
-                            if (exportAllItem) {
-                                exportAllItem.disabled = newVal || vm.totalRecords <= 0;
-                            }
-                        }
-
                         var filterContainers = $element[0].getElementsByClassName("ui-grid-filter-container");
                         Array.prototype.forEach.call(filterContainers, function (filterContainer) {
                             var inputElms = filterContainer.getElementsByTagName("input");

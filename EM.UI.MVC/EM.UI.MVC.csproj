@@ -250,6 +250,8 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
+    <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.controller.js" />
     <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
