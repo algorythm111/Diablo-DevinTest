@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module('uic').controller('exportController', controllerFn);
 
-    controllerFn.$inject = ['$uibModalInstance', '$scope', '$q', '$filter', 'downloadFileSvc', 'uiGridExporterService'];
+    controllerFn.$inject = ['$uibModalInstance', '$scope', '$q', '$filter', 'uiGridExporterService'];
 
-    function controllerFn($uibModalInstance, $scope, $q, $filter, downloadFileSvc, uiGridExporterService) {
+    function controllerFn($uibModalInstance, $scope, $q, $filter, uiGridExporterService) {
         var me = this;
         var vm = $scope.$parent.vm;
 
@@ -12,21 +12,26 @@
         me.class = 'progress-striped active';
         me.status = 'Initializing...';
 
+        var csvFileName = (vm.pagename || 'export') + '.csv';
+        var csvColumnSeparator = ',';
+
         var promise = null;
 
-        exportAll(function (p) {
-            me.value = p;
-            if (p > 0) {
+        exportAll(function (progress) {
+            me.value = progress;
+
+            if (progress > 0) {
                 me.class = '';
-                me.status = $filter('number')(p * 100, 0) + '% complete';
+                me.status = $filter('number')(progress * 100, 0) + '% complete';
             }
         });
 
         me.cancel = function () {
+            $uibModalInstance.dismiss('cancel');
+
             if (promise) {
                 promise.$$state.status = 1;
             }
-            $uibModalInstance.dismiss('cancel');
         }
 
         function getPageSize(totalRecords) {
@@ -55,6 +60,7 @@
             promise = allWithProgress(promises, progress);
 
             promise.then(function (results) {
+                // join results into a single array
                 var data = _.reduce(results, function (memo, result) {
                     var r = angular.isArray(result) ? result :
                         result.data && angular.isArray(result.data) ?
@@ -62,7 +68,7 @@
                     return memo.concat(r);
                 }, []);
 
-                // build csv data rows
+                // build data rows
                 var exportData = _.map(data, function (x) {
                     return _.map(vm.columndefs, function (c) {
                         var value = _.reduce(c.field.split('.'), function (memo, obj) {
@@ -72,11 +78,8 @@
                     });
                 });
 
-                var fileContent = uiGridExporterService.formatAsCsv(vm.columndefs, exportData, ',');
-
-                // download CSV file
-                var fileName = (vm.pagename || 'export') + '.csv';
-                downloadFileSvc.downloadFile(fileContent, fileName, 'text/csv');
+                var csvFileContent = uiGridExporterService.formatAsCsv(vm.columndefs, exportData, csvColumnSeparator);
+                uiGridExporterService.downloadFile(csvFileName, csvFileContent, csvColumnSeparator, true, true);
             }).finally(function () {
                 $uibModalInstance.close();
             });
