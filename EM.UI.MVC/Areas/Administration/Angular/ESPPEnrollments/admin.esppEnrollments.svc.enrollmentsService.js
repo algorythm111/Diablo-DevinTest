@@ -12,9 +12,5 @@
         me.getEnrollmentLists = function (pageSize, pageNum, filters, sort) {
             return me.gateway.getEsppEnrollmentsPromise(pageSize, pageNum, filters, sort);
         }
-
-        me.ExportAllEnrollmentList = function () {
-            return me.gateway.ExportAllEnrollmentList(me.responseAsByteArray);
-        }
     }
 })();
