@@ -1242,7 +1242,7 @@
             function exportAllFunction() {
                 $uibModal.open({
                     templateUrl: '/em/Scripts/Angular/modules/uicomponents/listpage.export.template.html',
-                    controller: 'exportController',
+                    controller: 'listpageExportController',
                     controllerAs: 'ctrl',
                     size: 'sm',
                     scope: $scope,

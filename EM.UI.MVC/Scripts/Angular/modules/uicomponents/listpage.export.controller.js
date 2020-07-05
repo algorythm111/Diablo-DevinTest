@@ -1,26 +1,25 @@
 ﻿(function () {
-    angular.module('uic').controller('exportController', controllerFn);
+    angular.module('uic').controller('listpageExportController', controllerFn);
 
-    controllerFn.$inject = ['$uibModalInstance', '$scope', '$q', '$filter', '$timeout', 'uiGridExporterService', '$http'];
+    controllerFn.$inject = ['$uibModalInstance', '$scope', '$q', '$filter', '$timeout', 'uiGridExporterService'];
 
-    function controllerFn($uibModalInstance, $scope, $q, $filter, $timeout, uiGridExporterService, $http) {
+    function controllerFn($uibModalInstance, $scope, $q, $filter, $timeout, uiGridExporterService) {
         var me = this;
         var vm = $scope.$parent.vm;
+        var grid = $scope.gridApi.grid;
+        var promise = null;
 
         me.value = 1;
         me.title = 'Export ' + vm.pagename;
         me.class = 'progress-striped active';
         me.status = 'Initializing...';
 
-        var csvFileName = (vm.pagename || 'export') + '.csv';
-        var csvColumnSeparator = ',';
-        var promise = null;
-
         $timeout(function () { exportAll(progressHandler); });
 
         me.cancel = function () {
             $uibModalInstance.dismiss('cancel');
 
+            // TODO properly cancel underlying promises
             if (promise) {
                 promise.$$state.status = 1;
             }
@@ -52,16 +51,22 @@
                 promises.push(vm.dataPromise);
             } else {
                 var dataPager = vm.dataPager();
+                var pageSize = getPageSize(vm.totalRecords);
+                var lastPage = Math.ceil(vm.totalRecords / pageSize);
+                var loadAll = false;
 
-                if (dataPager.length === 6) {
-                    // grant list does not support classic pagination
-                    promises.push(dataPager(100, 1, undefined, undefined, undefined, true));
-                } else {
-                    var pageSize = getPageSize(vm.totalRecords);
-                    var lastPage = Math.ceil(vm.totalRecords / pageSize);
-                    for (var page = 1; page <= lastPage; page++) {
-                        promises.push(dataPager(pageSize, page));
-                    }
+                // grant list does not support classic pagination
+                if (dataPager.length === 6 && vm.pagename === 'Grants') {
+                    loadAll = true;
+                    lastPage = 1;
+                }
+
+                for (var page = 1; page <= lastPage; page++) {
+                    promises.push(dataPager(pageSize, page, undefined, undefined, undefined, loadAll));
+                }
+
+                if (lastPage === 1) {
+                    me.status = 'Working...';
                 }
             }
 
@@ -78,7 +83,7 @@
 
                 // build data rows
                 var exportData = _.map(data, function (x) {
-                    return _.map(vm.columndefs, function (c) {
+                    return _.map(grid.options.columnDefs, function (c) {
                         var value = _.reduce(c.field.split('.'), function (memo, obj) {
                             return memo && memo[obj];
                         }, x);
@@ -86,8 +91,8 @@
                     });
                 });
 
-                var csvFileContent = uiGridExporterService.formatAsCsv(vm.columndefs, exportData, csvColumnSeparator);
-                uiGridExporterService.downloadFile(csvFileName, csvFileContent, csvColumnSeparator, true, true);
+                var csvContent = uiGridExporterService.formatAsCsv(grid.options.columnDefs, exportData, grid.options.exporterCsvColumnSeparator);
+                uiGridExporterService.downloadFile(grid.options.exporterCsvFilename, csvContent, grid.options.exporterCsvColumnSeparator, grid.options.exporterOlderExcelCompatibility, grid.options.exporterIsExcelCompatible);
             }).finally(function () {
                 $uibModalInstance.close();
             });
