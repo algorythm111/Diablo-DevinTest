@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
@@ -9,6 +10,7 @@ using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -60,8 +62,7 @@ namespace EM.BusinessLogic.Services
         private readonly DocLib.IEnvelopeService _envelopeSerivce;
         private readonly Expression<Func<string, bool>> _repoPhoneValidator;
         private readonly Expression<Func<string, bool>> _repoEmailValidator;
-        private readonly Expression<Func<CompanyContactInfoRecipientQuery, bool>> _companyContactInfoRecipientValidator;
-        private readonly Expression<Func<EquityHolderRecipientQuery, bool>> _equityHolderRecipientValidator;
+        private readonly Expression<Func<RecipientAuth, string, string, bool>> _recipientAuthTypeValidator;
         private readonly IUserManagementRepository _userManagementRepository;
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -109,10 +110,9 @@ namespace EM.BusinessLogic.Services
             _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
 
-            _repoPhoneValidator = _documentManagementRepository.CreateRegexExpression(@"\d[10,14]");
-            _repoEmailValidator = _documentManagementRepository.CreateRegexExpression(".*@.*");
-            _companyContactInfoRecipientValidator = this.GetCompanyContactInfoRecipientValidators(_repoPhoneValidator, _repoEmailValidator);
-            _equityHolderRecipientValidator = this.GetEquityHolderRecipientValidator(_repoPhoneValidator, _repoEmailValidator);
+            _repoPhoneValidator = _documentManagementRepository.CreateRegexExpression(@"^\d{10,14}$");
+            _repoEmailValidator = _documentManagementRepository.CreateRegexExpression("^.*@.*$");
+            _recipientAuthTypeValidator = this.GetRecipientAuthTypeValidator(_repoPhoneValidator, _repoEmailValidator);
         }
 
         #region link
@@ -545,32 +545,25 @@ namespace EM.BusinessLogic.Services
                 return (null, 0);
             }
 
-            bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(companyId, packageId);
+            Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
+            Expression<Func<LinkedAwardRecipientQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
+            Expression<Func<LinkedAwardRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
 
             (int filterCount, List<LinkedAwardDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                s => new LinkedAwardDtoQuery
+                arq => new LinkedAwardDtoQuery
                 {
-                    EquityHolderCode = s.EquityHolder.EquityHolderCode,
-                    FirstName = s.EquityHolder.FirstName,
-                    LastName = s.EquityHolder.LastName,
-                    MiddleName = s.EquityHolder.MiddleName,
-                    AwardId = s.AwardQuery.Id,
-                    AwardNumber = s.AwardQuery.AwardNumber,
-                    AwardType = s.AwardQuery.AwardType,
-                    AwardDate = s.AwardQuery.AwardDate,
-                    GrantPackageCode = s.AwardQuery.GrantPackageCode,
-                    PlanName = s.AwardQuery.PlanName,
-                    Status = package.PackageType == PackageType.Distribution ?
-                           (package.EffectiveDate < DateTime.Now ? EnvelopeStatus.Released : EnvelopeStatus.Pending) :
-                           (s.EnvelopeStatus != null ?
-                               s.EnvelopeStatus.Value : (hasInvalidRecipients ?
-                                   EnvelopeStatus.Invalid :
-                                   (string.IsNullOrEmpty(s.EquityHolder.Email) ||
-                                        (s.AuthType == RecipientAuth.SmsTwoFactor &&
-                                            string.IsNullOrEmpty(s.EquityHolder.HomeCellPhone))) ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending)),
-                    StatusDate = package.PackageType == PackageType.Distribution ?
-                        (package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate) :
-                        s.EnvelopeStatusLastModDateTime
+                    EquityHolderCode = arq.EquityHolder.EquityHolderCode,
+                    FirstName = arq.EquityHolder.FirstName,
+                    LastName = arq.EquityHolder.LastName,
+                    MiddleName = arq.EquityHolder.MiddleName,
+                    AwardId = arq.AwardQuery.Id,
+                    AwardNumber = arq.AwardQuery.AwardNumber,
+                    AwardType = arq.AwardQuery.AwardType,
+                    AwardDate = arq.AwardQuery.AwardDate,
+                    GrantPackageCode = arq.AwardQuery.GrantPackageCode,
+                    PlanName = arq.AwardQuery.PlanName,
+                    Status = envelopeStatusSelector.Invoke(arq),
+                    StatusDate = envelopeStatusDateSelector.Invoke(arq)
                 },
                 this.GetLinkedAwardSortAndFilter(filters, sortDTO),
                 page,
@@ -597,14 +590,58 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        private Expression<Func<LinkedAwardRecipientQuery, DateTimeOffset?>> GetEnvelopeStatusDateSelector(PackageDtoQuery package)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                if (package.EffectiveDate == null || package.EffectiveDate >= DateTimeOffset.Now)
+                {
+                    return arq => null;
+                }
+                else
+                {
+                    return arq => package.EffectiveDate;
+                }
+            }
+
+            if (package.PackageType == PackageType.Signature)
+            {
+                return arq => arq.EnvelopeStatusLastModDateTime;
+            }
+
+            throw new NotImplementedException();
+        }
+
+        private Expression<Func<LinkedAwardRecipientQuery, EnvelopeStatus>> GetEnvelopeStatusSelector(PackageDtoQuery package, Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                return arq => package.EffectiveDate <= DateTimeOffset.Now ? EnvelopeStatus.Released : EnvelopeStatus.Pending;
+            }
+
+            bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(package.CompanyId, (int)package.Id);
+            if (package.PackageType == PackageType.Signature)
+            {
+                return arq => arq.EnvelopeStatus != null ?
+                    arq.EnvelopeStatus.Value :
+                    hasInvalidRecipients ?
+                        EnvelopeStatus.Invalid :
+                        recipValidator.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery) ?
+                            EnvelopeStatus.Pending :
+                            EnvelopeStatus.Invalid;
+            }
+
+            throw new NotImplementedException();
+        }
+
         public ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedAwardDTO> linkedAwards)
         {
-
-
             return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedAwards,
-                award =>
+                (package, award) =>
                 {
                     string awardType = _awardEnumTranslator.TranslateAwardType(_awardTypeLookup.Value[award.AwardType.ToUpper()]);
+
+                    Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
 
                     //Select information for award
                     var awardLink = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId, arq => new
@@ -623,7 +660,7 @@ namespace EM.BusinessLogic.Services
                         arq.SignOrder,
                         arq.PackageRecipientId,
                         arq.LinkType,
-                        IsValid = _repoEmailValidator.Invoke(arq.EquityHolder.Email) && arq.AuthType == RecipientAuth.Portal
+                        IsValid = recipValidator.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery)
                     },
                         q => q.Where(arq => arq.Id == award.AwardId && arq.AwardType == awardType && arq.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.Id),
                         1, 1).awardLinks.FirstOrDefault();
@@ -651,6 +688,21 @@ namespace EM.BusinessLogic.Services
                     SignOrder = al.SignOrder,
                     SmsPhone = al.HomeCellPhone
                 });
+        }
+
+        private Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                return (l, e, c) => true;
+            }
+
+            if (package.PackageType == PackageType.Signature)
+            {
+                return (l, e, c) => c == null ? l.AuthType == RecipientAuth.Portal : _recipientAuthTypeValidator.Invoke(c.RecipientAuth, e.Email, e.HomeCellPhone);
+            }
+
+            throw new NotImplementedException();
         }
 
         public ISaveResult ReleaseEquityHolderEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders)
@@ -709,8 +761,6 @@ namespace EM.BusinessLogic.Services
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
 
-            // TODO: Validate package recipients
-
             List<Document> packageDocuments = _documentManagementRepository.GetDocuments(companyId, packageId);
 
             foreach (LinkedEquityHolderEnvelopeDTO linkedEquityHolder in linkedEquityHolders)
@@ -740,8 +790,6 @@ namespace EM.BusinessLogic.Services
                     ++alreadyReleasedCount;
                     continue;
                 }
-
-                // TODO: Validate linked recipient
 
                 PackageRelease release = _documentManagementRepository.CreateRelease(companyId);
 
@@ -853,7 +901,7 @@ namespace EM.BusinessLogic.Services
 
         private ISaveResult ReleaseEnvelope<T1, T2>(int companyId, int userId, int roleId, int packageId,
             List<T1> selectedEnvelopes,
-            Func<T1, T2> linkSelector,
+            Func<PackageDtoQuery, T1, T2> linkSelector,
             Func<T2, EnvelopeStatus?> statusSelector,
             Func<T2, bool> validSelector,
             Func<T2, EnvelopeRecipient> envelopeRecipientSelector)
@@ -885,7 +933,7 @@ namespace EM.BusinessLogic.Services
                     LastName = eqh.EquityHolder.LastName,
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
-                    IsValid = _equityHolderRecipientValidator.Invoke(eqh)
+                    IsValid = _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone)
                 },
                 ccEqh => new
                 {
@@ -898,7 +946,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccEqh.EquityHolder.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
-                    IsValid = _equityHolderRecipientValidator.Invoke(ccEqh)
+                    IsValid = _recipientAuthTypeValidator.Invoke(ccEqh.AuthType, ccEqh.EquityHolder.Email, ccEqh.EquityHolder.HomeCellPhone)
                 },
                 ccCi => new
                 {
@@ -911,7 +959,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccCi.ContactInfo.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
-                    IsValid = _companyContactInfoRecipientValidator.Invoke(ccCi)
+                    IsValid = _recipientAuthTypeValidator.Invoke(ccCi.AuthType, ccCi.ContactInfo.EmailAddress, ccCi.ContactInfo.CellPhone)
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
 
@@ -925,8 +973,7 @@ namespace EM.BusinessLogic.Services
 
             foreach (T1 envelope in selectedEnvelopes)
             {
-                T2 t2 = linkSelector(envelope);
-                //TODO: Validate linked recipient
+                T2 t2 = linkSelector(package, envelope);
 
                 if (statusSelector(t2) != null)
                 {
@@ -1301,24 +1348,24 @@ namespace EM.BusinessLogic.Services
                     yield break;
                 }
 
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.Department), out List<string> departments) && departments.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.Department), out List<string> departments) && departments.Any())
                 {
                     yield return e => departments.Contains(e.Department);
                 }
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup), out List<string> experienceGroups) && experienceGroups.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup), out List<string> experienceGroups) && experienceGroups.Any())
                 {
                     yield return e => experienceGroups.Contains(e.ExperienceGroup);
                 }
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any())
                 {
                     (DateTime start, DateTime end) = this.ParseDateFilter(hireDates);
                     yield return e => start <= e.HireDate && e.HireDate <= end;
                 }
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), out List<string> jobTitles) && jobTitles.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), out List<string> jobTitles) && jobTitles.Any())
                 {
                     yield return e => jobTitles.Contains(e.JobTitle);
                 }
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany), out List<string> relationships) && relationships.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany), out List<string> relationships) && relationships.Any())
                 {
                     var enums = relationships
                         .Select(r => _eqhRelationshipLookup.Value[r.ToUpper()])
@@ -1326,7 +1373,7 @@ namespace EM.BusinessLogic.Services
                         .ToList();
                     yield return e => enums.Contains(e.RelationshipToCompany);
                 }
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus), out List<string> equityHolderStatus) && equityHolderStatus.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus), out List<string> equityHolderStatus) && equityHolderStatus.Any())
                 {
                     var enums = equityHolderStatus
                         .Select(r => _eqhStatusLookup.Value[r.ToUpper()])
@@ -1334,11 +1381,11 @@ namespace EM.BusinessLogic.Services
                         .ToList();
                     yield return e => enums.Contains(e.EquityHolderStatus);
                 }
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary), out List<string> subsidiaries) && subsidiaries.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary), out List<string> subsidiaries) && subsidiaries.Any())
                 {
                     yield return e => subsidiaries.Contains(e.Subsidiary);
                 }
-                if (this.TryGet(filter, nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any())
                 {
                     (DateTime start, DateTime end) = this.ParseDateFilter(terminationDates);
                     yield return e => start <= e.TerminationDate && e.TerminationDate <= end;
@@ -1424,17 +1471,17 @@ namespace EM.BusinessLogic.Services
                     yield break;
                 }
 
-                if (this.TryGet(filter, nameof(LinkedAwardDTO.AwardDate), out List<string> awardDates) && awardDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.AwardDate), out List<string> awardDates) && awardDates.Any())
                 {
                     (DateTime start, DateTime end) = this.ParseDateFilter(awardDates);
                     yield return q => start <= q.AwardDate && q.AwardDate <= end;
                 }
-                if (this.TryGet(filter, nameof(LinkedAwardDTO.AwardNumber), out List<string> awardNumbers) && awardNumbers.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.AwardNumber), out List<string> awardNumbers) && awardNumbers.Any())
                 {
                     string awardNumber = awardNumbers.FirstOrDefault()?.ToUpper();
                     yield return q => q.AwardNumber.ToUpper().Contains(awardNumber);
                 }
-                if (this.TryGet(filter, nameof(LinkedAwardDTO.AwardType), out List<string> awardTypes) && awardTypes.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.AwardType), out List<string> awardTypes) && awardTypes.Any())
                 {
                     var types = awardTypes.Select(at => _awardTypeLookup.Value[at.ToUpper()])
                         .Select(at => _awardEnumTranslator.TranslateAwardType(at))
@@ -1442,11 +1489,11 @@ namespace EM.BusinessLogic.Services
 
                     yield return q => types.Contains(q.AwardType);
                 }
-                if (this.TryGet(filter, nameof(LinkedAwardDTO.GrantPackageCode), out List<string> grantPackageCodes) && grantPackageCodes.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.GrantPackageCode), out List<string> grantPackageCodes) && grantPackageCodes.Any())
                 {
                     yield return q => grantPackageCodes.Contains(q.GrantPackageCode);
                 }
-                if (this.TryGet(filter, nameof(LinkedAwardDTO.PlanName), out List<string> planNames) && planNames.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.PlanName), out List<string> planNames) && planNames.Any())
                 {
                     string planName = planNames.FirstOrDefault()?.ToUpper();
                     yield return q => q.PlanName.ToUpper().Contains(planName);
@@ -1503,23 +1550,23 @@ namespace EM.BusinessLogic.Services
 
             IEnumerable<Expression<Func<T, bool>>> GetFilters()
             {
-                if (this.TryGet(filter, nameof(LinkedRecipientSummaryDTO.EquityHolderCode), out List<string> equityHolderCodes) && equityHolderCodes.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.EquityHolderCode), out List<string> equityHolderCodes) && equityHolderCodes.Any())
                 {
                     string code = equityHolderCodes.First().ToUpper();
                     yield return e => e.EquityHolderCode.ToUpper().Contains(code);
                 }
-                if (this.TryGet(filter, nameof(LinkedRecipientSummaryDTO.Status), out List<string> envelopeStatuses) && envelopeStatuses.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.Status), out List<string> envelopeStatuses) && envelopeStatuses.Any())
                 {
                     var statuses = envelopeStatuses.Select(s => _envelopeStatusLookup.Value[s.ToUpper()])
                         .ToList();
                     yield return e => statuses.Contains(e.Status);
                 }
-                if (this.TryGet(filter, nameof(LinkedRecipientSummaryDTO.StatusDate), out List<string> statusDates) && statusDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.StatusDate), out List<string> statusDates) && statusDates.Any())
                 {
                     (DateTime start, DateTime end) = this.ParseDateFilter(statusDates);
                     yield return e => start <= e.StatusDate && e.StatusDate <= end;
                 }
-                if (this.TryGet(filter, nameof(LinkedRecipientSummaryDTO.DisplayName), out List<string> displayNames) && displayNames.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.DisplayName), out List<string> displayNames) && displayNames.Any())
                 {
                     string displayName = displayNames.First().ToUpper();
                     string[] nameParts = displayName.Split(',');
@@ -1595,32 +1642,32 @@ namespace EM.BusinessLogic.Services
                     yield break;
                 }
 
-                if (this.TryGet(filter, nameof(EnvelopeEvent.EventType), out List<string> eventTypes) && eventTypes.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.EventType), out List<string> eventTypes) && eventTypes.Any())
                 {
                     var types = eventTypes.Select(x => _envelopeEventTypeLookup.Value[x.ToUpper()]).ToList();
                     yield return q => types.Contains(q.EventType);
                 }
-                if (this.TryGet(filter, nameof(EnvelopeEvent.MessageType), out List<string> messageTypes) && messageTypes.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.MessageType), out List<string> messageTypes) && messageTypes.Any())
                 {
                     var types = messageTypes.Select(x => _envelopeMessageTypeLookup.Value[x.ToUpper()]).ToList();
                     yield return q => q.MessageType.HasValue && types.Contains(q.MessageType.Value);
                 }
-                if (this.TryGet(filter, nameof(EnvelopeEvent.NotificationQueueId), out List<string> notificationQueueIds) && notificationQueueIds.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.NotificationQueueId), out List<string> notificationQueueIds) && notificationQueueIds.Any())
                 {
                     string id = notificationQueueIds.FirstOrDefault()?.ToUpper();
                     yield return q => q.NotificationQueueId.HasValue && q.NotificationQueueId.Value.ToString().Contains(id);
                 }
-                if (this.TryGet(filter, nameof(EnvelopeEvent.PerformedBy), out List<string> performers) && performers.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.PerformedBy), out List<string> performers) && performers.Any())
                 {
                     string performedBy = performers.FirstOrDefault()?.ToUpper();
                     yield return q => q.PerformedBy != null && q.PerformedBy.ToUpper().Contains(performedBy);
                 }
-                if (this.TryGet(filter, nameof(EnvelopeEvent.EnvelopeRecipientId), out List<string> recipientIds) && recipientIds.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.EnvelopeRecipientId), out List<string> recipientIds) && recipientIds.Any())
                 {
                     string id = recipientIds.FirstOrDefault()?.ToUpper();
                     yield return q => q.EnvelopeRecipientId.HasValue && q.EnvelopeRecipientId.Value.ToString().Contains(id);
                 }
-                if (this.TryGet(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any())
                 {
                     (DateTimeOffset start, DateTimeOffset end) = this.ParseDateFilter(eventDates);
                     yield return q => q.TimeStamp.HasValue && start <= q.TimeStamp.Value && q.TimeStamp.Value <= end;
@@ -1663,7 +1710,7 @@ namespace EM.BusinessLogic.Services
             return q => q.OrderBy(e => e.TimeStamp);
         }
 
-        private bool TryGet(Dictionary<string, List<string>> filter, string property, out List<string> values)
+        private bool TryGetFilterValue(Dictionary<string, List<string>> filter, string property, out List<string> values)
         {
             return filter.TryGetValue(property.FormatCamelCase(), out values);
         }
@@ -1673,32 +1720,22 @@ namespace EM.BusinessLogic.Services
             var data = _documentManagementRepository.GetPackageRecipients(companyId, packageId,
                  1,
                  1,
-                 _equityHolderRecipientValidator,
-                 _equityHolderRecipientValidator,
-                 _companyContactInfoRecipientValidator,
+                 eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
+                 eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
+                 cc => _recipientAuthTypeValidator.Invoke(cc.AuthType, cc.ContactInfo.EmailAddress, cc.ContactInfo.CellPhone),
                  q => q.Where(valid => !valid));
 
             return data.Any();
         }
 
-        private Expression<Func<CompanyContactInfoRecipientQuery, bool>> GetCompanyContactInfoRecipientValidators(Expression<Func<string, bool>> _repoPhoneValidator,
+        private Expression<Func<RecipientAuth, string, string, bool>> GetRecipientAuthTypeValidator(Expression<Func<string, bool>> _repoPhoneValidator,
             Expression<Func<string, bool>> _repoEmailValidator)
         {
-            return cc =>
+            return (auth, email, phone) =>
                // It is sms twofactor with valid phone or not sms two factor
-               (cc.AuthType == RecipientAuth.SmsTwoFactor && _repoPhoneValidator.Invoke(cc.ContactInfo.CellPhone) || cc.AuthType != RecipientAuth.SmsTwoFactor) &&
+               (auth == RecipientAuth.SmsTwoFactor && _repoPhoneValidator.Invoke(phone) || auth != RecipientAuth.SmsTwoFactor) &&
                // Has valid email
-               _repoEmailValidator.Invoke(cc.ContactInfo.EmailAddress);
-        }
-
-        private Expression<Func<EquityHolderRecipientQuery, bool>> GetEquityHolderRecipientValidator(Expression<Func<string, bool>> _repoPhoneValidator,
-            Expression<Func<string, bool>> _repoEmailValidator)
-        {
-            return eqh =>
-                // It is sms twofactor with valid phone or not sms two factor
-                (eqh.AuthType == RecipientAuth.SmsTwoFactor && _repoPhoneValidator.Invoke(eqh.EquityHolder.HomeCellPhone) || eqh.AuthType != RecipientAuth.SmsTwoFactor) &&
-                // Has valid email
-                _repoEmailValidator.Invoke(eqh.EquityHolder.Email); ;
+               (auth != RecipientAuth.None && _repoEmailValidator.Invoke(email));
         }
         #endregion
 
