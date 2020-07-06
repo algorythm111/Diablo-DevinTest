@@ -465,7 +465,9 @@ namespace EM.BusinessLogic.Services
                 return (null, 0);
             }
 
-            Expression<Func<LinkedEquityHolderRecipientQuery, EnvelopeStatus>> statusSelector = this.GetLinkedEquityHolderStatus(companyId, package);
+            Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
+            Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
+            Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
 
             (int filterCount, List<LinkedEquityHolderDtoQuery> equityHoldersLinks) = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
                 s => new LinkedEquityHolderDtoQuery
@@ -485,10 +487,8 @@ namespace EM.BusinessLogic.Services
                     RelationshipToCompany = s.EquityHolder.RelationshipToCompany,
                     Subsidiary = s.EquityHolder.Subsidiary,
                     TerminationDate = s.EquityHolder.TerminationDate,
-                    Status = statusSelector.Invoke(s),
-                    StatusDate = package.PackageType == PackageType.Distribution ?
-                        (package.EffectiveDate > DateTime.Now ? null : package.EffectiveDate) :
-                        s.EnvelopeStatusLastModDateTime
+                    Status = envelopeStatusSelector.Invoke(s, s.EquityHolder, s.CompanyContactQuery),
+                    StatusDate = envelopeStatusDateSelector.Invoke(s)
                 },
                 this.GetlinkedEquityHolderSortAndFilter(filter, sortDto),
                 page,
@@ -545,9 +545,9 @@ namespace EM.BusinessLogic.Services
                 return (null, 0);
             }
 
-            Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
-            Expression<Func<LinkedAwardRecipientQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
-            Expression<Func<LinkedAwardRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
+            Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
+            Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
+            Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
 
             (int filterCount, List<LinkedAwardDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
                 arq => new LinkedAwardDtoQuery
@@ -562,7 +562,7 @@ namespace EM.BusinessLogic.Services
                     AwardDate = arq.AwardQuery.AwardDate,
                     GrantPackageCode = arq.AwardQuery.GrantPackageCode,
                     PlanName = arq.AwardQuery.PlanName,
-                    Status = envelopeStatusSelector.Invoke(arq),
+                    Status = envelopeStatusSelector.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery),
                     StatusDate = envelopeStatusDateSelector.Invoke(arq)
                 },
                 this.GetLinkedAwardSortAndFilter(filters, sortDTO),
@@ -590,50 +590,6 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
-        private Expression<Func<LinkedAwardRecipientQuery, DateTimeOffset?>> GetEnvelopeStatusDateSelector(PackageDtoQuery package)
-        {
-            if (package.PackageType == PackageType.Distribution)
-            {
-                if (package.EffectiveDate == null || package.EffectiveDate >= DateTimeOffset.Now)
-                {
-                    return arq => null;
-                }
-                else
-                {
-                    return arq => package.EffectiveDate;
-                }
-            }
-
-            if (package.PackageType == PackageType.Signature)
-            {
-                return arq => arq.EnvelopeStatusLastModDateTime;
-            }
-
-            throw new NotImplementedException();
-        }
-
-        private Expression<Func<LinkedAwardRecipientQuery, EnvelopeStatus>> GetEnvelopeStatusSelector(PackageDtoQuery package, Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator)
-        {
-            if (package.PackageType == PackageType.Distribution)
-            {
-                return arq => package.EffectiveDate <= DateTimeOffset.Now ? EnvelopeStatus.Released : EnvelopeStatus.Pending;
-            }
-
-            bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(package.CompanyId, (int)package.Id);
-            if (package.PackageType == PackageType.Signature)
-            {
-                return arq => arq.EnvelopeStatus != null ?
-                    arq.EnvelopeStatus.Value :
-                    hasInvalidRecipients ?
-                        EnvelopeStatus.Invalid :
-                        recipValidator.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery) ?
-                            EnvelopeStatus.Pending :
-                            EnvelopeStatus.Invalid;
-            }
-
-            throw new NotImplementedException();
-        }
-
         public ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedAwardDTO> linkedAwards)
         {
             return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedAwards,
@@ -641,7 +597,7 @@ namespace EM.BusinessLogic.Services
                 {
                     string awardType = _awardEnumTranslator.TranslateAwardType(_awardTypeLookup.Value[award.AwardType.ToUpper()]);
 
-                    Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
+                    Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
 
                     //Select information for award
                     var awardLink = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId, arq => new
@@ -660,7 +616,7 @@ namespace EM.BusinessLogic.Services
                         arq.SignOrder,
                         arq.PackageRecipientId,
                         arq.LinkType,
-                        IsValid = recipValidator.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery)
+                        IsValid = recipValidator.Invoke(arq.AuthType, arq.EquityHolder, arq.CompanyContactQuery)
                     },
                         q => q.Where(arq => arq.Id == award.AwardId && arq.AwardType == awardType && arq.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.Id),
                         1, 1).awardLinks.FirstOrDefault();
@@ -690,213 +646,57 @@ namespace EM.BusinessLogic.Services
                 });
         }
 
-        private Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
-        {
-            if (package.PackageType == PackageType.Distribution)
-            {
-                return (l, e, c) => true;
-            }
-
-            if (package.PackageType == PackageType.Signature)
-            {
-                return (l, e, c) => c == null ? l.AuthType == RecipientAuth.Portal : _recipientAuthTypeValidator.Invoke(c.RecipientAuth, e.Email, e.HomeCellPhone);
-            }
-
-            throw new NotImplementedException();
-        }
-
         public ISaveResult ReleaseEquityHolderEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders)
         {
-            var result = new DocumentManagementSaveResult()
-            {
-                CreatedIds = new List<int>(),
-                Errors = new List<string>(),
-                Messages = new List<string>(),
-                RecordsChanged = 0,
-                Warnings = new List<string>()
-            };
-
-            int alreadyReleasedCount = 0;
-            int released = 0;
-            int failedRelease = 0;
-
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-
-            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                eqh => new RecipientQuery()
+            return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedEquityHolders,
+                (package, sel) =>
                 {
-                    AuthType = eqh.AuthType,
-                    RecipientRole = eqh.RecipientRole,
-                    RecipientType = eqh.RecipientType,
-                    Email = eqh.EquityHolder.Email,
-                    Cell = eqh.EquityHolder.HomeCellPhone,
-                    FistName = eqh.EquityHolder.FirstName,
-                    LastName = eqh.EquityHolder.LastName,
-                    RecipientIndex = eqh.RecipientIndex,
-                    SignOrder = eqh.SignOrder,
-                },
-                ccEqh => new RecipientQuery()
-                {
-                    AuthType = ccEqh.AuthType,
-                    RecipientRole = ccEqh.RecipientRole,
-                    RecipientType = ccEqh.RecipientType,
-                    Email = ccEqh.EquityHolder.Email,
-                    Cell = ccEqh.EquityHolder.HomeCellPhone,
-                    FistName = ccEqh.EquityHolder.FirstName,
-                    LastName = ccEqh.EquityHolder.LastName,
-                    RecipientIndex = ccEqh.RecipientIndex,
-                    SignOrder = ccEqh.SignOrder,
-                },
-                ccCi => new RecipientQuery()
-                {
-                    AuthType = ccCi.AuthType,
-                    RecipientRole = ccCi.RecipientRole,
-                    RecipientType = ccCi.RecipientType,
-                    Email = ccCi.ContactInfo.EmailAddress,
-                    Cell = ccCi.ContactInfo.CellPhone,
-                    FistName = ccCi.ContactInfo.FirstName,
-                    LastName = ccCi.ContactInfo.LastName,
-                    RecipientIndex = ccCi.RecipientIndex,
-                    SignOrder = ccCi.SignOrder,
-                },
-                q => q.OrderBy(d => d.RecipientIndex));
-
-            List<Document> packageDocuments = _documentManagementRepository.GetDocuments(companyId, packageId);
-
-            foreach (LinkedEquityHolderEnvelopeDTO linkedEquityHolder in linkedEquityHolders)
-            {
-                // Select information for award
-                var eqhLink = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId, eqh => new
-                {
-                    eqh.AuthType,
-                    eqh.EnvelopeStatus,
-                    eqh.RecipientRole,
-                    eqh.RecipientType,
-                    eqh.EquityHolder.Email,
-                    eqh.EquityHolder.HomeCellPhone,
-                    eqh.EquityHolder.FirstName,
-                    eqh.EquityHolder.LastName,
-                    eqh.RecipientIndex,
-                    eqh.SignOrder,
-                    eqh.PackageRecipientId,
-                    eqh.EquityHolder
-                },
-                    q => q.Where(eqh => eqh.EquityHolder.Id == linkedEquityHolder.EquityHolderId && eqh.EnvelopeStatus != EnvelopeStatus.Voided)
-                        .OrderBy(arq => arq.EquityHolder.Id),
-                    1, 1).envelopes.FirstOrDefault();
-
-                if (eqhLink.EnvelopeStatus != null)
-                {
-                    ++alreadyReleasedCount;
-                    continue;
-                }
-
-                PackageRelease release = _documentManagementRepository.CreateRelease(companyId);
-
-                ISaveResult envResult = _documentManagementRepository.SaveTransaction(() =>
-                {
-                    Envelope envelope = _documentManagementRepository.CreateEnvelope(new Envelope()
-                    {
-                        ExternalId = null,
-                        Id = 0,
-                        PackageId = packageId,
-                        ReleaseId = release.Id,
-                        Status = EnvelopeStatus.Processing,
-                        VendorUrl = null,
-                    }, userId);
-
-                    ISaveResult envelopeEvent = _documentManagementRepository.AddNewEnvelopeEvent(new EnvelopeEvent()
-                    {
-                        CompanyId = companyId,
-                        EnvelopeId = envelope.Id,
-                        EventType = EnvelopeEventType.Created,
-                        IsValid = true,
-                        Message = null,
-                        MessageType = null,
-                        NotificationQueueId = null,
-                        PerformedBy = null,
-                        EnvelopeRecipientId = null,
-                        TimeStamp = DateTimeOffset.Now
-                    }, userId, roleId);
-
-                    foreach (Document doc in packageDocuments)
-                    {
-                        // TODO: Merge documents
-                        EnvelopeDocument newDocument = _documentManagementRepository.CreateEnvelopeDocument(companyId, userId, new EnvelopeDocument()
+                    Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
+                    var link = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                        eqh => new
                         {
-                            DocumentIndex = doc.DocumentIndex,
-                            EnvelopeId = envelope.Id,
-                            ExternalId = null,
-                            Id = 0,
-                            SignedDocId = null
-                        }, doc);
-                    }
+                            eqh.AuthType,
+                            eqh.EnvelopeStatus,
+                            eqh.RecipientRole,
+                            eqh.RecipientType,
+                            eqh.EquityHolder.Email,
+                            eqh.EquityHolder.HomeCellPhone,
+                            eqh.EquityHolder.FirstName,
+                            eqh.EquityHolder.LastName,
+                            eqh.RecipientIndex,
+                            eqh.SignOrder,
+                            eqh.PackageRecipientId,
+                            eqh.EquityHolder,
+                            IsValid = recipValidator.Invoke(eqh.AuthType, eqh.EquityHolder, eqh.CompanyContactQuery)
+                        },
+                        q => q.Where(eqh => eqh.EquityHolder.Id == sel.EquityHolderId && eqh.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.EquityHolder.Id),
+                        1,
+                        1)
+                    .envelopes.FirstOrDefault();
 
-                    EnvelopeRecipient linkRecipient = _documentManagementRepository.CreateEnvelopeRecipient(new EnvelopeRecipient()
-                    {
-                        Email = eqhLink.Email,
-                        EntityId = eqhLink.EquityHolder.Id,
-                        EnvelopeId = envelope.Id,
-                        ExternalId = null,
-                        FirstName = eqhLink.FirstName,
-                        RecipientAuth = eqhLink.AuthType,
-                        Id = 0,
-                        LastName = eqhLink.LastName,
-                        PackageRecipientId = eqhLink.PackageRecipientId,
-                        RecipientIndex = eqhLink.RecipientIndex,
-                        RecipientLinkType = RecipientLinkType.EquityHolder,
-                        RecipientRole = eqhLink.RecipientRole,
-                        RecipientStatus = RecipientStatus.Pending,
-                        RecipientType = eqhLink.RecipientType,
-                        SignOrder = eqhLink.SignOrder,
-                        SmsPhone = eqhLink.HomeCellPhone
-                    });
-
-                    foreach (RecipientQuery recipient in packageRecipients)
-                    {
-                        EnvelopeRecipient envelopeRecipient = _documentManagementRepository.CreateEnvelopeRecipient(new EnvelopeRecipient()
-                        {
-                            Email = recipient.Email,
-                            EntityId = eqhLink.EquityHolder.Id,
-                            EnvelopeId = envelope.Id,
-                            ExternalId = null,
-                            FirstName = recipient.FistName,
-                            RecipientAuth = recipient.AuthType,
-                            Id = 0,
-                            LastName = recipient.LastName,
-                            PackageRecipientId = null,
-                            RecipientIndex = recipient.RecipientIndex,
-                            RecipientLinkType = null,
-                            RecipientRole = recipient.RecipientRole,
-                            RecipientStatus = RecipientStatus.Pending,
-                            RecipientType = recipient.RecipientType,
-                            SignOrder = recipient.SignOrder,
-                            SmsPhone = recipient.Cell
-                        });
-                    }
-
-                    return new List<decimal>(envelope.Id);
+                    return link;
+                },
+                eqhLink => eqhLink.EnvelopeStatus,
+                eqhLink => eqhLink.IsValid,
+                eqhLink => new EnvelopeRecipient()
+                {
+                    Email = eqhLink.Email,
+                    EntityId = eqhLink.EquityHolder.Id,
+                    EnvelopeId = 0,
+                    ExternalId = null,
+                    FirstName = eqhLink.FirstName,
+                    RecipientAuth = eqhLink.AuthType,
+                    Id = 0,
+                    LastName = eqhLink.LastName,
+                    PackageRecipientId = eqhLink.PackageRecipientId,
+                    RecipientIndex = eqhLink.RecipientIndex,
+                    RecipientLinkType = RecipientLinkType.EquityHolder,
+                    RecipientRole = eqhLink.RecipientRole,
+                    RecipientStatus = RecipientStatus.Pending,
+                    RecipientType = eqhLink.RecipientType,
+                    SignOrder = eqhLink.SignOrder,
+                    SmsPhone = eqhLink.HomeCellPhone
                 });
-
-                if (envResult.Successful)
-                {
-                    ++released;
-                }
-                else
-                {
-                    ++failedRelease;
-                }
-                result.CreatedIds.AddRange(envResult.CreatedIds);
-                result.Errors.AddRange(envResult.Errors);
-                result.Messages.AddRange(envResult.Messages);
-                result.RecordsChanged += envResult.RecordsChanged;
-                result.Warnings.AddRange(envResult.Warnings);
-            }
-
-            //  Call doc mngmt library to submit envelope
-            result.Messages.Add($"{released} envelope(s) released, {failedRelease} envelope(s) unable to be released, {alreadyReleasedCount} envelope(s) were already released");
-
-            return result;
         }
 
         private ISaveResult ReleaseEnvelope<T1, T2>(int companyId, int userId, int roleId, int packageId,
@@ -1728,6 +1528,66 @@ namespace EM.BusinessLogic.Services
             return data.Any();
         }
 
+        private Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> GetEnvelopeStatusDateSelector(PackageDtoQuery package)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                if (package.EffectiveDate == null || package.EffectiveDate >= DateTimeOffset.Now)
+                {
+                    return arq => null;
+                }
+                else
+                {
+                    return arq => package.EffectiveDate;
+                }
+            }
+
+            if (package.PackageType == PackageType.Signature)
+            {
+                return arq => arq.EnvelopeStatusLastModDateTime;
+            }
+
+            throw new NotImplementedException();
+        }
+
+        private Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>>
+            GetEnvelopeStatusSelector(PackageDtoQuery package, Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                return (r, e, c) => package.EffectiveDate <= DateTimeOffset.Now ? EnvelopeStatus.Released : EnvelopeStatus.Pending;
+            }
+
+            bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(package.CompanyId, (int)package.Id);
+            if (package.PackageType == PackageType.Signature)
+            {
+                return (r, e, c) => r.EnvelopeStatus != null ?
+                    r.EnvelopeStatus.Value :
+                    hasInvalidRecipients ?
+                        EnvelopeStatus.Invalid :
+                        recipValidator.Invoke(r.AuthType, e, c) ?
+                            EnvelopeStatus.Pending :
+                            EnvelopeStatus.Invalid;
+            }
+
+            throw new NotImplementedException();
+        }
+
+        private Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                return (a, e, c) => true;
+            }
+
+            if (package.PackageType == PackageType.Signature)
+            {
+                return (a, e, c) => c == null ? a == RecipientAuth.Portal : _recipientAuthTypeValidator.Invoke(c.RecipientAuth, e.Email, e.HomeCellPhone);
+            }
+
+            throw new NotImplementedException();
+        }
+
         private Expression<Func<RecipientAuth, string, string, bool>> GetRecipientAuthTypeValidator(Expression<Func<string, bool>> _repoPhoneValidator,
             Expression<Func<string, bool>> _repoEmailValidator)
         {
@@ -1824,11 +1684,6 @@ namespace EM.BusinessLogic.Services
             public string AwardNumber { get; set; }
             public string AwardType { get; set; }
             public string GrantPackageCode { get; set; }
-        }
-
-        private interface IEnvelopeStatusQuery
-        {
-            EnvelopeStatus? EnvelopeStatus { get; set; }
         }
     }
 }

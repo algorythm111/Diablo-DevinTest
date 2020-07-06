@@ -740,7 +740,7 @@ namespace EM.Entities.Repositories
 
                                     join cc in this.context.COMPANY_CONTACT.Where(cc1 => cc1.ID == this.context.COMPANY_CONTACT
                                         .Where(cc2 => cc2.EQUITYHOLDERID == cc1.EQUITYHOLDERID).Max(cc2 => cc2.ID)) on r.prl.EQUITYHOLDERID equals cc.EQUITYHOLDERID into ccGroup
-                                    from cc in ccGroup
+                                    from cc in ccGroup.DefaultIfEmpty()
 
                                     select new LinkedEquityHolderRecipientQuery
                                     {
