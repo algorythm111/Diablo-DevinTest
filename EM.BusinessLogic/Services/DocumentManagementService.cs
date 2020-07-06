@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.Services
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
-        private readonly DocLib.IEnvelopeService _envelopeSerivce;
+        private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IUserManagementRepository _userManagementRepository;
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -90,7 +90,7 @@ namespace EM.BusinessLogic.Services
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
             IUserManagementRepository userManagementRepository,
-            DocLib.IEnvelopeService envelopeService)
+            DocLib.IDocMgmtEnvelopeService envelopeService)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
