@@ -9,8 +9,8 @@ using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Enums;
-using EM.BusinessLogic.FTP.Enums;
 using EM.BusinessLogic.FTP;
+using EM.BusinessLogic.FTP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Common;
 using EM.DTO.Companies;
@@ -34,7 +34,6 @@ namespace EM.Services.Controllers
         ///
         /// </summary>
         /// <param name="companyRepository"></param>
-        /// <param name="seedCapitalRepository"></param>
         public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository)
         {
             _companyRepository = companyRepository;
@@ -70,19 +69,15 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(CompanyOptionsDTO))]
         public HttpResponseMessage GetCompanyOptions(int companyId)
         {
-            if (SessionVars.CompanyID != companyId){
+            if (SessionVars.CompanyID != companyId)
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
-            }
-
             bool hasSeedCapitalSetup = _seedCapitalRepository.GetSeedCapital(companyId).Count > 0;
             int? brokerId = null;
-
-            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor)  {
+            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
+            {
                 brokerId = SessionVars.AdvisorCompanyId;
             }
-            return GetResponse<CompanyOptionsDTO>(() => {
-                return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup, brokerId);
-            });
+            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup,brokerId); });
         }
 
         /// <summary>
@@ -140,6 +135,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
             if (SessionVars.CompanyID != companyDTO.Id) {
+                //var errors = new List<string> { "Company ID mismatch" };
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
@@ -154,11 +150,11 @@ namespace EM.Services.Controllers
                 ? _companyRepository.UpdateCompanyAndBrokerSettings(company, SessionVars.UserID, SessionVars.RoleID)
                 : _companyRepository.Update(company, SessionVars.UserID);
 
-            if (!result.Successful) {
+            if (!result.Successful)
+            {
                 var errors = result.Errors.ToList();
                 return CreateErrorResponse(errors);
             }
-
             var response = Request.CreateResponse(result);
             return response;
         }
