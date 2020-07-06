@@ -1,10 +1,16 @@
-﻿using EM.BusinessLogic.Brokers;
+﻿using System.Linq;
+using EM.BusinessLogic.Brokers;
 using FluentValidation;
 
 namespace EM.BusinessLogic.Companies.Validation
 {
     public class CompanyBrokerSettingsValidator : AbstractValidator<CompanyBrokerSettings>
     {
+        static CompanyBrokerSettingsValidator()
+        {
+            ValidStcBufferAmountValues = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+        }
+
         public CompanyBrokerSettingsValidator()
         {
             RuleFor(x => x.BrokerId).NotNull();
@@ -24,6 +30,15 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x.SupportFixSellAll).NotNull();
             RuleFor(x => x.SupportFixSellRemaining).NotNull();
             RuleFor(x => x.SupportFixSellToCover).NotNull();
+
+            When(x => x.StcBufferAmount.HasValue, () => {
+                RuleFor(cbs => cbs.StcBufferAmount.Value)
+                    .InclusiveBetween(ValidStcBufferAmountValues.Min(), ValidStcBufferAmountValues.Max())
+                    .WithMessage($"Sell to Cover buffer amount must be between {ValidStcBufferAmountValues.Min()} " +
+                                 $"and {ValidStcBufferAmountValues.Max()}");
+            });
         }
+
+        public static int[] ValidStcBufferAmountValues { get; }
     }
 }

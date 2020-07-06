@@ -107,17 +107,19 @@ namespace EM.Entities.Brokers
         public string STOPFIXEXPIRELIMITCANCELORDMSG { get; set; }
 
         [MaxLength(256)]
-        public byte[] FACILITATIONACCOUNTNBR { get; set; } 
+        public byte[] FACILITATIONACCOUNTNBR { get; set; }
 
         [StringLength(1)]
         public string SHAREORDOLLARAMOUNTCODE { get; set; }
 
         [StringLength(1)]
-        public string SUPPORTMINPRICEINCREMENTFLAG { get; set; } 
+        public string SUPPORTMINPRICEINCREMENTFLAG { get; set; }
 
         public decimal? MINPRICEINCREMENT { get; set; }
 
         public string MINPRICEINCREMENTERRORMSG { get; set; }
+
+        public decimal? STCBUFFERAMOUNT { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

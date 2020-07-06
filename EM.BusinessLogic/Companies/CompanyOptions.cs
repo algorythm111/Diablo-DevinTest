@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Companies.Validation;
 using EM.BusinessLogic.Interfaces;
 
 namespace EM.BusinessLogic.Companies
@@ -22,8 +23,8 @@ namespace EM.BusinessLogic.Companies
             CompanyBrokers = new List<CompanyBrokerSettings>();
             PossibleBrokers = new Dictionary<int, string>();
             ExerciseRule = new Dictionary<string, string>();
-            bool HasSeedCapital = false;
             PossibleMinPriceIncrement = new Dictionary< string,string>();
+            StcBufferAmountValues = CompanyBrokerSettingsValidator.ValidStcBufferAmountValues;
         }
 
         //company
@@ -46,5 +47,6 @@ namespace EM.BusinessLogic.Companies
         public Dictionary<string, string> ExerciseRule { get; set; }
         public bool HasSeedCapital { get; set; }
         public Dictionary< string , string> PossibleMinPriceIncrement { get; set; }
+        public int[] StcBufferAmountValues { get; }
     }
 }
