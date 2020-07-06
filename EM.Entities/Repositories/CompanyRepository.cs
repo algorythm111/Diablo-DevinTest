@@ -419,7 +419,8 @@ namespace EM.Entities.Repositories
                 var companies = new List<Company>();
                 foreach (var entity in entities)
                 {
-                    var companyBrokerInterface = context.EMS_COMPANY_BROKER_INTERFACES.AsNoTracking().FirstOrDefault(x => x.COMPANYID == entity.Id);
+                    var companyBrokerInterface = context.EMS_COMPANY_BROKER_INTERFACES.AsNoTracking()
+                        .FirstOrDefault(x => x.COMPANYID == entity.Id);
                     var c = new Company
                     {
                         Id = entity.Id.ToInt(),
@@ -1542,6 +1543,7 @@ namespace EM.Entities.Repositories
 
             return dict;
         }
+
         /// <summary>
         /// Returns a dictionary with all available brokers for the company
         /// </summary>
@@ -1572,6 +1574,7 @@ namespace EM.Entities.Repositories
 #pragma warning restore CS0472 // The result of the expression is always the same since a value of this type is never equal to 'null'
 
         }
+
         /// <summary>
         ///
         /// </summary>
@@ -1591,6 +1594,7 @@ namespace EM.Entities.Repositories
                     }).ToSafeDictionary(x => x.Key, x => x.Value, x => !String.IsNullOrEmpty(x.Value));
             return data;
         }
+
         /// <summary>
         ///
         /// </summary>
@@ -1670,6 +1674,7 @@ namespace EM.Entities.Repositories
                 entity.FACILITATIONACCOUNTNBR = cb.FacilitationAccountNbr;
                 entity.MINPRICEINCREMENT = cb.MinPriceIncrement;
                 entity.MINPRICEINCREMENTERRORMSG = cb.MinPriceIncrementErrorMsg;
+                entity.STCBUFFERAMOUNT = cb.StcBufferAmount;
 
                 UpdateBrokerRelations(entity.COMPANYBROKERID, cb, userId);
                 //UpdateLimitOrder(entity.COMPANYBROKERID, cb);

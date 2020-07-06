@@ -211,7 +211,7 @@ namespace EM.Entities.Repositories
 
         public EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
         {
-            // Get AccountNumber and advisorid from ems_participant_advisor 
+            // Get AccountNumber and advisorid from ems_participant_advisor
             // using brokerid and equityholderid
             var pa1 = new OracleParameter("EQUITYHOLDERID", equityHolderId);
             var pa2 = new OracleParameter("BROKERID", brokerId);
@@ -247,10 +247,10 @@ namespace EM.Entities.Repositories
             });
             return entities.ToList();
         }
-      
+
         private List<CompanyBrokerSettings> QueryCompanyBrokers(int? brokerId = null, int? companyId = null)
         {
-            //setup translator 
+            //setup translator
             var translator = new TierScheduleTypeEnumTranslator();
             string commisssionTierTypeString = translator.TranslateTierScheduleType(TierScheduleType.Commission);
             EMS_TIER_SCHEDULE_TYPE tierType = context.EMS_TIER_SCHEDULE_TYPES.Where(t => t.TIERTYPECODE == commisssionTierTypeString).FirstOrDefault();
@@ -307,6 +307,7 @@ namespace EM.Entities.Repositories
                 Section16BrokerSDS = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 2).Max(rs => rs.CSRFACILITATESSDSEXERCISE),
                 Section16BrokerNonSDS = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 2).Max(rs => rs.CSRFACILITATESNONSDSEXERCISE),
 
+                StcBufferAmmount = b.STCBUFFERAMOUNT
             }).ToList();
 
             var brokers = new List<CompanyBrokerSettings>();
@@ -361,7 +362,8 @@ namespace EM.Entities.Repositories
 
                     LimitPriceChange = GetLimitPriceChange(entity.Id.ToInt()),
                     BrokerFees = GetTransactionFees(entity.Id.ToDecimal()),
-                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(entity.Id.ToInt(), tierType.TIERTYPEID.ToInt())
+                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(entity.Id.ToInt(), tierType.TIERTYPEID.ToInt()),
+                    StcBufferAmount = entity.StcBufferAmmount.HasValue ? (int?)entity.StcBufferAmmount.ToInt() : null
                 };
                 brokers.Add(broker);
             }
@@ -417,7 +419,7 @@ namespace EM.Entities.Repositories
 
         private decimal GetBrokerTierIncrementCounter(decimal companyBrokerId)
         {
-            //setup translator 
+            //setup translator
             ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
 
             //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_incr_counter into diablo
@@ -428,7 +430,7 @@ namespace EM.Entities.Repositories
             if(companyBroker.COMMISSIONBASIS == commissionBasisPerShareString)
             {
                 //for shares
-                return 1; 
+                return 1;
             }
             return incrCounter;
         }
@@ -437,8 +439,8 @@ namespace EM.Entities.Repositories
         {
             var entities = (from bf in context.EMS_BROKER_FEES
                           join cbf in context.EMS_COMPANY_BROKER_FEES
-                                on new { bi = bf.BROKERFEEID, cb = companyBrokerId ?? 0} 
-                                equals new { bi = (decimal)cbf.BROKERFEEID, cb = cbf.COMPANYBROKERID} 
+                                on new { bi = bf.BROKERFEEID, cb = companyBrokerId ?? 0}
+                                equals new { bi = (decimal)cbf.BROKERFEEID, cb = cbf.COMPANYBROKERID}
                                 into temp
                           from cbf in temp.DefaultIfEmpty()
                         select new {
@@ -473,8 +475,8 @@ namespace EM.Entities.Repositories
         {
             var entity = (from lct in context.EMS_LIMIT_ORDER_CHANGE_TYPES
                           join lc in context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD
-                                on new { lt = lct.LIMITORDERCHANGETYPEID, cb = companyBrokerId } 
-                                equals new { lt = lc.LIMITORDERCHANGETYPEID, cb = (int)lc.COMPANYBROKERID } 
+                                on new { lt = lct.LIMITORDERCHANGETYPEID, cb = companyBrokerId }
+                                equals new { lt = lc.LIMITORDERCHANGETYPEID, cb = (int)lc.COMPANYBROKERID }
                                 into temp
                           from lc in temp.DefaultIfEmpty()
                           select new
