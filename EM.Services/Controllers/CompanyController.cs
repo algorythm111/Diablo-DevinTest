@@ -1,38 +1,27 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IO;
+using System.Configuration;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.Web.Http.Results;
 using AutoMapper;
-using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.FTP;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.FTP.Enums;
+using EM.BusinessLogic.FTP;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.Brokers;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Utilities.Extensions;
-using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.Identity;
-using System.Web;
-using System.Configuration;
-using EM.BusinessLogic.Brokers;
-using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// 
+    ///
     /// </summary>
     [RoutePrefix("company")]
     public class CompanyController : BaseController
@@ -42,9 +31,10 @@ namespace EM.Services.Controllers
         private readonly ISeedCapitalRepository _seedCapitalRepository;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyRepository"></param>
+        /// <param name="seedCapitalRepository"></param>
         public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository)
         {
             _companyRepository = companyRepository;
@@ -52,7 +42,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -71,7 +61,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -80,19 +70,23 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(CompanyOptionsDTO))]
         public HttpResponseMessage GetCompanyOptions(int companyId)
         {
-            if (SessionVars.CompanyID != companyId)
+            if (SessionVars.CompanyID != companyId){
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
+
             bool hasSeedCapitalSetup = _seedCapitalRepository.GetSeedCapital(companyId).Count > 0;
             int? brokerId = null;
-            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
-            {
+
+            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor)  {
                 brokerId = SessionVars.AdvisorCompanyId;
             }
-            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup,brokerId); });
+            return GetResponse<CompanyOptionsDTO>(() => {
+                return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup, brokerId);
+            });
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyDTO"></param>
         /// <returns></returns>
@@ -133,7 +127,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyDTO"></param>
         /// <returns></returns>
@@ -146,32 +140,31 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
             if (SessionVars.CompanyID != companyDTO.Id) {
-                //var errors = new List<string> { "Company ID mismatch" };
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
-                var company = Mapper.Map<Company>(companyDTO);
-                var validationResult = company.Validate();
-                if (!validationResult.IsValid) {
-                    var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-                    return CreateErrorResponse(errors);
-                }
+            var company = Mapper.Map<Company>(companyDTO);
+            var validationResult = company.Validate();
+            if (!validationResult.IsValid) {
+                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                return CreateErrorResponse(errors);
+            }
 
             var result = SessionVars.RoleID == (int)RoleEnum.NewAdvisor
                 ? _companyRepository.UpdateCompanyAndBrokerSettings(company, SessionVars.UserID, SessionVars.RoleID)
                 : _companyRepository.Update(company, SessionVars.UserID);
 
-            if (!result.Successful)
-            {
+            if (!result.Successful) {
                 var errors = result.Errors.ToList();
                 return CreateErrorResponse(errors);
             }
+
             var response = Request.CreateResponse(result);
             return response;
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="ftpProfile"></param>
         /// <returns></returns>
@@ -208,7 +201,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -241,7 +234,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -259,7 +252,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
