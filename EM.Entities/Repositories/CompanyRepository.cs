@@ -869,7 +869,7 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.PPT_PRT_SHOWLONGSHARES = company.ParticipantPortalConfiguration.PortfolioPageSettings.ShowLongShares ? "Y" : "N";
-                
+
                 companyExtendedSaveResult.RecordsChanged = context.SaveChanges();
             } catch (Exception exception) {
                 companyExtendedSaveResult.Errors.Add("Database error during company extended settings update operation");
@@ -895,7 +895,7 @@ namespace EM.Entities.Repositories
 
         private decimal GetBrokerTierIncrementCounter(string commissionBasis)
         {
-            //setup translator 
+            //setup translator
             ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
 
             //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_incr_counter into diablo
@@ -1186,6 +1186,7 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
                 entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChargeForSameDaySale ? "Y" : "N";
                 entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
+                entity.STCBUFFERAMOUNT = companyBrokerSettings.StcBufferAmount;
 
                 var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
                 if(brokercompanyfeeEntity != null)
@@ -1471,7 +1472,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Returns list of states with string abbreviation as key. 
+        /// Returns list of states with string abbreviation as key.
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -1508,7 +1509,7 @@ namespace EM.Entities.Repositories
             return data;
         }
         /// <summary>
-        /// Returns a dictionary of currency and country codes 
+        /// Returns a dictionary of currency and country codes
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -1572,7 +1573,7 @@ namespace EM.Entities.Repositories
 
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="category"></param>
         /// <param name="useValue"></param>
@@ -1591,7 +1592,7 @@ namespace EM.Entities.Repositories
             return data;
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="category"></param>
         /// <param name="useValue"></param>
@@ -1614,7 +1615,7 @@ namespace EM.Entities.Repositories
         #region company object methods
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="company"></param>
         /// <param name="userId"></param>
@@ -1685,7 +1686,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyBrokerId"></param>
         /// <param name="companyBroker"></param>
@@ -1702,7 +1703,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyBrokerId"></param>
         /// <param name="companyBroker"></param>
@@ -1853,13 +1854,13 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Creates or updates Grant/Participant user defined labels 
+        /// Creates or updates Grant/Participant user defined labels
         /// </summary>
         /// <param name="company"></param>
         /// <param name="createNew"></param>
         private void UpdateUserDefinedLabels(Company company, bool createNew)
         {
-            // Removed the records then adds it back with new or updated value 
+            // Removed the records then adds it back with new or updated value
             context.EMS_WEB_SITE_OBJECT_CTLS.RemoveRange(
                 context.EMS_WEB_SITE_OBJECT_CTLS.Where(x => x.EMS_WEB_SITE_OBJECT.COMPANYID == company.Id
                         && (x.EMS_WEB_SITE_OBJECT.OBJECTGROUP.Equals("ems_optionee_user_codes") || x.EMS_WEB_SITE_OBJECT.OBJECTGROUP.Equals("ems_award_grant_codes"))
@@ -2093,7 +2094,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_PIU_UNVESTED = npo.PCWPiuUnvested ? "Y" : "N";
             entity.PPT_PCW_PIU_REPURCHASED = npo.PCWPiuRepurchased ? "Y" : "N";
 
-            // Other Settings 
+            // Other Settings
             var os = company.ParticipantPortalConfiguration.OtherSettings;
             entity.PPT_RSTAX_ELECT_WIZ = os.ShowRSTaxElectionWizard ? "Y" : "N";
             entity.EMPEXERCISEMESSAGE = os.PaymentInstructionsForEmployeeExercise;
@@ -2129,7 +2130,7 @@ namespace EM.Entities.Repositories
             entity.PPT_TAB_ESPP = ts.ESPPTabText;
             entity.PPT_TAB_DOCUMENTS = ts.DocumentsTabText;
 
-            // Statements Settings 
+            // Statements Settings
             var ss = company.ParticipantPortalConfiguration.StatementsSettings;
             entity.PPT_REPORT_ENABLE_DATE_RANGE = ss.ShowCustomDatesForStatements ? "Y" : "N";
             entity.PPT_RPT_PORTFOLIOSTATEMENT = ss.ShowPortfolioStatement ? "Y" : "N";
@@ -2409,7 +2410,7 @@ namespace EM.Entities.Repositories
                 EnableGrantAcceptance = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
-        /// <summary> 
+        /// <summary>
         /// Receives an anonymous type entity and builds up a new Tab Settings
         /// </summary>
         /// <param name="entity"></param>
