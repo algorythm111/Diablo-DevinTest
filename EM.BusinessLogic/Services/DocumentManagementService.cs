@@ -1542,12 +1542,7 @@ namespace EM.BusinessLogic.Services
                 }
             }
 
-            if (package.PackageType == PackageType.Signature)
-            {
                 return arq => arq.EnvelopeStatusLastModDateTime;
-            }
-
-            throw new NotImplementedException();
         }
 
         private Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>>
@@ -1559,18 +1554,13 @@ namespace EM.BusinessLogic.Services
             }
 
             bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(package.CompanyId, (int)package.Id);
-            if (package.PackageType == PackageType.Signature)
-            {
-                return (r, e, c) => r.EnvelopeStatus != null ?
-                    r.EnvelopeStatus.Value :
-                    hasInvalidRecipients ?
-                        EnvelopeStatus.Invalid :
-                        recipValidator.Invoke(r.AuthType, e, c) ?
-                            EnvelopeStatus.Pending :
-                            EnvelopeStatus.Invalid;
-            }
-
-            throw new NotImplementedException();
+            return (r, e, c) => r.EnvelopeStatus != null ?
+                r.EnvelopeStatus.Value :
+                hasInvalidRecipients ?
+                    EnvelopeStatus.Invalid :
+                    recipValidator.Invoke(r.AuthType, e, c) ?
+                        EnvelopeStatus.Pending :
+                        EnvelopeStatus.Invalid;
         }
 
         private Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
@@ -1580,12 +1570,7 @@ namespace EM.BusinessLogic.Services
                 return (a, e, c) => true;
             }
 
-            if (package.PackageType == PackageType.Signature)
-            {
-                return (a, e, c) => c == null ? a == RecipientAuth.Portal : _recipientAuthTypeValidator.Invoke(c.RecipientAuth, e.Email, e.HomeCellPhone);
-            }
-
-            throw new NotImplementedException();
+            return (a, e, c) => c == null ? a == RecipientAuth.Portal : _recipientAuthTypeValidator.Invoke(c.RecipientAuth, e.Email, e.HomeCellPhone);
         }
 
         private Expression<Func<RecipientAuth, string, string, bool>> GetRecipientAuthTypeValidator(Expression<Func<string, bool>> _repoPhoneValidator,
@@ -1595,7 +1580,7 @@ namespace EM.BusinessLogic.Services
                // It is sms twofactor with valid phone or not sms two factor
                (auth == RecipientAuth.SmsTwoFactor && _repoPhoneValidator.Invoke(phone) || auth != RecipientAuth.SmsTwoFactor) &&
                // Has valid email
-               (auth != RecipientAuth.None && _repoEmailValidator.Invoke(email));
+               _repoEmailValidator.Invoke(email);
         }
         #endregion
 
