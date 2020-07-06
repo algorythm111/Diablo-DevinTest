@@ -18,6 +18,7 @@ using EM.DTO.Documents;
 using EM.Entities.Helpers;
 using EM.Entities.Reports;
 using EM.Tests.Helpers;
+using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentAssertions;
 using Newtonsoft.Json;
@@ -2690,14 +2691,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
-                documentManagementRepository.CreateRegexExpression(@"^\d{10,14}$")
-                    .Returns(phone => Regex.IsMatch(phone, @"^\d{10,14}$"));
-                documentManagementRepository.CreateRegexExpression("^.*@.*$")
-                    .Returns(phone => Regex.IsMatch(phone, "^.*@.*$"));
-
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
 
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
@@ -2824,12 +2825,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
 
-                documentManagementRepository.CreateRegexExpression(@"^\d{10,14}$")
-                    .Returns(s => phoneValid);
-                documentManagementRepository.CreateRegexExpression("^.*@.*$")
-                    .Returns(s => emailValid);
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
@@ -4018,13 +4021,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
-                documentManagementRepository.CreateRegexExpression(@"^\d{10,14}$")
-                    .Returns(phone => Regex.IsMatch(phone, @"^\d{10,14}$"));
-                documentManagementRepository.CreateRegexExpression("^.*@.*$")
-                    .Returns(phone => Regex.IsMatch(phone, "^.*@.*$"));
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
 
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
@@ -4153,12 +4157,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
 
-                documentManagementRepository.CreateRegexExpression(@"^\d{10,14}$")
-                    .Returns(s => phoneValid);
-                documentManagementRepository.CreateRegexExpression("^.*@.*$")
-                    .Returns(s => emailValid);
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
@@ -4546,7 +4552,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
             IAwardEnumTranslator awardEnumTranslator = null,
             IUserManagementRepository userManagementRepository = null,
-            IEnvelopeService envelopeService = null)
+            IEnvelopeService envelopeService = null,
+            IPersistenceHelper persistenceHelper = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -4562,7 +4569,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 equityHolderEnumTranslator,
                 awardEnumTranslator,
                 userManagementRepository,
-                envelopeService);
+                envelopeService,
+                persistenceHelper);
         }
 
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)

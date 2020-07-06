@@ -885,6 +885,7 @@
     <Compile Include="PartnerIntegration\PARTINT_NOTIFICATION.cs" />
     <Compile Include="PartnerIntegration\PARTINT_DICTIONARY_KEY.cs" />
     <Compile Include="PartnerIntegration\PARTINT_PARTNER.cs" />
+    <Compile Include="PersistenceHelper.cs" />
     <Compile Include="Plans\BS__EMS_PLAN_RESERVE_SHARES.cs" />
     <Compile Include="Plans\BS__EMS_RESTRICTION_EXEMPTED.cs" />
     <Compile Include="Plans\BS__EMS_STK_OPT_PLAN_PROVISION.cs" />

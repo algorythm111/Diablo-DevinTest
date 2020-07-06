@@ -822,7 +822,7 @@ namespace EM.Entities.Functions
         /// <param name="search_pattern"></param>
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_REGEXP_INSTR")]
-        public static decimal F_REGEXP_INSTR(string source_string, string search_pattern)
+        public static decimal? F_REGEXP_INSTR(string source_string, string search_pattern)
         {
             throw new NotSupportedException();
         }

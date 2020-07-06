@@ -536,6 +536,7 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IPersistenceHelper.cs" />
     <Compile Include="Interfaces\Translators\IAwardEnumTranslator.cs" />
     <Compile Include="Interfaces\Translators\IEquityHolderEnumTranslator.cs" />
     <Compile Include="Logging\ILog.cs" />

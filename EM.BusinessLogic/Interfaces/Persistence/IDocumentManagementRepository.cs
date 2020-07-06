@@ -78,6 +78,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
         List<Document> GetDocuments(int companyId, int packageId);
-        Expression<Func<string, bool>> CreateRegexExpression(string pattern);
     }
 }

@@ -338,6 +338,7 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>

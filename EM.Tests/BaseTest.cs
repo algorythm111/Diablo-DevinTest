@@ -135,6 +135,7 @@ namespace EM.Tests
         public ISecurityCertificatePackageCreateValidator SecurityCertificatePackageCreateValidator => _scope.ServiceProvider.GetService<ISecurityCertificatePackageCreateValidator>();
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _scope.ServiceProvider.GetService<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _scope.ServiceProvider.GetService<ISignaturePackageCreateValidator>();
+        public IPersistenceHelper PersistenceHelper => _scope.ServiceProvider.GetService<IPersistenceHelper>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -273,6 +274,7 @@ namespace EM.Tests
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
+            collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 

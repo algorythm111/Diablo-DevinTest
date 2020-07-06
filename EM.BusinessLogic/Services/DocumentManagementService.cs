@@ -84,7 +84,8 @@ namespace EM.BusinessLogic.Services
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
             IUserManagementRepository userManagementRepository,
-            DocLib.IEnvelopeService envelopeService)
+            DocLib.IEnvelopeService envelopeService,
+            IPersistenceHelper persistenceHelper)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -110,8 +111,8 @@ namespace EM.BusinessLogic.Services
             _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
 
-            _repoPhoneValidator = _documentManagementRepository.CreateRegexExpression(@"^\d{10,14}$");
-            _repoEmailValidator = _documentManagementRepository.CreateRegexExpression("^.*@.*$");
+            _repoPhoneValidator = persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern);
+            _repoEmailValidator = persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern);
             _recipientAuthTypeValidator = this.GetRecipientAuthTypeValidator(_repoPhoneValidator, _repoEmailValidator);
         }
 
@@ -1542,7 +1543,7 @@ namespace EM.BusinessLogic.Services
                 }
             }
 
-                return arq => arq.EnvelopeStatusLastModDateTime;
+            return arq => arq.EnvelopeStatusLastModDateTime;
         }
 
         private Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>>
