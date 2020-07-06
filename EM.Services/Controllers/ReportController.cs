@@ -589,7 +589,7 @@ namespace EM.Services.Controllers
                         dto.JobStatus = "Building report data...";
                         break;
                     case "D":
-                        dto.JobStatus = "Canceled Report Run.";
+                        dto.JobStatus = "Canceled Report Request.";
                         break;
                     case "C":
                         dto.JobStatus = "Completed without errors";

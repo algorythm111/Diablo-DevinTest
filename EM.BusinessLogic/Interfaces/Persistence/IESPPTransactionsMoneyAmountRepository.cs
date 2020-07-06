@@ -10,8 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPTransactionsMoneyAmount> GetTransactionsAmounts(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = true);
 
-        ISaveResult ExportAllPartTransactions(int companyId);
-
         int CountTransactions(int companyId,  Dictionary<string, List<string>> filters = null);
 
     }

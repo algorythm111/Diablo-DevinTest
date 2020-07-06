@@ -129,20 +129,6 @@
                 });
         };
 
-        vm.exportAll = function () {
-            var promise = vm.transactionSvc.ExportAllLongShares();
-            promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = "downloadAll.csv";
-                    var contentType = headers["content-type"];
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
-                    return;
-                }
-            });
-        }
-
         vm.setRefreshAfterDelFn = function (directiveFn) {
             vm.callingDataPagerDirFn = directiveFn;
         };
@@ -163,11 +149,6 @@
                 displayName: "Delete Selected",
                 action: vm.deleteSelected,
                 disabled: true,
-                safeForReadOnly: false
-            },
-            {
-                displayName: "Export All",
-                action: vm.exportAll,
                 safeForReadOnly: false
             }
         ];

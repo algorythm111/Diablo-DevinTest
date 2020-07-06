@@ -792,30 +792,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Export All Dispositions
-        /// </summary>
-        /// <param></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("dispositions/ExportAllDispositions")]
-        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
-        [SkipReadOnlyCheck]
-        public HttpResponseMessage ExportAllDispositions()
-        {
-            var runReport =
-                _dispositionsRepository.ExportAllDispositions(SessionVars.CompanyID) as ReportResult;
-            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
-            var result = new HttpResponseMessage(HttpStatusCode.OK);
-            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
-            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
-            {
-                FileName = "download.csv"
-            };
-            return result;
-        }
-
-        /// <summary>
         /// Get disposition details
         /// </summary>
         /// <param name="dispositionId"></param>
@@ -1785,55 +1761,7 @@ namespace EM.Services.Controllers
             }
             return CreateResponseFromResult(result);
         }
-        /// <summary>
-        /// Export All Enrollments
-        /// </summary>
-        /// <param name="offeringPeriodId"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("offeringperiods/{offeringPeriodId:int}/ExportAllEnrollments")]
-        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
-        [SkipReadOnlyCheck]
-        public HttpResponseMessage ExportAllEnrollments(int offeringPeriodId)
-        {
-            var runReport =
-                _esppOfferingPeriodsRepository.ExportAllEnrollments(SessionVars.CompanyID, offeringPeriodId) as ReportResult;
-            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
 
-            var result = new HttpResponseMessage(HttpStatusCode.OK);
-            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
-            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
-            {
-                FileName = "download.csv"
-            };
-            return result;
-        }
-        /// <summary>
-        /// Export All Purchases
-        /// </summary>
-        /// <param name="purchasePeriodId"></param>
-        /// <param name="includetemptable"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("offeringperiods/ExportAllPurchases/{purchasePeriodId:int}")]
-        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
-        [SkipReadOnlyCheck]
-        public HttpResponseMessage ExportAllPurchases(int purchasePeriodId, int includetemptable)
-        {
-            var runReport =
-                _esppOfferingPeriodsRepository.ExportAllPurchases(SessionVars.CompanyID, purchasePeriodId, includetemptable) as ReportResult;
-            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
-
-            var result = new HttpResponseMessage(HttpStatusCode.OK);
-            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
-            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
-            {
-                FileName = "download.csv"
-            };
-            return result;
-        }
         /// <summary>
         /// Delete an enrollment
         /// </summary>
@@ -2711,30 +2639,6 @@ namespace EM.Services.Controllers
         #endregion
 
         /// <summary>
-        /// Export All Participant Transactions
-        /// </summary>
-        /// <param></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("ExportAllPartTransactions")]
-        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
-        [SkipReadOnlyCheck]
-        public HttpResponseMessage ExportAllPartTransactions()
-        {
-            var runReport =
-                _esppTransactionsMoneyAmountRepository.ExportAllPartTransactions(SessionVars.CompanyID) as ReportResult;
-            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
-            var result = new HttpResponseMessage(HttpStatusCode.OK);
-            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
-            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
-            {
-                FileName = "download.csv"
-            };
-            return result;
-        }
-
-        /// <summary>
         /// Get Enrollments
         /// </summary>
         /// <param name="pageNum">Page number for paging</param>
@@ -2762,30 +2666,6 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
 
-        }
-
-        /// <summary>
-        /// Export All Enrollments
-        /// </summary>
-        /// <param></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("ExportAllEnrollmentList")]
-        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
-        [SkipReadOnlyCheck]
-        public HttpResponseMessage ExportAllEnrollmentList()
-        {
-            var runReport =
-                _esppOfferingPeriodsRepository.ExportAllEnrollmentList(SessionVars.CompanyID) as ReportResult;
-            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
-            var result = new HttpResponseMessage(HttpStatusCode.OK);
-            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
-            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
-            {
-                FileName = "download.csv"
-            };
-            return result;
         }
 
         /// <summary>

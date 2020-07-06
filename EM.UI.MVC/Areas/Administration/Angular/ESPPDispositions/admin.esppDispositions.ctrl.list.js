@@ -126,30 +126,11 @@
                 action: me.showParticipantId,
                 hide: me.eqhCodeVisible,
                 disabled: true
-            },
-            {
-                displayName: "EXPORT ALL",
-                action: exportAll
             }
         ];
 
         // the grid will use this url and track on the "id" property of the row entity on the end to get to a detail page
         me.detailRelativeUrl = '/em/Administration/EsppDispositions/Detail/';
-
-        //export All Dispositions
-        function exportAll() {
-            var promise = me.esppDispositionService.ExportAllDispositions();
-            promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = "downloadAll.csv";
-                    var contentType = headers["content-type"];
-                    me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
-                    return;
-                }
-            });
-        }
 
         // Data load
         //var dataPromise = me.esppDispositionService.getEsppDispositions();

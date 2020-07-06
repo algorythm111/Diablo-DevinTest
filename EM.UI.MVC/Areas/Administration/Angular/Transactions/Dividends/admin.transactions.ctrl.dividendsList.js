@@ -130,10 +130,10 @@
             return function(pageSize, pageNum, asOfDate, filters, sort, loadAll) {
                 var listPromise = $q.defer();
                 if (angular.isUndefined(asOfDate)) {
-                    if (angular.isUndefined(me.dataAsOfDate)) {
+                    if (angular.isUndefined(vm.dataAsOfDate)) {
                         asOfDate = new Date();
                     } else {
-                        asOfDate = me.dataAsOfDate;
+                        asOfDate = vm.dataAsOfDate;
                     }
                 }
                 if (angular.isUndefined(filters)) {
