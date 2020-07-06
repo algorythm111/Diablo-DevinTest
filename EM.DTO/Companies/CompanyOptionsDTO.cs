@@ -44,6 +44,6 @@ namespace EM.DTO.Companies
         public Dictionary<string, string> ExerciseRule { get; set; }
         public bool HasSeedCapital { get; set; }
         public Dictionary<string, string> PossibleMinPriceIncrement { get; set; }
-
+        public int[] StcBufferAmountValues { get; set; }
     }
 }

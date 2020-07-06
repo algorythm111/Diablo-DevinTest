@@ -1,4 +1,5 @@
 ﻿using Certent.EM.DocumentManagement.Abstractions;
+using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
@@ -351,21 +352,21 @@ namespace EM.Services
             //Document Management Library (for vendor interaction)
             collection.AddScoped(isp =>
             {
-                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("ESignGenieClientOptions").Get<ESignGenieClientOptions>());
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtProviderClientOptions").Get<DocMgmtProviderClientOptions>());
             });
             collection.AddScoped(isp =>
             {
-                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("EnvelopeServiceOptions").Get<EnvelopeServiceOptions>());
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
             collection.AddMemoryCache();
-            collection.AddHttpClient<IESignGenieClient, ESignGenieClient>()
+            collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
                 {
                     TimeSpan.FromSeconds(2),
                     TimeSpan.FromSeconds(4),
                     TimeSpan.FromSeconds(8)
                 }));
-            collection.AddScoped<IEnvelopeService, EnvelopeService>();
+            collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

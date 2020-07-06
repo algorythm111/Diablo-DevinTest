@@ -4552,7 +4552,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
             IAwardEnumTranslator awardEnumTranslator = null,
             IUserManagementRepository userManagementRepository = null,
-            IEnvelopeService envelopeService = null,
+            IDocMgmtEnvelopeService envelopeService = null,
             IPersistenceHelper persistenceHelper = null)
         {
             return new DocumentManagementService(

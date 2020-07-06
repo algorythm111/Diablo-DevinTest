@@ -179,10 +179,6 @@
                 action: vm.showParticipantId,
                 hide: vm.eqhCodeVisible,
                 disabled: true
-            },
-            {
-                displayName: "EXPORT ALL",
-                action: exportAll
             }
         ];
         vm.spinner.active = true;
@@ -228,25 +224,6 @@
         vm.save = function () {
 
         };
-
-        //export All Purchases
-        function exportAll() {
-            var includetemptable = 0;
-            if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.previewPurchase != null) {
-                includetemptable = 1;
-            }
-            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId, includetemptable);
-            promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = "downloadAll.csv";
-                    var contentType = headers["content-type"];
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
-                    return;
-                }
-            });
-        }
 
         function getDataPager() {
             return function (pageSize, pageNum, asOfDate, filters, sort) {

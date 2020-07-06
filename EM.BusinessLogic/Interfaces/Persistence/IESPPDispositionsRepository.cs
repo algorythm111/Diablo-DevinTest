@@ -15,7 +15,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveEsppDisposition(int userId, ESPPDisposition disposition);
         ISaveResult SaveEsppDispositionNoTransaction(int userId, ESPPDisposition disposition);
         ISaveResult DeleteEsppDisposition(int esppDispositionId);
-        ISaveResult ExportAllDispositions(int companyId);
         List<ESPPDispositionPurchaseLot> GetPurchaseLots(int companyId, decimal eqhId, DateTime dispositionDt, int? dispositionId);
         ISaveResult UpdateDispositionPurchaseLot(int userId, ESPPDispositionPurchaseLot dispPurchLot);
         ISaveResult PersistEmployeeTransaction(int userId, ESPPDispositionPurchaseLot dispPurchLot, bool createNew);

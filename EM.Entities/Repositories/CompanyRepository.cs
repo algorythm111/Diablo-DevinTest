@@ -225,6 +225,7 @@ namespace EM.Entities.Repositories
                     OtherSettings = new OtherSettings()
                     {
                         EnableCashDivVisibility = string.Equals(raw.PPT_ENBL_CASHDIV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ApplyMaxPerfFactorToEarnableShares = string.Equals(raw.PPT_APPLY_MAXPERFFACTOR ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnableExerciseVisibility = string.Equals(raw.PPT_ENBL_EXER ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnablePublicCompanyExerciseWizard = string.Equals(raw.PPT_ENBL_EXER_FIXORDERS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PaymentInstructionsForEmployeeExercise = raw.EMPEXERCISEMESSAGE,
@@ -418,7 +419,8 @@ namespace EM.Entities.Repositories
                 var companies = new List<Company>();
                 foreach (var entity in entities)
                 {
-                    var companyBrokerInterface = context.EMS_COMPANY_BROKER_INTERFACES.AsNoTracking().FirstOrDefault(x => x.COMPANYID == entity.Id);
+                    var companyBrokerInterface = context.EMS_COMPANY_BROKER_INTERFACES.AsNoTracking()
+                        .FirstOrDefault(x => x.COMPANYID == entity.Id);
                     var c = new Company
                     {
                         Id = entity.Id.ToInt(),
@@ -868,7 +870,7 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.PPT_PRT_SHOWLONGSHARES = company.ParticipantPortalConfiguration.PortfolioPageSettings.ShowLongShares ? "Y" : "N";
-                
+
                 companyExtendedSaveResult.RecordsChanged = context.SaveChanges();
             } catch (Exception exception) {
                 companyExtendedSaveResult.Errors.Add("Database error during company extended settings update operation");
@@ -894,7 +896,7 @@ namespace EM.Entities.Repositories
 
         private decimal GetBrokerTierIncrementCounter(string commissionBasis)
         {
-            //setup translator 
+            //setup translator
             ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
 
             //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_incr_counter into diablo
@@ -1185,6 +1187,7 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
                 entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChargeForSameDaySale ? "Y" : "N";
                 entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
+                entity.STCBUFFERAMOUNT = companyBrokerSettings.StcBufferAmount;
 
                 var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
                 if(brokercompanyfeeEntity != null)
@@ -1470,7 +1473,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Returns list of states with string abbreviation as key. 
+        /// Returns list of states with string abbreviation as key.
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -1507,7 +1510,7 @@ namespace EM.Entities.Repositories
             return data;
         }
         /// <summary>
-        /// Returns a dictionary of currency and country codes 
+        /// Returns a dictionary of currency and country codes
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -1540,6 +1543,7 @@ namespace EM.Entities.Repositories
 
             return dict;
         }
+
         /// <summary>
         /// Returns a dictionary with all available brokers for the company
         /// </summary>
@@ -1570,8 +1574,9 @@ namespace EM.Entities.Repositories
 #pragma warning restore CS0472 // The result of the expression is always the same since a value of this type is never equal to 'null'
 
         }
+
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="category"></param>
         /// <param name="useValue"></param>
@@ -1589,8 +1594,9 @@ namespace EM.Entities.Repositories
                     }).ToSafeDictionary(x => x.Key, x => x.Value, x => !String.IsNullOrEmpty(x.Value));
             return data;
         }
+
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="category"></param>
         /// <param name="useValue"></param>
@@ -1613,7 +1619,7 @@ namespace EM.Entities.Repositories
         #region company object methods
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="company"></param>
         /// <param name="userId"></param>
@@ -1668,6 +1674,7 @@ namespace EM.Entities.Repositories
                 entity.FACILITATIONACCOUNTNBR = cb.FacilitationAccountNbr;
                 entity.MINPRICEINCREMENT = cb.MinPriceIncrement;
                 entity.MINPRICEINCREMENTERRORMSG = cb.MinPriceIncrementErrorMsg;
+                entity.STCBUFFERAMOUNT = cb.StcBufferAmount;
 
                 UpdateBrokerRelations(entity.COMPANYBROKERID, cb, userId);
                 //UpdateLimitOrder(entity.COMPANYBROKERID, cb);
@@ -1684,7 +1691,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyBrokerId"></param>
         /// <param name="companyBroker"></param>
@@ -1701,7 +1708,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyBrokerId"></param>
         /// <param name="companyBroker"></param>
@@ -1852,13 +1859,13 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Creates or updates Grant/Participant user defined labels 
+        /// Creates or updates Grant/Participant user defined labels
         /// </summary>
         /// <param name="company"></param>
         /// <param name="createNew"></param>
         private void UpdateUserDefinedLabels(Company company, bool createNew)
         {
-            // Removed the records then adds it back with new or updated value 
+            // Removed the records then adds it back with new or updated value
             context.EMS_WEB_SITE_OBJECT_CTLS.RemoveRange(
                 context.EMS_WEB_SITE_OBJECT_CTLS.Where(x => x.EMS_WEB_SITE_OBJECT.COMPANYID == company.Id
                         && (x.EMS_WEB_SITE_OBJECT.OBJECTGROUP.Equals("ems_optionee_user_codes") || x.EMS_WEB_SITE_OBJECT.OBJECTGROUP.Equals("ems_award_grant_codes"))
@@ -2087,14 +2094,19 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_WARRANTS = npo.PCWWarrants ? "Y" : "N";
             entity.PPT_PCW_NET_SHARES = npo.PCWNetShares ? "Y" : "N";
             entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWSharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PCW_PIU_GRANTED = npo.PCWPiuGranted ? "Y" : "N";
+            entity.PPT_PCW_PIU_VESTED = npo.PCWPiuVested ? "Y" : "N";
+            entity.PPT_PCW_PIU_UNVESTED = npo.PCWPiuUnvested ? "Y" : "N";
+            entity.PPT_PCW_PIU_REPURCHASED = npo.PCWPiuRepurchased ? "Y" : "N";
 
-            // Other Settings 
+            // Other Settings
             var os = company.ParticipantPortalConfiguration.OtherSettings;
             entity.PPT_RSTAX_ELECT_WIZ = os.ShowRSTaxElectionWizard ? "Y" : "N";
             entity.EMPEXERCISEMESSAGE = os.PaymentInstructionsForEmployeeExercise;
             entity.PPT_ENBL_EXER = os.EnableExerciseVisibility ? "Y" : "N";
             entity.PPT_ENBL_EXER_FIXORDERS = os.EnablePublicCompanyExerciseWizard ? "Y" : "N";
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
+            entity.PPT_APPLY_MAXPERFFACTOR = os.ApplyMaxPerfFactorToEarnableShares ? "Y" : "N";
             entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
             entity.PPT_GRANT_ACCEPTANCE = os.EnableGrantAcceptance ? "Y" : "N";
@@ -2123,7 +2135,7 @@ namespace EM.Entities.Repositories
             entity.PPT_TAB_ESPP = ts.ESPPTabText;
             entity.PPT_TAB_DOCUMENTS = ts.DocumentsTabText;
 
-            // Statements Settings 
+            // Statements Settings
             var ss = company.ParticipantPortalConfiguration.StatementsSettings;
             entity.PPT_REPORT_ENABLE_DATE_RANGE = ss.ShowCustomDatesForStatements ? "Y" : "N";
             entity.PPT_RPT_PORTFOLIOSTATEMENT = ss.ShowPortfolioStatement ? "Y" : "N";
@@ -2246,6 +2258,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PONETSHARES = pc.PONetShares ? "Y" : "N";
             entity.PPT_PC_PONETSHAREVALUES = pc.PONetShareValues ? "Y" : "N";
             entity.PPT_PC_POSHARESWTHELDFTAXES = pc.POSharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PC_POEARNABLESHARES = pc.POEarnableShares ? "Y" : "N";
             // cash dividends
             entity.PPT_PC_DIDIVID = pc.DIDivId ? "Y" : "N";
             entity.PPT_PC_DITRANSACTIONID = pc.DITransactionId ? "Y" : "N";
@@ -2363,8 +2376,13 @@ namespace EM.Entities.Repositories
                 PCWSharesOwned = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESOWNED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_WARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWNetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_NET_SHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PCWSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase)
+                PCWSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuUnvested= String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase)
                 //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
+
             };
         }
 
@@ -2391,12 +2409,13 @@ namespace EM.Entities.Repositories
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ApplyMaxPerfFactorToEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_APPLY_MAXPERFFACTOR, "Y", StringComparison.InvariantCultureIgnoreCase),
                 Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject<DecimalizationSettings>(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
                 SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT,
                 EnableGrantAcceptance = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
-        /// <summary> 
+        /// <summary>
         /// Receives an anonymous type entity and builds up a new Tab Settings
         /// </summary>
         /// <param name="entity"></param>
@@ -2569,6 +2588,7 @@ namespace EM.Entities.Repositories
                 PONetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PONetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POSHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 // Holdings
                 HDAcquiredDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDACQUIREDDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDSource = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDSOURCE, "Y", StringComparison.InvariantCultureIgnoreCase),

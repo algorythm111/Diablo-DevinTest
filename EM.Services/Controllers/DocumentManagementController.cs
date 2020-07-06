@@ -57,6 +57,22 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="model">Document package detailed data</param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("packages")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdatePackage()
+        {
+            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
+            var package = Mapper.Map<IPackage>(packageModel);
+            //var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
+            return Request.CreateResponse("");
+        }
+
         [HttpGet]
         [Route("packages")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
@@ -77,6 +93,34 @@ namespace EM.Services.Controllers
             PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(package);
         }
+
+        [HttpGet]
+        [Route("packages/{id:int}/template")]
+        [ResponseType(typeof(MetaData<PackageDetailDTO>))]
+        public HttpResponseMessage GetPackageTemplate(int id)
+        {
+            PackageDetailDTO package = _documentManagementService.GetPackageTemplate(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(package);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedEquityHolders")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
+        {
+            List<EquityHolderDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders( this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedPlans")]
+        [ResponseType(typeof(MetaData<List<PlanDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedPlans(int id)
+        {
+            List<PlanDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
 
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]

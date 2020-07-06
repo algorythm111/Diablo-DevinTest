@@ -1151,7 +1151,27 @@ namespace EM.Entities.Repositories
 
             return entityList;
         }
-
+        /// <summary>
+        /// Cancel batch report job
+        /// </summary>
+        /// <param name="batchReportJobId"></param>
+        /// <returns>SaveResult</returns>
+        public ISaveResult CancelBatchReportJob(int batchReportJobId)
+        {
+            var result = new SaveResult();            
+            var parameters = new[] { new OracleParameter("p_jobid", OracleDbType.Int64).Value = batchReportJobId };
+            try
+            {
+                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_BATCH_REPORTING.CANCEL_JOB(" +
+                                       "p_jobid => :p_jobid);" +
+                                       "END;", parameters);
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(ex.Message);
+            }
+            return result;
+        }
         /// <summary>
         /// deletes a batch report job by using utility DeleteByPrimaryKey
         /// </summary>
@@ -4889,7 +4909,11 @@ namespace EM.Entities.Repositories
                 });
 
             if (value != null)
-                equityHolders = equityHolders.Where(x => x.EquityHolderName.ToLower().Contains(value.ToLower()) || x.EquityHolderCode.ToLower().Contains(value.ToLower()));
+                equityHolders = equityHolders.Where(x => x.EquityHolderName.ToLower().Contains(value.ToLower())
+                || value.ToLower().Contains(x.EquityHolderName.ToLower())
+                || value.ToLower().Contains(x.EquityHolderCode.ToLower())
+                || x.EquityHolderCode.ToLower().Contains(value.ToLower()));
+            //equityHolders = equityHolders.Where(x => x.EquityHolderName.ToLower().Contains(value.ToLower()) || x.EquityHolderCode.ToLower().Contains(value.ToLower()));
             else if (equityHolders.Count() > 50)
                 equityHolders = equityHolders.Take(50);
 

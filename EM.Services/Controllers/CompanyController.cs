@@ -1,38 +1,27 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IO;
+using System.Configuration;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.Web.Http.Results;
 using AutoMapper;
-using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.FTP;
 using EM.BusinessLogic.FTP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.Brokers;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Utilities.Extensions;
-using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.Identity;
-using System.Web;
-using System.Configuration;
-using EM.BusinessLogic.Brokers;
-using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// 
+    ///
     /// </summary>
     [RoutePrefix("company")]
     public class CompanyController : BaseController
@@ -42,7 +31,7 @@ namespace EM.Services.Controllers
         private readonly ISeedCapitalRepository _seedCapitalRepository;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyRepository"></param>
         public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository)
@@ -52,7 +41,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -71,7 +60,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -92,7 +81,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyDTO"></param>
         /// <returns></returns>
@@ -133,7 +122,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyDTO"></param>
         /// <returns></returns>
@@ -150,12 +139,12 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
-                var company = Mapper.Map<Company>(companyDTO);
-                var validationResult = company.Validate();
-                if (!validationResult.IsValid) {
-                    var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-                    return CreateErrorResponse(errors);
-                }
+            var company = Mapper.Map<Company>(companyDTO);
+            var validationResult = company.Validate();
+            if (!validationResult.IsValid) {
+                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                return CreateErrorResponse(errors);
+            }
 
             var result = SessionVars.RoleID == (int)RoleEnum.NewAdvisor
                 ? _companyRepository.UpdateCompanyAndBrokerSettings(company, SessionVars.UserID, SessionVars.RoleID)
@@ -171,7 +160,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="ftpProfile"></param>
         /// <returns></returns>
@@ -208,7 +197,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -241,7 +230,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -259,7 +248,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>

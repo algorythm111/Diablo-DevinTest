@@ -1,6 +1,10 @@
 ﻿namespace admin.documentManagement {
     export interface IDocumentManagementService {
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        updatePackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        getPackageTemplate: (packageId: number) => ng.IPromise<any>;
+        getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
+        getLinkedPlans: (packageId: number) => ng.IPromise<any>;
         searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
@@ -18,6 +22,25 @@
 
             public createPackage(packageId, docPackage) {
                 return this.docMgmtGatewaySvc.createPackage(packageId, docPackage);
+            }
+
+            public updatePackage(packageId, docPackage) {
+                return this.docMgmtGatewaySvc.updatePackage(packageId, docPackage);
+            }
+
+            public getPackageTemplate(packageId) {
+                var promise = this.docMgmtGatewaySvc.getPackageTemplate(packageId);
+                return promise; 
+            }
+
+            public getLinkedEquityHolders(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedEquityHolders(packageId);
+                return promise;
+            }
+
+            public getLinkedPlans(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedPlans(packageId);
+                return promise;
             }
 
             public searchParticipants(pageSize, pageNum, asOfDate, filters) {

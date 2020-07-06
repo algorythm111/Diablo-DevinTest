@@ -26,69 +26,6 @@ namespace EM.Entities.Repositories
         {
         }
 
-        public ISaveResult ExportAllPartTransactions(int companyId)
-        {
-            var result = new ReportResult();
-            var sql = GetSelectSql(companyId);
-            var conn = new OracleConnection(context.Database.Connection.ConnectionString);
-            if (conn.State != ConnectionState.Open)
-            {
-                conn.Open();
-            }
-            var cmd = new OracleCommand(sql, conn);
-            var dataTable = new DataTable();
-            cmd.BindByName = true;
-            OracleDataAdapter da = new OracleDataAdapter(cmd);
-            da.Fill(dataTable);
-            StringBuilder sb = new StringBuilder();
-            sb.Append("NAME,PARTICIPANT ID,PLAN,OP ID,OP BEGIN DATE,OP END DATE,PP ID,PP BEGIN DATE,PP END DATE,EVENT DATE,EVENT TYPE,AMOUNT,SHARES,BEGIN OP FMV,BEGIN PP FMV,PURCHASE DATE FMV,PURCHASE PRICE,PAYROLLSITEID " + Environment.NewLine);
-            foreach (DataRow dr in dataTable.Rows)
-            {
-                List<string> fields = new List<string>();
-                foreach (string field in dr.ItemArray)
-                {
-                    fields.Add(field);
-                }
-                sb.Append(String.Join(",", fields) + Environment.NewLine);
-            }
-            result.StringData = sb.ToString();
-            da.Dispose();
-            conn.Close();
-            return result;
-        }
-
-        private string GetSelectSql(int companyId)
-        {
-            var sql = "select nvl('\"'||displayName||'\"', ' '), nvl(equityholdercode, ' '), nvl(esppplanname, ' '), nvl(offeringperiodnum, ' '), nvl(to_char(offeringbegindate,'MM/DD/YYYY'), ' '), ";
-            sql += "nvl(to_char(offeringenddate,'MM/DD/YYYY'), ' '), nvl(cast(purchaseperiodnum as varchar2(100)), ' '), ";
-            sql += "nvl(to_char(periodbegindate,'MM/DD/YYYY'), ' '), nvl(to_char(periodenddate,'MM/DD/YYYY'), ' '), nvl(to_char(transactiondate,'MM/DD/YYYY'), ' '), nvl(transactiontype, ' '), ";
-            sql += "nvl(cast(transactionamountus as varchar2(100)), ' '), nvl(cast(transactionshares as varchar2(100)), ' '), nvl(cast(opfmv as varchar2(100)), ' '), ";
-            sql += "nvl(cast(ppfmv as varchar2(100)), ' '), nvl(cast(PurchDateFMV as varchar2(100)), ' '), nvl(cast(PurchPrice as varchar2(100)), ' ')  ,nvl(PAYROLLSITEID,' ')   from ( ";
-            sql += "select f_ems_equityholder_name(h.equityholderid, 'H') displayName, h.equityholdercode, e.esppplanname, o.offeringperiodnum, o.offeringbegindate, o.offeringenddate, ";
-            sql += "p.purchaseperiodnum, p.periodbegindate, p.periodenddate, t.transactiondate, ";
-            sql += "decode(upper(t.TRANSACTIONTYPECODE), ";
-            sql += "             'EECONTRIB',  'Employee Contribution', ";
-            sql += "             'ERCONTRIB',  'Employer Contribution', ";
-            sql += "             'PURCHASE',   'Purchase', ";
-            sql += "             'TOREFUND',   'Refund', ";
-            sql += "             'TOREFUNDL',  'Limit Refund', ";
-            sql += "             'TOREFUNDF',  'Fractional Refund', ";
-            sql += "             'BALDEBIT',   'Balance Debit', ";
-            sql += "             'BALCREDIT',  'Carry Forward', ";
-            sql += "             'CARDFWD',    'Initial Balance Forward', ";
-            sql += "             'FRCTNRESID', 'Share Fraction Residual', ";
-            sql += "             'LIMITRESID', 'Share Limit Residual', ";
-            sql += "             '-??-(' || upper(t.TRANSACTIONTYPECODE) || ')') TRANSACTIONTYPE, ";
-            sql += "t.transactionamountus, t.transactionshares, o.fairmarketvalueatgrantdate opfmv, p.fairmarketvalueatgrantdate ppfmv, ";
-            sql += "decode(upper(t.TRANSACTIONTYPECODE), 'PURCHASE', r.fmvonpurchdate, null) PurchDateFMV, decode(upper(t.TRANSACTIONTYPECODE), 'PURCHASE', t.purchaseprice, null) PurchPrice ";
-            sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , t.equityholderid) PAYROLLSITEID";
-            sql += " from espp_employee_transaction t, espp_offering_period o, espp_purchase_period p, ems_equityholder h, espp_plan e, espp_purchase r ";
-            sql += "where t.purchaseperiodid = p.purchaseperiodid and p.offeringperiodid = o.offeringperiodid and o.companyid = " + companyId.ToString();
-            sql += " and t.equityholderid = h.equityholderid and o.esppplanid = e.esppplanid and r.purchaseid(+) = t.purchaseid ";
-            sql += "and t.transactiontypecode in ('BALCREDIT','EECONTRIB','ERCONTRIB','PURCHASE','TOREFUND','TOREFUNDL','TOREFUNDF','CARDFWD','FRCTNRESID','LIMITRESID')) ";
-            return sql;
-        }
-
         public int CountTransactions(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var translator = new ESPPEnumTranslator();

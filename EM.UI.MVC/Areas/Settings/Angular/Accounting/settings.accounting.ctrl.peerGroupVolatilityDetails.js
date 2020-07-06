@@ -28,17 +28,27 @@
                 emailOnComplete: false,
                 emailAddress: false,
                 filters: [
-                {
-                    filterType: "DropDown",
-                    filterCode: "Security",
-                    reportFilterItems: [
-                        {
-                            id: vm.pgv.id,
-                            value: vm.pgv.id,
-                            isSelected: false
-                        }
-                    ]
-                }]
+                    {
+                        filterType: "DropDown",
+                        filterCode: "Security",
+                        reportFilterItems: [
+                            {
+                                id: vm.pgv.id,
+                                value: vm.pgv.id,
+                                isSelected: false
+                            }
+                        ]
+                    },
+                    {
+                        filterType: "DateRange",
+                        filterCode: "ReportDateRange",
+                        filterName: "Report Date Range:",
+                        reportFilterItems: [
+                            { value: vm.pgv.calculationStartDate },
+                            { value: vm.pgv.calculationEndDate }
+                        ]
+                    }
+                ]
             };
 
             $http.post(standardReportURL, vm.reportFilterItems)
