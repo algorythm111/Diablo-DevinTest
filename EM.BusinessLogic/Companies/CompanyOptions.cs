@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Companies.Validation;
 using EM.BusinessLogic.Interfaces;
 
 namespace EM.BusinessLogic.Companies
@@ -23,7 +24,7 @@ namespace EM.BusinessLogic.Companies
             PossibleBrokers = new Dictionary<int, string>();
             ExerciseRule = new Dictionary<string, string>();
             PossibleMinPriceIncrement = new Dictionary< string,string>();
-            StcBufferAmountValues = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+            StcBufferAmountValues = CompanyBrokerSettingsValidator.ValidStcBufferAmountValues;
         }
 
         //company
