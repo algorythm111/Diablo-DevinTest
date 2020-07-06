@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using Certent.EM.DocumentManagement.Abstractions;
+using Certent.EM.DocumentManagement.Abstractions.Models;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
@@ -27,8 +29,6 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Web;
-using DocLib = Certent.EM.DocumentManagement.Abstractions;
-using DocLibModels = Certent.EM.DocumentManagement.Abstractions.Models;
 using Document = EM.BusinessLogic.Documents.Document;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
@@ -84,7 +84,7 @@ namespace EM.BusinessLogic.Services
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
             IUserManagementRepository userManagementRepository,
-            DocLib.IDocMgmtEnvelopeService envelopeService,
+            IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper)
         {
             _documentManagementRepository = documentManagementRepository;
@@ -245,7 +245,7 @@ namespace EM.BusinessLogic.Services
                     {
                         createdIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, packageId, userId));
                     }
-                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
+                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
                     {
                         createdIds.Add(r.AddNew(this, packageId, userId));
                     }
@@ -379,7 +379,7 @@ namespace EM.BusinessLogic.Services
         public PackageDetailDTO GetPackageTemplate(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            List<Document> documents =  _documentManagementRepository.GetDocuments(companyId, packageId);
+            List<Document> documents = _documentManagementRepository.GetDocuments(companyId, packageId);
             List<RecipientQuery> packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
                  dyn => new RecipientQuery()
                  {
@@ -387,7 +387,7 @@ namespace EM.BusinessLogic.Services
                      RecipientRole = dyn.RecipientRole,
                      RecipientType = dyn.RecipientType,
                      Email = null,
-                     Cell =null,
+                     Cell = null,
                      FistName = "PARTICIPANT SIGNER",
                      LastName = null,
                      RecipientIndex = dyn.RecipientIndex,
@@ -435,7 +435,7 @@ namespace EM.BusinessLogic.Services
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
             //usefilterand sort to order by
-            return CreatePackageDetailDto(package, documents,packageRecipients);
+            return CreatePackageDetailDto(package, documents, packageRecipients);
         }
 
         public List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
@@ -459,7 +459,7 @@ namespace EM.BusinessLogic.Services
                 q => q.Where(d => d.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.Id),
                 1,
                 int.MaxValue
-                ).envelopes ;
+                ).envelopes;
 
             List<EquityHolderDetailLinkDTO> dtos =
                  linkedEquityHolders.Select(l => new EquityHolderDetailLinkDTO
@@ -477,12 +477,12 @@ namespace EM.BusinessLogic.Services
                          EmailAddress = l.Email,
                          EquityHolderCompanyInfo =
                          new LinkedEquityHolderCompanyInfoDTO
-                            {
-                                HireDate = l.HireDate,
-                                Relationship = l.RelationshipToCompany,
-                                Status = l.EquityHolderStatus,
-                                TerminationDate = l.TerminationDate
-                            }
+                         {
+                             HireDate = l.HireDate,
+                             Relationship = l.RelationshipToCompany,
+                             Status = l.EquityHolderStatus,
+                             TerminationDate = l.TerminationDate
+                         }
                      }
                  }).ToList();
 
@@ -856,7 +856,7 @@ namespace EM.BusinessLogic.Services
                 RecordsChanged = 0,
                 Warnings = new List<string>()
             };
-            
+
             int alreadyReleasedCount = 0;
             int released = 0;
             int failedRelease = 0;
@@ -864,20 +864,20 @@ namespace EM.BusinessLogic.Services
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                dyn => new RecipientQuery()
+                dyn => new
                 {
                     AuthType = dyn.AuthType,
                     RecipientRole = dyn.RecipientRole,
                     RecipientType = dyn.RecipientType,
-                    Email = null,
-                    Cell = null,
-                    FistName = null,
-                    LastName = null,
+                    Email = (string)null,
+                    Cell = (string)null,
+                    FistName = (string)null,
+                    LastName = (string)null,
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
-                    LinkedType = null
+                    IsValid = true
                 },
-                eqh => new 
+                eqh => new
                 {
                     AuthType = eqh.AuthType,
                     RecipientRole = eqh.RecipientRole,
@@ -888,8 +888,7 @@ namespace EM.BusinessLogic.Services
                     LastName = eqh.EquityHolder.LastName,
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
-                    IsValid = _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone)
-                    LinkedType = null
+                    IsValid = _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
                 },
                 ccEqh => new
                 {
@@ -902,9 +901,7 @@ namespace EM.BusinessLogic.Services
                     LastName = ccEqh.EquityHolder.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
-                    // TODO(JAH): What?
                     IsValid = _recipientAuthTypeValidator.Invoke(ccEqh.AuthType, ccEqh.EquityHolder.Email, ccEqh.EquityHolder.HomeCellPhone)
-                    LinkedType = null
                 },
                 ccCi => new
                 {
@@ -917,7 +914,6 @@ namespace EM.BusinessLogic.Services
                     LastName = ccCi.ContactInfo.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
-                    LinkedType = null
                     IsValid = _recipientAuthTypeValidator.Invoke(ccCi.AuthType, ccCi.ContactInfo.EmailAddress, ccCi.ContactInfo.CellPhone)
                 },
                 q => q.Where(d => d.RecipientType != RecipientType.Dynamic).OrderBy(d => d.RecipientIndex));
@@ -950,7 +946,7 @@ namespace EM.BusinessLogic.Services
 
                 ISaveResult envResult = _documentManagementRepository.SaveTransaction(() =>
                 {
-                    Envelope envelope = _documentManagementRepository.CreateEnvelope(new Envelope()
+                    Documents.Envelopes.Envelope envelope = _documentManagementRepository.CreateEnvelope(new Documents.Envelopes.Envelope()
                     {
                         ExternalId = null,
                         Id = 0,
@@ -1046,9 +1042,9 @@ namespace EM.BusinessLogic.Services
         {
             Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
 
-            IEnumerable<DocLibModels.TagSpec> tagSpecs = recipients.Select(r => new DocLibModels.TagSpec() { RecipientIndex = r.RecipientIndex });
+            IEnumerable<TagSpec> tagSpecs = recipients.Select(r => new TagSpec() { RecipientIndex = r.RecipientIndex });
 
-            List<DocLib.ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
+            List<ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
 
             foreach (var tag in vendorMergeTags)
             {
@@ -1068,7 +1064,7 @@ namespace EM.BusinessLogic.Services
             return fieldDictionary;
         }
 
-        private List<DocLib.ITag> GetSignatureMergeTags(IEnumerable<DocLib.ITagSpec> tagSpecs)
+        private List<ITag> GetSignatureMergeTags(IEnumerable<ITagSpec> tagSpecs)
         {
             return tagSpecs.Select(t => _envelopeSerivce.GetRecipientTags(t)).ToList();
         }
@@ -1729,6 +1725,7 @@ namespace EM.BusinessLogic.Services
             var data = _documentManagementRepository.GetPackageRecipients(companyId, packageId,
                  1,
                  1,
+                 dyn => true,
                  eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
                  eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
                  cc => _recipientAuthTypeValidator.Invoke(cc.AuthType, cc.ContactInfo.EmailAddress, cc.ContactInfo.CellPhone),
