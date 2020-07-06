@@ -538,9 +538,13 @@
 
                                 var div = w.document.getElementById("processmsg");
 
-                                resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;
-
-                                div.innerHTML = resStr;
+                                resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;                                
+                                
+                                
+                                if (resStr == "Canceled Report Request.")
+                                    closeAfterCancel(resStr);
+                                else
+                                    div.innerHTML = resStr;
                                 //debugger
                                 var tm = {};
                                 tm[resStr] = new Date().toLocaleString();
