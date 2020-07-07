@@ -659,20 +659,6 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
-        private Expression<Func<LinkedEquityHolderRecipientQuery, EnvelopeStatus>> GetLinkedEquityHolderStatus(int companyId, PackageDtoQuery package)
-        {
-            if (package.PackageType == PackageType.Distribution)
-            {
-                return q => package.EffectiveDate >= DateTime.Now ? EnvelopeStatus.Pending : EnvelopeStatus.Released;
-            }
-
-            bool hasInvalidRecipients = this.DoesPackageHaveInvalidStaticRecipients(companyId, (int)package.Id);
-
-            return q => q.EnvelopeStatus == null ?
-                (hasInvalidRecipients ? EnvelopeStatus.Invalid : EnvelopeStatus.Pending) :
-                (q.EnvelopeStatus.Value);
-        }
-
         public (List<LinkedAwardDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyId,
             int packageId,
             int pageSize,
@@ -1547,7 +1533,7 @@ namespace EM.BusinessLogic.Services
 
             return q => q.OrderBy(a => a.AwardId);
         }
-
+       
         private List<Expression<Func<T, bool>>> GetGeneralLinkFilters<T>(Dictionary<string, List<string>> filter)
             where T : LinkedRecipientQueryBase
         {

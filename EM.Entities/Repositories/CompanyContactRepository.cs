@@ -189,7 +189,7 @@ namespace EM.Entities.Repositories
                     query = sort.SortDescending ? query.OrderByDescending(c => c.IsActive) : query.OrderBy(c => c.IsActive);
                     break;
                 case "authType":
-                    query = sort.SortDescending ? query.OrderByDescending(c => c.DocumentRecipientAuthId) : query.OrderBy(c => c.DocumentRecipientAuthId);
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.RecipientAuth) : query.OrderBy(c => c.RecipientAuth);
                     break;
                 default:
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.ID) : query.OrderBy(c => c.Contact.ID);
@@ -273,7 +273,7 @@ namespace EM.Entities.Repositories
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
                     IsActive = cc.ISACTIVE,
-                    DocumentRecipientAuthId = cc.RecipientAuthType
+                    RecipientAuth = cc.RecipientAuthType
                 });
 
             // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to
@@ -315,7 +315,7 @@ namespace EM.Entities.Repositories
                                                                   Email = eqh.EMAILADDRESS,
                                                                   CellPhone = l.CELLPHONE,
                                                                   IsActive = cc.ISACTIVE,
-                                                                  DocumentRecipientAuthId = cc.RecipientAuthType
+                                                                  RecipientAuth = cc.RecipientAuthType
                                                               });
 
             IQueryable<CompanyContactQueryEntity> query = contactQuery.Union(eqhQuery);
@@ -386,7 +386,7 @@ namespace EM.Entities.Repositories
                         break;
                     case "authType":
                         var docAuthTypes = filter.Value.Select(v => _documentAuthLookup.Value[v.ToUpper()]).ToList();
-                        query = query.Where(c => docAuthTypes.Contains(c.DocumentRecipientAuthId));
+                        query = query.Where(c => docAuthTypes.Contains(c.RecipientAuth));
                         break;
                     default:
                         break;
@@ -399,7 +399,6 @@ namespace EM.Entities.Repositories
         private Expression<Func<BS__LOOKUP_VALUE, bool>> GetDistributionGroups(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.DistributionGroup;
         private Expression<Func<BS__LOOKUP_VALUE, bool>> GetJobTitles(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle;
 
-
         private ICompanyContact ContactFromEntity(CompanyContactQueryEntity entity)
         {
             return entity.EquityHolder != null ? (ICompanyContact)new EquityHolderCompanyContact()
@@ -410,7 +409,7 @@ namespace EM.Entities.Repositories
                 Id = (int)entity.Contact.ID,
                 IsActive = entity.IsActive == "Y",
                 LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
-                AuthType = entity.DocumentRecipientAuthId
+                AuthType = entity.RecipientAuth
             } : (ICompanyContact)new ContactInfoCompanyContact()
             {
                 CompanyId = (int)entity.Contact.COMPANYID,
@@ -425,7 +424,7 @@ namespace EM.Entities.Repositories
                 JobTitleId = (int?)entity.JobTitle?.LOOKUPID,
                 LastName = entity.LastName,
                 Phone = entity.CellPhone,
-                AuthType = entity.DocumentRecipientAuthId
+                AuthType = entity.RecipientAuth
             };
         }
 
@@ -441,7 +440,7 @@ namespace EM.Entities.Repositories
             public string Email { get; set; }
             public string CellPhone { get; set; }
             public string IsActive { get; set; }
-            public RecipientAuth DocumentRecipientAuthId { get; internal set; }
+            public RecipientAuth RecipientAuth { get; set; }
         }
     }
 }

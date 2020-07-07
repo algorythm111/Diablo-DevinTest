@@ -1204,11 +1204,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        // TODO: Move to RepositoryHelper interface
-        public Expression<Func<string, bool>> CreateRegexExpression(string pattern)
-        {
-            return s => OracleFunctions.F_REGEXP_INSTR(s, pattern) >= 1;
-        }
         #region Merge Tags
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
