@@ -378,7 +378,11 @@
                                 this.vm.attachmentType = recipients.AttachmentType.Plans));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
-
+                        this.docMgmtSvc.getLinkedGrantPackageCodes(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode));
                     }
 
                 }

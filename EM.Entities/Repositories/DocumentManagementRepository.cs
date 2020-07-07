@@ -240,6 +240,22 @@ namespace EM.Entities.Repositories
 
             return planLinks;
         }
+
+        public List<GrantPackageCodeQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
+        {
+            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                                        where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                                        select new GrantPackageCodeQuery
+                                        {
+                                            Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
+                                            LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                            Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
+                                            Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
+                                        }).ToList();
+
+            return grantPackageCodeLinks;
+
+        }
             #endregion
 
             #region package

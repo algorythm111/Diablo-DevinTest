@@ -121,6 +121,14 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
 
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrantPackageCodes")]
+        [ResponseType(typeof(MetaData<List<GrantPackageCodeLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrantPackageCodes(int id)
+        {
+            List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
 
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]

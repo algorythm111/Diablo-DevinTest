@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
         List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId);
+        List<GrantPackageCodeQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);

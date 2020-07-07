@@ -39,6 +39,7 @@ using System.Runtime.Remoting;
 using System.Text.RegularExpressions;
 using System.Web;
 using Document = EM.BusinessLogic.Documents.Document;
+using EM.DTO.Lookup;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -509,6 +510,27 @@ namespace EM.BusinessLogic.Services
                 }).ToList();
 
             return dtos;
+        }
+
+        public List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
+        {
+            List<GrantPackageCodeQuery> grantPackageCodes = _documentManagementRepository.GetLinkedGrantPackageCodeDetails(companyId, packageId);
+
+            List<GrantPackageCodeLinkDTO> dtos =
+                grantPackageCodes.Select(g => new GrantPackageCodeLinkDTO
+                {
+                    EntityId = g.Id,
+                    Id = g.LinkId,
+                    Type = RecipientLinkType.Plan.ToString(),
+                    GrantPackageCode = new LookupValueDTO() 
+                    {
+                        Description = g.Description,
+                        Id = g.Id,
+                        Value = g.Value
+                    }
+                }).ToList();
+
+            return dtos; 
         }
 
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
