@@ -233,10 +233,10 @@ namespace EM.Entities.Repositories
 
             return planLinks;
         }
-            #endregion
+        #endregion
 
-            #region package
-            public decimal AddNewPackage(DistributionPackage package, decimal userId)
+        #region package
+        public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -480,7 +480,7 @@ namespace EM.Entities.Repositories
         }
 
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
-            Expression<Func<DyanamicPackageRecipientQuery,T>> dynSelector,
+            Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolderSelector,
             Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
@@ -638,7 +638,7 @@ namespace EM.Entities.Repositories
                 .Select(dynSelector);
 
 
-            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).Union(dynamicRecipientQuery).ToList();
+            return filterAndSort(equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).Union(dynamicRecipientQuery)).ToList();
         }
         #endregion
 

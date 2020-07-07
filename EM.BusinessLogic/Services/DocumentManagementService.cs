@@ -1533,7 +1533,7 @@ namespace EM.BusinessLogic.Services
 
             return q => q.OrderBy(a => a.AwardId);
         }
-       
+
         private List<Expression<Func<T, bool>>> GetGeneralLinkFilters<T>(Dictionary<string, List<string>> filter)
             where T : LinkedRecipientQueryBase
         {
@@ -1715,7 +1715,7 @@ namespace EM.BusinessLogic.Services
                  eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
                  eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
                  cc => _recipientAuthTypeValidator.Invoke(cc.AuthType, cc.ContactInfo.EmailAddress, cc.ContactInfo.CellPhone),
-                 q => q.Where(valid => !valid));
+                 q => q.OrderBy(valid => valid).Where(valid => !valid));
 
             return data.Any();
         }
