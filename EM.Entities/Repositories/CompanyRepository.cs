@@ -2221,6 +2221,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PANETSHAREVALUES = pc.PANetShareValues ? "Y" : "N";
             entity.PPT_PC_PASHARESWTHELDFTAXES = pc.PASharesWithheldForTaxes ? "Y" : "N";
             // convertible debt
+            entity.PPT_PC_CD_ACTION = pc.CDAction ? "Y" : "N";
             entity.PPT_PC_CD_ID = pc.CDId ? "Y" : "N";
             entity.PPT_PC_CD_ISSUEDATE = pc.CDIssueDate ? "Y" : "N";
             entity.PPT_PC_CD_PRINCIPAL = pc.CDPrincipal ? "Y" : "N";
@@ -2234,6 +2235,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_CD_CONVERTED = pc.CDConverted ? "Y" : "N";
             entity.PPT_PC_CD_CONVERSIONDATE = pc.CDConversionDate ? "Y" : "N";
             entity.PPT_PC_CD_MATURITYDATE = pc.CDMaturityDate ? "Y" : "N";
+            entity.PPT_PC_CD_TOTAL = pc.CDTotal ? "Y" : "N";
             // safe
             entity.PPT_PC_SF_ID = pc.SFId ? "Y" : "N";
             entity.PPT_PC_SF_ISSUEDATE = pc.SFIssueDate ? "Y" : "N";
@@ -2551,6 +2553,7 @@ namespace EM.Entities.Repositories
                 PANetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PANETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PASharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PASHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 // Convertible Debt
+                CDAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ID, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDIssueDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ISSUEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDPrincipal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_PRINCIPAL, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2564,6 +2567,7 @@ namespace EM.Entities.Repositories
                 CDConverted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_CONVERTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDMaturityDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_MATURITYDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                CDTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 // SAFE
                 SFId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ID, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFIssueDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ISSUEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),

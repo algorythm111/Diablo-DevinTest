@@ -592,6 +592,9 @@ namespace EM.Entities.Companies
         public string HIDEINTERACTIVEV1 { get; set; }
         // convertible debt
         [StringLength(1)]
+        public string PPT_PC_CD_ACTION { get; set; }
+        
+        [StringLength(1)]
         public string PPT_PC_CD_ID { get; set; }
 
         [StringLength(1)]
@@ -629,6 +632,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_CD_MATURITYDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_TOTAL { get; set; }
         // safe
         [StringLength(1)]
         public string PPT_PC_SF_ID { get; set; }

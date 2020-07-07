@@ -65,6 +65,7 @@
         public bool PASharesWithheldForTaxes { get; set; }
 
         //Convertible Debt Columns
+        public bool CDAction { get; set; }
         public bool CDId { get; set; }
         public bool CDIssueDate { get; set; }
         public bool CDPrincipal { get; set; }
@@ -78,6 +79,7 @@
         public bool CDConverted { get; set; }
         public bool CDConversionDate { get; set; }
         public bool CDMaturityDate { get; set; }
+        public bool CDTotal { get; set; }
 
         //SAFE Columns
         public bool SFId { get; set; }
