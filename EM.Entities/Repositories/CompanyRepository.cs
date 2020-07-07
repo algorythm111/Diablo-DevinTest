@@ -312,6 +312,7 @@ namespace EM.Entities.Repositories
                         ShowOptionsOutstandInTheMoney = string.Equals(raw.PPT_RPT_OPTOUTSTANDINTHEMONEY ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowOptionsSARExercise = string.Equals(raw.PPT_RPT_OPTIONSAREXERCISE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowParticipantHoldings = string.Equals(raw.PPT_RPT_HOLDINGSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ShowParticipantGrantStatus = string.Equals(raw.PPT_RPT_GRANTSTATUSSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowPortfolioStatement = string.Equals(raw.PPT_RPT_PORTFOLIOSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowReleaseSummary = string.Equals(raw.PPT_RPT_RELEASESUMMARY ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowRestrictedBasedAwardTransaction = string.Equals(raw.PPT_RPT_RSUSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2146,6 +2147,7 @@ namespace EM.Entities.Repositories
             entity.PPT_REPORT_ENABLE_DATE_RANGE = ss.ShowCustomDatesForStatements ? "Y" : "N";
             entity.PPT_RPT_PORTFOLIOSTATEMENT = ss.ShowPortfolioStatement ? "Y" : "N";
             entity.PPT_RPT_HOLDINGSTATEMENT = ss.ShowParticipantHoldings ? "Y" : "N";
+            entity.PPT_RPT_GRANTSTATUSSTATEMENT = ss.ShowParticipantGrantStatus ? "Y" : "N";
             entity.PPT_RPT_RSUSTATEMENT = ss.ShowRestrictedBasedAwardTransaction ? "Y" : "N";
             entity.PPT_RPT_EXERCISESTATEMENT = ss.ShowExerciseStatement ? "Y" : "N";
             entity.PPT_RPT_TAX_3921 = ss.ShowTaxForm6039Form3921ISOExercises ? "Y" : "N";
@@ -2462,6 +2464,7 @@ namespace EM.Entities.Repositories
                 ShowCustomDatesForStatements = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_REPORT_ENABLE_DATE_RANGE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowPortfolioStatement = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_PORTFOLIOSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowParticipantHoldings = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_HOLDINGSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowParticipantGrantStatus = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_GRANTSTATUSSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowRestrictedBasedAwardTransaction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_RSUSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowExerciseStatement = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_EXERCISESTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowTaxForm6039Form3921ISOExercises = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_TAX_3921, "Y", StringComparison.InvariantCultureIgnoreCase),

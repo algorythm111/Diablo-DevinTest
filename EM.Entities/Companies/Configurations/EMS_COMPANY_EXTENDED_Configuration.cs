@@ -600,6 +600,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.PPT_RPT_GRANTSTATUSSTATEMENT)
+            .IsFixedLength()
+            .IsUnicode(false);
+
             Property(e => e.DEFAULTLONGSHARESSECURITYID)
                 .HasPrecision(38, 0);
         }

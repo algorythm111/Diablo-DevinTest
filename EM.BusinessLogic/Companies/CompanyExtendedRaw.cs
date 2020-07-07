@@ -157,5 +157,6 @@ namespace EM.BusinessLogic.Companies
         public string ZEROMARKETPRICE { get; set; }
         public string SIGNATUREAGREEMENTTEXT { get; set; }
         public string PPT_DECIMALIZATION { get; set; }
+        public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; }
     }
 }
