@@ -912,9 +912,9 @@ namespace EM.BusinessLogic.Services
 
             List<Document> packageDocuments = _documentManagementRepository.GetDocuments(companyId, packageId);
 
-            foreach (T1 envelope in selectedEnvelopes)
+            foreach (T1 selectedEnvelope in selectedEnvelopes)
             {
-                T2 t2 = linkSelector(package, envelope);
+                T2 t2 = linkSelector(package, selectedEnvelope);
 
                 if (statusSelector(t2) != null)
                 {
