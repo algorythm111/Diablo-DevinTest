@@ -812,6 +812,12 @@ namespace EM.Entities.Repositories
             return showPiu.Enabled && checkSchemaProperty?.ToUpper() == "ON";
         }
 
+        public bool IsForeignExchangeRateEnable(int companyId)
+        {
+            var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);
+            return foreignExchangeRateFeature.Enabled;
+        }
+
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS
