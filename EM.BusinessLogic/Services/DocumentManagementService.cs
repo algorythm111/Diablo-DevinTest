@@ -514,14 +514,14 @@ namespace EM.BusinessLogic.Services
 
         public List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
         {
-            List<GrantPackageCodeQuery> grantPackageCodes = _documentManagementRepository.GetLinkedGrantPackageCodeDetails(companyId, packageId);
+            List<LookupTypeLinkQuery> grantPackageCodes = _documentManagementRepository.GetLinkedGrantPackageCodeDetails(companyId, packageId);
 
             List<GrantPackageCodeLinkDTO> dtos =
                 grantPackageCodes.Select(g => new GrantPackageCodeLinkDTO
                 {
                     EntityId = g.Id,
                     Id = g.LinkId,
-                    Type = RecipientLinkType.Plan.ToString(),
+                    Type = RecipientLinkType.GrantPackageCode.ToString(),
                     GrantPackageCode = new LookupValueDTO() 
                     {
                         Description = g.Description,
@@ -531,6 +531,19 @@ namespace EM.BusinessLogic.Services
                 }).ToList();
 
             return dtos; 
+        }
+
+        public LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId)
+        {
+            LookupTypeLinkQuery lookupTypeLinkQuery = _documentManagementRepository.GetPackageLinkedDistributionGroup(companyId, packageId);
+
+            LookupValueDTO lookupDTO = new LookupValueDTO()
+            {
+               Description = lookupTypeLinkQuery.Description,
+               Id = lookupTypeLinkQuery.Id,
+               Value = lookupTypeLinkQuery.Value
+            };
+            return lookupDTO;
         }
 
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)

@@ -241,11 +241,11 @@ namespace EM.Entities.Repositories
             return planLinks;
         }
 
-        public List<GrantPackageCodeQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
+        public List<LookupTypeLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
-                                        select new GrantPackageCodeQuery
+                                        select new LookupTypeLinkQuery
                                         {
                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
@@ -256,10 +256,30 @@ namespace EM.Entities.Repositories
             return grantPackageCodeLinks;
 
         }
+
+        public LookupTypeLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
+        {
+            var distributionGroup = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkDistributionGroup>()
+                                     where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                                     select new LookupTypeLinkQuery
+                                     {
+                                         Id = (int)rl.DISTRIBUTIONGROUPLOOKUPID,
+                                         LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                     }).FirstOrDefault();
+
+            var lookup = (from lu in this.context.BS__LOOKUP_VALUES
+                          where lu.LOOKUPID == distributionGroup.Id
+                          select lu).FirstOrDefault();
+
+            distributionGroup.Value = lookup.VALUE;
+            distributionGroup.Description = lookup.DESCRIPTION;
+
+            return distributionGroup;
+        }
             #endregion
 
-            #region package
-            public decimal AddNewPackage(DistributionPackage package, decimal userId)
+        #region package
+        public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 

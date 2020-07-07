@@ -349,9 +349,11 @@
                     let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                     if (distributionGroupSigner) {
                         distributionGroupSigner.isDistributionGroupSigner = true;
-                        distributionGroupSigner.firstName = "DISTRIBUTION GROUP - HARDCODED";
                         distributionGroupSigner.isPlaceHolderSigner = false;
                         distributionGroupSigner.isParticipantContact = false;
+
+                        this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
+                            .then(p => (distributionGroupSigner.firstName = p.data.value));
                     }
                 }
 

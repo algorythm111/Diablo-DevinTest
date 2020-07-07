@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class GrantPackageCodeQuery
+    public class LookupTypeLinkQuery
     {
         public int LinkId { get; set; }
         public int Id { get; set; }

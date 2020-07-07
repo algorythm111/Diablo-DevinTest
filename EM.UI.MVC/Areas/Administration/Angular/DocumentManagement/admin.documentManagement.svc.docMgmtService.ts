@@ -5,6 +5,7 @@
         getPackageTemplate: (packageId: number) => ng.IPromise<any>;
         getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
         getLinkedPlans: (packageId: number) => ng.IPromise<any>;
+        getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
         getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
         searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
@@ -46,6 +47,11 @@
 
             public getLinkedGrantPackageCodes(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedGrantPackageCodes(packageId);
+                return promise;
+            }
+    
+            public getLinkedDistributionGroup(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedDistributionGroup(packageId);
                 return promise;
             }
 

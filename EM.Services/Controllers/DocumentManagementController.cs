@@ -131,6 +131,15 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
+        [Route("packages/{id:int}/packageLinkedDistributionGroup")]
+        [ResponseType(typeof(MetaData<DTO.Lookup.LookupValueDTO>))]
+        public HttpResponseMessage GetPackageLinkedDistributionGroup(int id)
+        {
+            DTO.Lookup.LookupValueDTO dto = _documentManagementService.GetPackageLinkedDistributionGroup(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedEquityHolders(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
