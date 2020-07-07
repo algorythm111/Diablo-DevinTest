@@ -27,6 +27,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
+using System.Web.UI.WebControls.WebParts;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -1093,8 +1094,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -1124,8 +1127,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -1155,8 +1160,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -1186,8 +1193,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -1217,8 +1226,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -1248,8 +1259,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -1277,8 +1290,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filterData.Filter, sortDTO);
 
                 // Assert
@@ -1385,8 +1400,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Do<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>(s => sorter = s))
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -2766,8 +2783,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
@@ -2828,9 +2847,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
-                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                    .Returns(phone => phoneValid);
                 persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
-                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
+                    .Returns(email => emailValid);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
@@ -2928,8 +2947,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Breaking UUT responsibilities here because of complexity in mapping. Want to ensure this works without mocking.
                 IEquityHolderEnumTranslator equityHolderEnumTranslator = new EquityHolderEnumTranslator();
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository, equityHolderEnumTranslator: equityHolderEnumTranslator);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, equityHolderEnumTranslator: equityHolderEnumTranslator, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, linkedEquityHolderFilter.Filter, sortDto);
 
                 // Assert
@@ -2977,8 +2998,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -3032,8 +3055,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         .Returns(equityHolderStatus);
                     equityHolderEnumTranslator.TranslateEquityHolderRelationship(d.RelationshipToCompany).Returns(equityHolderRelationship);
                 }
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository,
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper,
                     equityHolderEnumTranslator: equityHolderEnumTranslator);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
@@ -4102,8 +4128,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
@@ -4166,9 +4194,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
-                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                    .Returns(phone => phoneValid);
                 persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
-                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
+                    .Returns(email => emailValid);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
@@ -4270,8 +4298,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Breaking UUT responsibilities here because of complexity in mapping. Want to ensure this works without mocking.
                 IAwardEnumTranslator awardEnumTranslator = new AwardEnumTranslator();
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
                 (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
 
                 // Assert
@@ -4314,8 +4344,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
@@ -4359,10 +4391,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                     .Returns((data.Count, data));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 IAwardEnumTranslator wardEnumTranslator = new AwardEnumTranslator();
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
-                    awardEnumTranslator: wardEnumTranslator);
+                    awardEnumTranslator: wardEnumTranslator,
+                    persistenceHelper: persistenceHelper);
                 (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
@@ -4426,8 +4461,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                 .Returns((0, new List<EnvelopeEvent>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<EnvelopeEvent> pageData, int filterCount) = uut.GetEnvelopeEvents(companyId, envelopeId, pageSize, page, filterData.Filter, sortDTO);
 
                 // Assert
@@ -4495,8 +4532,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     pageSize)
                 .Returns((0, new List<EnvelopeEvent>()));
 
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<EnvelopeEvent> pageData, int filterCount) = uut.GetEnvelopeEvents(companyId, envelopeId, pageSize, page, filter, sortDTO);
 
                 // Assert

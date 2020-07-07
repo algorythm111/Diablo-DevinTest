@@ -41,6 +41,26 @@ namespace EM.Tests.RepositoryTests
                 // Assert
                 (result > 0).Should().Be(match);
             }
+
+            [Theory]
+            [InlineData("", false)]
+            [InlineData("123456789", false)]
+            [InlineData("1234567890", true)]
+            [InlineData("12345678901234", true)]
+            [InlineData("123456789012345", false)]
+            [InlineData("12345678901a", false)]
+            [Trait("TestCategory", "IntegrationTest")]
+            public void PhoneRegex(string data, bool match)
+            {
+                // Arrange
+                // Act
+                decimal? result = this.Database.Database
+                    .SqlQuery<decimal?>($"select REGEXP_INSTR('{data}', '{ConstantProvider.SimplePhoneRegexPattern}') as data from dual")
+                    .First();
+
+                // Assert
+                (result > 0).Should().Be(match);
+            }
         }
     }
 }
