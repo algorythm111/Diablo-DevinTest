@@ -370,7 +370,11 @@
                                 this.vm.attachmentType = recipients.AttachmentType.EquityHolder));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
-
+                        this.docMgmtSvc.getLinkedGrants(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.Grants));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
                         this.docMgmtSvc.getLinkedPlans(this.vm.package.id)

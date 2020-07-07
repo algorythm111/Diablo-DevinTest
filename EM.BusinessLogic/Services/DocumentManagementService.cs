@@ -485,6 +485,54 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
+        public List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId)
+        {
+            List<Awards.Queries.LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
+                s=> new Awards.Queries.LinkedEquityHolderAwardQuery
+                {
+                    Id = s.AwardQuery.Id,
+                    AwardNumber = s.AwardQuery.AwardNumber,
+                    AwardType = s.AwardQuery.AwardType,
+                    GrantDate = s.AwardQuery.AwardDate,
+                    GrantStatus = s.AwardQuery.AwardStatus,
+                    LinkId = s.LinkId,
+                    EnvelopeStatus = s.EnvelopeStatus,
+                    FirstName = s.EquityHolder.FirstName,
+                    LastName = s.EquityHolder.LastName,
+                    MiddleName = s.EquityHolder.MiddleName,
+                    EquityHolderCode = s.EquityHolder.EquityHolderCode,
+                    PlanName = s.AwardQuery.PlanName
+                },
+                q => q.Where(d => d.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.Id),
+                1,
+                int.MaxValue).awardLinks;
+
+            List<GrantDetailLinkDTO> packageGrants =
+                packageGrantQuery.Select(l => new GrantDetailLinkDTO
+                {
+                    EntityId = l.Id,
+                    Id = l.LinkId,
+                    Type = RecipientLinkType.RsAward.ToString(),
+                    EnvelopeStatus = l.EnvelopeStatus.ToString(),
+                    Grant = new LinkedGrantDetailDTO
+                    {
+                        Id = l.Id,
+                        AwardNumber = l.AwardNumber,
+                        AwardType = l.AwardType,
+                        GrantDate = l.GrantDate,
+                        GrantStatus =l.GrantStatus,
+                        PlanName = l.PlanName,
+                        EquityHolder = new LinkedEquityHolderDetailDTO
+                        {
+                            DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                            EquityHolderCode = l.EquityHolderCode
+                        }
+                    }
+                }).ToList();
+
+            return packageGrants;
+        }
+
         public List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId)
         {
             List<PlanQuery> linkedPlans = _documentManagementRepository.GetLinkedPlanDetails(companyId, packageId);

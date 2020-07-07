@@ -140,6 +140,15 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrants")]
+        [ResponseType(typeof(MetaData<List<GrantDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrants(int id)
+        {
+            List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedEquityHolders(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")

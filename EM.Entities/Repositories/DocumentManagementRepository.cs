@@ -893,7 +893,8 @@ namespace EM.Entities.Repositories
                         AwardType = rs.prl.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                         GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == rs.prl.EMS_RS_AWARD.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                         Id = (int)rs.prl.EMS_RS_AWARD.RSAWARDID,
-                        PlanName = rs.prl.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
+                        PlanName = rs.prl.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                        AwardStatus = rs.prl.EMS_RS_AWARD.STATUS
                     },
                     rs.prl.DOCUMENTPKGRCPTLINKID,
                     rs.prl.DocumentPackageRecipentDynamic.RecipientAuth,
@@ -928,7 +929,8 @@ namespace EM.Entities.Repositories
                         AwardType = so.prl.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
                         GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == so.prl.BS__EMS_OPTION_GRANT.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                         Id = (int)so.prl.BS__EMS_OPTION_GRANT.GRANTID,
-                        PlanName = so.prl.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
+                        PlanName = so.prl.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                        AwardStatus = so.prl.BS__EMS_OPTION_GRANT.STATUS
                     },
                     so.prl.DOCUMENTPKGRCPTLINKID,
                     so.prl.DocumentPackageRecipentDynamic.RecipientAuth,
