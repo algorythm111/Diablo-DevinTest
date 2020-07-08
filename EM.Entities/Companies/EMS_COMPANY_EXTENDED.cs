@@ -371,6 +371,9 @@ namespace EM.Entities.Companies
         public string PPT_RPT_RELEASESUMMARY { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PAACTION { get; set; }
+        
+        [StringLength(1)]
         public string PPT_PC_PAGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -378,6 +381,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAGRANTTYPE { get; set; }
+        
+        [StringLength(1)]
+        public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PAVALATGRANT { get; set; }
@@ -407,6 +413,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PADEFERREDVESTED { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PACURRENTMARKETPRICE { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PACURRMKTSHARE { get; set; }
 
         [StringLength(1)]
@@ -423,6 +432,8 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PATOTAL { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
