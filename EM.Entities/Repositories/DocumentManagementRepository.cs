@@ -1115,6 +1115,7 @@ namespace EM.Entities.Repositories
                 RECIPIENTINDEX = recipient.RecipientIndex,
                 SIGNORDER = recipient.SignOrder,
                 SMSPHONE = recipient.SmsPhone,
+                VENDORURL = recipient.VendorUrl
             });
 
             if (recipient.RecipientLinkType.HasValue && recipient.PackageRecipientId.HasValue && recipient.EntityId.HasValue)
@@ -1714,6 +1715,7 @@ namespace EM.Entities.Repositories
 
             documentRecipient.EXTERNALID = recipient.ExternalId;
             documentRecipient.RecipientStatus = recipient.RecipientStatus;
+            documentRecipient.VENDORURL = recipient.VendorUrl;
         }
 
         public void UpdateEnvelopeDocument(int id, EnvelopeDocument document)

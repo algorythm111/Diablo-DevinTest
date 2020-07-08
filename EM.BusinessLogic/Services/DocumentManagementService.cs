@@ -932,14 +932,23 @@ namespace EM.BusinessLogic.Services
                 }
 
                 PackageRelease release = _documentManagementRepository.CreateRelease(companyId);
-                var mergedDocs = new List<Document>();
+                var toSendDocs = new List<Document>();
 
                 EnvelopeRecipient linkRecipient = envelopeRecipientSelector(t2);
 
                 foreach (Document doc in packageDocuments)
                 {
-                    Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkRecipient.RecipientLinkType.Value, linkRecipient.EntityId, companyId, tagReplacements);
-                    mergedDocs.Add(mergedDoc);
+                    if (doc.UseMergeTags)
+                    {
+                        Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkRecipient.RecipientLinkType.Value, linkRecipient.EntityId, companyId, tagReplacements);
+                        mergedDoc.ContentType = "pdf";
+                        mergedDoc.FileName = System.IO.Path.GetFileNameWithoutExtension(mergedDoc.FileName) + ".pdf";
+                        toSendDocs.Add(mergedDoc);
+                    }
+                    else
+                    {
+                        toSendDocs.Add(doc);
+                    }
                 }
 
                 ISaveResult envResult = await _documentManagementRepository.SaveTransaction(async () =>
@@ -971,7 +980,7 @@ namespace EM.BusinessLogic.Services
                     linkRecipient.EnvelopeId = envelope.Id;
                     linkRecipient = _documentManagementRepository.CreateEnvelopeRecipient(linkRecipient);
 
-                    var envelopeDocuments = mergedDocs.Select(mergedDoc => _documentManagementRepository.CreateEnvelopeDocument(companyId, userId, new EnvelopeDocument()
+                    var envelopeDocuments = toSendDocs.Select(mergedDoc => _documentManagementRepository.CreateEnvelopeDocument(companyId, userId, new EnvelopeDocument()
                     {
                         DocumentIndex = mergedDoc.DocumentIndex,
                         EnvelopeId = envelope.Id,
@@ -981,30 +990,38 @@ namespace EM.BusinessLogic.Services
                     }, mergedDoc)).ToList();
 
                     // This collection must materialize so that database entries are created.
-                    List<EnvelopeRecipient> recipients = packageRecipients.Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(new EnvelopeRecipient()
-                    {
-                        Email = recipient.Email,
-                        EntityId = null,
-                        EnvelopeId = envelope.Id,
-                        ExternalId = null,
-                        FirstName = recipient.FistName,
-                        RecipientAuth = recipient.AuthType,
-                        Id = 0,
-                        LastName = recipient.LastName,
-                        PackageRecipientId = null,
-                        RecipientIndex = recipient.RecipientIndex,
-                        RecipientLinkType = null,
-                        RecipientRole = recipient.RecipientRole,
-                        RecipientStatus = RecipientStatus.Pending,
-                        RecipientType = recipient.RecipientType,
-                        SignOrder = recipient.SignOrder,
-                        SmsPhone = recipient.Cell
-                    })).ToList();
+                    List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
+                        .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(new EnvelopeRecipient()
+                        {
+                            Email = recipient.Email,
+                            EntityId = null,
+                            EnvelopeId = envelope.Id,
+                            ExternalId = null,
+                            FirstName = recipient.FistName,
+                            RecipientAuth = recipient.AuthType,
+                            Id = 0,
+                            LastName = recipient.LastName,
+                            PackageRecipientId = null,
+                            RecipientIndex = recipient.RecipientIndex,
+                            RecipientLinkType = null,
+                            RecipientRole = recipient.RecipientRole,
+                            RecipientStatus = RecipientStatus.Pending,
+                            RecipientType = recipient.RecipientType,
+                            SignOrder = recipient.SignOrder,
+                            SmsPhone = recipient.Cell,
+                            VendorUrl = null
+                        })).ToList();
 
-                    ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(this.CreateVendorEnvelope(mergedDocs, recipients));
+                    recipients.Add(linkRecipient);
+
+                    ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(this.CreateVendorEnvelope(toSendDocs, recipients));
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
                     recipients.Join(vendorEnvelopeResult.Recipients, r => r.RecipientIndex, r => r.Index, (er, vr) => (evenlopeRecipient: er, venderRecipient: vr))
-                        .ToList().ForEach(r => r.evenlopeRecipient.ExternalId = r.venderRecipient.ExternalId);
+                        .ToList().ForEach(r =>
+                        {
+                            r.evenlopeRecipient.ExternalId = r.venderRecipient.ExternalId;
+                            r.evenlopeRecipient.VendorUrl = r.venderRecipient.VendorUrl;
+                        });
                     envelopeDocuments.Join(vendorEnvelopeResult.Documents, d => d.DocumentIndex, d => d.Index, (ed, vd) => (envelopeDocument: ed, venderDocument: vd))
                         .ToList().ForEach(d => d.envelopeDocument.ExternalId = d.venderDocument.ExternalId);
 
@@ -1059,7 +1076,7 @@ namespace EM.BusinessLogic.Services
                 Documents = documents.Select(d => new Certent.EM.DocumentManagement.Abstractions.Models.Document()
                 {
                     Data = d.Data,
-                    FileExtension = "pdf",
+                    FileExtension = d.ContentType,
                     FileName = d.FileName,
                     Index = d.DocumentIndex,
                     Name = d.Name
@@ -1083,10 +1100,10 @@ namespace EM.BusinessLogic.Services
                     SmsPhone = r.SmsPhone
                 } as Certent.EM.DocumentManagement.Abstractions.IRecipient).ToList(),
                 // These end points do not exist yet
-                UrlDecline = "",
-                UrlError = "",
-                UrlLater = "",
-                UrlSuccess = ""
+                UrlDecline = "https://www.esigngenie.com/demo-sign-success/",
+                UrlError = "https://www.esigngenie.com/demo-sign-success/",
+                UrlLater = "https://www.esigngenie.com/demo-sign-success/",
+                UrlSuccess = "https://www.esigngenie.com/demo-sign-success/"
             };
         }
         #endregion
