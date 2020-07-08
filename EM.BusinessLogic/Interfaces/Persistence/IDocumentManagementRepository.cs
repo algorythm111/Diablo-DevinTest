@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -51,6 +52,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId);
         (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId, decimal envelopeId, Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter, int page, int pageSize);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
+        Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
         (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                     int packageId,
                     Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
@@ -80,5 +82,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
         List<Document> GetDocuments(int companyId, int packageId);
+        void UpdateEnvelope(int id, Envelope envelope);
+        void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient);
+        void UpdateEnvelopeDocument(int id, EnvelopeDocument document);
     }
 }
