@@ -371,6 +371,9 @@ namespace EM.Entities.Companies
         public string PPT_RPT_RELEASESUMMARY { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PAACTION { get; set; }
+        
+        [StringLength(1)]
         public string PPT_PC_PAGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -378,6 +381,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAGRANTTYPE { get; set; }
+        
+        [StringLength(1)]
+        public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PAVALATGRANT { get; set; }
@@ -407,6 +413,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PADEFERREDVESTED { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PACURRENTMARKETPRICE { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PACURRMKTSHARE { get; set; }
 
         [StringLength(1)]
@@ -423,6 +432,8 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PATOTAL { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
@@ -592,6 +603,9 @@ namespace EM.Entities.Companies
         public string HIDEINTERACTIVEV1 { get; set; }
         // convertible debt
         [StringLength(1)]
+        public string PPT_PC_CD_ACTION { get; set; }
+        
+        [StringLength(1)]
         public string PPT_PC_CD_ID { get; set; }
 
         [StringLength(1)]
@@ -629,6 +643,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_CD_MATURITYDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_TOTAL { get; set; }
         // safe
         [StringLength(1)]
         public string PPT_PC_SF_ID { get; set; }
@@ -838,6 +855,9 @@ namespace EM.Entities.Companies
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; }
 
     }
 }

@@ -128,7 +128,7 @@
                 me.options.companybrokers = result.companyBrokers;
                 me.options.hasSeedCapital = result.hasSeedCapital;
                 me.options.possibleMinPriceIncrement = gatewaySvc.propToArray(result.possibleMinPriceIncrement);
-                me.options.stcBufferAmountValues = Array.from(result.stcBufferAmountValues);
+                me.options.stcBufferAmountValues = result.stcBufferAmountValues;
                 me.options.useBankingForIncremental = [{
                     id: true,
                     value: "Banking  Processing Date"
