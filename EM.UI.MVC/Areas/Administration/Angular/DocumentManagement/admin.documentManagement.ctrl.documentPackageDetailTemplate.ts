@@ -987,7 +987,9 @@
                     this.vm.package.effectiveDate = null;
                     //change default assignment
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.EquityHolder;
-                    this.vm.newPlaceHolderSigner.role = admin.documentManagement.recipients.SignerRole.Signer;
+                    if (this.vm.newPlaceHolderSigner) {
+                        this.vm.newPlaceHolderSigner.role = admin.documentManagement.recipients.SignerRole.Signer;
+                    }
                 }
                 else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
                     if (this.vm.package.recipients.length > 0) {
