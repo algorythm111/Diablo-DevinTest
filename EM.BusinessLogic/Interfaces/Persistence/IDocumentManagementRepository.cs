@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using EM.BusinessLogic.Lookup.Queries;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -25,8 +26,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
         List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId);
-        List<LookupTypeLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
-        LookupTypeLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
+        List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
+        LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);

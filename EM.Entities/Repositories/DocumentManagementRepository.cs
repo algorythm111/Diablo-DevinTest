@@ -40,6 +40,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Web;
+using EM.BusinessLogic.Lookup.Queries;
 
 namespace EM.Entities.Repositories
 {
@@ -241,11 +242,11 @@ namespace EM.Entities.Repositories
             return planLinks;
         }
 
-        public List<LookupTypeLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
-                                        select new LookupTypeLinkQuery
+                                        select new LookupRecipientLinkQuery
                                         {
                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
@@ -257,11 +258,11 @@ namespace EM.Entities.Repositories
 
         }
 
-        public LookupTypeLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
+        public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
         {
             var distributionGroup = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkDistributionGroup>()
                                      where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
-                                     select new LookupTypeLinkQuery
+                                     select new LookupRecipientLinkQuery
                                      {
                                          Id = (int)rl.DISTRIBUTIONGROUPLOOKUPID,
                                          LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,

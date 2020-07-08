@@ -4,11 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Documents.Queries
+namespace EM.BusinessLogic.Lookup.Queries
 {
-    public class LookupTypeLinkQuery
+    public class LookupQuery
     {
-        public int LinkId { get; set; }
         public int Id { get; set; }
         public string Value { get; set; }
         public string Description { get; set; }
