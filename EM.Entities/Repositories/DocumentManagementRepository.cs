@@ -1057,6 +1057,7 @@ namespace EM.Entities.Repositories
                 EXTERNALID = null,
                 VENDORURL = null
             });
+            this.context.SaveChanges();
 
             return new Envelope()
             {
@@ -1088,6 +1089,7 @@ namespace EM.Entities.Repositories
                 SIGNEDDOCID = null
             });
 
+            this.context.SaveChanges();
             return new EnvelopeDocument()
             {
                 Id = (int)document.DOCUMENTENVELOPEDOCUMENTID,
@@ -1129,27 +1131,29 @@ namespace EM.Entities.Repositories
                     DOCUMENT_ENVELOPE_RECIPIENT = envelopeRecipient
                 });
 
+                this.context.SaveChanges();
                 return new EnvelopeRecipient()
                 {
-                    Id = (int)recipientLink.DOCUMENTENVELOPERECIPIENTID,
-                    EnvelopeId = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
+                    Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
+                    EnvelopeId = (int)envelopeRecipient.DOCUMENTENVELOPEID,
                     PackageRecipientId = (int)recipientLink.DOCUMENTPACKAGERECIPIENTID,
-                    RecipientStatus = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientStatus,
-                    RecipientAuth = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientAuth,
-                    RecipientRole = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientRole,
-                    RecipientType = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType,
+                    RecipientStatus = envelopeRecipient.RecipientStatus,
+                    RecipientAuth = envelopeRecipient.RecipientAuth,
+                    RecipientRole = envelopeRecipient.RecipientRole,
+                    RecipientType = envelopeRecipient.RecipientType,
                     RecipientLinkType = recipientLink.RecipientLinkType,
-                    Email = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
-                    SmsPhone = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.SMSPHONE,
-                    FirstName = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.FIRSTNAME,
-                    LastName = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.LASTNAME,
-                    RecipientIndex = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RECIPIENTINDEX,
-                    ExternalId = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.EXTERNALID,
-                    SignOrder = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.SIGNORDER,
+                    Email = envelopeRecipient.EMAIL,
+                    SmsPhone = envelopeRecipient.SMSPHONE,
+                    FirstName = envelopeRecipient.FIRSTNAME,
+                    LastName = envelopeRecipient.LASTNAME,
+                    RecipientIndex = (int)envelopeRecipient.RECIPIENTINDEX,
+                    ExternalId = envelopeRecipient.EXTERNALID,
+                    SignOrder = (int)envelopeRecipient.SIGNORDER,
                     EntityId = (int)recipientLink.ENTITYLINKID
                 };
             }
 
+            this.context.SaveChanges();
             return new EnvelopeRecipient()
             {
                 Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
@@ -1703,12 +1707,13 @@ namespace EM.Entities.Repositories
             documentEnvelope.EnvelopeStatus = envelope.Status;
             documentEnvelope.EXTERNALID = envelope.ExternalId;
             documentEnvelope.VENDORURL = envelope.VendorUrl;
+            this.context.SaveChanges();
         }
 
         public void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient)
         {
             DOCUMENT_ENVELOPE_RECIPIENT documentRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(r => r.DOCUMENTENVELOPERECIPIENTID == id);
-            if(documentRecipient == null)
+            if (documentRecipient == null)
             {
                 return;
             }
@@ -1716,17 +1721,19 @@ namespace EM.Entities.Repositories
             documentRecipient.EXTERNALID = recipient.ExternalId;
             documentRecipient.RecipientStatus = recipient.RecipientStatus;
             documentRecipient.VENDORURL = recipient.VendorUrl;
+            this.context.SaveChanges();
         }
 
         public void UpdateEnvelopeDocument(int id, EnvelopeDocument document)
         {
             var documentDocument = this.context.DOCUMENT_ENVELOPE_DOCUMENTS.FirstOrDefault(d => d.DOCUMENTENVELOPEDOCUMENTID == id);
-            if(documentDocument == null)
+            if (documentDocument == null)
             {
                 return;
             }
 
             documentDocument.EXTERNALID = document.ExternalId;
+            this.context.SaveChanges();
         }
         #endregion
     }
