@@ -483,8 +483,8 @@ namespace EM.Entities.Repositories
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
             Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
-            Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolderSelector,
-            Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
+            Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolderSelector,
+            Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,
             Func<IQueryable<T>, IQueryable<T>> filterAndSort)
         {
             IQueryable<DOCUMENT_PACKAGE_RECIPIENT> recipients = this.context.DOCUMENT_PACKAGE_RECIPIENTS
@@ -522,15 +522,15 @@ namespace EM.Entities.Repositories
                                                             AuthType = (RecipientAuth)r.RecipientAuth,
                                                             EquityHolder = new EquityHolderQuery
                                                             {
-                                                                Id = (int)r.EQUITYHOLDERID,
                                                                 Department = dep.BS__LOOKUP_VALUE.VALUE,
-                                                                EquityHolderCode = r.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                                                                 Email = r.EMS_EQUITYHOLDER.EMAILADDRESS,
+                                                                EquityHolderCode = r.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                                                                 EquityHolderStatus = ed.STATUSCODE,
                                                                 ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
                                                                 FirstName = r.EMS_EQUITYHOLDER.FIRSTNAME,
                                                                 HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(r.EQUITYHOLDERID, "A", DateTime.Now),
                                                                 HomeCellPhone = loc.CELLPHONE,
+                                                                Id = (int)r.EQUITYHOLDERID,
                                                                 JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
                                                                 LastName = r.EMS_EQUITYHOLDER.LASTNAME,
                                                                 MiddleName = r.EMS_EQUITYHOLDER.MIDDLENAME,
@@ -573,26 +573,37 @@ namespace EM.Entities.Repositories
                                                                       .Max(loc2 => loc2.ASOFDATE)) on r.COMPANY_CONTACT.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
                                                                from loc in locGroup.DefaultIfEmpty()
 
-                                                               select new EquityHolderRecipientQuery()
+                                                               select new CompanyContactRecipientQuery()
                                                                {
                                                                    AuthType = (RecipientAuth)r.RecipientAuth,
-                                                                   EquityHolder = new EquityHolderQuery
+                                                                   CompanyContactQuery = new CompanyContactQuery()
                                                                    {
-                                                                       Id = (int)r.COMPANY_CONTACT.EQUITYHOLDERID,
-                                                                       Department = dep.BS__LOOKUP_VALUE.VALUE,
-                                                                       EquityHolderCode = r.COMPANY_CONTACT.EquityHolder.EQUITYHOLDERCODE,
-                                                                       Email = r.COMPANY_CONTACT.EquityHolder.EMAILADDRESS,
-                                                                       EquityHolderStatus = ed.STATUSCODE,
-                                                                       ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
-                                                                       FirstName = r.COMPANY_CONTACT.EquityHolder.FIRSTNAME,
-                                                                       HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, "A", DateTime.Now),
-                                                                       HomeCellPhone = loc.CELLPHONE,
-                                                                       JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
-                                                                       LastName = r.COMPANY_CONTACT.EquityHolder.LASTNAME,
-                                                                       MiddleName = r.COMPANY_CONTACT.EquityHolder.MIDDLENAME,
-                                                                       RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
-                                                                       Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
-                                                                       TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, DateTime.Now),
+                                                                       CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                                                                       {
+                                                                           EmailAddress = null,
+                                                                           CellPhone = null,
+                                                                           FirstName = null,
+                                                                           LastName = null,
+                                                                       },// must not be null because EF does not support constant null
+                                                                       EquityHolderQuery = new EquityHolderQuery()
+                                                                       {
+                                                                           Department = dep.BS__LOOKUP_VALUE.VALUE,
+                                                                           Email = r.COMPANY_CONTACT.EquityHolder.EMAILADDRESS,
+                                                                           EquityHolderCode = r.COMPANY_CONTACT.EquityHolder.EQUITYHOLDERCODE,
+                                                                           EquityHolderStatus = ed.STATUSCODE,
+                                                                           ExperienceGroup = eg.BS__LOOKUP_VALUE.VALUE,
+                                                                           FirstName = r.COMPANY_CONTACT.EquityHolder.FIRSTNAME,
+                                                                           HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, "A", DateTime.Now),
+                                                                           HomeCellPhone = loc.CELLPHONE,
+                                                                           Id = (int)r.COMPANY_CONTACT.EQUITYHOLDERID,
+                                                                           JobTitle = jt.BS__LOOKUP_VALUE.VALUE,
+                                                                           LastName = r.COMPANY_CONTACT.EquityHolder.LASTNAME,
+                                                                           MiddleName = r.COMPANY_CONTACT.EquityHolder.MIDDLENAME,
+                                                                           RelationshipToCompany = ed.RELATIONSHIPTOCOMPANYCODE,
+                                                                           Subsidiary = sub.BS__LOOKUP_VALUE.VALUE,
+                                                                           TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, DateTime.Now),
+                                                                       },
+                                                                       RecipientAuth = r.COMPANY_CONTACT.RecipientAuthType,
                                                                    },
                                                                    RecipientIndex = (int)r.RECIPIENTINDEX,
                                                                    RecipientRole = (RecipientRole)r.RecipientRole,
@@ -600,20 +611,42 @@ namespace EM.Entities.Repositories
                                                                    SignOrder = (int)r.SIGNORDER
                                                                })
                 .AsExpandable()
-                .Select(eqhSelector);
+                .Select(companyContactEquityHolderSelector);
 
             IQueryable<T> ccRecipientQuery = recipients
                 .OfType<DocumentPackageRecipientCompanyContact>()
                 .Where(cc => cc.COMPANY_CONTACT.ContactInfo != null)
-                .Select(cc => new CompanyContactInfoRecipientQuery()
+                .Select(cc => new CompanyContactRecipientQuery()
                 {
                     AuthType = (RecipientAuth)cc.RecipientAuth,
-                    ContactInfo = new CompanyContactInfoQuery()
+                    CompanyContactQuery = new CompanyContactQuery()
                     {
-                        EmailAddress = cc.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
-                        CellPhone = cc.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-                        FirstName = cc.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
-                        LastName = cc.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                        {
+                            EmailAddress = cc.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                            CellPhone = cc.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                            FirstName = cc.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
+                            LastName = cc.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                        },
+                        EquityHolderQuery = new EquityHolderQuery()
+                        {
+                            Department = null,
+                            Email = null,
+                            EquityHolderCode = null,
+                            EquityHolderStatus = null,
+                            ExperienceGroup = null,
+                            FirstName = null,
+                            HireDate = null,
+                            HomeCellPhone = null,
+                            Id = 0,
+                            JobTitle = null,
+                            LastName = null,
+                            MiddleName = null,
+                            RelationshipToCompany = null,
+                            Subsidiary = null,
+                            TerminationDate = null,
+                        }, // must not be null because EF does not support constant null
+                        RecipientAuth = cc.RecipientAuth,
                     },
                     RecipientIndex = (int)cc.RECIPIENTINDEX,
                     RecipientRole = (RecipientRole)cc.RecipientRole,

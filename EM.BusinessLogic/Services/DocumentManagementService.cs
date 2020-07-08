@@ -61,9 +61,7 @@ namespace EM.BusinessLogic.Services
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly IDocMgmtEnvelopeService _envelopeSerivce;
-        private readonly Expression<Func<string, bool>> _repoPhoneValidator;
-        private readonly Expression<Func<string, bool>> _repoEmailValidator;
-        private readonly Expression<Func<RecipientAuth, string, string, bool>> _recipientAuthTypeValidator;
+        private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -111,10 +109,7 @@ namespace EM.BusinessLogic.Services
             _awardEnumTranslator = awardEnumTranslator;
             _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
-
-            _repoPhoneValidator = persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern);
-            _repoEmailValidator = persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern);
-            _recipientAuthTypeValidator = this.GetRecipientAuthTypeValidator(_repoPhoneValidator, _repoEmailValidator);
+            _persistenceHelper = persistenceHelper;
         }
 
         #region link
@@ -122,10 +117,12 @@ namespace EM.BusinessLogic.Services
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
+
         public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
+
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
@@ -413,10 +410,10 @@ namespace EM.BusinessLogic.Services
                     AuthType = ccEqh.AuthType,
                     RecipientRole = ccEqh.RecipientRole,
                     RecipientType = ccEqh.RecipientType,
-                    Email = ccEqh.EquityHolder.Email,
-                    Cell = ccEqh.EquityHolder.HomeCellPhone,
-                    FistName = ccEqh.EquityHolder.FirstName,
-                    LastName = ccEqh.EquityHolder.LastName,
+                    Email = ccEqh.CompanyContactQuery.EquityHolderQuery.Email,
+                    Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
+                    FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
+                    LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
                     LinkedType = null
@@ -426,10 +423,10 @@ namespace EM.BusinessLogic.Services
                     AuthType = ccCi.AuthType,
                     RecipientRole = ccCi.RecipientRole,
                     RecipientType = ccCi.RecipientType,
-                    Email = ccCi.ContactInfo.EmailAddress,
-                    Cell = ccCi.ContactInfo.CellPhone,
-                    FistName = ccCi.ContactInfo.FirstName,
-                    LastName = ccCi.ContactInfo.LastName,
+                    Email = ccCi.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
+                    Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
+                    FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
+                    LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
                     LinkedType = null
@@ -849,6 +846,9 @@ namespace EM.BusinessLogic.Services
             int failedRelease = 0;
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            Expression<Func<EquityHolderRecipientQuery, bool>> equityHolderRecipientValidator = this.GetEquityHolderQueryValidator();
+            Expression<Func<CompanyContactRecipientQuery, bool>> companyContactEquityHolderRecipientValidator = this.GetCompanyContactEquityHolderQueryValidator();
+            Expression<Func<CompanyContactRecipientQuery, bool>> companyContactInfoRecipientValidator = this.GetCompanyContactInfoQueryValidator();
 
             var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
                 dyn => new
@@ -875,33 +875,33 @@ namespace EM.BusinessLogic.Services
                     LastName = eqh.EquityHolder.LastName,
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
-                    IsValid = _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
+                    IsValid = equityHolderRecipientValidator.Invoke(eqh),
                 },
                 ccEqh => new
                 {
                     AuthType = ccEqh.AuthType,
                     RecipientRole = ccEqh.RecipientRole,
                     RecipientType = ccEqh.RecipientType,
-                    Email = ccEqh.EquityHolder.Email,
-                    Cell = ccEqh.EquityHolder.HomeCellPhone,
-                    FistName = ccEqh.EquityHolder.FirstName,
-                    LastName = ccEqh.EquityHolder.LastName,
+                    Email = ccEqh.CompanyContactQuery.EquityHolderQuery.Email,
+                    Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
+                    FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
+                    LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
-                    IsValid = _recipientAuthTypeValidator.Invoke(ccEqh.AuthType, ccEqh.EquityHolder.Email, ccEqh.EquityHolder.HomeCellPhone),
+                    IsValid = companyContactEquityHolderRecipientValidator.Invoke(ccEqh),
                 },
                 ccCi => new
                 {
                     AuthType = ccCi.AuthType,
                     RecipientRole = ccCi.RecipientRole,
                     RecipientType = ccCi.RecipientType,
-                    Email = ccCi.ContactInfo.EmailAddress,
-                    Cell = ccCi.ContactInfo.CellPhone,
-                    FistName = ccCi.ContactInfo.FirstName,
-                    LastName = ccCi.ContactInfo.LastName,
+                    Email = ccCi.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
+                    Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
+                    FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
+                    LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
-                    IsValid = _recipientAuthTypeValidator.Invoke(ccCi.AuthType, ccCi.ContactInfo.EmailAddress, ccCi.ContactInfo.CellPhone),
+                    IsValid = companyContactInfoRecipientValidator.Invoke(ccCi),
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
 
@@ -1124,7 +1124,6 @@ namespace EM.BusinessLogic.Services
         {
             return tagSpecs.Select(t => _envelopeSerivce.GetRecipientTags(t)).ToList();
         }
-
         #endregion
 
         #region private
@@ -1778,18 +1777,62 @@ namespace EM.BusinessLogic.Services
 
         private bool DoesPackageHaveInvalidStaticRecipients(int companyId, int packageId)
         {
-            var data = _documentManagementRepository.GetPackageRecipients(companyId, packageId,
+            Expression<Func<EquityHolderRecipientQuery, bool>> equityHolderRecipientValidator = this.GetEquityHolderQueryValidator();
+            Expression<Func<CompanyContactRecipientQuery, bool>> companyContactEquityHolderRecipientValidator = this.GetCompanyContactEquityHolderQueryValidator();
+            Expression<Func<CompanyContactRecipientQuery, bool>> companyContactInfoRecipientValidator = this.GetCompanyContactInfoQueryValidator();
+
+            List<bool> data = _documentManagementRepository.GetPackageRecipients(companyId, packageId,
                  1,
                  1,
                  dyn => true,
-                 eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
-                 eqh => _recipientAuthTypeValidator.Invoke(eqh.AuthType, eqh.EquityHolder.Email, eqh.EquityHolder.HomeCellPhone),
-                 cc => _recipientAuthTypeValidator.Invoke(cc.AuthType, cc.ContactInfo.EmailAddress, cc.ContactInfo.CellPhone),
+                 equityHolderRecipientValidator,
+                 companyContactEquityHolderRecipientValidator,
+                 companyContactInfoRecipientValidator,
                  q => q.OrderBy(valid => valid).Where(valid => !valid));
 
             return data.Any();
         }
 
+        private Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
+        {
+            if (package.PackageType == PackageType.Distribution)
+            {
+                return (a, e, c) => true;
+            }
+
+            var generalAuth = this.GetRecipientAuth();
+            return (a, e, c) => a == RecipientAuth.Portal && generalAuth.Invoke(RecipientAuth.Portal, e.Email, null);
+        }
+
+        private Expression<Func<EquityHolderRecipientQuery, bool>> GetEquityHolderQueryValidator()
+        {
+            var generalAuth = this.GetRecipientAuth();
+            return eqh => eqh.AuthType == RecipientAuth.Portal && generalAuth.Invoke(RecipientAuth.Portal, eqh.EquityHolder.Email, null);
+        }
+
+        private Expression<Func<CompanyContactRecipientQuery, bool>> GetCompanyContactEquityHolderQueryValidator()
+        {
+            var generalAuth = this.GetRecipientAuth();
+            return eqh => generalAuth.Invoke(eqh.AuthType, eqh.CompanyContactQuery.EquityHolderQuery.Email, eqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone);
+        }
+
+        private Expression<Func<CompanyContactRecipientQuery, bool>> GetCompanyContactInfoQueryValidator()
+        {
+            var generalAuth = this.GetRecipientAuth();
+            return cc => generalAuth.Invoke(cc.AuthType, cc.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress, cc.CompanyContactQuery.CompanyContactInfoQuery.CellPhone);
+        }
+
+        private Expression<Func<RecipientAuth, string, string, bool>> GetRecipientAuth()
+        {
+            Expression<Func<string, bool>> phoneValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern);
+            Expression<Func<string, bool>> emailValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern);
+
+            return (auth, email, phone) =>
+               // It is sms twofactor with valid phone or not sms two factor
+               (auth == RecipientAuth.SmsTwoFactor && phoneValidator.Invoke(phone) || auth != RecipientAuth.SmsTwoFactor) &&
+               // Has valid email
+               emailValidator.Invoke(email);
+        }
         private Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> GetEnvelopeStatusDateSelector(PackageDtoQuery package)
         {
             if (package.PackageType == PackageType.Distribution)
@@ -1823,26 +1866,6 @@ namespace EM.BusinessLogic.Services
                     recipValidator.Invoke(r.AuthType, e, c) ?
                         EnvelopeStatus.Pending :
                         EnvelopeStatus.Invalid;
-        }
-
-        private Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
-        {
-            if (package.PackageType == PackageType.Distribution)
-            {
-                return (a, e, c) => true;
-            }
-
-            return (a, e, c) => c == null ? a == RecipientAuth.Portal : _recipientAuthTypeValidator.Invoke(c.RecipientAuth, e.Email, e.HomeCellPhone);
-        }
-
-        private Expression<Func<RecipientAuth, string, string, bool>> GetRecipientAuthTypeValidator(Expression<Func<string, bool>> _repoPhoneValidator,
-            Expression<Func<string, bool>> _repoEmailValidator)
-        {
-            return (auth, email, phone) =>
-               // It is sms twofactor with valid phone or not sms two factor
-               (auth == RecipientAuth.SmsTwoFactor && _repoPhoneValidator.Invoke(phone) || auth != RecipientAuth.SmsTwoFactor) &&
-               // Has valid email
-               _repoEmailValidator.Invoke(email);
         }
         #endregion
 
