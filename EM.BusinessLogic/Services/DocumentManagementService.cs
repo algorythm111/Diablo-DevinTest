@@ -475,8 +475,8 @@ namespace EM.BusinessLogic.Services
                          new LinkedEquityHolderCompanyInfoDTO
                             {
                                 HireDate = l.HireDate,
-                                Relationship = l.RelationshipToCompany,
-                                Status = l.EquityHolderStatus,
+                                Relationship = _equityHolderEnumTranslator.TranslateEquityHolderRelationship(l.RelationshipToCompany).ToString(),
+                                Status = _equityHolderEnumTranslator.TranslateEquityHolderStatus(l.EquityHolderStatus).ToString(),
                                 TerminationDate = l.TerminationDate
                             }
                      }
@@ -518,9 +518,9 @@ namespace EM.BusinessLogic.Services
                     {
                         Id = l.Id,
                         AwardNumber = l.AwardNumber,
-                        AwardType = l.AwardType,
+                        AwardType = _awardEnumTranslator.TranslateAwardType(l.AwardType).ToString(),
                         GrantDate = l.GrantDate,
-                        GrantStatus =l.GrantStatus,
+                        GrantStatus = _awardEnumTranslator.TranslateGrantStatus(l.GrantStatus).ToString(),
                         PlanName = l.PlanName,
                         EquityHolder = new LinkedEquityHolderDetailDTO
                         {
