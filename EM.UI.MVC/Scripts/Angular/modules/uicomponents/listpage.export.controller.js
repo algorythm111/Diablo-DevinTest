@@ -10,7 +10,7 @@
         var promise = null;
 
         me.value = 1;
-        me.title = 'Export ' + vm.pagename;
+        me.title = 'Export All ' + vm.pagename;
         me.class = 'progress-striped active';
         me.status = 'Initializing...';
 
@@ -39,7 +39,6 @@
             var maxPageSize = 2000;
             var maxQ = 100;
 
-            if (totalRecords <= minPageSize) return totalRecords;
             if (totalRecords <= minPageSize * maxQ) return minPageSize;
             if (totalRecords <= maxPageSize * maxQ) return Math.ceil(totalRecords / maxQ);
             return maxPageSize;
@@ -49,10 +48,12 @@
             var promises = [];
             if (vm.dataPromise) {
                 promises.push(vm.dataPromise);
+            } else if (vm.datasourcepromise) {
+                promises.push(vm.datasourcepromise);
             } else {
                 var dataPager = vm.dataPager();
                 var pageSize = getPageSize(vm.totalRecords);
-                var lastPage = Math.ceil(vm.totalRecords / pageSize);
+                var lastPage = Math.ceil(vm.totalRecords / pageSize) || 1;
                 var loadAll = false;
 
                 // grant list does not support classic pagination

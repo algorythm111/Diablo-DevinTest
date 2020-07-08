@@ -31,7 +31,7 @@ namespace EM.Entities.CompanyContacts
         public virtual EMS_EQUITYHOLDER EquityHolder { get; set; }
         public virtual BS__LOOKUP_VALUE JobTitleLookupValue { get; set; }
         public virtual ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
-        public RecipientAuth DOCUMENTRECIPIENTAUTHID { get; internal set; }
+        public RecipientAuth RecipientAuthType { get; internal set; }
         public virtual ICollection<DocumentPackageRecipientCompanyContact> DocumentPackageRecipentCompanyContacts { get; set; }
     }
 }

@@ -1551,7 +1551,7 @@
             }, function (newVal, oldVal) {
                 // Disable EXPORT ALL when there are no records
                 if ((vm.dataPromise && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
-                    var exportAllItem = _.find(vm.actionlist, { action: exportAllFunction });
+                    var exportAllItem = _.find(vm.actionlist, { displayName: "EXPORT ALL" });
                     if (exportAllItem) {
                         exportAllItem.disabled = newVal <= 0;
                     }

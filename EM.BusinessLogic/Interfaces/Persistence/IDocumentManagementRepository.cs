@@ -71,8 +71,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     int pageNumber,
                     Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
                     Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
-                    Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
-                    Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
+                    Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
+                    Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,
                     Func<IQueryable<T>, IQueryable<T>> filterAndSort);
         PackageRelease CreateRelease(int companyId);
         Envelope CreateEnvelope(Envelope envelope, int userId);

@@ -82,6 +82,7 @@ namespace EM.Tests.DataGeneration
             company.ParticipantPortalConfiguration.StatementsSettings.ShowCustomDatesForStatements = true;
             company.ParticipantPortalConfiguration.StatementsSettings.ShowExerciseStatement = true;
             company.ParticipantPortalConfiguration.StatementsSettings.ShowParticipantHoldings = true;
+            company.ParticipantPortalConfiguration.StatementsSettings.ShowParticipantGrantStatus = false;
             company.ParticipantPortalConfiguration.StatementsSettings.ShowPortfolioStatement = true;
             company.ParticipantPortalConfiguration.StatementsSettings.ShowRestrictedBasedAwardTransaction = true;
             company.ParticipantPortalConfiguration.StatementsSettings.ShowTaxForm6039Form3921ISOExercises = true;
