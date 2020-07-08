@@ -323,7 +323,7 @@
                     let packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
                         .then(p => this.vm.package = p.data);
 
-                    if (existingPackage.status === "Released") {
+                    if (existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released) {
                         this.vm.isPackageReleased = true;
                     }
 
@@ -390,7 +390,10 @@
                                 this.vm.hasDocumentAttachments = true,
                                 this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode));
                     }
+                }
 
+                if (this.vm.package.effectiveDate) {
+                    this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
                 }
 
                 this.vm.loading = false;
