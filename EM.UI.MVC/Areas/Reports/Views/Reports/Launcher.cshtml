@@ -2,7 +2,7 @@
 @using EM.UI.MVC.Helpers
 @{
     Layout = null;
-    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"].ToLower() : "";
 }
 <!DOCTYPE html>
 <html>
@@ -11,8 +11,8 @@
     <meta charset="utf-8" />
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
     <style type="text/css">
         .report-table {
             font-size: 10px;
