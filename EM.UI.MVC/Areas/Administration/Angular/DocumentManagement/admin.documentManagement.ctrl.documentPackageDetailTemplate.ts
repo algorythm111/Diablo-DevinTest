@@ -664,12 +664,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -727,12 +727,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -789,12 +789,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -849,12 +849,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -954,7 +954,7 @@
                 return this.vm.newSigner = {
                     firstName: "GRANT PARTICIPANT SIGNER",
                     lastName: "",
-                    role: admin.documentManagement.recipients.SignerRole.Signer,
+                    role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                     signOrder: null,
                     isPlaceHolderSigner: true,
                     isDistributionGroupSigner: false,
@@ -980,6 +980,7 @@
                     this.vm.package.effectiveDate = null;
                     //change default assignment
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.EquityHolder;
+                    this.vm.newPlaceHolderSigner.role = admin.documentManagement.recipients.SignerRole.Signer;
                 }
                 else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
                     if (this.vm.package.recipients.length > 0) {
@@ -990,6 +991,7 @@
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                             this.vm.package.recipients = [];
                             if (placeHolderSigner) {
+                                placeHolderSigner.role = admin.documentManagement.recipients.SignerRole.CarbonCopy; 
                                 this.vm.package.recipients.push(placeHolderSigner);
                             }
                         })
