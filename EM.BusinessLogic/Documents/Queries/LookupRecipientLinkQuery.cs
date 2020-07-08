@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Lookup.Queries
+namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LookupRecipientLinkQuery : LookupQuery
+    public class LookupRecipientLinkQuery : Lookup.Queries.LookupQuery
     {
         public int LinkId { get; set; }
     }

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Awards.Queries
+namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedEquityHolderAwardQuery: AwardQuery
+    public class LinkedEquityHolderAwardQuery : Awards.Queries.AwardQuery
     {
         public string GrantStatus { get; set; }
         public DateTime? GrantDate { get; set; }

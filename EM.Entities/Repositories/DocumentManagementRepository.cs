@@ -40,7 +40,6 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Web;
-using EM.BusinessLogic.Lookup.Queries;
 
 namespace EM.Entities.Repositories
 {

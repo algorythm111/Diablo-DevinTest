@@ -40,7 +40,6 @@ using System.Text.RegularExpressions;
 using System.Web;
 using Document = EM.BusinessLogic.Documents.Document;
 using EM.DTO.Lookup;
-using EM.BusinessLogic.Lookup.Queries;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -488,8 +487,8 @@ namespace EM.BusinessLogic.Services
 
         public List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId)
         {
-            List<Awards.Queries.LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                s=> new Awards.Queries.LinkedEquityHolderAwardQuery
+            List<LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
+                s=> new LinkedEquityHolderAwardQuery
                 {
                     Id = s.AwardQuery.Id,
                     AwardNumber = s.AwardQuery.AwardNumber,
