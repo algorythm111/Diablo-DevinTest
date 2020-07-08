@@ -4014,7 +4014,7 @@ namespace EM.Entities.Repositories
 
                     bool isStc = _taxEnumTranslator.TranslateTaxPaymentMethod(exercise.TAXPAYMENTMETHOD) == TaxPaymentMethod.SellToCover ||
                         _taxEnumTranslator.TranslateTaxPaymentMethod(exercise.GRANTPRICEPAYMENTMETHOD) == TaxPaymentMethod.SellToCover;
-                    decimal lotNumOfShares = isStc ? exercise.SHARESEXERCISED : exercise.FILLEDQUANTITY;
+                    decimal lotNumOfShares = isStc ? exercise.SHARESEXERCISED + exercise.FILLEDQUANTITY : exercise.FILLEDQUANTITY;
                     
                     lotId = AddLot(new EMS_LONG_SHARES_LOT
                     {

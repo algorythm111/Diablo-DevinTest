@@ -2163,7 +2163,7 @@ namespace EM.Tests.RepositoryTests
         [Theory]
         [Trait("TestCategory", "UnitTest")]
         [InlineData("PROCEEDS", 10, 10, 10)]
-        [InlineData("STC", 100, 10, 100)]
+        [InlineData("STC", 100, 10, 110)]
         public void GenerateLotsFromFilledOptionExerciseOrders(string pm, decimal sharesExercised, decimal filledQty, decimal expectedLotShares)
         {
             int companyId = 1;
