@@ -28,7 +28,7 @@
                         <div class="row">
                             <div class="col-sm-8">
                                 <div class="form form-group">
-                                    {{document.fileName}}
+                                    {{document.fileName | limitTo: 60}}&nbsp;<i class="fa fa-ellipsis-h" title="{{document.fileName}}" ng-if="document.fileName.length>60"></i>
                                 </div>
                             </div>
                             <div class="col-sm-4">

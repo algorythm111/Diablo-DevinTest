@@ -233,7 +233,43 @@ namespace EM.Entities.Repositories
 
             return planLinks;
         }
-        #endregion
+
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
+        {
+            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                                        where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                                        select new LookupRecipientLinkQuery
+                                        {
+                                            Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
+                                            LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                            Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
+                                            Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
+                                        }).ToList();
+
+            return grantPackageCodeLinks;
+
+        }
+
+        public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
+        {
+            var distributionGroup = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkDistributionGroup>()
+                                     where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId
+                                     select new LookupRecipientLinkQuery
+                                     {
+                                         Id = (int)rl.DISTRIBUTIONGROUPLOOKUPID,
+                                         LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                     }).FirstOrDefault();
+
+            var lookup = (from lu in this.context.BS__LOOKUP_VALUES
+                          where lu.LOOKUPID == distributionGroup.Id
+                          select lu).FirstOrDefault();
+
+            distributionGroup.Value = lookup.VALUE;
+            distributionGroup.Description = lookup.DESCRIPTION;
+
+            return distributionGroup;
+        }
+            #endregion
 
         #region package
         public decimal AddNewPackage(DistributionPackage package, decimal userId)
@@ -897,7 +933,8 @@ namespace EM.Entities.Repositories
                         AwardType = rs.prl.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                         GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == rs.prl.EMS_RS_AWARD.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                         Id = (int)rs.prl.EMS_RS_AWARD.RSAWARDID,
-                        PlanName = rs.prl.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
+                        PlanName = rs.prl.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                        AwardStatus = rs.prl.EMS_RS_AWARD.STATUS
                     },
                     rs.prl.DOCUMENTPKGRCPTLINKID,
                     rs.prl.DocumentPackageRecipentDynamic.RecipientAuth,
@@ -932,7 +969,8 @@ namespace EM.Entities.Repositories
                         AwardType = so.prl.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
                         GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == so.prl.BS__EMS_OPTION_GRANT.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                         Id = (int)so.prl.BS__EMS_OPTION_GRANT.GRANTID,
-                        PlanName = so.prl.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
+                        PlanName = so.prl.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                        AwardStatus = so.prl.BS__EMS_OPTION_GRANT.STATUS
                     },
                     so.prl.DOCUMENTPKGRCPTLINKID,
                     so.prl.DocumentPackageRecipentDynamic.RecipientAuth,

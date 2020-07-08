@@ -30,6 +30,7 @@ using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Web;
 using Document = EM.BusinessLogic.Documents.Document;
+using EM.DTO.Lookup;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -474,16 +475,64 @@ namespace EM.BusinessLogic.Services
                          EmailAddress = l.Email,
                          EquityHolderCompanyInfo =
                          new LinkedEquityHolderCompanyInfoDTO
-                         {
-                             HireDate = l.HireDate,
-                             Relationship = l.RelationshipToCompany,
-                             Status = l.EquityHolderStatus,
-                             TerminationDate = l.TerminationDate
-                         }
+                            {
+                                HireDate = l.HireDate,
+                                Relationship = _equityHolderEnumTranslator.TranslateEquityHolderRelationship(l.RelationshipToCompany).ToString(),
+                                Status = _equityHolderEnumTranslator.TranslateEquityHolderStatus(l.EquityHolderStatus).ToString(),
+                                TerminationDate = l.TerminationDate
+                            }
                      }
                  }).ToList();
 
             return dtos;
+        }
+
+        public List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId)
+        {
+            List<LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
+                s=> new LinkedEquityHolderAwardQuery
+                {
+                    Id = s.AwardQuery.Id,
+                    AwardNumber = s.AwardQuery.AwardNumber,
+                    AwardType = s.AwardQuery.AwardType,
+                    GrantDate = s.AwardQuery.AwardDate,
+                    GrantStatus = s.AwardQuery.AwardStatus,
+                    LinkId = s.LinkId,
+                    EnvelopeStatus = s.EnvelopeStatus,
+                    FirstName = s.EquityHolder.FirstName,
+                    LastName = s.EquityHolder.LastName,
+                    MiddleName = s.EquityHolder.MiddleName,
+                    EquityHolderCode = s.EquityHolder.EquityHolderCode,
+                    PlanName = s.AwardQuery.PlanName
+                },
+                q => q.Where(d => d.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.Id),
+                1,
+                int.MaxValue).awardLinks;
+
+            List<GrantDetailLinkDTO> packageGrants =
+                packageGrantQuery.Select(l => new GrantDetailLinkDTO
+                {
+                    EntityId = l.Id,
+                    Id = l.LinkId,
+                    Type = RecipientLinkType.RsAward.ToString(),
+                    EnvelopeStatus = l.EnvelopeStatus.ToString(),
+                    Grant = new LinkedGrantDetailDTO
+                    {
+                        Id = l.Id,
+                        AwardNumber = l.AwardNumber,
+                        AwardType = _awardEnumTranslator.TranslateAwardType(l.AwardType).ToString(),
+                        GrantDate = l.GrantDate,
+                        GrantStatus = _awardEnumTranslator.TranslateGrantStatus(l.GrantStatus).ToString(),
+                        PlanName = l.PlanName,
+                        EquityHolder = new LinkedEquityHolderDetailDTO
+                        {
+                            DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                            EquityHolderCode = l.EquityHolderCode
+                        }
+                    }
+                }).ToList();
+
+            return packageGrants;
         }
 
         public List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId)
@@ -511,6 +560,40 @@ namespace EM.BusinessLogic.Services
                 }).ToList();
 
             return dtos;
+        }
+
+        public List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
+        {
+            List<LookupRecipientLinkQuery> grantPackageCodes = _documentManagementRepository.GetLinkedGrantPackageCodeDetails(companyId, packageId);
+
+            List<GrantPackageCodeLinkDTO> dtos =
+                grantPackageCodes.Select(g => new GrantPackageCodeLinkDTO
+                {
+                    EntityId = g.Id,
+                    Id = g.LinkId,
+                    Type = RecipientLinkType.GrantPackageCode.ToString(),
+                    GrantPackageCode = new LookupValueDTO() 
+                    {
+                        Description = g.Description,
+                        Id = g.Id,
+                        Value = g.Value
+                    }
+                }).ToList();
+
+            return dtos; 
+        }
+
+        public LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId)
+        {
+            LookupRecipientLinkQuery lookupTypeLinkQuery = _documentManagementRepository.GetPackageLinkedDistributionGroup(companyId, packageId);
+
+            LookupValueDTO lookupDTO = new LookupValueDTO()
+            {
+               Description = lookupTypeLinkQuery.Description,
+               Id = lookupTypeLinkQuery.Id,
+               Value = lookupTypeLinkQuery.Value
+            };
+            return lookupDTO;
         }
 
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
