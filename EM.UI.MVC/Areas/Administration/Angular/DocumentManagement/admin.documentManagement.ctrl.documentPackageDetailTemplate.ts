@@ -16,8 +16,9 @@
             "setActions",
             "package",
             "$q",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q)
+            "admin.documentManagement.documentPackages.documentPackageService",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService) =>
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -97,7 +98,8 @@
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
-                $q: ng.IQService) {
+                $q: ng.IQService,
+                private documentPackageService: documentPackages.IDocumentPackageService) {
 
                 uiAlertsService.clearAlerts();
 
@@ -323,17 +325,19 @@
                     let packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
                         .then(p => this.vm.package = p.data);
 
-                    if (existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released) {
-                        this.vm.isPackageReleased = true;
-                    }
+                    let packageSummaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
+                        .then(r => existingPackage.status = r.data.status);
 
-                    $q.all([packagePromise])
+                    $q.all([packagePromise, packageSummaryPromise])
                         .finally(() => this.actions.initiateExistingPackage());
                 }
 
             }
 
             private initiateExistingPackage() {
+                if (this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released) {
+                    this.vm.isPackageReleased = true;
+                }
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                     this.vm.package.setSigningOrder = false;
