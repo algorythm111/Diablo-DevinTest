@@ -15,15 +15,4 @@ namespace EM.DTO.Documents
         public string EnvelopeStatus { get; set; }
         public LinkedGrantDetailDTO Grant { get; set; }
     }
-    public class LinkedGrantDetailDTO
-    {
-        public int Id { get; set; }
-        public string AwardNumber { get; set; }
-        public string AwardType { get; set; }
-        public DateTime? GrantDate { get; set; }
-        public string GrantStatus { get; set; }
-        public string PlanName { get; set; }
-        public LinkedEquityHolderDetailDTO EquityHolder { get; set; }
-
-    }
 }
