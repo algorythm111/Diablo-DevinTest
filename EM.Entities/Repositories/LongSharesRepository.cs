@@ -3906,7 +3906,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private void GenerateLotsFromFilledOptionExerciseOrders(DateTime? starting = null, DateTime? ending = null)
+        public void GenerateLotsFromFilledOptionExerciseOrders(DateTime? starting = null, DateTime? ending = null)
         {
             //Get all partner company IDs
             var CompanyIdToPartnerId = _partnerIntegrationRepository.GetAllPartners().ToDictionary(k => (decimal)k.CompanyId, v => v.Id);
@@ -3959,7 +3959,6 @@ namespace EM.Entities.Repositories
                     x.order.EMS_FIX_ORDER.TRANSACTIONDATETIME,
                     ORDERID = x.parentOrder == null ? x.order.ORDERID : x.parentOrder.ORDERID,
                     x.exericise.BS__EMS_OPTION_GRANT.GRANTPRICE,
-
                     // STC fill
                     x.exericise.GRANTPRICEPAYMENTMETHOD,
                     x.exericise.TAXPAYMENTMETHOD,
@@ -3968,13 +3967,22 @@ namespace EM.Entities.Repositories
 
             if (!exerciseDataWithoutLots.Any()) return;
 
+            // get all companies' LS feature flags and partnerids lookup
+            var companyPartnerLkp = exerciseDataWithoutLots.Select(e => e.COMPANYID.GetValueOrDefault()).Distinct()
+                .Select(cid => new
+                {
+                    cid,
+                    Feature = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, cid.ToInt())
+                })
+                .Where(x => x.Feature.Enabled && x.Feature.PartnerIds != null)
+                .ToDictionary(x => x.cid, x => new HashSet<int>(x.Feature.PartnerIds));
+
             decimal? lotId = null;
             decimal? transactionId = null;
             string lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
             string lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
             int? orderId = null;
             string soldStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
-            string completedStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
 
             foreach (var exercise in exerciseDataWithoutLots)
             {
@@ -3984,30 +3992,30 @@ namespace EM.Entities.Repositories
                 try
                 {
                     orderId = exercise.ORDERID.ToInt();
+                    decimal exerciseBrokerId = exercise.BROKERID.GetValueOrDefault();
+
                     //Check if long shares feature is enabled for the company and that the broker matches a partner
-                    IsFeatureEnabledResult result = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, exercise.COMPANYID.ToInt());
-                    // TODO Cache??
-                    bool lsEnabled = result.Enabled && (result.PartnerIds != null);
-                    bool lsBrokerMatchesPartner = CompanyIdToPartnerId.ContainsKey(exercise.BROKERID.GetValueOrDefault())
-                        && result.PartnerIds.Contains(CompanyIdToPartnerId[exercise.BROKERID.GetValueOrDefault()]);
-                    if (!lsEnabled || !lsBrokerMatchesPartner)
+                    if (!companyPartnerLkp.TryGetValue(exercise.COMPANYID.ToInt(), out HashSet<int> partnerIds))
                     {
                         continue;
                     }
+                    if (!CompanyIdToPartnerId.TryGetValue(exerciseBrokerId, out int exercisePartnerId) ||
+                        !partnerIds.Contains(exercisePartnerId))
+                    {
+                        continue;
+                    }
+
+                    // don't create lots for orders without the fill. log error case
+                    if (exercise.FILLEDQUANTITY <= 0)
+                    {
+                        Log.Warn($"Hangfire: Unable to generate long share lot and/or lot sale transaction for order id {orderId}, FilledQuantity is 0");
+                        continue;
+                    }
+
                     bool isStc = _taxEnumTranslator.TranslateTaxPaymentMethod(exercise.TAXPAYMENTMETHOD) == TaxPaymentMethod.SellToCover ||
                         _taxEnumTranslator.TranslateTaxPaymentMethod(exercise.GRANTPRICEPAYMENTMETHOD) == TaxPaymentMethod.SellToCover;
-
-                    // TODO this should be sharesexercised
-                    decimal lotNumOfShares = exercise.FILLEDQUANTITY;
-                    // TODO check if this needs to be completed!!
-                    string saleTrxStatus = soldStatus;
-                    if (isStc)
-                    {
-                        lotNumOfShares = exercise.SHARESEXERCISED;
-                        saleTrxStatus = completedStatus;
-                    }
+                    decimal lotNumOfShares = isStc ? exercise.SHARESEXERCISED : exercise.FILLEDQUANTITY;
                     
-                    // Create a new lot
                     lotId = AddLot(new EMS_LONG_SHARES_LOT
                     {
                         ACQUISITIONSOURCE = lotSource,
@@ -4026,12 +4034,12 @@ namespace EM.Entities.Repositories
                     {
                         DATETIMECREATED = DateTime.Now,
                         FULFILLDATETIME = exercise.TRANSACTIONDATETIME ?? DateTime.Now,
-                        LOTID = lotId.Value,
+                        LOTID = lotId.GetValueOrDefault(),
                         ORDERID = exercise.ORDERID,
                         SALEPRICE = exercise.FILLEDPRICE,
                         SHARESFILLED = exercise.FILLEDQUANTITY,
                         SHARESREQUESTED = exercise.FILLEDQUANTITY,
-                        STATUS = saleTrxStatus
+                        STATUS = soldStatus
                     }, LSTransactionType.Sale);
                 }
                 catch (Exception ex)
