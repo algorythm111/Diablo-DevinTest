@@ -1731,12 +1731,14 @@ namespace EM.BusinessLogic.Services
                 return (a, e, c) => true;
             }
 
-            return (a, e, c) => a == RecipientAuth.Portal;
+            var generalAuth = this.GetRecipientAuth();
+            return (a, e, c) => a == RecipientAuth.Portal && generalAuth.Invoke(RecipientAuth.Portal, e.Email, null);
         }
 
         private Expression<Func<EquityHolderRecipientQuery, bool>> GetEquityHolderQueryValidator()
         {
-            return eqh => eqh.AuthType == RecipientAuth.Portal;
+            var generalAuth = this.GetRecipientAuth();
+            return eqh => eqh.AuthType == RecipientAuth.Portal && generalAuth.Invoke(RecipientAuth.Portal, eqh.EquityHolder.Email, null);
         }
 
         private Expression<Func<CompanyContactRecipientQuery, bool>> GetCompanyContactEquityHolderQueryValidator()

@@ -36,6 +36,215 @@ namespace EM.Tests.BusinessLogicTests.Documents
 {
     public class DocumentManagementServiceTests
     {
+        public static IEnumerable<object[]> ValidateEquityHolderRecipientsData()
+        {
+            // For direct equity holders, they must be portal users and valid email
+            yield return fn(RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", false);
+            yield return fn(RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.Portal, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, "name1@domain", "0123456789", false);
+
+            object[] fn(RecipientAuth recipientAuth, string email, string cellphone, bool expectation)
+            {
+                return new object[]
+                {
+                        new EquityHolderRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = email,
+                                HomeCellPhone = cellphone
+                            }
+                        }, expectation
+                };
+            }
+        }
+
+        public static IEnumerable<object[]> ValidateCompanyContactEquityHolderRecipientsData()
+        {
+            // Email Auth: only email matters
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", true);
+
+            // SMS Auth: both email and phone matter
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", true);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", true);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "0123456789", true);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "0123456789", true);
+
+            // Portal Auth: only email matters
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
+
+            // None Auth: only email matters
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
+
+            object[] fn(RecipientAuth recipientAuth, RecipientAuth defaultAuth, string email, string cellphone, bool expectation)
+            {
+                return new object[]
+                {
+                        new CompanyContactRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            CompanyContactQuery = new CompanyContactQuery()
+                            {
+                                RecipientAuth = defaultAuth,
+                                EquityHolderQuery = new EquityHolderQuery()
+                                {
+                                    Email = email,
+                                    HomeCellPhone = cellphone
+                                }
+                            }
+                        }, expectation
+                };
+            }
+        }
+
+        public static IEnumerable<object[]> ValidateCompanyContactInfoRecipientsData()
+        {
+            // Email Auth: only email matters
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", true);
+
+            // SMS Auth: both email and phone matter
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", true);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", true);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "0123456789", true);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "0123456789", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", false);
+            yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "0123456789", true);
+
+            // Portal Auth: only email matters
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
+
+            // None Auth: only email matters
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
+            yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
+
+            object[] fn(RecipientAuth recipientAuth, RecipientAuth defaultAuth, string email, string cellphone, bool expectation)
+            {
+                return new object[]
+                {
+                        new CompanyContactRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            CompanyContactQuery = new CompanyContactQuery()
+                            {
+                                RecipientAuth = defaultAuth,
+                                CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                                {
+                                    EmailAddress = email,
+                                    CellPhone = cellphone
+                                }
+                            }
+                        }, expectation
+                };
+            }
+        }
+
+        public static IEnumerable<object[]> SelectLinkedData()
+        {
+            var nowOffset = DateTimeOffset.Now;
+            var now = DateTime.Now;
+
+            yield return data(PackageType.Distribution, now.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Released, now.AddDays(-1));
+            yield return data(PackageType.Distribution, now.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
+
+            // If invalid package recipient, envelope should be invalid
+            yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
+            yield return data(PackageType.Signature, null, true, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Invalid, null);
+
+            // Linked equity holder must be portal regardless of default auth with valid email
+            yield return data(PackageType.Signature, null, false, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Invalid, null);
+            yield return data(PackageType.Signature, null, false, false, true, RecipientAuth.Portal, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
+            yield return data(PackageType.Signature, null, false, true, false, RecipientAuth.Portal, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, null, EnvelopeStatus.Invalid, null);
+            yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, RecipientAuth.None, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
+
+            // Envelope status should trump derived status
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.EmailTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.SmsTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
+
+            object[] data(PackageType packageType,
+                DateTime? effectiveDate,
+                bool invalidStaticRecipients,
+                bool phoneValid,
+                bool emailValid,
+                RecipientAuth linkedAuth,
+                EnvelopeStatus? envelopeStatus,
+                RecipientAuth? defaultAuth,
+                RecipientRole recipientRole,
+                DateTimeOffset? envelopeStatusDateTime,
+                EnvelopeStatus expectedStatus,
+                DateTimeOffset? expectedStatusDateTime)
+            {
+                return new object[] { packageType, effectiveDate, invalidStaticRecipients, phoneValid, emailValid, linkedAuth, envelopeStatus, defaultAuth, recipientRole, envelopeStatusDateTime, expectedStatus, expectedStatusDateTime };
+            }
+        }
+
         public class GetPackages
         {
             public static IEnumerable<object[]> DistributionSelectorData()
@@ -1472,215 +1681,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
         public class GetLinkedEquityHoldersEnvelopes
         {
-            public static IEnumerable<object[]> ValidateEquityHolderRecipientsData()
-            {
-                // For direct equity holders, only their auth type matters.
-                yield return fn(RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", false);
-                yield return fn(RecipientAuth.Portal, "notvalid", "notvalid", true);
-                yield return fn(RecipientAuth.None, "name1@domain", "0123456789", false);
-
-                object[] fn(RecipientAuth recipientAuth, string email, string cellphone, bool expectation)
-                {
-                    return new object[]
-                    {
-                        new EquityHolderRecipientQuery()
-                        {
-                            AuthType = recipientAuth,
-                            EquityHolder = new EquityHolderQuery()
-                            {
-                                Email = email,
-                                HomeCellPhone = cellphone
-                            }
-                        }, expectation
-                    };
-                }
-            }
-
-            public static IEnumerable<object[]> ValidateCompanyContactEquityHolderRecipientsData()
-            {
-                // Email Auth: only email matters
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // SMS Auth: both email and phone matter
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "0123456789", true);
-
-                // Portal Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // None Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                object[] fn(RecipientAuth recipientAuth, RecipientAuth defaultAuth, string email, string cellphone, bool expectation)
-                {
-                    return new object[]
-                    {
-                        new CompanyContactRecipientQuery()
-                        {
-                            AuthType = recipientAuth,
-                            CompanyContactQuery = new CompanyContactQuery()
-                            {
-                                RecipientAuth = defaultAuth,
-                                EquityHolderQuery = new EquityHolderQuery()
-                                {
-                                    Email = email,
-                                    HomeCellPhone = cellphone
-                                }
-                            }
-                        }, expectation
-                    };
-                }
-            }
-
-            public static IEnumerable<object[]> ValidateCompanyContactInfoRecipientsData()
-            {
-                // Email Auth: only email matters
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // SMS Auth: both email and phone matter
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "0123456789", true);
-
-                // Portal Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // None Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                object[] fn(RecipientAuth recipientAuth, RecipientAuth defaultAuth, string email, string cellphone, bool expectation)
-                {
-                    return new object[]
-                    {
-                        new CompanyContactRecipientQuery()
-                        {
-                            AuthType = recipientAuth,
-                            CompanyContactQuery = new CompanyContactQuery()
-                            {
-                                RecipientAuth = defaultAuth,
-                                CompanyContactInfoQuery = new CompanyContactInfoQuery()
-                                {
-                                    EmailAddress = email,
-                                    CellPhone = cellphone
-                                }
-                            }
-                        }, expectation
-                    };
-                }
-            }
-
-            public static IEnumerable<object[]> SelectLinkedEquityHolderData()
-            {
-                var nowOffset = DateTimeOffset.Now;
-                var now = DateTime.Now;
-
-                // Distribution package validation
-                yield return data(PackageType.Distribution, now.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Released, now.AddDays(-1));
-                yield return data(PackageType.Distribution, now.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-
-                // If invalid package recipient, envelope should be invalid
-                yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                yield return data(PackageType.Signature, null, true, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Invalid, null);
-
-                // Linked equity holder must be portal regardless of default auth
-                yield return data(PackageType.Signature, null, false, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                yield return data(PackageType.Signature, null, false, false, false, RecipientAuth.Portal, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                yield return data(PackageType.Signature, null, false, false, false, RecipientAuth.Portal, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                yield return data(PackageType.Signature, null, false, false, false, RecipientAuth.Portal, null, RecipientAuth.None, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-
-                // Envelope status should trump derived status
-                yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-                yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.EmailTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-                yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.SmsTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-                yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-
-                object[] data(PackageType packageType,
-                    DateTime? effectiveDate,
-                    bool invalidStaticRecipients,
-                    bool phoneValid,
-                    bool emailValid,
-                    RecipientAuth linkedAuth,
-                    EnvelopeStatus? envelopeStatus,
-                    RecipientAuth? defaultAuth,
-                    RecipientRole recipientRole,
-                    DateTimeOffset? envelopeStatusDateTime,
-                    EnvelopeStatus expectedStatus,
-                    DateTimeOffset? expectedStatusDateTime)
-                {
-                    return new object[] { packageType, effectiveDate, invalidStaticRecipients, phoneValid, emailValid, linkedAuth, envelopeStatus, defaultAuth, recipientRole, envelopeStatusDateTime, expectedStatus, expectedStatusDateTime };
-                }
-            }
-
             public static IEnumerable<object[]> FilterLinkedEquityHolderData()
             {
                 DateTime now = DateTime.Now;
@@ -2683,7 +2683,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(ValidateEquityHolderRecipientsData))]
+            [MemberData(nameof(ValidateEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             public void Should_ValidateEquityHolderRecipients(EquityHolderRecipientQuery recipientQuery, bool expected)
             {
@@ -2732,7 +2732,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(ValidateCompanyContactEquityHolderRecipientsData))]
+            [MemberData(nameof(ValidateCompanyContactEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             public void Should_ValidateCompanyContactEquityHolderRecipients(CompanyContactRecipientQuery recipientQuery, bool expected)
             {
@@ -2781,7 +2781,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(ValidateCompanyContactInfoRecipientsData))]
+            [MemberData(nameof(ValidateCompanyContactInfoRecipientsData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             public void Should_ValidateCompanyContactInfoRecipients(CompanyContactRecipientQuery recipientQuery, bool expected)
             {
@@ -2904,7 +2904,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(SelectLinkedEquityHolderData))]
+            [MemberData(nameof(SelectLinkedData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SelectLinkedEquityHolder(PackageType packageType,
                 DateTime? effectiveDate,
@@ -3196,219 +3196,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 AwardType.CPSU,
                 AwardType.DSU
             };
-
-            public static IEnumerable<object[]> ValidateEquityHolderRecipientsData()
-            {
-                // For direct equity holders, only their auth type matters.
-                yield return fn(RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", false);
-                yield return fn(RecipientAuth.Portal, "notvalid", "notvalid", true);
-                yield return fn(RecipientAuth.None, "name1@domain", "0123456789", false);
-
-                object[] fn(RecipientAuth recipientAuth, string email, string cellphone, bool expectation)
-                {
-                    return new object[]
-                    {
-                        new EquityHolderRecipientQuery()
-                        {
-                            AuthType = recipientAuth,
-                            EquityHolder = new EquityHolderQuery()
-                            {
-                                Email = email,
-                                HomeCellPhone = cellphone
-                            }
-                        }, expectation
-                    };
-                }
-            }
-
-            public static IEnumerable<object[]> ValidateCompanyContactEquityHolderRecipientsData()
-            {
-                // Email Auth: only email matters
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // SMS Auth: both email and phone matter
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "0123456789", true);
-
-                // Portal Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // None Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                object[] fn(RecipientAuth recipientAuth, RecipientAuth defaultAuth, string email, string cellphone, bool expectation)
-                {
-                    return new object[]
-                    {
-                        new CompanyContactRecipientQuery()
-                        {
-                            AuthType = recipientAuth,
-                            CompanyContactQuery = new CompanyContactQuery()
-                            {
-                                RecipientAuth = defaultAuth,
-                                EquityHolderQuery = new EquityHolderQuery()
-                                {
-                                    Email = email,
-                                    HomeCellPhone = cellphone
-                                }
-                            }
-                        }, expectation
-                    };
-                }
-            }
-
-            public static IEnumerable<object[]> ValidateCompanyContactInfoRecipientsData()
-            {
-                // Email Auth: only email matters
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.EmailTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // SMS Auth: both email and phone matter
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.EmailTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.SmsTwoFactor, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.Portal, "name1@domain", "0123456789", true);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "notvalid", "0123456789", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "notvalid", false);
-                yield return fn(RecipientAuth.SmsTwoFactor, RecipientAuth.None, "name1@domain", "0123456789", true);
-
-                // Portal Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                // None Auth: only email matters
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.EmailTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.SmsTwoFactor, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.Portal, "name1@domain", "notvalid", true);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "notvalid", "notvalid", false);
-                yield return fn(RecipientAuth.None, RecipientAuth.None, "name1@domain", "notvalid", true);
-
-                object[] fn(RecipientAuth recipientAuth, RecipientAuth defaultAuth, string email, string cellphone, bool expectation)
-                {
-                    return new object[]
-                    {
-                        new CompanyContactRecipientQuery()
-                        {
-                            AuthType = recipientAuth,
-                            CompanyContactQuery = new CompanyContactQuery()
-                            {
-                                RecipientAuth = defaultAuth,
-                                CompanyContactInfoQuery = new CompanyContactInfoQuery()
-                                {
-                                    EmailAddress = email,
-                                    CellPhone = cellphone
-                                }
-                            }
-                        }, expectation
-                    };
-                }
-            }
-
-            public static IEnumerable<object[]> SelectLinkedData()
-            {
-                var nowOffset = DateTimeOffset.Now;
-                var now = DateTime.Now;
-
-                foreach (var linkType in new RecipientLinkType[] { RecipientLinkType.StockOption, RecipientLinkType.RsAward })
-                {
-                    // Distribution package validation
-                    yield return data(PackageType.Distribution, now.AddDays(-1), false, true, true, linkType, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Released, now.AddDays(-1));
-                    yield return data(PackageType.Distribution, now.AddDays(1), true, false, false, linkType, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-
-                    // If invalid package recipient, envelope should be invalid
-                    yield return data(PackageType.Signature, null, false, true, true, linkType, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                    yield return data(PackageType.Signature, null, true, true, true, linkType, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Invalid, null);
-
-                    // Linked equity holder must be portal regardless of default auth
-                    yield return data(PackageType.Signature, null, false, false, false, linkType, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                    yield return data(PackageType.Signature, null, false, false, false, linkType, RecipientAuth.Portal, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                    yield return data(PackageType.Signature, null, false, false, false, linkType, RecipientAuth.Portal, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-                    yield return data(PackageType.Signature, null, false, false, false, linkType, RecipientAuth.Portal, null, RecipientAuth.None, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
-
-                    // Envelope status should trump derived status
-                    yield return data(PackageType.Signature, null, true, false, false, linkType, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-                    yield return data(PackageType.Signature, null, true, false, false, linkType, RecipientAuth.EmailTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-                    yield return data(PackageType.Signature, null, true, false, false, linkType, RecipientAuth.SmsTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-                    yield return data(PackageType.Signature, null, true, false, false, linkType, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, null, EnvelopeStatus.WaitingForOthers, null);
-                }
-
-                object[] data(PackageType packageType,
-                    DateTime? effectiveDate,
-                    bool invalidStaticRecipients,
-                    bool phoneValid,
-                    bool emailValid,
-                    RecipientLinkType recipientLinkType,
-                    RecipientAuth linkedAuth,
-                    EnvelopeStatus? envelopeStatus,
-                    RecipientAuth? defaultAuth,
-                    RecipientRole recipientRole,
-                    DateTimeOffset? envelopeStatusDateTime,
-                    EnvelopeStatus expectedStatus,
-                    DateTimeOffset? expectedStatusDateTime)
-                {
-                    return new object[] { packageType, effectiveDate, invalidStaticRecipients, phoneValid, emailValid, recipientLinkType, linkedAuth, envelopeStatus, defaultAuth, recipientRole, envelopeStatusDateTime, expectedStatus, expectedStatusDateTime };
-                }
-            }
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
@@ -4140,7 +3927,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(ValidateEquityHolderRecipientsData))]
+            [MemberData(nameof(ValidateEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             public void Should_ValidateEquityHolderRecipients(EquityHolderRecipientQuery recipientQuery, bool expected)
             {
@@ -4189,7 +3976,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(ValidateCompanyContactEquityHolderRecipientsData))]
+            [MemberData(nameof(ValidateCompanyContactEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             public void Should_ValidateCompanyContactEquityHolderRecipients(CompanyContactRecipientQuery recipientQuery, bool expected)
             {
@@ -4238,7 +4025,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(ValidateCompanyContactInfoRecipientsData))]
+            [MemberData(nameof(ValidateCompanyContactInfoRecipientsData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             public void Should_ValidateCompanyContactInfoRecipients(CompanyContactRecipientQuery recipientQuery, bool expected)
             {
@@ -4363,14 +4150,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(SelectLinkedData))]
+            [MemberData(nameof(SelectLinkedData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SelectLinkedData(PackageType packageType,
                 DateTime? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
-                RecipientLinkType recipientLinkType,
                 RecipientAuth linkedAuth,
                 EnvelopeStatus? envelopeStatus,
                 RecipientAuth? defaultAuth,
@@ -4427,7 +4213,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                var data = new LinkedAwardRecipientQuery()
+                var soData = new LinkedAwardRecipientQuery()
                 {
                     AuthType = linkedAuth,
                     CompanyContactQuery = defaultAuth.HasValue ? new CompanyContactQuery() { RecipientAuth = defaultAuth.Value } : null,
@@ -4451,7 +4237,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Subsidiary = "the sub",
                         TerminationDate = now.AddYears(1)
                     },
-                    LinkType = recipientLinkType,
+                    LinkType = RecipientLinkType.StockOption,
                     PackageRecipientId = 1,
                     RecipientIndex = 1,
                     RecipientRole = recipientRole,
@@ -4461,29 +4247,85 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         AwardDate = now.AddMonths(-5),
                         AwardNumber = "award number",
-                        AwardType = recipientLinkType.ToString(),
+                        AwardType = RecipientLinkType.StockOption.ToString(),
+                        GrantPackageCode = "grant pkg code",
+                        Id = 54,
+                        PlanName = "plan name"
+                    }
+                };
+                var rsData = new LinkedAwardRecipientQuery()
+                {
+                    AuthType = linkedAuth,
+                    CompanyContactQuery = defaultAuth.HasValue ? new CompanyContactQuery() { RecipientAuth = defaultAuth.Value } : null,
+                    EnvelopeStatus = envelopeStatus,
+                    EnvelopeStatusLastModDateTime = envelopeStatusDateTime,
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Department = "the dep",
+                        Email = "the email",
+                        EquityHolderCode = "the code",
+                        EquityHolderStatus = "the status",
+                        ExperienceGroup = "the group",
+                        FirstName = "the firstName",
+                        HireDate = now.AddYears(-1),
+                        HomeCellPhone = "the phone",
+                        Id = 5,
+                        JobTitle = "the job",
+                        LastName = "the lastName",
+                        MiddleName = "the middleName",
+                        RelationshipToCompany = "the relationship",
+                        Subsidiary = "the sub",
+                        TerminationDate = now.AddYears(1)
+                    },
+                    LinkType = RecipientLinkType.RsAward,
+                    PackageRecipientId = 1,
+                    RecipientIndex = 1,
+                    RecipientRole = recipientRole,
+                    RecipientType = RecipientType.Dynamic,
+                    SignOrder = 1,
+                    AwardQuery = new AwardQuery()
+                    {
+                        AwardDate = now.AddMonths(-5),
+                        AwardNumber = "award number",
+                        AwardType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
                         PlanName = "plan name"
                     }
                 };
 
-                var expected = new DocumentManagementService.LinkedAwardDtoQuery()
+                var soExpected = new DocumentManagementService.LinkedAwardDtoQuery()
                 {
-                    EquityHolderCode = data.EquityHolder.EquityHolderCode,
-                    FirstName = data.EquityHolder.FirstName,
-                    LastName = data.EquityHolder.LastName,
-                    MiddleName = data.EquityHolder.MiddleName,
+                    EquityHolderCode = soData.EquityHolder.EquityHolderCode,
+                    FirstName = soData.EquityHolder.FirstName,
+                    LastName = soData.EquityHolder.LastName,
+                    MiddleName = soData.EquityHolder.MiddleName,
                     Status = expectedStatus,
                     StatusDate = expectedStatusDateTIme,
-                    AwardDate = data.AwardQuery.AwardDate,
-                    AwardId = data.AwardQuery.Id,
-                    AwardNumber = data.AwardQuery.AwardNumber,
-                    AwardType = data.AwardQuery.AwardType,
-                    GrantPackageCode = data.AwardQuery.GrantPackageCode,
-                    PlanName = data.AwardQuery.PlanName
+                    AwardDate = soData.AwardQuery.AwardDate,
+                    AwardId = soData.AwardQuery.Id,
+                    AwardNumber = soData.AwardQuery.AwardNumber,
+                    AwardType = soData.AwardQuery.AwardType,
+                    GrantPackageCode = soData.AwardQuery.GrantPackageCode,
+                    PlanName = soData.AwardQuery.PlanName
                 };
-                selector.Compile()(data).Should().BeEquivalentTo(expected);
+                var rsExpected = new DocumentManagementService.LinkedAwardDtoQuery()
+                {
+                    EquityHolderCode = rsData.EquityHolder.EquityHolderCode,
+                    FirstName = rsData.EquityHolder.FirstName,
+                    LastName = rsData.EquityHolder.LastName,
+                    MiddleName = rsData.EquityHolder.MiddleName,
+                    Status = expectedStatus,
+                    StatusDate = expectedStatusDateTIme,
+                    AwardDate = rsData.AwardQuery.AwardDate,
+                    AwardId = rsData.AwardQuery.Id,
+                    AwardNumber = rsData.AwardQuery.AwardNumber,
+                    AwardType = rsData.AwardQuery.AwardType,
+                    GrantPackageCode = rsData.AwardQuery.GrantPackageCode,
+                    PlanName = rsData.AwardQuery.PlanName
+                };
+                selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
+                selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
             }
 
             [Theory]
