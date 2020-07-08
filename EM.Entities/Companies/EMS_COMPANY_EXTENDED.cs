@@ -777,7 +777,7 @@ namespace EM.Entities.Companies
         public string PPT_EC_PHSOLDDISPOSITE { get; set; }
 
         [StringLength(1)]
-        public string PPT_EC_PHESTIMATEDVALUEREMAINING { get; set; }
+        public string PPT_EC_PHESTIMATEDVALUE { get; set; }
         [StringLength(1)]
         public string PPT_EC_PHTOTAL { get; set; }
 

@@ -2337,7 +2337,7 @@ namespace EM.Entities.Repositories
             entity.PPT_EC_PHPURCHASEPRICE = ec.PHPurchasePrice ? "Y" : "N";
             entity.PPT_EC_PHAVAILABLESHARES = ec.PHAvailableShares ? "Y" : "N";
             entity.PPT_EC_PHSOLDDISPOSITE = ec.PHSoldDisposite ? "Y" : "N";
-            entity.PPT_EC_PHESTIMATEDVALUEREMAINING = ec.PHEstimatedValueRemaining ? "Y" : "N";
+            entity.PPT_EC_PHESTIMATEDVALUE = ec.PHEstimatedValue ? "Y" : "N";
             entity.PPT_EC_PHTOTAL = ec.PHTotal ? "Y" : "N";
 
             //Holdings
@@ -2676,7 +2676,7 @@ namespace EM.Entities.Repositories
                 PHPurchasePrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHPURCHASEPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHAvailableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHAVAILABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHSoldDisposite = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHSOLDDISPOSITE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PHEstimatedValueRemaining = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHESTIMATEDVALUEREMAINING, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PHEstimatedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHESTIMATEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHTOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                 // Holdings

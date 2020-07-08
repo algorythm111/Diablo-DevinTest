@@ -30,7 +30,7 @@ namespace EM.DTO.Companies
         public bool PHPurchasePrice { get; set; }
         public bool PHAvailableShares { get; set; }
         public bool PHSoldDisposite { get; set; }
-        public bool PHEstimatedValueRemaining { get; set; }
+        public bool PHEstimatedValue { get; set; }
         public bool PHTotal { get; set; }
 
         //Holdings
