@@ -121,6 +121,32 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
 
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrantPackageCodes")]
+        [ResponseType(typeof(MetaData<List<GrantPackageCodeLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrantPackageCodes(int id)
+        {
+            List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedDistributionGroup")]
+        [ResponseType(typeof(MetaData<DTO.Lookup.LookupValueDTO>))]
+        public HttpResponseMessage GetPackageLinkedDistributionGroup(int id)
+        {
+            DTO.Lookup.LookupValueDTO dto = _documentManagementService.GetPackageLinkedDistributionGroup(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrants")]
+        [ResponseType(typeof(MetaData<List<GrantDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrants(int id)
+        {
+            List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
 
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]

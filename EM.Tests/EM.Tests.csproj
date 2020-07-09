@@ -430,6 +430,7 @@
     <Compile Include="Helpers\AssertHelper.cs" />
     <Compile Include="Helpers\CertificateLoader.cs" />
     <Compile Include="Helpers\ContextGenerator.cs" />
+    <Compile Include="Helpers\FilterData.cs" />
     <Compile Include="Helpers\TestMiddleware.cs" />
     <Compile Include="Helpers\SAMLHelper.cs" />
     <Compile Include="Helpers\PlanSampleData.cs" />
@@ -444,6 +445,7 @@
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="OracleContextTestingExtensions.cs" />
+    <Compile Include="RepositoryTests\PersistenceHelperTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FeatureFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\LongSharesLotRepositoryUnitTests.cs" />

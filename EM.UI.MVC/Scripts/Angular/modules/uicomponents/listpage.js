@@ -1254,7 +1254,7 @@
             //add more action to the actionlist
             function completeActionList(actionList) {
                 if (!vm.hideActionButtons && angular.isDefined(actionList)) {
-                    if (!_.some(actionList, { displayName: 'EXPORT ALL' })) {
+                    if (!vm.excludeExport && !_.some(actionList, { displayName: 'EXPORT ALL' })) {
                         actionList.push(
                             {
                                 displayName: "EXPORT ALL",

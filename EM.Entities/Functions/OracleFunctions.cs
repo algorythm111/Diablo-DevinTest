@@ -452,7 +452,7 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
-        
+
         /// <summary>
         /// Gets the outstanding shares for the securities list
         /// </summary>
@@ -464,7 +464,7 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
-        
+
         /// <summary>
         /// Gets the authorized shares for the securities list
         /// </summary>
@@ -476,7 +476,7 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
-        
+
         /// <summary>
         /// Gets the total tax due for an exercise
         /// </summary>
@@ -486,7 +486,7 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
-        
+
         /// <summary>
         /// Gets the total tax due for an exercise
         /// </summary>
@@ -496,7 +496,7 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
-        
+
         /// <summary>
         /// Gets the total tax due for an exercise
         /// </summary>
@@ -684,7 +684,7 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
-        
+
         /// <summary>
         /// Get the market price for use with exercises
         /// </summary>
@@ -811,6 +811,18 @@ namespace EM.Entities.Functions
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_GET_MARKET_PRICE")]
         public static decimal F_WRAP_GET_MARKET_PRICE(DateTime asOfDate, decimal stockOptionPlanId, string fmvType, decimal forEspp)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Wrapper function for REGEXP_INSTR
+        /// </summary>
+        /// <param name="source_string"></param>
+        /// <param name="search_pattern"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_REGEXP_INSTR")]
+        public static decimal? F_REGEXP_INSTR(string source_string, string search_pattern)
         {
             throw new NotSupportedException();
         }
