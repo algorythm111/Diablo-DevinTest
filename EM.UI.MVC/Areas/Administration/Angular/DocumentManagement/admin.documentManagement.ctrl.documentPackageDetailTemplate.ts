@@ -335,6 +335,7 @@
             }
 
             private initiateExistingPackage() {
+                this.selection.packageTypeSelectedOption = this.vm.package.packageType;
                 if (this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released) {
                     this.vm.isPackageReleased = true;
                 }
@@ -444,9 +445,24 @@
                         this.vm.hasSigners = true;
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
 
-                        this.vm.newSigner = this.returnPlaceHolderSigner();
-                        this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";
-                        this.vm.package.recipients.unshift(this.vm.newSigner);
+                        this.vm.newPlaceHolderSigner = {
+                            firstName: "EXERCISE PARTICIPANT SIGNER",
+                            lastName: null,
+                            role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                            signOrder: 1,
+                            isPlaceHolderSigner: true,
+                            isDistributionGroupSigner: false,
+                            isParticipantContact: false,
+                            authentication: recipients.AuthenticationType.Portal,
+                            phone: null,
+                            email: null,
+                            type: recipients.SignerSource.Dynamic,
+                            entityId: null,
+                            dynamicType: recipients.RecipientDynamicType.LinkedPlans,
+                            links: [],
+                            recipientIndex: 0
+                        };
+                        this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                         this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
@@ -985,8 +1001,6 @@
 
                     this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Signature;
                     this.vm.package.effectiveDate = null;
-                    //change default assignment
-                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.EquityHolder;
                     if (this.vm.newPlaceHolderSigner) {
                         this.vm.newPlaceHolderSigner.role = admin.documentManagement.recipients.SignerRole.Signer;
                     }
@@ -1044,11 +1058,13 @@
             }
 
             private clearLinks() {
-                this.vm.newPlaceHolderSigner.links = [];
-                this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                if (this.vm.newPlaceHolderSigner) {
+                    this.vm.newPlaceHolderSigner.links = [];
+                    this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                }
                 var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {
                     var index = this.vm.package.recipients.indexOf(placeHolderSigner);
