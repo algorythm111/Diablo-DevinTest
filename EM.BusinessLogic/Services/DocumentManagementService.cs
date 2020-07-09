@@ -991,26 +991,26 @@ namespace EM.BusinessLogic.Services
 
                     // This collection must materialize so that database entries are created.
                     List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
-                        .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(new EnvelopeRecipient()
-                        {
-                            Email = recipient.Email,
-                            EntityId = null,
-                            EnvelopeId = envelope.Id,
-                            ExternalId = null,
-                            FirstName = recipient.FistName,
-                            RecipientAuth = recipient.AuthType,
-                            Id = 0,
-                            LastName = recipient.LastName,
-                            PackageRecipientId = null,
-                            RecipientIndex = recipient.RecipientIndex,
-                            RecipientLinkType = null,
-                            RecipientRole = recipient.RecipientRole,
-                            RecipientStatus = RecipientStatus.Pending,
-                            RecipientType = recipient.RecipientType,
-                            SignOrder = recipient.SignOrder,
-                            SmsPhone = recipient.Cell,
-                            VendorUrl = null
-                        })).ToList();
+                    .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(new EnvelopeRecipient()
+                    {
+                        Email = recipient.Email,
+                        EntityId = null,
+                        EnvelopeId = envelope.Id,
+                        ExternalId = null,
+                        FirstName = recipient.FistName,
+                        RecipientAuth = recipient.AuthType,
+                        Id = 0,
+                        LastName = recipient.LastName,
+                        PackageRecipientId = null,
+                        RecipientIndex = recipient.RecipientIndex,
+                        RecipientLinkType = null,
+                        RecipientRole = recipient.RecipientRole,
+                        RecipientStatus = RecipientStatus.Pending,
+                        RecipientType = recipient.RecipientType,
+                        SignOrder = recipient.SignOrder,
+                        SmsPhone = recipient.Cell,
+                        VendorUrl = null
+                    })).ToList();
 
                     recipients.Add(linkRecipient);
 
