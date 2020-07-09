@@ -843,7 +843,7 @@ namespace EM.Entities.Companies
         
         public decimal? DEFAULTLONGSHARESSECURITYID { get; set; }
 
-        [StringLength(100)]
+        [StringLength(50)]
         public string EXERCISEAGREEMENTTYPE { get; set; }
 
         /// <summary>
