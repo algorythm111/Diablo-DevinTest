@@ -725,25 +725,25 @@ namespace EM.BusinessLogic.Services
                     Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
 
                     //Select information for award
-                    var awardLink = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId, arq => new
+                    ReleaseLinkedAwardRecipientQuery awardLink = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId, arq => new ReleaseLinkedAwardRecipientQuery()
                     {
-                        arq.AuthType,
-                        arq.AwardQuery.Id,
-                        arq.AwardQuery.AwardType,
-                        arq.EnvelopeStatus,
-                        arq.RecipientRole,
-                        arq.RecipientType,
-                        arq.EquityHolder.Email,
-                        arq.EquityHolder.HomeCellPhone,
-                        arq.EquityHolder.FirstName,
-                        arq.EquityHolder.LastName,
-                        arq.RecipientIndex,
-                        arq.SignOrder,
-                        arq.PackageRecipientId,
-                        arq.LinkType,
+                        AuthType = arq.AuthType,
+                        AwardId = arq.AwardQuery.Id,
+                        AwardType = arq.AwardQuery.AwardType,
+                        EnvelopeStatus = arq.EnvelopeStatus,
+                        RecipientRole = arq.RecipientRole,
+                        RecipientType = arq.RecipientType,
+                        Email = arq.EquityHolder.Email,
+                        CellPhone = arq.EquityHolder.HomeCellPhone,
+                        FirstName = arq.EquityHolder.FirstName,
+                        LastName = arq.EquityHolder.LastName,
+                        RecipientIndex = arq.RecipientIndex,
+                        SignOrder = arq.SignOrder,
+                        PackageRecipientId = arq.PackageRecipientId,
+                        LinkType = arq.LinkType,
                         IsValid = recipValidator.Invoke(arq.AuthType, arq.EquityHolder, arq.CompanyContactQuery)
                     },
-                        q => q.Where(arq => arq.Id == award.AwardId && arq.AwardType == awardType && arq.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.Id),
+                        q => q.Where(arq => arq.AwardId == award.AwardId && arq.AwardType == awardType && arq.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.AwardId),
                         1, 1).awardLinks.FirstOrDefault();
 
                     return awardLink;
@@ -753,7 +753,7 @@ namespace EM.BusinessLogic.Services
                 al => new EnvelopeRecipient()
                 {
                     Email = al.Email,
-                    EntityId = al.Id,
+                    EntityId = al.AwardId,
                     EnvelopeId = 0,
                     ExternalId = null,
                     FirstName = al.FirstName,
@@ -767,7 +767,7 @@ namespace EM.BusinessLogic.Services
                     RecipientStatus = RecipientStatus.Pending,
                     RecipientType = al.RecipientType,
                     SignOrder = al.SignOrder,
-                    SmsPhone = al.HomeCellPhone
+                    SmsPhone = al.CellPhone
                 });
         }
 
@@ -851,7 +851,7 @@ namespace EM.BusinessLogic.Services
             Expression<Func<CompanyContactRecipientQuery, bool>> companyContactInfoRecipientValidator = this.GetCompanyContactInfoQueryValidator();
 
             var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                dyn => new
+                dyn => new ReleasePackageRecipientQuery()
                 {
                     AuthType = dyn.AuthType,
                     RecipientRole = dyn.RecipientRole,
@@ -864,7 +864,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = dyn.SignOrder,
                     IsValid = true,
                 },
-                eqh => new
+                eqh => new ReleasePackageRecipientQuery()
                 {
                     AuthType = eqh.AuthType,
                     RecipientRole = eqh.RecipientRole,
@@ -877,7 +877,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = eqh.SignOrder,
                     IsValid = equityHolderRecipientValidator.Invoke(eqh),
                 },
-                ccEqh => new
+                ccEqh => new ReleasePackageRecipientQuery()
                 {
                     AuthType = ccEqh.AuthType,
                     RecipientRole = ccEqh.RecipientRole,
@@ -890,7 +890,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = ccEqh.SignOrder,
                     IsValid = companyContactEquityHolderRecipientValidator.Invoke(ccEqh),
                 },
-                ccCi => new
+                ccCi => new ReleasePackageRecipientQuery()
                 {
                     AuthType = ccCi.AuthType,
                     RecipientRole = ccCi.RecipientRole,
@@ -918,6 +918,12 @@ namespace EM.BusinessLogic.Services
             foreach (T1 selectedEnvelope in selectedEnvelopes)
             {
                 T2 t2 = linkSelector(package, selectedEnvelope);
+
+                if (t2 == null)
+                {
+                    ++failedRelease;
+                    continue;
+                }
 
                 if (statusSelector(t2) != null)
                 {
@@ -1120,7 +1126,7 @@ namespace EM.BusinessLogic.Services
         private Dictionary<string, string> GetVendorReplacementTags(List<TagSpec> tagSpecs)
         {
             Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
-            List<ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
+            List<ITag> vendorMergeTags = this.GetSignatureMergeTags(tagSpecs);
 
             foreach (ITag tag in vendorMergeTags)
             {
@@ -1975,6 +1981,39 @@ namespace EM.BusinessLogic.Services
             public string AwardNumber { get; set; }
             public string AwardType { get; set; }
             public string GrantPackageCode { get; set; }
+        }
+
+        internal class ReleasePackageRecipientQuery
+        {
+            public RecipientAuth AuthType { get; internal set; }
+            public RecipientRole RecipientRole { get; internal set; }
+            public RecipientType RecipientType { get; internal set; }
+            public string Email { get; internal set; }
+            public string Cell { get; internal set; }
+            public string FistName { get; internal set; }
+            public string LastName { get; internal set; }
+            public int RecipientIndex { get; internal set; }
+            public int SignOrder { get; internal set; }
+            public bool IsValid { get; internal set; }
+        }
+
+        internal class ReleaseLinkedAwardRecipientQuery
+        {
+            public RecipientAuth AuthType { get; internal set; }
+            public int AwardId { get; internal set; }
+            public string AwardType { get; internal set; }
+            public EnvelopeStatus? EnvelopeStatus { get; internal set; }
+            public RecipientRole RecipientRole { get; internal set; }
+            public RecipientType RecipientType { get; internal set; }
+            public string Email { get; internal set; }
+            public string CellPhone { get; internal set; }
+            public string FirstName { get; internal set; }
+            public string LastName { get; internal set; }
+            public int RecipientIndex { get; internal set; }
+            public int SignOrder { get; internal set; }
+            public int PackageRecipientId { get; internal set; }
+            public RecipientLinkType LinkType { get; internal set; }
+            public bool IsValid { get; internal set; }
         }
     }
 }
