@@ -5734,9 +5734,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 var documents = new List<EM.BusinessLogic.Documents.Document>()
                 {
-                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 1, FileName = "f1", ContentType = "docx", UseMergeTags = true},
-                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 3, FileName = "f2", ContentType = "html", UseMergeTags = true},
-                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 2, FileName = "f3", ContentType = "pdf", UseMergeTags = true},
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 1, FileName = "f1", ContentType = "docx", UseMergeTags = true, DocId = 24},
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 3, FileName = "f2", ContentType = "html", UseMergeTags = true, DocId = 26},
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 2, FileName = "f3", ContentType = "pdf", UseMergeTags = true, DocId = 28},
                 };
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
@@ -5941,7 +5941,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeId = envelope1.Id,
                         ExternalId = null,
                         Id = ++envelopeDocumentId,
-                        SignedDocId = null
+                        SignedDocId = 32000 + envelopeDocumentId,
+                        DocId = document.DocId.Value
                     };
                     var envDoc2 = new EnvelopeDocument()
                     {
@@ -5949,16 +5950,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeId = envelope2.Id,
                         ExternalId = null,
                         Id = ++envelopeDocumentId,
-                        SignedDocId = null
+                        SignedDocId = 33000 + envelopeDocumentId,
+                        DocId = document.DocId.Value
                     };
 
                     envelopeDocuments.Add((document, envDoc1));
                     envelopeDocuments.Add((document, envDoc2));
                     documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope1.Id,
-                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex), document)
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex && ed.DocId == document.DocId), document)
                         .Returns(envDoc1);
                     documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope2.Id,
-                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex), document)
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex && ed.DocId == document.DocId), document)
                         .Returns(envDoc2);
                 }
 
@@ -6009,9 +6011,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 foreach ((BusinessLogic.Documents.Document doc, EnvelopeDocument envelopeDoc) in envelopeDocuments)
                 {
                     documentManagementRepository.Received(1).CreateEnvelopeDocument(companyId, userId, envelopeDoc.EnvelopeId,
-                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex), doc);
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex && ed.DocId == envelopeDoc.DocId), doc);
                     documentManagementRepository.Received(1).CreateEnvelopeDocument(companyId, userId, envelope2.Id,
-                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex), doc);
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex && ed.DocId == envelopeDoc.DocId), doc);
 
                     documentManagementRepository.Received(2).CreateEnvelopeDocument(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(),
                         Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex), Arg.Any<BusinessLogic.Documents.Document>());

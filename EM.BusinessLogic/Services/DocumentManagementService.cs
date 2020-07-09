@@ -992,7 +992,8 @@ namespace EM.BusinessLogic.Services
                         EnvelopeId = envelope.Id,
                         ExternalId = null,
                         Id = 0,
-                        SignedDocId = null
+                        SignedDocId = null,
+                        DocId = mergedDoc.DocId.Value,
                     }, mergedDoc)).ToList();
 
                     // This collection must materialize so that database entries are created.

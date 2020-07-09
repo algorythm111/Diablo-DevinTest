@@ -1081,12 +1081,12 @@ namespace EM.Entities.Repositories
 
             DOCUMENT_ENVELOPE_DOCUMENT document = this.context.DOCUMENT_ENVELOPE_DOCUMENTS.Add(new DOCUMENT_ENVELOPE_DOCUMENT()
             {
-                DOCID = newDoc.DocId.Value,
+                DOCID = envelopeDocument.DocId,
                 DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual").First(),
                 DOCUMENTENVELOPEID = envelopeId,
                 EXTERNALID = envelopeDocument.ExternalId,
                 DOCUMENTINDEX = envelopeDocument.DocumentIndex,
-                SIGNEDDOCID = null
+                SIGNEDDOCID = newDoc.DocId.Value
             });
 
             this.context.SaveChanges();

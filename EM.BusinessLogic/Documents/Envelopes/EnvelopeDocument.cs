@@ -13,5 +13,6 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public string ExternalId { get; set; }
         public int DocumentIndex { get; set; }
         public int? SignedDocId { get; set; }
+        public decimal DocId { get; internal set; }
     }
 }
