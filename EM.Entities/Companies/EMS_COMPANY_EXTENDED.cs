@@ -566,6 +566,32 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_DITOTAL { get; set; }
 
+        //Warrants
+        [StringLength(1)]
+        public string PPT_PC_WR_WARRANTNUMBER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_ISSUEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_EXPIRATIONDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_SHAREPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_SHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_STATUS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_CLASS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_CANCELLATIONDATE { get; set; }
+
+
         [StringLength(1)]
         public string PPT_SHOWDASHBOARD { get; set; }
 

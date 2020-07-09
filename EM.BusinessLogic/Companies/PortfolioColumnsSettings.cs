@@ -154,5 +154,16 @@
         public bool PIVestedValue { get; set; }
         public bool PIUnvestedValue { get; set; }
         public bool PITotalRow { get; set; }
+
+        //Warrants
+        public bool WRWarrantNumber { get; set; }
+        public bool WRIssueDate { get; set; }
+        public bool WRExpirationDate { get; set; }
+        public bool WRSharePrice { get; set; }
+        public bool WRShares { get; set; }
+        public bool WRStatus { get; set; }
+        public bool WRClass { get; set; }
+        public bool WRCancellationDate { get; set; }
+
     }
 }
