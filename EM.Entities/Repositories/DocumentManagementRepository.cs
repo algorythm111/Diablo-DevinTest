@@ -1046,13 +1046,13 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public Envelope CreateEnvelope(Envelope envelope, int userId)
+        public Envelope CreateEnvelope(int packageId, Envelope envelope, int userId)
         {
             DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
             {
                 DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual").First(),
                 EnvelopeStatus = envelope.Status,
-                DOCUMENTPACKAGEID = envelope.PackageId,
+                DOCUMENTPACKAGEID = packageId,
                 DOCUMENTPACKAGERELEASEID = envelope.ReleaseId,
                 EXTERNALID = null,
                 VENDORURL = null
@@ -1070,7 +1070,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, EnvelopeDocument envelopeDocument, Document documentData)
+        public EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, int envelopeId, EnvelopeDocument envelopeDocument, Document documentData)
         {
             decimal categoryId = documentData.CategoryId;
             if (categoryId == 0)
@@ -1083,7 +1083,7 @@ namespace EM.Entities.Repositories
             {
                 DOCID = newDoc.DocId.Value,
                 DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual").First(),
-                DOCUMENTENVELOPEID = envelopeDocument.EnvelopeId,
+                DOCUMENTENVELOPEID = envelopeId,
                 EXTERNALID = envelopeDocument.ExternalId,
                 DOCUMENTINDEX = envelopeDocument.DocumentIndex,
                 SIGNEDDOCID = null
@@ -1100,11 +1100,11 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public EnvelopeRecipient CreateEnvelopeRecipient(EnvelopeRecipient recipient)
+        public EnvelopeRecipient CreateEnvelopeRecipient(int envelopeId, EnvelopeRecipient recipient)
         {
             DOCUMENT_ENVELOPE_RECIPIENT envelopeRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
             {
-                DOCUMENTENVELOPEID = recipient.EnvelopeId,
+                DOCUMENTENVELOPEID = envelopeId,
                 RecipientStatus = recipient.RecipientStatus,
                 DOCUMENTENVELOPERECIPIENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_rcpt.nextval from dual").First(),
                 RecipientAuth = recipient.RecipientAuth,
@@ -1689,11 +1689,11 @@ namespace EM.Entities.Repositories
         private IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(LookupCategory lookupCategory)
         {
             return this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                       .Where(lc => lc.LOOKUPCATEGORYID == (int)lookupCategory)
-                                       .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                           .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)lookupCategory)
-                                           .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
-                                           .Max(lc2 => lc2.ASOFDATE));
+                    .Where(lc => lc.LOOKUPCATEGORYID == (int)lookupCategory)
+                    .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                        .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)lookupCategory)
+                        .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
+                        .Max(lc2 => lc2.ASOFDATE));
         }
 
         public void UpdateEnvelope(int id, Envelope envelope)

@@ -31,6 +31,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Net.NetworkInformation;
+using System.Runtime.ConstrainedExecution;
 using System.ServiceModel.Configuration;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -5715,30 +5716,116 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleasePackageRecipientQuery()
                     {
                         RecipientIndex = 1,
-                        IsValid = true
+                        IsValid = true,
+                        RecipientType = RecipientType.Dynamic
                     },
+                    new DocumentManagementService.ReleasePackageRecipientQuery()
+                    {
+                        RecipientIndex = 2,
+                        IsValid = true,
+                        RecipientType = RecipientType.CompanyContact
+                    },
+                    new DocumentManagementService.ReleasePackageRecipientQuery()
+                    {
+                        RecipientIndex = 3,
+                        IsValid = true,
+                        RecipientType = RecipientType.EquityHolder
+                    },
+                };
+                var documents = new List<EM.BusinessLogic.Documents.Document>()
+                {
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 1, FileName = "f1", ContentType = "docx", UseMergeTags = true},
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 3, FileName = "f2", ContentType = "html", UseMergeTags = true},
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 2, FileName = "f3", ContentType = "pdf", UseMergeTags = true},
                 };
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
                 var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
-                var envelope1 = new Envelope();
-                var envelope2 = new Envelope();
+                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
                 {
                     IsValid = true,
                     EnvelopeStatus = null,
                     LinkType = RecipientLinkType.StockOption,
-                    AwardId = awardId
+                    AwardId = awardId,
+                    Email = "email1",
+                    RecipientIndex = 1,
+                    AwardType = AwardType.ISO.ToString(),
+                    RecipientType = RecipientType.Dynamic,
+                    AuthType = RecipientAuth.Portal,
+                    CellPhone = "",
+                    FirstName = "",
+                    LastName = "",
+                    PackageRecipientId = 21,
+                    RecipientRole = RecipientRole.Signer,
+                    SignOrder = 2
                 };
                 var linkedRecipient2 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
                 {
                     IsValid = true,
                     EnvelopeStatus = null,
                     LinkType = RecipientLinkType.RsAward,
-                    AwardId = awardId
+                    AwardId = awardId,
+                    Email = "email2",
+                    RecipientIndex = 1,
+                    AwardType = AwardType.RS.ToString(),
+                    RecipientType = RecipientType.Dynamic,
+                    AuthType = RecipientAuth.Portal,
+                    CellPhone = "",
+                    FirstName = "",
+                    LastName = "",
+                    PackageRecipientId = 21,
+                    RecipientRole = RecipientRole.Signer,
+                    SignOrder = 2
+                };
+                var envelopeRecipient1 = new EnvelopeRecipient() { Id = 300, Email = linkedRecipient1.Email, RecipientIndex = linkedRecipient1.RecipientIndex };
+                var envelopeRecipient2 = new EnvelopeRecipient() { Id = 301, RecipientIndex = 2 };
+                var envelopeRecipient3 = new EnvelopeRecipient() { Id = 302, RecipientIndex = 3 };
+                var envelopeRecipient4 = new EnvelopeRecipient() { Id = 303, Email = linkedRecipient2.Email, RecipientIndex = linkedRecipient1.RecipientIndex };
+                var envelopeRecipient5 = new EnvelopeRecipient() { Id = 304, RecipientIndex = 2 };
+                var envelopeRecipient6 = new EnvelopeRecipient() { Id = 305, RecipientIndex = 3 };
+                int envelopeDocumentId = 156;
+                var envelopeDocuments = new List<(BusinessLogic.Documents.Document, EnvelopeDocument)>();
+
+                ISendEnvelopeResult sendEnvelopeResult1 = new Certent.EM.DocumentManagement.Abstractions.Models.SendEnvelopeResult()
+                {
+                    Documents = documents.Select(d => new Certent.EM.DocumentManagement.Abstractions.Models.SendDocumentResult()
+                    {
+                        ExternalId = d.DocumentIndex + "ext",
+                        Index = d.DocumentIndex
+                    } as ISendDocumentResult).ToList(),
+                    ExternalId = "external",
+                    Recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
+                        .Select(pr => pr.RecipientIndex)
+                        .Concat(new int[] { linkedRecipient1.RecipientIndex })
+                        .Select(pr => new Certent.EM.DocumentManagement.Abstractions.Models.SendRecipientResult()
+                        {
+                            ExternalId = "ext" + pr,
+                            Index = pr,
+                            VendorUrl = "vend" + pr
+                        } as ISendRecipientResult).ToList()
+                };
+                ISendEnvelopeResult sendEnvelopeResult2 = new Certent.EM.DocumentManagement.Abstractions.Models.SendEnvelopeResult()
+                {
+                    Documents = documents.Select(d => new Certent.EM.DocumentManagement.Abstractions.Models.SendDocumentResult()
+                    {
+                        ExternalId = d.DocumentIndex + "ext",
+                        Index = d.DocumentIndex
+                    } as ISendDocumentResult).ToList(),
+                    ExternalId = "external",
+                    Recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
+                        .Select(pr => pr.RecipientIndex)
+                        .Concat(new int[] { linkedRecipient2.RecipientIndex })
+                        .Select(pr => new Certent.EM.DocumentManagement.Abstractions.Models.SendRecipientResult()
+                        {
+                            ExternalId = "ext" + pr,
+                            Index = pr,
+                            VendorUrl = "vend" + pr
+                        } as ISendRecipientResult).ToList()
                 };
 
-                Func<Task<List<decimal>>> transaction = null;
+                List<Func<Task<List<decimal>>>> transactions = new List<Func<Task<List<decimal>>>>();
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
@@ -5768,21 +5855,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>, IQueryable<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
                     1,
                     1)
-                    .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>() { linkedRecipient1 }),
+                    .Returns(
+                        (0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>() { linkedRecipient1 }),
                         (0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>() { linkedRecipient2 }));
 
                 documentManagementRepository.CreateRelease(companyId)
                     .Returns(release1, release2);
 
                 documentManagementRepository.GetDocuments(companyId, packageId)
-                    .Returns(new List<BusinessLogic.Documents.Document>());
+                    .Returns(documents);
 
                 docMgmtEnvelopeService.GetRecipientTags(Arg.Any<ITagSpec>())
-                    .Returns(Substitute.For<ITag>());
+                    .Returns(ci =>
+                    {
+                        var spec = ci[0] as ITagSpec;
+                        var tag = Substitute.For<ITag>();
+                        tag.RecipientIndex.Returns(spec.RecipientIndex);
 
-                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, Arg.Any<BusinessLogic.Documents.Document>(),
-                    RecipientLinkType.StockOption, awardId, companyId, Arg.Any<Dictionary<string, string>>())
-                    .Returns(new BusinessLogic.Documents.Document());
+                        return tag;
+                    });
+
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF,
+                    Arg.Any<BusinessLogic.Documents.Document>(),
+                    Arg.Any<RecipientLinkType>(),
+                    Arg.Any<int?>(),
+                    companyId,
+                    Arg.Any<Dictionary<string, string>>())
+                    .Returns(ci => ci[1]);
 
                 persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
                     .Returns(phone => true);
@@ -5792,36 +5891,106 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 awardEnumTranslator.TranslateAwardType(Arg.Any<AwardType>())
                     .Returns(ci => ci[0].ToString());
 
-                documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(t => transaction = t))
+                documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(t => transactions.Add(t)))
                     .Returns(saveResult);
 
                 documentManagementRepository.CreateEnvelope(
-                    Arg.Is<Envelope>(e => e.PackageId == packageId && e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
                     userId)
                     .Returns(envelope1);
                 documentManagementRepository.CreateEnvelope(
-                    Arg.Is<Envelope>(e => e.PackageId == packageId && e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
                     userId)
                     .Returns(envelope2);
 
                 userManagementRepository.GetUser(userId).Returns(user);
 
                 documentManagementRepository.CreateEnvelopeRecipient(
-                    Arg.Is<EnvelopeRecipient>(er => er.));
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient1.AwardId && er.RecipientLinkType == linkedRecipient1.LinkType && er.RecipientType == RecipientType.Dynamic))
+                    .Returns(envelopeRecipient1);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact))
+                    .Returns(envelopeRecipient2);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder))
+                    .Returns(envelopeRecipient3);
+
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient2.AwardId && er.RecipientLinkType == linkedRecipient2.LinkType && er.RecipientType == RecipientType.Dynamic))
+                    .Returns(envelopeRecipient4);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact))
+                    .Returns(envelopeRecipient5);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder))
+                    .Returns(envelopeRecipient6);
+
+                foreach (BusinessLogic.Documents.Document document in documents)
+                {
+                    var envDoc1 = new EnvelopeDocument()
+                    {
+                        DocumentIndex = document.DocumentIndex,
+                        EnvelopeId = envelope1.Id,
+                        ExternalId = null,
+                        Id = ++envelopeDocumentId,
+                        SignedDocId = null
+                    };
+                    var envDoc2 = new EnvelopeDocument()
+                    {
+                        DocumentIndex = document.DocumentIndex,
+                        EnvelopeId = envelope2.Id,
+                        ExternalId = null,
+                        Id = ++envelopeDocumentId,
+                        SignedDocId = null
+                    };
+
+                    envelopeDocuments.Add((document, envDoc1));
+                    envelopeDocuments.Add((document, envDoc2));
+                    documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope1.Id,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex), document)
+                        .Returns(envDoc1);
+                    documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope2.Id,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex), document)
+                        .Returns(envDoc2);
+                }
+
+                docMgmtEnvelopeService.SendEnvelopeAsync(Arg.Is<IEnvelope>(e => e.Recipients.Any(r => r.Email == linkedRecipient1.Email)))
+                    .Returns(Task.FromResult(sendEnvelopeResult1));
+                docMgmtEnvelopeService.SendEnvelopeAsync(Arg.Is<IEnvelope>(e => e.Recipients.Any(r => r.Email == linkedRecipient2.Email)))
+                    .Returns(Task.FromResult(sendEnvelopeResult2));
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
-                    docMgmtEnvelopeService: docMgmtEnvelopeService);
+                    docMgmtEnvelopeService: docMgmtEnvelopeService,
+                    userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedAwardDTO>() {
                         new LinkedAwardDTO(){AwardType = linkedRecipient1.AwardType, AwardId = linkedRecipient1.AwardId },
                         new LinkedAwardDTO(){AwardType = linkedRecipient2.AwardType, AwardId = linkedRecipient2.AwardId },
                     });
-                var transactionResult = await transaction();
+                transactions.Select(async t => await t()).ToList();
 
                 // Assert
+                documentManagementRepository.Received(1).CreateEnvelope(
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    userId);
+                documentManagementRepository.Received(1).CreateEnvelope(
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    userId);
+                documentManagementRepository.Received(2).CreateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>(), userId);
+
                 documentManagementRepository.Received(1).AddNewEnvelopeEvent(
                     Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
                         ee.EnvelopeId == envelope1.Id &&
@@ -5836,9 +6005,95 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         ee.EventType == EnvelopeEventType.Created &&
                         ee.IsValid == true),
                     userId, roleId);
+
+                foreach ((BusinessLogic.Documents.Document doc, EnvelopeDocument envelopeDoc) in envelopeDocuments)
+                {
+                    documentManagementRepository.Received(1).CreateEnvelopeDocument(companyId, userId, envelopeDoc.EnvelopeId,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex), doc);
+                    documentManagementRepository.Received(1).CreateEnvelopeDocument(companyId, userId, envelope2.Id,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex), doc);
+
+                    documentManagementRepository.Received(2).CreateEnvelopeDocument(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(),
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex), Arg.Any<BusinessLogic.Documents.Document>());
+                }
+                // X documents created for each linked recipient.
+                documentManagementRepository.Received(envelopeDocuments.Count).CreateEnvelopeDocument(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(),
+                        Arg.Any<EnvelopeDocument>(),
+                        Arg.Any<BusinessLogic.Documents.Document>());
+
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient1.AwardId && er.RecipientLinkType == linkedRecipient1.LinkType && er.RecipientType == RecipientType.Dynamic));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder));
+
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient2.AwardId && er.RecipientLinkType == linkedRecipient2.LinkType && er.RecipientType == RecipientType.Dynamic));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder));
+
+                documentManagementRepository.Received(6).CreateEnvelopeRecipient(Arg.Any<int>(), Arg.Any<EnvelopeRecipient>());
+
+                await docMgmtEnvelopeService.Received(2).SendEnvelopeAsync(Arg.Any<IEnvelope>());
+                documentManagementRepository.Received(1).UpdateEnvelope(envelope1.Id, envelope1);
+                envelope1.ExternalId.Should().Be(sendEnvelopeResult1.ExternalId);
+                documentManagementRepository.Received(1).UpdateEnvelope(envelope2.Id, envelope2);
+                envelope2.ExternalId.Should().Be(sendEnvelopeResult2.ExternalId);
+                documentManagementRepository.Received(2).UpdateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>());
+
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient1.Id, envelopeRecipient1);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient2.Id, envelopeRecipient2);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient3.Id, envelopeRecipient3);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient4.Id, envelopeRecipient4);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient5.Id, envelopeRecipient5);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient6.Id, envelopeRecipient6);
+                documentManagementRepository.Received(6).UpdateEnvelopeRecipient(Arg.Any<int>(), Arg.Any<EnvelopeRecipient>());
+                envelopeRecipient1.ExternalId.Should().Be("ext" + envelopeRecipient1.RecipientIndex);
+                envelopeRecipient2.ExternalId.Should().Be("ext" + envelopeRecipient2.RecipientIndex);
+                envelopeRecipient3.ExternalId.Should().Be("ext" + envelopeRecipient3.RecipientIndex);
+                envelopeRecipient4.ExternalId.Should().Be("ext" + envelopeRecipient4.RecipientIndex);
+                envelopeRecipient5.ExternalId.Should().Be("ext" + envelopeRecipient5.RecipientIndex);
+                envelopeRecipient6.ExternalId.Should().Be("ext" + envelopeRecipient6.RecipientIndex);
+
+                envelopeRecipient1.VendorUrl.Should().Be("vend" + envelopeRecipient1.RecipientIndex);
+                envelopeRecipient2.VendorUrl.Should().Be("vend" + envelopeRecipient2.RecipientIndex);
+                envelopeRecipient3.VendorUrl.Should().Be("vend" + envelopeRecipient3.RecipientIndex);
+                envelopeRecipient4.VendorUrl.Should().Be("vend" + envelopeRecipient4.RecipientIndex);
+                envelopeRecipient5.VendorUrl.Should().Be("vend" + envelopeRecipient5.RecipientIndex);
+                envelopeRecipient6.VendorUrl.Should().Be("vend" + envelopeRecipient6.RecipientIndex);
+
+                foreach ((BusinessLogic.Documents.Document doc, EnvelopeDocument envelopeDoc) in envelopeDocuments)
+                {
+                    documentManagementRepository.Received(1).UpdateEnvelopeDocument(envelopeDoc.Id, envelopeDoc);
+                    envelopeDoc.ExternalId.Should().Be(envelopeDoc.DocumentIndex + "ext");
+                }
+                // X documents created for each linked recipient.
+                documentManagementRepository.Received(envelopeDocuments.Count).UpdateEnvelopeDocument(Arg.Any<int>(), Arg.Any<EnvelopeDocument>());
+
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(
+                    Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
+                        ee.EnvelopeId == envelope1.Id &&
+                        ee.EnvelopeRecipientId == null &&
+                        ee.EventType == EnvelopeEventType.Released &&
+                        ee.IsValid == true),
+                    userId, roleId);
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(
+                    Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
+                        ee.EnvelopeId == envelope2.Id &&
+                        ee.EnvelopeRecipientId == null &&
+                        ee.EventType == EnvelopeEventType.Released &&
+                        ee.IsValid == true),
+                    userId, roleId);
             }
-
-
         }
 
         private static DocumentManagementService CreateUUT(

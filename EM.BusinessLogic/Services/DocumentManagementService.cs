@@ -959,7 +959,7 @@ namespace EM.BusinessLogic.Services
 
                 ISaveResult envResult = await _documentManagementRepository.SaveTransaction(async () =>
                 {
-                    Documents.Envelopes.Envelope envelope = _documentManagementRepository.CreateEnvelope(new Documents.Envelopes.Envelope()
+                    Documents.Envelopes.Envelope envelope = _documentManagementRepository.CreateEnvelope(packageId, new Documents.Envelopes.Envelope()
                     {
                         ExternalId = null,
                         Id = 0,
@@ -984,9 +984,9 @@ namespace EM.BusinessLogic.Services
                     }, companyId, userId, roleId);
 
                     linkRecipient.EnvelopeId = envelope.Id;
-                    linkRecipient = _documentManagementRepository.CreateEnvelopeRecipient(linkRecipient);
+                    linkRecipient = _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, linkRecipient);
 
-                    var envelopeDocuments = toSendDocs.Select(mergedDoc => _documentManagementRepository.CreateEnvelopeDocument(companyId, userId, new EnvelopeDocument()
+                    var envelopeDocuments = toSendDocs.Select(mergedDoc => _documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope.Id, new EnvelopeDocument()
                     {
                         DocumentIndex = mergedDoc.DocumentIndex,
                         EnvelopeId = envelope.Id,
@@ -997,7 +997,7 @@ namespace EM.BusinessLogic.Services
 
                     // This collection must materialize so that database entries are created.
                     List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
-                    .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(new EnvelopeRecipient()
+                    .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
                     {
                         Email = recipient.Email,
                         EntityId = null,
