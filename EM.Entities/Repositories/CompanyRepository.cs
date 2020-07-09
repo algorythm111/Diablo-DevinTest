@@ -232,6 +232,7 @@ namespace EM.Entities.Repositories
                         ShowRSTaxElectionWizard = string.Equals(raw.PPT_RSTAX_ELECT_WIZ ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject<DecimalizationSettings>(raw.PPT_DECIMALIZATION ?? "{}"),
                         SignatureAgreementTextForPrivateCompany = raw.SIGNATUREAGREEMENTTEXT,
+                        ExerciseAgreementType = raw.EXERCISEAGREEMENTTYPE,
                         EnableGrantAcceptance = string.Equals(raw.PPT_GRANT_ACCEPTANCE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
                     ParticipantPortalLabels = raw.PPT_LABELS,
@@ -765,6 +766,12 @@ namespace EM.Entities.Repositories
         {
             var ispublic = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.PUBLICLYTRADED).FirstOrDefault();
             return ispublic?.ToUpper() == "Y";
+        }
+
+        public bool IsExerciseAgreementTypeChanged(int companyId, string newExerciseAgreementType)
+        {
+            var currentExerciseAgreementType = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.EXERCISEAGREEMENTTYPE).FirstOrDefault();
+            return currentExerciseAgreementType != newExerciseAgreementType;
         }
 
         private bool IsCapTableAnalyticsCompany(int companyId)
@@ -2119,6 +2126,7 @@ namespace EM.Entities.Repositories
             entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
             entity.PPT_GRANT_ACCEPTANCE = os.EnableGrantAcceptance ? "Y" : "N";
+            entity.EXERCISEAGREEMENTTYPE = os.ExerciseAgreementType;
 
 
             // PPT Settings
@@ -2426,6 +2434,7 @@ namespace EM.Entities.Repositories
                 ApplyMaxPerfFactorToEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_APPLY_MAXPERFFACTOR, "Y", StringComparison.InvariantCultureIgnoreCase),
                 Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject<DecimalizationSettings>(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
                 SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT,
+                ExerciseAgreementType = entity.EMS_COMPANY_EXTENDED.EXERCISEAGREEMENTTYPE,
                 EnableGrantAcceptance = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }

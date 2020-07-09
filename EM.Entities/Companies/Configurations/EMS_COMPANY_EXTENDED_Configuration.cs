@@ -606,6 +606,10 @@ namespace EM.Entities.Companies.Configurations
 
             Property(e => e.DEFAULTLONGSHARESSECURITYID)
                 .HasPrecision(38, 0);
+
+            Property(e => e.EXERCISEAGREEMENTTYPE)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }

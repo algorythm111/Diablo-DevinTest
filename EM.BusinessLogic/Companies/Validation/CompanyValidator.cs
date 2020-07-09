@@ -1,11 +1,12 @@
 ﻿using EM.BusinessLogic.Common.Validation;
+using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 
 namespace EM.BusinessLogic.Companies.Validation
 {
     public class CompanyValidator : AbstractValidator<Company>
     {
-        public CompanyValidator()
+        public CompanyValidator(ICompanyValidationRepository repo)
         {
             RuleFor(x => x.Id).GreaterThan(0);
             RuleFor(x => x.CompanyName).NotEmpty();
@@ -18,7 +19,7 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x.CompanyBrokers).SetCollectionValidator(new CompanyBrokerSettingsValidator());
             RuleFor(x => x.FixSettings).SetValidator(new FixSettingsValidator());
             RuleFor(x => x.FixExerciseSettings).SetValidator(new FixExerciseSettingsValidator());
-            RuleFor(x => x.ParticipantPortalConfiguration).SetValidator(new ParticipantPortalConfigurationValidator());
+            RuleFor(x => x.ParticipantPortalConfiguration).SetValidator(x => new ParticipantPortalConfigurationValidator(repo, x.Id));
             RuleFor(x => x.ParticipantLabelInfo).SetValidator(new LabelInfoValidator());
             RuleFor(x => x.GrantLabelInfo).SetValidator(new LabelInfoValidator());
             RuleFor(x => x.CUSIP.Length).InclusiveBetween(0, 9).When(x => !string.IsNullOrEmpty(x.CUSIP)).WithMessage("CUSIP cannot be more than 9 characters long.");

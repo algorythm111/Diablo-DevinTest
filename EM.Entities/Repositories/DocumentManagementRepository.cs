@@ -240,10 +240,18 @@ namespace EM.Entities.Repositories
 
             return planLinks;
         }
-            #endregion
 
-            #region package
-            public decimal AddNewPackage(DistributionPackage package, decimal userId)
+        public bool PlanLinkExists(int companyId)
+        {
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId).OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+                OfType<DocumentPackageRecipientLinkPlan>()).FirstOrDefault(); 
+
+            return links != null;
+        }
+        #endregion
+
+        #region package
+        public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -377,6 +385,14 @@ namespace EM.Entities.Repositories
             query = sorter(query);
 
             return this.Materialize(query, page, pageSize);
+        }
+
+        public bool GrantPackageLinkExists(int companyId)
+        {
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId).OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+                OfType<DocumentPackageRecipientLinkGrantPackageCode>()).FirstOrDefault(); 
+
+            return links != null;
         }
 
         public void DeletePackage(decimal id, decimal companyId)
