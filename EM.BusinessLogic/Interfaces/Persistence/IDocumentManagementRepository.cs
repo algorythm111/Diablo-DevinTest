@@ -25,6 +25,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
         List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId);
+        List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
+        LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
@@ -75,8 +77,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     int pageNumber,
                     Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
                     Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
-                    Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolder,
-                    Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
+                    Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
+                    Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,
                     Func<IQueryable<T>, IQueryable<T>> filterAndSort);
         PackageRelease CreateRelease(int companyId);
         Envelope CreateEnvelope(Envelope envelope, int userId);
@@ -86,6 +88,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
         List<Document> GetDocuments(int companyId, int packageId);
+        bool PlanLinkExists(int companyId);
+        bool GrantPackageLinkExists(int companyId);
         decimal CloneParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null);
         void UpdateParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null);
     }

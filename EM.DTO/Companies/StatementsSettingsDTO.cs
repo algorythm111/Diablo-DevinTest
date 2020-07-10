@@ -5,6 +5,7 @@
         public bool ShowCustomDatesForStatements { get; set; }
         public bool ShowPortfolioStatement { get; set; }
         public bool ShowParticipantHoldings { get; set; }
+        public bool ShowParticipantGrantStatus { get; set; }
         public bool ShowRestrictedBasedAwardTransaction { get; set; }
         public bool ShowExerciseStatement { get; set; }
         public bool ShowTaxForm6039Form3921ISOExercises { get; set; }

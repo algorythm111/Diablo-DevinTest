@@ -47,29 +47,29 @@
         public bool RASharesWithheldForTaxes { get; set; }
 
         //Performance Awards Columns
+        public bool PAAction { get; set; }
         public bool PAGrantNumber { get; set; }
         public bool PAGrantDate { get; set; }
         public bool PAGrantType { get; set; }
-        public bool PAValAtGrant { get; set; }
+        public bool PAValueAtGrantPerShare { get; set; }
         public bool PAPlan { get; set; }
         public bool PAGranted { get; set; }
         public bool PAVested { get; set; }
         public bool PAReleased { get; set; }
         public bool PACancelled { get; set; }
         public bool PAUnvested { get; set; }
-        public bool PACurrMktShare { get; set; }
-        public bool PAVestedValue { get; set; }
-        public bool PAUnvestedValue { get; set; }
         public bool PAReleasable { get; set; }
         public bool PADeferredVested { get; set; }
-
+        public bool PACurrentMarketPrice { get; set; }
+        public bool PAVestedValue { get; set; }
+        public bool PAUnvestedValue { get; set; }
         public bool PANetShares { get; set; }
-
         public bool PANetShareValues { get; set; }
-
         public bool PASharesWithheldForTaxes { get; set; }
+        public bool PATotal { get; set; }
 
         //Convertible Debt Columns
+        public bool CDAction { get; set; }
         public bool CDId { get; set; }
         public bool CDIssueDate { get; set; }
         public bool CDPrincipal { get; set; }
@@ -83,6 +83,7 @@
         public bool CDConverted { get; set; }
         public bool CDConversionDate { get; set; }
         public bool CDMaturityDate { get; set; }
+        public bool CDTotal { get; set; }
 
         //SAFE Columns
         public bool SFId { get; set; }
@@ -153,5 +154,17 @@
         public bool PIVestedValue { get; set; }
         public bool PIUnvestedValue { get; set; }
         public bool PITotalRow { get; set; }
+
+        //Warrants
+        public bool WRWarrantNumber { get; set; }
+        public bool WRIssueDate { get; set; }
+        public bool WRExpirationDate { get; set; }
+        public bool WRSharePrice { get; set; }
+        public bool WRShares { get; set; }
+        public bool WRStatus { get; set; }
+        public bool WRClass { get; set; }
+        public bool WRCancellationDate { get; set; }
+        public bool WRTotal { get; set; }
+
     }
 }
