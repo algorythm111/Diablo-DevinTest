@@ -778,23 +778,23 @@ namespace EM.BusinessLogic.Services
                 {
                     Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
                     var link = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                        eqh => new
+                        eqh => new ReleaseLinkedEquityHolderRecipientQuery
                         {
-                            eqh.AuthType,
-                            eqh.EnvelopeStatus,
-                            eqh.RecipientRole,
-                            eqh.RecipientType,
-                            eqh.EquityHolder.Email,
-                            eqh.EquityHolder.HomeCellPhone,
-                            eqh.EquityHolder.FirstName,
-                            eqh.EquityHolder.LastName,
-                            eqh.RecipientIndex,
-                            eqh.SignOrder,
-                            eqh.PackageRecipientId,
-                            eqh.EquityHolder,
+                            AuthType = eqh.AuthType,
+                            EnvelopeStatus = eqh.EnvelopeStatus,
+                            RecipientRole = eqh.RecipientRole,
+                            RecipientType = eqh.RecipientType,
+                            Email = eqh.EquityHolder.Email,
+                            CellPhone = eqh.EquityHolder.HomeCellPhone,
+                            FirstName = eqh.EquityHolder.FirstName,
+                            LastName = eqh.EquityHolder.LastName,
+                            RecipientIndex = eqh.RecipientIndex,
+                            SignOrder = eqh.SignOrder,
+                            PackageRecipientId = eqh.PackageRecipientId,
+                            EquityHolderId = eqh.EquityHolder.Id,
                             IsValid = recipValidator.Invoke(eqh.AuthType, eqh.EquityHolder, eqh.CompanyContactQuery)
                         },
-                        q => q.Where(eqh => eqh.EquityHolder.Id == sel.EquityHolderId && eqh.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.EquityHolder.Id),
+                        q => q.Where(eqh => eqh.EquityHolderId == sel.EquityHolderId && eqh.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.EquityHolderId),
                         1,
                         1)
                     .envelopes.FirstOrDefault();
@@ -806,7 +806,7 @@ namespace EM.BusinessLogic.Services
                 eqhLink => new EnvelopeRecipient()
                 {
                     Email = eqhLink.Email,
-                    EntityId = eqhLink.EquityHolder.Id,
+                    EntityId = eqhLink.EquityHolderId,
                     EnvelopeId = 0,
                     ExternalId = null,
                     FirstName = eqhLink.FirstName,
@@ -820,7 +820,7 @@ namespace EM.BusinessLogic.Services
                     RecipientStatus = RecipientStatus.Pending,
                     RecipientType = eqhLink.RecipientType,
                     SignOrder = eqhLink.SignOrder,
-                    SmsPhone = eqhLink.HomeCellPhone
+                    SmsPhone = eqhLink.CellPhone
                 });
         }
 
@@ -1996,6 +1996,23 @@ namespace EM.BusinessLogic.Services
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
             public bool IsValid { get; internal set; }
+        }
+
+        internal class ReleaseLinkedEquityHolderRecipientQuery
+        {
+            public RecipientAuth AuthType { get; internal set; }
+            public EnvelopeStatus? EnvelopeStatus { get; internal set; }
+            public RecipientRole RecipientRole { get; internal set; }
+            public RecipientType RecipientType { get; internal set; }
+            public string Email { get; internal set; }
+            public string CellPhone { get; internal set; }
+            public string FirstName { get; internal set; }
+            public string LastName { get; internal set; }
+            public int RecipientIndex { get; internal set; }
+            public int SignOrder { get; internal set; }
+            public int PackageRecipientId { get; internal set; }
+            public bool IsValid { get; internal set; }
+            public int EquityHolderId { get; internal set; }
         }
 
         internal class ReleaseLinkedAwardRecipientQuery
