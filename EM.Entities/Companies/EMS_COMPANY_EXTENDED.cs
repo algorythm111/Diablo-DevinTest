@@ -871,6 +871,9 @@ namespace EM.Entities.Companies
         
         public decimal? DEFAULTLONGSHARESSECURITYID { get; set; }
 
+        [StringLength(50)]
+        public string EXERCISEAGREEMENTTYPE { get; set; }
+
         /// <summary>
         /// allow the creation of 0 tax items when annual salary limit reached
         /// </summary>
