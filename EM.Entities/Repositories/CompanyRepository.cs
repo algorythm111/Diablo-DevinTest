@@ -2321,6 +2321,16 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_DICASHVALUE = pc.DICashValue ? "Y" : "N";
             entity.PPT_PC_DITOTAL = pc.DITotal ? "Y" : "N";
 
+            //Warrants
+            entity.PPT_PC_WR_WARRANTNUMBER = pc.WRWarrantNumber ? "Y" : "N";
+            entity.PPT_PC_WR_ISSUEDATE = pc.WRIssueDate ? "Y" : "N";
+            entity.PPT_PC_WR_EXPIRATIONDATE = pc.WRExpirationDate ? "Y" : "N";
+            entity.PPT_PC_WR_SHAREPRICE = pc.WRSharePrice ? "Y" : "N";
+            entity.PPT_PC_WR_SHARES = pc.WRShares ? "Y" : "N";
+            entity.PPT_PC_WR_STATUS = pc.WRStatus ? "Y" : "N";
+            entity.PPT_PC_WR_CLASS = pc.WRClass ? "Y" : "N";
+            entity.PPT_PC_WR_CANCELLATIONDATE = pc.WRCancellationDate ? "Y" : "N";
+
             // holdings
             entity.PPT_PC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
             entity.PPT_PC_HDSOURCE = pc.HDSource ? "Y" : "N";
@@ -2683,6 +2693,16 @@ namespace EM.Entities.Repositories
                 PIVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIVESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PIUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIUNVESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PITotalRow = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PITOTALROW, "Y", StringComparison.InvariantCultureIgnoreCase),
+
+                //Warrants
+                WRWarrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_WARRANTNUMBER, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRIssueDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_ISSUEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRExpirationDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_EXPIRATIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRSharePrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_SHAREPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_SHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRStatus = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_STATUS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRClass = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_CLASS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRCancellationDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_CANCELLATIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 
@@ -2704,11 +2724,6 @@ namespace EM.Entities.Repositories
                 EMAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                 // Purchase History
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> develop
                 PHOfferingPeriod = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHOFFERINGPERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHPurchaseDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHPURCHASEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHContributionsUsed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHCONTRIBUTIONSUSED, "Y", StringComparison.InvariantCultureIgnoreCase),
