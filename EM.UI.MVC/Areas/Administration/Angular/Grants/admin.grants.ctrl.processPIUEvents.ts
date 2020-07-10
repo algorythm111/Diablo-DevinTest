@@ -338,7 +338,7 @@
                     ];
                 }
 
-                if (this.grantService.selectedEventType < 4) {
+                if (this.grantService.selectedEventType <= 4) {
                     this.gridOptions.columnDefs = columns;
                 } else {
                     this.repurchaseOptions = {
