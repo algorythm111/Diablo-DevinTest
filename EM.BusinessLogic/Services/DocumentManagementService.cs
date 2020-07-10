@@ -990,7 +990,7 @@ namespace EM.BusinessLogic.Services
                     {
                         DocumentIndex = mergedDoc.DocumentIndex,
                         EnvelopeId = envelope.Id,
-                        ExternalId = null,
+                        ExternalId = Guid.NewGuid().ToString("N"),
                         Id = 0,
                         SignedDocId = null,
                         DocId = mergedDoc.DocId.Value,
@@ -1003,7 +1003,7 @@ namespace EM.BusinessLogic.Services
                         Email = recipient.Email,
                         EntityId = null,
                         EnvelopeId = envelope.Id,
-                        ExternalId = null,
+                        ExternalId = Guid.NewGuid().ToString("N"),
                         FirstName = recipient.FistName,
                         RecipientAuth = recipient.AuthType,
                         Id = 0,
