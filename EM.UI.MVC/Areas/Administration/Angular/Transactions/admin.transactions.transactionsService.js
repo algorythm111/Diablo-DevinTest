@@ -22,187 +22,189 @@
         vm.rsEvent = {};
         vm.rsEventId = 0;
         vm.isPerformancePiu = false;
-        
+
         vm.getparticipantList = function (searchTerm) {
             if (searchTerm === undefined) {
                 searchTerm = "";
             }
             var participantListPromise = vm.transactionsGateway.getparticipantsPromise(searchTerm);
             return participantListPromise;
-        }
+        };
 
         vm.getParticipant = function (equityHolderId, asOfDate) {
             var getParticipantPromise = vm.transactionsGateway.getParticipant(equityHolderId, asOfDate);
             return getParticipantPromise;
-        }
+        };
+
         vm.getSecurityOwners = function (pageNum, pageSize, asOfDate, filters, sort) {
             var promise = vm.transactionsGateway.getSecurityOwners(pageNum, pageSize, asOfDate, filters, sort);
             return promise;
-        }
+        };
+
         vm.getExerciseableGrants = function (participantId) {
             var getExercisableGrants = vm.transactionsGateway.getExercisableGrantsPromise(participantId);
             return getExercisableGrants;
-        }
+        };
 
         vm.getPaymentOptions = function (planId) {
             var getPaymentOptions = vm.transactionsGateway.getPaymentOptions(planId);
             return getPaymentOptions;
-        }
+        };
 
         vm.getExercisesAndEvents = function(pageSize, pageNum, filters, sort) {
             var exercisesAndEventsPromise = vm.transactionsGateway.getExercisesAndEvents(pageSize, pageNum, filters, sort);
             return exercisesAndEventsPromise;
-        }
+        };
 
         vm.getTransactionsList = function (pageSize, pageNum, filters, sort) {
             var transactionListPromise = vm.transactionsGateway.getTransactionsList(pageSize, pageNum, filters, sort);
             return transactionListPromise;
-        }
+        };
 
         vm.getTransactionsDetail = function (transactionId) {
             var transactionDetailPromise = vm.transactionsGateway.getTransactionDetail(transactionId);
             return transactionDetailPromise;
-        }
+        };
 
         vm.updateExerciseStatus = function (status) {
             var updateExerciseStatus = vm.transactionsGateway.updateExerciseStatus(vm.exerciseId, status);
             return updateExerciseStatus;
-        }
+        };
 
         vm.saveExercise = function (exercise) {
             var saveExercisePromise = vm.transactionsGateway.saveExercise(exercise);
             return saveExercisePromise;
-        }
+        };
 
         vm.updateExercise = function () {
             var updatePromise = vm.transactionsGateway.updateExercise(vm.exercise.transaction.id, vm.exercise.transaction);
             return updatePromise;
-        }
+        };
 
         vm.recalculateAndSavePromise = function (exerciseId, exercise) {
             var recalculatePromise = vm.transactionsGateway.recalculateAndSavePromise(exerciseId, exercise);
             return recalculatePromise;
-        }
+        };
 
         vm.deleteExercise = function (exerciseId) {
             var deleteExercisePromise = vm.transactionsGateway.deleteExercise(exerciseId);
             return deleteExercisePromise;
-        }
+        };
 
         vm.getEquityholderDetails = function (equityholderId) {
             var equityholderPromise = vm.transactionsGateway.getEquityholderDetails(equityholderId);
             return equityholderPromise;
-        }
+        };
 
         vm.getGrantDetails = function (grantId) {
             var grantPromise = vm.transactionsGateway.getGrantDetails(grantId);
             return grantPromise;
-        }
+        };
 
         vm.getBrokerDetails = function (brokerId) {
             var brokerPromise = vm.transactionsGateway.getBrokerDetails(brokerId);
             return brokerPromise;
-        }
+        };
+
         vm.getBrokerSettingDetails = function (brokerId) {
             var brokerPromise = vm.transactionsGateway.getBrokerSettingDetails(brokerId);
             return brokerPromise;
-        }
+        };
 
         vm.createTaxItemPromise = function (exerciseId, taxItem) {
             var createTaxItemPromise = vm.transactionsGateway.createTaxItemPromise(exerciseId, taxItem);
             return createTaxItemPromise;
-        }
+        };
 
         vm.relaodTaxItemsPromise = function (exerciseId) {
             var taxItemsPromise = vm.transactionsGateway.relaodTaxItemsPromise(exerciseId);
             return taxItemsPromise;
-        }
-
+        };
 
         vm.deleteTaxItemPromise = function (exerciseId, taxItemSeqNo) {
             var deleteTaxItemPromise = vm.transactionsGateway.deleteTaxItemPromise(exerciseId, taxItemSeqNo);
             return deleteTaxItemPromise;
-        }
+        };
 
         vm.getSecurityTransactionsList = function (pageSize, pageNum, filters, sort) {
             var securityTransactionListPromise = vm.transactionsGateway.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
             return securityTransactionListPromise;
-        }
+        };
 
         vm.getsecurityTransactionDetails = function (transactionId) {
             var detailsPromise = vm.transactionsGateway.getsecurityTransactionDetails(transactionId);
             return detailsPromise;
-        }
+        };
 
         vm.createSecurityTransaction = function (transaction) {
             var createPromise = vm.transactionsGateway.createSecurityTransaction(transaction);
             return createPromise;
-        }
+        };
 
         vm.saveSecurityTransaction = function (transaction, transactionId) {
             var savePromise = vm.transactionsGateway.saveSecurityTransaction(transaction, transactionId);
             return savePromise;
-        }
+        };
 
         vm.deleteSecurityTransaction = function (transactionIds) {
             var deletePromise = vm.transactionsGateway.deleteSecurityTransaction(transactionIds);
             return deletePromise;
-        }
+        };
 
         vm.cancelSecurityTransaction = function (transactionIds, cancellationDate) {
             var cancelPromise = vm.transactionsGateway.cancelSecurityTransaction(transactionIds, cancellationDate);
             return cancelPromise;
-        }
+        };
 
         vm.repurchaseShares = function (transactionId, repurchaseDetails) {
             var repurchasePromise = vm.transactionsGateway.repurchaseShares(transactionId, repurchaseDetails);
             return repurchasePromise;
-        }
+        };
 
         vm.transferShares = function (transactionId, transferDetails) {
             var transferPromise = vm.transactionsGateway.transferShares(transactionId, transferDetails);
             return transferPromise;
-        }
+        };
 
         vm.getFilteredSecurityTransaction = function (pageSize, filters) {
             var filteredTransactionsPromise = vm.transactionsGateway.getFilteredSecurityTransaction(pageSize, filters);
             return filteredTransactionsPromise;
-        }
+        };
 
         vm.getSecurities = function () {
             var securitiesPromise = vm.transactionsGateway.getSecurities();
             return securitiesPromise;
-        }
+        };
 
         vm.getWarrants = function () {
             var promise = vm.transactionsGateway.getWarrants();
             return promise;
-        }
+        };
 
         vm.getWarrant = function (id) {
             var promise = vm.transactionsGateway.getWarrant(id);
             return promise;
-        }
+        };
 
         vm.deleteWarrant = function (id) {
             var promise = vm.transactionsGateway.deleteWarrant(id);
             return promise;
-        }
+        };
 
         vm.createWarrant = function (warrant) {
             var promise = vm.transactionsGateway.createWarrant(warrant);
             return promise;
-        }
+        };
 
         vm.saveWarrant = function (warrant, id) {
             var promise = vm.transactionsGateway.saveWarrant(warrant, id);
             return promise;
-        }
+        };
 
         vm.exerciseWarrant = function (warrant, id) {
             var promise = vm.transactionsGateway.exerciseWarrant(warrant, id);
             return promise;
-        }
+        };
 
         vm.getMarketPrice = function (asOfDate, stockOptionPlanId, grantType, priceType) {
             var marketPricePromise = vm.transactionsGateway.getMarketPrice(asOfDate, stockOptionPlanId, grantType, priceType);
@@ -212,12 +214,12 @@
         vm.getTaxItemOptions = function() {
             var taxItemsPromise = vm.transactionsGateway.getTaxItems();
             return taxItemsPromise;
-        }
+        };
 
         vm.getExercisableShares = function (awardId, asOfDate) {
             var promise = vm.transactionsGateway.getExercisableShares(awardId, asOfDate);
             return promise;
-        }
+        };
 
         vm.initializeExercise = function () {
             vm.isInitialized.initialized = false;
@@ -340,7 +342,7 @@
                     vm.isInitialized.initialized = true;
                 });
             });
-        }
+        };
 
         vm.setupDates = function () {
             if (vm.exercise.equityholder.equityHolderCompanyInfo.status === "Terminated" &&
@@ -357,7 +359,7 @@
             vm.exercise.transaction.exerciseDate = new Date(vm.exercise.transaction.exerciseDate);
             vm.exercise.transaction.approvalDate = new Date(vm.exercise.transaction.approvalDate);
             vm.exercise.transaction.electedDate = new Date(vm.exercise.transaction.electedDate);
-            
+
             if (vm.exercise.transaction.settlementDate) {
                 vm.exercise.transaction.settlementDate = new Date(vm.exercise.transaction.settlementDate);
             }
@@ -367,7 +369,7 @@
             if (vm.exercise.transaction.taxPaymentDate) {
                 vm.exercise.transaction.taxPaymentDate = new Date(vm.exercise.transaction.taxPaymentDate);
             }
-        }
+        };
 
         function setupDataEvent() {
             if (vm.rsEvent.equityHolder.equityHolderCompanyInfo.status === "Terminated" &&
@@ -395,7 +397,7 @@
                     break;
                 }
             }
-        }
+        };
 
         vm.calculateFeeAndCommissionTotal = function () {
             vm.exercise.transaction.totalCommisionsAndFees =
@@ -405,63 +407,64 @@
                 vm.exercise.transaction.brokerFees +
                 vm.exercise.transaction.brokerTransactionFees +
                 vm.exercise.transaction.otherBrokerExpenses;
-        }
+        };
 
         vm.getGrant = function (grantId) {
             var getPromise = transactionsGatewaySvc.getGrant(grantId);
             return getPromise;
 
-        }
+        };
+
         vm.getPerformanceGrant = function (grantId) {
             var getPromise = transactionsGatewaySvc.getPerformanceGrant(grantId);
             return getPromise;
-        }
+        };
 
         vm.getPerformanceAward = function (grantId) {
             var getPromise = transactionsGatewaySvc.getPerformanceAward(grantId);
             return getPromise;
-        }
+        };
 
         // RS event list and detail
         vm.getRSAward = function (grantId) {
             var getPromise = transactionsGatewaySvc.getRSAward(grantId);
             return getPromise;
-        }
+        };
 
         vm.getRestrictedAwardEvents = function (pageSize, page, filters, sort) {
             var getPromise = transactionsGatewaySvc.getRestrictedAwardEvents(pageSize, page, filters, sort);
             return getPromise;
-        }
+        };
 
         vm.getRestrictedAwardEvent = function (id) {
             var getPromise = transactionsGatewaySvc.getRestrictedAwardEvent(id);
             return getPromise;
-        }
+        };
 
         vm.addTaxItemToRSEvent = function (id, newTaxDto) {
             var createPromise = transactionsGatewaySvc.addTaxItemToRSEvent(id, newTaxDto);
             return createPromise;
-        }
+        };
 
         vm.reloadTaxesForRSEvent = function (id) {
             var getPromise = transactionsGatewaySvc.reloadTaxesForRSEvent(id);
             return getPromise;
-        }
+        };
 
         vm.deleteTaxesForRSEvent = function (id, seqno) {
             var deletePromise = transactionsGatewaySvc.deleteTaxesForRSEvent(id, seqno);
             return deletePromise;
-        }
+        };
 
         vm.updateRestrictedAwardEvent = function () {
             var updatePromise = transactionsGatewaySvc.updateRestrictedAwardEvent(vm.rsEvent.id, vm.rsEvent);
             return updatePromise;
-        }
+        };
 
         vm.getPerfAward = function (grantId) {
             var getPromise = transactionsGatewaySvc.getPerfAward(grantId);
             return getPromise;
-        }
+        };
 
         vm.getTaxItemCostWithPrecision = function(rsEventTaxItems, taxItemsOptionList) {
             var highestPrecision = 0;
@@ -482,7 +485,7 @@
                 }
             });
             vm.rsEvent.totalTaxesDue = vm.rsEvent.totalTaxesDue.toFixed(highestPrecision);
-        }
+        };
 
         vm.initializeRSEventDetail = function () {
             vm.isInitialized.initialized = false;
@@ -558,7 +561,7 @@
                                     results[0].performanceCycleSegments.length > 0 &&
                                     results[0].performanceCycleSegments[0].performanceMetricSegments &&
                                     results[0].performanceCycleSegments[0].performanceMetricSegments.length > 0) {
-                                    // If just single event then grab first one 
+                                    // If just single event then grab first one
                                     vm.rsEvent.actualPerformanceFactor =
                                         results[0].performanceCycleSegments[0].performanceMetricSegments[0]
                                         .actualPerformanceFactor;
@@ -585,17 +588,17 @@
                         setupDataEvent();
                     });
             });
-        }
+        };
 
         vm.deleteTaxableEvents = function (eventId) {
             var deletePromise = transactionsGatewaySvc.deleteTaxableEvents(eventId);
             return deletePromise;
-        }
+        };
 
         vm.deletePiuRepurchase = function(eventId) {
             var deletePromise = transactionsGatewaySvc.deletePiuRepurchase(eventId);
             return deletePromise;
-        }
+        };
 
         vm.getSecurityList = function () {
             var securityListPromise = vm.transactionsGateway.getSecurityListPromise();
@@ -605,7 +608,7 @@
         vm.getSeedCapOptions = function () {
             var seedCapOptionsPromise = vm.transactionsGateway.getSeedCapOptions();
             return seedCapOptionsPromise;
-        }
+        };
 
         vm.getLongSharesList = function () {
             var longSharesListPromise = vm.transactionsGateway.getLongSharesListPromise();
@@ -635,6 +638,10 @@
         vm.createlot = function (equityHolderId, sourceId, sourceEvent) {
             var createLotPromise = vm.transactionsGateway.createLot(equityHolderId, sourceId, sourceEvent);
             return createLotPromise;
+        };
+
+        this.getLongSharesForEquityHolder = function (equityHolderId) {
+            return vm.transactionsGateway.getLongSharesForEquityHolderPromise(equityHolderId);
         };
     }
 })();

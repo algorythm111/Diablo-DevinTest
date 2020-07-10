@@ -248,6 +248,9 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newLongSharesTransaction.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.participantLotsList.html" />
+    <Content Include="Areas\Administration\Content\longshares.css" />
     <Content Include="Areas\Reports\JQWidgets\BAMLCSS.css" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
@@ -1000,6 +1003,10 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.participantLotsController.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsService.d.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\longshares.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
@@ -1402,6 +1409,9 @@
     <Content Include="Scripts\Angular\modules\util\util.roleEnum.js" />
     <Content Include="Scripts\Angular\modules\util\util.routeManager.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.removeHTMLTags.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\validation.svc.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
     <Content Include="Scripts\contivio.js" />
     <Content Include="Scripts\csh.js" />

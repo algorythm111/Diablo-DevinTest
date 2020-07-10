@@ -1,0 +1,125 @@
+﻿<div class="container-fluid title-bar-container">
+  <div class="row title-bar static-first-row">
+    <div class="col-sm-3">
+      <h1>
+        <a href="" class="disabled-gray" ui-sref="Transactions.LongShares">Transactions</a>
+        <i class="fa fa-angle-right disabled-gray"></i>
+        <span>New Long Shares Transaction</span>
+      </h1>
+    </div>
+
+    <div class="col-sm-offset-6 col-sm-3">
+      <div class="form-group">
+        <button class="btn btn-primary" ng-click="controller.createNewTransaction()">CREATE TRANSACTION</button>
+        <button class="btn btn-primary" ng-click="controller.exitWithoutSaving()">EXIT WITHOUT SAVING</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row static-second-row-tall">
+    <div class="col-sm-6 col-sm-offset-3">
+      <form-alert class="borderless"></form-alert>
+    </div>
+  </div>
+</div>
+
+<div class="row-spacer"></div>
+
+<div class="container static-tabless-header-view-container" ng-form="newLongShareTransactionForm">
+
+  <div class="row participant-search">
+    <div class="col-sm-3">
+      <div class="form-group">
+        <label class="control-label profile-label" for="participantSelector"></label>
+        <input autofocus class="form-control input-sm" id="participantSelector"
+               ng-blur="controller.resetToSuccessfulSearch()"
+               ng-focus="controller.onParticipantSearchFocus($event)"
+               ng-if="controller.participantSearchEnabled"
+               ng-model="controller.participantSearchName"
+               placeholder="Enter Participant name or ID"
+               tabindex="1" type="text"
+               typeahead-append-to-body="true"
+               typeahead-input-formatter="controller.participantSearchInputFormatter($model)"
+               typeahead-loading="controller.isSearchingParticipants"
+               typeahead-min-length="1"
+               typeahead-no-results="controller.noMatchingParticipantFound"
+               typeahead-on-select="controller.onSelectParticipant($item, $model, $label, $event)"
+               typeahead-select-on-blur="false"
+               typeahead-wait-ms="500"
+               uib-typeahead="eqh.id as controller.getParticpantName(eqh) for eqh in controller.searchParticipants($viewValue)" />
+        <div ng-if="!controller.participantSearchEnabled">
+          <span>{{ controller.participantSearchName }}</span>
+          &nbsp;
+          <i aria-hidden="true" class="fa fa-pencil-square-o" ng-click="controller.enableParticipantSearch()"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3 no-padding-left">
+      <div class="form-group search-status" ng-show="controller.participantSearchEnabled">
+        <label>&nbsp;</label>
+        <div ng-show="controller.participantSearchHasFocus && controller.isSearchingParticipants">
+          <i class="fa fa-circle-o-notch fa-spin"></i> Searching...
+        </div>
+        <div ng-show="controller.participantSearchHasFocus && controller.noMatchingParticipantFound">
+          <i class="glyphicon glyphicon-remove"></i> No matching participants found
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-sm-offset-1 col-sm-2">
+      <div class="form-group">
+        <label class="control-label" for="participantId">PARTICIPANT ID</label>
+        <input class="form-control input-sm" id="participantId" name="participantId"
+               ng-model="controller.participant.equityHolderCode" readonly type="text" />
+      </div>
+    </div>
+    <div class="col-sm-2 no-padding-left">
+      <div class="form-group">
+        <label class="control-label" for="participantName">PARTICIPANT NAME</label>
+        <input class="form-control input-sm" id="participantName" name="participantName"
+               ng-model="controller.participant.displayName" readonly type="text" />
+      </div>
+    </div>
+    <div class="col-sm-2 no-padding-left">
+      <div class="form-group">
+        <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
+        <input class="form-control input-sm" name="participantStatus" id="participantStatus"
+               ng-model="controller.participant.equityHolderCompanyInfo.status" readonly type="text" />
+      </div>
+    </div>
+    <div class="col-sm-2 no-padding-left">
+      <div class="form-group">
+        <label class="control-label" for="terminationDate">TERMINATION DATE</label>
+        <date-picker-input date-model="controller.participant.equityHolderCompanyInfo.terminationDate"
+                           input-id="terminationDate" input-name="terminationDate" is-readonly="true">
+        </date-picker-input>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-sm-12">
+    <hr />
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-sm-offset-1 col-sm-10">
+    <div class="tabbedList">
+      <list-page columndefs="controller.lotsTableColumnDefs"
+                 enableserverfiltering="'false'"
+                 excludeexport="true"
+                 hideactionbuttons="true"
+                 name="{{controller.lotTableName}}"
+                 rowselectionlimit="1"
+                 selectedrows="controller.selectedLots"
+                 spinnerstatus="controller.lotsListSpinnerStatus"
+                 staticdata="controller.participantLongShareLots"
+                 totalavailablerows="controller.totalAvailableLots">
+      </list-page>
+    </div>
+  </div>
+</div>

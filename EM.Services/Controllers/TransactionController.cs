@@ -28,7 +28,7 @@ using Newtonsoft.Json;
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// 
+    ///
     /// </summary>
     [RoutePrefix("transaction")]
     public class TransactionController : BaseController
@@ -52,7 +52,7 @@ namespace EM.Services.Controllers
         }
 
         #region Exercise
-        
+
         /// <summary>
         /// This api returns a combined list of exercises and events for the list page.
         /// </summary>
@@ -209,7 +209,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="id"></param>
         /// <param name="statuses"></param>
@@ -436,7 +436,7 @@ namespace EM.Services.Controllers
         #endregion Orders
 
         #region Security Transactions
-        
+
         /// <summary>
         /// Gets all the security transactions for the currently logged in company
         /// </summary>
@@ -538,7 +538,7 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             return response;
         }
-        
+
         /// <summary>
         /// Cancels the security transactions for the supplied IDs
         /// </summary>
@@ -603,7 +603,7 @@ namespace EM.Services.Controllers
             //    masterResult.Errors.Add("Cannot transfer shares for grants.");
             //    return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
             //}
-    
+
             // check if there are enough shares to transfer
             decimal totalShares = 0;
             foreach (var transferDetail in transferDetails)
@@ -638,7 +638,7 @@ namespace EM.Services.Controllers
         #endregion Security Transactions
 
         #region RS Events
-        
+
         /// <summary>
         /// Gets RS events
         /// </summary>
@@ -769,7 +769,7 @@ namespace EM.Services.Controllers
         [Route("rsevents/{id:int}/tax/{seqno:int}")]
         [ResponseType(typeof(OptionExerciseDTO))]
         public HttpResponseMessage DeleteTaxesForRsEvent(int id, int seqno)
-        {           
+        {
             var result = _transactionRepository.DeleteTaxItemFromRSEvent(SessionVars.CompanyID, id, seqno, SessionVars.UserID);
             if (!result.Successful)
             {
@@ -870,7 +870,7 @@ namespace EM.Services.Controllers
         #endregion RS Events
 
         #region Performance Events
-        
+
         /// <summary>
         /// Gets performance Awards and options for performance Events and banking processing
         /// </summary>
@@ -945,7 +945,7 @@ namespace EM.Services.Controllers
 
         #region piu events
 
-        
+
         #region piu options
 
         /// <summary>
@@ -963,7 +963,7 @@ namespace EM.Services.Controllers
             var dto = Mapper.Map<ProcessPerformanceAwardOptionsDTO>(options);
             var response = Request.CreateResponse(dto);
             return response;
-        }       
+        }
 
         #endregion piu options
 
@@ -1301,6 +1301,24 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets all long share lots for a specific equity holder.
+        /// </summary>
+        /// <param name="equityHolderId">An <see cref="int"/> value representing the unique ID of the
+        /// equity holder to get long share lots for.</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("equityholder/{equityHolderId:int}/longshares")]
+        [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
+        public IHttpActionResult GetLongSharesForEquityHolder(int equityHolderId)
+        {
+            var result = _longsharesRepository.GetLongSharesForEquityHolder(SessionVars.CompanyID,
+                SessionVars.RoleID, equityHolderId);
+            var dtos = Mapper.Map<List<LongSharesLotDTO>>(result.LongShareLots);
+            return Ok(dtos);
+        }
+
+        /// <summary>
         /// Gets the specified Long Shares Lot Details
         /// </summary>
         /// <returns></returns>
@@ -1317,7 +1335,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets the list of long shares transactions 
+        /// Gets the list of long shares transactions
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
