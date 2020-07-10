@@ -32,9 +32,6 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using System.Web;
 
 namespace EM.Entities.Repositories

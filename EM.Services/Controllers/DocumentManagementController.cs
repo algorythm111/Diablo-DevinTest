@@ -247,7 +247,7 @@ namespace EM.Services.Controllers
                 await _documentManagementService.ProcessEnvelopeWebhookAsync(body);
                 return Request.CreateResponse(System.Net.HttpStatusCode.OK);
             }
-            _log.Warn($"Unauthorized request ({nameof(Request.RequestUri)}: {Request.RequestUri?.AbsoluteUri ?? "null"}).");
+            _log.Warn($"Unauthorized {nameof(Request.RequestUri)}: {Request.RequestUri?.AbsoluteUri ?? "null"}");
             return Request.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
         }
     }

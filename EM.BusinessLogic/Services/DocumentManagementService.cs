@@ -1,6 +1,4 @@
-﻿using Certent.EM.DocumentManagement.Abstractions;
-using Certent.EM.DocumentManagement.Abstractions.Models;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
@@ -19,24 +17,21 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Lookup;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
 using LinqKit;
-using FluentValidation.Validators;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using DocLib = Certent.EM.DocumentManagement.Abstractions;
-using DocLibModels = Certent.EM.DocumentManagement.Abstractions.Models;
 using Document = EM.BusinessLogic.Documents.Document;
-using EM.DTO.Lookup;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -67,7 +62,7 @@ namespace EM.BusinessLogic.Services
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
-        private readonly IDocMgmtEnvelopeService _envelopeSerivce;
+        private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
 
@@ -90,7 +85,7 @@ namespace EM.BusinessLogic.Services
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
             IUserManagementRepository userManagementRepository,
-            IDocMgmtEnvelopeService envelopeService,
+            DocLib.IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper)
         {
             _documentManagementRepository = documentManagementRepository;
@@ -1263,13 +1258,13 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region Merge Tags
-        public Dictionary<string, string> GetVendorReplacementTags(List<Documents.Recipients.IRecipient> recipients)
+        public Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients)
         {
             Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
 
-            IEnumerable<TagSpec> tagSpecs = recipients.Select(r => new TagSpec() { RecipientIndex = r.RecipientIndex });
+            IEnumerable<DocLib.Models.TagSpec> tagSpecs = recipients.Select(r => new DocLib.Models.TagSpec() { RecipientIndex = r.RecipientIndex });
 
-            List<ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
+            List<DocLib.ITag> vendorMergeTags = GetSignatureMergeTags(tagSpecs);
 
             foreach (var tag in vendorMergeTags)
             {
@@ -1289,7 +1284,7 @@ namespace EM.BusinessLogic.Services
             return fieldDictionary;
         }
 
-        private List<ITag> GetSignatureMergeTags(IEnumerable<ITagSpec> tagSpecs)
+        private List<DocLib.ITag> GetSignatureMergeTags(IEnumerable<DocLib.ITagSpec> tagSpecs)
         {
             return tagSpecs.Select(t => _envelopeSerivce.GetRecipientTags(t)).ToList();
         }
@@ -2037,7 +2032,7 @@ namespace EM.BusinessLogic.Services
                         EnvelopeStatus.Invalid;
         }
 
-        private bool UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(IEnvelopeInfo envelopeInfo, Envelope envelope, decimal companyId)
+        private bool UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(DocLib.IEnvelopeInfo envelopeInfo, Envelope envelope, decimal companyId)
         {
             var documentUpdateRequired = false;
             EnvelopeEventType? eventType;
