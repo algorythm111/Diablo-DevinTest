@@ -53,7 +53,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkCompanyContact()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -68,7 +68,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkDistributionGroup()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -83,7 +83,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkEquityHolder()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -98,7 +98,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkExercise()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -113,7 +113,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkGrantPackageCode()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -128,7 +128,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkPlan()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -143,7 +143,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkRsAward()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -158,7 +158,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkSecurity()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -173,7 +173,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkSecurityIssue()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -188,7 +188,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkSeedCapitalIssue()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -203,7 +203,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
-            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
             context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkStockOption()
             {
                 DOCUMENTPACKAGERECIPIENTID = recipientId,
@@ -293,7 +293,7 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            package.Id = context.GetSequence("seq_document_package").GetNextVal();
             context.DOCUMENT_PACKAGES.Add(new DocumentPackageDistribution()
             {
                 COMPANYID = package.CompanyId,
@@ -313,7 +313,7 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            package.Id = context.GetSequence("seq_document_package").GetNextVal();
             context.DOCUMENT_PACKAGES.Add(new DocumentPackageExerciseAcceptance()
             {
                 COMPANYID = package.CompanyId,
@@ -332,7 +332,7 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            package.Id = context.GetSequence("seq_document_package").GetNextVal();
             context.DOCUMENT_PACKAGES.Add(new DocumentPackageGrantAcceptance()
             {
                 COMPANYID = package.CompanyId,
@@ -351,7 +351,7 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            package.Id = context.GetSequence("seq_document_package").GetNextVal();
             context.DOCUMENT_PACKAGES.Add(new DocumentPackageSecurityCertificate()
             {
                 COMPANYID = package.CompanyId,
@@ -369,7 +369,7 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            package.Id = context.GetSequence("seq_document_package").GetNextVal();
             context.DOCUMENT_PACKAGES.Add(new DocumentPackageSeedCapitalAcceptance()
             {
                 COMPANYID = package.CompanyId,
@@ -387,7 +387,7 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            package.Id = context.GetSequence("seq_document_package").GetNextVal();
             context.DOCUMENT_PACKAGES.Add(new DocumentPackageSignature()
             {
                 COMPANYID = package.CompanyId,
@@ -459,7 +459,7 @@ namespace EM.Entities.Repositories
                 categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
             }
             var entity = new EMS_PARTICIPANT_DOCUMENT();
-            document.DocId = context.Database.SqlQuery<decimal>("select seq_ems_participant_docs.nextval from dual").FirstOrDefault();
+            document.DocId = context.GetSequence("seq_ems_participant_docs").GetNextVal();
             var counter = GetParticipantDocumentCounter(companyId);
             entity.DOCID = document.DocId.Value;
             entity.DOCNUMBER = counter.NEXTNUMBER;
@@ -524,7 +524,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
+            recipient.Id = context.GetSequence("seq_document_package_recipient").GetNextVal();
             context.DOCUMENT_PACKAGE_RECIPIENTS.Add(new DocumentPackageRecipientCompanyContact()
             {
                 COMPANYCONTACTID = recipient.CompanyContactId,
@@ -543,7 +543,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
+            recipient.Id = context.GetSequence("seq_document_package_recipient").GetNextVal();
             context.DOCUMENT_PACKAGE_RECIPIENTS.Add(new DocumentPackageRecipientDynamic()
             {
                 DOCUMENTPACKAGEID = packageId,
@@ -562,7 +562,7 @@ namespace EM.Entities.Repositories
         public decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
+            recipient.Id = context.GetSequence("seq_document_package_recipient").GetNextVal();
             context.DOCUMENT_PACKAGE_RECIPIENTS.Add(new DocumentPackageRecipientEquityHolder()
             {
                 DOCUMENTPACKAGEID = packageId,
@@ -787,7 +787,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var id = context.Database.SqlQuery<decimal>("select seq_document_envelope_event.nextval from dual").Single();
+                    var id = context.GetSequence("seq_document_envelope_event").GetNextVal();
                     context.DOCUMENT_ENVELOPE_EVENTS.Add(new DOCUMENT_ENVELOPE_EVENT()
                     {
                         DOCUMENTENVELOPEEVENTID = id,
@@ -1215,7 +1215,7 @@ namespace EM.Entities.Repositories
             {
                 COMPANYID = companyId,
                 COUNTER = count,
-                DOCUMENTPACKAGERELEASEID = this.context.Database.SqlQuery<decimal>("select seq_document_package_release.nextval from dual").First()
+                DOCUMENTPACKAGERELEASEID = this.context.GetSequence("seq_document_package_release").GetNextVal()
             };
             release = this.context.DOCUMENT_PACKAGE_RELEASES.Add(release);
             this.context.SaveChanges();
@@ -1232,7 +1232,7 @@ namespace EM.Entities.Repositories
         {
             DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
             {
-                DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual").First(),
+                DOCUMENTENVELOPEID = this.context.GetSequence("seq_document_envelope").GetNextVal(),
                 EnvelopeStatus = envelope.Status,
                 DOCUMENTPACKAGEID = envelope.PackageId,
                 DOCUMENTPACKAGERELEASEID = envelope.ReleaseId,
@@ -1263,7 +1263,7 @@ namespace EM.Entities.Repositories
             DOCUMENT_ENVELOPE_DOCUMENT document = this.context.DOCUMENT_ENVELOPE_DOCUMENTS.Add(new DOCUMENT_ENVELOPE_DOCUMENT()
             {
                 DOCID = documentData.DocId.Value,
-                DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual").First(),
+                DOCUMENTENVELOPEDOCUMENTID = this.context.GetSequence("seq_document_envelope_document").GetNextVal(),
                 DOCUMENTENVELOPEID = envelopeDocument.EnvelopeId,
                 EXTERNALID = envelopeDocument.ExternalId,
                 DOCUMENTINDEX = envelopeDocument.DocumentIndex,
@@ -1289,7 +1289,7 @@ namespace EM.Entities.Repositories
             {
                 DOCUMENTENVELOPEID = recipient.EnvelopeId,
                 RecipientStatus = recipient.RecipientStatus,
-                DOCUMENTENVELOPERECIPIENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_rcpt.nextval from dual").First(),
+                DOCUMENTENVELOPERECIPIENTID = this.context.GetSequence("seq_document_envelope_rcpt").GetNextVal(),
                 RecipientAuth = recipient.RecipientAuth,
                 RecipientRole = recipient.RecipientRole,
                 RecipientType = recipient.RecipientType,
@@ -1306,7 +1306,7 @@ namespace EM.Entities.Repositories
             {
                 DOCUMENT_ENVELOPE_RCPT_LINK recipientLink = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.Add(new DOCUMENT_ENVELOPE_RCPT_LINK()
                 {
-                    DOCUMENTENVELOPERCPTLINKID = this.context.Database.SqlQuery<decimal>("select seq_document_envl_rcpt_link.nextval from dual").First(),
+                    DOCUMENTENVELOPERCPTLINKID = this.context.GetSequence("seq_document_envl_rcpt_link").GetNextVal(),
                     DOCUMENTPACKAGERECIPIENTID = recipient.PackageRecipientId.Value,
                     RecipientLinkType = recipient.RecipientLinkType.Value,
                     ENTITYLINKID = recipient.EntityId.Value,
@@ -1358,7 +1358,7 @@ namespace EM.Entities.Repositories
         public decimal CloneParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null)
         {
             var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
-            var id = context.Database.SqlQuery<decimal>("select seq_ems_participant_docs.nextval from dual").FirstOrDefault();
+            var id = context.GetSequence("seq_ems_participant_docs").GetNextVal();
             var counter = GetParticipantDocumentCounter(companyId);
             var length = documentData?.Length ?? 0;
             length = length < 0 ? 0 : length;
@@ -1745,8 +1745,8 @@ namespace EM.Entities.Repositories
             }
         }
         #endregion
-        #region private
 
+        #region private
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
             IDocumentPackageQueryContainer<T> queryContainer,
             decimal? id = null)

@@ -2061,7 +2061,7 @@ namespace EM.BusinessLogic.Services
                     _documentManagementRepository.UpdateEnvelopeStatus(envelope.Id, companyId, envelopeStatus);
                     envelope.Status = envelopeStatus;
                     //Envelope has changed to completed so the documents must be updated
-                    documentUpdateRequired = envelopeStatus == EnvelopeStatus.Completed ? true : documentUpdateRequired;
+                    documentUpdateRequired = envelopeStatus == EnvelopeStatus.Completed || documentUpdateRequired;
                 }
             }
 
@@ -2102,7 +2102,7 @@ namespace EM.BusinessLogic.Services
                         if (datum.Recipient.RecipientRole != RecipientRole.CarbonCopy)
                         {
                             //A non carbon copy recipient has changed to completed so the documents must be updated
-                            documentUpdateRequired = recipientStatus == RecipientStatus.Completed ? true : documentUpdateRequired;
+                            documentUpdateRequired = recipientStatus == RecipientStatus.Completed || documentUpdateRequired;
                         }
                     }
                 }
