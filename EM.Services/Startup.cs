@@ -395,6 +395,8 @@ namespace EM.Services
             collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 
+            collection.AddSingleton<CurrencyRatesProvider>();
+
             return collection.BuildServiceProvider(true);
         }
     }

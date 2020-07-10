@@ -405,6 +405,7 @@
     <Compile Include="Controllers\ConnectorController.cs" />
     <Compile Include="Controllers\BrokerController.cs" />
     <Compile Include="Controllers\CommunicationController.cs" />
+    <Compile Include="Controllers\CurrencyController.cs" />
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
@@ -428,6 +429,7 @@
     <Compile Include="Controllers\UserAccountController.cs" />
     <Compile Include="Controllers\UserManagementController.cs" />
     <Compile Include="Controllers\WorkflowController.cs" />
+    <Compile Include="Enums\CurrencyRates.cs" />
     <Compile Include="Enums\SignInError.cs" />
     <Compile Include="Helpers\CacheWarmup.cs" />
     <Compile Include="Helpers\DateTimeParameterBinding.cs" />
@@ -439,6 +441,7 @@
     <Compile Include="Helpers\HttpResponseExtensions.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
+    <Compile Include="Providers\CurrencyRatesProvider.cs" />
     <Compile Include="Providers\ISessionProvider.cs" />
     <Compile Include="Providers\MachineKeyProtectionProvider.cs" />
     <Compile Include="Providers\SessionProvider.cs" />

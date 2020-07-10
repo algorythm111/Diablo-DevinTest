@@ -55,6 +55,7 @@
         me.brokerPartner = null;
         me.enableAuditUI = false;
         me.showPIU = false;
+        me.foreignExchangeRateEnabled = false;
 
         me.clear = function() {
             me.userName = "";
@@ -106,6 +107,7 @@
             me.enableAuditUI = false;
             me.showPIU = false;
             me.enableStatisticalVolatality = false;
+            me.foreignExchangeRateEnabled = false;
         }
 
         me.reload = function (forceReload) {
@@ -190,6 +192,7 @@
                     me.enableAuditUI = result.enableAuditUI;
                     me.showPIU = result.showPIU;
                     me.enableStatisticalVolatality = result.enableStatisticalVolatality;
+                    me.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -255,6 +258,7 @@
             me.enableAuditUI = me.storage["enableAuditUI"];
             me.showPIU = me.storage["showPIU"];
             me.enableStatisticalVolatality = me.storage["enableStatisticalVolatality"];
+            me.foreignExchangeRateEnabled = me.storage["foreignExchangeRateEnabled"];
         }
 
         function saveToCache() {
@@ -312,6 +316,7 @@
             me.storage["enableAuditUI"] = me.enableAuditUI;
             me.storage["showPIU"] = me.showPIU;
             me.storage["enableStatisticalVolatality"] = me.enableStatisticalVolatality;
+            me.storage["foreignExchangeRateEnabled"] = me.foreignExchangeRateEnabled;
         }
 
     }
