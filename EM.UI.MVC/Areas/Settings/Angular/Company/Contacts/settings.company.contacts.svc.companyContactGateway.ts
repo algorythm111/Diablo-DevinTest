@@ -7,13 +7,13 @@
         class CompanyContactGateway implements ICompanyContactGateway {
             constructor(private gatewaySvc: any) { }
 
-            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ISaveResultOfT<dtos.ICompanyContactDto>> {
+            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<ISaveResultOfT<dtos.ICompanyContactDto>> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
                     .update(contactDto)
                     .$promise;
             }
 
-            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
+            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: uic.types.ISort) {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/contacts", {
                         pageSize: pageSize,

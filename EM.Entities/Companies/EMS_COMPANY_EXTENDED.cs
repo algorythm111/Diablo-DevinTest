@@ -464,6 +464,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_POSHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_POEARNABLESHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }
 
         [StringLength(1)]
@@ -569,6 +572,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_ENBL_CASHDIV { get; set; }
+
+        [StringLength(1)]
+        public string PPT_APPLY_MAXPERFFACTOR { get; set; }
 
         [StringLength(10)]
         public string NETSUITECASENUMBER { get; set; }
@@ -802,11 +808,24 @@ namespace EM.Entities.Companies
         public string PPT_PCW_SHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PCW_PIU_GRANTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_PIU_VESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_PIU_UNVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_PIU_REPURCHASED { get; set; }
+
+        [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }
 
         [StringLength(1)]
         public string HIDESTATISTICALVOLATILITY { get; set; }
-
+        
+        public decimal? DEFAULTLONGSHARESSECURITYID { get; set; }
 
         /// <summary>
         /// allow the creation of 0 tax items when annual salary limit reached

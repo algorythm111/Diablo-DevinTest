@@ -95,6 +95,7 @@
     <Compile Include="Awards\PPIUDTO.cs" />
     <Compile Include="Awards\ProcessedBankingEventDTO.cs" />
     <Compile Include="Awards\ProfitInterestDTO.cs" />
+    <Compile Include="Awards\RestrictedAwardRepurchaseDTO.cs" />
     <Compile Include="Awards\VestingTemplateOptionDTO.cs" />
     <Compile Include="BaseDto.cs" />
     <Compile Include="Brokers\AdvisorDTO.cs" />
@@ -151,13 +152,20 @@
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
     <Compile Include="Documents\DocumentDTO.cs" />
     <Compile Include="Documents\LinkDTO.cs" />
+    <Compile Include="Documents\LinkedAwardDTO.cs" />
+    <Compile Include="Documents\LinkedRecipientSummaryDTO.cs" />
+    <Compile Include="Documents\LinkedEquityHolderDTO.cs" />
     <Compile Include="Documents\PackageBaseDTO.cs" />
     <Compile Include="Documents\PackageDetailDTO.cs" />
     <Compile Include="Documents\PackageDTO.cs" />
+    <Compile Include="Documents\EnvelopeEventDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\LinkedEquityHolderDetailDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\PlanDetailLinkDTO.cs" />
     <Compile Include="Documents\RecipientDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
     <Compile Include="Equityholders\ParticipantAdvisorDTO.cs" />
+    <Compile Include="Equityholders\TaxDistributionEntryDTO.cs" />
     <Compile Include="Equityholders\UserCodesDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFileDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferStatusEventDTO.cs" />
@@ -241,6 +249,7 @@
     <Compile Include="LongShares\TransactionDTO.cs" />
     <Compile Include="LongShares\UpdateLongSharesOrderDto.cs" />
     <Compile Include="LongShares\UtxLongSharesTransactionPptDto.cs" />
+    <Compile Include="LongShares\UtxLotTransactionDto.cs" />
     <Compile Include="Lookup\ExchangeRateOptionsDTO.cs" />
     <Compile Include="Lookup\LookupCategoryDTO.cs" />
     <Compile Include="Lookup\LookupCategoryValueDTO.cs" />

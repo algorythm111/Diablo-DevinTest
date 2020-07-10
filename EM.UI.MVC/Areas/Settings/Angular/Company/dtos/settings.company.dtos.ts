@@ -14,16 +14,7 @@
         lastName: string;
         lastModifiedDate: string;
         authType: string;
-        authTypeDetails: admin.documentManagement.recipients.IEnumDetail<admin.documentManagement.recipients.AuthenticationType>;
-    }
-
-    export interface ISaveResultOfT<T> {
-        value: T;
-    }
-
-    export interface ISort {
-        sortDescending: boolean;
-        sortColumn: string;
+        authTypeDetails: IEnumDetail<admin.documentManagement.recipients.AuthenticationType>;
     }
 
     export interface ICompanyContactFilter {
@@ -42,16 +33,6 @@
         equityHolderCode?: string[];
         displayName?: string[];
     }
-
-    export interface ILookupCategory {
-        lookupValues: ILookupValueDto[]
-    }
-
-    export interface ILookupValueDto {
-        id: number;
-        value: string;
-    }
-
     // TODO: Move dto to appropriate location
     export interface IEquityHolderDto {
         id: number;

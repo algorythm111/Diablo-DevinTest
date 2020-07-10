@@ -1,0 +1,36 @@
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using FluentValidation;
+
+namespace EM.BusinessLogic.Documents.Envelopes.Validation
+{
+    public class EnvelopeEventValidator : AbstractValidator<EnvelopeEvent>, IEnvelopeEventValidator
+    {
+        public EnvelopeEventValidator(IDocumentManagementRepository documentManagementRepository, INotificationRepository notificationRepository)
+        {
+            RuleFor(x => x.EnvelopeId).Must((e, i) =>
+            {
+                return documentManagementRepository.EnvelopeExists(i, e.CompanyId);
+            }).When(x => !IsRecipientEvent(x.EventType));
+            RuleFor(x => x.NotificationQueueId).NotNull().Must((e, i) =>
+            {
+                return notificationRepository.QueueIdExists(i.Value, e.CompanyId);
+            }).When(x => x.EventType == EnvelopeEventType.NotificationQueueIdCreated);
+            RuleFor(x => x.EnvelopeRecipientId).NotNull().Must((e, i) =>
+            {
+                return documentManagementRepository.EnvelopeRecipientExists(i.Value, e.EnvelopeId, e.CompanyId);
+            }).When(x => IsRecipientEvent(x.EventType));
+        }
+
+        public static bool IsRecipientEvent(EnvelopeEventType envelopeEvent)
+        {
+            return envelopeEvent == EnvelopeEventType.RecipientApproved
+                || envelopeEvent == EnvelopeEventType.RecipientDeclined
+                || envelopeEvent == EnvelopeEventType.RecipientError
+                || envelopeEvent == EnvelopeEventType.RecipientSigned
+                || envelopeEvent == EnvelopeEventType.RecipientValidationError
+                || envelopeEvent == EnvelopeEventType.RecipientViewed;
+        }
+    }
+}

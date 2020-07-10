@@ -12,6 +12,7 @@
 
         // CASH DIVIDENDS
         public bool EnableCashDivVisibility { get; set; }
+        public bool ApplyMaxPerfFactorToEarnableShares { get; set; }
         public DecimalizationSettings Decimalization { get; set; }
 
         public string SignatureAgreementTextForPrivateCompany { get; set; }

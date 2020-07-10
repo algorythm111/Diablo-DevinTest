@@ -15,5 +15,6 @@ namespace EM.Entities.DataAccess.Interfaces
         IEnumerable<decimal> GetNotificationAutomationEnabledCompanies(decimal typeTemplateId);
         IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId);
         decimal? GetTypeTemplateId(decimal partnerId, string typeCode);
+        bool QueueIdExists(decimal id, decimal companyId);
     }
 }

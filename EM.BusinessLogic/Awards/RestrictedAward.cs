@@ -27,10 +27,11 @@ namespace EM.BusinessLogic.Awards
         public DateTime? FilingDate83b { get; set; }
         public decimal SharesReleased { get; set; }
         public decimal DeferredShares { get; set; }
+        public decimal GrantPrice { get; set; }
         public decimal VestedAndDeferredShares => SharesVested ?? 0 + DeferredShares;
         public decimal VestedAndReleasedShares => SharesVested ?? 0 + SharesReleased;
         public List<RestrictedAwardCancellation> Cancellations { get; set; }
-
+        public List<RestrictedAwardRepurchase> Repurchases { get; set; }
         public List<CancellationSegment> CombinedCancellations
         {
             get

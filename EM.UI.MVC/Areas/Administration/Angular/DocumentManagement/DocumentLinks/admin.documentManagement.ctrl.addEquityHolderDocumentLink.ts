@@ -22,7 +22,7 @@
                 private docMgmtSvc: IDocumentManagementService,
                 private $uibModalInstance: any,
                 private $q: ng.IQService,
-                private uiAlertsService: any,
+                private uiAlertsService: IUiAlertsService,
                 private validationService: any) {
 
                 this.actions = {

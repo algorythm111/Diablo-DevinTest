@@ -6,12 +6,7 @@ using EM.Entities.Lookups;
 using EM.Entities.Repositories;
 using EM.Entities.Users;
 using NSubstitute;
-using System;
 using System.Collections.Generic;
-using System.Data.Entity;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -45,16 +40,16 @@ namespace EM.Tests.RepositoryTests
             };
 
             IOracleContext oracleContext = Substitute.For<IOracleContext>();
-            var lookupSet = this.ConfigureMockDbSet(new List<BS__LOOKUP_CATEGORY>()
+            var lookupSet = new List<BS__LOOKUP_CATEGORY>()
             {
                 lookup1, lookup2, lookup3, lookup4
-            }.AsQueryable());
-            oracleContext.BS__LOOKUP_CATEGORIES.Returns(lookupSet);
-            var filterSet = this.ConfigureMockDbSet(new List<FEATURE_FILTER>()
+            };
+            oracleContext.WithMockData(x => x.BS__LOOKUP_CATEGORIES, lookupSet);
+            var filterSet = new List<FEATURE_FILTER>()
             {
                 featureFilter1,featureFilter2,featureFilter3
-            }.AsQueryable());
-            oracleContext.FEATURE_FILTERS.Returns(filterSet);
+            };
+            oracleContext.WithMockData(x => x.FEATURE_FILTERS, filterSet);
 
             // Act
             var uut = this.CreateUnitUnderTest(oracleContext);
@@ -91,16 +86,16 @@ namespace EM.Tests.RepositoryTests
             };
 
             IOracleContext oracleContext = Substitute.For<IOracleContext>();
-            var routeSet = this.ConfigureMockDbSet(new List<EMS_VIEW_ROUTE_SECURITY>()
+            var routeSet = new List<EMS_VIEW_ROUTE_SECURITY>()
             {
                 route1, route2, route3, route4
-            }.AsQueryable());
-            oracleContext.EMS_VIEW_ROUTE_SECURITY.Returns(routeSet);
-            var filterSet = this.ConfigureMockDbSet(new List<FEATURE_FILTER>()
+            };
+            oracleContext.WithMockData(x => x.EMS_VIEW_ROUTE_SECURITY, routeSet);
+            var filterSet = new List<FEATURE_FILTER>()
             {
                 featureFilter1,featureFilter2,featureFilter3
-            }.AsQueryable());
-            oracleContext.FEATURE_FILTERS.Returns(filterSet);
+            };
+            oracleContext.WithMockData(x => x.FEATURE_FILTERS, filterSet);
 
             // Act
             var uut = this.CreateUnitUnderTest(oracleContext);
@@ -113,17 +108,6 @@ namespace EM.Tests.RepositoryTests
         private FeatureFilterRepository CreateUnitUnderTest(IOracleContext oracleContext)
         {
             return new FeatureFilterRepository(oracleContext, new FeatureFilterKeyEnumTranslator());
-        }
-
-        private DbSet<T> ConfigureMockDbSet<T>(IQueryable<T> data)
-            where T : class
-        {
-            DbSet<T> dbset = Substitute.For<DbSet<T>, IQueryable<T>>();
-            ((IQueryable<T>)dbset).Provider.Returns(data.Provider);
-            ((IQueryable<T>)dbset).Expression.Returns(data.Expression);
-            ((IQueryable<T>)dbset).ElementType.Returns(data.ElementType);
-            ((IQueryable<T>)dbset).GetEnumerator().Returns(data.GetEnumerator());
-            return dbset;
         }
     }
 }

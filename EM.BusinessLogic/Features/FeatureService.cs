@@ -11,9 +11,9 @@ namespace EM.BusinessLogic.Features
 {
     public class FeatureService : IFeatureService
     {
-        private readonly IReadOnlyList<IFeature> _features;
+        private readonly IEnumerable<IFeature> _features;
 
-        public FeatureService(IReadOnlyList<IFeature> features)
+        public FeatureService(IEnumerable<IFeature> features)
         {
             _features = features;
         }

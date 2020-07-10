@@ -2,17 +2,18 @@
     <h3 class="modal-title">{{::ctrl.modalName}}</h3>
 </div>
 <treasure-overlay-spinner active="ctrl.isProcessing">
-    
+
     <div class="modal-body" style="overflow: scroll;">
         <div class="row">
             <!-- search, filter area -->
-            <div class="col-sm-8">
+            <div class="col-sm-12">
                 <div class="input-group group-input">
-                    <input type="text" class="form-control input-sm modal-search-input" ng-model="ctrl.searchText" placeholder="Search" ng-keypress="ctrl.keyPressSearch($event)"/>
+                    <input maxlength="230" type="text" class="form-control input-sm modal-search-input" ng-model="ctrl.searchText" placeholder="Search" ng-keypress="ctrl.keyPressSearch($event)" />
                     <span class="input-group-addon modal-search-btn" ng-click="ctrl.searchItems()" ng-disabled="ctrl.isProcessing">
                         <i class="fa fa-search" aria-hidden="true"></i>
                     </span>
                 </div>
+                <label class="control-label">maximum 230 characters</label>
             </div>
         </div>
 

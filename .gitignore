@@ -179,6 +179,21 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.processPIUEvents.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.rsEventConfirm.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.cancellations.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.factory.grantConstants.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.createNewGrantCancellation.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.cancelReplaceModification.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.profile.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.taxableEvents.js
+
+# Participant files converted to TypeScript
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.piuTaxDistribution.js
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.interfaces.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantService.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 
 *.js.map
 
@@ -210,8 +225,11 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentLinks/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/*.js
 
-# Participant stuff that's in TypeScript
-/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.interfaces.js
 
 # Grant stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.interfaces.js
+/EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentEnvelopes/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/*.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js

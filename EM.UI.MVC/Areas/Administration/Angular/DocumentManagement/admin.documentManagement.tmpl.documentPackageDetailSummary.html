@@ -74,5 +74,33 @@
                 <h3>Public To Participant Portal</h3>
             </div>
         </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedEquityHolder">
+            <list-page name="{{ctrl.vm.linkedEquityHolder.name}}"
+                       actionlist="ctrl.vm.linkedEquityHolder.actionlist"
+                       selectedrows="ctrl.vm.linkedEquityHolder.selectedrows"
+                       datapager="ctrl.vm.linkedEquityHolder.datapager"
+                       columndefs="ctrl.vm.linkedEquityHolder.columndefs"
+                       spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedEquityHolder.serverfilterpromise"
+                       callingdatapager="ctrl.vm.linkedEquityHolder.callingDataPager(theDirFn)"
+                       preventRowClick="'true'">
+            </list-page>
+        </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedGrants">
+            <list-page name="{{ctrl.vm.linkedGrants.name}}"
+                       actionlist="ctrl.vm.linkedGrants.actionlist"
+                       selectedrows="ctrl.vm.linkedGrants.selectedrows"
+                       datapager="ctrl.vm.linkedGrants.datapager"
+                       columndefs="ctrl.vm.linkedGrants.columndefs"
+                       spinnerstatus="ctrl.vm.linkedGrants.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedGrants.serverfilterpromise"
+                       preventRowClick="'true'"
+                       callingdatapager="ctrl.vm.linkedGrants.callingDataPager(theDirFn)">
+            </list-page>
+        </div>
     </div>
 </treasure-overlay-spinner>
