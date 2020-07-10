@@ -1017,6 +1017,13 @@
                             <label class="control-label" for="wrCancellationDate">Cancellation Date</label>
                         </div>
                     </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="wrTotal" id="wrTotal" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.wrTotal" />
+                            <label class="control-label" for="wrTotal">Total</label>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

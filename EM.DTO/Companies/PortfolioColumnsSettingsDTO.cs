@@ -160,6 +160,7 @@
         public bool WRStatus { get; set; }
         public bool WRClass { get; set; }
         public bool WRCancellationDate { get; set; }
+        public bool WRTotal { get; set; }
 
     }
 }

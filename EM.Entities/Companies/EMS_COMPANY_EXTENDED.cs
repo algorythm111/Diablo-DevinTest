@@ -590,6 +590,8 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_WR_CANCELLATIONDATE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_WR_TOTAL { get; set; }
 
 
         [StringLength(1)]

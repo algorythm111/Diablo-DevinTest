@@ -2330,6 +2330,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_WR_STATUS = pc.WRStatus ? "Y" : "N";
             entity.PPT_PC_WR_CLASS = pc.WRClass ? "Y" : "N";
             entity.PPT_PC_WR_CANCELLATIONDATE = pc.WRCancellationDate ? "Y" : "N";
+            entity.PPT_PC_WR_TOTAL = pc.WRTotal ? "Y" : "N";
 
             // holdings
             entity.PPT_PC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
@@ -2702,7 +2703,8 @@ namespace EM.Entities.Repositories
                 WRShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_SHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 WRStatus = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_STATUS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 WRClass = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_CLASS, "Y", StringComparison.InvariantCultureIgnoreCase),
-                WRCancellationDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_CANCELLATIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase)
+                WRCancellationDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_CANCELLATIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 
