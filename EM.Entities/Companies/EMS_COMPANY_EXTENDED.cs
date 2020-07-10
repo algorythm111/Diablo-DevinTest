@@ -782,16 +782,13 @@ namespace EM.Entities.Companies
         public string PPT_EC_EMACTION { get; set; }
 
         [StringLength(1)]
-        public string PPT_EC_PHPURCHASENUMBER { get; set; }
-
-        [StringLength(1)]
         public string PPT_EC_PHOFFERINGPERIOD { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_PHPURCHASEDATE { get; set; }
 
         [StringLength(1)]
-        public string PPT_EC_PHCONTRIBUTION { get; set; }
+        public string PPT_EC_PHCONTRIBUTIONSUSED { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_PHSHARESPURCHASED { get; set; }
@@ -807,6 +804,8 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_EC_PHESTIMATEDVALUE { get; set; }
+        [StringLength(1)]
+        public string PPT_EC_PHTOTAL { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_HDACQUIREDDATE { get; set; }

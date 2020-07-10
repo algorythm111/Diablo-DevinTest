@@ -2704,7 +2704,11 @@ namespace EM.Entities.Repositories
                 EMAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                 // Purchase History
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> develop
                 PHOfferingPeriod = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHOFFERINGPERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHPurchaseDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHPURCHASEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHContributionsUsed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHCONTRIBUTIONSUSED, "Y", StringComparison.InvariantCultureIgnoreCase),
