@@ -38,6 +38,7 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Web;
 
@@ -240,10 +241,10 @@ namespace EM.Entities.Repositories
 
             return planLinks;
         }
-            #endregion
+        #endregion
 
-            #region package
-            public decimal AddNewPackage(DistributionPackage package, decimal userId)
+        #region package
+        public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -389,12 +390,12 @@ namespace EM.Entities.Repositories
 
         public decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId)
         {
-            decimal categoryId = document.CategoryId;
-            if (categoryId == 0)
-            {
-                categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
-            }
-            this.AddNewParticipantDocument(document, userId, companyId, categoryId);
+            //decimal categoryId = document.CategoryId;
+            //if (categoryId == 0)
+            //{
+            //    categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            //}
+            this.AddNewParticipantDocument(document, companyId, userId: userId, categoryId: document.CategoryId);
             return context.DOCUMENT_PACKAGE_DOCUMENTS.Add(new DOCUMENT_PACKAGE_DOCUMENT()
             {
                 DOCUMENTPACKAGEID = packageId,
@@ -403,6 +404,52 @@ namespace EM.Entities.Repositories
                 DOCID = document.DocId.Value,
                 DOCUMENTINDEX = document.DocumentIndex
             }).DOCID;
+        }
+
+        public void AddNewParticipantDocument(Document document, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
+        {
+            if (document == null) throw new ArgumentNullException(nameof(document));
+            if (!categoryId.HasValue || categoryId.Value <= 0)
+            {
+                categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            }
+            var entity = new EMS_PARTICIPANT_DOCUMENT();
+            document.DocId = context.Database.SqlQuery<decimal>("select seq_ems_participant_docs.nextval from dual").FirstOrDefault();
+            var counter = GetParticipantDocumentCounter(companyId);
+            entity.DOCID = document.DocId.Value;
+            entity.DOCNUMBER = counter.NEXTNUMBER;
+            entity.COMPANYID = companyId;
+            entity.DELETEDFLAG = "N";
+            counter.NEXTNUMBER += 1;
+            entity.DOCTITLE = document.Name;
+            entity.CATEGORYID = categoryId.Value;
+            entity.DESCR = document.Description;
+            entity.FILENAME = document.FileName;
+            if (!string.IsNullOrEmpty(document.ContentType))
+            {
+                entity.CONTENTTYPE = document.ContentType;
+            }
+            if (document.ContentLength > 0)
+            {
+                entity.FILESIZE = document.ContentLength;
+            }
+            entity.MERGETYPEDOCUMENT = document.UseMergeTags ? "Y" : "N";
+            entity.ISRESTRICTED = "N";
+            entity.ACCEPTANCEREQUIRED = "N";
+            entity.ASOFDATE = DateTime.Now;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = userId;
+            entity.PUBLICFLAG = isPublic ? "Y" : "N";
+
+            if (document.Data != null)
+            {
+                var documentFile = new EMS_PARTICIPANT_DOCUMENT_FILE();
+                documentFile.DOCID = entity.DOCID;
+                documentFile.COMPANYID = companyId;
+                documentFile.DOCUMENT = document.Data;
+                context.EMS_PARTICIPANT_DOCUMENT_FILES.Add(documentFile);
+            }
+            context.EMS_PARTICIPANT_DOCUMENTS.Add(entity);
         }
 
         public List<Document> GetDocuments(int companyId, int packageId)
@@ -487,7 +534,7 @@ namespace EM.Entities.Repositories
         }
 
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
-            Expression<Func<DyanamicPackageRecipientQuery,T>> dynSelector,
+            Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> companyContactEquityHolderSelector,
             Expression<Func<CompanyContactInfoRecipientQuery, T>> ciSelector,
@@ -695,6 +742,88 @@ namespace EM.Entities.Repositories
             return context.DOCUMENT_ENVELOPE_RECIPIENTS.Any(x => x.DOCUMENTENVELOPERECIPIENTID == recipientId
                 && x.DOCUMENTENVELOPEID == envelopeId
                 && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
+        }
+
+        public (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId)
+        {
+            if (string.IsNullOrWhiteSpace(externalId)) return (null, null);
+            var entity = context.DOCUMENT_ENVELOPES.FirstOrDefault(x => x.EXTERNALID != null && x.EXTERNALID.Trim() == externalId.Trim());
+            if (entity == null) return (null, null);
+            return (new Envelope()
+            {
+                ExternalId = entity.EXTERNALID,
+                Id = entity.DOCUMENTENVELOPEID.ToInt(),
+                PackageId = entity.DOCUMENTPACKAGEID.ToInt(),
+                ReleaseId = entity.DOCUMENTPACKAGERELEASEID.ToInt(),
+                Status = entity.EnvelopeStatus,
+                VendorUrl = entity.VENDORURL
+            }, entity.DOCUMENT_PACKAGE.COMPANYID);
+        }
+
+        public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId)
+        {
+            var entities = context.DOCUMENT_ENVELOPE_RECIPIENTS
+                .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
+                .LeftJoin(context.DOCUMENT_ENVELOPE_RCPT_LINKS
+                        .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID == envelopeId),
+                    r => r.DOCUMENTENVELOPERECIPIENTID,
+                    l => l.DOCUMENTENVELOPERECIPIENTID,
+                    (r, l) => new { recipient = r, l.ENTITYLINKID, l.DOCUMENTPACKAGERECIPIENTID, l.RecipientLinkType });
+            foreach (var entity in entities)
+            {
+                yield return new EnvelopeRecipient()
+                {
+                    Email = entity.recipient.EMAIL,
+                    EntityId = entity.ENTITYLINKID.ToInt(),
+                    EnvelopeId = entity.recipient.DOCUMENTENVELOPEID.ToInt(),
+                    ExternalId = entity.recipient.EXTERNALID,
+                    FirstName = entity.recipient.FIRSTNAME,
+                    Id = entity.recipient.DOCUMENTENVELOPERECIPIENTID.ToInt(),
+                    LastName = entity.recipient.LASTNAME,
+                    PackageRecipientId = entity.DOCUMENTPACKAGERECIPIENTID.ToInt(),
+                    RecipientAuth = entity.recipient.RecipientAuth,
+                    RecipientIndex = entity.recipient.RECIPIENTINDEX.ToInt(),
+                    RecipientLinkType = entity.RecipientLinkType,
+                    RecipientRole = entity.recipient.RecipientRole,
+                    RecipientStatus = entity.recipient.RecipientStatus,
+                    RecipientType = entity.recipient.RecipientType,
+                    SignOrder = entity.recipient.SIGNORDER.ToInt(),
+                    SmsPhone = entity.recipient.SMSPHONE
+                };
+            }
+        }
+
+        public IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId)
+        {
+            var entities = context.DOCUMENT_ENVELOPE_DOCUMENTS.Where(x => x.DOCUMENTENVELOPEID == envelopeId
+                && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            foreach (var entity in entities)
+            {
+                yield return new EnvelopeDocument()
+                {
+                    CertificateDocId = entity.CERTIFICATEDOCID.ToInt(),
+                    DocId = entity.DOCID.ToInt(),
+                    DocumentIndex = entity.DOCUMENTINDEX.ToInt(),
+                    EnvelopeId = entity.DOCUMENTENVELOPEID.ToInt(),
+                    ExternalId = entity.EXTERNALID,
+                    Id = entity.DOCUMENTENVELOPEDOCUMENTID.ToInt(),
+                    SignedDocId = entity.SIGNEDDOCID.ToInt()
+                };
+            }
+        }
+
+        public void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status)
+        {
+            var entity = context.DOCUMENT_ENVELOPES.Single(x => x.DOCUMENTENVELOPEID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            entity.EnvelopeStatus = status;
+            context.SaveChanges();
+        }
+
+        public void UpdateEnvelopeRecipientStatus(decimal id, decimal companyId, RecipientStatus status)
+        {
+            var entity = context.DOCUMENT_ENVELOPE_RECIPIENTS.Single(x => x.DOCUMENTENVELOPERECIPIENTID == id && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            entity.RecipientStatus = status;
+            context.SaveChanges();
         }
 
         public (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId,
@@ -1023,12 +1152,12 @@ namespace EM.Entities.Repositories
 
         public EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, EnvelopeDocument envelopeDocument, Document documentData)
         {
-            decimal categoryId = documentData.CategoryId;
-            if (categoryId == 0)
-            {
-                categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
-            }
-            this.AddNewParticipantDocument(documentData, userId, companyId, categoryId);
+            //decimal categoryId = documentData.CategoryId;
+            //if (categoryId == 0)
+            //{
+            //    categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            //}
+            this.AddNewParticipantDocument(documentData, companyId, userId: userId, categoryId: documentData.CategoryId);
 
             DOCUMENT_ENVELOPE_DOCUMENT document = this.context.DOCUMENT_ENVELOPE_DOCUMENTS.Add(new DOCUMENT_ENVELOPE_DOCUMENT()
             {
@@ -1037,16 +1166,19 @@ namespace EM.Entities.Repositories
                 DOCUMENTENVELOPEID = envelopeDocument.EnvelopeId,
                 EXTERNALID = envelopeDocument.ExternalId,
                 DOCUMENTINDEX = envelopeDocument.DocumentIndex,
-                SIGNEDDOCID = null
+                SIGNEDDOCID = envelopeDocument.SignedDocId,
+                CERTIFICATEDOCID = envelopeDocument.CertificateDocId
             });
 
             return new EnvelopeDocument()
             {
                 Id = (int)document.DOCUMENTENVELOPEDOCUMENTID,
-                EnvelopeId = (int)document.DOCUMENTENVELOPEID,
                 ExternalId = document.EXTERNALID,
+                EnvelopeId = (int)document.DOCUMENTENVELOPEID,
+                DocId = (int)document.DOCID,
                 DocumentIndex = (int)document.DOCUMENTINDEX,
-                SignedDocId = (int?)document.SIGNEDDOCID
+                SignedDocId = (int?)document.SIGNEDDOCID,
+                CertificateDocId = (int?)document.CERTIFICATEDOCID
             };
         }
 
@@ -1120,6 +1252,71 @@ namespace EM.Entities.Repositories
                 SignOrder = (int)envelopeRecipient.SIGNORDER,
                 EntityId = null
             };
+        }
+
+        public decimal CloneParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null)
+        {
+            var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
+            var id = context.Database.SqlQuery<decimal>("select seq_ems_participant_docs.nextval from dual").FirstOrDefault();
+            var counter = GetParticipantDocumentCounter(companyId);
+            var length = documentData?.Length ?? 0;
+            length = length < 0 ? 0 : length;
+            context.EMS_PARTICIPANT_DOCUMENTS.Add(new EMS_PARTICIPANT_DOCUMENT()
+            {
+                ACCEPTANCEREQUIRED = existing.ACCEPTANCEREQUIRED,
+                ASOFDATE = existing.ASOFDATE,
+                CATEGORYID = existing.CATEGORYID,
+                COMPANYID = existing.COMPANYID,
+                CONTENTTYPE = contentType,
+                DELETEDFLAG = existing.DELETEDFLAG,
+                DESCR = existing.DESCR,
+                DOCID = id,
+                DOCNUMBER = counter.NEXTNUMBER,
+                DOCTITLE = existing.DOCTITLE,
+                EXTSVC_EXTID = existing.EXTSVC_EXTID,
+                EXTSVC_VENDOR_SERVICE_ID = existing.EXTSVC_VENDOR_SERVICE_ID,
+                FILENAME = existing.FILENAME,
+                FILESIZE = length,
+                ISRESTRICTED = existing.ISRESTRICTED,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId,
+                MERGETYPEDOCUMENT = existing.MERGETYPEDOCUMENT,
+                PUBLICFLAG = existing.PUBLICFLAG,
+                TYPE = existing.TYPE
+            });
+            if (length > 0)
+            {
+                context.EMS_PARTICIPANT_DOCUMENT_FILES.Add(new EMS_PARTICIPANT_DOCUMENT_FILE()
+                {
+                    DOCID = id,
+                    COMPANYID = companyId,
+                    DOCUMENT = documentData
+                });
+            }
+            counter.NEXTNUMBER += 1;
+            return id;
+        }
+
+        public void UpdateParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null)
+        {
+            var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
+            var length = documentData?.Length ?? 0;
+            length = length < 0 ? 0 : length;
+            existing.CONTENTTYPE = contentType;
+            existing.FILESIZE = length;
+            existing.LASTMODDATETIME = DateTime.Now;
+            existing.LASTMODUSERID = userId;
+            var existingFile = context.EMS_PARTICIPANT_DOCUMENT_FILES.FirstOrDefault(x => x.DOCID == docId && x.COMPANYID == companyId);
+            if (existingFile == null)
+            {
+                existingFile = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                {
+                    COMPANYID = companyId,
+                    DOCID = docId
+                };
+                context.EMS_PARTICIPANT_DOCUMENT_FILES.Add(existingFile);
+            }
+            existingFile.DOCUMENT = documentData;
         }
         #endregion
 
@@ -1448,47 +1645,6 @@ namespace EM.Entities.Repositories
         }
         #endregion
         #region private
-        private void AddNewParticipantDocument(Document document, decimal userId, decimal companyId, decimal categoryId, bool isPublic = false)
-        {
-            if (document == null) throw new ArgumentNullException(nameof(document));
-            var entity = new EMS_PARTICIPANT_DOCUMENT();
-            document.DocId = context.Database.SqlQuery<decimal>("select seq_ems_participant_docs.nextval from dual").FirstOrDefault();
-            var counter = GetParticipantDocumentCounter(companyId);
-            entity.DOCID = document.DocId.Value;
-            entity.DOCNUMBER = counter.NEXTNUMBER;
-            entity.COMPANYID = companyId;
-            entity.DELETEDFLAG = "N";
-            counter.NEXTNUMBER += 1;
-            entity.DOCTITLE = document.Name;
-            entity.CATEGORYID = categoryId;
-            entity.DESCR = document.Description;
-            entity.FILENAME = document.FileName;
-            if (!string.IsNullOrEmpty(document.ContentType))
-            {
-                entity.CONTENTTYPE = document.ContentType;
-            }
-            if (document.ContentLength > 0)
-            {
-                entity.FILESIZE = document.ContentLength;
-            }
-            entity.MERGETYPEDOCUMENT = document.UseMergeTags ? "Y" : "N";
-            entity.ISRESTRICTED = "N";
-            entity.ACCEPTANCEREQUIRED = "N";
-            entity.ASOFDATE = DateTime.Now;
-            entity.LASTMODDATETIME = DateTime.Now;
-            entity.LASTMODUSERID = userId;
-            entity.PUBLICFLAG = isPublic ? "Y" : "N";
-
-            if (document.Data != null)
-            {
-                var documentFile = new EMS_PARTICIPANT_DOCUMENT_FILE();
-                documentFile.DOCID = entity.DOCID;
-                documentFile.COMPANYID = companyId;
-                documentFile.DOCUMENT = document.Data;
-                context.EMS_PARTICIPANT_DOCUMENT_FILES.Add(documentFile);
-            }
-            context.EMS_PARTICIPANT_DOCUMENTS.Add(entity);
-        }
 
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
             IDocumentPackageQueryContainer<T> queryContainer,
@@ -1581,10 +1737,6 @@ namespace EM.Entities.Repositories
                                            .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
                                            .Max(lc2 => lc2.ASOFDATE));
         }
-
         #endregion
     }
-
-
-
 }

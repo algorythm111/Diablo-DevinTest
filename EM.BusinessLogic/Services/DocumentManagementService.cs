@@ -1,10 +1,5 @@
-﻿using AutoMapper;
-using AutoMapper.QueryableExtensions.Impl;
-using DocLib = Certent.EM.DocumentManagement.Abstractions;
-using DocLibModels = Certent.EM.DocumentManagement.Abstractions.Models;
-using ComponentSpace.SAML2.Protocols;
+﻿using Certent.EM.DocumentManagement.Abstractions;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
@@ -19,25 +14,23 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
-using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.Users;
 using EM.DTO.Common;
 using EM.DTO.Documents;
-using EM.DTO.Transactions;
 using EM.Utilities;
 using EM.Utilities.Extensions;
-using FluentValidation;
 using FluentValidation.Results;
-using SendGrid.Helpers.Mail;
+using FluentValidation.Validators;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Runtime.Remoting;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Web;
+using DocLib = Certent.EM.DocumentManagement.Abstractions;
+using DocLibModels = Certent.EM.DocumentManagement.Abstractions.Models;
 using Document = EM.BusinessLogic.Documents.Document;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
@@ -46,6 +39,7 @@ namespace EM.BusinessLogic.Services
 {
     public class DocumentManagementService : IDocumentManagementService
     {
+        private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly IDistributionPackageCreateValidator _distributionCreateValidator;
         private readonly IEnvelopeEventValidator _envelopeEventValidator;
@@ -68,7 +62,7 @@ namespace EM.BusinessLogic.Services
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
-        private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
+        private readonly IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IUserManagementRepository _userManagementRepository;
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -554,8 +548,7 @@ namespace EM.BusinessLogic.Services
                     else if (userId.HasValue)
                     {
                         var user = _userManagementRepository.GetUser(userId.Value.ToInt());
-                        envelopeEvent.PerformedBy = string.IsNullOrWhiteSpace(user?.FirstName) ? user?.LastName
-                            : (string.IsNullOrWhiteSpace(user?.LastName) ? user.FirstName : string.Join(" ", user.FirstName, user.LastName));
+                        envelopeEvent.PerformedBy = JoinFirstAndLastNames(user?.FirstName, user?.LastName) ?? user?.LoginId;
                     }
                     else
                     {
@@ -863,6 +856,8 @@ namespace EM.BusinessLogic.Services
                         // TODO: Merge documents
                         EnvelopeDocument newDocument = _documentManagementRepository.CreateEnvelopeDocument(companyId, userId, new EnvelopeDocument()
                         {
+                            CertificateDocId = null,
+                            DocId = doc.DocId.ToInt(),
                             DocumentIndex = doc.DocumentIndex,
                             EnvelopeId = envelope.Id,
                             ExternalId = null,
@@ -1079,6 +1074,8 @@ namespace EM.BusinessLogic.Services
                         // TODO: Merge documents
                         EnvelopeDocument newDocument = _documentManagementRepository.CreateEnvelopeDocument(companyId, userId, new EnvelopeDocument()
                         {
+                            CertificateDocId = null,
+                            DocId = doc.DocId.ToInt(),
                             DocumentIndex = doc.DocumentIndex,
                             EnvelopeId = envelope.Id,
                             ExternalId = null,
@@ -1154,6 +1151,153 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
+        public bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body)
+        {
+            var result = _envelopeSerivce.AuthorizeRequest(digests, body);
+            if (result == null)
+            {
+                _log.Error("The result of authorization is null.");
+            }
+            else
+            {
+                if (!result.Authorized)
+                {
+                    if (result.Exception == null)
+                    {
+                        _log.Warn($"Request is not authorized. Message: {result.Message ?? "null"}");
+                    }
+                    else
+                    {
+                        _log.Error($"Request is not authorized. Message: {result.Message ?? "null"}", result.Exception);
+                    }
+                }
+            }
+            return result?.Authorized ?? false;
+        }
+
+        public async Task ProcessEnvelopeWebhookAsync(string requestBody)
+        {
+            if (string.IsNullOrWhiteSpace(requestBody))
+            {
+                _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: Request body is null or white space.");
+                return;
+            }
+            var envelopeInfo = _envelopeSerivce.ExtractEnvelopeInfo(requestBody);
+            if (envelopeInfo == null)
+            {
+                _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: {nameof(_envelopeSerivce.ExtractEnvelopeInfo)} resulted in a null object.");
+                return;
+            }
+            var (envelope, companyId) = _documentManagementRepository.GetEnvelope(envelopeInfo.ExternalId);
+            if (envelope == null)
+            {
+                _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: Envelope not found (External ID: {envelopeInfo.ExternalId ?? "null"}).");
+                return;
+            }
+            if (!companyId.HasValue)
+            {
+                _log.Error($"{nameof(ProcessEnvelopeWebhookAsync)}: Company ID is null (Envelope ID: {envelope.Id}).");
+                return;
+            }
+            int warnHours = 2;
+            if (envelopeInfo.StatusDateTime < DateTimeOffset.Now.AddHours(warnHours))
+            {
+                _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: {nameof(envelopeInfo.StatusDateTime)} ({envelopeInfo.StatusDateTime}) is older than {warnHours} hours (Envelope ID: {envelope.Id}).");
+            }
+            var documentUpdateRequired = UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(envelopeInfo, envelope, companyId.Value);
+            if (documentUpdateRequired)
+            {
+                var contentType = "application/pdf";
+                var currentDocuments = _documentManagementRepository.GetEnvelopeDocuments(envelope.Id, companyId.Value);
+                if (currentDocuments == null || !currentDocuments.Any())
+                {
+                    _log.Error($"{nameof(ProcessEnvelopeWebhookAsync)}: No existing envelope documents found (Envelope ID: {envelope.Id}).");
+                    return;
+                }
+                var certificateDocId = currentDocuments.FirstOrDefault(x => x.CertificateDocId.HasValue && x.CertificateDocId.Value > 0)?.CertificateDocId;
+                using (var providerDocuments = await _envelopeSerivce.GetEnvelopeDocumentsAsync(envelope.ExternalId))
+                {
+                    if (!providerDocuments.HasDocuments)
+                    {
+                        _log.Error($"{nameof(ProcessEnvelopeWebhookAsync)}: No provider envelope documents found (Envelope ID: {envelope.Id}).");
+                        return;
+                    }
+                    _documentManagementRepository.SaveTransaction(() =>
+                    {
+                        var createdIds = new List<decimal>();
+                        byte[] documentData = null;
+                        if (providerDocuments.HasCertificate)
+                        {
+                            using (var memoryStream = new MemoryStream())
+                            {
+                                providerDocuments.GetCertificate().CopyTo(memoryStream);
+                                documentData = memoryStream.ToArray();
+                            }
+                            if (documentData == null || documentData.Length <= 0)
+                            {
+                                _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: Provider envelope certificate document is null or empty (Envelope ID: {envelope.Id}).");
+                            }
+                            else
+                            {
+                                if (certificateDocId.HasValue)
+                                {
+                                    _documentManagementRepository.UpdateParticipantDocument(certificateDocId.Value, companyId.Value, contentType, documentData);
+                                }
+                                else
+                                {
+                                    var document = new Document()
+                                    {
+                                        CategoryId = 0,
+                                        ContentLength = documentData?.Length ?? 0,
+                                        ContentType = contentType,
+                                        Data = documentData,
+                                        Description = "Certificate issued after signing has been completed",
+                                        DocId = null,
+                                        DocumentIndex = 0,
+                                        FileName = "SignatureCertificate.pdf",
+                                        Id = null,
+                                        Name = "Signature Certificate",
+                                        UseMergeTags = false
+                                    };
+                                    _documentManagementRepository.AddNewParticipantDocument(document, companyId.Value);
+                                    certificateDocId = document.DocId.ToInt();
+                                    createdIds.Add(certificateDocId.Value);
+                                }
+                            }
+                        }
+                        foreach (var envelopeDocument in currentDocuments)
+                        {
+                            envelopeDocument.CertificateDocId = certificateDocId;
+                            if (!providerDocuments.ContainsDocument(envelopeDocument.ExternalId))
+                            {
+                                _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: Provider envelope document not found (Envelope Document ID: {envelopeDocument.Id}).");
+                                continue;
+                            }
+                            using (var memoryStream = new MemoryStream())
+                            {
+                                providerDocuments.GetCertificate().CopyTo(memoryStream);
+                                documentData = memoryStream.ToArray();
+                            }
+                            if (documentData == null || documentData.Length <= 0)
+                            {
+                                _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: Provider envelope document is null or empty (Envelope Document ID: {envelopeDocument.Id}).");
+                                continue;
+                            }
+                            if (envelopeDocument.SignedDocId.HasValue)
+                            {
+                                _documentManagementRepository.UpdateParticipantDocument(envelopeDocument.SignedDocId.Value, companyId.Value, contentType, documentData);
+                            }
+                            else
+                            {
+                                envelopeDocument.SignedDocId = _documentManagementRepository.CloneParticipantDocument(envelopeDocument.DocId, companyId.Value, contentType, documentData).ToInt();
+                                createdIds.Add(envelopeDocument.SignedDocId.Value);
+                            }
+                        }
+                        return createdIds;
+                    });
+                }
+            }
+        }
         #endregion
 
         #region Merge Tags
@@ -1903,6 +2047,178 @@ namespace EM.BusinessLogic.Services
         private Expression<Func<EquityHolderRecipientQuery, bool>> IsValidRecipient()
         {
             return equ => Regex.IsMatch(equ.EquityHolder.Email, ".{1,}@.{1,}");
+        }
+
+        private bool UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(IEnvelopeInfo envelopeInfo, Envelope envelope, decimal companyId)
+        {
+            var documentUpdateRequired = false;
+            EnvelopeEventType? eventType;
+
+            //Envelope event & status update
+            if (envelopeInfo.Status.HasValue)
+            {
+                var envelopeStatus = TranslateEnvelopeStatus(envelopeInfo.Status.Value);
+                eventType = EnvelopeEventTypeFromEnvelopeStatus(envelopeInfo.Status.Value);
+                if (eventType.HasValue)
+                {
+                    _documentManagementRepository.AddNewEnvelopeEvent(
+                        new EnvelopeEvent()
+                        {
+                            CompanyId = companyId,
+                            EnvelopeId = envelope.Id,
+                            EventType = eventType.Value,
+                            PerformedBy = "System",
+                            TimeStamp = envelopeInfo.StatusDateTime
+                        },
+                        null,
+                        null);
+                }
+                if (EnvelopeStatusUpdateRequired(envelope.Status, envelopeStatus))
+                {
+                    _documentManagementRepository.UpdateEnvelopeStatus(envelope.Id, companyId, envelopeStatus);
+                    envelope.Status = envelopeStatus;
+                    //Envelope has changed to completed so the documents must be updated
+                    documentUpdateRequired = envelopeStatus == EnvelopeStatus.Completed ? true : documentUpdateRequired;
+                }
+            }
+
+            var recipients = _documentManagementRepository.GetEnvelopeRecipients(envelope.Id);
+
+            //Recipient event & status update
+            if (envelopeInfo?.RecipientInfos != null)
+            {
+                RecipientStatus recipientStatus;
+                foreach (var datum in envelopeInfo.RecipientInfos
+                    .Where(x => !string.IsNullOrWhiteSpace(x.ExternalId))
+                    .Join(recipients,
+                        i => i.ExternalId,
+                        r => r.ExternalId,
+                        (i, r) => new { Recipient = r, i.Status, i.StatusDateTime }))
+                {
+                    recipientStatus = TranslateRecipientStatus(datum.Status);
+                    eventType = EnvelopeEventTypeFromRecipientStatus(datum.Status);
+                    if (eventType.HasValue)
+                    {
+                        _documentManagementRepository.AddNewEnvelopeEvent(
+                            new EnvelopeEvent()
+                            {
+                                CompanyId = companyId,
+                                EnvelopeId = envelope.Id,
+                                EnvelopeRecipientId = datum.Recipient.Id,
+                                EventType = eventType.Value,
+                                PerformedBy = JoinFirstAndLastNames(datum.Recipient.FirstName, datum.Recipient.LastName),
+                                TimeStamp = datum.StatusDateTime
+                            },
+                            null,
+                            null);
+                    }
+                    if (EnvelopeRecipientStatusUpdateRequired(datum.Recipient.RecipientStatus, recipientStatus))
+                    {
+                        _documentManagementRepository.UpdateEnvelopeRecipientStatus(datum.Recipient.Id, companyId, recipientStatus);
+                        datum.Recipient.RecipientStatus = recipientStatus;
+                        if (datum.Recipient.RecipientRole != RecipientRole.CarbonCopy)
+                        {
+                            //A non carbon copy recipient has changed to completed so the documents must be updated
+                            documentUpdateRequired = recipientStatus == RecipientStatus.Completed ? true : documentUpdateRequired;
+                        }
+                    }
+                }
+            }
+
+            //Check if envelope status has to be updated based on the current state of the recipients
+            var newStatus = recipients.Any(x => x.RecipientStatus == RecipientStatus.Error) ? EnvelopeStatus.Error :
+                (recipients.Any(x => x.RecipientStatus == RecipientStatus.Completed) ? EnvelopeStatus.WaitingForOthers : (EnvelopeStatus?)null);
+            if (newStatus.HasValue && EnvelopeStatusUpdateRequired(envelope.Status, newStatus.Value))
+            {
+                _documentManagementRepository.UpdateEnvelopeStatus(envelope.Id, companyId, newStatus.Value);
+                envelope.Status = newStatus.Value;
+            }
+            return documentUpdateRequired;
+        }
+
+        private string JoinFirstAndLastNames(string firstName, string lastName)
+        {
+            var result = string.IsNullOrWhiteSpace(firstName) ? lastName?.Trim() : (string.IsNullOrWhiteSpace(lastName) ? firstName.Trim() : string.Join(" ", firstName.Trim(), lastName.Trim()));
+            return string.IsNullOrWhiteSpace(result) ? null : result;
+        }
+
+        private EnvelopeStatus TranslateEnvelopeStatus(DocLib.Enums.EnvelopeStatus status)
+        {
+            return status switch
+            {
+                DocLib.Enums.EnvelopeStatus.Completed => EnvelopeStatus.Completed,
+                DocLib.Enums.EnvelopeStatus.Declined => EnvelopeStatus.Declined,
+                DocLib.Enums.EnvelopeStatus.Deleted => EnvelopeStatus.Completed,
+                DocLib.Enums.EnvelopeStatus.Error => EnvelopeStatus.Error,
+                DocLib.Enums.EnvelopeStatus.Released => EnvelopeStatus.Released,
+                DocLib.Enums.EnvelopeStatus.WaitingForOthers => EnvelopeStatus.WaitingForOthers,
+                _ => throw new NotImplementedException()
+            };
+        }
+
+        private EnvelopeEventType? EnvelopeEventTypeFromEnvelopeStatus(DocLib.Enums.EnvelopeStatus status)
+        {
+            return status switch
+            {
+                DocLib.Enums.EnvelopeStatus.Completed => EnvelopeEventType.Completed,
+                DocLib.Enums.EnvelopeStatus.Declined => EnvelopeEventType.Completed,
+                DocLib.Enums.EnvelopeStatus.Deleted => EnvelopeEventType.DeletedAtVendor,
+                DocLib.Enums.EnvelopeStatus.Error => EnvelopeEventType.Error,
+                _ => null
+            };
+        }
+
+        private RecipientStatus TranslateRecipientStatus(DocLib.Enums.RecipientStatus status)
+        {
+            return status switch
+            {
+                DocLib.Enums.RecipientStatus.Completed => RecipientStatus.Completed,
+                DocLib.Enums.RecipientStatus.Declined => RecipientStatus.Declined,
+                DocLib.Enums.RecipientStatus.Error => RecipientStatus.Error,
+                DocLib.Enums.RecipientStatus.Sent => RecipientStatus.Sent,
+                DocLib.Enums.RecipientStatus.Viewed => RecipientStatus.Viewed,
+                _ => throw new NotImplementedException()
+            };
+        }
+
+        private EnvelopeEventType? EnvelopeEventTypeFromRecipientStatus(DocLib.Enums.RecipientStatus status)
+        {
+            return status switch
+            {
+                DocLib.Enums.RecipientStatus.Completed => EnvelopeEventType.RecipientSigned,
+                DocLib.Enums.RecipientStatus.Declined => EnvelopeEventType.RecipientDeclined,
+                DocLib.Enums.RecipientStatus.Error => EnvelopeEventType.RecipientError,
+                DocLib.Enums.RecipientStatus.Viewed => EnvelopeEventType.RecipientViewed,
+                _ => null
+            };
+        }
+
+        private bool EnvelopeStatusUpdateRequired(EnvelopeStatus currentStatus, EnvelopeStatus newStatus)
+        {
+            if (currentStatus == EnvelopeStatus.Voided) return false;
+            return newStatus switch
+            {
+                EnvelopeStatus.Completed => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined,
+                EnvelopeStatus.Declined => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined,
+                EnvelopeStatus.Error => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined
+                    && currentStatus != EnvelopeStatus.Error,
+                EnvelopeStatus.WaitingForOthers => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined
+                    && currentStatus != EnvelopeStatus.WaitingForOthers,
+                _ => false
+            };
+        }
+
+        private bool EnvelopeRecipientStatusUpdateRequired(RecipientStatus currentStatus, RecipientStatus newStatus)
+        {
+            return newStatus switch
+            {
+                RecipientStatus.Completed => currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined,
+                RecipientStatus.Declined => currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined,
+                RecipientStatus.Error => currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined
+                    && currentStatus != RecipientStatus.Error,
+                RecipientStatus.Viewed => currentStatus == RecipientStatus.Sent,
+                _ => false
+            };
         }
         #endregion
 

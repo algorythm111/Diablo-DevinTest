@@ -1,9 +1,6 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
@@ -14,13 +11,12 @@ using EM.Services.Helpers;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NHibernate.Mapping;
-using EM.Identity;
 
 namespace EM.Services.Controllers
 {
@@ -214,23 +210,19 @@ namespace EM.Services.Controllers
         }
 
         [HttpPost]
-        //[AllowAnonymous]
+        [AllowAnonymous]
         [Route("webhook")]
-        public HttpResponseMessage EnvelopeStatusWebhook(string signature)
+        public async Task<HttpResponseMessage> EnvelopeStatusWebhook(string signature)
         {
-            //secrete: B65316474157429B847F46F56F2CE851
-            try
+            var body = await Request.Content.ReadAsStringAsync();
+            var auhtorized = _documentManagementService.AuthorizeRequest(new (string, string)[] { (signature, null) }, body);
+            if (auhtorized)
             {
-                signature = string.IsNullOrWhiteSpace(signature) ? "null" : $"\"{signature}\"";
-                string requestInfo = $"{{\"signature\": {signature},\"body\": {Request?.Content?.ReadAsStringAsync()?.Result ?? "null"}}}";
-                System.IO.Directory.CreateDirectory(@"C:\Logs\Webhook\");
-                System.IO.File.WriteAllText($@"C:\Logs\Webhook\{System.DateTime.Now:yyyyMMddHHmmssfffffff}_Request.json", requestInfo);
+                await _documentManagementService.ProcessEnvelopeWebhookAsync(body);
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK);
             }
-            catch (Exception ex)
-            {
-                _log.Error(ex?.GetType()?.Name ?? "null", ex);
-            }
-            return Request.CreateResponse(System.Net.HttpStatusCode.OK);
+            _log.Warn($"Unauthorized request ({nameof(Request.RequestUri)}: {Request.RequestUri?.AbsoluteUri ?? "null"}).");
+            return Request.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
         }
     }
 }

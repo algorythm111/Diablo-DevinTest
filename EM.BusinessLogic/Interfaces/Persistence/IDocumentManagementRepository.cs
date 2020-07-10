@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
+        public void AddNewParticipantDocument(Document document, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
@@ -51,6 +52,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId);
         (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId, decimal envelopeId, Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter, int page, int pageSize);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
+        (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId);
+        void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status);
+        void UpdateEnvelopeRecipientStatus(decimal id, decimal companyId, RecipientStatus status);
+        IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
+        IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId);
         (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                     int packageId,
                     Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
@@ -80,5 +86,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
         List<Document> GetDocuments(int companyId, int packageId);
+        decimal CloneParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null);
+        void UpdateParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null);
     }
 }
