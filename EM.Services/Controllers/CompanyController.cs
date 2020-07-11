@@ -12,6 +12,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.FTP;
 using EM.BusinessLogic.FTP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.Entities.Helpers;
@@ -29,15 +30,19 @@ namespace EM.Services.Controllers
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ICompanyRepository _companyRepository;
         private readonly ISeedCapitalRepository _seedCapitalRepository;
+        private readonly ICompanyValidationRepository _companyValidationRepository;
 
         /// <summary>
         ///
         /// </summary>
         /// <param name="companyRepository"></param>
-        public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository)
+        /// <param name="seedCapitalRepository"></param>
+        /// <param name="companyValidationRepository"></param>
+        public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository, ICompanyValidationRepository companyValidationRepository)
         {
             _companyRepository = companyRepository;
             _seedCapitalRepository = seedCapitalRepository;
+            _companyValidationRepository = companyValidationRepository;
         }
 
         /// <summary>
@@ -106,7 +111,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 
-            var validationResult = company.Validate();
+            var validationResult = company.Validate(_companyValidationRepository);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
@@ -140,7 +145,7 @@ namespace EM.Services.Controllers
             }
 
             var company = Mapper.Map<Company>(companyDTO);
-            var validationResult = company.Validate();
+            var validationResult = company.Validate(_companyValidationRepository);
             if (!validationResult.IsValid) {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
                 return CreateErrorResponse(errors);

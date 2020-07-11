@@ -105,10 +105,10 @@
             useValidEventTypeLabel: boolean;
             useValidLabel: boolean;
             isPerformanceFactorDisabled: boolean;
-
+            defer: angular.IDeferred<any>;
             defaultFilter: IDictionary<string[]>;
             defaultSort: ISort;
-            
+            serverFilters: angular.IPromise<any>;
 
             repurchaseGrid: IRepurchaseGrid;
 
@@ -174,9 +174,9 @@
                     dataPager: this.dataPager.bind(this),
                     setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
                     callingDataPagerDirFn: null
-            };
+                };
 
-                 this.$scope.$on('manualValidation',
+                this.$scope.$on('manualValidation',
                     value => {
                         if (angular.isDefined(value)) {
                             validationService.setFormDirty($scope.piuViewProcessEventForm);
@@ -194,10 +194,14 @@
                         }
                     });
 
+                this.defer = $q.defer();
+                this.serverFilters = this.defer.promise;
+
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
 
             dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any => {
+                const defer = this.$q.defer();
                 if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
                     this.repurchaseOptions.spinnerStatus.active = true;
                     filters = filters ? filters : this.defaultFilter;
@@ -214,6 +218,7 @@
                                 item.isCheckboxRemoved = true;
                             }
                         });
+                        defer.resolve(result);
                     });
                     promise.catch(() => {
                         this.uiAlertsService.clearAlerts();
@@ -227,10 +232,9 @@
                         this.repurchaseOptions.spinnerStatus.active = false;
                         this.grantService.isInitialized.intialized = true;
                     });
-                    return promise;
+                    return defer.promise;
                 } else {
                     this.repurchaseOptions.spinnerStatus.active = false;
-                    const defer = this.$q.defer();
                     this.repurchaseOptions.spinnerStatus.active = true;
                     return defer.promise;
                 }
@@ -334,7 +338,7 @@
                     ];
                 }
 
-                if (this.grantService.selectedEventType < 4) {
+                if (this.grantService.selectedEventType <= 4) {
                     this.gridOptions.columnDefs = columns;
                 } else {
                     this.repurchaseOptions = {

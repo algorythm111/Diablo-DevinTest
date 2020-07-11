@@ -162,5 +162,6 @@ namespace EM.BusinessLogic.Companies
         public string SIGNATUREAGREEMENTTEXT { get; set; }
         public string PPT_DECIMALIZATION { get; set; }
         public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; }
+        public string EXERCISEAGREEMENTTYPE { get; set; }
     }
 }
