@@ -1251,7 +1251,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    List<decimal> ids = await work();
+                    List<decimal> ids = await work().ConfigureAwait(false);
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
                     result.CreatedIds.AddRange(ids.Select(id => (int)id));
@@ -1293,7 +1293,8 @@ namespace EM.Entities.Repositories
         private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
-            if (!ValidateReturnFormatType(returnFormat, document.ContentType))
+            string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
+            if (!ValidateReturnFormatType(returnFormat, extension))
             {
                 throw new InvalidOperationException();
             }
@@ -1331,7 +1332,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
+                if (extension == "doc" || extension == "docx" || extension == "msword")
                 {
                     using (var memStream = new MemoryStream(document.Data))
                     {
@@ -1387,7 +1388,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                else if (document.ContentType.Contains("html"))
+                else if (extension == "html")
                 {
                     // create merged document with HTML 
                     var MergeDoc = "";

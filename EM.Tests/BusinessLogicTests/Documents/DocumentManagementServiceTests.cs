@@ -5850,7 +5850,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         ExternalId = null,
                         Id = ++envelopeDocumentId,
                         SignedDocId = 32000 + envelopeDocumentId,
-                        DocId = document.DocId.Value
+                        DocId = (int)document.DocId.Value
                     };
                     var envDoc2 = new EnvelopeDocument()
                     {
@@ -5859,7 +5859,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         ExternalId = null,
                         Id = ++envelopeDocumentId,
                         SignedDocId = 33000 + envelopeDocumentId,
-                        DocId = document.DocId.Value
+                        DocId = (int)document.DocId.Value
                     };
 
                     envelopeDocuments.Add((document, envDoc1));
@@ -7245,7 +7245,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         ExternalId = null,
                         Id = ++envelopeDocumentId,
                         SignedDocId = 32000 + envelopeDocumentId,
-                        DocId = document.DocId.Value
+                        DocId = (int)document.DocId.Value
                     };
                     var envDoc2 = new EnvelopeDocument()
                     {
@@ -7254,7 +7254,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         ExternalId = null,
                         Id = ++envelopeDocumentId,
                         SignedDocId = 33000 + envelopeDocumentId,
-                        DocId = document.DocId.Value
+                        DocId = (int)document.DocId.Value
                     };
 
                     envelopeDocuments.Add((document, envDoc1));

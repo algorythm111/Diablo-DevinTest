@@ -213,7 +213,7 @@ namespace EM.BusinessLogic.Services
                         documents.Add(new Document()
                         {
                             ContentLength = file.ContentLength,
-                            ContentType = System.IO.Path.GetExtension(file.FileName).TrimStart('.'),
+                            ContentType = file.ContentType,
                             Data = buffer,
                             FileName = file.FileName,
                             Name = file.FileName,
@@ -223,7 +223,7 @@ namespace EM.BusinessLogic.Services
                     }
                     foreach (var document in matching)
                     {
-                        document.ContentType = System.IO.Path.GetExtension(file.FileName).TrimStart('.');
+                        document.ContentType = document.ContentType;
                         document.Data = buffer;
                     }
                 }
@@ -993,7 +993,7 @@ namespace EM.BusinessLogic.Services
                         ExternalId = Guid.NewGuid().ToString("N"),
                         Id = 0,
                         SignedDocId = null,
-                        DocId = mergedDoc.DocId.Value,
+                        DocId = (int)mergedDoc.DocId.Value,
                     }, mergedDoc)).ToList();
 
                     // This collection must materialize so that database entries are created.
@@ -1003,6 +1003,9 @@ namespace EM.BusinessLogic.Services
                         Email = recipient.Email,
                         EntityId = null,
                         EnvelopeId = envelope.Id,
+                        // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
+                        // This value will not be committed as we do not commit unless there is a successful response from vendor
+                        // and we update the recipient
                         ExternalId = Guid.NewGuid().ToString("N"),
                         FirstName = recipient.FistName,
                         RecipientAuth = recipient.AuthType,
@@ -1022,7 +1025,7 @@ namespace EM.BusinessLogic.Services
                     recipients.Add(linkRecipient);
 
                     var venderEnvelopeRequest = this.CreateVendorEnvelope(toSendDocs, recipients);
-                    ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest);
+                    ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
                     envelope.Status = EnvelopeStatus.Released;
 
