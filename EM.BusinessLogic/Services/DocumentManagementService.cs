@@ -1030,7 +1030,6 @@ namespace EM.BusinessLogic.Services
                     if (doc.UseMergeTags)
                     {
                         Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkRecipient.RecipientLinkType.Value, linkRecipient.EntityId, companyId, tagReplacements);
-                        mergedDoc.ContentType = "pdf";
                         mergedDoc.FileName = System.IO.Path.GetFileNameWithoutExtension(mergedDoc.FileName) + ".pdf";
                         toSendDocs.Add(mergedDoc);
                     }

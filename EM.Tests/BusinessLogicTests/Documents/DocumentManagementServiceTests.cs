@@ -5471,9 +5471,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         IsValid = true
                     },
                 };
-                var wordDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 1, UseMergeTags = true, ContentType = "docx", FileName = "file.docx" };
-                var htmlDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 2, UseMergeTags = true, ContentType = "html", FileName = "file.html" };
-                var pdfDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 3, UseMergeTags = false, ContentType = "pdf", FileName = "file.pdf" };
+                var wordDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 1, UseMergeTags = true, FileName = "file.docx" };
+                var htmlDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 2, UseMergeTags = true, FileName = "file.html" };
+                var pdfDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 3, UseMergeTags = false, FileName = "file.pdf" };
                 var tagReplacements = new Dictionary<string, string>()
                 {
                     {"SIGNATURE_1", "TagSignature2" },
@@ -5593,13 +5593,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Arg.Any<int>(),
                         Arg.Any<Dictionary<string, string>>());
 
-                wordDoc.ContentType.Should().Be("pdf");
                 wordDoc.FileName.Should().Be("file.pdf");
-
-                htmlDoc.ContentType.Should().Be("pdf");
                 htmlDoc.FileName.Should().Be("file.pdf");
-
-                pdfDoc.ContentType.Should().Be("pdf");
                 pdfDoc.FileName.Should().Be("file.pdf");
             }
 
@@ -6863,9 +6858,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         IsValid = true
                     },
                 };
-                var wordDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 1, UseMergeTags = true, ContentType = "docx", FileName = "file.docx" };
-                var htmlDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 2, UseMergeTags = true, ContentType = "html", FileName = "file.html" };
-                var pdfDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 3, UseMergeTags = false, ContentType = "pdf", FileName = "file.pdf" };
+                var wordDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 1, UseMergeTags = true, FileName = "file.docx" };
+                var htmlDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 2, UseMergeTags = true, FileName = "file.html" };
+                var pdfDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 3, UseMergeTags = false, FileName = "file.pdf" };
                 var tagReplacements = new Dictionary<string, string>()
                 {
                     {"SIGNATURE_1", "TagSignature2" },
@@ -6985,13 +6980,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Arg.Any<int>(),
                         Arg.Any<Dictionary<string, string>>());
 
-                wordDoc.ContentType.Should().Be("pdf");
                 wordDoc.FileName.Should().Be("file.pdf");
-
-                htmlDoc.ContentType.Should().Be("pdf");
                 htmlDoc.FileName.Should().Be("file.pdf");
-
-                pdfDoc.ContentType.Should().Be("pdf");
                 pdfDoc.FileName.Should().Be("file.pdf");
             }
 
