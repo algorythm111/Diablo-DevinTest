@@ -7,7 +7,7 @@
         return {
             downloadFile: function (data, fileName, contentType, isMergeTypeFromGrantPage) {
                 var success = false;
-                if(fileName && typeof(fileName) === 'string') {
+                if (fileName && typeof(fileName) === 'string') {
                     fileName = fileName.replace(/"/g, '');
                 }
                 if (isMergeTypeFromGrantPage) {
