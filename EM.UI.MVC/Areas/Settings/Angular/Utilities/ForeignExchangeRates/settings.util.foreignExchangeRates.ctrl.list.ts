@@ -1,14 +1,15 @@
 (function () {
   angular.module("settings.util").controller("settingsUtilitiesForeignExchangeRatesListController", ctrlFn);
 
-  ctrlFn.$inject = ["utilitiesMainSvc", "currencyExchangeRatesGateway", "$scope", "$q"];
+  ctrlFn.$inject = ["utilitiesMainSvc", "currencyExchangeRatesGateway", "$scope", "$q", "$localStorage"];
 
-  function ctrlFn(utilitiesMainSvc, currencyExchangeRatesGateway, $scope, $q) {
+  function ctrlFn(utilitiesMainSvc, currencyExchangeRatesGateway, $scope, $q, $localStorage) {
 
     var vm = this;
 
-    vm.pagesLoaded = 1;
-    vm.pageSize = 100;
+    var userProfile = $localStorage["userProfileLocal"] || {};
+    vm.foreignExchangeRateEnabled = userProfile.foreignExchangeRateEnabled;
+
     vm.utilitiesMainService = utilitiesMainSvc;
     vm.utilitiesMainService.isInitialized.intialized = true;
 
@@ -24,7 +25,7 @@
       { field: 'lowRate', displayName: 'LOW RATE', visible: false, enableColumnMenu: false },
       { field: 'averageRate', displayName: 'AVERAGE RATE', visible: false, enableColumnMenu: false },
 
-      { field: 'date', displayName: 'DATE', type: "date", visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', filterCellFiltered: true, },
+      { field: 'date', displayName: 'DATE', type: "date", visible: true, enableColumnMenu: false, filterCellFiltered: true, cellFilter: "date:'MM/dd/yyyy'", filter: { type: "date" }},
       { field: 'currencySymbol', displayName: 'CURRENCY SYMBOL', visible: true, enableColumnMenu: false },
       { field: 'currencyName', displayName: 'CURRENCY NAME', visible: true, enableColumnMenu: false },
       { field: 'closingRate', displayName: 'CLOSING RATE', type: 'number', visible: true, enableColumnMenu: false },
@@ -32,23 +33,7 @@
 
     vm.datasource = { data: [] };
 
-    $scope.selectedUsers = { rows: [] };
-
-    var dateFrom = new Date();
-    dateFrom.setDate(dateFrom.getDate() - 30);
-    var dateTo = new Date();
-    var defer = $q.defer();
-    var filterOptionsObj = [];
-    var filter1 = { id: 'dateFrom', value: dateFrom };
-    var filter2 = { id: 'dateTo', value: dateTo };
-    filterOptionsObj.push(filter1);
-    filterOptionsObj.push(filter2);
-    defer.resolve(filterOptionsObj);
-    vm.serverFilters = defer.promise;
-
-    vm.actionList = [
-    ];
-
+    var rowsCount = 1;
     vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
 
       if (angular.isUndefined(filters)) {
@@ -56,6 +41,12 @@
       }
 
       var deferredValue = $q.defer();
+
+      var dateFrom = new Date();
+      dateFrom.setMonth(dateFrom.getMonth() - pageNum);
+      var dateTo = new Date();
+      dateTo.setMonth(dateTo.getMonth() - (pageNum - 1));
+
 
       var promise = currencyExchangeRatesGateway.getCurrencyRateByDateRange(dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), filters, sort);
       
@@ -78,13 +69,13 @@
           });
         });
 
-        vm.pagesLoaded = 1;
-        vm.pageSize = data.length;
+        //rowsCount += data.length;
+        rowsCount += 100;
 
         deferredValue.resolve({
           data: data,
-          totalResults: data.length,
-          totalRecords: data.length
+          totalResults: rowsCount,
+          totalRecords: rowsCount
         });
       });
       return deferredValue.promise;
