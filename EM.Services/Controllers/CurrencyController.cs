@@ -8,6 +8,7 @@ using System.Web.Http;
 using System.Net.Http;
 using System.Web.Http.Description;
 using EM.Services.Attributes;
+using EM.Services.Models;
 
 namespace EM.Services.Controllers
 {
@@ -17,9 +18,9 @@ namespace EM.Services.Controllers
     [RoutePrefix("currency")]
     public class CurrencyController : BaseController
     {
-        private readonly CurrencyRatesProvider _currencyRatesProvider;
+        private readonly ICurrencyRatesProvider _currencyRatesProvider;
 
-        public CurrencyController(CurrencyRatesProvider currencyRatesProvider)
+        public CurrencyController(ICurrencyRatesProvider currencyRatesProvider)
         {
             if (currencyRatesProvider == null)
                 throw new ArgumentNullException(nameof(currencyRatesProvider));
@@ -36,15 +37,19 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpGet]
         [Route("getCurrencyRateByDateRange")]
-        [ResponseType(typeof(IEnumerable<CurrencyRatesProvider.CurrencyRateByDatesResponse>))]
+        [ResponseType(typeof(CurrencyRatesDTO))]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
         {
-            var response = new List<CurrencyRatesProvider.CurrencyRateByDatesResponse>();
-            var curencies = new[] { "EUR", "CNY" };
-            foreach(var curency in curencies)
+            var response = new List<CurrencyRate>();
+            var availableCurrencies = await _currencyRatesProvider.GetAvailableCurrencies();
+            foreach(var availableCurrency in availableCurrencies)
             {
-                var rates = await _currencyRatesProvider.GetCurrencyRateByDateRange(curency, dateFrom, dateTo);
-                response.Add(rates);
+                var res = await _currencyRatesProvider.GetCurrencyRateByDateRange(availableCurrency, dateFrom, dateTo);
+                if (res.Error != null)
+                {
+                    throw res.Error;
+                }
+                response.AddRange(res.Rates);
             }
             return Request.CreateResponse(new { response });
         }

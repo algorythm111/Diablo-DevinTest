@@ -54,18 +54,16 @@
 
         var data = [];
         result.response.forEach(function (item) {
-          item.data.forEach(function(rate) {
-            data.push({
-              timeStamp: rate.createDate,
-              openingRate: rate.openRate,
-              highRate: rate.highRate,
-              lowRate: rate.lowRate,
-              averageRate: rate.averageRate,
-              date: rate.asOfDate,
-              currencySymbol: item.targetCurrency,
-              currencyName: null,
-              closingRate: rate.closeRate
-            })
+          data.push({
+            timeStamp: item.createDate,
+            openingRate: item.openRate,
+            highRate: item.highRate,
+            lowRate: item.lowRate,
+            averageRate: item.averageRate,
+            date: item.asOfDate,
+            currencySymbol: item.currency,
+            currencyName: item.currencyName,
+            closingRate: item.closeRate
           });
         });
 

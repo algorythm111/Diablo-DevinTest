@@ -441,7 +441,11 @@
     <Compile Include="Helpers\HttpResponseExtensions.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
+    <Compile Include="Models\Currency.cs" />
+    <Compile Include="Models\CurrencyRate.cs" />
+    <Compile Include="Models\CurrencyRatesDTO.cs" />
     <Compile Include="Providers\CurrencyRatesProvider.cs" />
+    <Compile Include="Providers\ICurrencyRatesProvider.cs" />
     <Compile Include="Providers\ISessionProvider.cs" />
     <Compile Include="Providers\MachineKeyProtectionProvider.cs" />
     <Compile Include="Providers\SessionProvider.cs" />
@@ -557,6 +561,7 @@
     <Content Include="app.config">
       <SubType>Designer</SubType>
     </Content>
+    <Content Include=".editorconfig" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
