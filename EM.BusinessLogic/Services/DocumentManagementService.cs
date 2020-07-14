@@ -2247,82 +2247,82 @@ namespace EM.BusinessLogic.Services
 
         private EnvelopeStatus TranslateEnvelopeStatus(DocLib.Enums.EnvelopeStatus status)
         {
-            return status switch
+            switch (status)
             {
-                DocLib.Enums.EnvelopeStatus.Completed => EnvelopeStatus.Completed,
-                DocLib.Enums.EnvelopeStatus.Declined => EnvelopeStatus.Declined,
-                DocLib.Enums.EnvelopeStatus.Deleted => EnvelopeStatus.Completed,
-                DocLib.Enums.EnvelopeStatus.Error => EnvelopeStatus.Error,
-                DocLib.Enums.EnvelopeStatus.Released => EnvelopeStatus.Released,
-                DocLib.Enums.EnvelopeStatus.WaitingForOthers => EnvelopeStatus.WaitingForOthers,
-                _ => throw new NotImplementedException()
-            };
+                case DocLib.Enums.EnvelopeStatus.Completed: return EnvelopeStatus.Completed;
+                case DocLib.Enums.EnvelopeStatus.Declined: return EnvelopeStatus.Declined;
+                case DocLib.Enums.EnvelopeStatus.Deleted: return EnvelopeStatus.Completed;
+                case DocLib.Enums.EnvelopeStatus.Error: return EnvelopeStatus.Error;
+                case DocLib.Enums.EnvelopeStatus.Released: return EnvelopeStatus.Released;
+                case DocLib.Enums.EnvelopeStatus.WaitingForOthers: return EnvelopeStatus.WaitingForOthers;
+                default: throw new NotImplementedException();
+            }
         }
 
         private EnvelopeEventType? EnvelopeEventTypeFromEnvelopeStatus(DocLib.Enums.EnvelopeStatus status)
         {
-            return status switch
+            switch (status)
             {
-                DocLib.Enums.EnvelopeStatus.Completed => EnvelopeEventType.Completed,
-                DocLib.Enums.EnvelopeStatus.Declined => EnvelopeEventType.Completed,
-                DocLib.Enums.EnvelopeStatus.Deleted => EnvelopeEventType.DeletedAtVendor,
-                DocLib.Enums.EnvelopeStatus.Error => EnvelopeEventType.Error,
-                _ => null
-            };
+                case DocLib.Enums.EnvelopeStatus.Completed: return EnvelopeEventType.Completed;
+                case DocLib.Enums.EnvelopeStatus.Declined: return EnvelopeEventType.Completed;
+                case DocLib.Enums.EnvelopeStatus.Deleted: return EnvelopeEventType.DeletedAtVendor;
+                case DocLib.Enums.EnvelopeStatus.Error: return EnvelopeEventType.Error;
+                default: return null;
+            }
         }
 
         private RecipientStatus TranslateRecipientStatus(DocLib.Enums.RecipientStatus status)
         {
-            return status switch
+            switch (status)
             {
-                DocLib.Enums.RecipientStatus.Completed => RecipientStatus.Completed,
-                DocLib.Enums.RecipientStatus.Declined => RecipientStatus.Declined,
-                DocLib.Enums.RecipientStatus.Error => RecipientStatus.Error,
-                DocLib.Enums.RecipientStatus.Sent => RecipientStatus.Sent,
-                DocLib.Enums.RecipientStatus.Viewed => RecipientStatus.Viewed,
-                _ => throw new NotImplementedException()
-            };
+                case DocLib.Enums.RecipientStatus.Completed: return RecipientStatus.Completed;
+                case DocLib.Enums.RecipientStatus.Declined: return RecipientStatus.Declined;
+                case DocLib.Enums.RecipientStatus.Error: return RecipientStatus.Error;
+                case DocLib.Enums.RecipientStatus.Sent: return RecipientStatus.Sent;
+                case DocLib.Enums.RecipientStatus.Viewed: return RecipientStatus.Viewed;
+                default: throw new NotImplementedException();
+            }
         }
 
         private EnvelopeEventType? EnvelopeEventTypeFromRecipientStatus(DocLib.Enums.RecipientStatus status)
         {
-            return status switch
+            switch (status)
             {
-                DocLib.Enums.RecipientStatus.Completed => EnvelopeEventType.RecipientSigned,
-                DocLib.Enums.RecipientStatus.Declined => EnvelopeEventType.RecipientDeclined,
-                DocLib.Enums.RecipientStatus.Error => EnvelopeEventType.RecipientError,
-                DocLib.Enums.RecipientStatus.Viewed => EnvelopeEventType.RecipientViewed,
-                _ => null
-            };
+                case DocLib.Enums.RecipientStatus.Completed: return EnvelopeEventType.RecipientSigned;
+                case DocLib.Enums.RecipientStatus.Declined: return EnvelopeEventType.RecipientDeclined;
+                case DocLib.Enums.RecipientStatus.Error: return EnvelopeEventType.RecipientError;
+                case DocLib.Enums.RecipientStatus.Viewed: return EnvelopeEventType.RecipientViewed;
+                default: return null;
+            }
         }
 
         private bool EnvelopeStatusUpdateRequired(EnvelopeStatus currentStatus, EnvelopeStatus newStatus)
         {
             if (currentStatus == EnvelopeStatus.Voided) return false;
-            return newStatus switch
+            switch (newStatus)
             {
-                EnvelopeStatus.Completed => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined,
-                EnvelopeStatus.Declined => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined,
-                EnvelopeStatus.Error => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined
-                    && currentStatus != EnvelopeStatus.Error,
-                EnvelopeStatus.WaitingForOthers => currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined
-                    && currentStatus != EnvelopeStatus.WaitingForOthers,
-                _ => false
-            };
+                case EnvelopeStatus.Completed: return currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined;
+                case EnvelopeStatus.Declined: return currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined;
+                case EnvelopeStatus.Error:
+                    return currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined && currentStatus != EnvelopeStatus.Error;
+                case EnvelopeStatus.WaitingForOthers:
+                    return currentStatus != EnvelopeStatus.Completed && currentStatus != EnvelopeStatus.Declined && currentStatus != EnvelopeStatus.WaitingForOthers;
+                default: return false;
+            }
         }
 
         private bool EnvelopeRecipientStatusUpdateRequired(RecipientStatus currentStatus, RecipientStatus newStatus)
         {
-            return newStatus switch
+            switch (newStatus)
             {
-                RecipientStatus.Completed => currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined,
-                RecipientStatus.Declined => currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined,
-                RecipientStatus.Error => currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined
-                    && currentStatus != RecipientStatus.Error,
-                RecipientStatus.Sent => currentStatus == RecipientStatus.Pending,
-                RecipientStatus.Viewed => currentStatus == RecipientStatus.Pending || currentStatus == RecipientStatus.Sent,
-                _ => false
-            };
+                case RecipientStatus.Completed: return currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined;
+                case RecipientStatus.Declined: return currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined;
+                case RecipientStatus.Error:
+                    return currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined && currentStatus != RecipientStatus.Error;
+                case RecipientStatus.Sent: return currentStatus == RecipientStatus.Pending;
+                case RecipientStatus.Viewed: return currentStatus == RecipientStatus.Pending || currentStatus == RecipientStatus.Sent;
+                default: return false;
+            }
         }
         #endregion
 
