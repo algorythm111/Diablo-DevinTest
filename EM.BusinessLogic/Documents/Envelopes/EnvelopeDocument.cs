@@ -5,8 +5,10 @@
         public int Id { get; set; }
         public string ExternalId { get; set; }
         public int EnvelopeId { get; set; }
+        // The ID of the document before vendor
         public int DocId { get; set; }
         public int DocumentIndex { get; set; }
+        // The ID of the document that vendor has
         public int? SignedDocId { get; set; }
         public int? CertificateDocId { get; set; }
     }

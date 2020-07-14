@@ -32,6 +32,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading.Tasks;
 using System.Web;
 
 namespace EM.Entities.Repositories
@@ -446,8 +447,8 @@ namespace EM.Entities.Repositories
                 DOCUMENTPACKAGEID = packageId,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
-                DOCID = document.DocId.Value,
-                DOCUMENTINDEX = document.DocumentIndex
+                DOCID = newDoc.DocId.Value,
+                DOCUMENTINDEX = newDoc.DocumentIndex
             }).DOCID;
         }
 
@@ -1231,17 +1232,18 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public Envelope CreateEnvelope(Envelope envelope, int userId)
+        public Envelope CreateEnvelope(int packageId, Envelope envelope, int userId)
         {
             DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
             {
                 DOCUMENTENVELOPEID = this.context.GetSequence("seq_document_envelope").GetNextVal(),
                 EnvelopeStatus = envelope.Status,
-                DOCUMENTPACKAGEID = envelope.PackageId,
+                DOCUMENTPACKAGEID = packageId,
                 DOCUMENTPACKAGERELEASEID = envelope.ReleaseId,
                 EXTERNALID = null,
                 VENDORURL = null
             });
+            this.context.SaveChanges();
 
             return new Envelope()
             {
@@ -1254,14 +1256,14 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, EnvelopeDocument envelopeDocument, Document documentData)
+        public EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, int envelopeId, EnvelopeDocument envelopeDocument, Document documentData)
         {
             //decimal categoryId = documentData.CategoryId;
             //if (categoryId == 0)
             //{
             //    categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
             //}
-            this.AddNewParticipantDocument(documentData, companyId, userId: userId, categoryId: documentData.CategoryId);
+            var newDoc = this.AddNewParticipantDocument(documentData, companyId, userId: userId, categoryId: documentData.CategoryId);
 
             DOCUMENT_ENVELOPE_DOCUMENT document = this.context.DOCUMENT_ENVELOPE_DOCUMENTS.Add(new DOCUMENT_ENVELOPE_DOCUMENT()
             {
@@ -1270,10 +1272,11 @@ namespace EM.Entities.Repositories
                 DOCUMENTENVELOPEID = envelopeDocument.EnvelopeId,
                 EXTERNALID = envelopeDocument.ExternalId,
                 DOCUMENTINDEX = envelopeDocument.DocumentIndex,
-                SIGNEDDOCID = envelopeDocument.SignedDocId,
+                SIGNEDDOCID = newDoc.DocId.Value,
                 CERTIFICATEDOCID = envelopeDocument.CertificateDocId
             });
 
+            this.context.SaveChanges();
             return new EnvelopeDocument()
             {
                 Id = (int)document.DOCUMENTENVELOPEDOCUMENTID,
@@ -1286,11 +1289,11 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public EnvelopeRecipient CreateEnvelopeRecipient(EnvelopeRecipient recipient)
+        public EnvelopeRecipient CreateEnvelopeRecipient(int envelopeId, EnvelopeRecipient recipient)
         {
             DOCUMENT_ENVELOPE_RECIPIENT envelopeRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
             {
-                DOCUMENTENVELOPEID = recipient.EnvelopeId,
+                DOCUMENTENVELOPEID = envelopeId,
                 RecipientStatus = recipient.RecipientStatus,
                 DOCUMENTENVELOPERECIPIENTID = this.context.GetSequence("seq_document_envelope_rcpt").GetNextVal(),
                 RecipientAuth = recipient.RecipientAuth,
@@ -1303,6 +1306,7 @@ namespace EM.Entities.Repositories
                 RECIPIENTINDEX = recipient.RecipientIndex,
                 SIGNORDER = recipient.SignOrder,
                 SMSPHONE = recipient.SmsPhone,
+                VENDORURL = recipient.VendorUrl
             });
 
             if (recipient.RecipientLinkType.HasValue && recipient.PackageRecipientId.HasValue && recipient.EntityId.HasValue)
@@ -1316,27 +1320,29 @@ namespace EM.Entities.Repositories
                     DOCUMENT_ENVELOPE_RECIPIENT = envelopeRecipient
                 });
 
+                this.context.SaveChanges();
                 return new EnvelopeRecipient()
                 {
-                    Id = (int)recipientLink.DOCUMENTENVELOPERECIPIENTID,
-                    EnvelopeId = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
+                    Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
+                    EnvelopeId = (int)envelopeRecipient.DOCUMENTENVELOPEID,
                     PackageRecipientId = (int)recipientLink.DOCUMENTPACKAGERECIPIENTID,
-                    RecipientStatus = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientStatus,
-                    RecipientAuth = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientAuth,
-                    RecipientRole = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientRole,
-                    RecipientType = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType,
+                    RecipientStatus = envelopeRecipient.RecipientStatus,
+                    RecipientAuth = envelopeRecipient.RecipientAuth,
+                    RecipientRole = envelopeRecipient.RecipientRole,
+                    RecipientType = envelopeRecipient.RecipientType,
                     RecipientLinkType = recipientLink.RecipientLinkType,
-                    Email = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
-                    SmsPhone = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.SMSPHONE,
-                    FirstName = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.FIRSTNAME,
-                    LastName = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.LASTNAME,
-                    RecipientIndex = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.RECIPIENTINDEX,
-                    ExternalId = recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.EXTERNALID,
-                    SignOrder = (int)recipientLink.DOCUMENT_ENVELOPE_RECIPIENT.SIGNORDER,
+                    Email = envelopeRecipient.EMAIL,
+                    SmsPhone = envelopeRecipient.SMSPHONE,
+                    FirstName = envelopeRecipient.FIRSTNAME,
+                    LastName = envelopeRecipient.LASTNAME,
+                    RecipientIndex = (int)envelopeRecipient.RECIPIENTINDEX,
+                    ExternalId = envelopeRecipient.EXTERNALID,
+                    SignOrder = (int)envelopeRecipient.SIGNORDER,
                     EntityId = (int)recipientLink.ENTITYLINKID
                 };
             }
 
+            this.context.SaveChanges();
             return new EnvelopeRecipient()
             {
                 Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
@@ -1487,7 +1493,30 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    List<decimal> ids = work().ToList();
+                    List<decimal> ids = work();
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                    result.CreatedIds.AddRange(ids.Select(id => (int)id));
+                }
+                catch (Exception ex)
+                {
+                    trans.Rollback();
+                    _log.Error("Save transaction failed", ex);
+                    result.Errors.Add("Error during save operation");
+                }
+            }
+            return result;
+        }
+
+        public async Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work)
+        {
+            var result = new SaveResult();
+
+            using (DbContextTransaction trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    List<decimal> ids = await work().ConfigureAwait(false);
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
                     result.CreatedIds.AddRange(ids.Select(id => (int)id));
@@ -1505,10 +1534,32 @@ namespace EM.Entities.Repositories
         #region Merge Tags
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
-        public Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
+        public Document GetMergedDocument(DocumentFormat returnFormat, Document sourceDocument, RecipientLinkType entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
-            if (!ValidateReturnFormatType(returnFormat, document.ContentType))
+            var newDocument = new Document()
+            {
+                CategoryId = sourceDocument.CategoryId,
+                ContentLength = sourceDocument.ContentLength,
+                ContentType = sourceDocument.ContentType,
+                Data = sourceDocument.Data,
+                Description = sourceDocument.Description,
+                DocId = sourceDocument.DocId,
+                DocumentIndex = sourceDocument.DocumentIndex,
+                FileName = sourceDocument.FileName,
+                Id = sourceDocument.Id,
+                Name = sourceDocument.Name,
+                UseMergeTags = sourceDocument.UseMergeTags
+            };
+
+            return this.UpdateDocumentWithMergeTags(returnFormat, newDocument, entityType, entityId, companyId, signatureReplacementTags);
+        }
+
+        private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
+         int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
+        {
+            string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
+            if (!ValidateReturnFormatType(returnFormat, extension))
             {
                 throw new InvalidOperationException();
             }
@@ -1546,7 +1597,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                if (document.ContentType.Contains("doc") || document.ContentType.Contains("docx") || document.ContentType.Contains("msword"))
+                if (extension == "doc" || extension == "docx" || extension == "msword")
                 {
                     using (var memStream = new MemoryStream(document.Data))
                     {
@@ -1602,7 +1653,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                else if (document.ContentType.Contains("html"))
+                else if (extension == "html")
                 {
                     // create merged document with HTML 
                     var MergeDoc = "";
@@ -1761,6 +1812,65 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region private
+        private Document AddNewParticipantDocument(Document sourceDoc, decimal userId, decimal companyId, decimal categoryId, bool isPublic = false)
+        {
+            if (sourceDoc == null) throw new ArgumentNullException(nameof(sourceDoc));
+
+            var newDoc = new Document()
+            {
+                CategoryId = categoryId,
+                ContentLength = sourceDoc.ContentLength,
+                ContentType = sourceDoc.ContentType,
+                Data = sourceDoc.Data,
+                Description = sourceDoc.Description,
+                DocId = context.GetSequence("seq_ems_participant_docs").GetNextVal(),
+                DocumentIndex = sourceDoc.DocumentIndex,
+                FileName = sourceDoc.FileName,
+                Id = sourceDoc.Id,
+                Name = sourceDoc.Name,
+                UseMergeTags = sourceDoc.UseMergeTags
+            };
+
+            var entity = new EMS_PARTICIPANT_DOCUMENT();
+            var counter = GetParticipantDocumentCounter(companyId);
+            entity.DOCID = newDoc.DocId.Value;
+            entity.DOCNUMBER = counter.NEXTNUMBER;
+            entity.COMPANYID = companyId;
+            entity.DELETEDFLAG = "N";
+            counter.NEXTNUMBER += 1;
+            entity.DOCTITLE = newDoc.Name;
+            entity.CATEGORYID = categoryId;
+            entity.DESCR = newDoc.Description;
+            entity.FILENAME = newDoc.FileName;
+            if (!string.IsNullOrEmpty(newDoc.ContentType))
+            {
+                entity.CONTENTTYPE = newDoc.ContentType;
+            }
+            if (newDoc.ContentLength > 0)
+            {
+                entity.FILESIZE = newDoc.ContentLength;
+            }
+            entity.MERGETYPEDOCUMENT = newDoc.UseMergeTags ? "Y" : "N";
+            entity.ISRESTRICTED = "N";
+            entity.ACCEPTANCEREQUIRED = "N";
+            entity.ASOFDATE = DateTime.Now;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = userId;
+            entity.PUBLICFLAG = isPublic ? "Y" : "N";
+
+            if (newDoc.Data != null)
+            {
+                var documentFile = new EMS_PARTICIPANT_DOCUMENT_FILE();
+                documentFile.DOCID = entity.DOCID;
+                documentFile.COMPANYID = companyId;
+                documentFile.DOCUMENT = newDoc.Data;
+                context.EMS_PARTICIPANT_DOCUMENT_FILES.Add(documentFile);
+            }
+            context.EMS_PARTICIPANT_DOCUMENTS.Add(entity);
+
+            return newDoc;
+        }
+
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
             IDocumentPackageQueryContainer<T> queryContainer,
             decimal? id = null)
@@ -1846,11 +1956,51 @@ namespace EM.Entities.Repositories
         private IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(LookupCategory lookupCategory)
         {
             return this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                       .Where(lc => lc.LOOKUPCATEGORYID == (int)lookupCategory)
-                                       .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                           .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)lookupCategory)
-                                           .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
-                                           .Max(lc2 => lc2.ASOFDATE));
+                    .Where(lc => lc.LOOKUPCATEGORYID == (int)lookupCategory)
+                    .Where(lc => lc.ASOFDATE == this.context.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                        .Where(lc2 => lc2.LOOKUPCATEGORYID == (int)lookupCategory)
+                        .Where(lc2 => lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE <= DateTime.Now)
+                        .Max(lc2 => lc2.ASOFDATE));
+        }
+
+        public void UpdateEnvelope(int id, Envelope envelope)
+        {
+            DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.FirstOrDefault(de => de.DOCUMENTENVELOPEID == id);
+            if (documentEnvelope == null)
+            {
+                return;
+            }
+
+            documentEnvelope.EnvelopeStatus = envelope.Status;
+            documentEnvelope.EXTERNALID = envelope.ExternalId;
+            documentEnvelope.VENDORURL = envelope.VendorUrl;
+            this.context.SaveChanges();
+        }
+
+        public void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient)
+        {
+            DOCUMENT_ENVELOPE_RECIPIENT documentRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(r => r.DOCUMENTENVELOPERECIPIENTID == id);
+            if (documentRecipient == null)
+            {
+                return;
+            }
+
+            documentRecipient.EXTERNALID = recipient.ExternalId;
+            documentRecipient.RecipientStatus = recipient.RecipientStatus;
+            documentRecipient.VENDORURL = recipient.VendorUrl;
+            this.context.SaveChanges();
+        }
+
+        public void UpdateEnvelopeDocument(int id, EnvelopeDocument document)
+        {
+            var documentDocument = this.context.DOCUMENT_ENVELOPE_DOCUMENTS.FirstOrDefault(d => d.DOCUMENTENVELOPEDOCUMENTID == id);
+            if (documentDocument == null)
+            {
+                return;
+            }
+
+            documentDocument.EXTERNALID = document.ExternalId;
+            this.context.SaveChanges();
         }
         #endregion
     }
