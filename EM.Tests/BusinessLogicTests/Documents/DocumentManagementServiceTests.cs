@@ -5978,11 +5978,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 foreach ((BusinessLogic.Documents.Document doc, EnvelopeDocument envelopeDoc) in envelopeDocuments)
                 {
-                    documentManagementRepository.Received(1).UpdateEnvelopeDocument(envelopeDoc.Id, envelopeDoc);
+                    documentManagementRepository.Received(1).UpdateEnvelopeDocument(envelopeDoc.Id, envelopeDoc, companyId);
                     envelopeDoc.ExternalId.Should().Be(envelopeDoc.DocumentIndex + "ext");
                 }
                 // X documents created for each linked recipient.
-                documentManagementRepository.Received(envelopeDocuments.Count).UpdateEnvelopeDocument(Arg.Any<int>(), Arg.Any<EnvelopeDocument>());
+                documentManagementRepository.Received(envelopeDocuments.Count).UpdateEnvelopeDocument(Arg.Any<int>(), Arg.Any<EnvelopeDocument>(), companyId);
 
                 documentManagementRepository.Received(1).AddNewEnvelopeEvent(
                     Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
@@ -7368,11 +7368,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 foreach ((BusinessLogic.Documents.Document doc, EnvelopeDocument envelopeDoc) in envelopeDocuments)
                 {
-                    documentManagementRepository.Received(1).UpdateEnvelopeDocument(envelopeDoc.Id, envelopeDoc);
+                    documentManagementRepository.Received(1).UpdateEnvelopeDocument(envelopeDoc.Id, envelopeDoc, companyId);
                     envelopeDoc.ExternalId.Should().Be(envelopeDoc.DocumentIndex + "ext");
                 }
                 // X documents created for each linked recipient.
-                documentManagementRepository.Received(envelopeDocuments.Count).UpdateEnvelopeDocument(Arg.Any<int>(), Arg.Any<EnvelopeDocument>());
+                documentManagementRepository.Received(envelopeDocuments.Count).UpdateEnvelopeDocument(Arg.Any<int>(), Arg.Any<EnvelopeDocument>(), companyId);
 
                 documentManagementRepository.Received(1).AddNewEnvelopeEvent(
                     Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
