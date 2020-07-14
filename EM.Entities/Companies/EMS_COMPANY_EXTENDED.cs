@@ -281,62 +281,69 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
 
-        [StringLength(1)]
-        public string PPT_PC_RAGRANTNUM { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAGRANTDATE { get; set; }
+        public string PPT_PC_RA_ACTION { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_RA_GRANTNUM { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAGRANTTYPE { get; set; }
+        public string PPT_PC_RA_GRANTDATE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAVALATGRANT { get; set; }
+        public string PPT_PC_RA_GRANTTYPE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAPLAN { get; set; }
+        public string PPT_PC_RA_MKPRICEGRANT { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAGRANTED { get; set; }
+        public string PPT_PC_RA_PLAN { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAVESTED { get; set; }
+        public string PPT_PC_RA_GRANTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RARELEASED { get; set; }
+        public string PPT_PC_RA_VESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RACANCELLED { get; set; }
+        public string PPT_PC_RA_RELEASED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAUNVESTED { get; set; }
+        public string PPT_PC_RA_CANCELLED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RACURRMKTSHARE { get; set; }
+        public string PPT_PC_RA_UNVESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAVESTEDVAL { get; set; }
+        public string PPT_PC_RA_RELEASABLE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAUNVESTEDVAL { get; set; }
+        public string PPT_PC_RA_DEFERREDVESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RANETSHARES { get; set; }
+        public string PPT_PC_RA_CURMKPRICE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RANETSHAREVALUES { get; set; }
+        public string PPT_PC_RA_VESTEDVAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RASHARESWTHELDFTAXES { get; set; }
+        public string PPT_PC_RA_UNVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_NETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_NETSHAREVALUES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_SHARESWTHELDFTAXES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_TOTAL { get; set; }
+
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
-
-        [StringLength(1)]
-        public string PPT_PC_RARELEASABLE { get; set; }
-
-        [StringLength(1)]
-        public string PPT_PC_RADEFERREDVESTED { get; set; }
 
         public string SPLASHSCREENMESSAGE { get; set; }
 
