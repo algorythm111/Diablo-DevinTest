@@ -3,8 +3,8 @@
         angular.module("settings.company").controller("settings.company.contactListController", [
             "settings.company.contacts.contactListControllerService",
             "uiAlertsService",
-            "$q",
-            (contactListControllerService, uiAlertsService, $q) => new CompanyContactListController(contactListControllerService, uiAlertsService)]);
+            "$scope",
+            (contactListControllerService, uiAlertsService, $scope) => new CompanyContactListController(contactListControllerService, uiAlertsService, $scope)]);
 
         class CompanyContactListController implements ng.IController {
             listVm: contacts.ICompanyContactListVM = null;
@@ -21,7 +21,8 @@
             refreshAfterDelCallback: () => void;
 
             constructor(private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
-                private uiAlertsService: IUiAlertsService) {
+                private uiAlertsService: IUiAlertsService,
+                $scope: ng.IScope) {
 
                 this.actions = {
                     createContact: this.createContact.bind(this),
@@ -45,6 +46,19 @@
                     ],
                     detailrelativeurl: "/em/Settings/Company/CompanyContactDetails/"
                 };
+
+                $scope.$watch(() => this.listVm.selectedContacts, (n, o) => {
+                    let delAction = this.vm.actionList[1];
+                    if (this.listVm.selectedContacts === undefined || this.listVm.selectedContacts === null) {
+                        delAction.disabled = true;
+                    }
+                    else if (this.listVm.selectedContacts.length === 0) {
+                        delAction.disabled = true;
+                    }
+                    else {
+                        delAction.disabled = false;
+                    }
+                });
 
                 this.listVm = this.contactListControllerService.getViewModel();
                 this.uiAlertsService.clearAlerts();

@@ -2,7 +2,7 @@
 @using EM.UI.MVC.Helpers
 @{
     Layout = null;
-    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"].ToLower() : "";
 }
 <!DOCTYPE html>
 <html>
@@ -11,8 +11,8 @@
     <meta charset="utf-8" />
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
     <style type="text/css">
         .report-table {
             font-size: 10px;
@@ -220,7 +220,8 @@
                 Loading<BR />
                 &nbsp;
             </div>
-            <button type="button" class="btn btn-primary @companyName" id="cancel_report" onclick="cancelReport()">Cancel Report Request</button>
+            <button type="button" class="btn btn-primary @BrandingHelper.GetBrandClass(companyName)" id="cancel_report" onclick="cancelReport()">Cancel Report Request</button>
+            <div id="closemsg"></div>
         </div>
     </div>
 
@@ -416,12 +417,12 @@
                         runTime.push(tm);
                         
                         var div = w.document.getElementById("processmsg");
+                        div.innerHTML = htmlStr;
                         if (htmlStr == "Canceled Report Request.") {
-                            closeAfterCancel(htmlStr);
+                            closeAfterCancel();
                         }
                         else {          
-                            listenReport(url, reportformat);
-                            div.innerHTML = htmlStr;
+                            listenReport(url, reportformat);                           
                         }
 
                     } catch (e) {
@@ -535,16 +536,13 @@
                                     if (resl != null)
                                         var resStr = resl.JobStatus;
                                 }
-
                                 var div = w.document.getElementById("processmsg");
+                                resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;    
+                                div.innerHTML = resStr;
 
-                                resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;                                
-                                
-                                
                                 if (resStr == "Canceled Report Request.")
-                                    closeAfterCancel(resStr);
-                                else
-                                    div.innerHTML = resStr;
+                                    closeAfterCancel();
+                                    
                                 //debugger
                                 var tm = {};
                                 tm[resStr] = new Date().toLocaleString();
@@ -608,8 +606,8 @@
             return date.getMonth() + 1 + "/" + date.getDate() + "/" + date.getFullYear() + " " + strTime;
         }
 
-        function closeAfterCancel(msg) {
-            var div = window.document.getElementById("processmsg");
+        function closeAfterCancel() {
+            var div = window.document.getElementById("closemsg");
             var count = 5;
             var timer = setInterval(function () { handleTimer(count); }, 1000);
 
@@ -622,7 +620,7 @@
                     clearInterval(timer);
                     endCountdown();
                 } else {
-                    div.innerHTML = msg + " Window Will Close In " + count + (count == 1 ? " Second" : " Seconds");
+                    div.innerHTML = "Window Will Close In " + count + (count == 1 ? " Second" : " Seconds");
                     count--;
                 }
             }     

@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using System.Web;
 
 namespace EM.BusinessLogic.Interfaces.Services
@@ -36,7 +37,10 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);
         List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId);
+        List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId);
         List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId);
+        List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId);
+        DTO.Lookup.LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId);
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
@@ -49,8 +53,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         (List<EnvelopeEvent> pageData, int totalCount) GetEnvelopeEvents(decimal companyId, decimal envelopeId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedAwardDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
-        ISaveResult ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedAwardDTO> linkedAwards);
-        ISaveResult ReleaseEquityHolderEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
+        Task<ISaveResult> ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedAwardDTO> linkedAwards);
+        Task<ISaveResult> ReleaseEquityHolderEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
     }
 }

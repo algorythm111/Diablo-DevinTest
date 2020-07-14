@@ -5,6 +5,9 @@
         getPackageTemplate: (packageId: number) => ng.IPromise<any>;
         getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
         getLinkedPlans: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrants: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
+        getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
@@ -43,6 +46,21 @@
             public getLinkedPlans(packageId) {
                 var getLinkedPlansResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedPlans");
                 return getLinkedPlansResource.query().$promise;
+            }
+
+            public getLinkedGrants(packageId) {
+                var getLinkedGrantsResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrants");
+                return getLinkedGrantsResource.query().$promise;
+            }
+
+            public getLinkedGrantPackageCodes(packageId) {
+                var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrantPackageCodes");
+                return getLinkedGrantPackageCodesResource.query().$promise;
+            }
+
+            public getLinkedDistributionGroup(packageId) {
+                var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedDistributionGroup");
+                return getLinkedGrantPackageCodesResource.query().$promise;
             }
 
             public getParticipantListPromise(pageSize, pageNum, asOfDate, filters) {

@@ -45,15 +45,24 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.8.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.8.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.8.0.6, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.8.0.6\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Libs\ComponentSpace.SAML2.dll</HintPath>
     </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
     <Reference Include="FluentValidation, Version=6.1.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.6.1.0.0\lib\Net45\FluentValidation.dll</HintPath>
+    </Reference>
+    <Reference Include="LinqKit, Version=1.1.3.1, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
+      <HintPath>..\packages\LinqKit.1.1.3.1\lib\net45\LinqKit.dll</HintPath>
     </Reference>
     <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
@@ -274,6 +283,7 @@
     <Compile Include="CompanyContacts\EquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\ICompanyContact.cs" />
     <Compile Include="CompanyContacts\Queries\CompanyContactInfoQuery.cs" />
+    <Compile Include="CompanyContacts\Queries\CompanyContactQuery.cs" />
     <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />
@@ -377,15 +387,17 @@
     <Compile Include="Documents\Links\Validation\SeedCapitalIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\StockOptionLinkValidator.cs" />
     <Compile Include="Documents\Queries\DyanamicPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedEquityHolderAwardQuery.cs" />
     <Compile Include="Documents\Queries\LinkedEquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedAwardRecipientQuery.cs" />
-    <Compile Include="Documents\Queries\CompanyContactInfoRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\CompanyContactRecipientQuery.cs" />
     <Compile Include="Documents\Queries\DistributionPackageQuery.cs" />
     <Compile Include="Documents\Queries\DocumentPackageQuery.cs" />
     <Compile Include="Documents\Queries\EquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\IDocumentPackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
@@ -528,6 +540,7 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IPersistenceHelper.cs" />
     <Compile Include="Interfaces\Translators\IAwardEnumTranslator.cs" />
     <Compile Include="Interfaces\Translators\IEquityHolderEnumTranslator.cs" />
     <Compile Include="Logging\ILog.cs" />
@@ -537,6 +550,7 @@
     <Compile Include="LongShares\UtxLotTransaction.cs" />
     <Compile Include="LongShares\UtxLotTransactionRaw.cs" />
     <Compile Include="LongShares\GetLongSharesForEquityHolderResult.cs" />
+    <Compile Include="Lookup\Queries\LookupQuery.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />

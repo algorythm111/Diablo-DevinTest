@@ -7,13 +7,17 @@
     function companySvcFunction(companyGatewaySvc, gatewaySvc, $q, profileState) {
         var me = this;
 
-        me.companyGatewaySvc = companyGatewaySvc;
-
-        me.companyId = 0;
-        me.isInitialized = { initialized: false };
-        me.options = {};
-        me.security = {};
+	    me.companyGatewaySvc = companyGatewaySvc;
+        
+	    me.companyId = 0;
+	    me.isInitialized = { initialized: false };
+	    me.options = {};
+	    me.security = {};
         me.securities = [];
+        me.exerciseAgreementTypes = {
+            "Plan": "Plan",
+            "Grant Package Code": "Grant Package Code"
+        }
 
         me.options.reportParametersOnCsv = {
              "None" : "None" ,
@@ -128,7 +132,7 @@
                 me.options.companybrokers = result.companyBrokers;
                 me.options.hasSeedCapital = result.hasSeedCapital;
                 me.options.possibleMinPriceIncrement = gatewaySvc.propToArray(result.possibleMinPriceIncrement);
-                me.options.stcBufferAmountValues = Array.from(result.stcBufferAmountValues);
+                me.options.stcBufferAmountValues = result.stcBufferAmountValues;
                 me.options.useBankingForIncremental = [{
                     id: true,
                     value: "Banking  Processing Date"

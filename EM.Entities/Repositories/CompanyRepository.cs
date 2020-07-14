@@ -232,13 +232,17 @@ namespace EM.Entities.Repositories
                         ShowRSTaxElectionWizard = string.Equals(raw.PPT_RSTAX_ELECT_WIZ ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject<DecimalizationSettings>(raw.PPT_DECIMALIZATION ?? "{}"),
                         SignatureAgreementTextForPrivateCompany = raw.SIGNATUREAGREEMENTTEXT,
+                        ExerciseAgreementType = raw.EXERCISEAGREEMENTTYPE,
                         EnableGrantAcceptance = string.Equals(raw.PPT_GRANT_ACCEPTANCE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
                     ParticipantPortalLabels = raw.PPT_LABELS,
                     PortfolioColumnsSettings = new PortfolioColumnsSettings()
                     {
+                        PAAction = string.Equals(raw.PPT_PC_PAACTION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PAValueAtGrantPerShare = string.Equals(raw.PPT_PC_PAVALUEATGRANTPERSHARE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PACurrentMarketPrice = string.Equals(raw.PPT_PC_PACURRENTMARKETPRICE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PATotal = string.Equals(raw.PPT_PC_PACURRENTMARKETPRICE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PACancelled = string.Equals(raw.PPT_PC_PACANCELLED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        PACurrMktShare = string.Equals(raw.PPT_PC_PACURRMKTSHARE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PADeferredVested = string.Equals(raw.PPT_PC_PADEFERREDVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAGrantDate = string.Equals(raw.PPT_PC_PAGRANTDATE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAGranted = string.Equals(raw.PPT_PC_PAGRANTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -249,7 +253,6 @@ namespace EM.Entities.Repositories
                         PAReleased = string.Equals(raw.PPT_PC_PARELEASED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAUnvested = string.Equals(raw.PPT_PC_PAUNVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAUnvestedValue = string.Equals(raw.PPT_PC_PAUNVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        PAValAtGrant = string.Equals(raw.PPT_PC_PAVALATGRANT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAVested = string.Equals(raw.PPT_PC_PAVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAVestedValue = string.Equals(raw.PPT_PC_PAVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PANetShares = string.Equals(raw.PPT_PC_PANETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -257,24 +260,28 @@ namespace EM.Entities.Repositories
                         PASharesWithheldForTaxes = string.Equals(raw.PPT_PC_PASHARESWTHELDFTAXES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PONetShares = string.Equals(raw.PPT_PC_PONETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PONetShareValues = string.Equals(raw.PPT_PC_PONETSHAREVALUES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RACancelled = string.Equals(raw.PPT_PC_RACANCELLED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RACurrMktShare = string.Equals(raw.PPT_PC_RACURRMKTSHARE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RADeferredVested = string.Equals(raw.PPT_PC_RADEFERREDVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAGrantDate = string.Equals(raw.PPT_PC_RAGRANTDATE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAGranted = string.Equals(raw.PPT_PC_RAGRANTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAGrantNumber = string.Equals(raw.PPT_PC_RAGRANTNUM ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAGrantType = string.Equals(raw.PPT_PC_RAGRANTTYPE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAPlan = string.Equals(raw.PPT_PC_RAPLAN ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAReleasable = string.Equals(raw.PPT_PC_RARELEASABLE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAReleased = string.Equals(raw.PPT_PC_RARELEASED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAUnvested = string.Equals(raw.PPT_PC_RAUNVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAUnvestedValue = string.Equals(raw.PPT_PC_RAUNVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAValAtGrant = string.Equals(raw.PPT_PC_RAVALATGRANT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAVested = string.Equals(raw.PPT_PC_RAVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RAVestedValue = string.Equals(raw.PPT_PC_RAVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RANetShares = string.Equals(raw.PPT_PC_RANETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RANetShareValues = string.Equals(raw.PPT_PC_RANETSHAREVALUES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        RASharesWithheldForTaxes = string.Equals(raw.PPT_PC_RASHARESWTHELDFTAXES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+
+                        RAAction = string.Equals(raw.PPT_PC_RA_ACTION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAGrantNumber = string.Equals(raw.PPT_PC_RA_GRANTNUM ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAGrantDate = string.Equals(raw.PPT_PC_RA_GRANTDATE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAGrantType = string.Equals(raw.PPT_PC_RA_GRANTTYPE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAMarketPriceAtGrant = string.Equals(raw.PPT_PC_RA_MKPRICEGRANT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAPlan = string.Equals(raw.PPT_PC_RA_PLAN ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAGranted = string.Equals(raw.PPT_PC_RA_GRANTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAVested = string.Equals(raw.PPT_PC_RA_VESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAReleased = string.Equals(raw.PPT_PC_RA_RELEASED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RACancelled = string.Equals(raw.PPT_PC_RA_CANCELLED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAUnvested = string.Equals(raw.PPT_PC_RA_UNVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAReleasable = string.Equals(raw.PPT_PC_RA_RELEASABLE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RADeferredVested = string.Equals(raw.PPT_PC_RA_DEFERREDVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RACurrentMarketPrice = string.Equals(raw.PPT_PC_RA_CURMKPRICE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAVestedValue = string.Equals(raw.PPT_PC_RA_VESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAUnvestedValue = string.Equals(raw.PPT_PC_RA_UNVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RANetShares = string.Equals(raw.PPT_PC_RA_NETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RANetShareValues = string.Equals(raw.PPT_PC_RA_NETSHAREVALUES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RASharesWithheldForTaxes = string.Equals(raw.PPT_PC_RA_SHARESWTHELDFTAXES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RATotal = string.Equals(raw.PPT_PC_RA_TOTAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                         SOCancelled = string.Equals(raw.PPT_PC_SOCANCELLED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         SOCurrMktShare = string.Equals(raw.PPT_PC_SOCURRMKTSHARE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         SOExercisable = string.Equals(raw.PPT_PC_SOEXERCISABLE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -312,6 +319,7 @@ namespace EM.Entities.Repositories
                         ShowOptionsOutstandInTheMoney = string.Equals(raw.PPT_RPT_OPTOUTSTANDINTHEMONEY ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowOptionsSARExercise = string.Equals(raw.PPT_RPT_OPTIONSAREXERCISE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowParticipantHoldings = string.Equals(raw.PPT_RPT_HOLDINGSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ShowParticipantGrantStatus = string.Equals(raw.PPT_RPT_GRANTSTATUSSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowPortfolioStatement = string.Equals(raw.PPT_RPT_PORTFOLIOSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowReleaseSummary = string.Equals(raw.PPT_RPT_RELEASESUMMARY ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowRestrictedBasedAwardTransaction = string.Equals(raw.PPT_RPT_RSUSTATEMENT ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -714,10 +722,10 @@ namespace EM.Entities.Repositories
 
         public int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity)
         {
-             var companyExtended = context.BS__EMS_SECURITIES
-                .Where(s => s.SECURITYID == securityId)
-                .Select(s => s.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED)
-                .FirstOrDefault();
+            var companyExtended = context.BS__EMS_SECURITIES
+               .Where(s => s.SECURITYID == securityId)
+               .Select(s => s.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED)
+               .FirstOrDefault();
 
             if (companyExtended == null)
             {
@@ -745,7 +753,7 @@ namespace EM.Entities.Repositories
 
         private static Dictionary<string, string> GetPossibleMinPriceIncrement()
         {
-            var data = new Dictionary<string,string>();
+            var data = new Dictionary<string, string>();
             data.Add("0.05", "0.05");
             data.Add("0.10", "0.10");
             data.Add("0.25", "0.25");
@@ -762,6 +770,12 @@ namespace EM.Entities.Repositories
         {
             var ispublic = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.PUBLICLYTRADED).FirstOrDefault();
             return ispublic?.ToUpper() == "Y";
+        }
+
+        public bool IsExerciseAgreementTypeChanged(int companyId, string newExerciseAgreementType)
+        {
+            var currentExerciseAgreementType = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.EXERCISEAGREEMENTTYPE).FirstOrDefault();
+            return currentExerciseAgreementType != newExerciseAgreementType;
         }
 
         private bool IsCapTableAnalyticsCompany(int companyId)
@@ -812,6 +826,12 @@ namespace EM.Entities.Repositories
             return showPiu.Enabled && checkSchemaProperty?.ToUpper() == "ON";
         }
 
+        public bool IsForeignExchangeRateEnable(int companyId)
+        {
+            var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);
+            return foreignExchangeRateFeature.Enabled;
+        }
+
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS
@@ -819,7 +839,8 @@ namespace EM.Entities.Repositories
                 .Include(o => o.PARTINT_PARTNER.BS__EMS_COMPANY)
                 .Where(o => o.COMPANYID == companyId)
                 .Select(o => (o != null && o.PARTINT_PARTNER != null)
-                    ? new BrokerPartner {
+                    ? new BrokerPartner
+                    {
                         CompanyId = o.PARTINT_PARTNER.COMPANYID,
                         CompanyName = o.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
                     } : null).FirstOrDefault();
@@ -836,7 +857,8 @@ namespace EM.Entities.Repositories
         /// <remarks>This method should be called for updating company settings/properties accessible to the Advisor role only.</remarks>
         public ISaveResult UpdateCompanyAndBrokerSettings(Company company, int userId, int roleId)
         {
-            if (roleId != (int)RoleEnum.NewAdvisor) {
+            if (roleId != (int)RoleEnum.NewAdvisor)
+            {
                 var result = new SaveResult();
                 var message = $"Role ID '{roleId}' is not authorized to update advisor related " +
                               $"company and broker settings; user ID '{userId}', company ID '{company.Id}";
@@ -848,12 +870,16 @@ namespace EM.Entities.Repositories
             /* Update company broker settigns */
             ISaveResult brokerSettingsSaveResult = new SaveResult();
 
-            try {
+            try
+            {
                 //should have access to only one company broker which is self
-                if (company.CompanyBrokers.Count == 1) {
+                if (company.CompanyBrokers.Count == 1)
+                {
                     brokerSettingsSaveResult = UpdateCompanyBrokerSetting(company.CompanyBrokers.First(), userId);
                 }
-            } catch (Exception exception) {
+            }
+            catch (Exception exception)
+            {
                 brokerSettingsSaveResult.Errors.Add("Database error during broker settings update operation");
                 Log.Error($"Error updating company broker settings for company '{company.Id}', user '{userId}' and role '{roleId}'", exception);
             }
@@ -861,10 +887,12 @@ namespace EM.Entities.Repositories
             /* Update misc company extended settings */
             var companyExtendedSaveResult = new SaveResult();
 
-            try {
+            try
+            {
                 var entity = context.EMS_COMPANY_EXTENDED.FirstOrDefault(ce => ce.COMPANYID == company.Id);
 
-                if (entity == null) {
+                if (entity == null)
+                {
                     companyExtendedSaveResult.Warnings.Add($"No EMS_COMPANY_EXTEND record found for company ID '{company.Id}'");
                     return CombineSaveResults(brokerSettingsSaveResult, companyExtendedSaveResult);
                 }
@@ -872,7 +900,9 @@ namespace EM.Entities.Repositories
                 entity.PPT_PRT_SHOWLONGSHARES = company.ParticipantPortalConfiguration.PortfolioPageSettings.ShowLongShares ? "Y" : "N";
 
                 companyExtendedSaveResult.RecordsChanged = context.SaveChanges();
-            } catch (Exception exception) {
+            }
+            catch (Exception exception)
+            {
                 companyExtendedSaveResult.Errors.Add("Database error during company extended settings update operation");
                 Log.Error($"Error updating company extended settings for company ID '{company.Id}', user '{userId}' and role '{roleId}'",
                     exception);
@@ -1079,15 +1109,18 @@ namespace EM.Entities.Repositories
 
         private static ISaveResult CombineSaveResults(ISaveResult one, ISaveResult two)
         {
-            if (one == null && two == null) {
+            if (one == null && two == null)
+            {
                 return new SaveResult();
             }
 
-            if (one == null) {
+            if (one == null)
+            {
                 return two;
             }
 
-            if (two == null) {
+            if (two == null)
+            {
                 return one;
             }
 
@@ -1108,38 +1141,49 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
 
             //TODO(Dheeraj): Add validations
-            if (companyBrokerSettings.CompanyBrokerTierSchedules.Any()) {
+            if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+            {
                 decimal previousTierUbound = 0;
-                foreach (CompanyBrokerTierSchedule tier in companyBrokerSettings.CompanyBrokerTierSchedules) {
+                foreach (CompanyBrokerTierSchedule tier in companyBrokerSettings.CompanyBrokerTierSchedules)
+                {
                     if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString && !(tier.TierLBound % 1 == 0) ||
-                        !(tier.TierUBound % 1 == 0)) {
+                        !(tier.TierUBound % 1 == 0))
+                    {
                         result.Errors.Add(
                             "Please correct the tier range. Range values should be whole numbers only for shared based tiers.");
                     }
 
-                    if (tier.Cost == null) {
+                    if (tier.Cost == null)
+                    {
                         result.Errors.Add("Cost Cannot be empty");
                     }
 
-                    if (tier.TierLBound < 0 || tier.TierUBound <= 0 || tier.Cost <= 0) {
+                    if (tier.TierLBound < 0 || tier.TierUBound <= 0 || tier.Cost <= 0)
+                    {
                         result.Errors.Add("Tier ranges or the tier amount cannot be zero or a negative number.");
                     }
 
-                    if (!(tier.TierLBound < tier.TierUBound)) {
+                    if (!(tier.TierLBound < tier.TierUBound))
+                    {
                         result.Errors.Add("Tier Upper bound should be greater than lower bound.");
                     }
 
-                    if (tier.TierLBound != previousTierUbound + GetBrokerTierIncrementCounter(companyBrokerSettings.CommissionBasis)) {
+                    if (tier.TierLBound != previousTierUbound + GetBrokerTierIncrementCounter(companyBrokerSettings.CommissionBasis))
+                    {
                         result.Errors.Add("Tier ranges are invalid. They should be sequential.");
-                        if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString) {
+                        if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString)
+                        {
                             result.Errors.Add("Tiers are share based so the tier incrementer should be 1.");
-                        } else {
+                        }
+                        else
+                        {
                             result.Errors.Add("Tiers are currency based so the tier incrementer should be 0.01.");
                         }
                     }
                     previousTierUbound = tier.TierUBound;
                 }
-                if (result.Errors.Count > 0) {
+                if (result.Errors.Count > 0)
+                {
                     return result;
                 }
             }
@@ -1148,12 +1192,14 @@ namespace EM.Entities.Repositories
             var tierScheduleType = context.EMS_TIER_SCHEDULE_TYPES.FirstOrDefault(t => t.TIERTYPECODE == commissionTierTypeString);
             var tierTypeId = tierScheduleType?.TIERTYPEID.ToInt() ?? 0;
 
-            using (var trans = context.Database.BeginTransaction()) {
+            using (var trans = context.Database.BeginTransaction())
+            {
                 EMS_COMPANY_BROKER entity = context.EMS_COMPANY_BROKERS
                     .FirstOrDefault(x => x.BROKERID == companyBrokerSettings.BrokerId &&
                                          x.COMPANYID == companyBrokerSettings.CompanyId);
 
-                if (entity == null) {
+                if (entity == null)
+                {
                     Log.Error("No company Broker Found for companyId:" + companyBrokerSettings.CompanyId + " brokerId: " +
                               companyBrokerSettings.BrokerId);
                     throw new Exception();
@@ -1190,7 +1236,7 @@ namespace EM.Entities.Repositories
                 entity.STCBUFFERAMOUNT = companyBrokerSettings.StcBufferAmount;
 
                 var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
-                if(brokercompanyfeeEntity != null)
+                if (brokercompanyfeeEntity != null)
                 {
                     foreach (var record in brokercompanyfeeEntity)
                     {
@@ -1231,68 +1277,78 @@ namespace EM.Entities.Repositories
                 var existingTier = context.EMS_COMPANY_BROKER_TIERS.FirstOrDefault(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
 
                 //Remove all tiers first
-                if (existingTier != null) {
+                if (existingTier != null)
+                {
                     var existingTierSchedules = context.EMS_TIER_SCHEDULES.Where(t => t.TIERSCHEDULEID == existingTier.TIERSCHEDULEID);
                     context.EMS_TIER_SCHEDULES.RemoveRange(existingTierSchedules);
 
-                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules) {
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
+                    {
                         var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
-                                                    {
-                                                        TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
-                                                        TIERLBOUND = tierSchedule.TierLBound,
-                                                        COST = tierSchedule.Cost,
-                                                        LASTMODUSERID = userId,
-                                                        LASTMODDATETIME = DateTime.Now
-                                                    };
+                        {
+                            TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
+                            TIERLBOUND = tierSchedule.TierLBound,
+                            COST = tierSchedule.Cost,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
 
-                    if (companyBrokerSettings.CompanyBrokerTierSchedules.Any()) {
+                    if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+                    {
                         var EmsTierScheduleLastEntity = new EMS_TIER_SCHEDULE()
-                                                        {
-                                                            TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
-                                                            TIERLBOUND = companyBrokerSettings.CompanyBrokerTierSchedules.Last().TierUBound,
-                                                            COST = null,
-                                                            LASTMODUSERID = userId,
-                                                            LASTMODDATETIME = DateTime.Now
-                                                        };
+                        {
+                            TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
+                            TIERLBOUND = companyBrokerSettings.CompanyBrokerTierSchedules.Last().TierUBound,
+                            COST = null,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleLastEntity);
                     }
 
-                    if (EntityAddedOrHasChanges(existingTier)) {
+                    if (EntityAddedOrHasChanges(existingTier))
+                    {
                         entity.LASTMODDATETIME = DateTime.Now;
                         entity.LASTMODUSERID = userId;
                     }
-                } else if (existingTier == null && companyBrokerSettings.CompanyBrokerTierSchedules.Any()) {
+                }
+                else if (existingTier == null && companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+                {
                     var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_TIER_SCHEDULE.NEXTVAL FROM DUAL").First();
                     var companyBrokerTierEntity = new EMS_COMPANY_BROKER_TIER()
-                                                  {
-                                                      TIERSCHEDULEID = key,
-                                                      COMPANYBROKERID = entity.COMPANYBROKERID,
-                                                      TIERTYPEID = tierTypeId,
-                                                      LASTMODDATETIME = DateTime.Now,
-                                                      LASTMODUSERID = userId
-                                                  };
+                    {
+                        TIERSCHEDULEID = key,
+                        COMPANYBROKERID = entity.COMPANYBROKERID,
+                        TIERTYPEID = tierTypeId,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    };
                     context.EMS_COMPANY_BROKER_TIERS.Add(companyBrokerTierEntity);
 
-                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules) {
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
+                    {
                         var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
-                                                    {
-                                                        TIERSCHEDULEID = key,
-                                                        TIERLBOUND = tierSchedule.TierLBound,
-                                                        COST = tierSchedule.Cost,
-                                                        LASTMODUSERID = userId,
-                                                        LASTMODDATETIME = DateTime.Now
-                                                    };
+                        {
+                            TIERSCHEDULEID = key,
+                            TIERLBOUND = tierSchedule.TierLBound,
+                            COST = tierSchedule.Cost,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
                 }
-                try {
+                try
+                {
                     // saves for methods called, those with lastmoddatetime updated in method
                     context.SaveChanges();
                     trans.Commit();
                     result.CreatedIds.Add(entity.COMPANYID.ToInt());
-                } catch (Exception ex) {
+                }
+                catch (Exception ex)
+                {
                     Log.Error("Failed to save company", ex);
                     result.Errors.Add("Database error during save operation");
 
@@ -2110,6 +2166,7 @@ namespace EM.Entities.Repositories
             entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
             entity.PPT_GRANT_ACCEPTANCE = os.EnableGrantAcceptance ? "Y" : "N";
+            entity.EXERCISEAGREEMENTTYPE = os.ExerciseAgreementType;
 
 
             // PPT Settings
@@ -2140,6 +2197,7 @@ namespace EM.Entities.Repositories
             entity.PPT_REPORT_ENABLE_DATE_RANGE = ss.ShowCustomDatesForStatements ? "Y" : "N";
             entity.PPT_RPT_PORTFOLIOSTATEMENT = ss.ShowPortfolioStatement ? "Y" : "N";
             entity.PPT_RPT_HOLDINGSTATEMENT = ss.ShowParticipantHoldings ? "Y" : "N";
+            entity.PPT_RPT_GRANTSTATUSSTATEMENT = ss.ShowParticipantGrantStatus ? "Y" : "N";
             entity.PPT_RPT_RSUSTATEMENT = ss.ShowRestrictedBasedAwardTransaction ? "Y" : "N";
             entity.PPT_RPT_EXERCISESTATEMENT = ss.ShowExerciseStatement ? "Y" : "N";
             entity.PPT_RPT_TAX_3921 = ss.ShowTaxForm6039Form3921ISOExercises ? "Y" : "N";
@@ -2183,44 +2241,50 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SOGRANTEXPIRATION = pc.SOGrantExpiration ? "Y" : "N";
 
             // restricted award
-            entity.PPT_PC_RAGRANTNUM = pc.RAGrantNumber ? "Y" : "N";
-            entity.PPT_PC_RAGRANTDATE = pc.RAGrantDate ? "Y" : "N";
-            entity.PPT_PC_RAGRANTTYPE = pc.RAGrantType ? "Y" : "N";
-            entity.PPT_PC_RAVALATGRANT = pc.RAValAtGrant ? "Y" : "N";
-            entity.PPT_PC_RAPLAN = pc.RAPlan ? "Y" : "N";
-            entity.PPT_PC_RAGRANTED = pc.RAGranted ? "Y" : "N";
-            entity.PPT_PC_RAVESTED = pc.RAVested ? "Y" : "N";
-            entity.PPT_PC_RARELEASED = pc.RAReleased ? "Y" : "N";
-            entity.PPT_PC_RACANCELLED = pc.RACancelled ? "Y" : "N";
-            entity.PPT_PC_RAUNVESTED = pc.RAUnvested ? "Y" : "N";
-            entity.PPT_PC_RACURRMKTSHARE = pc.RACurrMktShare ? "Y" : "N";
-            entity.PPT_PC_RAVESTEDVAL = pc.RAVestedValue ? "Y" : "N";
-            entity.PPT_PC_RAUNVESTEDVAL = pc.RAUnvestedValue ? "Y" : "N";
-            entity.PPT_PC_RARELEASABLE = pc.RAReleasable ? "Y" : "N";
-            entity.PPT_PC_RADEFERREDVESTED = pc.RADeferredVested ? "Y" : "N";
-            entity.PPT_PC_RANETSHARES = pc.RANetShares ? "Y" : "N";
-            entity.PPT_PC_RANETSHAREVALUES = pc.RANetShareValues ? "Y" : "N";
-            entity.PPT_PC_RASHARESWTHELDFTAXES = pc.RASharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PC_RA_ACTION = pc.RAAction ? "Y" : "N";
+            entity.PPT_PC_RA_GRANTNUM = pc.RAGrantNumber ? "Y" : "N";
+            entity.PPT_PC_RA_GRANTDATE = pc.RAGrantDate ? "Y" : "N";
+            entity.PPT_PC_RA_GRANTTYPE = pc.RAGrantType ? "Y" : "N";
+            entity.PPT_PC_RA_MKPRICEGRANT = pc.RAMarketPriceAtGrant ? "Y" : "N";
+            entity.PPT_PC_RA_PLAN = pc.RAPlan ? "Y" : "N";
+            entity.PPT_PC_RA_GRANTED = pc.RAGranted ? "Y" : "N";
+            entity.PPT_PC_RA_VESTED = pc.RAVested ? "Y" : "N";
+            entity.PPT_PC_RA_RELEASED = pc.RAReleased ? "Y" : "N";
+            entity.PPT_PC_RA_CANCELLED = pc.RACancelled ? "Y" : "N";
+            entity.PPT_PC_RA_UNVESTED = pc.RAUnvested ? "Y" : "N";
+            entity.PPT_PC_RA_RELEASABLE = pc.RAReleasable ? "Y" : "N";
+            entity.PPT_PC_RA_DEFERREDVESTED = pc.RADeferredVested ? "Y" : "N";
+            entity.PPT_PC_RA_CURMKPRICE = pc.RACurrentMarketPrice ? "Y" : "N";
+            entity.PPT_PC_RA_VESTEDVAL = pc.RAVestedValue ? "Y" : "N";
+            entity.PPT_PC_RA_UNVESTEDVAL = pc.RAUnvestedValue ? "Y" : "N";
+            entity.PPT_PC_RA_NETSHARES = pc.RANetShares ? "Y" : "N";
+            entity.PPT_PC_RA_NETSHAREVALUES = pc.RANetShareValues ? "Y" : "N";
+            entity.PPT_PC_RA_SHARESWTHELDFTAXES = pc.RASharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PC_RA_TOTAL = pc.RATotal ? "Y" : "N";
+
             // performance award
+            entity.PPT_PC_PAACTION = pc.PAAction ? "Y" : "N";
             entity.PPT_PC_PAGRANTNUM = pc.PAGrantNumber ? "Y" : "N";
             entity.PPT_PC_PAGRANTDATE = pc.PAGrantDate ? "Y" : "N";
             entity.PPT_PC_PAGRANTTYPE = pc.PAGrantType ? "Y" : "N";
-            entity.PPT_PC_PAVALATGRANT = pc.PAValAtGrant ? "Y" : "N";
+            entity.PPT_PC_PAVALUEATGRANTPERSHARE = pc.PAValueAtGrantPerShare ? "Y" : "N";
             entity.PPT_PC_PAPLAN = pc.PAPlan ? "Y" : "N";
             entity.PPT_PC_PAGRANTED = pc.PAGranted ? "Y" : "N";
             entity.PPT_PC_PAVESTED = pc.PAVested ? "Y" : "N";
             entity.PPT_PC_PARELEASED = pc.PAReleased ? "Y" : "N";
             entity.PPT_PC_PACANCELLED = pc.PACancelled ? "Y" : "N";
             entity.PPT_PC_PAUNVESTED = pc.PAUnvested ? "Y" : "N";
-            entity.PPT_PC_PACURRMKTSHARE = pc.PACurrMktShare ? "Y" : "N";
-            entity.PPT_PC_PAVESTEDVAL = pc.PAVestedValue ? "Y" : "N";
-            entity.PPT_PC_PAUNVESTEDVAL = pc.PAUnvestedValue ? "Y" : "N";
             entity.PPT_PC_PARELEASABLE = pc.PAReleasable ? "Y" : "N";
             entity.PPT_PC_PADEFERREDVESTED = pc.PADeferredVested ? "Y" : "N";
+            entity.PPT_PC_PACURRENTMARKETPRICE = pc.PACurrentMarketPrice ? "Y" : "N";
+            entity.PPT_PC_PAVESTEDVAL = pc.PAVestedValue ? "Y" : "N";
+            entity.PPT_PC_PAUNVESTEDVAL = pc.PAUnvestedValue ? "Y" : "N";
             entity.PPT_PC_PANETSHARES = pc.PANetShares ? "Y" : "N";
             entity.PPT_PC_PANETSHAREVALUES = pc.PANetShareValues ? "Y" : "N";
             entity.PPT_PC_PASHARESWTHELDFTAXES = pc.PASharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PC_PATOTAL = pc.PATotal ? "Y" : "N";
             // convertible debt
+            entity.PPT_PC_CD_ACTION = pc.CDAction ? "Y" : "N";
             entity.PPT_PC_CD_ID = pc.CDId ? "Y" : "N";
             entity.PPT_PC_CD_ISSUEDATE = pc.CDIssueDate ? "Y" : "N";
             entity.PPT_PC_CD_PRINCIPAL = pc.CDPrincipal ? "Y" : "N";
@@ -2234,17 +2298,22 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_CD_CONVERTED = pc.CDConverted ? "Y" : "N";
             entity.PPT_PC_CD_CONVERSIONDATE = pc.CDConversionDate ? "Y" : "N";
             entity.PPT_PC_CD_MATURITYDATE = pc.CDMaturityDate ? "Y" : "N";
+            entity.PPT_PC_CD_TOTAL = pc.CDTotal ? "Y" : "N";
+
             // safe
+            entity.PPT_PC_SF_ACTION = pc.SFAction ? "Y" : "N";
             entity.PPT_PC_SF_ID = pc.SFId ? "Y" : "N";
             entity.PPT_PC_SF_ISSUEDATE = pc.SFIssueDate ? "Y" : "N";
             entity.PPT_PC_SF_PRINCIPAL = pc.SFPrincipal ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONPRICE = pc.SFConversionPrice ? "Y" : "N";
-            entity.PPT_PC_SF_DISCOUNTPERCENT = pc.SFDiscountPercent ? "Y" : "N";
+            entity.PPT_PC_SF_DISCOUNT = pc.SFDiscount ? "Y" : "N";
             entity.PPT_PC_SF_DISCOUNTPRICE = pc.SFDiscountPrice ? "Y" : "N";
             entity.PPT_PC_SF_ESTCONVERSIONSHRS = pc.SFEstimatedConversionShares ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONSECURITY = pc.SFConversionSecurity ? "Y" : "N";
             entity.PPT_PC_SF_CONVERTED = pc.SFConverted ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONDATE = pc.SFConversionDate ? "Y" : "N";
+            entity.PPT_PC_SF_TOTAL = pc.SFTotal ? "Y" : "N";
+
             // performance options
             entity.PPT_PC_POGRANTNUM = pc.POGrantNumber ? "Y" : "N";
             entity.PPT_PC_POACTION = pc.POAction ? "Y" : "N";
@@ -2270,6 +2339,18 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_DISHARESUNITSHELD = pc.DISharesUnitsHeld ? "Y" : "N";
             entity.PPT_PC_DICASHVALUE = pc.DICashValue ? "Y" : "N";
             entity.PPT_PC_DITOTAL = pc.DITotal ? "Y" : "N";
+
+            //Warrants
+            entity.PPT_PC_WR_WARRANTNUMBER = pc.WRWarrantNumber ? "Y" : "N";
+            entity.PPT_PC_WR_ISSUEDATE = pc.WRIssueDate ? "Y" : "N";
+            entity.PPT_PC_WR_EXPIRATIONDATE = pc.WRExpirationDate ? "Y" : "N";
+            entity.PPT_PC_WR_SHAREPRICE = pc.WRSharePrice ? "Y" : "N";
+            entity.PPT_PC_WR_SHARES = pc.WRShares ? "Y" : "N";
+            entity.PPT_PC_WR_STATUS = pc.WRStatus ? "Y" : "N";
+            entity.PPT_PC_WR_CLASS = pc.WRClass ? "Y" : "N";
+            entity.PPT_PC_WR_CANCELLATIONDATE = pc.WRCancellationDate ? "Y" : "N";
+            entity.PPT_PC_WR_TOTAL = pc.WRTotal ? "Y" : "N";
+
             // holdings
             entity.PPT_PC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
             entity.PPT_PC_HDSOURCE = pc.HDSource ? "Y" : "N";
@@ -2315,15 +2396,15 @@ namespace EM.Entities.Repositories
             entity.PPT_EC_EMACTION = ec.EMAction ? "Y" : "N";
 
             //Purchase History
-            entity.PPT_EC_PHPURCHASENUMBER = ec.PHPurchaseNumber ? "Y" : "N";
             entity.PPT_EC_PHOFFERINGPERIOD = ec.PHOfferingPeriod ? "Y" : "N";
             entity.PPT_EC_PHPURCHASEDATE = ec.PHPurchaseDate ? "Y" : "N";
-            entity.PPT_EC_PHCONTRIBUTION = ec.PHContribution ? "Y" : "N";
+            entity.PPT_EC_PHCONTRIBUTIONSUSED = ec.PHContributionsUsed ? "Y" : "N";
             entity.PPT_EC_PHSHARESPURCHASED = ec.PHSharesPurchased ? "Y" : "N";
             entity.PPT_EC_PHPURCHASEPRICE = ec.PHPurchasePrice ? "Y" : "N";
             entity.PPT_EC_PHAVAILABLESHARES = ec.PHAvailableShares ? "Y" : "N";
             entity.PPT_EC_PHSOLDDISPOSITE = ec.PHSoldDisposite ? "Y" : "N";
             entity.PPT_EC_PHESTIMATEDVALUE = ec.PHEstimatedValue ? "Y" : "N";
+            entity.PPT_EC_PHTOTAL = ec.PHTotal ? "Y" : "N";
 
             //Holdings
             entity.PPT_EC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
@@ -2379,7 +2460,7 @@ namespace EM.Entities.Repositories
                 PCWSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PCWPiuUnvested= String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWPiuUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase)
                 //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
 
@@ -2412,6 +2493,7 @@ namespace EM.Entities.Repositories
                 ApplyMaxPerfFactorToEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_APPLY_MAXPERFFACTOR, "Y", StringComparison.InvariantCultureIgnoreCase),
                 Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject<DecimalizationSettings>(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
                 SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT,
+                ExerciseAgreementType = entity.EMS_COMPANY_EXTENDED.EXERCISEAGREEMENTTYPE,
                 EnableGrantAcceptance = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
@@ -2454,6 +2536,7 @@ namespace EM.Entities.Repositories
                 ShowCustomDatesForStatements = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_REPORT_ENABLE_DATE_RANGE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowPortfolioStatement = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_PORTFOLIOSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowParticipantHoldings = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_HOLDINGSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowParticipantGrantStatus = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_GRANTSTATUSSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowRestrictedBasedAwardTransaction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_RSUSTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowExerciseStatement = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_EXERCISESTATEMENT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowTaxForm6039Form3921ISOExercises = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RPT_TAX_3921, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2512,45 +2595,52 @@ namespace EM.Entities.Repositories
                 SONetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SONETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SOSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SOSHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SOGrantExpiration = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SOGRANTEXPIRATION, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                 //RestrictedAwards
-                RAGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAGRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAGRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAValAtGrant = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAVALATGRANT, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAPLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAReleased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RARELEASED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RACancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RACANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAUNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RACurrMktShare = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RACURRMKTSHARE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAUNVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RAReleasable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RARELEASABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RADeferredVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RADEFERREDVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RANetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RANETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RANetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RANETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                RASharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RASHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_ACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_GRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_GRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_GRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAMarketPriceAtGrant = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_MKPRICEGRANT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_PLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAReleased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_RELEASED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RACancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_CANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAReleasable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_RELEASABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RADeferredVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_DEFERREDVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RACurrentMarketPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_CURMKPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_VESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_UNVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RANetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_NETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RANetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_NETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RASharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RATotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                 //PerformanceAwards
+                PAAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAGRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAGRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PAValAtGrant = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVALATGRANT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PAValueAtGrantPerShare = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVALUEATGRANTPERSHARE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAPLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAReleased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PARELEASED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PACancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PACANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAUNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PACurrMktShare = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PACURRMKTSHARE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PAVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PAUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAUNVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAReleasable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PARELEASABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PADeferredVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PADEFERREDVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PACurrentMarketPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PACURRENTMARKETPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PAVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PAUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAUNVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PANetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PANETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PANetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PANETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PASharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PASHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PATotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PATOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 // Convertible Debt
+                CDAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ID, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDIssueDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ISSUEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDPrincipal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_PRINCIPAL, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2564,17 +2654,22 @@ namespace EM.Entities.Repositories
                 CDConverted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_CONVERTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDMaturityDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_MATURITYDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                CDTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                 // SAFE
+                SFAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ID, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFIssueDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ISSUEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFPrincipal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_PRINCIPAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                SFDiscountPercent = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_DISCOUNTPERCENT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                SFDiscount = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_DISCOUNT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFDiscountPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_DISCOUNTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFEstimatedConversionShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ESTCONVERSIONSHRS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionSecurity = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONSECURITY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConverted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                SFTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                 // Performance Options
                 POGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2626,7 +2721,18 @@ namespace EM.Entities.Repositories
                 PICurrentFairValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PICURRENTFAIRVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PIVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIVESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PIUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PIUNVESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PITotalRow = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PITOTALROW, "Y", StringComparison.InvariantCultureIgnoreCase)
+                PITotalRow = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PITOTALROW, "Y", StringComparison.InvariantCultureIgnoreCase),
+
+                //Warrants
+                WRWarrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_WARRANTNUMBER, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRIssueDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_ISSUEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRExpirationDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_EXPIRATIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRSharePrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_SHAREPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_SHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRStatus = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_STATUS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRClass = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_CLASS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRCancellationDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_CANCELLATIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                WRTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_WR_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 
@@ -2648,15 +2754,15 @@ namespace EM.Entities.Repositories
                 EMAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                 // Purchase History
-                PHPurchaseNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHPURCHASENUMBER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHOfferingPeriod = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHOFFERINGPERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHPurchaseDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHPURCHASEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PHContribution = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHCONTRIBUTION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PHContributionsUsed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHCONTRIBUTIONSUSED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHSharesPurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHSHARESPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHPurchasePrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHPURCHASEPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHAvailableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHAVAILABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHSoldDisposite = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHSOLDDISPOSITE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PHEstimatedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHESTIMATEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PHTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_PHTOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                 // Holdings
                 HDAcquiredDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDACQUIREDDATE, "Y", StringComparison.InvariantCultureIgnoreCase),

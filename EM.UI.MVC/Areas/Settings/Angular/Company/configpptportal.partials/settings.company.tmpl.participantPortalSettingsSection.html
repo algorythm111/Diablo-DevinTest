@@ -150,6 +150,12 @@
                 </div>
             </div>
             <div class="form form-group">
+                <label class="control-label" for="exerciseAgreementType">Exercise Agreement Type</label>
+                <select name="name" ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.exerciseAgreementType" class="form-control input-sm" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()" ng-required="true"
+                        ng-options="key as value for (key, value) in ctrl.companySvc.exerciseAgreementTypes" id="exerciseAgreementType"></select>
+            </div>
+            <div class="form form-group">
                 <label class="control-label" for="signatureAgreementTextForPrivateCompany">Signature Agreement Text for Private Company</label>
                 <textarea rows="8" class="form-control input-sm" name="signatureAgreementTextForPrivateCompany" id="signatureAgreementTextForPrivateCompany" element-modifier="inputValModifier"
                           n ng-disabled="headerCtrl.isNewAdvisorRole()" g-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.signatureAgreementTextForPrivateCompany"></textarea>
