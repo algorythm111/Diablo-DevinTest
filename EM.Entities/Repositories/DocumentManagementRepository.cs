@@ -273,7 +273,7 @@ namespace EM.Entities.Repositories
 
         public bool PlanLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId).OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
                 OfType<DocumentPackageRecipientLinkPlan>()).FirstOrDefault(); 
 
             return links != null;
@@ -281,7 +281,7 @@ namespace EM.Entities.Repositories
 
         public bool GrantPackageLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId).OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
                 OfType<DocumentPackageRecipientLinkGrantPackageCode>()).FirstOrDefault();
 
             return links != null;
