@@ -25,24 +25,26 @@
         public bool SOGrantExpiration { get; set; }
 
         //Restricted Awards Columns
+        public bool RAAction { get; set; }
         public bool RAGrantNumber { get; set; }
         public bool RAGrantDate { get; set; }
         public bool RAGrantType { get; set; }
-        public bool RAValAtGrant { get; set; }
+        public bool RAMarketPriceAtGrant { get; set; }
         public bool RAPlan { get; set; }
         public bool RAGranted { get; set; }
         public bool RAVested { get; set; }
         public bool RAReleased { get; set; }
         public bool RACancelled { get; set; }
         public bool RAUnvested { get; set; }
-        public bool RACurrMktShare { get; set; }
-        public bool RAVestedValue { get; set; }
-        public bool RAUnvestedValue { get; set; }
         public bool RAReleasable { get; set; }
         public bool RADeferredVested { get; set; }
+        public bool RACurrentMarketPrice { get; set; }
+        public bool RAVestedValue { get; set; }
+        public bool RAUnvestedValue { get; set; }
         public bool RANetShares { get; set; }
         public bool RANetShareValues { get; set; }
         public bool RASharesWithheldForTaxes { get; set; }
+        public bool RATotal { get; set; }
 
         //Performance Awards Columns
         public bool PAAction { get; set; }
@@ -84,16 +86,18 @@
         public bool CDTotal { get; set; }
 
         //SAFE Columns
+        public bool SFAction { get; set; }
         public bool SFId { get; set; }
         public bool SFIssueDate { get; set; }
         public bool SFPrincipal { get; set; }
         public bool SFConversionPrice { get; set; }
-        public bool SFDiscountPercent { get; set; }
+        public bool SFDiscount { get; set; }
         public bool SFDiscountPrice { get; set; }
         public bool SFEstimatedConversionShares { get; set; }
         public bool SFConversionSecurity { get; set; }
         public bool SFConverted { get; set; }
         public bool SFConversionDate { get; set; }
+        public bool SFTotal { get; set; }
         
         //Performance Options Columns
         public bool POGrantNumber { get; set; }

@@ -7,6 +7,8 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
 using System.Web;
 
 namespace EM.BusinessLogic.Interfaces.Services
@@ -57,5 +59,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult ReleaseEquityHolderEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
         ISaveResult ReleasePlanEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedPlanDTO> linkedPlans);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
+        bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
+        Task ProcessEnvelopeWebhookAsync(string requestBody);
     }
 }
