@@ -211,7 +211,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
-        public static IEnumerable<object[]> SelectLinkedData()
+        public static IEnumerable<object[]> SelectLinkedEquityHolderData()
         {
             var nowOffset = DateTimeOffset.Now;
             var now = DateTime.Now;
@@ -249,6 +249,51 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTimeOffset? expectedStatusDateTime)
             {
                 return new object[] { packageType, effectiveDate, invalidStaticRecipients, phoneValid, emailValid, linkedAuth, envelopeStatus, defaultAuth, recipientRole, envelopeStatusDateTime, expectedStatus, expectedStatusDateTime };
+            }
+        }
+
+        public static IEnumerable<object[]> SelectLinkedGrantData()
+        {
+            var nowOffset = DateTimeOffset.Now;
+            var now = DateTime.Now;
+
+            yield return data(PackageType.Distribution, now.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Released, now.AddDays(-1), GrantStatus.Active);
+            yield return data(PackageType.Distribution, now.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
+
+            // If invalid package recipient, envelope should be invalid
+            yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer,"A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Invalid, null, GrantStatus.Active);
+
+            // Linked equity holder must be portal regardless of default auth with valid email
+            yield return data(PackageType.Signature, null, false, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Invalid, null, GrantStatus.Active);
+            yield return data(PackageType.Signature, null, false, false, true, RecipientAuth.Portal, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
+            yield return data(PackageType.Signature, null, false, true, false, RecipientAuth.Portal, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Invalid, null, GrantStatus.Active);
+            yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, RecipientAuth.None, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
+
+            // Envelope status should trump derived status
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.WaitingForOthers, null, GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.EmailTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.WaitingForOthers, null, GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.SmsTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.WaitingForOthers, null, GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.WaitingForOthers, null, GrantStatus.Active);
+
+            object[] data(PackageType packageType,
+                DateTime? effectiveDate,
+                bool invalidStaticRecipients,
+                bool phoneValid,
+                bool emailValid,
+                RecipientAuth linkedAuth,
+                EnvelopeStatus? envelopeStatus,
+                RecipientAuth? defaultAuth,
+                RecipientRole recipientRole,
+                string grantStatus,
+                decimal shareBalance,
+                DateTimeOffset? envelopeStatusDateTime,
+                EnvelopeStatus expectedStatus,
+                DateTimeOffset? expectedStatusDateTime,
+                GrantStatus expectedGrantStatus)
+            {
+                return new object[] { packageType, effectiveDate, invalidStaticRecipients, phoneValid, emailValid, linkedAuth, envelopeStatus, defaultAuth, recipientRole,
+                    grantStatus, shareBalance, envelopeStatusDateTime, expectedStatus, expectedStatusDateTime, expectedGrantStatus };
             }
         }
 
@@ -2954,7 +2999,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(SelectLinkedData), MemberType = typeof(DocumentManagementServiceTests))]
+            [MemberData(nameof(SelectLinkedEquityHolderData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SelectLinkedEquityHolder(PackageType packageType,
                 DateTime? effectiveDate,
@@ -3945,8 +3990,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantNumber = "award number 1",
                         GrantType = awardEnumTranslator.TranslateAwardType(at),
                         GrantPackageCode = "the grant package code",
-                        PlanName = "the plan name"
+                        PlanName = "the plan name",
+                        GrantStatus = GrantStatus.Active
                     }, at);
+                }
+
+                foreach(var gs in Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>())
+                {
+                    yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedAwardDtoQuery()
+                    {
+                        EquityHolderCode = "the code",
+                        FirstName = "the first name",
+                        LastName = "the last name",
+                        MiddleName = "the middle name",
+                        Status = EnvelopeStatus.Completed,
+                        StatusDate = DateTime.Now.AddDays(-10),
+                        GrantDate = DateTime.Now.AddDays(-20),
+                        GrantId = 4,
+                        GrantNumber = "award number 1",
+                        GrantType = awardEnumTranslator.TranslateAwardType(AwardType.ISO),
+                        GrantPackageCode = "the grant package code",
+                        PlanName = "the plan name",
+                        GrantStatus = gs
+                    }, AwardType.ISO);
                 }
 
                 object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedAwardDtoQuery linkedAwardDtoQuery, AwardType awardType)
@@ -3969,7 +4035,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 AwardNumber = linkedAwardDtoQuery.GrantNumber,
                                 GrantPackageCode = linkedAwardDtoQuery.GrantPackageCode,
                                 PlanName = linkedAwardDtoQuery.PlanName,
-                                AwardId = linkedAwardDtoQuery.GrantId
+                                AwardId = linkedAwardDtoQuery.GrantId,
+                                GrantStatus = linkedAwardDtoQuery.GrantStatus.ToString()
                             }
                         }
                     };
@@ -4200,7 +4267,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(SelectLinkedData), MemberType = typeof(DocumentManagementServiceTests))]
+            [MemberData(nameof(SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTests))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SelectLinkedData(PackageType packageType,
                 DateTime? effectiveDate,
@@ -4211,9 +4278,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 EnvelopeStatus? envelopeStatus,
                 RecipientAuth? defaultAuth,
                 RecipientRole recipientRole,
+                string grantStatus,
+                decimal shareBalance,
                 DateTimeOffset? envelopeStatusDateTime,
                 EnvelopeStatus expectedStatus,
-                DateTimeOffset? expectedStatusDateTIme)
+                DateTimeOffset? expectedStatusDateTime,
+                GrantStatus expectedGrantStatus)
             {
 
                 // Arrange
@@ -4300,7 +4370,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         AwardType = RecipientLinkType.StockOption.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantStatus = grantStatus,
+                        ShareBalance = shareBalance
                     }
                 };
                 var rsData = new LinkedAwardRecipientQuery()
@@ -4340,7 +4412,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         AwardType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantStatus = grantStatus,
+                        ShareBalance = shareBalance
                     }
                 };
 
@@ -4351,13 +4425,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastName = soData.EquityHolder.LastName,
                     MiddleName = soData.EquityHolder.MiddleName,
                     Status = expectedStatus,
-                    StatusDate = expectedStatusDateTIme,
+                    StatusDate = expectedStatusDateTime,
                     GrantDate = soData.AwardQuery.AwardDate,
                     GrantId = soData.AwardQuery.Id,
                     GrantNumber = soData.AwardQuery.AwardNumber,
                     GrantType = soData.AwardQuery.AwardType,
                     GrantPackageCode = soData.AwardQuery.GrantPackageCode,
-                    PlanName = soData.AwardQuery.PlanName
+                    PlanName = soData.AwardQuery.PlanName,
+                    GrantStatus = expectedGrantStatus
                 };
                 var rsExpected = new DocumentManagementService.LinkedAwardDtoQuery()
                 {
@@ -4366,13 +4441,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastName = rsData.EquityHolder.LastName,
                     MiddleName = rsData.EquityHolder.MiddleName,
                     Status = expectedStatus,
-                    StatusDate = expectedStatusDateTIme,
+                    StatusDate = expectedStatusDateTime,
                     GrantDate = rsData.AwardQuery.AwardDate,
                     GrantId = rsData.AwardQuery.Id,
                     GrantNumber = rsData.AwardQuery.AwardNumber,
                     GrantType = rsData.AwardQuery.AwardType,
                     GrantPackageCode = rsData.AwardQuery.GrantPackageCode,
-                    PlanName = rsData.AwardQuery.PlanName
+                    PlanName = rsData.AwardQuery.PlanName,
+                    GrantStatus = expectedGrantStatus
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
