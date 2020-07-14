@@ -1391,6 +1391,8 @@ namespace EM.BusinessLogic.Services
                 {
                     fieldDictionary.Add(TAG_SIGNATURE, tag.TagSignature);
                     fieldDictionary.Add(TAG_SIGNDATE, tag.TagDateSigned);
+                    fieldDictionary.Add(TAG_SIGNATUREINITIAL, tag.TagSignerInitials);
+                    fieldDictionary.Add(TAG_SIGNERNAME, tag.TagSignerName);
                 }
             }
 
