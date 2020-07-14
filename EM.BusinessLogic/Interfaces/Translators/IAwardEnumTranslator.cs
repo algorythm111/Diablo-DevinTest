@@ -12,5 +12,6 @@ namespace EM.BusinessLogic.Interfaces.Translators
         AwardType TranslateAwardType(string code);
         string TranslateAwardType(AwardType code);
         GrantStatus TranslateGrantStatus(string code);
+        string TranslateGrantStatus(GrantStatus grantStatus);
     }
 }

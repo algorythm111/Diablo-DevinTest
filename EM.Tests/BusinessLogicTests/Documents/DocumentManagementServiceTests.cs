@@ -3376,18 +3376,18 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 };
 
-                foreach (object[] val in DateFilter(nameof(LinkedAwardDTO.AwardDate), (q, v) => q.AwardDate = v))
+                foreach (object[] val in DateFilter(nameof(LinkedAwardDTO.AwardDate), (q, v) => q.GrantDate = v))
                 {
                     yield return val;
                 }
-                yield return SimpleFilter(nameof(LinkedAwardDTO.AwardNumber), (q, v) => q.AwardNumber = v);
+                yield return SimpleFilter(nameof(LinkedAwardDTO.AwardNumber), (q, v) => q.GrantNumber = v);
 
                 var awardEnumTranslator = new AwardEnumTranslator();
                 var awardTypes = Enum.GetValues(typeof(AwardType))
                     .OfType<AwardType>()
                     .Where(at => _supportedAwardTypes.Contains(at));
                 var awardData = awardTypes
-                    .Select(at => new DocumentManagementService.LinkedAwardDtoQuery() { AwardType = awardEnumTranslator.TranslateAwardType(at) })
+                    .Select(at => new DocumentManagementService.LinkedAwardDtoQuery() { GrantType = awardEnumTranslator.TranslateAwardType(at) })
                     .ToList();
                 foreach (AwardType at in awardTypes)
                 {
@@ -3398,7 +3398,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             TestName = nameof(FilterLinkedData) + " " + ++id,
                             Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.AwardType).FormatCamelCase(), new List<string>() { at.ToString() } } },
                             Data = awardData,
-                            Expected = awardData.Where(ad => ad.AwardType == awardEnumTranslator.TranslateAwardType(at)).ToList()
+                            Expected = awardData.Where(ad => ad.GrantType == awardEnumTranslator.TranslateAwardType(at)).ToList()
                         }
                     };
                 }
@@ -3716,15 +3716,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardDate).FormatCamelCase(), SortDescending = true},
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
                     },
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
                     }
                 };
                 yield return new object[]
@@ -3732,15 +3732,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardDate).FormatCamelCase(), SortDescending = false},
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
                     },
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardDate = now.AddDays(1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
                     }
                 };
 
@@ -3749,15 +3749,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardNumber).FormatCamelCase(), SortDescending = true},
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "C"}
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"}
                     },
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "A"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
                     }
                 };
                 yield return new object[]
@@ -3765,15 +3765,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardNumber).FormatCamelCase(), SortDescending = false},
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "C"}
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"}
                     },
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardNumber = "C"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"},
                     }
                 };
 
@@ -3782,15 +3782,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardType).FormatCamelCase(), SortDescending = true},
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "B"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "A"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "C"}
+                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
+                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
+                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"}
                     },
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "C"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "B"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "A"},
+                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"},
+                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
+                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
                     }
                 };
                 yield return new object[]
@@ -3798,15 +3798,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardType).FormatCamelCase(), SortDescending = false},
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "C"}
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"}
                     },
                     new List<DocumentManagementService.LinkedAwardDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){AwardType = "C"}
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
+                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"}
                     }
                 };
 
@@ -3890,10 +3890,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         MiddleName = "the middle name",
                         Status = EnvelopeStatus.Completed,
                         StatusDate = DateTime.Now.AddDays(-10),
-                        AwardDate = DateTime.Now.AddDays(-20),
-                        AwardId = 4,
-                        AwardNumber = "award number 1",
-                        AwardType = awardEnumTranslator.TranslateAwardType(at),
+                        GrantDate = DateTime.Now.AddDays(-20),
+                        GrantId = 4,
+                        GrantNumber = "award number 1",
+                        GrantType = awardEnumTranslator.TranslateAwardType(at),
                         GrantPackageCode = "the grant package code",
                         PlanName = "the plan name"
                     }, at);
@@ -3914,12 +3914,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 MiddleName = linkedAwardDtoQuery.MiddleName,
                                 Status =  linkedAwardDtoQuery.Status.ToString(),
                                 StatusDate = linkedAwardDtoQuery.StatusDate,
-                                AwardDate = linkedAwardDtoQuery.AwardDate,
+                                AwardDate = linkedAwardDtoQuery.GrantDate,
                                 AwardType = awardType.ToString(),
-                                AwardNumber = linkedAwardDtoQuery.AwardNumber,
+                                AwardNumber = linkedAwardDtoQuery.GrantNumber,
                                 GrantPackageCode = linkedAwardDtoQuery.GrantPackageCode,
                                 PlanName = linkedAwardDtoQuery.PlanName,
-                                AwardId = linkedAwardDtoQuery.AwardId
+                                AwardId = linkedAwardDtoQuery.GrantId
                             }
                         }
                     };
@@ -4302,10 +4302,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     MiddleName = soData.EquityHolder.MiddleName,
                     Status = expectedStatus,
                     StatusDate = expectedStatusDateTIme,
-                    AwardDate = soData.AwardQuery.AwardDate,
-                    AwardId = soData.AwardQuery.Id,
-                    AwardNumber = soData.AwardQuery.AwardNumber,
-                    AwardType = soData.AwardQuery.AwardType,
+                    GrantDate = soData.AwardQuery.AwardDate,
+                    GrantId = soData.AwardQuery.Id,
+                    GrantNumber = soData.AwardQuery.AwardNumber,
+                    GrantType = soData.AwardQuery.AwardType,
                     GrantPackageCode = soData.AwardQuery.GrantPackageCode,
                     PlanName = soData.AwardQuery.PlanName
                 };
@@ -4317,10 +4317,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     MiddleName = rsData.EquityHolder.MiddleName,
                     Status = expectedStatus,
                     StatusDate = expectedStatusDateTIme,
-                    AwardDate = rsData.AwardQuery.AwardDate,
-                    AwardId = rsData.AwardQuery.Id,
-                    AwardNumber = rsData.AwardQuery.AwardNumber,
-                    AwardType = rsData.AwardQuery.AwardType,
+                    GrantDate = rsData.AwardQuery.AwardDate,
+                    GrantId = rsData.AwardQuery.Id,
+                    GrantNumber = rsData.AwardQuery.AwardNumber,
+                    GrantType = rsData.AwardQuery.AwardType,
                     GrantPackageCode = rsData.AwardQuery.GrantPackageCode,
                     PlanName = rsData.AwardQuery.PlanName
                 };
