@@ -1318,10 +1318,6 @@ namespace EM.Services.Controllers
             var statusFilter = JsonConvert.DeserializeObject<string[]>(statusFilters);
             var result = _longsharesRepository.GetLongSharesForEquityHolder(SessionVars.CompanyID,
                 SessionVars.RoleID, equityHolderId, statusFilter);
-
-            //var lots = result.LongShareLots.Where(l => statusFilters.Equals(string.Empty) ||
-            //        statusFilter.Any(f => f.Trim().Equals(l.status, StringComparison.OrdinalIgnoreCase)));
-
             var dtos = Mapper.Map<List<LongSharesLotDTO>>(result.LongShareLots);
             return Ok(dtos);
         }
