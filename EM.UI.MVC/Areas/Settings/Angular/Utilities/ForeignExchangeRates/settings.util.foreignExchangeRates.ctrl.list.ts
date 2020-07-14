@@ -61,7 +61,7 @@
             lowRate: item.lowRate,
             averageRate: item.averageRate,
             date: item.asOfDate,
-            currencySymbol: item.currency,
+            currencySymbol: item.currencySymbol,
             currencyName: item.currencyName,
             closingRate: item.closeRate
           });

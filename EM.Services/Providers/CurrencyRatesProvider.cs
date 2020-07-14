@@ -117,7 +117,8 @@ namespace EM.Services.Providers
                 AverageRate = x.AverageRate,
                 CloseRate = x.CloseRate,
                 CreateDate = x.CreateDate,
-                Currency = currency,
+                CurrencySymbol = currency.Symbol,
+                CurrencyName = currency.Name,
                 HighRate = x.HighRate,
                 LowRate = x.LowRate,
                 OpenRate = x.OpenRate
