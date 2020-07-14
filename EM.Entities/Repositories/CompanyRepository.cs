@@ -2299,17 +2299,21 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_CD_CONVERSIONDATE = pc.CDConversionDate ? "Y" : "N";
             entity.PPT_PC_CD_MATURITYDATE = pc.CDMaturityDate ? "Y" : "N";
             entity.PPT_PC_CD_TOTAL = pc.CDTotal ? "Y" : "N";
+
             // safe
+            entity.PPT_PC_SF_ACTION = pc.SFAction ? "Y" : "N";
             entity.PPT_PC_SF_ID = pc.SFId ? "Y" : "N";
             entity.PPT_PC_SF_ISSUEDATE = pc.SFIssueDate ? "Y" : "N";
             entity.PPT_PC_SF_PRINCIPAL = pc.SFPrincipal ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONPRICE = pc.SFConversionPrice ? "Y" : "N";
-            entity.PPT_PC_SF_DISCOUNTPERCENT = pc.SFDiscountPercent ? "Y" : "N";
+            entity.PPT_PC_SF_DISCOUNT = pc.SFDiscount ? "Y" : "N";
             entity.PPT_PC_SF_DISCOUNTPRICE = pc.SFDiscountPrice ? "Y" : "N";
             entity.PPT_PC_SF_ESTCONVERSIONSHRS = pc.SFEstimatedConversionShares ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONSECURITY = pc.SFConversionSecurity ? "Y" : "N";
             entity.PPT_PC_SF_CONVERTED = pc.SFConverted ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONDATE = pc.SFConversionDate ? "Y" : "N";
+            entity.PPT_PC_SF_TOTAL = pc.SFTotal ? "Y" : "N";
+
             // performance options
             entity.PPT_PC_POGRANTNUM = pc.POGrantNumber ? "Y" : "N";
             entity.PPT_PC_POACTION = pc.POAction ? "Y" : "N";
@@ -2651,17 +2655,21 @@ namespace EM.Entities.Repositories
                 CDConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDMaturityDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_MATURITYDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                 // SAFE
+                SFAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ID, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFIssueDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ISSUEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFPrincipal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_PRINCIPAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                SFDiscountPercent = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_DISCOUNTPERCENT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                SFDiscount = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_DISCOUNT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFDiscountPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_DISCOUNTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFEstimatedConversionShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ESTCONVERSIONSHRS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionSecurity = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONSECURITY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConverted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                SFTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                 // Performance Options
                 POGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POACTION, "Y", StringComparison.InvariantCultureIgnoreCase),

@@ -681,7 +681,12 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_CD_TOTAL { get; set; }
+
         // safe
+
+        [StringLength(1)]
+        public string PPT_PC_SF_ACTION { get; set; }
+
         [StringLength(1)]
         public string PPT_PC_SF_ID { get; set; }
 
@@ -695,13 +700,17 @@ namespace EM.Entities.Companies
         public string PPT_PC_SF_CONVERSIONPRICE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_SF_DISCOUNTPERCENT { get; set; }
+        public string PPT_PC_SF_DISCOUNT { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SF_DISCOUNTPRICE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SF_ESTCONVERSIONSHRS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_TOTAL { get; set; }
+
 
         [StringLength(1)]
         public string PPT_PC_SF_CONVERSIONSECURITY { get; set; }
