@@ -12,9 +12,5 @@
         me.getTransactionAmounts = function (pageSize, pageNum, filters, sort) {
             return me.gateway.getEsppTransactionsPromise(pageSize, pageNum, filters, sort);
         }
-
-        me.ExportAllPartTransactions = function () {
-            return me.gateway.ExportAllPartTransactions(me.responseAsByteArray);
-        }
     }
 })();

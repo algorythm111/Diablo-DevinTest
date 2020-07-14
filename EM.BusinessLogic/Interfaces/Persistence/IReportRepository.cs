@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISaveResult SaveBatchReportJob(int companyId, BatchReportQueueEntry batchReportJob);
         ISaveResult DeleteBatchReportJob(int batchReportJobId, int userId);
+        ISaveResult CancelBatchReportJob(int batchReportJobId);
 
         //Batch Report
         List<BatchReport> GetAllBatchReports(int companyId, int roleId);

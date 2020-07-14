@@ -1,18 +1,22 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     export interface IDocumentPackageService {
+        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
         getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
-        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
-        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
+        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+        releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
+        releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
+        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
         getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
-        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
-        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
+        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+        releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
+        releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IPackagetDtoFilter {

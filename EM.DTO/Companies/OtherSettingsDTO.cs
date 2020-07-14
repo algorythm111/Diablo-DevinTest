@@ -10,7 +10,10 @@
         public bool EnablePublicCompanyExerciseWizard { get; set; }
         // CASH DIVIDENDS
         public bool EnableCashDivVisibility { get; set; }
+        public bool ApplyMaxPerfFactorToEarnableShares { get; set; }
         public string SignatureAgreementTextForPrivateCompany { get; set; }
+        public string ExerciseAgreementType { get; set; }
+
         public DecimalizationSettingsDTO Decimalization { get; set; }
     }
 }

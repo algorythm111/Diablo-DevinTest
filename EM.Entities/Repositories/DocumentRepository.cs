@@ -15,7 +15,6 @@ using EM.Entities.Companies;
 using EM.BusinessLogic.DomainServices;
 using Oracle.ManagedDataAccess.Client;
 using System.Data;
-using EM.Entities.Documents.Enums;
 using EM.Entities.Documents;
 
 namespace EM.Entities.Repositories

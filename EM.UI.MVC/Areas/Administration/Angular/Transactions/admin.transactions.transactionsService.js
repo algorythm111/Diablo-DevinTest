@@ -592,6 +592,11 @@
             return deletePromise;
         }
 
+        vm.deletePiuRepurchase = function(eventId) {
+            var deletePromise = transactionsGatewaySvc.deletePiuRepurchase(eventId);
+            return deletePromise;
+        }
+
         vm.getSecurityList = function () {
             var securityListPromise = vm.transactionsGateway.getSecurityListPromise();
             return securityListPromise;
@@ -625,10 +630,6 @@
         vm.createSharesDepositRequest = function (lotIds) {
             var sharesDepositPromise = transactionsGatewaySvc.createSharesDepositRequest(lotIds);
             return sharesDepositPromise;
-        };
-
-        vm.ExportAllLongShares = function () {
-            return transactionsGatewaySvc.ExportAllLongShares(vm.responseAsByteArray);
         };
 
         vm.createlot = function (equityHolderId, sourceId, sourceEvent) {

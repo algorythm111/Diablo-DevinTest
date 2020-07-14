@@ -329,6 +329,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPPIUDTOProfile());
                 config.AddProfile(new ToStockOptionCancellationDTOProfile());
                 config.AddProfile(new ToRestrictedAwardCancellationDTOProfile());
+                config.AddProfile(new ToRestrictedAwardRepurchaseDTOProfile());
                 config.AddProfile(new ToDividendEquivalentDTOProfile());
                 config.AddProfile(new ToVestingScheduleDTOProfile());
                 config.AddProfile(new ToVestingScheduleSegmentDTOProfile());
@@ -391,6 +392,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderBrokerDataDTOProfile());
                 config.AddProfile(new ToEquityHolderDataShallowDTOProfile());
                 config.AddProfile(new ToParticipantAdvisorDTOProfile());
+                config.AddProfile(new ToTaxDistributionEntryDTOProfile());
 
                 // securities
                 config.AddProfile(new ToStockSplitDTOProfile());
@@ -748,6 +750,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBasicCancellationDTOProfile());
                 config.AddProfile(new FromProfitInterestDTOProfile());
                 config.AddProfile(new FromPerformanceProfitInterestDTOProfile());
+                config.AddProfile(new FromRestrictedAwardRepurchaseDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());
@@ -762,6 +765,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromUserCodesDTOProfile());
                 config.AddProfile(new FromEquityHolderBrokerDataDTOProfile());
                 config.AddProfile(new FromParticipantAdvisorDTOProfile());
+                config.AddProfile(new FromTaxDistributionEntryDTOProfile());
 
                 // securities
                 config.AddProfile(new FromStockSplitDTOProfile());
@@ -934,6 +938,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToLongShareOrderDto());
                 config.AddProfile(new ToLongSharesOrderSettingsDto());
                 config.AddProfile(new ToUtxLongSharesTransactionPptDto());
+                config.AddProfile(new ToUtxLotTransactionDtoProfile());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
@@ -950,6 +955,7 @@ namespace EM.Services.Mappings
 
                 //document management
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
+                config.AddProfile(new FromDTO.Documents.FromEnvelopeEventDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToDistributionGroupLinkProfile());
@@ -974,6 +980,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToRecipientBase());
+                config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeEventTypeEnumProfile());
+                config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeMessageTypeEnumProfile());
+                config.AddProfile(new ToDTO.Documents.ToEnvelopeEventDTOProfile());
             });
             log.Debug("Automapper initialization complete");
         }

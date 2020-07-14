@@ -887,6 +887,7 @@ namespace EM.Services.Controllers
             dto.BrokerId = SessionVars.BrokerID;
             dto.RootDirectory = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
             dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));
+            dto.ConfigCompanyName = ConfigurationManager.AppSettings["CompanyName"];
             dto.CompanyCount = _companyRepo.GetAccessCount(SessionVars.UserID);
             dto.RoleCount = _userRepo.GetRoleCount(dto.UserId);
             dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);
@@ -912,6 +913,7 @@ namespace EM.Services.Controllers
             dto.BrokerPartner = Mapper.Map<BrokerPartnerDTO>(_companyRepo.GetBrokerPartnerByCompanyId(SessionVars.CompanyID));
             dto.CertentSupport = _userRepo.IsUserSA(SessionVars.UserID);
             dto.ShowPIU = _companyRepo.IsPIUEnabled(SessionVars.CompanyID);
+            dto.ForeignExchangeRateEnabled = _companyRepo.IsForeignExchangeRateEnable(SessionVars.CompanyID);
             dto.EnableStatisticalVolatality = _companyRepo.EnabledStatisticalVolatality(SessionVars.CompanyID);
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }

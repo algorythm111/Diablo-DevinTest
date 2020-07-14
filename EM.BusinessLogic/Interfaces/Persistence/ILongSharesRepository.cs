@@ -29,7 +29,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteLot(int companyId, int lotId);
         ILotSaleSubmittedResult SubmitLotSale(
             LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
-        string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
         bool HasCashBalance(int companyId, int equityHolderId, params decimal[] exerciseId);
         ISaveResult CancelLongShareSaleOrderByParticipant(
@@ -45,5 +44,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum roleId, int equityHolderId);
         void CreateLongSharesEventError(int lotId, int eventId, int errorCode);
         List<decimal> CreateBeginProcessingEvents(decimal[] lotIds);
+        UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderId);
+        UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId);
+        UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId);
     }
 }

@@ -47,6 +47,7 @@
                     .delete()
                     .$promise;
             }
+
             getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/documentmanagement/packages", {
@@ -56,6 +57,18 @@
                         sort: sort
                     })
                     .query()
+                    .$promise;
+            }
+
+            releaseGrantEnvelopes(packageId: number, linkedAwards: ILinkedGrantSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releasegrants")
+                    .set(linkedAwards)
+                    .$promise;
+            }
+
+            releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseequityholders")
+                    .set(equityHolders)
                     .$promise;
             }
         }

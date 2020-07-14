@@ -1,6 +1,6 @@
-﻿using EM.Entities.Companies;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.Entities.Companies;
 using EM.Entities.Documents;
-using EM.Entities.Documents.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
@@ -31,7 +31,7 @@ namespace EM.Entities.CompanyContacts
         public virtual EMS_EQUITYHOLDER EquityHolder { get; set; }
         public virtual BS__LOOKUP_VALUE JobTitleLookupValue { get; set; }
         public virtual ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
-        public DocumentRecipientAuth DOCUMENTRECIPIENTAUTHID { get; internal set; }
+        public RecipientAuth RecipientAuthType { get; internal set; }
         public virtual ICollection<DocumentPackageRecipientCompanyContact> DocumentPackageRecipentCompanyContacts { get; set; }
     }
 }

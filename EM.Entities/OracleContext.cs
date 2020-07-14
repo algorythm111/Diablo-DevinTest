@@ -10,6 +10,8 @@ using EM.Entities.Communications;
 using EM.Entities.Communications.Configurations;
 using EM.Entities.Companies;
 using EM.Entities.Companies.Configurations;
+using EM.Entities.CompanyContacts;
+using EM.Entities.CompanyContacts.Configurations;
 using EM.Entities.Connectors;
 using EM.Entities.Connectors.Configurations;
 using EM.Entities.Documents;
@@ -70,8 +72,6 @@ using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
-using EM.Entities.CompanyContacts;
-using EM.Entities.CompanyContacts.Configurations;
 
 namespace EM.Entities
 {
@@ -372,6 +372,7 @@ namespace EM.Entities
         public DbSet<EMS_AWARDTYPE_TRNXTYPE> EMS_AWARDTYPE_TRNXTYPES { get; set; }
         public DbSet<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHODS { get; set; }
         public DbSet<EMS_RS_AWARD_CANCELLATION> EMS_RS_AWARD_CANCELLATIONS { get; set; }
+        public DbSet<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASES { get; set; }
         public DbSet<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
         public DbSet<EMS_ISO_DD> EMS_ISO_DD { get; set; }
         public DbSet<EMS_LOAN> EMS_LOANS { get; set; }
@@ -485,6 +486,7 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_DOCUMENT_CNTR> EMS_PARTICIPANT_DOCUMENT_CNTR { get; set; }
         public DbSet<EMS_EQUITYHOLDER_YTD_COMP> EMS_EQUITYHOLDER_YTD_COMP { get; set; }
         public DbSet<EMS_OPTIONEE_USER_CODES> EMS_OPTIONEE_USER_CODES { get; set; }
+        public DbSet<EMS_EQH_TAX_DISTRIBUTION> EMS_EQH_TAX_DISTRIBUTIONS { get; set; }
 
 
         // espp
@@ -694,6 +696,7 @@ namespace EM.Entities
         //document management
         public DbSet<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_DOCUMENT> DOCUMENT_ENVELOPE_DOCUMENTS { get; set; }
+        public DbSet<DOCUMENT_ENVELOPE_EVENT> DOCUMENT_ENVELOPE_EVENTS { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_RECIPIENT> DOCUMENT_ENVELOPE_RECIPIENTS { get; set; }
         public DbSet<DOCUMENT_PACKAGE> DOCUMENT_PACKAGES { get; set; }
         public DbSet<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
@@ -714,6 +717,9 @@ namespace EM.Entities
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
+
+            // Wrapper functions
+            modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
 
             // load function conventions
             modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());
@@ -1091,6 +1097,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_YTD_COMP_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTIONEE_USER_CODES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQH_TAX_DISTRIBUTION_Configuration());
 
 
             // espp
@@ -1297,10 +1304,14 @@ namespace EM.Entities
             //document management
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_DOCUMENT_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_EVENT_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_MESSAGE_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RCPT_LINK_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RECIPIENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RECIPIENT_Configuration());
+            modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PKG_RCPT_LINK_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
@@ -1319,12 +1330,15 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurity_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurityIssue_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSeedCapitalIssue_Configuration());
-            modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
-            modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_RCPT_LINK_Configuration());
 
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
+        }
+
+        public ISequence GetSequence(string sequenceName)
+        {
+            return new Sequence(this, sequenceName);
         }
     }
 }

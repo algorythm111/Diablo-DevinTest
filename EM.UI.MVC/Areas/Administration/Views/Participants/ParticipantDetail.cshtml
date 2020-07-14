@@ -57,6 +57,11 @@
                             ng-hide="headerCtrl.isNewParticipant">
                             <a href="" role="tab" ui-sref="Compensation" ui-sref-active="tab-title-active" data-target="#/Compensation">Compensation</a>
                         </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PIUTAXDISTRIBUTION') > -1"
+                            ng-class="headerCtrl.participantService.validationContext.piuTaxDistributionsForm|| !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'"
+                            ng-hide="headerCtrl.isNewParticipant">
+                            <a href="" role="tab" ui-sref="PiuTaxDistribution" ui-sref-active="tab-title-active" data-target="#/PiuTaxDistribution">PIU Tax Distribution</a>
+                        </li>
                     </ul>
 
                 </div>

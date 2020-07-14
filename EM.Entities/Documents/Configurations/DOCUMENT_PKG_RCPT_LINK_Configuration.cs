@@ -1,4 +1,4 @@
-﻿using EM.Entities.Documents.Enums;
+﻿using EM.BusinessLogic.Documents.Enums;
 using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Documents.Configurations
@@ -12,7 +12,7 @@ namespace EM.Entities.Documents.Configurations
             HasRequired(x => x.DocumentPackageRecipentDynamic)
                 .WithMany(x => x.DOCUMENT_PKG_RCPT_LINKS)
                 .HasForeignKey(x => x.DOCUMENTPACKAGERECIPIENTID);
-            Ignore(x => x.DocumentRecipientLinkType);
+            Ignore(x => x.RecipientLinkType);
             Property(x => x.DOCUMENTPACKAGERECIPIENTID).HasPrecision(38, 0);
             Property(x => x.DOCUMENTPKGRCPTLINKID).HasPrecision(38, 0);
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
@@ -20,57 +20,57 @@ namespace EM.Entities.Documents.Configurations
             Map<DocumentPackageRecipientLinkCompanyContact>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.CompanyContact).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.CompanyContact).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkDistributionGroup>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.DistributionGroup).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.DistributionGroup).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkEquityHolder>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.EquityHolder).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.EquityHolder).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkExercise>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.Exercise).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.Exercise).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkGrantPackageCode>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.GrantPackageCode).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.GrantPackageCode).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkPlan>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.Plan).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.Plan).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkRsAward>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.RsAward).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.RsAward).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkSecurity>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.Security).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.Security).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkSecurityIssue>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.SecurityIssue).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.SecurityIssue).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkSeedCapitalIssue>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.SeedCapitalIssue).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.SeedCapitalIssue).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkStockOption>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)DocumentRecipientLinkType.StockOption).HasColumnType("int");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.StockOption).HasColumnType("int");
             });
         }
     }

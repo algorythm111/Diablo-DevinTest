@@ -5,6 +5,7 @@ using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Companies.Validation;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
 
 namespace EM.BusinessLogic.Companies
@@ -89,9 +90,9 @@ namespace EM.BusinessLogic.Companies
 
         #endregion
 
-        public ValidationResult Validate()
+        public ValidationResult Validate(ICompanyValidationRepository repo)
         {
-            var validator = new CompanyValidator();
+            var validator = new CompanyValidator(repo);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

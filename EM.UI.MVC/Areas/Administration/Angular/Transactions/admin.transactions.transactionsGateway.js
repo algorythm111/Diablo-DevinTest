@@ -264,6 +264,12 @@
             return deletePromise;
         }
 
+        vm.deletePiuRepurchase = function(eventId) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pirepurchase/delete/:id', { id: eventId });
+            var deletePromise = apiResource.delete().$promise;
+            return deletePromise;
+        }
+
         vm.getPerfAward = function (grantId) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/:id', { id: grantId });
             var grantPromise = apiResource.query().$promise;
@@ -368,11 +374,6 @@
         vm.createSharesDepositRequest = function (lotIds) {
             var sharesDepositPromise = gatewaySvc.createResource('/em/api/transaction/longshares/sharesdeposit');
             return sharesDepositPromise.set(angular.toJson(lotIds)).$promise;
-        };
-
-        vm.ExportAllLongShares = function (responseAsByteArray) {
-            var resource = gatewaySvc.createResourceWithParams("/em/api/transaction/longshares/exportalllongshares", {}, null, false, responseAsByteArray);
-            return resource.set().$promise;
         };
 
         vm.createLot = function (equityHolderId, sourceId, sourceEvent) {

@@ -28,6 +28,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSUREVestWRel") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSUREVestWDef") return TransactionType.RSUREVestWDef;
                 if (code.Trim() == "LongSharesSale") return TransactionType.LongSharesSale;
+                if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
             }
             else
             {
@@ -49,6 +50,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSUREVestWDef;
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
+                if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
             }
             
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
@@ -80,6 +82,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREVestWRel) return "RSUREVestWRel";
                 if (code == TransactionType.RSUREVestWDef) return "RSUREVestWDef";
                 if (code == TransactionType.LongSharesSale) return "LongSharesSale";
+                if (code == TransactionType.PIURepurchase && oracleTable=="EMS_STOCK_REPURCHASE") return "PIU Repurchase";
             }
             else
             {
@@ -101,6 +104,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREVestWRel) return "RSU/ DSU - Vest w/Release after Retirement Eligibility Date";
                 if (code == TransactionType.RSUREVestWDef) return "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date";
                 if (code == TransactionType.LongSharesSale) return "Long Share Sales";
+                if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
             }
 
             throw new ArgumentException("Unsupported value for " + code);

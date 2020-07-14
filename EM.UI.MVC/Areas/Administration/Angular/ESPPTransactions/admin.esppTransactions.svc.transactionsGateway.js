@@ -10,12 +10,5 @@
             var resource = gatewaySvc.createResourceWithParams("/em/api/espp/transactionAmounts", { pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             return resource.query().$promise;
         }
-
-        me.ExportAllPartTransactions = function (responseAsByteArray) {
-            var resource = gatewaySvc
-                .createResourceWithParams("/em/api/espp/exportallparttransactions",
-                    { }, null, false, responseAsByteArray);
-            return resource.set().$promise;
-        }
     }
 })();

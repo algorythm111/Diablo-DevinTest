@@ -31,6 +31,7 @@
     <MSBuild Projects="%(ItemsToBuildForDiablo.Identity)" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform);OutDir=$(BUILD_BINARIESDIRECTORY)" />
 
     <CallTarget Targets="CopyBinariesForPartnerIntegration" />
+    <CallTarget Targets="CopyBinariesForSyncFusionQT" />
   </Target>
 
   <Target Name="SetVersionNumber">
@@ -61,6 +62,16 @@
           DestinationFolder="$(EMPartnerSharedBinDir)"
           OverwriteReadOnlyFiles="true" />
   </Target>
+
+  <Target Name="CopyBinariesForSyncFusionQT">
+    <ItemGroup>
+      <EMQTBinaries Include="$(BUILD_BINARIESDIRECTORY)\QTBinaries\**\*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(EMQTBinaries)"
+          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\QTBinaries\%(RecursiveDir)"
+          OverwriteReadOnlyFiles="true" />
+  </Target>
   
   <Target Name="TransformConfigs">
     <ItemGroup>      
@@ -68,7 +79,7 @@
     </ItemGroup>
     
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{CustomErrorsOn}" ReplacementText="$(CustomErrors)" />
-
+        
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{requireSSL}" ReplacementText="true" />
     
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{AssemblyVersion}" ReplacementText="$(AppVersion)" />

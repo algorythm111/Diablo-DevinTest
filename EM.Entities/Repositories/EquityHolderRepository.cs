@@ -31,6 +31,8 @@ using System.Data.Entity.Infrastructure;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.CompanyContacts;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -39,12 +41,15 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
+        private readonly IFeatureRepository _featureRepo;
 
-        public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository)
+        public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository,
+            IFeatureRepository featureRepo)
             : base(databaseContext)
         {
             _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
+            _featureRepo = featureRepo;
         }
 
         /// <summary>
@@ -376,116 +381,63 @@ namespace EM.Entities.Repositories
 
         public int? FindIdByQualifier(int companyId, EquityHolderQualifier qualifier)
         {
-            if (qualifier != null && !string.IsNullOrWhiteSpace(qualifier.ResidentialPostalCodeFirstFive) && !string.IsNullOrWhiteSpace(qualifier.TaxIdLastFour))
+            if (qualifier == null || string.IsNullOrWhiteSpace(qualifier.ResidentialPostalCodeFirstFive) || string.IsNullOrWhiteSpace(qualifier.TaxIdLastFour))
             {
-                var postalCode = qualifier.ResidentialPostalCodeFirstFive;
-                var taxId = qualifier.TaxIdLastFour;
-                if (postalCode.Length > 5)
-                {
-                    postalCode = postalCode.Substring(0, 5);
-                }
-                if (taxId.Length > 4)
-                {
-                    taxId = taxId.Substring(taxId.Length - 4);
-                }
-                var startDate = qualifier.DateOfBirth.Date;
-                var endDate = qualifier.DateOfBirth.AddDays(1).Date;
-                IEnumerable<decimal> matches;
-                if (qualifier.CaseInsensitive)
-                {
-                    taxId = taxId.ToUpper();
-                    //Raw SQL query need to decrypt the tax ID.  Added other clauses to reduce data returned
-                    matches = context.Database.SqlQuery<decimal>(@"select equityholderid
-                                                                     from ems_equityholder
-                                                                    where companyid = :companyId
-                                                                      and dateofbirth is not null
-                                                                      and taxid is not null
-                                                                      and upper(substr(decrypt(taxid), -4)) = :taxId
-                                                                      and dateofbirth >= :startDate
-                                                                      and dateofbirth < :enddate",
-                            companyId, taxId, startDate, endDate)
-                        .AsEnumerable();
-                    if (matches.Any())
-                    {
-                        postalCode = postalCode.ToUpper();
-
-                        //Until we upgrade to a version of Oracle that supports "APPLY" we need to do the group by in memory.
-                        //First we get all the location entries for the all equity holders that have a least one location entry
-                        //matching our criteria...
-                        var locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(x => x.EMS_EQUITYHOLDER != null
-                                && x.EMS_EQUITYHOLDER.COMPANYID == companyId
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH != null
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value >= startDate
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value < endDate
-                                && x.ASOFDATE <= qualifier.AsOfDate
-                                && x.LOCATIONTYPECODE != null
-                                && x.LOCATIONTYPECODE.Trim().ToUpper() == "R"
-                                && x.POSTALCODE != null
-                                && x.POSTALCODE.ToUpper().StartsWith(postalCode))
-                            .Join(context.EMS_EQUITYHOLDER_LOCATIONS,
-                                subset => subset.EQUITYHOLDERID,
-                                location => location.EQUITYHOLDERID,
-                                (subset, location) => new { location.EQUITYHOLDERID, location.POSTALCODE, location.ASOFDATE })
-                            .ToList();
-
-                        //Next we filter out all but the last record for each equity holder...
-                        var matchingLocations = locations.GroupBy(x => x.EQUITYHOLDERID)
-                            .Select(g => g.OrderByDescending(x => x.ASOFDATE).First())
-                            .Where(x => x.POSTALCODE.ToUpper().StartsWith(postalCode))
-                            .Select(x => x.EQUITYHOLDERID);
-
-                        //Finally we cross reference the remainder with the results of the above equity holders
-                        //matching our tax ID criteria.
-                        matches = matchingLocations.Intersect(matches);
-                    }
-                }
-                else
-                {
-                    //Queries (and concept) are the same as above but with some of the ToUpper methods removed to make them case sensitive
-                    matches = context.Database.SqlQuery<decimal>(@"select equityholderid
-                                                                     from ems_equityholder
-                                                                    where companyid = :companyId
-                                                                      and dateofbirth is not null
-                                                                      and taxid is not null
-                                                                      and substr(decrypt(taxid), -4) = :taxId
-                                                                      and dateofbirth >= :startDate
-                                                                      and dateofbirth < :enddate",
-                            companyId, taxId, startDate, endDate)
-                        .AsEnumerable();
-                    if (matches.Any())
-                    {
-                        var locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(x => x.EMS_EQUITYHOLDER != null
-                                && x.EMS_EQUITYHOLDER.COMPANYID == companyId
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH != null
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value >= startDate
-                                && x.EMS_EQUITYHOLDER.DATEOFBIRTH.Value < endDate
-                                && x.ASOFDATE <= qualifier.AsOfDate
-                                && x.LOCATIONTYPECODE != null
-                                && x.LOCATIONTYPECODE.Trim().ToUpper() == "R"
-                                && x.POSTALCODE != null
-                                && x.POSTALCODE.StartsWith(postalCode))
-                            .Join(context.EMS_EQUITYHOLDER_LOCATIONS,
-                                subset => subset.EQUITYHOLDERID,
-                                location => location.EQUITYHOLDERID,
-                                (subset, location) => new { location.EQUITYHOLDERID, location.POSTALCODE, location.ASOFDATE })
-                            .ToList();
-                        var matchingLocations = locations.GroupBy(x => x.EQUITYHOLDERID)
-                            .Select(g => g.OrderByDescending(x => x.ASOFDATE).First())
-                            .Where(x => x.POSTALCODE.StartsWith(postalCode))
-                            .Select(x => x.EQUITYHOLDERID);
-                        matches = matchingLocations.Intersect(matches);
-                    }
-                }
-                var count = matches.Count();
-                if (count == 1)
-                {
-                    return matches.First().ToInt();
-                }
-                if (count > 1)
-                {
-                    Log.Warn($"Equity holder qualifier collision (Colliding IDs: {string.Join(",", matches.Select(x => x.ToString()))}, Qualifier: {JsonConvert.SerializeObject(qualifier)})");
-                }
+                return null;
             }
+
+            var postalCode = qualifier.CaseInsensitive ? qualifier.ResidentialPostalCodeFirstFive.ToUpper() : qualifier.ResidentialPostalCodeFirstFive;
+            var taxId = qualifier.CaseInsensitive ? qualifier.TaxIdLastFour.ToUpper() : qualifier.TaxIdLastFour;
+            if (postalCode.Length > 5)
+            {
+                postalCode = postalCode.Substring(0, 5);
+            }
+            if (taxId.Length > 4)
+            {
+                taxId = taxId.Substring(taxId.Length - 4);
+            }
+            // accounting for rogue time in the timestamp
+            var startDate = qualifier.DateOfBirth.Date;
+            var endDate = qualifier.DateOfBirth.AddDays(1).Date;
+
+            // Raw sql is required because EF does not support table decrypt
+            string taxIdFilter = qualifier.CaseInsensitive ? "UPPER(SUBSTR(DECRYPT(e.taxid), -4))" : "SUBSTR(DECRYPT(e.taxid), -4)";
+            decimal[] matchingEqHolderIds = context.Database.SqlQuery<EquityHolderPostalCode>($@"
+                    SELECT x.EquityHolderId, x.PostalCode
+                    FROM (
+                      SELECT
+                        e.equityholderid,
+                        l.postalcode,
+                        ROW_NUMBER() OVER (PARTITION BY l.equityholderid ORDER BY l.asofdate DESC) dateRank
+                      FROM ems_equityholder e
+                      INNER JOIN ems_equityholder_location l ON
+                          l.equityholderid = e.equityholderid
+                      WHERE e.companyid = :companyId
+                        AND e.dateofbirth IS NOT NULL
+                        AND e.taxid IS NOT NULL
+                        AND {taxIdFilter} = :taxId
+                        AND e.dateofbirth >= :startdate
+                        AND e.dateofbirth < :enddate
+                        AND l.locationtypecode = 'R'
+                        AND l.asofdate <= :asOfDate
+                    ) x
+                    WHERE x.dateRank = 1 AND x.postalcode IS NOT NULL", companyId, taxId, startDate, endDate, qualifier.AsOfDate)
+                .ToArray()          // materialize collection of matching equity holders and their most recent res postal codes
+                .Where(x => !string.IsNullOrEmpty(x.PostalCode) &&
+                    (qualifier.CaseInsensitive ? x.PostalCode.ToUpper() : x.PostalCode).StartsWith(postalCode))
+                .Select(x => x.EquityHolderId)
+                .ToArray();
+
+            var count = matchingEqHolderIds.Count();
+            if (count == 1)
+            {
+                return matchingEqHolderIds.First().ToInt();
+            }
+            if (count > 1)
+            {
+                Log.Error($"Equity holder qualifier collision (Colliding IDs: {string.Join(",", matchingEqHolderIds.Select(x => x.ToString()))})");
+            }
+
             return null;
         }
 
@@ -7814,6 +7766,191 @@ namespace EM.Entities.Repositories
                 .OrderByDescending(l => l.ASOFDATE)
                 .Select(l => l.CELLPHONE)
                 .FirstOrDefault();
+        }
+
+        public List<TaxDistributionEntry> GetTaxDistributions(int equityHolderId, int companyId)
+        {
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                return new List<TaxDistributionEntry>();
+            }
+
+            IQueryable<EMS_EQH_TAX_DISTRIBUTION> qEntities = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .OrderBy(d => d.DISTRIBUTIONDATE)
+                .ThenBy(d => d.LASTMODDATETIME);
+
+            var entities = qEntities
+                .Select(d => new TaxDistributionEntry()
+                {
+                    Id = d.ID,
+                    DistributionAmount = d.DISTRIBUTIONAMOUNT,
+                    DistributionDate = d.DISTRIBUTIONDATE
+                })
+                .ToList();
+
+            return entities;
+        }
+
+        public ISaveResult CreateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry newTaxDist, int userId)
+        {
+            var saveResult = new SaveResult();
+
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                saveResult.AddError("Profit interest features are not enabled");
+                return saveResult;
+            }
+
+            // Validation
+            bool duplicateDist = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => d.DISTRIBUTIONAMOUNT == newTaxDist.DistributionAmount)
+                .Where(d => d.DISTRIBUTIONDATE == newTaxDist.DistributionDate)
+                .Any();
+
+            if (duplicateDist)
+            {
+                saveResult.Errors.Add("A distribution with this date and amount already exists");
+                return saveResult;
+            }
+
+            try
+            {
+                // Generate a new PK
+                ISequence seq = context.GetSequence("SEQ_EMS_EQH_TAX_DIST");
+                decimal primaryKey = seq.GetNextVal();
+
+                // Populate a new entity
+                EMS_EQH_TAX_DISTRIBUTION newTaxDistEntity = new EMS_EQH_TAX_DISTRIBUTION()
+                {
+                    ID = primaryKey,
+                    DISTRIBUTIONAMOUNT = newTaxDist.DistributionAmount,
+                    DISTRIBUTIONDATE = newTaxDist.DistributionDate,
+                    EQUITYHOLDERID = equityHolderId,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId
+                };
+
+                // Save
+                context.EMS_EQH_TAX_DISTRIBUTIONS.Add(newTaxDistEntity);
+                context.SaveChanges();
+
+                saveResult.CreatedIds.Add(primaryKey.ToInt());
+                saveResult.RecordsChanged = 1;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to save new tax distribution for equity holder {equityHolderId}", ex);
+                saveResult.Errors.Add("Database error during save operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
+        }
+
+        public ISaveResult UpdateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry updatedTaxDist, int userID)
+        {
+            var saveResult = new SaveResult();
+
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                saveResult.AddError("Profit interest features are not enabled");
+                return saveResult;
+            }
+
+            // Validation
+            bool duplicateDist = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => d.DISTRIBUTIONAMOUNT == updatedTaxDist.DistributionAmount)
+                .Where(d => d.DISTRIBUTIONDATE == updatedTaxDist.DistributionDate)
+                .Where(d => d.ID != updatedTaxDist.Id)
+                .Any();
+
+            if (duplicateDist)
+            {
+                saveResult.Errors.Add("A distribution with this date and amount already exists");
+                return saveResult;
+            }
+
+            EMS_EQH_TAX_DISTRIBUTION targetEntity = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => d.ID == updatedTaxDist.Id)
+                .SingleOrDefault();
+
+            if (targetEntity == null)
+            {
+                saveResult.AddError("Tax distribution record no longer exists");
+                return saveResult;
+            }
+
+            try
+            {
+                // Update the entity
+                targetEntity.DISTRIBUTIONDATE = updatedTaxDist.DistributionDate;
+                targetEntity.DISTRIBUTIONAMOUNT = updatedTaxDist.DistributionAmount;
+                targetEntity.LASTMODDATETIME = DateTime.Now;
+                targetEntity.LASTMODUSERID = userID;
+
+                context.SaveChanges();
+                saveResult.RecordsChanged = 1;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to update tax distribution for equity holder {equityHolderId}", ex);
+                saveResult.Errors.Add("Database error during save operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
+        }
+
+        public ISaveResult DeleteTaxDistributions(int equityHolderId, int companyId, ICollection<decimal> distributionsIds)
+        {
+            var saveResult = new SaveResult();
+
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                saveResult.AddError("Profit interest features are not enabled");
+                return saveResult;
+            }
+
+            List<EMS_EQH_TAX_DISTRIBUTION> distributionsToDelete = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .AsExpandable()
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => distributionsIds.Contains(d.ID))
+                .ToList();
+
+            try
+            {
+                context.EMS_EQH_TAX_DISTRIBUTIONS.RemoveRange(distributionsToDelete);
+                context.SaveChanges();
+
+                saveResult.RecordsChanged = distributionsToDelete.Count;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to delete tax distributions for equity holder {equityHolderId}", ex);
+                saveResult.Errors.Add("Database error during delete operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
         }
     }
 }

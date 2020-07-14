@@ -16,6 +16,7 @@ namespace EM.DTO.Users
         public int ProxyEquityholderId { get; set; }
         public string Suid { get; set; }
         public BasicCompanyDTO Company { get; set; }
+        public string ConfigCompanyName { get; set; }
         public int CompanyCount { get; set; } // how many companies the user has access to
         public int RoleCount { get; set; } // how many roles the user has access to
         public string RootDirectory { get; set; }
@@ -36,5 +37,6 @@ namespace EM.DTO.Users
         public bool EnableAuditUI { get; set; }
         public bool ShowPIU { get; set; }
         public bool EnableStatisticalVolatality { get; set; }
+        public bool ForeignExchangeRateEnabled { get; set; }
     }
 }

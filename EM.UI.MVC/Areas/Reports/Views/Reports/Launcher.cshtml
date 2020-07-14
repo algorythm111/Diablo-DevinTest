@@ -2,7 +2,7 @@
 @using EM.UI.MVC.Helpers
 @{
     Layout = null;
-    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"].ToLower() : "";
 }
 <!DOCTYPE html>
 <html>
@@ -11,8 +11,8 @@
     <meta charset="utf-8" />
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
     <style type="text/css">
         .report-table {
             font-size: 10px;
@@ -165,6 +165,51 @@
             left: 50%;
             transform: translate(-50%, -50%);
         }
+
+        .btn-primary,
+        .btn-primary:focus,
+        .btn-primary:visited {
+            color: #fff;
+            background-color: #FF7130 !important;
+            border-color: #ff6017 !important;
+        }
+        .btn-primary:hover, .btn-primary:active {
+            color: #fff;
+            background-color: #fc4f00 !important;
+            border-color: #d84400 !important;
+        }
+
+        .btn-primary.baml,
+        .btn-primary.baml:focus,
+        .btn-primary.baml:visited {
+            background-color: #012169 !important;
+            border-color: #012169 !important;
+        }
+        .btn-primary.baml:hover, .btn-primary.baml:active {
+            background-color: rgba(1, 33, 105, 0.8) !important;
+            border-color: rgba(1, 33, 105, 0.8) !important;
+        }
+
+        .btn-primary.tda {
+            background-color: #087900 !important;
+            border-color: #FFFFFF !important;
+            color: #FFFFFF !important;
+            box-shadow: none !important;
+            outline: none !important;
+            transition: 0.2s ease; 
+        }
+
+        .btn-primary.tda:hover {
+            background-color: #0A8F00 !important;
+            border-color: #FFFFFF !important;
+            color: #FFFFFF !important;
+        }
+
+        .btn-primary.tda:active, .btn-primary.tda:focus {
+            background-color: #076600 !important;
+            border-color: #FFFFFF !important;
+            color: #FFFFFF !important; 
+        }     
     </style>
 </head>
 <body>
@@ -175,6 +220,8 @@
                 Loading<BR />
                 &nbsp;
             </div>
+            <button type="button" class="btn btn-primary @BrandingHelper.GetBrandClass(companyName)" id="cancel_report" onclick="cancelReport()">Cancel Report Request</button>
+            <div id="closemsg"></div>
         </div>
     </div>
 
@@ -182,6 +229,7 @@
         var listnerUrl = "";
         var reportformat = "html";
         var runTime = [];
+        var reportUrl;
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
             var protocol = location.protocol;
             var host = location.host;
@@ -321,7 +369,7 @@
         }
 
         function listenReport(url, reportFormat, strRunTime) {
-
+            reportUrl = setCancelUrl(url);
             var lFlag = true;
             reportformat = reportFormat;
 
@@ -367,10 +415,15 @@
                         var tm = {};
                         tm[htmlStr] = new Date().toLocaleString()
                         runTime.push(tm);
-
-                        listenReport(url, reportformat);
+                        
                         var div = w.document.getElementById("processmsg");
                         div.innerHTML = htmlStr;
+                        if (htmlStr == "Canceled Report Request.") {
+                            closeAfterCancel();
+                        }
+                        else {          
+                            listenReport(url, reportformat);                           
+                        }
 
                     } catch (e) {
 
@@ -483,22 +536,24 @@
                                     if (resl != null)
                                         var resStr = resl.JobStatus;
                                 }
-
                                 var div = w.document.getElementById("processmsg");
-
-                                resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;
-
+                                resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;    
                                 div.innerHTML = resStr;
+
+                                if (resStr == "Canceled Report Request.")
+                                    closeAfterCancel();
+                                    
                                 //debugger
                                 var tm = {};
                                 tm[resStr] = new Date().toLocaleString();
                                 runTime.push(tm);
 
                                 if (resStr != null &&
-                                    resStr.toLowerCase() != "This report has no data." &&
-                                    resStr.toLowerCase() != "Failed to process." &&
-                                    resStr.toLowerCase() != "Completed with errors." &&
-                                    resStr.toLowerCase() != "This report has no data.") {
+                                    resStr != "This report has no data." &&
+                                    resStr != "Failed to process." &&
+                                    resStr != "Completed with errors." &&
+                                    resStr != "Canceled Report Request." &&
+                                    resStr != "This report has no data.") {
                                     listenReport(url, reportformat);
                                 } 
 
@@ -551,6 +606,40 @@
             return date.getMonth() + 1 + "/" + date.getDate() + "/" + date.getFullYear() + " " + strTime;
         }
 
+        function closeAfterCancel() {
+            var div = window.document.getElementById("closemsg");
+            var count = 5;
+            var timer = setInterval(function () { handleTimer(count); }, 1000);
+
+            function endCountdown() {
+                window.close();
+            }
+
+            function handleTimer() {
+                if(count === 0) {
+                    clearInterval(timer);
+                    endCountdown();
+                } else {
+                    div.innerHTML = "Window Will Close In " + count + (count == 1 ? " Second" : " Seconds");
+                    count--;
+                }
+            }     
+        }
+
+        function cancelReport() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", reportUrl, true);
+            xhr.send();
+        }
+
+        function setCancelUrl(url) {
+            var res = url.split("/");
+            var batchID = res[res.length-2];        
+            var protocol = location.protocol;
+            var host = location.host;
+            return  protocol + "//" + host + "/em/Reports/Standard/Cancel/" + batchID;
+        }
+       
 
     </script>
 </body>

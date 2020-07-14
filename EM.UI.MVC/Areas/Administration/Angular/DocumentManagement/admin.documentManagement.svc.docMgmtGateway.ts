@@ -1,6 +1,13 @@
 ﻿namespace admin.documentManagement {
     export interface IDocumentManagementGateway {
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        updatePackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        getPackageTemplate: (packageId: number) => ng.IPromise<any>;
+        getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
+        getLinkedPlans: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrants: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
+        getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
@@ -20,6 +27,42 @@
                 return postPromise;
             }
 
+            public updatePackage(packageId, docPackage) {
+                var apiResource = this.gatewaySvc.createPutWithMultipleFiles('/em/api/documentmanagement/packages');
+                var postPromise = apiResource.set(docPackage).$promise;
+                return postPromise;
+            }
+
+            public getPackageTemplate(packageId) {
+                var getPackageTemplateResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/template");
+                return getPackageTemplateResource.query().$promise;
+            }
+
+            public getLinkedEquityHolders(packageId) {
+                var getLinkedEquityHoldersResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedEquityHolders");
+                return getLinkedEquityHoldersResource.query().$promise;
+            }
+
+            public getLinkedPlans(packageId) {
+                var getLinkedPlansResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedPlans");
+                return getLinkedPlansResource.query().$promise;
+            }
+
+            public getLinkedGrants(packageId) {
+                var getLinkedGrantsResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrants");
+                return getLinkedGrantsResource.query().$promise;
+            }
+
+            public getLinkedGrantPackageCodes(packageId) {
+                var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrantPackageCodes");
+                return getLinkedGrantPackageCodesResource.query().$promise;
+            }
+
+            public getLinkedDistributionGroup(packageId) {
+                var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedDistributionGroup");
+                return getLinkedGrantPackageCodesResource.query().$promise;
+            }
+
             public getParticipantListPromise(pageSize, pageNum, asOfDate, filters) {
                 var parsedDate = asOfDate.toJSON().slice(0, 10);
                 var participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
@@ -36,7 +79,7 @@
                 return getOptionsResource.query().$promise;
             }
 
-            public getDocumentOptionDefaults = function () {
+            public getDocumentOptionDefaults() {
                 var getDocumentOptionDefaults = this.gatewaySvc.createResourceWithParams("/EM/api/documents/options", null, false);
                 return getDocumentOptionDefaults.query().$promise;
             }
