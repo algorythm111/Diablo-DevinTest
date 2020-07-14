@@ -24,6 +24,7 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.RECIPIENTINDEX).HasPrecision(38, 0);
             Property(x => x.SIGNORDER).HasPrecision(38, 0);
             Property(x => x.SMSPHONE).IsUnicode(false).HasMaxLength(50);
+            Property(x => x.VENDORURL).IsUnicode(false).HasMaxLength(1000);
         }
     }
 }

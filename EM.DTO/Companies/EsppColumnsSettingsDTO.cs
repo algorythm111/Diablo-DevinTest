@@ -22,15 +22,16 @@ namespace EM.DTO.Companies
         public bool EMAction { get; set; }
 
         //Purchase History
-        public bool PHPurchaseNumber { get; set; }
+
         public bool PHOfferingPeriod { get; set; }
         public bool PHPurchaseDate { get; set; }
-        public bool PHContribution { get; set; }
+        public bool PHContributionsUsed { get; set; }
         public bool PHSharesPurchased { get; set; }
         public bool PHPurchasePrice { get; set; }
         public bool PHAvailableShares { get; set; }
         public bool PHSoldDisposite { get; set; }
         public bool PHEstimatedValue { get; set; }
+        public bool PHTotal { get; set; }
 
         //Holdings
         public bool HDAcquiredDate { get; set; }

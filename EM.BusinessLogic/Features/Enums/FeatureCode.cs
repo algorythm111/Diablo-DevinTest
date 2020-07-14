@@ -7,6 +7,7 @@
         Onboarding,
         DocumentManagement,
         UniversalTransactionInterface,
-        ProfitInterestUnits
+        ProfitInterestUnits,
+        EnableForeignExchangeRate
     }
 }

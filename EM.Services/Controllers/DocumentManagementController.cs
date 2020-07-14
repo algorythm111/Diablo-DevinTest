@@ -21,6 +21,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using NHibernate.Mapping;
 using EM.Identity;
+using System.Threading.Tasks;
 
 namespace EM.Services.Controllers
 {
@@ -121,6 +122,32 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
 
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrantPackageCodes")]
+        [ResponseType(typeof(MetaData<List<GrantPackageCodeLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrantPackageCodes(int id)
+        {
+            List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedDistributionGroup")]
+        [ResponseType(typeof(MetaData<DTO.Lookup.LookupValueDTO>))]
+        public HttpResponseMessage GetPackageLinkedDistributionGroup(int id)
+        {
+            DTO.Lookup.LookupValueDTO dto = _documentManagementService.GetPackageLinkedDistributionGroup(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrants")]
+        [ResponseType(typeof(MetaData<List<GrantDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrants(int id)
+        {
+            List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
 
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
@@ -155,18 +182,18 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseequityholders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        public HttpResponseMessage ReleaseEquityholders(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
+        public async Task<HttpResponseMessage> ReleaseEquityholders(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
         {
-            ISaveResult saveResult = _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
+            ISaveResult saveResult = await _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
             return Request.CreateResponse(saveResult);
         }
 
         [HttpPost]
         [Route("packages/{id:int}/releasegrants")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public HttpResponseMessage ReleaseGrants(int id, List<LinkedAwardDTO> linkedAwards)
+        public async Task<HttpResponseMessage> ReleaseGrants(int id, List<LinkedAwardDTO> linkedAwards)
         {
-            ISaveResult saveResult = _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
+            ISaveResult saveResult = await _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
             return Request.CreateResponse(saveResult);
         }
 

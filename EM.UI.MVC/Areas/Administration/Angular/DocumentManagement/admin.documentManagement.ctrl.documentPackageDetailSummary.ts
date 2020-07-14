@@ -285,15 +285,7 @@
                 }
                 this.vm.linkedEquityHolder.spinnerstatus.active = true;
                 this.documentPackageService.releaseEquityHolderEnvelopes(this.vm.package.id, this.vm.linkedEquityHolder.selectedrows)
-                    .then(r => {
-                        this.vm.callingLinkedEquityHolderDataPagerCallback();
-                        r.messages.forEach(m => {
-                            this.alertService.addNewAlert({
-                                message: m,
-                                type: "success",
-                            });
-                        })
-                    })
+                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedEquityHolderDataPagerCallback))
                     .catch(() => {
                         this.vm.linkedEquityHolder.spinnerstatus.active = false;
                         this.alertService.addNewAlert({
@@ -374,15 +366,7 @@
 
                 this.vm.linkedGrants.spinnerstatus.active = true;
                 this.documentPackageService.releaseGrantEnvelopes(this.vm.package.id, this.vm.linkedGrants.selectedrows)
-                    .then(r => {
-                        this.vm.callingLinkedGrantDataPagerCallback();
-                        r.messages.forEach(m => {
-                            this.alertService.addNewAlert({
-                                message: m,
-                                type: "success",
-                            });
-                        })
-                    })
+                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedGrantDataPagerCallback))
                     .catch(() => {
                         this.vm.linkedGrants.spinnerstatus.active = false;
                         this.alertService.addNewAlert({
@@ -394,6 +378,28 @@
 
             private callingLinkedGrantDataPager(fn: () => void) {
                 this.vm.callingLinkedGrantDataPagerCallback = fn;
+            }
+
+            private handleReleaseCallback(result: ISaveResult, fn: () => void): void {
+                fn();
+                result.messages.forEach(m => {
+                    this.alertService.addNewAlert({
+                        message: m,
+                        type: "success",
+                    });
+                })
+                result.warnings.forEach(m => {
+                    this.alertService.addNewAlert({
+                        message: m,
+                        type: "warning",
+                    });
+                });
+                this.vm.loading = true;
+                this.documentPackageService.getPackageSummary(this.vm.package.id)
+                    .then(p => {
+                        this.vm.package = p.data;
+                    })
+                    .finally(() => this.vm.loading = false);
             }
         }
     })();
