@@ -394,6 +394,12 @@
                         type: "warning",
                     });
                 });
+                this.vm.loading = true;
+                this.documentPackageService.getPackageSummary(this.vm.package.id)
+                    .then(p => {
+                        this.vm.package = p.data;
+                    })
+                    .finally(() => this.vm.loading = false);
             }
         }
     })();

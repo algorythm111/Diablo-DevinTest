@@ -22,6 +22,7 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public string ExternalId { get; set; }
         public int SignOrder { get; set; }
         public int EnvelopeId { get; set; }
+        public string VendorUrl { get; set; }
 
         // Properties for relating an envelope recipient back to 
         // the source for the recipient
