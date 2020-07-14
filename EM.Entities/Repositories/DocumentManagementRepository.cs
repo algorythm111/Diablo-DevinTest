@@ -850,22 +850,23 @@ namespace EM.Entities.Repositories
                         .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID == envelopeId),
                     r => r.DOCUMENTENVELOPERECIPIENTID,
                     l => l.DOCUMENTENVELOPERECIPIENTID,
-                    (r, l) => new { recipient = r, l.ENTITYLINKID, l.DOCUMENTPACKAGERECIPIENTID, l.RecipientLinkType });
+                    (r, l) => new { recipient = r, link = l })
+                .AsEnumerable();
             foreach (var entity in entities)
             {
                 yield return new EnvelopeRecipient()
                 {
                     Email = entity.recipient.EMAIL,
-                    EntityId = entity.ENTITYLINKID.ToInt(),
+                    EntityId = entity.link?.ENTITYLINKID.ToInt(),
                     EnvelopeId = entity.recipient.DOCUMENTENVELOPEID.ToInt(),
                     ExternalId = entity.recipient.EXTERNALID,
                     FirstName = entity.recipient.FIRSTNAME,
                     Id = entity.recipient.DOCUMENTENVELOPERECIPIENTID.ToInt(),
                     LastName = entity.recipient.LASTNAME,
-                    PackageRecipientId = entity.DOCUMENTPACKAGERECIPIENTID.ToInt(),
+                    PackageRecipientId = entity.link?.DOCUMENTPACKAGERECIPIENTID.ToInt(),
                     RecipientAuth = entity.recipient.RecipientAuth,
                     RecipientIndex = entity.recipient.RECIPIENTINDEX.ToInt(),
-                    RecipientLinkType = entity.RecipientLinkType,
+                    RecipientLinkType = entity.link?.RecipientLinkType,
                     RecipientRole = entity.recipient.RecipientRole,
                     RecipientStatus = entity.recipient.RecipientStatus,
                     RecipientType = entity.recipient.RecipientType,
@@ -877,8 +878,10 @@ namespace EM.Entities.Repositories
 
         public IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId)
         {
-            var entities = context.DOCUMENT_ENVELOPE_DOCUMENTS.Where(x => x.DOCUMENTENVELOPEID == envelopeId
-                && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            var entities = context.DOCUMENT_ENVELOPE_DOCUMENTS
+                .Where(x => x.DOCUMENTENVELOPEID == envelopeId
+                    && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .AsEnumerable();
             foreach (var entity in entities)
             {
                 yield return new EnvelopeDocument()
@@ -1355,7 +1358,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public decimal CloneParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null)
+        public decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null)
         {
             var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
             var id = context.GetSequence("seq_ems_participant_docs").GetNextVal();
@@ -1368,7 +1371,7 @@ namespace EM.Entities.Repositories
                 ASOFDATE = existing.ASOFDATE,
                 CATEGORYID = existing.CATEGORYID,
                 COMPANYID = existing.COMPANYID,
-                CONTENTTYPE = contentType,
+                CONTENTTYPE = contentType ?? existing.CONTENTTYPE,
                 DELETEDFLAG = existing.DELETEDFLAG,
                 DESCR = existing.DESCR,
                 DOCID = id,
@@ -1376,7 +1379,7 @@ namespace EM.Entities.Repositories
                 DOCTITLE = existing.DOCTITLE,
                 EXTSVC_EXTID = existing.EXTSVC_EXTID,
                 EXTSVC_VENDOR_SERVICE_ID = existing.EXTSVC_VENDOR_SERVICE_ID,
-                FILENAME = existing.FILENAME,
+                FILENAME = fileName ?? existing.FILENAME,
                 FILESIZE = length,
                 ISRESTRICTED = existing.ISRESTRICTED,
                 LASTMODDATETIME = DateTime.Now,
@@ -1398,12 +1401,13 @@ namespace EM.Entities.Repositories
             return id;
         }
 
-        public void UpdateParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null)
+        public void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null)
         {
             var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
             var length = documentData?.Length ?? 0;
             length = length < 0 ? 0 : length;
-            existing.CONTENTTYPE = contentType;
+            existing.CONTENTTYPE = contentType ?? existing.CONTENTTYPE;
+            existing.FILENAME = fileName ?? existing.FILENAME;
             existing.FILESIZE = length;
             existing.LASTMODDATETIME = DateTime.Now;
             existing.LASTMODUSERID = userId;
@@ -1418,6 +1422,16 @@ namespace EM.Entities.Repositories
                 context.EMS_PARTICIPANT_DOCUMENT_FILES.Add(existingFile);
             }
             existingFile.DOCUMENT = documentData;
+        }
+
+        public void UpdateEnvelopeDocument(EnvelopeDocument envelopeDocument, decimal companyId)
+        {
+            if (envelopeDocument == null) throw new ArgumentNullException(nameof(envelopeDocument));
+            var existing = context.DOCUMENT_ENVELOPE_DOCUMENTS.Single(x => x.DOCUMENTENVELOPEDOCUMENTID == envelopeDocument.Id
+                && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            existing.CERTIFICATEDOCID = envelopeDocument.CertificateDocId;
+            existing.EXTERNALID = envelopeDocument.ExternalId;
+            existing.SIGNEDDOCID = envelopeDocument.SignedDocId;
         }
         #endregion
 

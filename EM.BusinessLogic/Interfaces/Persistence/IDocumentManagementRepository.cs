@@ -90,7 +90,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<Document> GetDocuments(int companyId, int packageId);
         bool PlanLinkExists(int companyId);
         bool GrantPackageLinkExists(int companyId);
-        decimal CloneParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null);
-        void UpdateParticipantDocument(decimal docId, decimal companyId, string contentType, byte[] documentData, decimal? userId = null);
+        decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
+        void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
+        void UpdateEnvelopeDocument(EnvelopeDocument envelopeDocument, decimal companyId);
     }
 }
