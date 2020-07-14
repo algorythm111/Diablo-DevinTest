@@ -86,16 +86,18 @@
         public bool CDTotal { get; set; }
 
         //SAFE Columns
+        public bool SFAction { get; set; }
         public bool SFId { get; set; }
         public bool SFIssueDate { get; set; }
         public bool SFPrincipal { get; set; }
         public bool SFConversionPrice { get; set; }
-        public bool SFDiscountPercent { get; set; }
+        public bool SFDiscount { get; set; }
         public bool SFDiscountPrice { get; set; }
         public bool SFEstimatedConversionShares { get; set; }
         public bool SFConversionSecurity { get; set; }
         public bool SFConverted { get; set; }
         public bool SFConversionDate { get; set; }
+        public bool SFTotal { get; set; }
         
         //Performance Options Columns
         public bool POGrantNumber { get; set; }
