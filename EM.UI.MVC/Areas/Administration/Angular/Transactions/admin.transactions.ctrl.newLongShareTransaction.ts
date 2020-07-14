@@ -1,5 +1,7 @@
-﻿import IController = angular.IController;
+﻿import IAngularEvent = angular.IAngularEvent;
+import IController = angular.IController;
 import IControllerConstructor = angular.IControllerConstructor;
+import IFormController = angular.IFormController;
 import ILocalStorageService = angular.local.storage.ILocalStorageService;
 import IPromise = angular.IPromise;
 import IQProvider = angular.IQProvider;
@@ -27,24 +29,31 @@ interface Participant {
 
 interface LsTransaction {
     equityHolderId?: number;
+    saleDate?: Date | string;
+    salePrice?: number;
+    selectedLot?: LongShareLot;
+    selectedLotId?: number;
+    selectedParticipant?: Participant;
+    sharesSold?: number | string;
 }
 
-interface ListPageSpinnerStatus {
-    active: boolean;
+interface IScope extends angular.IScope {
+    newLongShareTransactionForm: IFormController;
 }
 
 class NewLongShareTransactionController {
-    private readonly $localStorage: LocalStorageService;
-    private readonly $q: IQService;
-    private readonly $state: IStateService;
-    private readonly $timeout: ITimeoutService;
+    //private readonly $localStorage: LocalStorageService;
+    //private readonly $q: IQService;
+    //private readonly $scope: IScope;
+    //private readonly $state: IStateService;
+    //private readonly $timeout: ITimeoutService;
     private readonly transactionService: TransactionService;
-    private readonly validationService: ValidationService;
+    //private readonly validationService: ValidationService;
 
-    public readonly lotsListSpinnerStatus: ListPageSpinnerStatus;
-    public readonly lotsTableColumnDefs: ListPageColumnDef[];
+    private lastSearchedName: string;
+
     public readonly lotTableName = "Long Share Lots";
-    public readonly selectedLots: LongShareLot[] = [];
+    public readonly transaction: LsTransaction;
 
     public isLoadingLots: boolean;
     public isLoadingParticipantInfo: boolean;
@@ -55,59 +64,71 @@ class NewLongShareTransactionController {
     public participantSearchEnabled: boolean;
     public participantSearchHasFocus: boolean;
     public participantSearchName: string;
-    public totalAvailableLots: number;
+    public selectedLotId: string;
 
-    private lastSearchedName: string;
+    public static readonly $inject = [
+        "$localStorage", "$q", "$scope", "$state", "$timeout", "transactionSvc",
+        "validationService", "roleEnum"
+    ];
 
-    private _selectedEquityHolderId: undefined | number;
-    private _transaction: LsTransaction;
-
-    public static readonly $inject = ["$localStorage", "$q", "$state", "$timeout", "transactionSvc", "roleEnum", "validationService"];
-
-    constructor($localStorage: LocalStorageService, $q: IQService, $state: IStateService,
-        $timeout: ITimeoutService,  transactionSvc: TransactionService,
-        roleEnum: RoleEnum, validationService: ValidationService) {
-        this.$localStorage = $localStorage;
-        this.$q = $q;
-        this.$state = $state;
-        this.$timeout = $timeout;
-        this.transactionService = transactionSvc;
-        this.validationService = validationService;
+    constructor(private readonly $localStorage: LocalStorageService, private readonly $q: IQService,
+        private readonly $scope: IScope, private readonly $state: IStateService,
+        private readonly $timeout: ITimeoutService, transactionSvc: TransactionService,
+        private readonly validationService: ValidationService, roleEnum: RoleEnum) {
 
         if ($localStorage.userProfileLocal.roleId !== roleEnum.NewAdvisor || !$localStorage.userProfileLocal.enableLongShares) {
             $state.go("Transactions.LongShares");
         }
 
-        this._transaction = {};
+        this.transactionService = transactionSvc;
 
         this.isLoadingLots = false;
         this.isSearchingParticipants = false;
-        this.lotsListSpinnerStatus = { active: false };
         this.noMatchingParticipantFound = false;
         this.participant = null;
         this.participantLongShareLots = [];
         this.participantSearchEnabled = true;
         this.participantSearchHasFocus = true;
-        this.totalAvailableLots = 0;
+        this.selectedLotId = "";
+        this.transaction = {};
 
-        this.lotsTableColumnDefs = [
-            { displayName: "LOT ID",           field: "lotid",             name: "lotId",             visible: false },
-            { displayName: "SOURCE ID",        field: "sourceid",          name: "sourceId",          visible: false },
-            { displayName: "TRANSACTION ID",   field: "transactionid",     name: "transactionId",     visible: false },
-            { displayName: "TRANSACTION TYPE", field: "transactiontype",   name: "transactionType",   visible: true },
-            { displayName: "SHARES SOLD",      field: "transactionshares", name: "transactionShares", visible: true, cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: this.transactionService.formatShareNumber() },
-            { displayName: "SALE DATE",        field: "transactiondate",   name: "transactionDate",   visible: true, cellClass: "grid-align-center",       headerCellClass: "grid-align-center",              cellFilter: "date:'MM/dd/yyyy'", type: "date" },
-            { displayName: "SALE PRICE",       field: "marketprice",       name: "marketPrice",       visible: true, cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" }
-        ];
+        $scope.$watch("newLongShareTransactionForm.$valid", this.onTransactionFormValidityChange.bind(this));
+        $scope.$on("manualValidation", this.onManualValidation.bind(this));
 
         this.transactionService.isInitialized.initialized = true;
+    }
 
-        //this.lotsDataPager = this.lotsDataPager.bind(this);
+    //#region properties
+
+    public get createTransactionButtonDisabled(): boolean {
+        return this.isSearchingParticipants || this.isLoadingLots || !this.isTransactionFormValid;
+    }
+
+    public get isEquityHolderSelected(): boolean {
+        return typeof this.transaction.equityHolderId !== "undefined" && this.transaction.equityHolderId !== null;
+    }
+
+    public get isLotSelected(): boolean {
+        return typeof this.transaction.selectedLot !== "undefined" && this.transaction.selectedLot !== null;
+    }
+
+    public get isTransactionFormValid(): boolean {
+        return this.$scope.newLongShareTransactionForm.$valid &&
+            this.isEquityHolderSelected &&
+            this.isLotSelected;
+    }
+
+    public get maxExercisableShares(): number {
+        return typeof this.transaction.selectedLot === "undefined" || this.transaction.selectedLot === null
+            ? Number.MAX_VALUE
+            : this.transaction.selectedLot.availableshares;
     }
 
     public get selectedEquityHolderId(): undefined | number {
-        return this._selectedEquityHolderId;
+        return this.transaction.equityHolderId;
     }
+
+    //#endregion
 
     //#region public methods
 
@@ -128,22 +149,35 @@ class NewLongShareTransactionController {
         return `${participant.firstName} ${participant.lastName} (${participant.equityHolderCode})`;
     }
 
-    //public lotsDataPager(): IPromise<LongShareLot[]> | Promise<LongShareLot[]> {
-    //    console.log("NewLongShareTransactionController.lotsDataPager", arguments);
-    //      return this.getLotsForParticipant(this.selectedEquityHolderId);
-    //}
+    public onParticipantSearchBlur(): IPromise<void> {
+        console.log("NewLongShareTransactionController.onParticipantSearchBlur");
+        const self = this;
+        this.participantSearchName = this.lastSearchedName;
+        this.participantSearchHasFocus = false;
 
-    public lotsDataTransformer(data: LongShareLot[]): void {
-        console.log("NewLongShareTransactionController.lotsDataTransformer", arguments);
+        // TODO verify this timeout is needed
+        return this.$timeout(() => {
+            console.log("NewLongShareTransactionController.resetToSuccessfulSearch.$timeout");
+            self.isLoadingParticipantInfo = false;
+            self.noMatchingParticipantFound = false;
+        }, 500);
     }
 
     public onParticipantSearchFocus(event: Event): void {
-        console.log("NewLongShareTransactionController.onParticipantSearchFocus", arguments);
         this.participantSearchHasFocus = true;
+    }
+
+    public onSelectLot(lot: LongShareLot): void {
+        this.transaction.selectedLotId = lot.lotid;
+        this.transaction.selectedLot = lot;
     }
 
     public onSelectParticipant(participant: Participant, equityHolderId: number, participantName: string, event: Event): void {
         console.log("NewLongShareTransactionController.onSelectParticipant", arguments);
+
+        this.clearParticipantData();
+        this.clearTransactionData();
+
         this.participant = participant;
         this.participantSearchEnabled = false;
 
@@ -154,42 +188,31 @@ class NewLongShareTransactionController {
 
         this.participantSearchName = this.getParticpantName(participant);
         this.lastSearchedName = this.participantSearchName;
-        this._selectedEquityHolderId = participant.id;
-        this._transaction.equityHolderId = participant.id;
+        this.transaction.equityHolderId = participant.id;
 
         this.getLotsForParticipant(this.participant.id);
     }
 
     public participantSearchInputFormatter(value: string): string {
-        console.log("NewLongShareTransactionController.participantSearchInputFormatter", value);
         if (typeof this.participant !== "undefined" && this.participant !== null && angular.isArray(this.participant)) {
             return this.getParticpantName(this.participant);
         }
         return value;
     }
 
-    public resetToSuccessfulSearch(): IPromise<void> {
-        const self = this;
-        this.participantSearchName = this.lastSearchedName;
-        this.participantSearchHasFocus = false;
-
-        return this.$timeout(() => {
-            self.isLoadingParticipantInfo = false;
-            self.noMatchingParticipantFound = false;
-        }, 500);
-    }
-
-    public searchParticipants(value: string): IPromise<any> {
-        console.log("NewLongShareTransactionController.searchParticipants", value);
-        const defered = this.$q.defer<any>();
+    public searchParticipants(value: string): IPromise<Participant[]> {
+        const defered = this.$q.defer<Participant[]>();
 
         this.transactionService.getparticipantList(value)
-            .then((result: any) => {
-                console.log("NewLongShareTransactionController.searchParticipants.then", result);
+            .then((result: Participant[]) => {
+                if (result.length === 0) {
+                    this.clearParticipantData();
+                    this.clearTransactionData();
+                }
+
                 defered.resolve(result);
             })
             .catch((reason: any) => {
-                console.error("NewLongShareTransactionController.searchParticipants.catch", reason);
                 defered.reject(reason);
             });
 
@@ -200,43 +223,55 @@ class NewLongShareTransactionController {
 
     //#region private methods
 
-    private getLotsForParticipant(equityHolderId: number): IPromise<LongShareLot[]> | Promise<LongShareLot[]> {
-        console.log("NewLongShareTransactionController.getLotsForParticipant", arguments);
+    private clearParticipantData(): void {
+        this.participant = null;
+        this.participantLongShareLots = [];
+    }
 
+    private clearTransactionData(): void {
+        this.transaction.equityHolderId = null;
+        this.transaction.saleDate = null;
+        this.transaction.salePrice = null;
+        this.transaction.selectedLot = null;
+        this.transaction.selectedLotId = null;
+        this.transaction.sharesSold = null;
+    }
+
+    private getLotsForParticipant(equityHolderId: number): void {
         if (typeof equityHolderId !== "number") {
             this.isLoadingLots = false;
-            this.lotsListSpinnerStatus.active = false;
-            this.totalAvailableLots = 0;
-            this.participantLongShareLots = [];
-
-            return this.$q.resolve(this.participantLongShareLots);
+            this.clearParticipantData();
+            return;
         }
 
         this.isLoadingLots = true;
-        this.lotsListSpinnerStatus.active = true;
-
         const self = this;
 
-        return this.transactionService.getLongSharesForEquityHolder(equityHolderId)
+        this.transactionService.getLongSharesForEquityHolder(equityHolderId, ["Active"])
             .then((result: PaginatedDataResponse<LongShareLot>) => {
-                self.totalAvailableLots = result.totalResults;
-                //self.participantLongShareLots = result;
                 self.participantLongShareLots = result.data;
-
-                //self.participantLongShareLots.splice(0, self.participantLongShareLots.length, ...result.data);
-                return self.participantLongShareLots;
             })
             .catch((reason: any) => {
-                self.totalAvailableLots = 0
-                //self.participantLongShareLots = null;
                 self.participantLongShareLots = [];
-                //self.participantLongShareLots.splice(0, self.participantLongShareLots.length);
-                return self.participantLongShareLots;
             })
             .finally(() => {
                 self.isLoadingLots = false;
-                self.lotsListSpinnerStatus.active = false;
             });
+    }
+
+    private onManualValidation(event: IAngularEvent, ...args: any[]): void {
+        console.log("NewLongShareTransactionController.onManualValidation", event, args);
+        this.validationService.setFormDirty(this.$scope.newLongShareTransactionForm);
+    }
+
+    private onTransactionFormValidityChange(newValue: boolean, oldValue: boolean, scope: IScope): void {
+        console.log("NewLongShareTransactionController.onTransactionFormValidityChange", arguments);
+
+        if (typeof newValue !== "boolean" || newValue === oldValue || !this.isEquityHolderSelected || !this.isLotSelected) {
+            return;
+        }
+
+        this.validationService.setFormDirty(scope.newLongShareTransactionForm);
     }
 
     //#endregion

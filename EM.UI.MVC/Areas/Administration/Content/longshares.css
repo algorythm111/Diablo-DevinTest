@@ -1,4 +1,45 @@
-﻿.search-status > div {
-    min-height: 30px;
-    padding: 0 10px 5px;
+﻿.disclaimer {
+    color: #ff0000;
+    font-weight: bold;
+}
+
+.disclaimer-container {
+    float: right;
+}
+
+.lots-table tr td {
+    user-select: none;
+    vertical-align: middle !important;
+}
+
+.search-status {
+    height: 40px;
+    padding-top: 11px;
+}
+
+.search-status-container {
+    padding-left: 0;
+}
+
+.title-bar-buttons {
+    text-align: right;
+}
+
+@media (max-width: 768px) {
+    .disclaimer-container {
+        float: none;
+        margin-bottom: 15px;
+    }
+
+    .participant-search .form-group {
+        margin-bottom: 5px;
+    }
+
+    .search-status-container {
+        padding-left: 15px;
+    }
+
+    .title-bar-buttons {
+        text-align: center;
+    }
 }

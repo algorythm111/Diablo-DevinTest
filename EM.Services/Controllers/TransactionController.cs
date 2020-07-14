@@ -8,6 +8,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -1305,15 +1306,22 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="equityHolderId">An <see cref="int"/> value representing the unique ID of the
         /// equity holder to get long share lots for.</param>
+        /// <param name="statusFilters"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("equityholder/{equityHolderId:int}/longshares")]
         [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
-        public IHttpActionResult GetLongSharesForEquityHolder(int equityHolderId)
+        public IHttpActionResult GetLongSharesForEquityHolder(int equityHolderId, [FromUri] string statusFilters = "")
         {
+            var statusFilter = JsonConvert.DeserializeObject<string[]>(statusFilters);
             var result = _longsharesRepository.GetLongSharesForEquityHolder(SessionVars.CompanyID,
-                SessionVars.RoleID, equityHolderId);
+                SessionVars.RoleID, equityHolderId, statusFilter);
+
+            //var lots = result.LongShareLots.Where(l => statusFilters.Equals(string.Empty) ||
+            //        statusFilter.Any(f => f.Trim().Equals(l.status, StringComparison.OrdinalIgnoreCase)));
+
             var dtos = Mapper.Map<List<LongSharesLotDTO>>(result.LongShareLots);
             return Ok(dtos);
         }

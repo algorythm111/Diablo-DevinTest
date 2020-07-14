@@ -640,8 +640,8 @@
             return createLotPromise;
         };
 
-        this.getLongSharesForEquityHolder = function (equityHolderId) {
-            return vm.transactionsGateway.getLongSharesForEquityHolderPromise(equityHolderId);
+        this.getLongSharesForEquityHolder = function (equityHolderId, statusFilter) {
+            return vm.transactionsGateway.getLongSharesForEquityHolderPromise(equityHolderId, statusFilter);
         };
     }
 })();

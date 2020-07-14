@@ -507,11 +507,6 @@
                     controller: "newLongShareTransactionController",
                     controllerAs: "controller",
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.newLongSharesTransaction.html"
-                },
-                "participantLotList@Transactions.LongShares.NewTransaction": {
-                    controller: "participantLotsListController",
-                    controllerAs: "controller",
-                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.participantLotsList.html"
                 }
             }
         });

@@ -385,8 +385,16 @@
             return createLotPromise.set().$promise;
         };
 
-        this.getLongSharesForEquityHolderPromise = function (equityHolderId) {
-            var lsResource = gatewaySvc.createResource("/em/api/transaction/equityholder/" + equityHolderId + "/longshares");
+        this.getLongSharesForEquityHolderPromise = function (equityHolderId, statusFilter) {
+            var params = {
+                equityHolderId: equityHolderId,
+            };
+
+            if (typeof statusFilter !== "undefined" || statusFilter !== null) {
+                params.statusFilters = JSON.stringify(statusFilter);
+            }
+
+            var lsResource = gatewaySvc.createResourceWithParams("/em/api/transaction/equityholder/:equityHolderId/longshares", params);
             return lsResource.query().$promise;
         };
     }
