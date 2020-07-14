@@ -7,13 +7,17 @@
     function companySvcFunction(companyGatewaySvc, gatewaySvc, $q, profileState) {
         var me = this;
 
-        me.companyGatewaySvc = companyGatewaySvc;
-
-        me.companyId = 0;
-        me.isInitialized = { initialized: false };
-        me.options = {};
-        me.security = {};
+	    me.companyGatewaySvc = companyGatewaySvc;
+        
+	    me.companyId = 0;
+	    me.isInitialized = { initialized: false };
+	    me.options = {};
+	    me.security = {};
         me.securities = [];
+        me.exerciseAgreementTypes = {
+            "Plan": "Plan",
+            "Grant Package Code": "Grant Package Code"
+        }
 
         me.options.reportParametersOnCsv = {
              "None" : "None" ,
