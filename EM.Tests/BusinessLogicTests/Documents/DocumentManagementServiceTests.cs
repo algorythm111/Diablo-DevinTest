@@ -5068,7 +5068,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    LinkId = 12
+                    PackageRecipientLinkId = 12
                 };
                 var soExpected = new DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery()
                 {

@@ -61,29 +61,35 @@
                     callingLinkedPlansDataPagerCallback: null,
                 };
 
+                var preResolved = $q.defer<void>();
+                preResolved.resolve();
+
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
                     .then(p => this.vm.package = p.data);
 
-                let eqhPromise = documentPackageService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
-                    .then(r => {
-                        if (r.data.length > 0) {
-                            this.addEquityHolderListViewModel();
-                        }
-                    });
+                let eqhPromise = existingPackage.linkedTypeDetails.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
+                    this.documentPackageService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
+                        .then(r => {
+                            if (r.data.length > 0) {
+                                this.addEquityHolderListViewModel();
+                            }
+                        }) : preResolved.promise;
 
-                let grantPromise = this.documentPackageService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
-                    .then(r => {
-                        if (r.data.length > 0) {
-                            this.addGrantListViewModel();
-                        }
-                    })
+                let grantPromise = existingPackage.linkedTypeDetails.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
+                    this.documentPackageService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
+                        .then(r => {
+                            if (r.data.length > 0) {
+                                this.addGrantListViewModel();
+                            }
+                        }) : preResolved.promise;
 
-                let plansPromise = this.documentPackageService.getLinkedPlanSummaries(existingPackage.id, 1, 1, null, null)
-                    .then(r => {
-                        if (r.data.length > 0) {
-                            this.addPlanListViewModel();
-                        }
-                    });
+                let plansPromise = existingPackage.linkedTypeDetails.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
+                    this.documentPackageService.getLinkedPlanSummaries(existingPackage.id, 1, 1, null, null)
+                        .then(r => {
+                            if (r.data.length > 0) {
+                                this.addPlanListViewModel();
+                            }
+                        }) : preResolved.promise;
 
                 $q.all([summaryPromise, eqhPromise, grantPromise, plansPromise])
                     .finally(() => this.vm.loading = false);
@@ -363,7 +369,7 @@
                     awardDate: filters['awardDate'],
                     grantNumber: filters['awardNumber'],
                     grantPackageCode: filters['grantPackageCode'],
-                    grantStatus: filters['awardStatus'],
+                    grantStatus: filters['grantStatus'],
                     grantType: filters['awardType'],
                     planName: filters['planName']
                 };
@@ -517,7 +523,8 @@
                     grantStatus: filters['grantStatus'],
                     grantType: filters['grantType'],
                     planName: filters['planName'],
-                    planId: filters['planId']
+                    planId: filters['planId'],
+                    sequenceNumber: filters['sequenceNumber']
                 };
             }
 

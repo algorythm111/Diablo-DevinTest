@@ -20,7 +20,11 @@
                 private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider) { }
 
             getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]> {
-                return this.gateway.getLinkedPlanSummaries(id, pageSize, page, filter, sort);
+                let promise = this.gateway.getLinkedPlanSummaries(id, pageSize, page, filter, sort);
+                promise.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                }));
+                return promise;
             }
 
             releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): angular.IPromise<ISaveResult> {

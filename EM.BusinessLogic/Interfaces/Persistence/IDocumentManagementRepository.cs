@@ -69,13 +69,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
                    int page,
                    int pageSize);
-        (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedAwards<T>(int companyId,
             int packageId,
             Expression<Func<LinkedAwardRecipientQuery, T>> selector,
             Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> awardLinks) GetPackageLinkedPlanEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId,
             int packageId,
             Expression<Func<LinkedPlanRecipientQuery, T>> selector,
             Func<IQueryable<T>, IQueryable<T>> sortAndFilter,

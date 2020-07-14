@@ -143,6 +143,7 @@
         grantType: string[];
         grantDate: string[];
         grantStatus: string[];
+        sequenceNumber: string[];
     }
 
     export interface IEnumDetailsProvider {
