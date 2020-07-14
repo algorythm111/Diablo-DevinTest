@@ -1213,7 +1213,7 @@ namespace EM.BusinessLogic.Services
                 return;
             }
             int warnHours = 2;
-            if (envelopeInfo.StatusDateTime < DateTimeOffset.Now.AddHours(warnHours))
+            if (envelopeInfo.StatusDateTime < DateTimeOffset.Now.AddHours(-warnHours))
             {
                 _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: {nameof(envelopeInfo.StatusDateTime)} ({envelopeInfo.StatusDateTime}) is older than {warnHours} hours (Envelope ID: {envelope.Id}).");
             }
