@@ -1,9 +1,6 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
@@ -12,16 +9,12 @@ using EM.DTO.Documents;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NHibernate.Mapping;
-using EM.Identity;
-using System.Threading.Tasks;
 
 namespace EM.Services.Controllers
 {

@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
-        public void AddNewParticipantDocument(Document document, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false);
+        public Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
@@ -94,9 +94,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageLinkExists(int companyId);
         void UpdateEnvelope(int id, Envelope envelope);
         void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient);
-        void UpdateEnvelopeDocument(int id, EnvelopeDocument document);
         decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
-        void UpdateEnvelopeDocument(EnvelopeDocument envelopeDocument, decimal companyId);
+        void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);
     }
 }

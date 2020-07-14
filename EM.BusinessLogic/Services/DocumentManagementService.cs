@@ -996,7 +996,7 @@ namespace EM.BusinessLogic.Services
 
             List<Document> packageDocuments = _documentManagementRepository.GetDocuments(companyId, packageId);
 
-            Dictionary<string, string> tagReplacements = this.GetVendorReplacementTags(packageRecipients.Select(pr => new TagSpec() { RecipientIndex = pr.RecipientIndex }).ToList());
+            Dictionary<string, string> tagReplacements = this.GetVendorReplacementTags(packageRecipients.Select(pr => new DocLib.Models.TagSpec() { RecipientIndex = pr.RecipientIndex }).ToList());
 
             foreach (T1 selectedEnvelope in selectedEnvelopes)
             {
@@ -1107,7 +1107,7 @@ namespace EM.BusinessLogic.Services
                     recipients.Add(linkRecipient);
 
                     var venderEnvelopeRequest = this.CreateVendorEnvelope(toSendDocs, recipients);
-                    ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
+                    DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
                     envelope.Status = EnvelopeStatus.Released;
 
@@ -1122,7 +1122,7 @@ namespace EM.BusinessLogic.Services
 
                     _documentManagementRepository.UpdateEnvelope(envelope.Id, envelope);
                     recipients.ForEach(r => _documentManagementRepository.UpdateEnvelopeRecipient(r.Id, r));
-                    envelopeDocuments.ForEach(d => _documentManagementRepository.UpdateEnvelopeDocument(d.Id, d));
+                    envelopeDocuments.ForEach(d => _documentManagementRepository.UpdateEnvelopeDocument(d.Id, d, companyId));
 
                     this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
                     {
@@ -1254,10 +1254,11 @@ namespace EM.BusinessLogic.Services
                             else
                             {
                                 fileName = providerDocuments.GetCertificateFileName();
-                                contentType = string.IsNullOrWhiteSpace(fileName) ? null : MimeMapping.GetMimeMapping(fileName);
+                                fileName = string.IsNullOrWhiteSpace(fileName) ? null : fileName;
+                                contentType = fileName == null ? null : MimeMapping.GetMimeMapping(fileName);
                                 if (certificateDocId.HasValue)
                                 {
-                                    _documentManagementRepository.UpdateParticipantDocument(certificateDocId.Value, companyId.Value, documentData);
+                                    _documentManagementRepository.UpdateParticipantDocument(certificateDocId.Value, companyId.Value, documentData, fileName: fileName, contentType: contentType);
                                 }
                                 else
                                 {
@@ -1270,12 +1271,12 @@ namespace EM.BusinessLogic.Services
                                         Description = "Certificate issued after signing has been completed",
                                         DocId = null,
                                         DocumentIndex = 0,
-                                        FileName = "SignatureCertificate.pdf",
+                                        FileName = "SignatureCertificate" + (fileName == null ? string.Empty : Path.GetExtension(fileName)),
                                         Id = null,
                                         Name = "Signature Certificate",
                                         UseMergeTags = false
                                     };
-                                    _documentManagementRepository.AddNewParticipantDocument(document, companyId.Value);
+                                    document = _documentManagementRepository.AddNewParticipantDocument(document, companyId.Value);
                                     certificateDocId = document.DocId.ToInt();
                                     createdIds.Add(certificateDocId.Value);
                                 }
@@ -1283,13 +1284,13 @@ namespace EM.BusinessLogic.Services
                         }
                         foreach (var envelopeDocument in currentDocuments)
                         {
+                            var envelopeDocumentUpdateRequired = false;
                             if (certificateDocId.HasValue &&
                                 (!envelopeDocument.CertificateDocId.HasValue || (envelopeDocument.CertificateDocId.Value != certificateDocId.Value)))
                             {
                                 envelopeDocument.CertificateDocId = certificateDocId;
-                                _documentManagementRepository.UpdateEnvelopeDocument(envelopeDocument, companyId.Value);
+                                envelopeDocumentUpdateRequired = true;
                             }
-                            envelopeDocument.CertificateDocId = certificateDocId;
                             if (!providerDocuments.ContainsDocument(envelopeDocument.ExternalId))
                             {
                                 _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: Provider envelope document not found (Envelope Document ID: {envelopeDocument.Id}).");
@@ -1306,7 +1307,8 @@ namespace EM.BusinessLogic.Services
                                 continue;
                             }
                             fileName = providerDocuments.GetDocumentFileName(envelopeDocument.ExternalId);
-                            contentType = string.IsNullOrWhiteSpace(fileName) ? null : MimeMapping.GetMimeMapping(fileName);
+                            fileName = string.IsNullOrWhiteSpace(fileName) ? null : fileName;
+                            contentType = fileName == null ? null : MimeMapping.GetMimeMapping(fileName);
                             if (envelopeDocument.SignedDocId.HasValue)
                             {
                                 _documentManagementRepository.UpdateParticipantDocument(envelopeDocument.SignedDocId.Value, companyId.Value, documentData, fileName: fileName, contentType: contentType);
@@ -1315,7 +1317,11 @@ namespace EM.BusinessLogic.Services
                             {
                                 envelopeDocument.SignedDocId = _documentManagementRepository.CloneParticipantDocument(envelopeDocument.DocId, companyId.Value, documentData, fileName: fileName, contentType: contentType).ToInt();
                                 createdIds.Add(envelopeDocument.SignedDocId.Value);
-                                _documentManagementRepository.UpdateEnvelopeDocument(envelopeDocument, companyId.Value);
+                                envelopeDocumentUpdateRequired = true;
+                            }
+                            if (envelopeDocumentUpdateRequired)
+                            {
+                                _documentManagementRepository.UpdateEnvelopeDocument(envelopeDocument.Id, envelopeDocument, companyId.Value);
                             }
                         }
                         return createdIds;
@@ -1323,36 +1329,36 @@ namespace EM.BusinessLogic.Services
                 }
             }
         }
-        private IEnvelope CreateVendorEnvelope(List<Document> documents, List<EnvelopeRecipient> recipients)
+        private DocLib.IEnvelope CreateVendorEnvelope(List<Document> documents, List<EnvelopeRecipient> recipients)
         {
-            return new Certent.EM.DocumentManagement.Abstractions.Models.Envelope()
+            return new DocLib.Models.Envelope()
             {
-                Documents = documents.Select(d => new Certent.EM.DocumentManagement.Abstractions.Models.Document()
+                Documents = documents.Select(d => new DocLib.Models.Document()
                 {
                     Data = d.Data,
                     FileExtension = d.ContentType,
                     FileName = d.FileName,
                     Index = d.DocumentIndex,
                     Name = d.Name
-                } as IDocument).ToList(),
+                } as DocLib.IDocument).ToList(),
                 Name = Guid.NewGuid().ToString(),
-                Recipients = recipients.Select(r => new Certent.EM.DocumentManagement.Abstractions.Models.Recipient()
+                Recipients = recipients.Select(r => new DocLib.Models.Recipient()
                 {
-                    Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? Certent.EM.DocumentManagement.Abstractions.Enums.RecipientAuth.EmailTwoFactor :
-                        r.RecipientAuth == RecipientAuth.SmsTwoFactor ? Certent.EM.DocumentManagement.Abstractions.Enums.RecipientAuth.SmsTwoFactor :
-                        r.RecipientAuth == RecipientAuth.Portal ? Certent.EM.DocumentManagement.Abstractions.Enums.RecipientAuth.None :
-                        Certent.EM.DocumentManagement.Abstractions.Enums.RecipientAuth.None,
+                    Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? DocLib.Enums.RecipientAuth.EmailTwoFactor :
+                        r.RecipientAuth == RecipientAuth.SmsTwoFactor ? DocLib.Enums.RecipientAuth.SmsTwoFactor :
+                        r.RecipientAuth == RecipientAuth.Portal ? DocLib.Enums.RecipientAuth.None :
+                        DocLib.Enums.RecipientAuth.None,
                     Email = r.Email,
                     FirstName = r.FirstName,
                     Index = r.RecipientIndex,
                     LastName = r.LastName,
-                    Role = r.RecipientRole == RecipientRole.Approver ? Certent.EM.DocumentManagement.Abstractions.Enums.RecipientRole.Approver :
-                        r.RecipientRole == RecipientRole.CarbonCopy ? Certent.EM.DocumentManagement.Abstractions.Enums.RecipientRole.CarbonCopy :
-                        r.RecipientRole == RecipientRole.Reviewer ? Certent.EM.DocumentManagement.Abstractions.Enums.RecipientRole.Reviewer :
-                        Certent.EM.DocumentManagement.Abstractions.Enums.RecipientRole.Signer,
+                    Role = r.RecipientRole == RecipientRole.Approver ? DocLib.Enums.RecipientRole.Approver :
+                        r.RecipientRole == RecipientRole.CarbonCopy ? DocLib.Enums.RecipientRole.CarbonCopy :
+                        r.RecipientRole == RecipientRole.Reviewer ? DocLib.Enums.RecipientRole.Reviewer :
+                        DocLib.Enums.RecipientRole.Signer,
                     SignOrder = r.SignOrder,
                     SmsPhone = r.SmsPhone
-                } as Certent.EM.DocumentManagement.Abstractions.IRecipient).ToList(),
+                } as DocLib.IRecipient).ToList(),
                 // These end points do not exist yet
                 UrlDecline = "https://www.esigngenie.com/demo-sign-success/",
                 UrlError = "https://www.esigngenie.com/demo-sign-success/",
@@ -1365,15 +1371,15 @@ namespace EM.BusinessLogic.Services
         #region Merge Tags
         public Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients)
         {
-            return this.GetVendorReplacementTags(recipients.Select(r => new TagSpec() { RecipientIndex = r.RecipientIndex }).ToList());
+            return this.GetVendorReplacementTags(recipients.Select(r => new DocLib.Models.TagSpec() { RecipientIndex = r.RecipientIndex }).ToList());
         }
 
-        private Dictionary<string, string> GetVendorReplacementTags(List<TagSpec> tagSpecs)
+        private Dictionary<string, string> GetVendorReplacementTags(List<DocLib.Models.TagSpec> tagSpecs)
         {
             Dictionary<string, string> fieldDictionary = new Dictionary<string, string>();
-            List<ITag> vendorMergeTags = this.GetSignatureMergeTags(tagSpecs);
+            List<DocLib.ITag> vendorMergeTags = this.GetSignatureMergeTags(tagSpecs);
 
-            foreach (ITag tag in vendorMergeTags)
+            foreach (DocLib.ITag tag in vendorMergeTags)
             {
                 fieldDictionary.Add(TAG_SIGNATURE + "_" + tag.RecipientIndex, tag.TagSignature);
                 fieldDictionary.Add(TAG_SIGNDATE + "_" + tag.RecipientIndex, tag.TagDateSigned);
