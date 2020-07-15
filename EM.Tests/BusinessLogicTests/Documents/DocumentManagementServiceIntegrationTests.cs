@@ -20,7 +20,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 {
     public class DocumentManagementServiceIntegrationTests : BaseTest
     {
-        const int companyId = 153323;
+        const int companyId = 152120;
         const int equityHolderId = 5470496;
         const int equityHolderId2 = 4383035;
         const int equityHolderCompanyContactId = 2;
@@ -157,13 +157,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
             results.Errors.Should().BeEmpty();
         }
 
-        [Fact(Skip = "Dev Test")]
-        //[Fact]
+        //[Fact(Skip = "Dev Test")]
+        [Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetLinkedEquityHolderEnvelopes()
         {
-            var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
-                98, 100, 1, new Dictionary<string, List<string>>(), null);
+            var result = this.DocumentManagementService.GetLinkedPlanEnvelopes(companyId,
+                1001363, 100, 1, new Dictionary<string, List<string>>(), null);
         }
 
         [Theory(Skip = "Dev Test")]

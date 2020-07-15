@@ -134,6 +134,7 @@
         grantType: string;
         grantDate: string | Date;
         grantStatus: string;
+        envelopeCode: string;
     }
 
     export interface ILinkedPlanSummaryFilter extends ILinkedRecipientSummaryFilterDto {
@@ -144,6 +145,7 @@
         grantDate: string[];
         grantStatus: string[];
         sequenceNumber: string[];
+        envelopeCode: string[];
     }
 
     export interface IEnumDetailsProvider {

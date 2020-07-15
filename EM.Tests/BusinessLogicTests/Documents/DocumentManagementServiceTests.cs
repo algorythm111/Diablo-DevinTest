@@ -7726,6 +7726,108 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return SimpleFilter_String(nameof(LinkedPlanDTO.GrantNumber), (q, v) => q.GrantNumber = v);
 
+                yield return new object[]
+                {
+                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "2" }}},
+                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " }}},
+                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " env-2  " }}},
+                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV-2   " }}},
+                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " }}},
+                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "3" }}},
+                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                        }
+                    }
+                };
+
                 var awardEnumTranslator = new AwardEnumTranslator();
                 var awardTypes = Enum.GetValues(typeof(AwardType))
                     .OfType<AwardType>()
@@ -7748,7 +7850,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
 
                 yield return SimpleFilter_String(nameof(LinkedPlanDTO.PlanName), (q, v) => q.PlanName = v);
-                yield return SimpleFilter_Decimal(nameof(LinkedPlanDTO.SequenceNumber), (q, v) => q.SequenceNumber = v);
+                yield return SimpleFilter_Decimal(nameof(LinkedPlanDTO.SequenceNumber), (q, v) => q.PlanSequenceNumber = v);
 
                 IEnumerable<object[]> DateFilter(string propertyName, Action<DocumentManagementService.LinkedPlanDtoQuery, DateTime> propSetter)
                 {
@@ -8224,7 +8326,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantNumber = "award number 1",
                         GrantType = awardEnumTranslator.TranslateAwardType(at),
                         PlanName = "the plan name",
-                        GrantStatus = GrantStatus.Active
+                        GrantStatus = GrantStatus.Active,
+                        EnvelopeSequenceNumber = 15,
+                        PlanId = 20,
+                        PlanSequenceNumber = 35
                     }, at);
                 }
 
@@ -8243,7 +8348,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantNumber = "award number 1",
                         GrantType = awardEnumTranslator.TranslateAwardType(AwardType.ISO),
                         PlanName = "the plan name",
-                        GrantStatus = gs
+                        GrantStatus = gs,
+                        EnvelopeSequenceNumber = null,
+                        PlanId = 20,
+                        PlanSequenceNumber = 35
                     }, AwardType.ISO);
                 }
 
@@ -8267,7 +8375,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantNumber = LinkedPlanDtoQuery.GrantNumber,
                                 PlanName = LinkedPlanDtoQuery.PlanName,
                                 GrantId = LinkedPlanDtoQuery.GrantId,
-                                GrantStatus = LinkedPlanDtoQuery.GrantStatus.ToString()
+                                GrantStatus = LinkedPlanDtoQuery.GrantStatus.ToString(),
+                                EnvelopeCode =LinkedPlanDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedPlanDtoQuery.EnvelopeSequenceNumber}": null,
+                                PlanId = LinkedPlanDtoQuery.PlanId,
+                                SequenceNumber = LinkedPlanDtoQuery.PlanSequenceNumber
                             }
                         }
                     };
@@ -8682,7 +8793,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanName = soData.AwardQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
                     PlanId = soData.PlanQuery.Id,
-                    SequenceNumber = soData.PlanQuery.SequenceNumber
+                    PlanSequenceNumber = soData.PlanQuery.SequenceNumber
                 };
                 var rsExpected = new DocumentManagementService.LinkedPlanDtoQuery()
                 {
@@ -8699,7 +8810,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanName = rsData.AwardQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
                     PlanId = rsData.PlanQuery.Id,
-                    SequenceNumber = rsData.PlanQuery.SequenceNumber
+                    PlanSequenceNumber = rsData.PlanQuery.SequenceNumber
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);

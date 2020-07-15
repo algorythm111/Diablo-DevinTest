@@ -470,14 +470,15 @@
                     selectedrows: [],
                     callingDataPager: this.callingLinkedPlanDataPager.bind(this),
                     columndefs: [
+                        { displayName: "ENVELOPE CODE", field: "envelopeCode", visible: true },
                         { displayName: "PLAN ID", field: "sequenceNumber", visible: true },
                         { displayName: "PLAN NAME", field: "planName", visible: true },
                         { displayName: "NAME", field: "displayName", visible: true },
                         { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
                         { displayName: "GRANT NUMBER", field: "grantNumber", visible: true },
                         { displayName: 'GRANT DATE', field: 'grantDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT TYPE', field: 'grantType', visible: true, filter: { type: 'select' } },
-                        { displayName: 'GRANT STATUS', field: 'grantStatus', visible: true, filter: { type: 'select' } },
+                        { displayName: 'GRANT TYPE', field: 'grantType', visible: false, filter: { type: 'select' } },
+                        { displayName: 'GRANT STATUS', field: 'grantStatus', visible: false, filter: { type: 'select' } },
                         { displayName: "STATUS", field: "statusEnumDetail.description", visible: true, filter: { type: "select" } },
                         { displayName: 'STATUS DATE', field: 'statusDate', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     ],
@@ -524,7 +525,8 @@
                     grantType: filters['grantType'],
                     planName: filters['planName'],
                     planId: filters['planId'],
-                    sequenceNumber: filters['sequenceNumber']
+                    sequenceNumber: filters['sequenceNumber'],
+                    envelopeCode: filters['envelopeCode']
                 };
             }
 

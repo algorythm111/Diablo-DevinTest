@@ -36,6 +36,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Web;
 
@@ -1048,7 +1049,8 @@ namespace EM.Entities.Repositories
                                         RecipientRole = (RecipientRole)r.prl.DocumentPackageRecipentDynamic.RecipientRole,
                                         RecipientType = RecipientType.Dynamic,
                                         SignOrder = (int)r.prl.DocumentPackageRecipentDynamic.SIGNORDER,
-                                        LinkType = RecipientLinkType.EquityHolder
+                                        LinkType = RecipientLinkType.EquityHolder,
+                                        SequenceNumber = (int?)r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER
                                     }
                         )
                         .AsExpandable()
@@ -1111,6 +1113,7 @@ namespace EM.Entities.Repositories
                     RecipientRole = rs.prl.DocumentPackageRecipentDynamic.RecipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = (int)rs.prl.DocumentPackageRecipentDynamic.SIGNORDER,
+                    SequenceNumber = (int?)rs.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER
                 });
 
             // Get StockOption links
@@ -1139,6 +1142,7 @@ namespace EM.Entities.Repositories
                     RecipientRole = so.prl.DocumentPackageRecipentDynamic.RecipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = (int)so.prl.DocumentPackageRecipentDynamic.SIGNORDER,
+                    SequenceNumber = (int?)so.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER
                 });
 
             IQueryable<T> query = (from e in soRecipients.Concat(rsRecipients)
@@ -1179,6 +1183,7 @@ namespace EM.Entities.Repositories
                                        RecipientType = e.RecipientType,
                                        SignOrder = e.SignOrder,
                                        PackageRecipientLinkId = e.PackageRecipientLinkId,
+                                       SequenceNumber = e.SequenceNumber
                                    })
                          .AsExpandable()
                         .Select(selector);
@@ -1273,7 +1278,7 @@ namespace EM.Entities.Repositories
                                   SignOrder = (int)rs.p.prl.DocumentPackageRecipentDynamic.SIGNORDER,
                               };
 
-            var query = from e in soEnvelopes.Concat(rsEnvelopes)
+            var query = from e in soEnvelopes //.Concat(rsEnvelopes)
                         join ed in this.GetEquityHolderData() on e.EMS_EQUITYHOLDER.EQUITYHOLDERID equals ed.EQUITYHOLDERID into edGroup
                         from ed in edGroup.DefaultIfEmpty()
 
@@ -1318,6 +1323,7 @@ namespace EM.Entities.Repositories
                             RecipientRole = e.RecipientRole,
                             RecipientType = e.RecipientType,
                             SignOrder = e.SignOrder,
+                            SequenceNumber = (int?)e.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER
                         };
 
             return this.Materialize(sortAndFilter(query.AsExpandable().Select(selector)), page, pageSize);

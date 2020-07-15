@@ -29,6 +29,7 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using DocLib = Certent.EM.DocumentManagement.Abstractions;
@@ -67,6 +68,7 @@ namespace EM.BusinessLogic.Services
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
+        private readonly Regex _envCodeSelector = new Regex(@"^\s*[eE]?[nN]?[vV]?-?(\d*)\s*$"); // match ENV-<code> with capture group for code
 
         public const string TAG_SIGNATURE = "SIGNATURE";
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
@@ -830,9 +832,10 @@ namespace EM.BusinessLogic.Services
                     PlanName = p.AwardQuery.PlanName,
                     GrantStatus = grantStatusSelector.Invoke(p.AwardQuery.GrantStatus, p.AwardQuery.ShareBalance).Value,
                     PlanId = p.PlanQuery.Id,
-                    SequenceNumber = p.PlanQuery.SequenceNumber,
+                    PlanSequenceNumber = p.PlanQuery.SequenceNumber,
                     Status = envelopeStatusSelector.Invoke(p, p.EquityHolder, p.CompanyContactQuery),
-                    StatusDate = envelopeStatusDateSelector.Invoke(p)
+                    StatusDate = envelopeStatusDateSelector.Invoke(p),
+                    EnvelopeSequenceNumber = p.SequenceNumber
                 },
                 this.GetLinkedPlanSortAndFilter(filters, sortDTO),
                 page,
@@ -853,8 +856,9 @@ namespace EM.BusinessLogic.Services
                 GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
                 GrantStatus = l.GrantStatus.ToString(),
                 PlanId = l.PlanId,
-                SequenceNumber = l.SequenceNumber,
-                PlanName = l.PlanName
+                SequenceNumber = l.PlanSequenceNumber,
+                PlanName = l.PlanName,
+                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"ENV-{l.EnvelopeSequenceNumber}" : null
             })
                 .ToList();
 
@@ -2063,7 +2067,16 @@ namespace EM.BusinessLogic.Services
                 }
                 if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.SequenceNumber), out List<string> sequenceNumbers) && sequenceNumbers.Any() && int.TryParse(sequenceNumbers.First(), out int sequenceNumber))
                 {
-                    yield return q => q.SequenceNumber == sequenceNumber;
+                    yield return q => q.PlanSequenceNumber == sequenceNumber;
+                }
+
+                if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.EnvelopeCode), out List<string> envelopeCodes) && envelopeCodes.Any())
+                {
+                    string codeString = _envCodeSelector.Match(envelopeCodes.First()).Groups.OfType<Group>().ElementAtOrDefault(1)?.Value;
+                    if (int.TryParse(codeString, out int code))
+                    {
+                        yield return q => q.EnvelopeSequenceNumber == code;
+                    }
                 }
 
                 foreach (Expression<Func<LinkedPlanDtoQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedPlanDtoQuery>(filter))
@@ -2100,9 +2113,9 @@ namespace EM.BusinessLogic.Services
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantStatus) : q.OrderBy(a => a.GrantStatus);
             }
-            if(sortDto.SortColumn == nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase())
+            if (sortDto.SortColumn == nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase())
             {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.SequenceNumber) : q.OrderBy(a => a.SequenceNumber);
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.PlanSequenceNumber) : q.OrderBy(a => a.PlanSequenceNumber);
             }
 
             Func<IQueryable<LinkedPlanDtoQuery>, IQueryable<LinkedPlanDtoQuery>> commonSort = this.GetGeneralLinkSort<LinkedPlanDtoQuery>(sortDto);
@@ -2638,6 +2651,7 @@ namespace EM.BusinessLogic.Services
             public string MiddleName { get; set; }
             public EnvelopeStatus Status { get; set; }
             public DateTimeOffset? StatusDate { get; set; }
+            public int? EnvelopeSequenceNumber { get; set; }
         }
 
         internal class LinkedEquityHolderDtoQuery : LinkedRecipientQueryBase
@@ -2669,7 +2683,7 @@ namespace EM.BusinessLogic.Services
         internal class LinkedPlanDtoQuery : LinkedRecipientQueryBase
         {
             public int PlanId { get; set; }
-            public decimal? SequenceNumber { get; set; }
+            public decimal? PlanSequenceNumber { get; set; }
             public int GrantId { get; set; }
             public DateTime? GrantDate { get; set; }
             public string PlanName { get; set; }
