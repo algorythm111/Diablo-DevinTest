@@ -3327,23 +3327,36 @@ namespace EM.Entities.Repositories
                 where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= DateTime.Today
                 select new {award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING};
 
+            var p1 = new OracleParameter("fmvType", "PGROSSCASHVALUE");
+            var p2 = new OracleParameter("fmvType", "PPGROSSCASHVALUE");
+            var p3 = new OracleParameter("fmvType", "PTAXCOMP");
 
-            var entities = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join filteredAward in  awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
+            var crsuParam = new object[] { p1 };
+            var cpsuParam = new object[] { p2 };
+            var stockParam = new object[] { p3 };
+
+
+            var entities = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
+                join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
                 join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
-                join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
-                join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
+                join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new
+                    {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
+                join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder
+                    .EQUITYHOLDERID
                 join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
-                join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new {A = repurchase.RSAWARDID, B = repurchase.REPURCHASEDATE} into repurchaseJoin
+                join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE}
+                    equals new {A = repurchase.RSAWARDID, B = repurchase.VESTDATE} into repurchaseJoin
                 from r in repurchaseJoin.DefaultIfEmpty()
-                join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new {A = (decimal?)award.RSAWARDID, B = segment.VESTDATE} equals new {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
+                join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new
+                    {A = (decimal?) award.RSAWARDID, B = segment.VESTDATE} equals new
+                    {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
                 from t in taxEventJoin.DefaultIfEmpty()
                 where r == null && t == null && award.STATUS.Equals("A")
                 select new
                 {
-                    Id = (int)award.RSAWARDID,
+                    Id = (int) award.RSAWARDID,
                     AwardNumber = award.AWARDNUMBER,
-                    EquityholderId = (int)award.EQUITYHOLDERID,
+                    EquityholderId = (int) award.EQUITYHOLDERID,
                     EquityholderCode = equityholder.EQUITYHOLDERCODE,
                     Name = award.EQUITYHOLDERID.HasValue
                         ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) award.EQUITYHOLDERID, "H", award.COMPANYID,
@@ -3361,18 +3374,19 @@ namespace EM.Entities.Repositories
                     EquityholderStatus = ed.STATUSCODE,
                     EventType = "Repurchase",
                     StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
-                    AsOfDate = segment.ASOFDATE
-                };
+                    AsOfDate = segment.ASOFDATE,
+                    MarketPrice = award.PIUDISTRIBUTIONMETHOD.Equals("S")
+                        ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
+                            award.STOCKOPTIONPLANID, "PTAXCOMP", 0)
+                        : award.PIUDISTRIBUTIONMETHOD.Equals("C") && award.PIUVESTINGTYPE.Equals("T")
+                            ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
+                                award.STOCKOPTIONPLANID, "PGROSSCASHVALUE", 0)
+                            : OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
+                                award.STOCKOPTIONPLANID, "PPGROSSCASHVALUE", 0)
+                }).Sort(sortColumn, sortDescending);
 
 
-            var materializedEntities = (sortColumn.Equals("AwardNumber")
-                ?
-                entities.Sort(sortColumn, sortDescending).Skip(pageSize * (page - 1)).Take(pageSize)
-                    .OrderBy(a => a.EventDate)
-                : sortColumn.Equals("EventDate")
-                    ? entities.Sort(sortColumn, sortDescending).Skip(pageSize * (page - 1)).Take(pageSize)
-                    : entities.Sort(sortColumn, sortDescending).Skip(pageSize * (page - 1)).Take(pageSize)
-                        .OrderBy(a => a.AwardNumber).ThenBy(a => a.EventDate)).ToList();
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
             materializedEntities.ForEach(entity =>
             {
@@ -3394,6 +3408,7 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = entity.StockOptionPlanName,
                     Relationship = string.IsNullOrEmpty(entity.Relationship) || entity.Relationship.ToUpper().Equals("E") ? "Employee" : entity.Relationship.ToUpper().Equals("N") ? "Non Employee" : entity.Relationship.ToUpper(),
                     EquityholderStatus = string.IsNullOrEmpty(entity.EquityholderStatus) || entity.EquityholderStatus.ToUpper().Equals("A") ? "Active" : entity.EquityholderStatus.ToUpper().Equals("T") ? "Terminated" : entity.EquityholderStatus.ToUpper(),
+                    MarketPrice = entity.MarketPrice
                 };
                 awards.Add(interimAward);
             });
@@ -3401,9 +3416,9 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
-        public ISaveAwardsProcessingResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward  processAward)
+        public ISaveResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward  processAward)
         {
-            var result = new SaveAwardsProcessingResult();
+            var result = new SaveResult();
 
             processAward.Awards.ForEach(award =>
             {
@@ -3411,12 +3426,16 @@ namespace EM.Entities.Repositories
                 var key = context.Database.SqlQuery<int>("select seq_ems_stock_repurchase.nextval from dual").First();
                 entity.ID = key;
                 entity.ASOFDATE = award.AsOfDate;
-                entity.REPURCHASEDATE = award.EventDate;
+                entity.REPURCHASEDATE = processAward.RepurchaseDate;
                 entity.RSAWARDID = award.Id;
                 entity.SHARESREPURCHASED = award.NumberOfEventShares;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
-
+                entity.VESTDATE = award.EventDate;
+                entity.REPURCHASEPRICE = processAward.OverrideRepurchasePrice.HasValue
+                    ? processAward.OverrideRepurchasePrice
+                    : award.MarketPrice;
+                
                 context.EMS_STOCK_REPURCHASES.Add(entity);
             });
 

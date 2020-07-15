@@ -1121,7 +1121,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
         [Route("pirepurchase/awards/process")]
-        [ResponseType(typeof(SaveAwardsProcessingResult))]
+        [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage ProcessPiuRepurchaseEvent(ProcessInterimAwardDTO dto)
         {
             ProcessInterimAward processAward;
