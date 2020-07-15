@@ -1,4 +1,10 @@
-﻿interface PaginatedDataResponse<TData> {
+﻿// TODO Move interface PaginatedDataResponse<TData> higher
+// TODO Move interface ListPageColumnDef higher
+
+/**
+ * Defines the shape of a paginated data response
+ */
+interface PaginatedDataResponse<TData> {
     data: TData[];
     page: number;
     pageSize: number;
@@ -8,23 +14,7 @@
     totalResults: number;
 }
 
-interface LongShareLot {
-    availableshares: number;
-    costbasis: number;
-    equityholdercode: string;
-    grantpricepaymentmethod: string; // "STC"
-    granttype: string; // "NQSO"
-    lotdate: Date | string; "7/8/2020"
-    lotid: number;
-    name: string;
-    numberofshares: number;
-    securityname: string; // "Common Stock"
-    sharessold: number;
-    sourceevent: string; //"OptionExercise"
-    sourceid: string;
-    status: string; // "Created"
-    taxpaymentmethod: string //"STC"
-}
+
 
 declare type ListPageColumnType = "boolean" | "date" | "number" | "numberStr" | "object" | "string";
 
