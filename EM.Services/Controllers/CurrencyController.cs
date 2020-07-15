@@ -45,11 +45,14 @@ namespace EM.Services.Controllers
             foreach(var availableCurrency in availableCurrencies)
             {
                 var res = await _currencyRatesProvider.GetCurrencyRateByDateRange(availableCurrency, dateFrom, dateTo);
-                if (res.Error != null)
+                if (res != null)
                 {
-                    throw res.Error;
+                    if (res.Error != null)
+                    {
+                        throw res.Error;
+                    }
+                    response.AddRange(res.Rates);
                 }
-                response.AddRange(res.Rates);
             }
             return Request.CreateResponse(new { response });
         }

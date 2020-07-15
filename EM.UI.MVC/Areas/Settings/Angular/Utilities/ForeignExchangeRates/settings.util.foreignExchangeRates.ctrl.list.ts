@@ -68,7 +68,9 @@
         });
 
         //rowsCount += data.length;
-        rowsCount += 100;
+        if (data.length) {
+          rowsCount += 100;
+        }
 
         deferredValue.resolve({
           data: data,
