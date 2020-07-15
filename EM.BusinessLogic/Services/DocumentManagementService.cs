@@ -1213,7 +1213,7 @@ namespace EM.BusinessLogic.Services
                 return;
             }
             int warnHours = 2;
-            if (envelopeInfo.StatusDateTime < DateTimeOffset.Now.AddHours(warnHours))
+            if (envelopeInfo.StatusDateTime < DateTimeOffset.Now.AddHours(-warnHours))
             {
                 _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: {nameof(envelopeInfo.StatusDateTime)} ({envelopeInfo.StatusDateTime}) is older than {warnHours} hours (Envelope ID: {envelope.Id}).");
             }
@@ -1391,6 +1391,8 @@ namespace EM.BusinessLogic.Services
                 {
                     fieldDictionary.Add(TAG_SIGNATURE, tag.TagSignature);
                     fieldDictionary.Add(TAG_SIGNDATE, tag.TagDateSigned);
+                    fieldDictionary.Add(TAG_SIGNATUREINITIAL, tag.TagSignerInitials);
+                    fieldDictionary.Add(TAG_SIGNERNAME, tag.TagSignerName);
                 }
             }
 

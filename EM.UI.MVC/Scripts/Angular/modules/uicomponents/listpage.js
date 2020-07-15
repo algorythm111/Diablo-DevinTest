@@ -1547,7 +1547,7 @@
             }
 
             $scope.$watch(function () {
-                return vm.totalRecords;
+                return vm.totalUnfilteredRecords;
             }, function (newVal, oldVal) {
                 // Disable EXPORT ALL when there are no records
                 if ((vm.dataPromise && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
