@@ -1003,9 +1003,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsGateway.d.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsService.d.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\longshares.d.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
@@ -1409,7 +1407,6 @@
     <Content Include="Scripts\Angular\modules\util\util.routeManager.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.removeHTMLTags.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\validation.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />

@@ -11,6 +11,7 @@ declare type AcquisitionSourceType = "Dividend" | "ESPP" | "OptionExercise" | "O
 declare type GrantType = "NQSO";
 declare type LotStatusType = "Active" |  "AddLotFailed" | "Created" | "Pending" | "RequestFailed";
 declare type PaymentMethodType =  "ACCOUNT" | "CASH" | "LOAN" | "PAYROLL" | "PROCEEDS" | "STC" | "STOCKSWAP" | "WHTC";
+declare type SaleOrderType = "DAY" | "GTC" | "MKT" | "NA";
 
 interface LongShareLot {
     availableshares: number;
@@ -30,6 +31,19 @@ interface LongShareLot {
     taxpaymentmethod: PaymentMethodType;
 }
 
+interface LongSharesSaleLot extends LongShareLot {
+    sharesToSell: number;
+}
+
+interface ILotSaleSubmittedResult {
+    companyTicker: string;
+    currentMarketPrice?: number;
+    lotsToReview: LongSharesSaleLot[];
+    orderSubmissionTime: Date | string;
+    saleSequenceNumber: string;
+    totalFeesAndCommissions?: number;
+}
+
 /**
  * Transaction gateway shape
  *
@@ -38,7 +52,7 @@ interface LongShareLot {
 interface TransactionGateway {
     new <T>($resource: angular.resource.IResource<T>, gatewayService: GatewayService, $q: angular.IQService);
 
-    createManualLsTransactionPromise: (transaction: ManualLongShareTransaction) => angular.IPromise<ISaveResult>;
+    createManualLsTransactionPromise: (request: ManualLotSaleRequest) => angular.IPromise<ILotSaleSubmittedResult>;
     getLongSharesForEquityHolderPromise: (equityHolderId: number, statusFilter?: string[]) => angular.IPromise<PaginatedDataResponse<LongShareLot>>
 }
 
@@ -51,7 +65,7 @@ interface TransactionService {
     readonly isInitialized: { initialized: boolean };
 
     createlot: (equityHolderId: number, sourceId: string, sourceEvent: string) => Promise<any>;
-    createManualLsTransaction: (transaction: ManualLongShareTransaction) => angular.IPromise<ISaveResult>;
+    createManualLsTransaction: (request: ManualLotSaleRequest) => angular.IPromise<ILotSaleSubmittedResult>;
     deleteLots: (lotId: number) => Promise<any>;
     formatShareNumber: () => string;
     getLongSharesForEquityHolder: (id: number, statusFilter?: string[]) => Promise<PaginatedDataResponse<LongShareLot>>;
