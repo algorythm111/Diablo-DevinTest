@@ -52,7 +52,9 @@ namespace EM.Services.Providers
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private static HttpClient httpClient = new HttpClient(new HttpClientHandler() { MaxConnectionsPerServer = 5 });
 
-        private string CurrencyProvider = ProviderType.Mock.ToString();
+        private string CurrencyProvider = string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider"))
+                ? ProviderType.XIgnite.ToString()
+                : ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider");
         private string BaseCurrencyCode = "USD";
         private string CurrencyRateServiceUrl = ConfigurationManager.AppSettings.Get("CurrencyRateServiceUrl");
         private IEnumerable<Currency> AvailableCurrencies { get; set; }
