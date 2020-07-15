@@ -643,5 +643,9 @@
         this.getLongSharesForEquityHolder = function (equityHolderId, statusFilter) {
             return vm.transactionsGateway.getLongSharesForEquityHolderPromise(equityHolderId, statusFilter);
         };
+
+        this.createManualLsTransaction = function (request) {
+            return vm.transactionsGateway.createManualLsTransactionPromise(request);
+        };
     }
 })();

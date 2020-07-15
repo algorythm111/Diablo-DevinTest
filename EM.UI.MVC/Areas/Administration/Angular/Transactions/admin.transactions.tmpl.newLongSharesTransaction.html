@@ -1,8 +1,8 @@
 ﻿<div class="container-fluid title-bar-container">
   <div class="row title-bar static-first-row">
-    <div class="col-sm-6">
+    <div class="col-sm-6 pull-left">
       <h1>
-        <a href="" class="disabled-gray" ui-sref="Transactions.LongShares">Transactions</a>
+        <a class="disabled-gray" href="" ng-click="controller.exitWithoutSaving()" ui-sref="Transactions.LongShares">Transactions</a>
         <i class="fa fa-angle-right disabled-gray"></i>
         <span>New Long Shares Transaction</span>
       </h1>
@@ -10,7 +10,7 @@
 
     <div class="col-sm-6">
       <div class="title-bar-buttons">
-        <div class="form-group">
+        <div class="form-group pull-right">
           <button class="btn btn-primary" ng-class="{'disabled': controller.createTransactionButtonDisabled}"
                   ng-click="controller.createNewTransaction()"
                   ng-disabled="controller.createTransactionButtonDisabled">
@@ -23,7 +23,7 @@
   </div>
 
   <div class="row static-second-row-tall">
-    <div class="col-sm-6 col-sm-offset-3">
+    <div class="col-sm-offset-3 col-sm-6 top-buffer">
       <form-alert class="borderless"></form-alert>
     </div>
   </div>
@@ -150,11 +150,8 @@
                     <tbody>
                       <tr ng-repeat="lot in controller.participantLongShareLots">
                         <td>
-                            <input id="{{lot.lotid}}" name="selectedLot"
-                                   ng-click="controller.onSelectLot(lot)"
-                                   ng-model="controller.transaction.selectedLotId"
-                                   type="radio"
-                                   value="{{lot.lotid}}" />
+                          <input id="{{ lot.lotid }}" name="selectedLot" ng-click="controller.onSelectLot(lot)"
+                                 ng-model="controller.selectedLotId" type="radio" value="{{ lot.lotid }}" />
                         </td>
                         <td>{{ lot.lotid }}</td>
                         <td>{{ lot.granttype }}</td>
@@ -182,7 +179,7 @@
                 <div class="col-sm-4 col-md-3">
                   <div class="form-group">
                     <label class="control-label" for="exerciseDate">EXERCISE DATE</label>
-                    <date-picker-input date-model="controller.transaction.exerciseDate"
+                    <date-picker-input date-model="controller.transaction.saleDate"
                                        element-modifier="inputValModifier"
                                        input-id="exerciseDate" input-name="exerciseDate" is-required="true">
                     </date-picker-input>

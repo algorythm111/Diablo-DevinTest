@@ -24,7 +24,7 @@ namespace EM.Services.Controllers
         private readonly ILongSharesRepository _longSharesRepository;
 
         /// <summary>
-        /// Default ctor with DI 
+        /// Default ctor with DI
         /// </summary>
         /// <param name="longSharesRepository"></param>
         public ParticipantPortalController(ILongSharesRepository longSharesRepository)
@@ -167,7 +167,8 @@ namespace EM.Services.Controllers
                 companyId,
                 SessionVars.ProxyEquityHolderID,
                 userID,
-                host);
+                host,
+                false);
             return Request.CreateResponse(result);
         }
 

@@ -397,5 +397,10 @@
             var lsResource = gatewaySvc.createResourceWithParams("/em/api/transaction/equityholder/:equityHolderId/longshares", params);
             return lsResource.query().$promise;
         };
+
+        this.createManualLsTransactionPromise = function (request) {
+            var resource = gatewaySvc.createResource("/em/api/transaction/longshares/create");
+            return resource.set(request).$promise;
+        };
     }
 })();

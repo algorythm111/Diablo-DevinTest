@@ -10,6 +10,7 @@ using AutoMapper;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -18,6 +19,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using EM.DTO;
 using EM.DTO.Common;
+using EM.DTO.LongShares;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
 using EM.Entities.Results;
@@ -1320,6 +1322,35 @@ namespace EM.Services.Controllers
                 SessionVars.RoleID, equityHolderId, statusFilter);
             var dtos = Mapper.Map<List<LongSharesLotDTO>>(result.LongShareLots);
             return Ok(dtos);
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        /// <response code="201">Created</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("longshares/create")]
+        [ResponseType(typeof(ILotSaleSubmittedResult))]
+        public IHttpActionResult CreateManualLongSharesTransaction([FromBody] LotSaleRequestDto request)
+        {
+            if (SessionVars.RoleID != (int)RoleEnum.NewAdvisor)
+            {
+                return Unauthorized();
+            }
+
+            if (!request.equityHolderId.HasValue || !request.saleDateOverride.HasValue || !request.salePriceOverride.HasValue)
+            {
+                return BadRequest("Data required to create a manual transaction is missing from the request");
+            }
+
+            var result = _longsharesRepository.SubmitLotSale(request, null, SessionVars.CompanyID,
+                request.equityHolderId.Value, SessionVars.UserID, null, true);
+
+            return Ok(result);
         }
 
         /// <summary>
