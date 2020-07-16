@@ -109,8 +109,8 @@
     }
 
     export interface ILinkedGrantSummaryDto extends ILinkedRecipientSummaryDto {
-        grantNumber: string;
-        grantType: string;
+        awardNumber: string;
+        awardType: string;
         awardDate: string | Date;
         grantStatus: string;
         planName: string;
@@ -118,8 +118,8 @@
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
-        grantNumber: string[];
-        grantType: string[];
+        awardNumber: string[];
+        awardType: string[];
         awardDate: string[];
         grantStatus: string[];
         planName: string[];

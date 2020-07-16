@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.Services
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
-        private readonly Regex _envCodeSelector = new Regex(@"^\s*[eE]?[nN]?[vV]?-?(\d*)\s*$"); // match ENV-<code> with capture group for code
+        private readonly Regex _envCodeSelector = new Regex(@"^\s*((?:e)?(?:en)?(?:env)?(?:env-(\d*))?(?:nv-(\d*))?(?:v-(\d*))?(?:-(\d*))?)\s*$"); // match ENV-<code> with capture group for code
 
         public const string TAG_SIGNATURE = "SIGNATURE";
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
@@ -2072,10 +2072,16 @@ namespace EM.BusinessLogic.Services
 
                 if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.EnvelopeCode), out List<string> envelopeCodes) && envelopeCodes.Any())
                 {
-                    string codeString = _envCodeSelector.Match(envelopeCodes.First()).Groups.OfType<Group>().ElementAtOrDefault(1)?.Value;
+                    var groups = _envCodeSelector.Match(envelopeCodes.First()).Groups.OfType<Group>();
+                    string envString = groups.ElementAtOrDefault(1)?.Value;
+                    string codeString = groups.ElementAtOrDefault(2)?.Value;
                     if (int.TryParse(codeString, out int code))
                     {
                         yield return q => q.EnvelopeSequenceNumber == code;
+                    }
+                    else if (!string.IsNullOrEmpty(envString))
+                    {
+                        yield return q => q.EnvelopeSequenceNumber != null;
                     }
                 }
 

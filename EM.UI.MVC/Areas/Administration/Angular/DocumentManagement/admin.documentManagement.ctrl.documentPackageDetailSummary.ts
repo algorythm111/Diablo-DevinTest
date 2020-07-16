@@ -367,10 +367,10 @@
                     }).map(s => s.enum),
                     statusDate: filters['statusDate'],
                     awardDate: filters['awardDate'],
-                    grantNumber: filters['awardNumber'],
+                    awardNumber: filters['awardNumber'],
                     grantPackageCode: filters['grantPackageCode'],
                     grantStatus: filters['grantStatus'],
-                    grantType: filters['awardType'],
+                    awardType: filters['awardType'],
                     planName: filters['planName']
                 };
             }
