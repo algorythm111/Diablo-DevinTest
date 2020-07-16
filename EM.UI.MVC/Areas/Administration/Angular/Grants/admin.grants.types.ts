@@ -93,6 +93,18 @@
         }
     }
 
+    export const enum GrantStatus {
+        Pending = "Pending",
+        Active = "Active",
+        Cancelled = "Cancelled",
+        Repriced = "Repriced",
+        Replaced = "Replaced",
+        Terminated = "Terminated",
+        Forfeited = "Forfeited",
+        Exercised = "Exercised",
+        Inactive = "Inactive"
+    }
+
     export const enum AwardType {
         ALL = "ALL",
         ISO = "ISO",

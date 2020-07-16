@@ -67,6 +67,14 @@ namespace EM.Services.Controllers
             return Request.CreateResponse("");
         }
 
+        /// <summary>
+        /// Get list of packages for the current company
+        /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("packages")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
@@ -79,6 +87,11 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
 
+        /// <summary>
+        /// Get summary information for a package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/summary")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
@@ -88,6 +101,11 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(package);
         }
 
+        /// <summary>
+        /// Get the template for a package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/template")]
         [ResponseType(typeof(MetaData<PackageDetailDTO>))]
@@ -97,55 +115,20 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(package);
         }
 
-        [HttpGet]
-        [Route("packages/{id:int}/packageLinkedEquityHolders")]
-        [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDTO>>))]
-        public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
-        {
-            List<EquityHolderDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders( this.SessionVars.CompanyID, id);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        [HttpGet]
-        [Route("packages/{id:int}/packageLinkedPlans")]
-        [ResponseType(typeof(MetaData<List<PlanDetailLinkDTO>>))]
-        public HttpResponseMessage GetPackageLinkedPlans(int id)
-        {
-            List<PlanDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        [HttpGet]
-        [Route("packages/{id:int}/packageLinkedGrantPackageCodes")]
-        [ResponseType(typeof(MetaData<List<GrantPackageCodeLinkDTO>>))]
-        public HttpResponseMessage GetPackageLinkedGrantPackageCodes(int id)
-        {
-            List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        [HttpGet]
-        [Route("packages/{id:int}/packageLinkedDistributionGroup")]
-        [ResponseType(typeof(MetaData<DTO.Lookup.LookupValueDTO>))]
-        public HttpResponseMessage GetPackageLinkedDistributionGroup(int id)
-        {
-            DTO.Lookup.LookupValueDTO dto = _documentManagementService.GetPackageLinkedDistributionGroup(this.SessionVars.CompanyID, id);
-            return Request.CreateResponseMessage(dto);
-        }
-
-        [HttpGet]
-        [Route("packages/{id:int}/packageLinkedGrants")]
-        [ResponseType(typeof(MetaData<List<GrantDetailLinkDTO>>))]
-        public HttpResponseMessage GetPackageLinkedGrants(int id)
-        {
-            List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
-            return Request.CreateResponseMessage(dtos);
-        }
-
+        // Linked Equity Holder Envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by equity holder id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        public HttpResponseMessage GetLinkedEquityHolders(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetLinkedEquityHolderEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopes(this.SessionVars.CompanyID,
                 id,
@@ -157,10 +140,35 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(data, totalRecords: totalCount);
         }
 
+        /// <summary>
+        /// Release batch of envelopes linked to package by equity holder id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedEquityHolderEnvelopeDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releaseequityholders")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        public async Task<HttpResponseMessage> ReleaseEquityholderEnvelopes(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
+            return Request.CreateResponse(saveResult);
+        }
+
+        // Linked grants envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedAwards")]
         [ResponseType(typeof(MetaData<List<LinkedAwardDTO>>))]
-        public HttpResponseMessage GetLinkedAwards(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetLinkedAwardEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             (List<LinkedAwardDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
                 id,
@@ -172,24 +180,137 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
 
-        [HttpPost]
-        [Route("packages/{id:int}/releaseequityholders")]
-        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        public async Task<HttpResponseMessage> ReleaseEquityholders(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
-        {
-            ISaveResult saveResult = await _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
-            return Request.CreateResponse(saveResult);
-        }
-
+        /// <summary>
+        /// Release batch of envelopes linked to package by grant id (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedAwards"></param>
+        /// <returns></returns>
         [HttpPost]
         [Route("packages/{id:int}/releasegrants")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseGrants(int id, List<LinkedAwardDTO> linkedAwards)
+        public async Task<HttpResponseMessage> ReleaseGrantEnvelopes(int id, List<LinkedAwardDTO> linkedAwards)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
             return Request.CreateResponse(saveResult);
         }
 
+        // Linked grants envelopes
+        /// <summary>
+        /// Get list of envelopes for grants linked to package by plan ids (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedPlans")]
+        [ResponseType(typeof(MetaData<List<LinkedPlanDTO>>))]
+        public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            (List<LinkedPlanDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release batch of envelopes for grants linked to package by plan id (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedPlans"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releaseplans")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleasePlanEnvelopes(int id, List<LinkedPlanDTO> linkedPlans)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleasePlanEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedPlans);
+            return Request.CreateResponse(saveResult);
+        }
+
+        // Package Links
+        /// <summary>
+        /// Get list of equityholders linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedEquityHolders")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
+        {
+            List<EquityHolderDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get list of plans linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedPlans")]
+        [ResponseType(typeof(MetaData<List<PlanDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedPlans(int id)
+        {
+            List<PlanDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get list of grant package codes linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrantPackageCodes")]
+        [ResponseType(typeof(MetaData<List<GrantPackageCodeLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrantPackageCodes(int id)
+        {
+            List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get list of distribution groups linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedDistributionGroup")]
+        [ResponseType(typeof(MetaData<DTO.Lookup.LookupValueDTO>))]
+        public HttpResponseMessage GetPackageLinkedDistributionGroup(int id)
+        {
+            DTO.Lookup.LookupValueDTO dto = _documentManagementService.GetPackageLinkedDistributionGroup(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Get list of grants linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedGrants")]
+        [ResponseType(typeof(MetaData<List<GrantDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedGrants(int id)
+        {
+            List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Delete a package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpDelete]
         [Route("packages/{id:int}")]
         public HttpResponseMessage DeletePackage(int id)
@@ -205,6 +326,15 @@ namespace EM.Services.Controllers
             });
         }
 
+        /// <summary>
+        /// Get list of envelope events for an envelope
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("envelopes/{id:int}/events")]
         [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
@@ -223,6 +353,12 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dto, totalRecords: totalCount);
         }
 
+        /// <summary>
+        /// Create an envelope event for an envelope
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost]
         [Route("envelopes/{id:int}/event")]
         [ResponseType(typeof(ISaveResult))]
@@ -233,6 +369,11 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        /// <summary>
+        /// WebHook for Document signature vendor(s)
+        /// </summary>
+        /// <param name="signature"></param>
+        /// <returns></returns>
         [HttpPost]
         [AllowAnonymous]
         [Route("webhook")]
