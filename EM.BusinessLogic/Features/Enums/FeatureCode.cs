@@ -8,6 +8,7 @@
         DocumentManagement,
         UniversalTransactionInterface,
         ProfitInterestUnits,
-        EnableForeignExchangeRate
+        EnableForeignExchangeRate,
+        EnablePreClearance
     }
 }
