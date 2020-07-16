@@ -7799,6 +7799,24 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
                     {
                         TestName = nameof(FilterLinkedData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV   " }}},
+                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        },
+                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                        {
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
+                        }
+                    }
+                };
+                yield return new object[]
+                {
+                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        TestName = nameof(FilterLinkedData) + " " + ++id,
                         Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " }}},
                         Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
                         {
@@ -8304,6 +8322,39 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "A"},
                         new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "B"},
                         new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "C"},
+                    }
+                };
+
+                yield return new object[]
+                {
+                        new SortDTO(){SortColumn = nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), SortDescending = false},
+                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
+                    },
+                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                    }
+                };
+                yield return new object[]
+                {
+                        new SortDTO(){SortColumn = nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), SortDescending = true},
+                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
+                    },
+                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
+                    {
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
                     }
                 };
             }
