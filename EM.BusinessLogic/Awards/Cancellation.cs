@@ -11,7 +11,6 @@ namespace EM.BusinessLogic.Awards
         public DateTime VestingAsOfdate { get; set; }
         public DateTime CancellationDate { get; set; }
         public DateTime EffectiveDate { get; set; }
-        public DateTime RepurchaseLatestDate { get; set; }
         public List<CancellationSegment> VestingSegments { get; set; }
 
         public List<DeuCancellation> DeuCancellations { get; set; }

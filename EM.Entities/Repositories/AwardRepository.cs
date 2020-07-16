@@ -1249,7 +1249,9 @@ namespace EM.Entities.Repositories
                     x.RSAWARDID,
                     x.ASOFDATE,
                     x.REPURCHASEDATE,
-                    x.SHARESREPURCHASED
+                    x.SHARESREPURCHASED,
+                    x.VESTDATE,
+                    x.REPURCHASEPRICE
                 }).OrderBy(a => a.REPURCHASEDATE).ToList();
 
             var repurchases = new List<RestrictedAwardRepurchase>();
@@ -1257,11 +1259,13 @@ namespace EM.Entities.Repositories
             {
                 repurchases.Add(new RestrictedAwardRepurchase
                 {
-                    ID = entity.ID,
-                    RSAWARDID = entity.RSAWARDID,
-                    ASOFDATE = entity.ASOFDATE,
-                    REPURCHASEDATE = entity.REPURCHASEDATE,
-                    SHARESREPURCHASED = entity.SHARESREPURCHASED
+                    Id = entity.ID.ToInt(),
+                    RsAwardId = entity.RSAWARDID,
+                    AsOfDate = entity.ASOFDATE,
+                    RepurchaseDate = entity.REPURCHASEDATE,
+                    SharesRepurchased = entity.SHARESREPURCHASED,
+                    VestDate = entity.VESTDATE,
+                    RepurchasePrice = entity.REPURCHASEPRICE
                 });
             });
             return repurchases;

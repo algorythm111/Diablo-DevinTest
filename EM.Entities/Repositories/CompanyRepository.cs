@@ -832,6 +832,12 @@ namespace EM.Entities.Repositories
             return foreignExchangeRateFeature.Enabled;
         }
 
+        public bool IsPreClearanceEnabled(int companyId)
+        {
+            var preClearanceFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
+            return preClearanceFeature.Enabled;
+        }
+
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS

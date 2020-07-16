@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Transactions.Validation;
+using FluentValidation.Results;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -29,15 +32,38 @@ namespace EM.BusinessLogic.Transactions
 
         public bool IsPlansWithoutFmvRecords { get; set; }
 
+        public DateTime? RepurchaseDate { get; set; }
+
         public string PlansWithoutFmvRecordsMessage
             =>
             IsPlansWithoutFmvRecords
                 ? @"Process Vesting cannot continue until All Plans have FMV definitions set up at the plan level."
                 : string.Empty;
 
-        public ISaveAwardsProcessingResult ProcessPiuRepurchase(IEventRepository eventRepository, int companyId, int userId)
+        public ValidationResult Validate()
         {
-            return eventRepository.ProcessPiuRepurchase(companyId, userId, this);
+            var validator = new ProcessInterimAwardValidator();
+            var result = validator.Validate(this);
+            IsValid = result.IsValid;
+            return result;
+        }
+
+        public ISaveResult ProcessPiuRepurchase(IEventRepository eventRepository, int companyId, int userId)
+        {
+            if (IsValid)
+            {
+                return eventRepository.ProcessPiuRepurchase(companyId, userId, this);
+            }
+
+            var result = Validate();
+            if (result.IsValid)
+            {
+                return ProcessPiuRepurchase(eventRepository, companyId, userId);
+            }
+
+            var errFac = new ResultErrorFactory();
+            var saveResult = errFac.GetErrorResult(result);
+            return saveResult;
         }
 
     }

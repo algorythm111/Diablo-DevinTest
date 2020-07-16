@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.UI.MVC.Helpers;
+using System;
 using System.Configuration;
 using System.Web.Mvc;
 using System.Web.Optimization;
@@ -64,6 +65,13 @@ namespace EM.UI.MVC.Areas.Reports
                 .IncludeDirectory("~/Areas/Reports/JQWidgets/styles/", "*.css")
                 .Include("~/Areas/Reports/JQWidgets/customCSS.css")
                 .Include("~/Areas/Reports/JQWidgets/BAMLCSS.css")
+                );
+            }
+            else if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) && 
+                "tda".Equals(BrandingHelper.GetBrandClass(ConfigurationManager.AppSettings["CompanyName"]), StringComparison.InvariantCultureIgnoreCase) )
+            {
+                bundles.Add(new StyleBundle("~/Content/Styles/tda")
+                  .Include("~/Content/Styles/tda.css")
                 );
             }
             else
