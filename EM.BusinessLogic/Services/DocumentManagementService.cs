@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.Services
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
-        private readonly Regex _envCodeSelector = new Regex(@"^\s*((?:e)?(?:en)?(?:env)?(?:env-(\d*))?(?:nv-(\d*))?(?:v-(\d*))?(?:-(\d*))?)\s*$"); // match ENV-<code> with capture group for code
+        const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
@@ -858,7 +858,7 @@ namespace EM.BusinessLogic.Services
                 PlanId = l.PlanId,
                 SequenceNumber = l.PlanSequenceNumber,
                 PlanName = l.PlanName,
-                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"ENV-{l.EnvelopeSequenceNumber}" : null
+                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null
             })
                 .ToList();
 
@@ -2074,16 +2074,25 @@ namespace EM.BusinessLogic.Services
 
                 if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.EnvelopeCode), out List<string> envelopeCodes) && envelopeCodes.Any())
                 {
-                    var groups = _envCodeSelector.Match(envelopeCodes.First()).Groups.OfType<Group>();
-                    string envString = groups.ElementAtOrDefault(1)?.Value;
-                    string codeString = groups.ElementAtOrDefault(2)?.Value;
-                    if (int.TryParse(codeString, out int code))
+                    string[] envCodeParts = envelopeCodes.First().Split('-')
+                        .Select(s => s.Trim().ToUpper())
+                        .ToArray();
+                    if (envCodeParts.Length <= 2)
                     {
-                        yield return q => q.EnvelopeSequenceNumber == code;
-                    }
-                    else if (!string.IsNullOrEmpty(envString))
-                    {
-                        yield return q => q.EnvelopeSequenceNumber != null;
+                        if ((int.TryParse(envCodeParts.ElementAtOrDefault(1), out int code) && envelopeCodePrefix.EndsWith(envCodeParts[0])) ||
+                            int.TryParse(envCodeParts.ElementAtOrDefault(0), out code))
+                        {
+                            yield return q => q.EnvelopeSequenceNumber == code;
+                        }
+                        else if (envelopeCodePrefix.Contains(envCodeParts[0]))
+                        {
+                            yield return q => q.EnvelopeSequenceNumber != null;
+                        }
+                        else
+                        {
+                            // They typed an invalid search prefix
+                            yield return q => false;
+                        }
                     }
                 }
 
@@ -2124,6 +2133,10 @@ namespace EM.BusinessLogic.Services
             if (sortDto.SortColumn == nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.PlanSequenceNumber) : q.OrderBy(a => a.PlanSequenceNumber);
+            }
+            if (sortDto.SortColumn == nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.EnvelopeSequenceNumber) : q.OrderBy(a => a.EnvelopeSequenceNumber);
             }
 
             Func<IQueryable<LinkedPlanDtoQuery>, IQueryable<LinkedPlanDtoQuery>> commonSort = this.GetGeneralLinkSort<LinkedPlanDtoQuery>(sortDto);
