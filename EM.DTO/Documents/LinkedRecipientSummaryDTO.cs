@@ -11,5 +11,6 @@ namespace EM.DTO.Documents
         public virtual string DisplayName { get; set; }
         public virtual string Status { get; set; }
         public virtual DateTimeOffset? StatusDate { get; set; }
+        public string EnvelopeCode { get; set; }
     }
 }

@@ -111,6 +111,7 @@
                     ],
                     selectedrows: [],
                     columndefs: [
+                        { displayName: "ENVELOPE CODE", field: "envelopeCode", visible: true },
                         { displayName: "NAME", field: "displayName", visible: true },
                         { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
                         { displayName: "RELATIONSHIP", field: "relationshipToCompanyEnumDetail.description", visible: true, filter: { type: "select" } },
@@ -205,7 +206,8 @@
                     }).map(s => s.enum),
                     statusDate: filters['statusDate'],
                     subsidiary: filters['subsidiary'],
-                    terminationDate: filters['terminationDate']
+                    terminationDate: filters['terminationDate'],
+                    envelopeCode: filters['envelopeCode']
                 };
             }
 
@@ -278,6 +280,7 @@
                     ],
                     selectedrows: [],
                     columndefs: [
+                        { displayName: "ENVELOPE CODE", field: "envelopeCode", visible: true },
                         { displayName: "NAME", field: "displayName", visible: true },
                         { displayName: "PARTICIPANT ID", field: "equityHolderCode", visible: true },
                         { displayName: "GRANT NUMBER", field: "awardNumber", visible: true },
@@ -371,7 +374,8 @@
                     grantPackageCode: filters['grantPackageCode'],
                     grantStatus: filters['grantStatus'],
                     awardType: filters['awardType'],
-                    planName: filters['planName']
+                    planName: filters['planName'],
+                    envelopeCode: filters['envelopeCode']
                 };
             }
 

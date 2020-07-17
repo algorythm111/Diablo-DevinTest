@@ -16,6 +16,5 @@ namespace EM.DTO.Documents
         public string PlanName { get; set; }
         public decimal? SequenceNumber { get; set; }
         public string GrantStatus { get; set; }
-        public string EnvelopeCode { get; set; }
     }
 }
