@@ -17,8 +17,18 @@
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
                 private $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
-                private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider) {
+                private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider) { }
 
+            getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]> {
+                let promise = this.gateway.getLinkedPlanSummaries(id, pageSize, page, filter, sort);
+                promise.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                }));
+                return promise;
+            }
+
+            releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gateway.releasePlanEnvelopes(packageId, grants);
             }
 
             getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]> {

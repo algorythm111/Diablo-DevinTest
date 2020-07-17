@@ -6,6 +6,8 @@ using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans.Queries;
+using EM.BusinessLogic.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,7 +27,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
-        List<PlanQuery> GetLinkedPlanDetails(int companyId, int packageId);
+        List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
@@ -67,9 +69,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
                    int page,
                    int pageSize);
-        (int filterCount, List<T> awardLinks) GetPackageLinkedAwards<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedAwards<T>(int companyId,
             int packageId,
             Expression<Func<LinkedAwardRecipientQuery, T>> selector,
+            Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+            int page,
+            int pageSize);
+        (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedPlanRecipientQuery, T>> selector,
             Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
             int page,
             int pageSize);

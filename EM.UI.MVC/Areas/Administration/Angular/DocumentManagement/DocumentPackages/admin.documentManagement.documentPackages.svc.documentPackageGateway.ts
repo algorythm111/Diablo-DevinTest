@@ -8,6 +8,24 @@
         class documentPackageGateway implements IDocumentPackageGateway {
             constructor(private gatewaySvc: any) { }
 
+            getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedPlans", {
+                        id: id,
+                        pageSize: pageSize,
+                        page: page,
+                        filters: filter,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
+            releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseplans")
+                    .set(grants)
+                    .$promise;
+            }
+
             getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]> {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedAwards", {

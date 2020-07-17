@@ -1,22 +1,32 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     export interface IDocumentPackageService {
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
-        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
-        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+
+        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]>;
+        releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
-        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
-        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+
+        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
         releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]>;
+        releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IPackagetDtoFilter {
@@ -67,19 +77,11 @@
         equityHolderCode: string;
     }
 
-    export interface ILinkedEquityHolderSummaryFilter {
+    export interface ILinkedRecipientSummaryFilterDto {
         status: documentEnvelopes.EnvelopeStatus[];
         statusDate: string[];
-        equityHolderCode: string[];
-        relationshipToCompany: admin.part.services.EquityHolderRelationship[];
-        equityHolderStatus: admin.part.services.EquityHolderStatus[];
-        hireDate: string[];
-        terminationDate: string[];
-        jobTitle: string[];
-        department: string[];
-        experienceGroup: string[];
-        subsidiary: string[];
         displayName: string[];
+        equityHolderCode: string[];
     }
 
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {
@@ -95,26 +97,55 @@
         subsidiary: string;
     }
 
+    export interface ILinkedEquityHolderSummaryFilter extends ILinkedRecipientSummaryFilterDto {
+        relationshipToCompany: admin.part.services.EquityHolderRelationship[];
+        equityHolderStatus: admin.part.services.EquityHolderStatus[];
+        hireDate: string[];
+        terminationDate: string[];
+        jobTitle: string[];
+        department: string[];
+        experienceGroup: string[];
+        subsidiary: string[];
+    }
+
     export interface ILinkedGrantSummaryDto extends ILinkedRecipientSummaryDto {
-        grantNumber: string;
-        grantType: string;
+        awardNumber: string;
+        awardType: string;
         awardDate: string | Date;
         grantStatus: string;
         planName: string;
         grantPackageCode: string;
     }
 
-    export interface ILinkedGrantSummaryFilter {
-        status: documentEnvelopes.EnvelopeStatus[];
-        statusDate: string[];
-        displayName: string[];
-        equityHolderCode: string[];
+    export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
         awardNumber: string[];
         awardType: string[];
         awardDate: string[];
-        awardStatus: string[];
+        grantStatus: string[];
         planName: string[];
         grantPackageCode: string[];
+    }
+
+    export interface ILinkedPlanSummaryDto extends ILinkedRecipientSummaryDto {
+        planId: number;
+        sequenceNumber: number;
+        planName: string;
+        grantNumber: string;
+        grantType: string;
+        grantDate: string | Date;
+        grantStatus: string;
+        envelopeCode: string;
+    }
+
+    export interface ILinkedPlanSummaryFilter extends ILinkedRecipientSummaryFilterDto {
+        planId: string[];
+        planName: string[];
+        grantNumber: string[];
+        grantType: string[];
+        grantDate: string[];
+        grantStatus: string[];
+        sequenceNumber: string[];
+        envelopeCode: string[];
     }
 
     export interface IEnumDetailsProvider {

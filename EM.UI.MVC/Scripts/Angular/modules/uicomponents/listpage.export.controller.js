@@ -63,7 +63,7 @@
                 }
 
                 for (var page = 1; page <= lastPage; page++) {
-                    promises.push(dataPager(pageSize, page, undefined, undefined, undefined, loadAll));
+                    promises.push(dataPager(pageSize, page, vm.currentSelectedDate, undefined, undefined, loadAll));
                 }
 
                 if (lastPage === 1) {

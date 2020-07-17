@@ -1,7 +1,7 @@
-﻿using System;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
+using System;
 
 namespace EM.Entities.Helpers
 {
