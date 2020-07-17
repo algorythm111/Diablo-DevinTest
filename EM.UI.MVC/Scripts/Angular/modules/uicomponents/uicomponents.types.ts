@@ -35,7 +35,8 @@
         filter?: {
             type: string
         };
-        type?: "string" | "boolean" | "number" | "date" | "object" | "numberStr";
+        // "text" may not be valid value for ui.grid, but I am adding it here for backwards compatibility with already written code
+        type?: "string" | "boolean" | "number" | "date" | "object" | "numberStr" | "text";
         cellFilter?: string;
         filterCellFiltered?: boolean;
         cellClass?: string;

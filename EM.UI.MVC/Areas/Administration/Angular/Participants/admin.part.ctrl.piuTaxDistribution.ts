@@ -48,7 +48,7 @@
                 this.taxDistGridOptions = {
                     columnDefs: [
                         {
-                            field: nameof<ITaxDistributionEntryDTO>("distributionDate"),
+                            field: cthelper.nameof<ITaxDistributionEntryDTO>("distributionDate"),
                             displayName: "Distribution Date",
                             sort: {
                                 direction: uiGridConstants.ASC
@@ -58,7 +58,7 @@
                             enableColumnMenu: false
                         },
                         {
-                            field: nameof<ITaxDistributionEntryDTO>("distributionAmount"),
+                            field: cthelper.nameof<ITaxDistributionEntryDTO>("distributionAmount"),
                             displayName: "Distribution Amount",
                             type: "number",
                             enableColumnMenu: false
