@@ -1000,6 +1000,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
+    <TypeScriptCompile Include="Areas\Globals\g.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />

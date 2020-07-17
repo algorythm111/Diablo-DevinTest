@@ -35,7 +35,7 @@
         filter?: {
             type: string
         };
-        type?: string;
+        type?: "string" | "boolean" | "number" | "date" | "object" | "numberStr";
         cellFilter?: string;
         filterCellFiltered?: boolean;
         cellClass?: string;

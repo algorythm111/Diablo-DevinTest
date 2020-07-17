@@ -26,6 +26,8 @@ namespace EM.UI.MVC.Areas.Settings
             // Scripts needed for this Area
             bundles.Add(new ScriptBundle("~/bundles/js/Settings/")
 
+                .IncludeDirectory("~/Areas/Globals", "*.js")
+
                 .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/Recipients", "*.js")
 
                 .Include("~/Areas/Settings/Angular/Plans/settings.plans.module.js")
