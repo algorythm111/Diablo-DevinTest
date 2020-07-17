@@ -1,45 +1,50 @@
-﻿.disclaimer {
+﻿#newTransactionParticipant .disclaimer {
     color: #ff0000;
     font-weight: bold;
 }
 
-.disclaimer-container {
+#newTransactionParticipant .disclaimer-container {
     float: right;
 }
 
-.lots-table tr td {
+#newTransactionForm .lots-table tr td {
     user-select: none;
     vertical-align: middle !important;
 }
 
-.search-status {
+#newTransactionParticipant .search-status {
     height: 40px;
     padding-top: 11px;
 }
 
-.search-status-container {
+#newTransactionParticipant .search-status-container {
     padding-left: 0;
 }
 
-.title-bar-buttons {
+#newTransactionForm .table-condensed .radio {
+    margin: 2px 0;
+    padding-left: 30px;
+}
+
+#newTransactionHeader .title-bar-buttons {
     text-align: right;
 }
 
 @media (max-width: 768px) {
-    .disclaimer-container {
+    #newTransactionParticipant .disclaimer-container {
         float: none;
         margin-bottom: 15px;
     }
 
-    .participant-search .form-group {
+    #newTransactionParticipant .participant-search .form-group {
         margin-bottom: 5px;
     }
 
-    .search-status-container {
+    #newTransactionParticipant .search-status-container {
         padding-left: 15px;
     }
 
-    .title-bar-buttons {
+    #newTransactionHeader .title-bar-buttons {
         text-align: center;
     }
 }

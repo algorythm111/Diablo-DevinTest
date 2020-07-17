@@ -1825,7 +1825,9 @@ namespace EM.Entities.Repositories
                     STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Created),
                     SHARESREQUESTED = ls.sharesToSell,
                     SHARESFILLED = null,
-                    SALEPRICE = null,
+                    SALEPRICE = isHistoricalRecord && dto.salePriceOverride.HasValue
+                        ? dto.salePriceOverride.Value
+                        : (decimal?)null,
                     FULFILLDATETIME = null,
                     LASTMODDATETIME = saleDate,
                     LASTMODUSERID = userId,
@@ -1836,13 +1838,9 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
 
             decimal? orderId = null;
-            IEnumerable<string> errors;
+            IEnumerable<string> errors = Enumerable.Empty<string>();
 
-            if (isHistoricalRecord)
-            {
-                errors = Enumerable.Empty<string>();
-            }
-            else
+            if (!isHistoricalRecord)
             {
                 // create and submit fix order
                 decimal securityId = review.LotsToReview.Select(ls => ls.securityid.GetValueOrDefault()).FirstOrDefault();

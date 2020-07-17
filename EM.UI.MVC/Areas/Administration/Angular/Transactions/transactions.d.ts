@@ -1,9 +1,9 @@
 ﻿/*
  * Ambient declarations related to the Administration/Transactions area.
  *
- *  ******************************************************
- *  **** Add types, interfaces, methods, as necessary ****
- *  ******************************************************
+ *  ***********************************************************************
+ *  **** Add types, interfaces, methods, properties, etc. as necessary ****
+ *  ***********************************************************************
  *
  *****************************************************************************************/
 
@@ -13,6 +13,24 @@ declare type LotStatusType = "Active" |  "AddLotFailed" | "Created" | "Pending" 
 declare type PaymentMethodType =  "ACCOUNT" | "CASH" | "LOAN" | "PAYROLL" | "PROCEEDS" | "STC" | "STOCKSWAP" | "WHTC";
 declare type SaleOrderType = "DAY" | "GTC" | "MKT" | "NA";
 
+/** @see EM.DTO.LongShares.LotSaleRequestDto */
+interface HistoricalLotSaleRequest extends LotSaleRequestDto {
+    equityHolderId: number;
+    saleDateOverride: Date | string;
+    salePriceOverride: number;
+}
+
+/** @see EM.BusinessLogic.Interfaces.Results */
+interface ILotSaleSubmittedResult {
+    companyTicker: string;
+    currentMarketPrice?: number;
+    lotsToReview: LongSharesSaleLot[];
+    orderSubmissionTime: Date | string;
+    saleSequenceNumber: string;
+    totalFeesAndCommissions?: number;
+}
+
+/** @see EM.DTO.Transactions.LongSharesLotDTO */
 interface LongShareLot {
     availableshares: number;
     costbasis: number;
@@ -31,17 +49,22 @@ interface LongShareLot {
     taxpaymentmethod: PaymentMethodType;
 }
 
+/** @see EM.DTO.LongShares.LotSaleRequestDto */
 interface LongSharesSaleLot extends LongShareLot {
     sharesToSell: number;
 }
 
-interface ILotSaleSubmittedResult {
-    companyTicker: string;
-    currentMarketPrice?: number;
-    lotsToReview: LongSharesSaleLot[];
-    orderSubmissionTime: Date | string;
-    saleSequenceNumber: string;
-    totalFeesAndCommissions?: number;
+/** @see EM.DTO.LongShares.LotSaleRequest */
+interface LotSaleRequest {
+    lotId: number;
+    numOfShares: number;
+}
+
+/** @see EM.DTO.LongShares.LotSaleRequestDto */
+interface LotSaleRequestDto {
+    limitPrice?: number;
+    lotShareSales: LotSaleRequest[];
+    orderType: SaleOrderType;
 }
 
 /**
@@ -52,7 +75,7 @@ interface ILotSaleSubmittedResult {
 interface TransactionGateway {
     new <T>($resource: angular.resource.IResource<T>, gatewayService: GatewayService, $q: angular.IQService);
 
-    createManualLsTransactionPromise: (request: ManualLotSaleRequest) => angular.IPromise<ILotSaleSubmittedResult>;
+    createManualLsTransactionPromise: (request: HistoricalLotSaleRequest) => angular.IPromise<ILotSaleSubmittedResult>;
     getLongSharesForEquityHolderPromise: (equityHolderId: number, statusFilter?: string[]) => angular.IPromise<PaginatedDataResponse<LongShareLot>>
 }
 
@@ -65,7 +88,7 @@ interface TransactionService {
     readonly isInitialized: { initialized: boolean };
 
     createlot: (equityHolderId: number, sourceId: string, sourceEvent: string) => Promise<any>;
-    createManualLsTransaction: (request: ManualLotSaleRequest) => angular.IPromise<ILotSaleSubmittedResult>;
+    createManualLsTransaction: (request: HistoricalLotSaleRequest) => angular.IPromise<ILotSaleSubmittedResult>;
     deleteLots: (lotId: number) => Promise<any>;
     formatShareNumber: () => string;
     getLongSharesForEquityHolder: (id: number, statusFilter?: string[]) => Promise<PaginatedDataResponse<LongShareLot>>;
