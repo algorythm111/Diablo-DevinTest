@@ -44,7 +44,6 @@
             ) {
 
                 setActions([]);
-                console.log
                 this.vm = {
                     package: null,
                     loading: true,
