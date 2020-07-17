@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Claims;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
@@ -47,6 +48,10 @@ namespace EM.Services.Providers
             public string currency;
             public string targetCurrency;
             public string provider;
+        }
+        private class CurrencyRatesResponseError
+        {
+            public IEnumerable<string> Errors { get; set; }
         }
 
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
@@ -93,13 +98,33 @@ namespace EM.Services.Providers
                 var apiResponseBodyString = await apiResponse.Content.ReadAsStringAsync();
                 log.Debug($"Request currency rate response body {apiResponseBodyString}");
 
-                var apiResponseBody = JsonConvert.DeserializeObject<CurrencyRateByDateRangeResponse>(apiResponseBodyString, new JsonSerializerSettings()
+                if (apiResponse.IsSuccessStatusCode)
                 {
-                    ContractResolver = contractResolver,
-                    Formatting = Formatting.Indented
-                });
-                var rates = ConvertCurrencyRateResponseData(apiResponseBody.Data, currency);
-                response.Rates = rates;
+
+                    var apiResponseBody = JsonConvert.DeserializeObject<CurrencyRateByDateRangeResponse>(apiResponseBodyString, new JsonSerializerSettings()
+                    {
+                        ContractResolver = contractResolver,
+                        Formatting = Formatting.Indented
+                    });
+                    var rates = ConvertCurrencyRateResponseData(apiResponseBody.Data, currency);
+                    response.Rates = rates;
+                } else
+                {
+                    var currencyRateErrrorResponse = JsonConvert.DeserializeObject<CurrencyRatesResponseError>(apiResponseBodyString, new JsonSerializerSettings()
+                    {
+                        ContractResolver = contractResolver,
+                        Formatting = Formatting.Indented
+                    });
+                    var sb = new StringBuilder();
+                    foreach (var error in currencyRateErrrorResponse.Errors)
+                    {
+                        sb.Append($"{error}\n");
+                        var ex = new Exception(error);
+                        log.Error("Error while fetching currency rates. Response error: " + error, ex);
+                    }
+                    var errorMessage = sb.ToString();
+                    throw new Exception(errorMessage);
+                }
                 return response;
             }
             catch (Exception ex)
