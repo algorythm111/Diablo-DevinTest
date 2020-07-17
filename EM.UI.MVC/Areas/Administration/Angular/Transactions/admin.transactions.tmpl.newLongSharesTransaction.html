@@ -132,7 +132,7 @@
             </div>
             <div class="panel-collapse collapse in" role="tabpanel">
               <div class="panel-body" role="tabpanel">
-                <treasure-overlay-spinner active="controller.isLoadingLots">
+                <treasure-overlay-spinner active="controller.isLoadingLots && !controller.processingTransaction">
                   <div class="table-responsive">
                     <table class="table table-condensed table-hover table-striped lots-table">
                       <thead>
@@ -151,7 +151,8 @@
                         <tr ng-repeat="lot in controller.participantLongShareLots">
                           <td>
                             <div class="radio radio-primary">
-                              <input id="{{ lot.lotid }}" name="selectedLot" ng-click="controller.onSelectLot(lot)"
+                              <input id="{{ lot.lotid }}" element-modifier="inputValModifier"
+                                     name="selectedLot" ng-click="controller.onSelectLot(lot)"
                                      ng-model="controller.selectedLotId" type="radio" value="{{ lot.lotid }}" />
                               <label class="control-label" for="{{ lot.logid }}"></label>
                             </div>

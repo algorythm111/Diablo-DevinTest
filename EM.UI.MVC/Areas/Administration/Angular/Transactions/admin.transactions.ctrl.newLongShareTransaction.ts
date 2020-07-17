@@ -25,7 +25,7 @@ interface EquityHolder {
 
 /**
  * A model type used by the NewLongShareTransactionController representing an
- * historical long share lot sale/transaction manually enterred by an
+ * historical long share lot sale/transaction manually entered by an
  * Advisor.
  */
 interface HistoricalLongShareTransaction {
@@ -154,14 +154,21 @@ interface IScope extends angular.IScope {
 
             this.isProcessingTransaction = true;
             this.uiAlertsService.createSavingAlert();
+            const equityHolderId = this.participant.id;
             const lotSaleRequest = this.createLotSaleRequest(this.transaction);
 
             this.transactionService.createManualLsTransaction(lotSaleRequest)
                 .then((result: ILotSaleSubmittedResult) => {
-                    this.getLotsForParticipant(this.participant.id);
-                    this.validationService.setFormPristine(this.$scope.newLongShareTransactionForm);
+                    this.isProcessingTransaction = false;
                     this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavedAlert();
+                    if (result.successful) {
+                        this.clearAndSetFormPristine();
+                        this.getLotsForParticipant(equityHolderId);
+                        this.uiAlertsService.createSavedAlert();
+                    } else {
+                        this.uiAlertsService.createErrorAlert({ data: { errors: result.errors } });
+                        this.$scope.$broadcast("manualValidation");
+                    }
                 })
                 .catch((reason: any) => {
                     this.uiAlertsService.clearAlerts();
@@ -251,7 +258,6 @@ interface IScope extends angular.IScope {
         //#region private methods
 
         private clearAndSetFormPristine(): void {
-            this.clearParticipantData();
             this.clearTransactionData();
             this.$scope.newLongShareTransactionForm.$setUntouched();
             this.$scope.newLongShareTransactionForm.$setPristine();
@@ -269,6 +275,7 @@ interface IScope extends angular.IScope {
             this.transaction.salePrice = null;
             this.transaction.sharesSold = null;
             this.selectedLot = null;
+            this.selectedLotId = "";
         }
 
         private createLotSaleRequest(transaction: HistoricalLongShareTransaction): HistoricalLotSaleRequest {
@@ -284,14 +291,14 @@ interface IScope extends angular.IScope {
             };
         }
 
-        private getLotsForParticipant(equityHolderId: number): void {
+        private getLotsForParticipant(equityHolderId: number, useLoadingSpinner: boolean = true): void {
             if (typeof equityHolderId !== "number") {
                 this.isLoadingLots = false;
                 this.clearParticipantData();
                 return;
             }
 
-            this.isLoadingLots = true;
+            this.isLoadingLots = useLoadingSpinner;
 
             this.transactionService.getLongSharesForEquityHolder(equityHolderId, ["Active"])
                 .then((result: PaginatedDataResponse<LongShareLot>) => {

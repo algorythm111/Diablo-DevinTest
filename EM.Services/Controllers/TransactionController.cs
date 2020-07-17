@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using System.Web.Http.Results;
 using AutoMapper;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.com.netsuite.webservices;
@@ -1333,24 +1334,17 @@ namespace EM.Services.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("longshares/create")]
+        [Route("longshares/createsale")]
         [ResponseType(typeof(ILotSaleSubmittedResult))]
         public IHttpActionResult CreateManualLongSharesTransaction([FromBody] LotSaleRequestDto request)
         {
-            if (SessionVars.RoleID != (int)RoleEnum.NewAdvisor)
-            {
-                return Unauthorized();
-            }
-
-            if (!request.equityHolderId.HasValue || !request.saleDateOverride.HasValue || !request.salePriceOverride.HasValue)
-            {
-                return BadRequest("Data required to create a manual transaction is missing from the request");
-            }
-
             var result = _longsharesRepository.SubmitLotSale(request, null, SessionVars.CompanyID,
                 request.equityHolderId.Value, SessionVars.UserID, null, true);
-
-            return Ok(result);
+            if (result.Successful)
+            {
+                return Ok(result);
+            }
+            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
         }
 
         /// <summary>

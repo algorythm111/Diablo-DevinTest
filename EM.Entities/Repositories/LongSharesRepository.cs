@@ -1795,6 +1795,11 @@ namespace EM.Entities.Repositories
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId,
             int userId, string webserviceHost, bool isHistoricalRecord)
         {
+            if (isHistoricalRecord && !ValidateHistoricalLongShareSaleRequest(dto, out var validationResult))
+            {
+                return validationResult;
+            }
+
             int brokerId = this._brokerRepository.GetBrokerId(companyId);
             var accountAndAdvisor = this._brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
@@ -1824,7 +1829,7 @@ namespace EM.Entities.Repositories
                     DATETIMECREATED = saleDate,
                     STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Created),
                     SHARESREQUESTED = ls.sharesToSell,
-                    SHARESFILLED = null,
+                    SHARESFILLED = isHistoricalRecord ? ls.sharesToSell : (decimal?)null,
                     SALEPRICE = isHistoricalRecord && dto.salePriceOverride.HasValue
                         ? dto.salePriceOverride.Value
                         : (decimal?)null,
@@ -3874,8 +3879,6 @@ namespace EM.Entities.Repositories
             OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
             decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
 
-            // TODO don't need balance check or order validation
-
             (double lastPrice, string ticker) = GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId);
 
             if (!isHistoricalRecord)
@@ -4741,6 +4744,42 @@ namespace EM.Entities.Repositories
 
             return Math.Max(0, income);
         }
+
+        private bool ValidateHistoricalLongShareSaleRequest(LotSaleRequestDto request, out ILotSaleSubmittedResult result)
+        {
+            result = null;
+
+            if (request.equityHolderId.HasValue && request.saleDateOverride.HasValue &&
+                request.salePriceOverride.HasValue && request.lotShareSales.Any())
+            {
+                return true;
+            }
+
+            result = new LotSaleSubmittedResult();
+
+            if (!request.equityHolderId.HasValue)
+            {
+                result.Errors.Add("The ID of the equity holder that owns the lot was missing from the request");
+            }
+
+            if (!request.saleDateOverride.HasValue)
+            {
+                result.Errors.Add("The sale date override is required");
+            }
+
+            if (!request.salePriceOverride.HasValue)
+            {
+                result.Errors.Add("The sale price override is required");
+            }
+
+            if (!request.lotShareSales.Any())
+            {
+                result.Errors.Add("A lot to sell shares from was missing from the request");
+            }
+
+            return false;
+        }
+
         #endregion
 
         private class UpdateLotDetails : UpdateLotTdaDto

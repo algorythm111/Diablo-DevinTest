@@ -21,12 +21,13 @@ interface HistoricalLotSaleRequest extends LotSaleRequestDto {
 }
 
 /** @see EM.BusinessLogic.Interfaces.Results */
-interface ILotSaleSubmittedResult {
+interface ILotSaleSubmittedResult extends ISaveResult {
     companyTicker: string;
     currentMarketPrice?: number;
     lotsToReview: LongSharesSaleLot[];
     orderSubmissionTime: Date | string;
     saleSequenceNumber: string;
+    successful: boolean;
     totalFeesAndCommissions?: number;
 }
 

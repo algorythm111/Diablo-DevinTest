@@ -399,7 +399,7 @@
         };
 
         this.createManualLsTransactionPromise = function (request) {
-            var resource = gatewaySvc.createResource("/em/api/transaction/longshares/create");
+            var resource = gatewaySvc.createResource("/em/api/transaction/longshares/createsale");
             return resource.set(request).$promise;
         };
     }
