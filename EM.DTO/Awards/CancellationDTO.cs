@@ -8,7 +8,6 @@ namespace EM.DTO.Awards
         public DateTime VestingAsOfdate { get; set; }
         public DateTime CancellationDate { get; set; }
         public DateTime EffectiveDate { get; set; }
-        public DateTime RepurchaseLatestDate { get; set; }
 
         public List<CancellationSegmentDTO> VestingSegments { get; set; }
 

@@ -31,6 +31,7 @@ namespace EM.Entities.Awards
             EMS_RS_AWARD_BANKING = new HashSet<EMS_RS_AWARD_BANKING>();
             EMS_RS_DTA_BALANCE = new HashSet<EMS_RS_DTA_BALANCE>();
             EMS_RS_AWARD_TX_PMNT_METHOD = new HashSet<EMS_RS_AWARD_TX_PMNT_METHOD>();
+            EMS_STOCK_REPURCHASE = new HashSet<EMS_STOCK_REPURCHASE>();
         }
 
         [Key]

@@ -8,10 +8,12 @@ namespace EM.DTO.Awards
 {
     public class RestrictedAwardRepurchaseDTO
     {
-        public decimal ID { get; set; }
-        public decimal RSAWARDID { get; set; }
-        public DateTime? ASOFDATE { get; set; }
-        public DateTime? REPURCHASEDATE { get; set; }
-        public decimal? SHARESREPURCHASED { get; set; }
+        public decimal Id { get; set; }
+        public decimal RsAwardId { get; set; }
+        public DateTime? AsOfDate { get; set; }
+        public DateTime? RepurchaseDate { get; set; }
+        public decimal? SharesRepurchased { get; set; }
+        public DateTime? VestDate { get; set; }
+        public decimal? RepurchasePrice { get; set; }
     }
 }

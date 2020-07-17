@@ -163,6 +163,7 @@ angular.module('uic').run([
         'defaultErrorMessageResolver', function(defaultErrorMessageResolver) {
             defaultErrorMessageResolver.getErrorMessages().then(function(errorMessages) {
                 errorMessages['inputNumberPrecisionValidationForbiddenValue'] = 'This field has an invalid precision';
+                errorMessages['invalidRepurchaseDateInPiuRepurchaseEvent'] = 'Repurchase date should be same or before today\'s date';
             });
         }
     ]);
