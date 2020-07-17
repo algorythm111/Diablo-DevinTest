@@ -1786,15 +1786,21 @@ namespace EM.BusinessLogic.Services
             return packageDetailDto;
         }
 
-        private (DateTime start, DateTime end) ParseDateFilter(List<string> filterVals)
+        private bool TryParseDateFilter(List<string> filterVals, out DateTime start, out DateTime end)
         {
             string startStr = filterVals.ElementAtOrDefault(0);
             string endStr = filterVals.ElementAtOrDefault(1);
-            DateTime start, end;
+            start = DateTimeOffset.MinValue.UtcDateTime;
+            end = DateTimeOffset.MinValue.UtcDateTime;
+            if (string.IsNullOrWhiteSpace(startStr) && string.IsNullOrWhiteSpace(endStr))
+            {
+                return false;
+            }
+
             start = DateTime.TryParse(startStr, out start) ? start : DateTimeOffset.MinValue.UtcDateTime;
             end = DateTime.TryParse(endStr, out end) ? end : DateTimeOffset.MaxValue.UtcDateTime;
 
-            return (start, end);
+            return true;
         }
 
         private Func<IQueryable<LinkedEquityHolderDtoQuery>, IQueryable<LinkedEquityHolderDtoQuery>> GetlinkedEquityHolderSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto)
@@ -1829,10 +1835,10 @@ namespace EM.BusinessLogic.Services
                 {
                     yield return e => experienceGroups.Contains(e.ExperienceGroup);
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any()
+                    && this.TryParseDateFilter(hireDates, out DateTime hireStart, out DateTime hireEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(hireDates);
-                    yield return e => start <= e.HireDate && e.HireDate <= end;
+                    yield return e => hireStart <= e.HireDate && e.HireDate <= hireEnd;
                 }
                 if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), out List<string> jobTitles) && jobTitles.Any())
                 {
@@ -1858,10 +1864,10 @@ namespace EM.BusinessLogic.Services
                 {
                     yield return e => subsidiaries.Contains(e.Subsidiary);
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any()
+                    && this.TryParseDateFilter(terminationDates, out DateTime termStart, out DateTime termEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(terminationDates);
-                    yield return e => start <= e.TerminationDate && e.TerminationDate <= end;
+                    yield return e => termStart <= e.TerminationDate && e.TerminationDate <= termEnd;
                 }
 
                 foreach (var commonFilter in this.GetGeneralLinkFilters<LinkedEquityHolderDtoQuery>(filter))
@@ -1930,7 +1936,7 @@ namespace EM.BusinessLogic.Services
                     qF = qF.Where(filter);
                 }
 
-                return this.GetLinkedGrantsSort< LinkedAwardDtoQuery>(sortDto)(qF);
+                return this.GetLinkedGrantsSort<LinkedAwardDtoQuery>(sortDto)(qF);
             };
         }
 
@@ -1945,10 +1951,10 @@ namespace EM.BusinessLogic.Services
                     yield break;
                 }
 
-                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.GrantDate), out List<string> awardDates) && awardDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.GrantDate), out List<string> awardDates) && awardDates.Any() &&
+                    this.TryParseDateFilter(awardDates, out DateTime awardDateStart, out DateTime awardDateEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(awardDates);
-                    yield return q => start <= q.GrantDate && q.GrantDate <= end;
+                    yield return q => awardDateStart <= q.GrantDate && q.GrantDate <= awardDateEnd;
                 }
                 if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.GrantNumber), out List<string> awardNumbers) && awardNumbers.Any())
                 {
@@ -2102,10 +2108,10 @@ namespace EM.BusinessLogic.Services
                         .ToList();
                     yield return e => statuses.Contains(e.Status);
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.StatusDate), out List<string> statusDates) && statusDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.StatusDate), out List<string> statusDates) && statusDates.Any() &&
+                    this.TryParseDateFilter(statusDates, out DateTime statusDateStart, out DateTime statusDateEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(statusDates);
-                    yield return e => start <= e.StatusDate && e.StatusDate <= end;
+                    yield return e => statusDateStart <= e.StatusDate && e.StatusDate <= statusDateEnd;
                 }
                 if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.DisplayName), out List<string> displayNames) && displayNames.Any())
                 {
@@ -2236,9 +2242,11 @@ namespace EM.BusinessLogic.Services
                     string id = recipientIds.FirstOrDefault()?.ToUpper();
                     yield return q => q.EnvelopeRecipientId.HasValue && q.EnvelopeRecipientId.Value.ToString().Contains(id);
                 }
-                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any()
+                    && this.TryParseDateFilter(eventDates, out DateTime eventDateStart, out DateTime eventDateEnd))
                 {
-                    (DateTimeOffset start, DateTimeOffset end) = this.ParseDateFilter(eventDates);
+                    DateTimeOffset start = eventDateStart;
+                    DateTimeOffset end = eventDateEnd;
                     yield return q => q.TimeStamp.HasValue && start <= q.TimeStamp.Value && q.TimeStamp.Value <= end;
                 }
             }
