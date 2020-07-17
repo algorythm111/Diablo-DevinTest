@@ -8,12 +8,12 @@ namespace EM.DTO.Documents
 {
     public class LinkedAwardDTO : LinkedRecipientSummaryDTO
     {
-        public string AwardNumber { get; set; }
-        public string AwardType { get; set; }
-        public DateTime? AwardDate { get; set; }
-        public string GrantStatus { get; set; }
-        public string PlanName { get; set; }
+        public DateTime? GrantDate { get; set; }
+        public int GrantId { get; set; }
+        public string GrantNumber { get; set; }
         public string GrantPackageCode { get; set; }
-        public int AwardId { get; set; }
+        public string GrantStatus { get; set; }
+        public string GrantType { get; set; }
+        public string PlanName { get; set; }
     }
 }

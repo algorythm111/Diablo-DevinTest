@@ -3053,10 +3053,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 var dto = new LinkedAwardDTO()
                 {
-                    AwardDate = null,
-                    AwardId = 1,
-                    AwardNumber = null,
-                    AwardType = AwardType.ISO.ToString(),
+                    GrantDate = null,
+                    GrantId = 1,
+                    GrantNumber = null,
+                    GrantType = AwardType.ISO.ToString(),
                     DisplayName = null,
                     EquityHolderCode = null,
                     FirstName = null,
@@ -3383,7 +3383,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
-                {AwardType = AwardType.ISO.ToString() } });
+                {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
                 result.Successful.Should().BeFalse();
@@ -3484,7 +3484,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
-                {AwardType = AwardType.ISO.ToString() } });
+                {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
                 result.Successful.Should().BeFalse();
@@ -3580,7 +3580,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
-                {AwardType = AwardType.ISO.ToString() } });
+                {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
                 result.Successful.Should().BeFalse();
@@ -3723,7 +3723,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
-                {AwardType = AwardType.ISO.ToString(), AwardId = awardId } });
+                {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
 
                 // Assert
 
@@ -4031,8 +4031,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedAwardDTO>() {
-                        new LinkedAwardDTO(){AwardType = linkedRecipient1.AwardType, AwardId = linkedRecipient1.AwardId },
-                        new LinkedAwardDTO(){AwardType = linkedRecipient2.AwardType, AwardId = linkedRecipient2.AwardId },
+                        new LinkedAwardDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
+                        new LinkedAwardDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 

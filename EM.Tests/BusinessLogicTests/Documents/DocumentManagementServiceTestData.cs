@@ -22,6 +22,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
 {
     public static class DocumentManagementServiceTestData
     {
+        private static List<AwardType> _supportedAwardTypes = new List<AwardType>() {
+                AwardType.SSAR,
+                AwardType.ISO,
+                AwardType.CSAR,
+                AwardType.NQSO,
+                AwardType.PNQ,
+                AwardType.PIU,
+                AwardType.PSS,
+                AwardType.RSU,
+                AwardType.CRSU,
+                AwardType.RSP,
+                AwardType.PSU,
+                AwardType.RSA,
+                AwardType.CPSU,
+                AwardType.DSU
+            };
+
         public static IEnumerable<object[]> ValidateEquityHolderRecipientsData()
         {
             // For direct equity holders, they must be portal users and valid email
@@ -1362,948 +1379,18 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             public static IEnumerable<object[]> FilterLinkedEquityHolderData()
             {
-                DateTime now = DateTime.Now;
-                int id = 0;
-                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.Department), (q, v) => q.Department = v);
-                yield return new object[]
+                foreach (FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery> data in GetCommonFilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>())
                 {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc" } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "nomatch", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "nomatch", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "", MiddleName = "nomatch"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg" } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "no match abc", FirstName = "", MiddleName = "efg no match"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "abc no match", FirstName = "efg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "match abc", MiddleName = "no match efg"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg, hij" } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "no match efg ", MiddleName = "hij match"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "no match ac", FirstName = "efg", MiddleName = "hij no match"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "no match abc", FirstName = "efg", MiddleName = "hi no match"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
-                        }
-                    }
-                };
-
-                yield return SimpleFilter(nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode), (dto, v) => dto.EquityHolderCode = v);
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
-                                new List<string>(){ EquityHolderStatus.Active.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                        }
-
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
-                                new List<string>(){ EquityHolderStatus.LeaveOfAbsence.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
-                        }
-
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
-                                new List<string>(){ EquityHolderStatus.Terminated.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                        }
-
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(),
-                                new List<string>(){ EquityHolderStatus.Transferred.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "L"},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
-                        }
-
-                    }
-                };
-
-                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup), (dto, v) => dto.ExperienceGroup = v);
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-2) },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now },
-                        }
-                    }
-                };
-
-                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), (dto, v) => dto.JobTitle = v);
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
-                                new List<string>() { EquityHolderRelationship.Employee.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
-                                new List<string>() { EquityHolderRelationship.NonEmployee.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(),
-                                new List<string>() { EquityHolderRelationship.Shareholder.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="E" },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="N" },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany="S" },
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Declined },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Error},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Pending },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Processing },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Released },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Voided },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Declined },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Error},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Pending },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Processing },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Released },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Voided },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Voided },
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
-                        }
-                        }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-2) },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now },
-                        }
-                    }
-                };
-
-                yield return EnumFilter(nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary), (dto, v) => dto.Subsidiary = v);
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-2) },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now },
-                        }
-                    }
-                };
-
-                object[] SimpleFilter(string propertyName, Action<DocumentManagementService.LinkedEquityHolderDtoQuery, string> propSetter)
-                {
-                    var match = new DocumentManagementService.LinkedEquityHolderDtoQuery();
-                    var noMatch = new DocumentManagementService.LinkedEquityHolderDtoQuery();
-                    propSetter(match, "the Abc thing");
-                    propSetter(noMatch, "noMatch");
-                    return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "abc" } } },
-                            Data =  new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match, noMatch},
-                            Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match}
-                        }
-                    };
-                }
-
-                object[] EnumFilter(string propertyName, Action<DocumentManagementService.LinkedEquityHolderDtoQuery, string> propSetter)
-                {
-                    var match = new DocumentManagementService.LinkedEquityHolderDtoQuery();
-                    var noMatch = new DocumentManagementService.LinkedEquityHolderDtoQuery();
-                    propSetter(match, "the Abc thing");
-                    propSetter(noMatch, "noMatch");
-                    return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedEquityHolderData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "the Abc thing" } } },
-                            Data = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match, noMatch},
-                            Expected = new List<DocumentManagementService.LinkedEquityHolderDtoQuery>(){match}
-                        }
-                    };
+                    yield return new object[] { data };
                 }
             }
 
             public static IEnumerable<object[]> SortLinkedEquityHolderData()
             {
-                DateTime now = DateTime.Now;
-                yield return new object[]
+                foreach ((SortDTO, List<DocumentManagementService.LinkedEquityHolderDtoQuery>, List<DocumentManagementService.LinkedEquityHolderDtoQuery>) data in GetCommonSortData<DocumentManagementService.LinkedEquityHolderDtoQuery>())
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Department).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Department).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Department = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderCode).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderCode = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.EquityHolderStatus).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "T"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "R"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){EquityHolderStatus = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.ExperienceGroup).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){ExperienceGroup = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.HireDate).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){HireDate = now.AddDays(-1)},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.JobTitle).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){JobTitle = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.RelationshipToCompany).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "S"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "N"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){RelationshipToCompany = "E"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Status).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Status = EnvelopeStatus.Invalid},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.StatusDate).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){StatusDate = now.AddDays(-1)},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.Subsidiary).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "C"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "B"},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){Subsidiary = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
-                    },
-                    new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now},
-                        new DocumentManagementService.LinkedEquityHolderDtoQuery(){TerminationDate = now.AddDays(-1)},
-                    },
-                };
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
             }
 
             public static IEnumerable<object[]> MapQueryToDTOData()
@@ -2387,731 +1474,31 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
         public static class GetLinkedAwardEnvelopes
         {
-            private static List<AwardType> _supportedAwardTypes = new List<AwardType>() {
-                AwardType.SSAR,
-                AwardType.ISO,
-                AwardType.CSAR,
-                AwardType.NQSO,
-                AwardType.PNQ,
-                AwardType.PIU,
-                AwardType.PSS,
-                AwardType.RSU,
-                AwardType.CRSU,
-                AwardType.RSP,
-                AwardType.PSU,
-                AwardType.RSA,
-                AwardType.CPSU,
-                AwardType.DSU
-            };
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                DateTime now = DateTime.Now;
-                int id = 0;
-                yield return new object[]
+                foreach (FilterData<DocumentManagementService.LinkedAwardDtoQuery> data in GetCommonFilterData<DocumentManagementService.LinkedAwardDtoQuery>())
                 {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc" } } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "nomatch", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "nomatch", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "", MiddleName = "nomatch"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg" } } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "no match abc", FirstName = "", MiddleName = "efg no match"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "abc no match", FirstName = "efg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "match abc", MiddleName = "no match efg"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg, hij" } } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "match aBc", FirstName = "no match efg ", MiddleName = "hij match"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "no match ac", FirstName = "efg", MiddleName = "hij no match"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "no match abc", FirstName = "efg", MiddleName = "hi no match"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
-                        }
-                    }
-                };
-
-                yield return SimpleFilter(nameof(LinkedAwardDTO.EquityHolderCode), (dto, v) => dto.EquityHolderCode = v);
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Declined },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Error},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Invalid },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Pending },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Processing },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Released },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Voided },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Completed },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Declined },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Error},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Invalid },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Pending },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Processing },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Released },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Voided },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Voided },
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.StatusDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(2) },
-                        }
-                        }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.StatusDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(-2) },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.StatusDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now },
-                        }
-                    }
-                };
-
-                foreach (object[] val in DateFilter(nameof(LinkedAwardDTO.AwardDate), (q, v) => q.GrantDate = v))
-                {
-                    yield return val;
-                }
-                yield return SimpleFilter(nameof(LinkedAwardDTO.AwardNumber), (q, v) => q.GrantNumber = v);
-
-                var awardEnumTranslator = new AwardEnumTranslator();
-                var awardTypes = Enum.GetValues(typeof(AwardType))
-                    .OfType<AwardType>()
-                    .Where(at => _supportedAwardTypes.Contains(at));
-                var awardData = awardTypes
-                    .Select(at => new DocumentManagementService.LinkedAwardDtoQuery() { GrantType = awardEnumTranslator.TranslateAwardType(at) })
-                    .ToList();
-                foreach (AwardType at in awardTypes)
-                {
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.AwardType).FormatCamelCase(), new List<string>() { at.ToString() } } },
-                            Data = awardData,
-                            Expected = awardData.Where(ad => ad.GrantType == awardEnumTranslator.TranslateAwardType(at)).ToList()
-                        }
-                    };
+                    yield return new object[] { data };
                 }
 
-
-                yield return new object[]
+                foreach (FilterData<DocumentManagementService.LinkedAwardDtoQuery> data in GetCommonGrantFilterData<DocumentManagementService.LinkedAwardDtoQuery>())
                 {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
-                        Data = Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>().Select(gs => new DocumentManagementService.LinkedAwardDtoQuery() {GrantStatus = gs }).ToList(),
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantStatus = GrantStatus.Active },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Inactive.ToString() } } },
-                        Data = Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>().Select(gs => new DocumentManagementService.LinkedAwardDtoQuery() {GrantStatus = gs }).ToList(),
-                        Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantStatus = GrantStatus.Active },
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantStatus = GrantStatus.Inactive },
-                        }
-                    }
-                };
-
-
-                yield return EnumFilter(nameof(LinkedAwardDTO.GrantPackageCode), (q, v) => q.GrantPackageCode = v);
-                yield return SimpleFilter(nameof(LinkedAwardDTO.PlanName), (q, v) => q.PlanName = v);
-
-                IEnumerable<object[]> DateFilter(string propertyName, Action<DocumentManagementService.LinkedAwardDtoQuery, DateTime> propSetter)
-                {
-                    var d1 = new DocumentManagementService.LinkedAwardDtoQuery();
-                    var d2 = new DocumentManagementService.LinkedAwardDtoQuery();
-                    var d3 = new DocumentManagementService.LinkedAwardDtoQuery();
-                    propSetter(d1, now);
-                    propSetter(d2, now.AddDays(-2));
-                    propSetter(d3, now.AddDays(2));
-
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{propertyName.FormatCamelCase(), new List<string>() { null, SerializeDateTime( now.AddDays(1) )} } },
-                            Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                            {
-                                d1,
-                                d2,
-                                d3
-                            },
-                            Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                            {
-                                d1,
-                                d2
-                            }
-                        }
-                    };
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{ propertyName.FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1))} } },
-                            Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                            {
-                                d1,
-                                d2,
-                                d3
-                            },
-                            Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                            {
-                                d1,
-                                d3
-                            }
-                        }
-                    };
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{ propertyName.FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
-                            Data = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                            {
-                                d1,
-                                d2,
-                                d3
-                            },
-                            Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                            {
-                                d1
-                            }
-                        }
-                    };
-                }
-
-                object[] SimpleFilter(string propertyName, Action<DocumentManagementService.LinkedAwardDtoQuery, string> propSetter)
-                {
-                    var match = new DocumentManagementService.LinkedAwardDtoQuery();
-                    var noMatch = new DocumentManagementService.LinkedAwardDtoQuery();
-                    propSetter(match, "the Abc thing");
-                    propSetter(noMatch, "noMatch");
-                    return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "abc" } } },
-                            Data =  new List<DocumentManagementService.LinkedAwardDtoQuery>(){match, noMatch},
-                            Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>(){match}
-                        }
-                    };
-                }
-
-                object[] EnumFilter(string propertyName, Action<DocumentManagementService.LinkedAwardDtoQuery, string> propSetter)
-                {
-                    var match = new DocumentManagementService.LinkedAwardDtoQuery();
-                    var noMatch = new DocumentManagementService.LinkedAwardDtoQuery();
-                    propSetter(match, "the Abc thing");
-                    propSetter(noMatch, "noMatch");
-                    return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedAwardDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "the Abc thing" } } },
-                            Data = new List<DocumentManagementService.LinkedAwardDtoQuery>(){match, noMatch},
-                            Expected = new List<DocumentManagementService.LinkedAwardDtoQuery>(){match}
-                        }
-                    };
+                    yield return new object[] { data };
                 }
             }
 
             public static IEnumerable<object[]> SortLinkedData()
             {
-                DateTime now = DateTime.Now;
-                yield return new object[]
+                foreach ((SortDTO, List<DocumentManagementService.LinkedAwardDtoQuery>, List<DocumentManagementService.LinkedAwardDtoQuery>) data in GetCommonSortData<DocumentManagementService.LinkedAwardDtoQuery>())
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                    },
-                };
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
 
-                yield return new object[]
+                foreach ((SortDTO, List<DocumentManagementService.LinkedAwardDtoQuery>, List<DocumentManagementService.LinkedAwardDtoQuery>) data in GetCommonGrantSortData<DocumentManagementService.LinkedAwardDtoQuery>())
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.EquityHolderCode).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "C"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.EquityHolderCode).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){EquityHolderCode = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.Status).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status =  EnvelopeStatus.Completed},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.Status).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){Status = EnvelopeStatus.Invalid},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.StatusDate).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(1)},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.StatusDate).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){StatusDate = now.AddDays(-1)},
-                    },
-                };
-
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardDate).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
-                    }
-                };
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardDate).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantDate = now.AddDays(1)},
-                    }
-                };
-
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardNumber).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
-                    }
-                };
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardNumber).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantNumber = "C"},
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardType).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
-                            new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
-                    }
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedAwardDTO.AwardType).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantType = "C"}
-                    }
-                };
-
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "A"},
-                    }
-                };
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){GrantPackageCode = "C"},
-                    }
-                };
-
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "C"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "A"},
-                    }
-                };
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedAwardDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "A"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedAwardDtoQuery(){PlanName = "C"},
-                    }
-                };
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
             }
 
             public static IEnumerable<object[]> MapQueryToDTOData()
@@ -3192,12 +1579,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 MiddleName = linkedAwardDtoQuery.MiddleName,
                                 Status =  linkedAwardDtoQuery.Status.ToString(),
                                 StatusDate = linkedAwardDtoQuery.StatusDate,
-                                AwardDate = linkedAwardDtoQuery.GrantDate,
-                                AwardType = awardType.ToString(),
-                                AwardNumber = linkedAwardDtoQuery.GrantNumber,
+                                GrantDate = linkedAwardDtoQuery.GrantDate,
+                                GrantType = awardType.ToString(),
+                                GrantNumber = linkedAwardDtoQuery.GrantNumber,
                                 GrantPackageCode = linkedAwardDtoQuery.GrantPackageCode,
                                 PlanName = linkedAwardDtoQuery.PlanName,
-                                AwardId = linkedAwardDtoQuery.GrantId,
+                                GrantId = linkedAwardDtoQuery.GrantId,
                                 GrantStatus = linkedAwardDtoQuery.GrantStatus.ToString(),
                                 EnvelopeCode =linkedAwardDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{linkedAwardDtoQuery.EnvelopeSequenceNumber}" : null
                             }
@@ -3376,10 +1763,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     return (
                         dtos.Select(dto => new LinkedAwardDTO()
                         {
-                            AwardDate = now.AddDays(-1),
-                            AwardId = dto.id,
-                            AwardNumber = "awd num",
-                            AwardType = dto.awardType.ToString(),
+                            GrantDate = now.AddDays(-1),
+                            GrantId = dto.id,
+                            GrantNumber = "awd num",
+                            GrantType = dto.awardType.ToString(),
                             DisplayName = "display name",
                             EquityHolderCode = "eqh code",
                             FirstName = "first name",
@@ -3451,890 +1838,61 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                DateTime now = DateTime.Now;
+                foreach (FilterData<DocumentManagementService.LinkedPlanDtoQuery> data in GetCommonFilterData<DocumentManagementService.LinkedPlanDtoQuery>())
+                {
+                    yield return new object[] { data };
+                }
+
+                foreach (FilterData<DocumentManagementService.LinkedPlanDtoQuery> data in GetCommonGrantFilterData<DocumentManagementService.LinkedPlanDtoQuery>())
+                {
+                    yield return new object[] { data };
+                }
                 int id = 0;
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc" } } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "nomatch", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "nomatch", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "", MiddleName = "nomatch"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg" } } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "no match abc", FirstName = "", MiddleName = "efg no match"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "abc no match", FirstName = "efg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "match abc", MiddleName = "no match efg"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), new List<string>(){ "abc, efg, hij" } } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "match aBc", FirstName = "no match efg ", MiddleName = "hij match"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "no match ac", FirstName = "efg", MiddleName = "hij no match"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "no match abc", FirstName = "efg", MiddleName = "hi no match"},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
-                        }
-                    }
-                };
-
-                yield return SimpleFilter_String(nameof(LinkedPlanDTO.EquityHolderCode), (dto, v) => dto.EquityHolderCode = v);
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Declined },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Error},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Invalid },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Pending },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Processing },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Released },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Voided },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Completed },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Declined },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Error},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Invalid },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Pending },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Processing },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Released },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Voided },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.WaitingForOthers },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Completed },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Voided },
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.StatusDate).FormatCamelCase(), new List<string>(){ SerializeDateTime( now.AddDays(-1) )} } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(2) },
-                        }
-                        }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.StatusDate).FormatCamelCase(), new List<string>(){ null, SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(-2) },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.StatusDate).FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate =  now.AddDays(-2)},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(2) },
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now },
-                        }
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
-                        Data = Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>().Select(gs => new DocumentManagementService.LinkedPlanDtoQuery() {GrantStatus = gs }).ToList(),
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantStatus = GrantStatus.Active },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Inactive.ToString() } } },
-                        Data = Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>().Select(gs => new DocumentManagementService.LinkedPlanDtoQuery() {GrantStatus = gs }).ToList(),
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantStatus = GrantStatus.Active },
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantStatus = GrantStatus.Inactive },
-                        }
-                    }
-                };
-
-                yield return SimpleFilter_String(nameof(LinkedPlanDTO.GrantNumber), (q, v) => q.GrantNumber = v);
-
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "2" }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " env-2  " }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV-2   " }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV   " }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2 },
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "3" }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "anv" }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-3" }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                        }
-                    }
-                };
-                yield return new object[]
-                {
-                    new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        TestName = nameof(FilterLinkedData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env3" }}},
-                        Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        },
-                        Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                        }
-                    }
-                };
-
-                var awardEnumTranslator = new AwardEnumTranslator();
-                var awardTypes = Enum.GetValues(typeof(AwardType))
-                    .OfType<AwardType>()
-                    .Where(at => _supportedAwardTypes.Contains(at));
-                var awardData = awardTypes
-                    .Select(at => new DocumentManagementService.LinkedPlanDtoQuery() { GrantType = awardEnumTranslator.TranslateAwardType(at) })
-                    .ToList();
-                foreach (AwardType at in awardTypes)
-                {
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{nameof(LinkedPlanDTO.GrantType).FormatCamelCase(), new List<string>() { at.ToString() } } },
-                            Data = awardData,
-                            Expected = awardData.Where(ad => ad.GrantType == awardEnumTranslator.TranslateAwardType(at)).ToList()
-                        }
-                    };
-                }
-
-                yield return SimpleFilter_String(nameof(LinkedPlanDTO.PlanName), (q, v) => q.PlanName = v);
-                yield return SimpleFilter_Decimal(nameof(LinkedPlanDTO.SequenceNumber), (q, v) => q.PlanSequenceNumber = v);
-
-                IEnumerable<object[]> DateFilter(string propertyName, Action<DocumentManagementService.LinkedPlanDtoQuery, DateTime> propSetter)
-                {
-                    var d1 = new DocumentManagementService.LinkedPlanDtoQuery();
-                    var d2 = new DocumentManagementService.LinkedPlanDtoQuery();
-                    var d3 = new DocumentManagementService.LinkedPlanDtoQuery();
-                    propSetter(d1, now);
-                    propSetter(d2, now.AddDays(-2));
-                    propSetter(d3, now.AddDays(2));
-
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{propertyName.FormatCamelCase(), new List<string>() { null, SerializeDateTime( now.AddDays(1) )} } },
-                            Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                            {
-                                d1,
-                                d2,
-                                d3
-                            },
-                            Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                            {
-                                d1,
-                                d2
-                            }
-                        }
-                    };
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{ propertyName.FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1))} } },
-                            Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                            {
-                                d1,
-                                d2,
-                                d3
-                            },
-                            Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                            {
-                                d1,
-                                d3
-                            }
-                        }
-                    };
-                    yield return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>(){{ propertyName.FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime( now.AddDays(1) )} } },
-                            Data = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                            {
-                                d1,
-                                d2,
-                                d3
-                            },
-                            Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                            {
-                                d1
-                            }
-                        }
-                    };
-                }
-
-                object[] SimpleFilter_String(string propertyName, Action<DocumentManagementService.LinkedPlanDtoQuery, string> propSetter)
-                {
-                    var match = new DocumentManagementService.LinkedPlanDtoQuery();
-                    var noMatch = new DocumentManagementService.LinkedPlanDtoQuery();
-                    propSetter(match, "the Abc thing");
-                    propSetter(noMatch, "noMatch");
-                    return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "abc" } } },
-                            Data =  new List<DocumentManagementService.LinkedPlanDtoQuery>(){match, noMatch},
-                            Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>(){match}
-                        }
-                    };
-                }
-
-                object[] SimpleFilter_Decimal(string propertyName, Action<DocumentManagementService.LinkedPlanDtoQuery, decimal> propSetter)
-                {
-                    var match = new DocumentManagementService.LinkedPlanDtoQuery();
-                    var noMatch = new DocumentManagementService.LinkedPlanDtoQuery();
-                    propSetter(match, 145);
-                    propSetter(noMatch, 80);
-                    return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { 145.ToString() } } },
-                            Data =  new List<DocumentManagementService.LinkedPlanDtoQuery>(){match, noMatch},
-                            Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>(){match}
-                        }
-                    };
-                }
-
-                object[] StringEnumFilter(string propertyName, Action<DocumentManagementService.LinkedPlanDtoQuery, string> propSetter)
-                {
-                    var match = new DocumentManagementService.LinkedPlanDtoQuery();
-                    var noMatch = new DocumentManagementService.LinkedPlanDtoQuery();
-                    propSetter(match, "the Abc thing");
-                    propSetter(noMatch, "noMatch");
-                    return new object[]
-                    {
-                        new FilterData<DocumentManagementService.LinkedPlanDtoQuery>()
-                        {
-                            TestName = nameof(FilterLinkedData) + " " + ++id,
-                            Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "the Abc thing" } } },
-                            Data = new List<DocumentManagementService.LinkedPlanDtoQuery>(){match, noMatch},
-                            Expected = new List<DocumentManagementService.LinkedPlanDtoQuery>(){match}
-                        }
-                    };
-                }
+                yield return SimpleFilter_Decimal<DocumentManagementService.LinkedPlanDtoQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanDTO.SequenceNumber), (q, v) => q.PlanSequenceNumber = v);
             }
 
             public static IEnumerable<object[]> SortLinkedData()
             {
-                DateTime now = DateTime.Now;
-                yield return new object[]
+                foreach ((SortDTO, List<DocumentManagementService.LinkedPlanDtoQuery>, List<DocumentManagementService.LinkedPlanDtoQuery>) data in GetCommonSortData<DocumentManagementService.LinkedPlanDtoQuery>())
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                };
-                yield return new object[]
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
+
+                foreach ((SortDTO, List<DocumentManagementService.LinkedPlanDtoQuery>, List<DocumentManagementService.LinkedPlanDtoQuery>) data in GetCommonGrantSortData<DocumentManagementService.LinkedPlanDtoQuery>())
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "E"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "D"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "B", MiddleName = "C"},
-                    },
-                };
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
 
                 yield return new object[]
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), SortDescending = false},
+                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase(), SortDescending = true},
                     new List<DocumentManagementService.LinkedPlanDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 1 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 3 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 2 },
                     },
                     new List<DocumentManagementService.LinkedPlanDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "E", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "D", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "A", FirstName = "C", MiddleName = "B"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.DisplayName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "E", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "D", FirstName = "A", MiddleName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){LastName = "C", FirstName = "A", MiddleName = "B"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.EquityHolderCode).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "C"},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.EquityHolderCode).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "C"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EquityHolderCode = "A"},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.Status).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status =  EnvelopeStatus.Completed},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.Status).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Invalid},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status =  EnvelopeStatus.Completed},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.WaitingForOthers},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){Status = EnvelopeStatus.Invalid},
-                    },
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.StatusDate).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(1)},
-                    },
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.StatusDate).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){StatusDate = now.AddDays(-1)},
-                    },
-                };
-
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedPlanDTO.GrantDate).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(-1)},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 3 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 2 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 1 },
                     }
                 };
                 yield return new object[]
                 {
-                        new SortDTO(){SortColumn = nameof(LinkedPlanDTO.GrantDate).FormatCamelCase(), SortDescending = false},
+                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase(), SortDescending = false},
                     new List<DocumentManagementService.LinkedPlanDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(-1)},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 1 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 3 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 2 },
                     },
                     new List<DocumentManagementService.LinkedPlanDtoQuery>()
                     {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(-1)},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantDate = now.AddDays(1)},
-                    }
-                };
-
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedPlanDTO.GrantNumber).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "C"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "A"},
-                    }
-                };
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedPlanDTO.GrantNumber).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantNumber = "C"},
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.GrantType).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "B"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "A"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "C"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "B"},
-                            new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "A"},
-                    }
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.GrantType).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){GrantType = "C"}
-                    }
-                };
-
-                yield return new object[]
-                {
-                        new SortDTO(){SortColumn = nameof(LinkedPlanDTO.PlanName).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "C"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "A"},
-                    }
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.PlanName).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "C"}
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "A"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "B"},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanName = "C"},
-                    }
-                };
-
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), SortDescending = false},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
-                    }
-                };
-                yield return new object[]
-                {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase(), SortDescending = true},
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
-                    },
-                    new List<DocumentManagementService.LinkedPlanDtoQuery>()
-                    {
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 3},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 2},
-                        new DocumentManagementService.LinkedPlanDtoQuery(){EnvelopeSequenceNumber = 1},
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 1 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 2 },
+                        new DocumentManagementService.LinkedPlanDtoQuery(){PlanSequenceNumber = 3 },
                     }
                 };
             }
@@ -4600,6 +2158,848 @@ namespace EM.Tests.BusinessLogicTests.Documents
         private static string SerializeDateTime(DateTime dateTime)
         {
             return JsonConvert.DeserializeObject<string>(JsonConvert.SerializeObject(dateTime));
+        }
+
+        private static FilterData<T> SimpleFilter_String<T>(string testName, string propertyName, Action<T, string> propSetter)
+            where T : new()
+        {
+            var match = new T();
+            var noMatch = new T();
+            propSetter(match, "the Abc thing");
+            propSetter(noMatch, "noMatch");
+            return new FilterData<T>()
+            {
+                TestName = testName,
+                Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "abc" } } },
+                Data = new List<T>() { match, noMatch },
+                Expected = new List<T>() { match }
+            };
+        }
+
+        private static object[] SimpleFilter_Decimal<T>(string testName, string propertyName, Action<T, decimal> propSetter)
+            where T : new()
+        {
+            var match = new T();
+            var noMatch = new T();
+            propSetter(match, 145);
+            propSetter(noMatch, 80);
+            return new object[]
+            {
+                new FilterData<T>()
+                {
+                    TestName = testName,
+                    Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { 145.ToString() } } },
+                    Data =  new List<T>(){match, noMatch},
+                    Expected = new List<T>(){match}
+                }
+            };
+        }
+
+        private static FilterData<T> StringEnumFilter<T>(string testName, string propertyName, Action<T, string> propSetter)
+            where T : new()
+        {
+            var match = new T();
+            var noMatch = new T();
+            propSetter(match, "the Abc thing");
+            propSetter(noMatch, "noMatch");
+            return new FilterData<T>()
+            {
+                TestName = testName,
+                Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "the Abc thing" } } },
+                Data = new List<T>() { match, noMatch },
+                Expected = new List<T>() { match }
+            };
+        }
+
+        private static IEnumerable<FilterData<T>> DateFilter<T>(string propertyName, Action<T, DateTime> propSetter)
+            where T : new()
+        {
+            var d1 = new T();
+            var d2 = new T();
+            var d3 = new T();
+            var now = DateTime.Now;
+            propSetter(d1, now);
+            propSetter(d2, now.AddDays(-2));
+            propSetter(d3, now.AddDays(2));
+
+            int id = 0;
+            yield return new FilterData<T>()
+            {
+                TestName = nameof(DateFilter) + " " + ++id,
+                Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { null, SerializeDateTime(now.AddDays(1)) } } },
+                Data = new List<T>() { d1, d2, d3 },
+                Expected = new List<T>() { d1, d2 }
+            };
+            yield return new FilterData<T>()
+            {
+                TestName = nameof(DateFilter) + " " + ++id,
+                Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)) } } },
+                Data = new List<T>() { d1, d2, d3 },
+                Expected = new List<T>() { d1, d3 }
+            };
+            yield return new FilterData<T>()
+            {
+                TestName = nameof(DateFilter) + " " + ++id,
+                Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { SerializeDateTime(now.AddDays(-1)), SerializeDateTime(now.AddDays(1)) } } },
+                Data = new List<T>() { d1, d2, d3 },
+                Expected = new List<T>() { d1 }
+            };
+        }
+
+        private static IEnumerable<FilterData<T>> GetCommonFilterData<T>()
+            where T : DocumentManagementService.LinkedRecipientQueryBase, new()
+        {
+            int id = 0;
+            DateTime now = DateTime.Now;
+
+            // Envelope Code
+            {
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "2" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 2 },
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 2 },
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " env-2  " } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 2 },
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV-2   " } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 2 },
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV   " } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2 },
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 2 },
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "3" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                    {
+                    }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "anv" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                    {
+                    }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-3" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                    {
+                    }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env3" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){EnvelopeSequenceNumber = 1},
+                            new T(){EnvelopeSequenceNumber = 2},
+                        },
+                    Expected = new List<T>()
+                    {
+                    }
+                };
+            }
+
+            // Equity Holder Code
+            yield return SimpleFilter_String<T>(nameof(GetCommonFilterData) + " " + ++id, nameof(LinkedRecipientSummaryDTO.EquityHolderCode), (dto, v) => dto.EquityHolderCode = v);
+
+            // Display Name
+            {
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
+                            new T(){LastName = "nomatch", FirstName = "", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "nomatch", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "", MiddleName = "nomatch"},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){LastName = "the Abc thing", FirstName = "", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "the Abc thing", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "", MiddleName = "the Abc thing"},
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc, efg" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
+                            new T(){LastName = "no match abc", FirstName = "", MiddleName = "efg no match"},
+                            new T(){LastName = "abc no match", FirstName = "efg match", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "match abc", MiddleName = "no match efg"},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){LastName = "match aBc", FirstName = "eFg match", MiddleName = ""},
+                            new T(){LastName = "", FirstName = "match aBc", MiddleName = "eFg match"},
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc, efg, hij" } } },
+                    Data = new List<T>()
+                        {
+                            new T(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
+                            new T(){LastName = "match aBc", FirstName = "no match efg ", MiddleName = "hij match"},
+                            new T(){LastName = "no match ac", FirstName = "efg", MiddleName = "hij no match"},
+                            new T(){LastName = "no match abc", FirstName = "efg", MiddleName = "hi no match"},
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"},
+                        }
+                };
+            }
+
+            // Status
+            {
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
+                    Data = new List<T>()
+                        {
+                            new T(){Status = EnvelopeStatus.Completed },
+                            new T(){Status = EnvelopeStatus.Declined },
+                            new T(){Status = EnvelopeStatus.Error},
+                            new T(){Status = EnvelopeStatus.Invalid },
+                            new T(){Status = EnvelopeStatus.Pending },
+                            new T(){Status = EnvelopeStatus.Processing },
+                            new T(){Status = EnvelopeStatus.Released },
+                            new T(){Status = EnvelopeStatus.Voided },
+                            new T(){Status = EnvelopeStatus.WaitingForOthers },
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){Status = EnvelopeStatus.Completed },
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
+                    Data = new List<T>()
+                        {
+                            new T(){Status = EnvelopeStatus.Completed },
+                            new T(){Status = EnvelopeStatus.Declined },
+                            new T(){Status = EnvelopeStatus.Error},
+                            new T(){Status = EnvelopeStatus.Invalid },
+                            new T(){Status = EnvelopeStatus.Pending },
+                            new T(){Status = EnvelopeStatus.Processing },
+                            new T(){Status = EnvelopeStatus.Released },
+                            new T(){Status = EnvelopeStatus.Voided },
+                            new T(){Status = EnvelopeStatus.WaitingForOthers },
+                        },
+                    Expected = new List<T>()
+                        {
+                            new T(){Status = EnvelopeStatus.Completed },
+                            new T(){Status = EnvelopeStatus.Voided },
+                        }
+                };
+            }
+
+            // Status Date
+            {
+                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedRecipientSummaryDTO.StatusDate), (g, d) => g.StatusDate = d))
+                {
+                    yield return data;
+                }
+            }
+        }
+
+        private static IEnumerable<FilterData<T>> GetCommonGrantFilterData<T>()
+            where T : DocumentManagementService.LinkedAwardDtoQuery, new()
+        {
+            int id = 0;
+
+            // Grant Date
+            {
+                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedAwardDTO.GrantDate), (g, d) => g.GrantDate = d))
+                {
+                    yield return data;
+                }
+            }
+
+            // Grant Number
+            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantNumber), (q, v) => q.GrantNumber = v);
+
+            // Grant Package Code
+            yield return StringEnumFilter<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantPackageCode), (q, v) => q.GrantPackageCode = v);
+
+            // Grant Status
+            {
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
+                    Data = Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>().Select(gs => new T() { GrantStatus = gs }).ToList(),
+                    Expected = new List<T>()
+                {
+                    new T(){GrantStatus = GrantStatus.Active },
+                }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Inactive.ToString() } } },
+                    Data = Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>().Select(gs => new T() { GrantStatus = gs }).ToList(),
+                    Expected = new List<T>()
+                        {
+                            new T(){GrantStatus = GrantStatus.Active },
+                            new T(){GrantStatus = GrantStatus.Inactive },
+                        }
+                };
+            }
+
+            // Grant Type
+            {
+                var awardEnumTranslator = new AwardEnumTranslator();
+                var awardTypes = Enum.GetValues(typeof(AwardType))
+                    .OfType<AwardType>()
+                    .Where(at => _supportedAwardTypes.Contains(at));
+                var awardData = awardTypes
+                    .Select(at => new T() { GrantType = awardEnumTranslator.TranslateAwardType(at) })
+                    .ToList();
+                foreach (AwardType at in awardTypes)
+                {
+                    yield return new FilterData<T>()
+                    {
+                        TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
+                        Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), new List<string>() { at.ToString() } } },
+                        Data = awardData,
+                        Expected = awardData.Where(ad => ad.GrantType == awardEnumTranslator.TranslateAwardType(at)).ToList()
+                    };
+                }
+            }
+
+            // Plan Name
+            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.PlanName), (q, v) => q.PlanName = v);
+        }
+
+        private static IEnumerable<(SortDTO, List<T>, List<T>)> GetCommonSortData<T>()
+            where T : DocumentManagementService.LinkedRecipientQueryBase, new()
+        {
+            DateTime now = DateTime.Now;
+            // Envelope Code
+            {
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), SortDescending = false },
+                    new List<T>()
+                    {
+                        new T() { EnvelopeSequenceNumber = 3},
+                        new T() { EnvelopeSequenceNumber = 1},
+                        new T() { EnvelopeSequenceNumber = 2},
+                    },
+                    new List<T>()
+                    {
+                        new T() { EnvelopeSequenceNumber = 1},
+                        new T() { EnvelopeSequenceNumber = 2},
+                        new T() { EnvelopeSequenceNumber = 3},
+                    });
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), SortDescending = true },
+                    new List<T>()
+                    {
+                        new T() { EnvelopeSequenceNumber = 3},
+                        new T() { EnvelopeSequenceNumber = 1},
+                        new T() { EnvelopeSequenceNumber = 2},
+                    },
+                    new List<T>()
+                    {
+                        new T() { EnvelopeSequenceNumber = 3},
+                        new T() { EnvelopeSequenceNumber = 2},
+                        new T() { EnvelopeSequenceNumber = 1},
+                    });
+            }
+
+            // Equity Holder Code
+            {
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EquityHolderCode).FormatCamelCase(), SortDescending = false },
+                    new List<T>()
+                    {
+                        new T(){EquityHolderCode = "B"},
+                        new T(){EquityHolderCode = "A"},
+                        new T(){EquityHolderCode = "C"}
+                    },
+                    new List<T>()
+                    {
+                        new T(){EquityHolderCode = "A"},
+                        new T(){EquityHolderCode = "B"},
+                        new T(){EquityHolderCode = "C"},
+                    });
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EquityHolderCode).FormatCamelCase(), SortDescending = true },
+                    new List<T>()
+                    {
+                        new T(){EquityHolderCode = "B"},
+                        new T(){EquityHolderCode = "A"},
+                        new T(){EquityHolderCode = "C"}
+                    },
+                    new List<T>()
+                    {
+                        new T(){EquityHolderCode = "C"},
+                        new T(){EquityHolderCode = "B"},
+                        new T(){EquityHolderCode = "A"},
+                    });
+
+            }
+
+            // Display Name 
+            {
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = false },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                    },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                    });
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = true },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                    },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "E"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "D"},
+                        new T(){LastName = "A", FirstName = "B", MiddleName = "C"},
+                    });
+
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = false },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                    },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                    });
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = true },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                    },
+                    new List<T>()
+                    {
+                        new T(){LastName = "A", FirstName = "E", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "D", MiddleName = "B"},
+                        new T(){LastName = "A", FirstName = "C", MiddleName = "B"},
+                    });
+
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = false },
+                    new List<T>()
+                    {
+                        new T(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                    },
+                    new List<T>()
+                    {
+                        new T(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                    });
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = true },
+                    new List<T>()
+                    {
+                        new T(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                    },
+                    new List<T>()
+                    {
+                        new T(){LastName = "E", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "D", FirstName = "A", MiddleName = "B"},
+                        new T(){LastName = "C", FirstName = "A", MiddleName = "B"},
+                    });
+
+            }
+
+            // Status
+            {
+                yield return (
+                        new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){Status =  EnvelopeStatus.Completed},
+                        new T(){Status = EnvelopeStatus.Invalid},
+                        new T(){Status = EnvelopeStatus.WaitingForOthers},
+                        },
+                        new List<T>()
+                        {
+                        new T(){Status = EnvelopeStatus.Invalid},
+                        new T(){Status = EnvelopeStatus.WaitingForOthers},
+                        new T(){Status =  EnvelopeStatus.Completed},
+                        });
+                yield return (
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), SortDescending = true },
+                        new List<T>()
+                        {
+                        new T(){Status =  EnvelopeStatus.Completed},
+                        new T(){Status = EnvelopeStatus.Invalid},
+                        new T(){Status = EnvelopeStatus.WaitingForOthers},
+                        },
+                        new List<T>()
+                        {
+                        new T(){Status =  EnvelopeStatus.Completed},
+                        new T(){Status = EnvelopeStatus.WaitingForOthers},
+                        new T(){Status = EnvelopeStatus.Invalid},
+                        });
+            }
+
+            // Status Date
+            {
+                yield return (
+                        new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.StatusDate).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){StatusDate = now.AddDays(1)},
+                        new T(){StatusDate = now},
+                        new T(){StatusDate = now.AddDays(-1)},
+                        },
+                        new List<T>()
+                        {
+                        new T(){StatusDate = now.AddDays(-1)},
+                        new T(){StatusDate = now},
+                        new T(){StatusDate = now.AddDays(1)},
+                        });
+                yield return (
+                        new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.StatusDate).FormatCamelCase(), SortDescending = true },
+                        new List<T>()
+                        {
+                        new T(){StatusDate = now.AddDays(1)},
+                        new T(){StatusDate = now.AddDays(-1)},
+                        new T(){StatusDate = now},
+                        },
+                        new List<T>()
+                        {
+                        new T(){StatusDate = now.AddDays(1)},
+                        new T(){StatusDate = now},
+                        new T(){StatusDate = now.AddDays(-1)},
+                        });
+            }
+        }
+
+        private static IEnumerable<(SortDTO, List<T>, List<T>)> GetCommonGrantSortData<T>()
+            where T : DocumentManagementService.LinkedAwardDtoQuery, new()
+        {
+            DateTime now = DateTime.Now;
+
+            // Grant Date
+            {
+                yield return (
+                   new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantDate).FormatCamelCase(), SortDescending = true },
+                   new List<T>()
+                   {
+                        new T(){GrantDate = now.AddDays(1)},
+                        new T(){GrantDate = now},
+                        new T(){GrantDate = now.AddDays(-1)},
+                   },
+                   new List<T>()
+                   {
+                        new T(){GrantDate = now.AddDays(1)},
+                        new T(){GrantDate = now},
+                        new T(){GrantDate = now.AddDays(-1)},
+                   });
+                yield return (
+                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantDate).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){GrantDate = now.AddDays(1)},
+                        new T(){GrantDate = now},
+                        new T(){GrantDate = now.AddDays(-1)},
+                        },
+                        new List<T>()
+                        {
+                        new T(){GrantDate = now.AddDays(-1)},
+                        new T(){GrantDate = now},
+                        new T(){GrantDate = now.AddDays(1)},
+                        });
+            }
+
+            // Grant Number
+            {
+                yield return (
+                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantNumber).FormatCamelCase(), SortDescending = true },
+                   new List<T>()
+                   {
+                        new T(){GrantNumber = "B"},
+                        new T(){GrantNumber = "A"},
+                        new T(){GrantNumber = "C"}
+                   },
+                   new List<T>()
+                   {
+                        new T(){GrantNumber = "C"},
+                        new T(){GrantNumber = "B"},
+                        new T(){GrantNumber = "A"},
+                   });
+                yield return (
+                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantNumber).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){GrantNumber = "B"},
+                        new T(){GrantNumber = "A"},
+                        new T(){GrantNumber = "C"}
+                        },
+                        new List<T>()
+                        {
+                        new T(){GrantNumber = "A"},
+                        new T(){GrantNumber = "B"},
+                        new T(){GrantNumber = "C"},
+                        });
+            }
+
+            // Grant Package Code
+            {
+                yield return (
+                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = true },
+                   new List<T>()
+                   {
+                        new T(){GrantPackageCode = "B"},
+                        new T(){GrantPackageCode = "A"},
+                        new T(){GrantPackageCode = "C"}
+                   },
+                   new List<T>()
+                   {
+                        new T(){GrantPackageCode = "C"},
+                        new T(){GrantPackageCode = "B"},
+                        new T(){GrantPackageCode = "A"},
+                   });
+                yield return (
+                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){GrantPackageCode = "B"},
+                        new T(){GrantPackageCode = "A"},
+                        new T(){GrantPackageCode = "C"}
+                        },
+                        new List<T>()
+                        {
+                        new T(){GrantPackageCode = "A"},
+                        new T(){GrantPackageCode = "B"},
+                        new T(){GrantPackageCode = "C"},
+                        });
+            }
+
+            // Grant Status
+            {
+                yield return (
+                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
+                   new List<T>()
+                   {
+                        new T(){GrantStatus = (GrantStatus)1},
+                        new T(){GrantStatus = (GrantStatus)3},
+                        new T(){GrantStatus = (GrantStatus)2},
+                   },
+                   new List<T>()
+                   {
+                        new T(){GrantStatus = (GrantStatus)3},
+                        new T(){GrantStatus = (GrantStatus)2},
+                        new T(){GrantStatus = (GrantStatus)1},
+                   });
+                yield return (
+                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){GrantStatus = (GrantStatus)1},
+                        new T(){GrantStatus = (GrantStatus)3},
+                        new T(){GrantStatus = (GrantStatus)2},
+                   },
+                   new List<T>()
+                   {
+                        new T(){GrantStatus = (GrantStatus)1},
+                        new T(){GrantStatus = (GrantStatus)2},
+                        new T(){GrantStatus = (GrantStatus)3},
+                    });
+            }
+
+            // Grant Type
+            {
+                yield return (
+                   new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), SortDescending = true },
+                   new List<T>()
+                   {
+                            new T(){GrantType = "B"},
+                            new T(){GrantType = "A"},
+                            new T(){GrantType = "C"}
+                   },
+                   new List<T>()
+                   {
+                            new T(){GrantType = "C"},
+                            new T(){GrantType = "B"},
+                            new T(){GrantType = "A"},
+                   });
+                yield return (
+                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){GrantType = "B"},
+                        new T(){GrantType = "A"},
+                        new T(){GrantType = "C"}
+                        },
+                        new List<T>()
+                        {
+                        new T(){GrantType = "A"},
+                        new T(){GrantType = "B"},
+                        new T(){GrantType = "C"}
+                        });
+            }
+
+            // Plan Name
+            {
+                yield return (
+                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = true },
+                   new List<T>()
+                   {
+                        new T(){PlanName = "B"},
+                        new T(){PlanName = "A"},
+                        new T(){PlanName = "C"}
+                   },
+                   new List<T>()
+                   {
+                        new T(){PlanName = "C"},
+                        new T(){PlanName = "B"},
+                        new T(){PlanName = "A"},
+                   });
+                yield return (
+                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = false },
+                        new List<T>()
+                        {
+                        new T(){PlanName = "B"},
+                        new T(){PlanName = "A"},
+                        new T(){PlanName = "C"}
+                        },
+                        new List<T>()
+                        {
+                        new T(){PlanName = "A"},
+                        new T(){PlanName = "B"},
+                        new T(){PlanName = "C"},
+                        });
+            }
         }
     }
 }
