@@ -106,6 +106,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);
-        public Expression<Func<AwardQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
+        public Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
     }
 }

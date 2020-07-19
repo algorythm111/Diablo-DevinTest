@@ -1255,7 +1255,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",
@@ -1296,7 +1296,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",
@@ -3132,7 +3132,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",
@@ -3172,7 +3172,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",
@@ -4427,7 +4427,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",
@@ -4477,7 +4477,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",
@@ -4999,7 +4999,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",
@@ -5039,7 +5039,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     RecipientRole = recipientRole,
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = 1,
-                    GrantQuery = new AwardQuery()
+                    GrantQuery = new GrantQuery()
                     {
                         GrantDate = now.AddMonths(-5),
                         GrantNumber = "award number",

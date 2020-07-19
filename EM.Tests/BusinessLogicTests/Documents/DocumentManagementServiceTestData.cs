@@ -1485,16 +1485,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 foreach (FilterData<LinkedAwardRecipientQuery> data in GetCommonFilterData<LinkedAwardRecipientQuery>())
                 {
                     var now = DateTime.Now;
-                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
-                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
+                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
                     yield return new object[] { data };
                 }
 
                 foreach (FilterData<LinkedAwardRecipientQuery> data in GetCommonGrantFilterData<LinkedAwardRecipientQuery>())
                 {
                     var now = DateTime.Now;
-                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
-                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
+                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
                     yield return new object[] { data };
                 }
             }
@@ -1803,7 +1803,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 FirstName = "first name",
                                 LastName = "last name",
                             },
-                            GrantQuery = new AwardQuery()
+                            GrantQuery = new GrantQuery()
                             {
                                 Id = d.id,
                                 GrantType = d.awardType.ToString(),
@@ -1826,7 +1826,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 FirstName = "first name",
                                 LastName = "last name",
                             },
-                            GrantQuery = new AwardQuery()
+                            GrantQuery = new GrantQuery()
                             {
                                 Id = er.id,
                                 GrantType = er.awardType.ToString(),
@@ -1867,20 +1867,20 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 foreach (FilterData<LinkedPlanRecipientQuery> data in GetCommonFilterData<LinkedPlanRecipientQuery>())
                 {
                     var now = DateTime.Now;
-                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
-                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
+                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
                     yield return new object[] { data };
                 }
 
                 foreach (FilterData<LinkedPlanRecipientQuery> data in GetCommonGrantFilterData<LinkedPlanRecipientQuery>())
                 {
                     var now = DateTime.Now;
-                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
-                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new AwardQuery() { GrantDate = now });
+                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
                     yield return new object[] { data };
                 }
                 int id = 0;
-                yield return SimpleFilter_Decimal<LinkedPlanRecipientQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanDTO.SequenceNumber), v => new LinkedPlanRecipientQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new AwardQuery() });
+                yield return SimpleFilter_Decimal<LinkedPlanRecipientQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanDTO.SequenceNumber), v => new LinkedPlanRecipientQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() });
             }
 
             public static IEnumerable<object[]> SortLinkedData()
@@ -2090,7 +2090,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         data.Select(d => new LinkedPlanRecipientQuery()
                         {
                             AuthType = RecipientAuth.Portal,
-                            GrantQuery = new AwardQuery()
+                            GrantQuery = new GrantQuery()
                             {
                                 Id = d.id,
                                 GrantType = d.grantType.ToString(),
@@ -2114,7 +2114,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         expectedResults.Select(er => new LinkedPlanRecipientQuery()
                         {
                             AuthType = RecipientAuth.Portal,
-                            GrantQuery = new AwardQuery()
+                            GrantQuery = new GrantQuery()
                             {
                                 Id = er.id,
                                 GrantType = er.grantType.ToString(),
@@ -2552,17 +2552,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             // Grant Date
             {
-                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedAwardDTO.GrantDate), d => new T() { GrantQuery = new AwardQuery() { GrantDate = d } }))
+                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedAwardDTO.GrantDate), d => new T() { GrantQuery = new GrantQuery() { GrantDate = d } }))
                 {
                     yield return data;
                 }
             }
 
             // Grant Number
-            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantNumber), v => new T() { GrantQuery = new AwardQuery() { GrantNumber = v } });
+            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantNumber), v => new T() { GrantQuery = new GrantQuery() { GrantNumber = v } });
 
             // Grant Package Code
-            yield return StringEnumFilter<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantPackageCode), v => new T() { GrantQuery = new AwardQuery() { GrantPackageCode = v } });
+            yield return StringEnumFilter<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantPackageCode), v => new T() { GrantQuery = new GrantQuery() { GrantPackageCode = v } });
 
             // Grant Status
             {
@@ -2571,21 +2571,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
                     Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
-                    Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new AwardQuery() { GrantStatus = gs } }).ToList(),
+                    Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new GrantQuery() { GrantStatus = gs } }).ToList(),
                     Expected = new List<T>()
                     {
-                        new T(){GrantQuery = new AwardQuery(){ GrantStatus = "A" } },
+                        new T(){GrantQuery = new GrantQuery(){ GrantStatus = "A" } },
                     }
                 };
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
                     Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Repriced.ToString() } } },
-                    Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new AwardQuery() { GrantStatus = gs } }).ToList(),
+                    Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new GrantQuery() { GrantStatus = gs } }).ToList(),
                     Expected = new List<T>()
                     {
-                        new T(){GrantQuery = new AwardQuery(){ GrantStatus = "A" } },
-                        new T(){GrantQuery = new AwardQuery(){ GrantStatus = "R" } },
+                        new T(){GrantQuery = new GrantQuery(){ GrantStatus = "A" } },
+                        new T(){GrantQuery = new GrantQuery(){ GrantStatus = "R" } },
                     }
                 };
             }
@@ -2597,7 +2597,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .OfType<AwardType>()
                     .Where(at => _supportedAwardTypes.Contains(at));
                 var awardData = awardTypes
-                    .Select(at => new T() { GrantQuery = new AwardQuery() { GrantType = awardEnumTranslator.TranslateAwardType(at) } })
+                    .Select(at => new T() { GrantQuery = new GrantQuery() { GrantType = awardEnumTranslator.TranslateAwardType(at) } })
                     .ToList();
                 foreach (AwardType at in awardTypes)
                 {
@@ -2612,7 +2612,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             // Plan Name
-            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.PlanName), v => new T() { GrantQuery = new AwardQuery() { PlanName = v } });
+            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.PlanName), v => new T() { GrantQuery = new GrantQuery() { PlanName = v } });
         }
 
         private static IEnumerable<(SortDTO, List<T>, List<T>)> GetCommonSortData<T>()
@@ -2851,29 +2851,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantDate).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){ GrantDate = now.AddDays(1)} },
-                        new T(){GrantQuery = new AwardQuery(){ GrantDate = now} },
-                        new T(){GrantQuery = new AwardQuery(){ GrantDate = now.AddDays(-1)} },
+                        new T(){GrantQuery = new GrantQuery(){ GrantDate = now.AddDays(1)} },
+                        new T(){GrantQuery = new GrantQuery(){ GrantDate = now} },
+                        new T(){GrantQuery = new GrantQuery(){ GrantDate = now.AddDays(-1)} },
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now.AddDays(1)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now} },
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now.AddDays(-1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(-1)} },
                    });
                 yield return (
                             new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantDate).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now.AddDays(1)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now} },
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now.AddDays(-1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(-1)} },
                         },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now.AddDays(-1)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now} },
-                        new T(){GrantQuery = new AwardQuery(){GrantDate = now.AddDays(1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(-1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now} },
+                        new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(1)} },
                         });
             }
 
@@ -2883,29 +2883,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantNumber).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "B"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "C"} }
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "B"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "C"} }
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "C"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "B"}},
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "A"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "C"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "B"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "A"}},
                    });
                 yield return (
                             new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantNumber).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "B"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "C"} }
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "B"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "C"} }
                         },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "B"}},
-                        new T(){GrantQuery = new AwardQuery(){GrantNumber = "C"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "B"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantNumber = "C"}},
                         });
             }
 
@@ -2915,29 +2915,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "B"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "C"} }
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "B"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "C"} }
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "C"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "B"}},
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "A"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "C"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "B"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "A"}},
                    });
                 yield return (
                             new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "B"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "C"} }
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "B"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "C"} }
                         },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "B"}},
-                        new T(){GrantQuery = new AwardQuery(){GrantPackageCode = "C"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "B"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "C"}},
                         });
             }
 
@@ -2948,29 +2948,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1) } },
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)}},
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1) } },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)}},
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)}},
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)}},
                    });
                 yield return (
                             new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)} },
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)} },
-                        new T(){GrantQuery = new AwardQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
                     });
             }
 
@@ -2980,29 +2980,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
-                            new T(){GrantQuery = new AwardQuery(){GrantType = "B"} },
-                            new T(){GrantQuery = new AwardQuery(){GrantType = "A"} },
-                            new T(){GrantQuery = new AwardQuery(){GrantType = "C"} }
+                            new T(){GrantQuery = new GrantQuery(){GrantType = "B"} },
+                            new T(){GrantQuery = new GrantQuery(){GrantType = "A"} },
+                            new T(){GrantQuery = new GrantQuery(){GrantType = "C"} }
                    },
                    new List<T>()
                    {
-                            new T(){GrantQuery = new AwardQuery(){GrantType = "C"} },
-                            new T(){GrantQuery = new AwardQuery(){GrantType = "B"} },
-                            new T(){GrantQuery = new AwardQuery(){GrantType = "A"} },
+                            new T(){GrantQuery = new GrantQuery(){GrantType = "C"} },
+                            new T(){GrantQuery = new GrantQuery(){GrantType = "B"} },
+                            new T(){GrantQuery = new GrantQuery(){GrantType = "A"} },
                    });
                 yield return (
                         new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantType = "B"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantType = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantType = "C"} }
+                        new T(){GrantQuery = new GrantQuery(){GrantType = "B"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantType = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantType = "C"} }
                         },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){GrantType = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){GrantType = "B"}},
-                        new T(){GrantQuery = new AwardQuery(){GrantType = "C"}}
+                        new T(){GrantQuery = new GrantQuery(){GrantType = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){GrantType = "B"}},
+                        new T(){GrantQuery = new GrantQuery(){GrantType = "C"}}
                         });
             }
 
@@ -3012,29 +3012,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){PlanName = "B"} },
-                        new T(){GrantQuery = new AwardQuery(){PlanName = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){PlanName = "C"} }
+                        new T(){GrantQuery = new GrantQuery(){PlanName = "B"} },
+                        new T(){GrantQuery = new GrantQuery(){PlanName = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){PlanName = "C"} }
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new AwardQuery(){PlanName = "C"} },
-                        new T(){GrantQuery = new AwardQuery(){PlanName = "B"} },
-                        new T(){GrantQuery = new AwardQuery(){PlanName = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){PlanName = "C"} },
+                        new T(){GrantQuery = new GrantQuery(){PlanName = "B"} },
+                        new T(){GrantQuery = new GrantQuery(){PlanName = "A"} },
                    });
                 yield return (
                         new SortDTO() { SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
-                        new T(){ GrantQuery = new AwardQuery(){PlanName = "B"} },
-                        new T(){ GrantQuery = new AwardQuery(){PlanName = "A"} },
-                        new T(){ GrantQuery = new AwardQuery(){PlanName = "C"} }
+                        new T(){ GrantQuery = new GrantQuery(){PlanName = "B"} },
+                        new T(){ GrantQuery = new GrantQuery(){PlanName = "A"} },
+                        new T(){ GrantQuery = new GrantQuery(){PlanName = "C"} }
                         },
                         new List<T>()
                         {
-                        new T(){GrantQuery = new AwardQuery(){ PlanName = "A"} },
-                        new T(){GrantQuery = new AwardQuery(){ PlanName = "B"}},
-                        new T(){GrantQuery = new AwardQuery(){ PlanName = "C"}},
+                        new T(){GrantQuery = new GrantQuery(){ PlanName = "A"} },
+                        new T(){GrantQuery = new GrantQuery(){ PlanName = "B"}},
+                        new T(){GrantQuery = new GrantQuery(){ PlanName = "C"}},
                         });
             }
         }

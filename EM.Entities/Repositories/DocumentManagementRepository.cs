@@ -970,8 +970,8 @@ namespace EM.Entities.Repositories
             int page,
             int pageSize)
         {
-            Expression<Func<BS__EMS_OPTION_GRANT, AwardQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
-            Expression<Func<EMS_RS_AWARD, AwardQuery>> rsGrantQuerySelector = this.GetRSGrantQuerySelector();
+            Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
+            Expression<Func<EMS_RS_AWARD, GrantQuery>> rsGrantQuerySelector = this.GetRSGrantQuerySelector();
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
             Expression<Func<COMPANY_CONTACT, CompanyContactQuery>> companyContactQuerySelector = this.GetCompanyContactQuerySelector();
 
@@ -1079,8 +1079,8 @@ namespace EM.Entities.Repositories
             int page,
             int pageSize)
         {
-            Expression<Func<BS__EMS_OPTION_GRANT, AwardQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
-            Expression<Func<EMS_RS_AWARD, AwardQuery>> rsGrantQuerySelector = this.GetRSGrantQuerySelector();
+            Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
+            Expression<Func<EMS_RS_AWARD, GrantQuery>> rsGrantQuerySelector = this.GetRSGrantQuerySelector();
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
             Expression<Func<COMPANY_CONTACT, CompanyContactQuery>> companyContactQuerySelector = this.GetCompanyContactQuerySelector();
             Expression<Func<BS__EMS_STOCK_OPTION_PLAN, PlanQuery>> planQuerySelector = this.GetPlanQuerySelector();
@@ -1154,7 +1154,7 @@ namespace EM.Entities.Repositories
             return this.Materialize(sortAndFilter(query).Select(selector), page, pageSize);
         }
 
-        public Expression<Func<AwardQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate)
+        public Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate)
         {
             return (aq, link) => link == RecipientLinkType.StockOption ? OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(aq.Id, asofDate)
                 : OracleFunctions.F_EMS_RS_SHARE_BALANCE(aq.Id, asofDate, "N", "N");
@@ -1974,9 +1974,9 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<BS__EMS_OPTION_GRANT, AwardQuery>> GetOptionGrantQuerySelector()
+        private Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> GetOptionGrantQuerySelector()
         {
-            return g => new AwardQuery()
+            return g => new GrantQuery()
             {
                 GrantDate = g.GRANTDATE,
                 GrantNumber = g.GRANTNUMBER,
@@ -1989,9 +1989,9 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<EMS_RS_AWARD, AwardQuery>> GetRSGrantQuerySelector()
+        private Expression<Func<EMS_RS_AWARD, GrantQuery>> GetRSGrantQuerySelector()
         {
-            return r => new AwardQuery()
+            return r => new GrantQuery()
             {
                 GrantDate = r.AWARDDATE,
                 GrantNumber = r.AWARDNUMBER,

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Awards.Queries
 {
-    public class AwardQuery
+    public class GrantQuery
     {
         public int Id { get; set; }
         public string GrantNumber { get; set; }

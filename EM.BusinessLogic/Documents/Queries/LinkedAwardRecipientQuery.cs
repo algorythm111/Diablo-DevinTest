@@ -6,6 +6,6 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class LinkedAwardRecipientQuery : LinkedEquityHolderRecipientQuery
     {
-        public AwardQuery GrantQuery { get; set; }
+        public GrantQuery GrantQuery { get; set; }
     }
 }

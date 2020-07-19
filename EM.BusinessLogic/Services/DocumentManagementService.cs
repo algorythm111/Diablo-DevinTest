@@ -827,7 +827,7 @@ namespace EM.BusinessLogic.Services
             Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
             Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
-            Expression<Func<AwardQuery, RecipientLinkType, GrantStatus?>> grantStatusSelector = this.GrantStatusSelector();
+            Expression<Func<GrantQuery, RecipientLinkType, GrantStatus?>> grantStatusSelector = this.GrantStatusSelector();
 
             (int filterCount, List<LinkedPlanDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
                 p => new LinkedPlanDtoQuery
@@ -2038,7 +2038,7 @@ namespace EM.BusinessLogic.Services
             }
             if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase())
             {
-                Expression<Func<AwardQuery, RecipientLinkType, GrantStatus?>> statusSelector = this.GrantStatusSelector();
+                Expression<Func<GrantQuery, RecipientLinkType, GrantStatus?>> statusSelector = this.GrantStatusSelector();
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => statusSelector.Invoke(a.GrantQuery, a.LinkType)) : 
                     q.OrderBy(a => statusSelector.Invoke(a.GrantQuery, a.LinkType));
             }
@@ -2597,9 +2597,9 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        private Expression<Func<AwardQuery, RecipientLinkType, GrantStatus?>> GrantStatusSelector()
+        private Expression<Func<GrantQuery, RecipientLinkType, GrantStatus?>> GrantStatusSelector()
         {
-            Expression<Func<AwardQuery, RecipientLinkType, decimal>> balanceSelector = _documentManagementRepository.GetSharesBalanceSelector(DateTime.Now);
+            Expression<Func<GrantQuery, RecipientLinkType, decimal>> balanceSelector = _documentManagementRepository.GetSharesBalanceSelector(DateTime.Now);
 
             Expression<Func<string, decimal, GrantStatus?>> subSelector = (status, shareBalance) =>
                 shareBalance > 0 && status != "R" && status != "P" ? GrantStatus.Active :

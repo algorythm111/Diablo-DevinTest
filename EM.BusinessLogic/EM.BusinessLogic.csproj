@@ -198,7 +198,7 @@
     <Compile Include="Awards\PPIU.cs" />
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
     <Compile Include="Awards\ProfitInterest.cs" />
-    <Compile Include="Awards\Queries\AwardQuery.cs" />
+    <Compile Include="Awards\Queries\GrantQuery.cs" />
     <Compile Include="Awards\RestrictedAwardRepurchase.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
