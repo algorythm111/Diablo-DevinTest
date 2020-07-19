@@ -2038,7 +2038,9 @@ namespace EM.BusinessLogic.Services
             }
             if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase())
             {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantQuery.GrantStatus) : q.OrderBy(a => a.GrantQuery.GrantStatus);
+                Expression<Func<AwardQuery, RecipientLinkType, GrantStatus?>> statusSelector = this.GrantStatusSelector();
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => statusSelector.Invoke(a.GrantQuery, a.LinkType)) : 
+                    q.OrderBy(a => statusSelector.Invoke(a.GrantQuery, a.LinkType));
             }
 
             Func<IQueryable<T>, IQueryable<T>> commonSort = this.GetGeneralLinkSort<T>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
