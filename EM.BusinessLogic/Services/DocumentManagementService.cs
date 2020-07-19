@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
@@ -762,7 +763,7 @@ namespace EM.BusinessLogic.Services
             Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
             Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
-            Expression<Func<string, decimal, GrantStatus?>> grantStatusSelector = this.GrantStatusSelector();
+            var grantStatusSelector = this.GrantStatusSelector();
 
             (int filterCount, List<LinkedAwardDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
                 arq => new LinkedAwardDtoQuery
@@ -777,7 +778,7 @@ namespace EM.BusinessLogic.Services
                     GrantDate = arq.AwardQuery.AwardDate,
                     GrantPackageCode = arq.AwardQuery.GrantPackageCode,
                     PlanName = arq.AwardQuery.PlanName,
-                    GrantStatus = grantStatusSelector.Invoke(arq.AwardQuery.GrantStatus, arq.AwardQuery.ShareBalance).Value,
+                    GrantStatus = grantStatusSelector.Invoke(arq.AwardQuery, arq.LinkType).Value,
                     Status = envelopeStatusSelector.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery),
                     StatusDate = envelopeStatusDateSelector.Invoke(arq),
                     EnvelopeSequenceNumber = arq.SequenceNumber
@@ -822,10 +823,11 @@ namespace EM.BusinessLogic.Services
                 return (null, 0);
             }
 
+
             Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
             Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
-            Expression<Func<string, decimal, GrantStatus?>> grantStatusSelector = this.GrantStatusSelector();
+            Expression<Func<AwardQuery, RecipientLinkType, GrantStatus?>> grantStatusSelector = this.GrantStatusSelector();
 
             (int filterCount, List<LinkedPlanDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
                 p => new LinkedPlanDtoQuery
@@ -839,7 +841,7 @@ namespace EM.BusinessLogic.Services
                     GrantType = p.AwardQuery.AwardType,
                     GrantDate = p.AwardQuery.AwardDate,
                     PlanName = p.AwardQuery.PlanName,
-                    GrantStatus = grantStatusSelector.Invoke(p.AwardQuery.GrantStatus, p.AwardQuery.ShareBalance).Value,
+                    GrantStatus = grantStatusSelector.Invoke(p.AwardQuery, p.LinkType).Value,
                     PlanId = p.PlanQuery.Id,
                     PlanSequenceNumber = p.PlanQuery.SequenceNumber,
                     Status = envelopeStatusSelector.Invoke(p, p.EquityHolder, p.CompanyContactQuery),
@@ -1996,7 +1998,7 @@ namespace EM.BusinessLogic.Services
         {
             if (sortDto == null)
             {
-                return q => q.OrderBy(a => a.GrantId);
+                return q => q.OrderBy(a => a.GrantDate);
             }
 
             if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantDate).FormatCamelCase())
@@ -2030,7 +2032,7 @@ namespace EM.BusinessLogic.Services
                 return commonSort;
             }
 
-            return q => q.OrderBy(a => a.GrantId);
+            return q => q.OrderBy(a => a.GrantDate);
         }
 
         private Func<IQueryable<LinkedPlanDtoQuery>, IQueryable<LinkedPlanDtoQuery>> GetLinkedPlanSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto)
@@ -2566,9 +2568,11 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        private Expression<Func<string, decimal, GrantStatus?>> GrantStatusSelector()
+        private Expression<Func<AwardQuery, RecipientLinkType, GrantStatus?>> GrantStatusSelector()
         {
-            return (status, shareBalance) =>
+            Expression<Func<AwardQuery, RecipientLinkType, decimal>> balanceSelector = _documentManagementRepository.GetSharesBalanceSelector(DateTime.Now);
+
+            Expression<Func<string, decimal, GrantStatus?>> subSelector = (status, shareBalance) =>
                 shareBalance > 0 && status != "R" && status != "P" ? GrantStatus.Active :
                 shareBalance <= 0 && status != "R" && status != "P" ? GrantStatus.Inactive :
                 status == "V" ? GrantStatus.Replaced :
@@ -2579,6 +2583,8 @@ namespace EM.BusinessLogic.Services
                 status == "X" ? GrantStatus.Terminated :
                 status == "I" ? GrantStatus.Inactive :
                 (GrantStatus?)null;
+
+            return (aq, link) => subSelector.Invoke(aq.GrantStatus, balanceSelector.Invoke(aq, link));
         }
 
         #endregion

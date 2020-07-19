@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -105,5 +106,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);
+        public Expression<Func<AwardQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
     }
 }
