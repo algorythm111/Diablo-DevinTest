@@ -907,7 +907,7 @@ namespace EM.Entities.Repositories
         public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                    int packageId,
                    Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
-                   Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+                   Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> sortAndFilter,
                    int page,
                    int pageSize)
         {
@@ -955,20 +955,18 @@ namespace EM.Entities.Repositories
                         SignOrder = (int)r.prl.DocumentPackageRecipentDynamic.SIGNORDER,
                         LinkType = RecipientLinkType.EquityHolder,
                         SequenceNumber = (int?)r.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER
-                    }
-                        )
-                        .AsExpandable()
+                    });
+
+            var query = sortAndFilter(linkAndEnvelopes)
                         .Select(equityHolderSelector);
 
-            linkAndEnvelopes = sortAndFilter(linkAndEnvelopes);
-
-            return this.Materialize(linkAndEnvelopes, page, pageSize);
+            return this.Materialize(query, page, pageSize);
         }
 
         public (int filterCount, List<T> envelopes) GetPackageLinkedAwards<T>(int companyId,
             int packageId,
             Expression<Func<LinkedAwardRecipientQuery, T>> selector,
-            Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+            Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1049,14 +1047,14 @@ namespace EM.Entities.Repositories
                     SequenceNumber = (int?)so.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER
                 });
 
-            IQueryable<T> query = soRecipients.Concat(rsRecipients)
+            IQueryable<LinkedAwardRecipientQuery> query = soRecipients.Concat(rsRecipients)
                 .Join(this.GetEquityHolderDataContainers(companyId),
                      r => r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      (e, eqh) => new LinkedAwardRecipientQuery()
                      {
                          AuthType = e.RecipientAuth,
-                         AwardQuery = e.AwardQuery,
+                         GrantQuery = e.AwardQuery,
                          EnvelopeStatus = (EnvelopeStatus?)e.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
                          EnvelopeStatusLastModDateTime = e.EnvelopeRecipientLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP),
                          PackageRecipientId = e.PackageRecpientId,
@@ -1069,16 +1067,15 @@ namespace EM.Entities.Repositories
                          SignOrder = e.SignOrder,
                          PackageRecipientLinkId = e.PackageRecipientLinkId,
                          SequenceNumber = e.SequenceNumber
-                     })
-                    .Select(selector);
+                     });
 
             query = sortAndFilter(query);
-            return this.Materialize(query, page, pageSize);
+            return this.Materialize(query.Select(selector), page, pageSize);
         }
 
         public (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId, int packageId,
             Expression<Func<LinkedPlanRecipientQuery, T>> selector,
-            Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+            Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1135,10 +1132,10 @@ namespace EM.Entities.Repositories
                         prlg => new { GrantId = prlg.g.AwardQuery.Id, GrantType = prlg.g.LinkType },
                         (perl, prlg) => new { prlg.prl, prlg.g, perl }));
 
-            IQueryable<T> query = envelopes.Select(e => new LinkedPlanRecipientQuery()
+            IQueryable<LinkedPlanRecipientQuery> query = envelopes.Select(e => new LinkedPlanRecipientQuery()
             {
                 AuthType = e.prl.DocumentPackageRecipentDynamic.RecipientAuth,
-                AwardQuery = e.g.AwardQuery,
+                GrantQuery = e.g.AwardQuery,
                 CompanyContactQuery = e.g.CompanyContact,
                 EnvelopeStatus = e.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
                 EnvelopeStatusLastModDateTime = e.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(ee => (DateTimeOffset?)ee.TIMESTAMP),
@@ -1152,10 +1149,9 @@ namespace EM.Entities.Repositories
                 RecipientType = RecipientType.Dynamic,
                 SequenceNumber = (int)e.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER,
                 SignOrder = (int)e.prl.DocumentPackageRecipentDynamic.SIGNORDER,
-            })
-            .Select(selector);
+            });
 
-            return this.Materialize(sortAndFilter(query), page, pageSize);
+            return this.Materialize(sortAndFilter(query).Select(selector), page, pageSize);
         }
 
         public Expression<Func<AwardQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate)
@@ -1982,14 +1978,13 @@ namespace EM.Entities.Repositories
         {
             return g => new AwardQuery()
             {
-                AwardDate = g.GRANTDATE,
-                AwardNumber = g.GRANTNUMBER,
-                AwardType = g.OPTIONTYPECODE,
+                GrantDate = g.GRANTDATE,
+                GrantNumber = g.GRANTNUMBER,
+                GrantType = g.OPTIONTYPECODE,
                 GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == g.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                 Id = (int)g.GRANTID,
                 PlanName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 GrantStatus = g.STATUS,
-                ShareBalance = 0,//,
                 PlanId = (int)g.STOCKOPTIONPLANID
             };
         }
@@ -1998,14 +1993,13 @@ namespace EM.Entities.Repositories
         {
             return r => new AwardQuery()
             {
-                AwardDate = r.AWARDDATE,
-                AwardNumber = r.AWARDNUMBER,
-                AwardType = r.RESTRICTEDSTOCKTYPECODE,
+                GrantDate = r.AWARDDATE,
+                GrantNumber = r.AWARDNUMBER,
+                GrantType = r.RESTRICTEDSTOCKTYPECODE,
                 GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == r.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                 Id = (int)r.RSAWARDID,
                 PlanName = r.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 GrantStatus = r.STATUS,
-                ShareBalance = 0, //
                 PlanId = (int)r.STOCKOPTIONPLANID
             };
         }

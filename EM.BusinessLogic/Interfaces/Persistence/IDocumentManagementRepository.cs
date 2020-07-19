@@ -67,19 +67,19 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
                     int packageId,
                     Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
-                    Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+                    Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> sortAndFilter,
                    int page,
                    int pageSize);
         (int filterCount, List<T> envelopes) GetPackageLinkedAwards<T>(int companyId,
             int packageId,
             Expression<Func<LinkedAwardRecipientQuery, T>> selector,
-            Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+            Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> sortAndFilter,
             int page,
             int pageSize);
         (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId,
             int packageId,
             Expression<Func<LinkedPlanRecipientQuery, T>> selector,
-            Func<IQueryable<T>, IQueryable<T>> sortAndFilter,
+            Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> sortAndFilter,
             int page,
             int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,
