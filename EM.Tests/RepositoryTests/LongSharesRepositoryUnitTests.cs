@@ -15,6 +15,7 @@ using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
 using EM.Entities;
+using EM.Entities.Brokers;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Helpers;
@@ -29,6 +30,7 @@ using System.Data.Entity;
 using System.Linq;
 using Xunit;
 
+#pragma warning disable CS0219  // Variable is assigned but its value is never used
 #pragma warning disable IDE0059 // Unnecessary assignment of a value
 
 namespace EM.Tests.RepositoryTests
@@ -37,21 +39,52 @@ namespace EM.Tests.RepositoryTests
     {
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData(50, 123.45)]
-        public void CanCreateHistoricalLongShareSaleLotRecord(int numberOfShares, decimal salePriceOverride)
+        [InlineData(1, 40, 12.56, true)]
+        [InlineData(2, 50, 123.45, true)]
+        [InlineData(3, 10, 0.23, false)]
+        [InlineData(4, 1, 99.99, false)]
+        [InlineData(1, 110, 12.56, false)]
+        public void CanCreateHistoricalLongShareSaleLotRecord(int lotId, int numberOfSharesToSell,
+            decimal salePriceOverride, bool expectSuccess)
         {
             // Arrange
+            const string accountNumber = "this_is_a_test";
             const int companyId = 12345;
+            const int brokerId = 67890;
             const int equityHolderId = 1234;
             const int userId = 12345;
+
+            var rawLots = GetRawLotsForNonFixSaleTransactionTesting();
+            var targetLot = rawLots.First(l => l.lotid == lotId);
+
             ILotSaleSubmittedResult result = null;
 
-            var repo = CreateLongSharesRepoMock();
-            var request = new LotSaleRequestDto
+            var brokerRepository = Substitute.For<IBrokerRepository>();
+            var oracleDbContext = Substitute.For<IOracleContext>();
+            var orderRepository = Substitute.For<IOrderRepository>();
+            var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
+                null, brokerRepository);
+
+            brokerRepository.GetBrokerId(companyId).Returns(brokerId);
+            brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
+                .Returns(new EquityHolderAccountAndAdvisorId
+                {
+                    AccountNumber = accountNumber
+                });
+
+            longSharesRepository.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
+            longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
+                Arg.Any<LotStatus[]>(), true)
+                .Returns(rawLots);
+
+            oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
+                Enumerable.Empty<EMS_COMPANY_BROKER>().ToList());
+
+            var saleRequest = new LotSaleRequestDto
             {
                 equityHolderId = equityHolderId,
                 lotShareSales = new[] {
-                    new LotSaleRequest { lotId = 100, numOfShares = numberOfShares }
+                    new LotSaleRequest { lotId = lotId, numOfShares = numberOfSharesToSell }
                 },
                 orderType = DTO.Orders.SaleOrderType.NA,
                 saleDateOverride = new DateTime(2020, 1, 1),
@@ -59,11 +92,23 @@ namespace EM.Tests.RepositoryTests
             };
 
             // Act
-            result = repo.SubmitLotSale(request, null, companyId, request.equityHolderId.Value, userId, null, true);
+            result = longSharesRepository.SubmitLotSale(saleRequest, null, companyId,
+                saleRequest.equityHolderId.Value, userId, null, true);
 
             // Assert
             Assert.NotNull(result);
-            Assert.True(result.Successful);
+            Assert.Equal(expectSuccess, result.Successful);
+            longSharesRepository.Received().LongSharesFeatureEnabledForParticipant(companyId);
+
+            if (expectSuccess)
+            {
+                Assert.Collection(result.LotsToReview, l => { Assert.Equal(lotId, l.lotid); });
+                oracleDbContext.Received().SaveChanges();
+            }
+            else
+            {
+                oracleDbContext.DidNotReceive().SaveChanges();
+            }
         }
 
         [Theory]
@@ -2225,6 +2270,41 @@ namespace EM.Tests.RepositoryTests
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
                 longSharesLotRepository, companyRepository, securitiesRepository);
             return uut;
+        }
+
+        private static IList<LongSharesLot> GetRawLotsForNonFixSaleTransactionTesting()
+        {
+            return new List<LongSharesLot>
+            {
+                new LongSharesLot
+                {
+                    availableshares = 100,
+                    lotid = 1,
+                    sharesPending = 0,
+                    status = "Active"
+                },
+                new LongSharesLot
+                {
+                    availableshares = 100,
+                    lotid = 2,
+                    sharesPending = 0,
+                    status = "Active"
+                },
+                new LongSharesLot
+                {
+                    availableshares = 0,
+                    lotid = 3,
+                    sharesPending = 100,
+                    status = "Active"
+                },
+                new LongSharesLot
+                {
+                    availableshares = 0,
+                    lotid = 4,
+                    sharesPending = 0,
+                    status = "Active"
+                }
+            };
         }
     }
 }
