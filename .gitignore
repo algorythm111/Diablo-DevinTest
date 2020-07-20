@@ -237,3 +237,4 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.transactions.js
