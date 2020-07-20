@@ -29,10 +29,43 @@ using System.Data.Entity;
 using System.Linq;
 using Xunit;
 
+#pragma warning disable IDE0059 // Unnecessary assignment of a value
+
 namespace EM.Tests.RepositoryTests
 {
     public class LongSharesRepositoryUnitTests
     {
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(50, 123.45)]
+        public void CanCreateHistoricalLongShareSaleLotRecord(int numberOfShares, decimal salePriceOverride)
+        {
+            // Arrange
+            const int companyId = 12345;
+            const int equityHolderId = 1234;
+            const int userId = 12345;
+            ILotSaleSubmittedResult result = null;
+
+            var repo = CreateLongSharesRepoMock();
+            var request = new LotSaleRequestDto
+            {
+                equityHolderId = equityHolderId,
+                lotShareSales = new[] {
+                    new LotSaleRequest { lotId = 100, numOfShares = numberOfShares }
+                },
+                orderType = DTO.Orders.SaleOrderType.NA,
+                saleDateOverride = new DateTime(2020, 1, 1),
+                salePriceOverride = salePriceOverride
+            };
+
+            // Act
+            result = repo.SubmitLotSale(request, null, companyId, request.equityHolderId.Value, userId, null, true);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.Successful);
+        }
+
         [Theory]
         [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 0, 0, 0, 0, 10)]
@@ -628,7 +661,7 @@ namespace EM.Tests.RepositoryTests
                     l.LOTID == lsLot.LOTID &&
                     l.ACQUISITIONSOURCE == lsLot.ACQUISITIONSOURCE &&
                     l.STATUS == lsLot.STATUS),
-                Arg.Is<EMS_LONG_SHARES_EVENT_LOG>(el => 
+                Arg.Is<EMS_LONG_SHARES_EVENT_LOG>(el =>
                     el.EVENTTYPE == lsEventLog.EVENTTYPE &&
                     el.EVENTSTATUS == lsEventLog.EVENTSTATUS &&
                     el.SHARESSOLD == lsEventLog.SHARESSOLD));
@@ -756,8 +789,8 @@ namespace EM.Tests.RepositoryTests
             var addLotRequests = new AddLotRequests
             {
                 lots = new List<AddLotDto>
-                { 
-                    new AddLotDto 
+                {
+                    new AddLotDto
                     {
                         LotId = 1000064,
                         AccountNumber = "123456789",
@@ -910,13 +943,13 @@ namespace EM.Tests.RepositoryTests
             // act
             uut.UpdateImportLotStatus(true, addLotRequests, 3);
 
-            // assert            
+            // assert
             dbCtx.Received().SaveChanges();
 
             // act
             uut.UpdateImportLotStatus(false, addLotRequests, 3);
 
-            // assert            
+            // assert
             dbCtx.Received().SaveChanges();
 
         }
@@ -1948,7 +1981,7 @@ namespace EM.Tests.RepositoryTests
 
             var uut = CreateLongSharesRepoPartialMock(dbCtx: oracleContextMock);
             var actual = uut.GetLotsDisqualifyingBeforeDatesLookup(lotId);
-            
+
             if (string.IsNullOrEmpty(expectedDdQdDateStr))
             {
                 Assert.Empty(actual);
