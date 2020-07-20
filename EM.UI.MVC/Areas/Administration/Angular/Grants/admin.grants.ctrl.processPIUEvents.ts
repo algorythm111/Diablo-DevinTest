@@ -820,7 +820,7 @@
                 return _.map(array, (item: string) => new Date(item));
             }
 
-            setCallingDataPagerFn = (fn: () => void):void => {
+            setCallingDataPagerFn = (fn: () => void): void => {
                 this.repurchaseGrid.callingDataPagerDirFn = fn;
             }
         }

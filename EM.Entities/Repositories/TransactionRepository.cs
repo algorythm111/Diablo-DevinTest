@@ -4504,5 +4504,153 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
+        public List<PiuRepurchaseEvent> GetPiuRepurchaseEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id",
+            bool sortDescending = false)
+        {
+            var sort = ParseRSEventsSortColumn(sortColumn);
+            var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
+            predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildPiuRepurchaseEventFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+            var events = QueryPiuRepurchaseEvents(companyId, pageSize, page, predicate, sort, sortDescending);
+            return events;
+        }
+
+        public int GetPiuRepurchaseEventsCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
+            predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildPiuRepurchaseEventFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+            var count = context.EMS_STOCK_REPURCHASES.AsExpandable().Where(predicate).Count();
+            return count;
+        }
+
+        public PiuRepurchaseEvent GetPiuRepurchaseEvent(int companyId, int eventId)
+        {
+            var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
+            predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+            predicate = predicate.And(x => x.ID == eventId);
+            var ev = QueryPiuRepurchaseEvents(companyId, 1, 1, predicate);
+            return ev.FirstOrDefault();
+        }
+        
+        private List<PiuRepurchaseEvent> QueryPiuRepurchaseEvents(int companyId, int pageSize, int page, Expression<Func<EMS_STOCK_REPURCHASE, bool>> predicate, string sortColumn = "Id", bool sortDescending = false)
+        {
+            // see option_exercise_tax_items20.ascx.vb line 213 (the name is all wrong, but that's par for the course in legacy)
+            var entities = context.EMS_STOCK_REPURCHASES.AsExpandable().Where(predicate).Select(x => new
+            {
+                Id = x.ID,
+                AwardId = x.RSAWARDID,
+                RepurchaseDate = x.REPURCHASEDATE,
+                ScheduledDate = x.VESTDATE,
+                SharesRepurchased = x.SHARESREPURCHASED,
+                RepurchasePrice = x.REPURCHASEPRICE,
+                RepurchaseDateFmv = x.EMS_RS_AWARD.PIUDISTRIBUTIONMETHOD.Equals("S")
+                    ?
+                    OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) x.VESTDATE, x.EMS_RS_AWARD.STOCKOPTIONPLANID,
+                        "PTAXCOMP", 0)
+                    : x.EMS_RS_AWARD.PIUDISTRIBUTIONMETHOD.Equals("C") && x.EMS_RS_AWARD.PIUVESTINGTYPE.Equals("T")
+                        ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) x.VESTDATE,
+                            x.EMS_RS_AWARD.STOCKOPTIONPLANID, "PGROSSCASHVALUE", 0)
+                        : OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) x.VESTDATE,
+                            x.EMS_RS_AWARD.STOCKOPTIONPLANID, "PPGROSSCASHVALUE", 0),
+                RepurchaseCost = x.SHARESREPURCHASED * x.REPURCHASEPRICE,
+                eqhId = x.EMS_RS_AWARD.EQUITYHOLDERID,
+                Equityholder = new
+                {
+                    Code = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        .Max(y => y.EQUITYHOLDERCODE),
+                    FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        .Max(y => y.FIRSTNAME),
+                    MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        .Max(y => y.MIDDLENAME),
+                    LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        .Max(y => y.LASTNAME),
+                    OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        .Max(y => y.OWNERNAME),
+
+                },
+                // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
+                HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_RS_AWARD.EQUITYHOLDERID.Value, "A",
+                    DateTime.Now),
+                // "T" is a magic string meaning terminated. We need to know the most recent time when this happened.
+                TerminationDate =
+                    OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EMS_RS_AWARD.EQUITYHOLDERID.Value, DateTime.Now),
+                Award = new
+                {
+                    AwardNumber = x.EMS_RS_AWARD.AWARDNUMBER,
+                    GrantDate = x.EMS_RS_AWARD.AWARDDATE,
+                    AwardType = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
+                    MarketPriceAtAward = x.EMS_RS_AWARD.MARKETPRICEATAWARD,
+                    GrantPrice = x.EMS_RS_AWARD.GRANTPRICE,
+                    SharesGranted = x.EMS_RS_AWARD.SHARESORUNITSISSUED,
+                    PerfAwardType = x.EMS_RS_AWARD.PERFAWARDTYPEID,
+                    IsAuto = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.EMS_RS_AWARD.PERFSCHEDULEID)
+                        .Max(y => y.AUTOGENERATED),
+                    IsPerformanceBased = x.EMS_RS_AWARD.EMS_RS_AWARD_BANKING.Any()
+                }
+            }).Sort(sortColumn, sortDescending);
+
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+
+            var events = new List<PiuRepurchaseEvent>();
+            var taxTrans = new TaxEnumTranslator();
+            var awardTrans = new AwardEnumTranslator();
+            var transTrans = new TransactionEnumTranslator();
+            foreach (var entity in materializedEntities)
+            {
+                var transCode = "PIU Repurchase";
+
+                var evt = new PiuRepurchaseEvent();
+                evt.Id = entity.Id.ToInt();
+                evt.AwardId = entity.AwardId.ToInt();
+                evt.EquityholderId = entity.eqhId.ToInt();
+                evt.RepurchaseDate = entity.RepurchaseDate;
+                evt.TransactionType = transTrans.TranslateTransactionType(transCode, true);
+                evt.ScheduledDate = entity.ScheduledDate;
+                evt.SharesRepurchased = entity.SharesRepurchased ?? 0;
+                evt.RepurchaseDateFmv = entity.RepurchaseDateFmv;
+                evt.RepurchaseCost = entity.RepurchaseCost ?? 0;
+                evt.EquityHolder.Id = evt.EquityholderId;
+                evt.EquityHolder.EquityHolderCode = entity.Equityholder.Code;
+                evt.EquityHolder.FirstName = entity.Equityholder.FirstName;
+                evt.EquityHolder.MiddleName = entity.Equityholder.MiddleName;
+                evt.EquityHolder.LastName = entity.Equityholder.LastName;
+                evt.EquityHolder.OwnerName = entity.Equityholder.OwnerName;
+                evt.EquityHolder.EquityHolderCompanyInfo = new EquityHolderCompanyInfo();
+                if (entity.HireDate.HasValue && entity.TerminationDate.HasValue)
+                {
+                    evt.EquityHolder.EquityHolderCompanyInfo.StatusAsOf = new DateTime(Math.Max(entity.HireDate.Value.Ticks, entity.TerminationDate.Value.Ticks));
+                }
+                var fac = new RestrictedAwardFactory();
+                var awardType = awardTrans.TranslateAwardType(entity.Award.AwardType);
+                if (awardType.IsPerformance(entity.Award.IsPerformanceBased))
+                {
+                    var isAuto = entity.Award.IsAuto == "Y";
+                    evt.RestrictedAward = fac.ConstructPerformanceAward(awardType, isAuto);
+                }
+                else
+                {
+                    evt.RestrictedAward = fac.ConstructAward(awardType);
+                }
+                evt.RestrictedAward.AwardNumber = entity.Award.AwardNumber;
+                evt.RestrictedAward.GrantDate = entity.Award.GrantDate.Value.Date;
+                evt.RestrictedAward.MarketPriceAtAward = entity.Award.MarketPriceAtAward ?? 0;
+                evt.RestrictedAward.GrantPrice = entity.Award.GrantPrice ?? 0;
+                evt.RestrictedAward.SharesGranted = entity.Award.SharesGranted ?? 0;
+
+                events.Add(evt);
+            }
+
+            return events;
+        }
     }
 }

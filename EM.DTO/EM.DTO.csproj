@@ -405,6 +405,7 @@
     <Compile Include="Transactions\LongSharesTransactionDTO.cs" />
     <Compile Include="Transactions\PendingExerciseApprovalDTO.cs" />
     <Compile Include="Transactions\PerformanceAwardTempDataDTO.cs" />
+    <Compile Include="Transactions\PiuRepurchaseEventDTO.cs" />
     <Compile Include="Transactions\ProcessEventsFiltersDTO.cs" />
     <Compile Include="Transactions\ProcessOverrideDTO.cs" />
     <Compile Include="Transactions\ProcessInterimPerformanceAwardDTO.cs" />

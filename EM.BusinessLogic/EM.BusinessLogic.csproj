@@ -903,6 +903,7 @@
     <Compile Include="Transactions\LongSharesTransaction.cs" />
     <Compile Include="Transactions\PendingExerciseApproval.cs" />
     <Compile Include="Transactions\PerformanceAwardTempData.cs" />
+    <Compile Include="Transactions\PiuRepurchaseEvent.cs" />
     <Compile Include="Transactions\ProcessEventsFilters.cs" />
     <Compile Include="Transactions\ProcessInterimSelectedAward.cs" />
     <Compile Include="Transactions\ProcessOverride.cs" />

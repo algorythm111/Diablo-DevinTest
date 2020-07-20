@@ -153,6 +153,17 @@
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS");
             }
         });
+        $stateProvider.state("Transactions.EquityTransactions.Details.PiuRepurchaseEvent", {
+            url: "/PiuRepurchaseEvent",
+            views: {
+                "main@Transactions.EquityTransactions.Details": {
+                    template: "<piu-repurchase-event></piu-repurchase-event>"
+                }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.PIUREPURCHASEDETAILS");
+            }
+        });
 
         $stateProvider.state("Transactions.SecurityTransactions.Details", {
             url: "/:id/Details",

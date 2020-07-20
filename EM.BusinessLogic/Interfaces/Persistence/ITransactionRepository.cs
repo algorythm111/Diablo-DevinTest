@@ -91,5 +91,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         #endregion Seed Capital
 
         List<LongSharesTransaction> GetLongSharesTransactions(int lotId, int companyId);
+
+        List<PiuRepurchaseEvent> GetPiuRepurchaseEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+        int GetPiuRepurchaseEventsCount(int companyId, Dictionary<string, List<string>> filters = null);
+        PiuRepurchaseEvent GetPiuRepurchaseEvent(int companyId, int eventId);
     }
 }

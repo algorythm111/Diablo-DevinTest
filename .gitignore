@@ -186,6 +186,10 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.profile.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.taxableEvents.js
 
+# Transactions area files converted to be ignored until area is fully converted
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.piuRepurchaseEventDetails.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.types.js
+
 # Participant files converted to TypeScript
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.piuTaxDistribution.js

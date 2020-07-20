@@ -5,7 +5,7 @@
     ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "uiAlertsService", "$scope", "$uibModal", "exerciseStatusEnum", "$localStorage", "$confirm", "roleEnum"];
 
     function ctrlFn(transactionSvc, $stateParams, $state, uiAlertsService, $scope, $uibModal, exerciseStatusEnum, $localStorage, $confirm, roleEnum) {
-
+        debugger;
         var vm = this;
         vm.transactionSvc = transactionSvc;
         vm.transactionSvc.exerciseId = Number($stateParams.id);
@@ -275,6 +275,15 @@
                     action: vm.viewRelatedGrant
                 }
             ];
+        } else if (vm.currentState ===  'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
+            vm.transactionSvc.transactionType = "PIU Repurchase";
+            vm.actionList = [
+                {
+                    displayName: 'EXIT WITHOUT SAVING',
+                    action: vm.exit,
+                    safeForReadOnly: false
+                }
+            ];
         } else {
             vm.transactionSvc.transactionType = "Exercise";
 
@@ -457,7 +466,7 @@
         }
 
         function updateActionMenu() {
-            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
+            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
                 vm.actionList.forEach(function (action) {
                     if (action.displayName === "RECALCULATE AND SAVE") {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;

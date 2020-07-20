@@ -332,6 +332,7 @@
     <Compile Include="FromDTO\Transactions\FromNewSeedCapitalPaymentsDto.cs" />
     <Compile Include="FromDTO\Transactions\FromOptionExerciseProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromOrderDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromPiuRepurchaseEventDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromProcessEventsFiltersDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromProcessInterimAwardDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromProcessInterimPerformanceAwardDTOProfile.cs" />
@@ -804,6 +805,7 @@
     <Compile Include="ToDTO\Transasctions\ToOptionExerciseDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToOrderDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToPendingExerciseApprovalDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToPiuRepurchaseEventDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToProcessAwardOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToProcessEventsFiltersDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToProcessInterimAwardDTOProfile.cs" />

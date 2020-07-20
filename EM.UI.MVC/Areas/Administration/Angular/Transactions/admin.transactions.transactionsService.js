@@ -484,6 +484,10 @@
             vm.rsEvent.totalTaxesDue = vm.rsEvent.totalTaxesDue.toFixed(highestPrecision);
         }
 
+        vm.initializePiuRepurchaseEvent = function() {
+            vm.isInitialized.initialized = true;
+        };
+
         vm.initializeRSEventDetail = function () {
             vm.isInitialized.initialized = false;
             var rsEventPromise = vm.getRestrictedAwardEvent(vm.rsEventId);

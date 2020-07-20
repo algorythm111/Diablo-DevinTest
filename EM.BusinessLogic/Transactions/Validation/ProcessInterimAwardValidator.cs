@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Transactions.Validation
         {
             RuleFor(x => x.RepurchaseDate).NotNull()
                 .WithMessage("Repurchase date is required.");
-            RuleFor(x => x.RepurchaseDate).NotNull().GreaterThanOrEqualTo(DateTime.Today)
+            RuleFor(x => x.RepurchaseDate).NotNull().LessThan(DateTime.Today)
                 .WithMessage("Repurchase date should be same or before today's date.");
         }
     }

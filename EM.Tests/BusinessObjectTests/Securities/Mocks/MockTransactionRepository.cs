@@ -346,6 +346,23 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+        public List<PiuRepurchaseEvent> GetPiuRepurchaseEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id",
+            bool sortDescending = false)
+        {
+            throw new NotImplementedException();
+        }
+
+        public int GetPiuRepurchaseEventsCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            throw new NotImplementedException();
+        }
+
+        public PiuRepurchaseEvent GetPiuRepurchaseEvent(int companyId, int eventId)
+        {
+            throw new NotImplementedException();
+        }
+
         #endregion Long Shares
 
         #region private utility methods
