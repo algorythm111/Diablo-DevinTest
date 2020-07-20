@@ -66,7 +66,7 @@
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
                     .then(p => this.vm.package = p.data);
 
-                let eqhPromise = existingPackage.linkedTypeDetails.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
+                let eqhPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
                     this.documentPackageService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
                         .then(r => {
                             if (r.data.length > 0) {
@@ -74,7 +74,7 @@
                             }
                         }) : preResolved.promise;
 
-                let grantPromise = existingPackage.linkedTypeDetails.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
+                let grantPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
                     this.documentPackageService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
                         .then(r => {
                             if (r.data.length > 0) {
@@ -82,7 +82,7 @@
                             }
                         }) : preResolved.promise;
 
-                let plansPromise = existingPackage.linkedTypeDetails.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
+                let plansPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
                     this.documentPackageService.getLinkedPlanSummaries(existingPackage.id, 1, 1, null, null)
                         .then(r => {
                             if (r.data.length > 0) {

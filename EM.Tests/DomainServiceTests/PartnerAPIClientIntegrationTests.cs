@@ -77,7 +77,8 @@ namespace EM.Tests.DomainServiceTests
                 {
                     new RSReleaseRequest()
                     {
-                        CoverAmount = 3667.82m,
+                        Amount = 3667.82m,
+                        AmountType = "DOLLARS",
                         LotId = 1000523
                     }
                 }
