@@ -177,6 +177,7 @@
             left: 50%;
             transform: translate(-50%, -50%);
         }
+
     </style>
 </head>
 <body class="@companytype">
@@ -385,7 +386,7 @@
 
                         var div = w.document.getElementById("processmsg");
                         div.innerHTML = htmlStr;
-                        if (htmlStr == "Canceled Report Request.") {
+                        if (htmlStr == "Report Request Cancelled") {
                             closeAfterCancel();
                         }
                         else {
@@ -506,10 +507,8 @@
                                 var div = w.document.getElementById("processmsg");
                                 resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;
                                 div.innerHTML = resStr;
-
-                                if (resStr == "Canceled Report Request.")
+                                if (resStr == "Report Request Cancelled")
                                     closeAfterCancel();
-
                                 //debugger
                                 var tm = {};
                                 tm[resStr] = new Date().toLocaleString();
@@ -519,7 +518,7 @@
                                     resStr != "This report has no data." &&
                                     resStr != "Failed to process." &&
                                     resStr != "Completed with errors." &&
-                                    resStr != "Canceled Report Request." &&
+                                    resStr != "Report Request Cancelled" &&
                                     resStr != "This report has no data.") {
                                     listenReport(url, reportformat);
                                 }
