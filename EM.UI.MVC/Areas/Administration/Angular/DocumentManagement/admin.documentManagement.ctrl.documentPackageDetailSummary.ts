@@ -92,7 +92,7 @@
                             }
                         }) : preResolved.promise;
 
-                let gpcPromise = existingPackage.linkedTypeDetails.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
+                let gpcPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
                     this.documentPackageService.getLinkedGrantPackageCodeSummaries(existingPackage.id, 1, 1, null, null)
                         .then(r => {
                             if (r.data.length > 0) {
