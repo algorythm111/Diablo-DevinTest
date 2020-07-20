@@ -714,7 +714,8 @@ namespace EM.BusinessLogic.Services
                     Subsidiary = s.EquityHolder.Subsidiary,
                     TerminationDate = s.EquityHolder.TerminationDate,
                     Status = envelopeStatusSelector.Invoke(s, s.EquityHolder, s.CompanyContactQuery),
-                    StatusDate = envelopeStatusDateSelector.Invoke(s)
+                    StatusDate = envelopeStatusDateSelector.Invoke(s),
+                    EnvelopeSequenceNumber = s.SequenceNumber
                 },
                 this.GetlinkedEquityHolderSortAndFilter(filter, sortDto),
                 page,
@@ -737,7 +738,8 @@ namespace EM.BusinessLogic.Services
                 Status = l.Status.ToString(),
                 StatusDate = l.StatusDate,
                 Subsidiary = l.Subsidiary,
-                TerminationDate = l.TerminationDate
+                TerminationDate = l.TerminationDate,
+                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null
             })
                 .ToList();
 
@@ -778,6 +780,7 @@ namespace EM.BusinessLogic.Services
                     GrantStatus = grantStatusSelector.Invoke(arq.AwardQuery.GrantStatus, arq.AwardQuery.ShareBalance).Value,
                     Status = envelopeStatusSelector.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery),
                     StatusDate = envelopeStatusDateSelector.Invoke(arq),
+                    EnvelopeSequenceNumber = arq.SequenceNumber
                 },
                 this.GetLinkedAwardSortAndFilter(filters, sortDTO),
                 page,
@@ -785,8 +788,8 @@ namespace EM.BusinessLogic.Services
 
             var dtos = awardLinks.Select(l => new LinkedAwardDTO()
             {
-                AwardId = l.GrantId,
-                AwardNumber = l.GrantNumber,
+                GrantId = l.GrantId,
+                GrantNumber = l.GrantNumber,
                 DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
                 EquityHolderCode = l.EquityHolderCode,
                 FirstName = l.FirstName,
@@ -794,18 +797,24 @@ namespace EM.BusinessLogic.Services
                 MiddleName = l.MiddleName,
                 Status = l.Status.ToString(),
                 StatusDate = l.StatusDate,
-                AwardType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
-                AwardDate = l.GrantDate,
+                GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
+                GrantDate = l.GrantDate,
                 GrantPackageCode = l.GrantPackageCode,
                 PlanName = l.PlanName,
-                GrantStatus = l.GrantStatus.ToString()
+                GrantStatus = l.GrantStatus.ToString(),
+                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null
             })
                 .ToList();
 
             return (dtos, filterCount);
         }
 
-        public (List<LinkedPlanDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
+        public (List<LinkedPlanDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyId,
+            int packageId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDTO)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             if (package == null)
@@ -870,7 +879,7 @@ namespace EM.BusinessLogic.Services
             return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedAwards,
                 (package, award) =>
                 {
-                    string awardType = _grantEnumTranslator.TranslateAwardType(_awardTypeLookup.Value[award.AwardType.ToUpper()]);
+                    string awardType = _grantEnumTranslator.TranslateAwardType(_awardTypeLookup.Value[award.GrantType.ToUpper()]);
 
                     Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
 
@@ -893,7 +902,7 @@ namespace EM.BusinessLogic.Services
                         LinkType = arq.LinkType,
                         IsValid = recipValidator.Invoke(arq.AuthType, arq.EquityHolder, arq.CompanyContactQuery)
                     },
-                        q => q.Where(arq => arq.AwardId == award.AwardId && arq.AwardType == awardType && arq.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.AwardId),
+                        q => q.Where(arq => arq.AwardId == award.GrantId && arq.AwardType == awardType && arq.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(arq => arq.AwardId),
                         1, 1).envelopes.FirstOrDefault();
 
                     return awardLink;
@@ -1453,6 +1462,7 @@ namespace EM.BusinessLogic.Services
                 }
             }
         }
+
         private DocLib.IEnvelope CreateVendorEnvelope(List<Document> documents, List<EnvelopeRecipient> recipients)
         {
             return new DocLib.Models.Envelope()
@@ -1776,15 +1786,21 @@ namespace EM.BusinessLogic.Services
             return packageDetailDto;
         }
 
-        private (DateTime start, DateTime end) ParseDateFilter(List<string> filterVals)
+        private bool TryParseDateFilter(List<string> filterVals, out DateTime start, out DateTime end)
         {
             string startStr = filterVals.ElementAtOrDefault(0);
             string endStr = filterVals.ElementAtOrDefault(1);
-            DateTime start, end;
+            start = DateTimeOffset.MinValue.UtcDateTime;
+            end = DateTimeOffset.MinValue.UtcDateTime;
+            if (string.IsNullOrWhiteSpace(startStr) && string.IsNullOrWhiteSpace(endStr))
+            {
+                return false;
+            }
+
             start = DateTime.TryParse(startStr, out start) ? start : DateTimeOffset.MinValue.UtcDateTime;
             end = DateTime.TryParse(endStr, out end) ? end : DateTimeOffset.MaxValue.UtcDateTime;
 
-            return (start, end);
+            return true;
         }
 
         private Func<IQueryable<LinkedEquityHolderDtoQuery>, IQueryable<LinkedEquityHolderDtoQuery>> GetlinkedEquityHolderSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto)
@@ -1819,10 +1835,10 @@ namespace EM.BusinessLogic.Services
                 {
                     yield return e => experienceGroups.Contains(e.ExperienceGroup);
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.HireDate), out List<string> hireDates) && hireDates.Any()
+                    && this.TryParseDateFilter(hireDates, out DateTime hireStart, out DateTime hireEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(hireDates);
-                    yield return e => start <= e.HireDate && e.HireDate <= end;
+                    yield return e => hireStart <= e.HireDate && e.HireDate <= hireEnd;
                 }
                 if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.JobTitle), out List<string> jobTitles) && jobTitles.Any())
                 {
@@ -1848,10 +1864,10 @@ namespace EM.BusinessLogic.Services
                 {
                     yield return e => subsidiaries.Contains(e.Subsidiary);
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedEquityHolderEnvelopeDTO.TerminationDate), out List<string> terminationDates) && terminationDates.Any()
+                    && this.TryParseDateFilter(terminationDates, out DateTime termStart, out DateTime termEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(terminationDates);
-                    yield return e => start <= e.TerminationDate && e.TerminationDate <= end;
+                    yield return e => termStart <= e.TerminationDate && e.TerminationDate <= termEnd;
                 }
 
                 foreach (var commonFilter in this.GetGeneralLinkFilters<LinkedEquityHolderDtoQuery>(filter))
@@ -1915,36 +1931,37 @@ namespace EM.BusinessLogic.Services
             return q =>
             {
                 IQueryable<LinkedAwardDtoQuery> qF = q;
-                foreach (Expression<Func<LinkedAwardDtoQuery, bool>> filter in this.GetLinkedGrantsFilters(filterDictionary))
+                foreach (Expression<Func<LinkedAwardDtoQuery, bool>> filter in this.GetLinkedGrantsFilters<LinkedAwardDtoQuery>(filterDictionary))
                 {
                     qF = qF.Where(filter);
                 }
 
-                return this.GetLinkedGrantsSort(sortDto)(qF);
+                return this.GetLinkedGrantsSort<LinkedAwardDtoQuery>(sortDto)(qF);
             };
         }
 
-        private List<Expression<Func<LinkedAwardDtoQuery, bool>>> GetLinkedGrantsFilters(Dictionary<string, List<string>> filter)
+        private List<Expression<Func<T, bool>>> GetLinkedGrantsFilters<T>(Dictionary<string, List<string>> filter)
+            where T : LinkedAwardDtoQuery
         {
             return GetFilters().ToList();
-            IEnumerable<Expression<Func<LinkedAwardDtoQuery, bool>>> GetFilters()
+            IEnumerable<Expression<Func<T, bool>>> GetFilters()
             {
                 if (filter == null)
                 {
                     yield break;
                 }
 
-                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.AwardDate), out List<string> awardDates) && awardDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.GrantDate), out List<string> awardDates) && awardDates.Any() &&
+                    this.TryParseDateFilter(awardDates, out DateTime awardDateStart, out DateTime awardDateEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(awardDates);
-                    yield return q => start <= q.GrantDate && q.GrantDate <= end;
+                    yield return q => awardDateStart <= q.GrantDate && q.GrantDate <= awardDateEnd;
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.AwardNumber), out List<string> awardNumbers) && awardNumbers.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.GrantNumber), out List<string> awardNumbers) && awardNumbers.Any())
                 {
                     string awardNumber = awardNumbers.FirstOrDefault()?.ToUpper();
                     yield return q => q.GrantNumber.ToUpper().Contains(awardNumber);
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.AwardType), out List<string> awardTypes) && awardTypes.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedAwardDTO.GrantType), out List<string> awardTypes) && awardTypes.Any())
                 {
                     var types = awardTypes.Select(at => _awardTypeLookup.Value[at.ToUpper()])
                         .Select(at => _grantEnumTranslator.TranslateAwardType(at))
@@ -1967,29 +1984,30 @@ namespace EM.BusinessLogic.Services
                     yield return q => types.Contains(q.GrantStatus);
                 }
 
-                foreach (Expression<Func<LinkedAwardDtoQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedAwardDtoQuery>(filter))
+                foreach (Expression<Func<T, bool>> commonFilter in this.GetGeneralLinkFilters<T>(filter))
                 {
                     yield return commonFilter;
                 }
             }
         }
 
-        private Func<IQueryable<LinkedAwardDtoQuery>, IQueryable<LinkedAwardDtoQuery>> GetLinkedGrantsSort(SortDTO sortDto)
+        private Func<IQueryable<T>, IQueryable<T>> GetLinkedGrantsSort<T>(SortDTO sortDto)
+            where T : LinkedAwardDtoQuery
         {
             if (sortDto == null)
             {
                 return q => q.OrderBy(a => a.GrantId);
             }
 
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardDate).FormatCamelCase())
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantDate).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantDate) : q.OrderBy(a => a.GrantDate);
             }
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardNumber).FormatCamelCase())
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantNumber).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantNumber) : q.OrderBy(a => a.GrantNumber);
             }
-            if (sortDto.SortColumn == nameof(LinkedAwardDTO.AwardType).FormatCamelCase())
+            if (sortDto.SortColumn == nameof(LinkedAwardDTO.GrantType).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantType) : q.OrderBy(a => a.GrantType);
             }
@@ -2006,7 +2024,7 @@ namespace EM.BusinessLogic.Services
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantStatus) : q.OrderBy(a => a.GrantStatus);
             }
 
-            Func<IQueryable<LinkedAwardDtoQuery>, IQueryable<LinkedAwardDtoQuery>> commonSort = this.GetGeneralLinkSort<LinkedAwardDtoQuery>(sortDto);
+            Func<IQueryable<T>, IQueryable<T>> commonSort = this.GetGeneralLinkSort<T>(sortDto);
             if (commonSort != null)
             {
                 return commonSort;
@@ -2039,64 +2057,12 @@ namespace EM.BusinessLogic.Services
                     yield break;
                 }
 
-                if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.GrantDate), out List<string> grantDates) && grantDates.Any())
-                {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(grantDates);
-                    yield return q => start <= q.GrantDate && q.GrantDate <= end;
-                }
-                if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.GrantNumber), out List<string> grantNumbers) && grantNumbers.Any())
-                {
-                    string grantNumber = grantNumbers.FirstOrDefault()?.ToUpper();
-                    yield return q => q.GrantNumber.ToUpper().Contains(grantNumber);
-                }
-                if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.GrantType), out List<string> awardTypes) && awardTypes.Any())
-                {
-                    var types = awardTypes.Select(at => _awardTypeLookup.Value[at.ToUpper()])
-                        .Select(at => _grantEnumTranslator.TranslateAwardType(at))
-                        .ToList();
-
-                    yield return q => types.Contains(q.GrantType);
-                }
-                if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.PlanName), out List<string> planNames) && planNames.Any())
-                {
-                    string planName = planNames.FirstOrDefault()?.ToUpper();
-                    yield return q => q.PlanName.ToUpper().Contains(planName);
-                }
-                if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.GrantStatus), out List<string> grantStatus) && grantStatus.Any())
-                {
-                    var types = grantStatus.Select(gs => _grantStatusTypeLookup.Value[gs.ToUpper()]).ToList();
-                    yield return q => types.Contains(q.GrantStatus);
-                }
                 if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.SequenceNumber), out List<string> sequenceNumbers) && sequenceNumbers.Any() && int.TryParse(sequenceNumbers.First(), out int sequenceNumber))
                 {
                     yield return q => q.PlanSequenceNumber == sequenceNumber;
                 }
 
-                if (this.TryGetFilterValue(filter, nameof(LinkedPlanDTO.EnvelopeCode), out List<string> envelopeCodes) && envelopeCodes.Any())
-                {
-                    string[] envCodeParts = envelopeCodes.First().Split('-')
-                        .Select(s => s.Trim().ToUpper())
-                        .ToArray();
-                    if (envCodeParts.Length <= 2)
-                    {
-                        if ((int.TryParse(envCodeParts.ElementAtOrDefault(1), out int code) && envelopeCodePrefix.EndsWith(envCodeParts[0])) ||
-                            int.TryParse(envCodeParts.ElementAtOrDefault(0), out code))
-                        {
-                            yield return q => q.EnvelopeSequenceNumber == code;
-                        }
-                        else if (envelopeCodePrefix.Contains(envCodeParts[0]))
-                        {
-                            yield return q => q.EnvelopeSequenceNumber != null;
-                        }
-                        else
-                        {
-                            // They typed an invalid search prefix
-                            yield return q => false;
-                        }
-                    }
-                }
-
-                foreach (Expression<Func<LinkedPlanDtoQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedPlanDtoQuery>(filter))
+                foreach (Expression<Func<LinkedPlanDtoQuery, bool>> commonFilter in this.GetLinkedGrantsFilters<LinkedPlanDtoQuery>(filter))
                 {
                     yield return commonFilter;
                 }
@@ -2110,36 +2076,12 @@ namespace EM.BusinessLogic.Services
                 return q => q.OrderBy(a => a.GrantId);
             }
 
-            if (sortDto.SortColumn == nameof(LinkedPlanDTO.GrantDate).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantDate) : q.OrderBy(a => a.GrantDate);
-            }
-            if (sortDto.SortColumn == nameof(LinkedPlanDTO.GrantNumber).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantNumber) : q.OrderBy(a => a.GrantNumber);
-            }
-            if (sortDto.SortColumn == nameof(LinkedPlanDTO.GrantType).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantType) : q.OrderBy(a => a.GrantType);
-            }
-            if (sortDto.SortColumn == nameof(LinkedPlanDTO.PlanName).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.PlanName) : q.OrderBy(a => a.PlanName);
-            }
-            if (sortDto.SortColumn == nameof(LinkedPlanDTO.GrantStatus).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.GrantStatus) : q.OrderBy(a => a.GrantStatus);
-            }
             if (sortDto.SortColumn == nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.PlanSequenceNumber) : q.OrderBy(a => a.PlanSequenceNumber);
             }
-            if (sortDto.SortColumn == nameof(LinkedPlanDTO.EnvelopeCode).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.EnvelopeSequenceNumber) : q.OrderBy(a => a.EnvelopeSequenceNumber);
-            }
 
-            Func<IQueryable<LinkedPlanDtoQuery>, IQueryable<LinkedPlanDtoQuery>> commonSort = this.GetGeneralLinkSort<LinkedPlanDtoQuery>(sortDto);
+            Func<IQueryable<LinkedPlanDtoQuery>, IQueryable<LinkedPlanDtoQuery>> commonSort = this.GetLinkedGrantsSort<LinkedPlanDtoQuery>(sortDto);
             if (commonSort != null)
             {
                 return commonSort;
@@ -2166,10 +2108,10 @@ namespace EM.BusinessLogic.Services
                         .ToList();
                     yield return e => statuses.Contains(e.Status);
                 }
-                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.StatusDate), out List<string> statusDates) && statusDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.StatusDate), out List<string> statusDates) && statusDates.Any() &&
+                    this.TryParseDateFilter(statusDates, out DateTime statusDateStart, out DateTime statusDateEnd))
                 {
-                    (DateTime start, DateTime end) = this.ParseDateFilter(statusDates);
-                    yield return e => start <= e.StatusDate && e.StatusDate <= end;
+                    yield return e => statusDateStart <= e.StatusDate && e.StatusDate <= statusDateEnd;
                 }
                 if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.DisplayName), out List<string> displayNames) && displayNames.Any())
                 {
@@ -2190,6 +2132,30 @@ namespace EM.BusinessLogic.Services
                     else
                     {
                         yield return e => e.LastName.ToUpper().EndsWith(firstPart) && e.FirstName.ToUpper() == secondPart && e.MiddleName.ToUpper().StartsWith(thirdPart);
+                    }
+                }
+
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientSummaryDTO.EnvelopeCode), out List<string> envelopeCodes) && envelopeCodes.Any())
+                {
+                    string[] envCodeParts = envelopeCodes.First().Split('-')
+                        .Select(s => s.Trim().ToUpper())
+                        .ToArray();
+                    if (envCodeParts.Length <= 2)
+                    {
+                        if ((int.TryParse(envCodeParts.ElementAtOrDefault(1), out int code) && envelopeCodePrefix.EndsWith(envCodeParts[0])) ||
+                            int.TryParse(envCodeParts.ElementAtOrDefault(0), out code))
+                        {
+                            yield return q => q.EnvelopeSequenceNumber == code;
+                        }
+                        else if (envelopeCodePrefix.Contains(envCodeParts[0]))
+                        {
+                            yield return q => q.EnvelopeSequenceNumber != null;
+                        }
+                        else
+                        {
+                            // They typed an invalid search prefix
+                            yield return q => false;
+                        }
                     }
                 }
             }
@@ -2218,6 +2184,10 @@ namespace EM.BusinessLogic.Services
             if (sortDto.SortColumn == nameof(LinkedRecipientSummaryDTO.StatusDate).FormatCamelCase())
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(e => e.StatusDate) : q.OrderBy(e => e.StatusDate);
+            }
+            if (sortDto.SortColumn == nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.EnvelopeSequenceNumber) : q.OrderBy(a => a.EnvelopeSequenceNumber);
             }
 
             return null;
@@ -2272,9 +2242,11 @@ namespace EM.BusinessLogic.Services
                     string id = recipientIds.FirstOrDefault()?.ToUpper();
                     yield return q => q.EnvelopeRecipientId.HasValue && q.EnvelopeRecipientId.Value.ToString().Contains(id);
                 }
-                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any())
+                if (this.TryGetFilterValue(filter, nameof(EnvelopeEvent.TimeStamp), out List<string> eventDates) && eventDates.Any()
+                    && this.TryParseDateFilter(eventDates, out DateTime eventDateStart, out DateTime eventDateEnd))
                 {
-                    (DateTimeOffset start, DateTimeOffset end) = this.ParseDateFilter(eventDates);
+                    DateTimeOffset start = eventDateStart;
+                    DateTimeOffset end = eventDateEnd;
                     yield return q => q.TimeStamp.HasValue && start <= q.TimeStamp.Value && q.TimeStamp.Value <= end;
                 }
             }
@@ -2666,13 +2638,13 @@ namespace EM.BusinessLogic.Services
 
         internal class LinkedRecipientQueryBase
         {
+            public int? EnvelopeSequenceNumber { get; set; }
             public string EquityHolderCode { get; set; }
             public string FirstName { get; set; }
             public string LastName { get; set; }
             public string MiddleName { get; set; }
             public EnvelopeStatus Status { get; set; }
             public DateTimeOffset? StatusDate { get; set; }
-            public int? EnvelopeSequenceNumber { get; set; }
         }
 
         internal class LinkedEquityHolderDtoQuery : LinkedRecipientQueryBase
@@ -2692,25 +2664,19 @@ namespace EM.BusinessLogic.Services
 
         internal class LinkedAwardDtoQuery : LinkedRecipientQueryBase
         {
-            public int GrantId { get; set; }
             public DateTime? GrantDate { get; set; }
-            public string PlanName { get; set; }
+            public int GrantId { get; set; }
             public string GrantNumber { get; set; }
-            public string GrantType { get; set; }
-            public GrantStatus GrantStatus { get; set; }
             public string GrantPackageCode { get; set; }
+            public GrantStatus GrantStatus { get; set; }
+            public string GrantType { get; set; }
+            public string PlanName { get; set; }
         }
 
-        internal class LinkedPlanDtoQuery : LinkedRecipientQueryBase
+        internal class LinkedPlanDtoQuery : LinkedAwardDtoQuery
         {
             public int PlanId { get; set; }
             public decimal? PlanSequenceNumber { get; set; }
-            public int GrantId { get; set; }
-            public DateTime? GrantDate { get; set; }
-            public string PlanName { get; set; }
-            public string GrantNumber { get; set; }
-            public string GrantType { get; set; }
-            public GrantStatus GrantStatus { get; set; }
         }
 
         internal class ReleasePackageRecipientQuery

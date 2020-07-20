@@ -75,6 +75,7 @@
         statusDate: string | Date;
         displayName: string;
         equityHolderCode: string;
+        envelopeCode: string;
     }
 
     export interface ILinkedRecipientSummaryFilterDto {
@@ -82,6 +83,7 @@
         statusDate: string[];
         displayName: string[];
         equityHolderCode: string[];
+        envelopeCode: string[];
     }
 
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {
@@ -109,43 +111,30 @@
     }
 
     export interface ILinkedGrantSummaryDto extends ILinkedRecipientSummaryDto {
-        awardNumber: string;
-        awardType: string;
-        awardDate: string | Date;
-        grantStatus: string;
-        planName: string;
+        grantDate: string | Date;
+        grantNumber: string;
         grantPackageCode: string;
+        grantStatus: string;
+        grantType: string;
+        planName: string;
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
-        awardNumber: string[];
-        awardType: string[];
-        awardDate: string[];
-        grantStatus: string[];
-        planName: string[];
+        grantDate: string[];
+        grantNumber: string[];
         grantPackageCode: string[];
+        grantStatus: string[];
+        grantType: string[];
+        planName: string[];
     }
 
-    export interface ILinkedPlanSummaryDto extends ILinkedRecipientSummaryDto {
+    export interface ILinkedPlanSummaryDto extends ILinkedGrantSummaryDto {
         planId: number;
         sequenceNumber: number;
-        planName: string;
-        grantNumber: string;
-        grantType: string;
-        grantDate: string | Date;
-        grantStatus: string;
-        envelopeCode: string;
     }
 
-    export interface ILinkedPlanSummaryFilter extends ILinkedRecipientSummaryFilterDto {
-        planId: string[];
-        planName: string[];
-        grantNumber: string[];
-        grantType: string[];
-        grantDate: string[];
-        grantStatus: string[];
+    export interface ILinkedPlanSummaryFilter extends ILinkedGrantSummaryFilter {
         sequenceNumber: string[];
-        envelopeCode: string[];
     }
 
     export interface IEnumDetailsProvider {
