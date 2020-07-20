@@ -2139,6 +2139,247 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        public static class GetLinkedGrantPackageCodeEnvelopes
+        {
+
+            public static IEnumerable<object[]> FilterLinkedData()
+            {
+                foreach (FilterData<LinkedGrantPackageCodeRecipientQuery> data in GetCommonFilterData<LinkedGrantPackageCodeRecipientQuery>())
+                {
+                    var now = DateTime.Now;
+                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    yield return new object[] { data };
+                }
+
+                foreach (FilterData<LinkedGrantPackageCodeRecipientQuery> data in GetCommonGrantFilterData<LinkedGrantPackageCodeRecipientQuery>())
+                {
+                    var now = DateTime.Now;
+                    data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    yield return new object[] { data };
+                }
+            }
+
+            public static IEnumerable<object[]> SortLinkedData()
+            {
+                foreach ((SortDTO, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>) data in GetCommonSortData<LinkedGrantPackageCodeRecipientQuery>())
+                {
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
+
+                foreach ((SortDTO, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>) data in GetCommonGrantSortData<LinkedGrantPackageCodeRecipientQuery>())
+                {
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
+            }
+
+            public static IEnumerable<object[]> MapQueryToDTOData()
+            {
+                var awardEnumTranslator = new AwardEnumTranslator();
+                foreach (AwardType at in Enum.GetValues(typeof(AwardType)).OfType<AwardType>().Where(t => _supportedAwardTypes.Contains(t)))
+                {
+                    yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedGrantPackageCodeDtoQuery()
+                    {
+                        EquityHolderCode = "the code",
+                        FirstName = "the first name",
+                        LastName = "the last name",
+                        MiddleName = "the middle name",
+                        Status = EnvelopeStatus.Completed,
+                        StatusDate = DateTime.Now.AddDays(-10),
+                        GrantDate = DateTime.Now.AddDays(-20),
+                        GrantId = 4,
+                        GrantNumber = "award number 1",
+                        GrantType = awardEnumTranslator.TranslateAwardType(at),
+                        GrantPackageCode = "the grant package code",
+                        PlanName = "the plan name",
+                        GrantStatus = GrantStatus.Active,
+                        EnvelopeSequenceNumber = 15,
+                    }, at);
+                }
+
+                foreach (GrantStatus gs in Enum.GetValues(typeof(GrantStatus)).OfType<GrantStatus>())
+                {
+                    yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedGrantPackageCodeDtoQuery()
+                    {
+                        EquityHolderCode = "the code",
+                        FirstName = "the first name",
+                        LastName = "the last name",
+                        MiddleName = "the middle name",
+                        Status = EnvelopeStatus.Completed,
+                        StatusDate = DateTime.Now.AddDays(-10),
+                        GrantDate = DateTime.Now.AddDays(-20),
+                        GrantId = 4,
+                        GrantNumber = "award number 1",
+                        GrantType = awardEnumTranslator.TranslateAwardType(AwardType.ISO),
+                        GrantPackageCode = "the grant package code",
+                        PlanName = "the plan name",
+                        GrantStatus = gs,
+                        EnvelopeSequenceNumber = 15,
+                    }, AwardType.ISO);
+                }
+
+                yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedGrantPackageCodeDtoQuery()
+                {
+                    EquityHolderCode = "the code",
+                    FirstName = "the first name",
+                    LastName = "the last name",
+                    MiddleName = "the middle name",
+                    Status = EnvelopeStatus.Completed,
+                    StatusDate = DateTime.Now.AddDays(-10),
+                    GrantDate = DateTime.Now.AddDays(-20),
+                    GrantId = 4,
+                    GrantNumber = "award number 1",
+                    GrantType = awardEnumTranslator.TranslateAwardType(AwardType.ISO),
+                    GrantPackageCode = "the grant package code",
+                    PlanName = "the plan name",
+                    GrantStatus = GrantStatus.Active,
+                    EnvelopeSequenceNumber = null,
+                }, AwardType.ISO);
+
+                object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedGrantPackageCodeDtoQuery LinkedGrantPackageCodeDtoQuery, AwardType awardType)
+                {
+                    return new object[] {
+                        new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>(){ LinkedGrantPackageCodeDtoQuery },
+                        new List<LinkedGrantPackageCodeDTO>()
+                        {
+                            new LinkedGrantPackageCodeDTO()
+                            {
+                                DisplayName = $"{LinkedGrantPackageCodeDtoQuery.LastName}, {LinkedGrantPackageCodeDtoQuery.FirstName} {LinkedGrantPackageCodeDtoQuery.MiddleName}",
+                                EquityHolderCode  = LinkedGrantPackageCodeDtoQuery.EquityHolderCode,
+                                FirstName = LinkedGrantPackageCodeDtoQuery.FirstName,
+                                LastName = LinkedGrantPackageCodeDtoQuery.LastName,
+                                MiddleName = LinkedGrantPackageCodeDtoQuery.MiddleName,
+                                Status =  LinkedGrantPackageCodeDtoQuery.Status.ToString(),
+                                StatusDate = LinkedGrantPackageCodeDtoQuery.StatusDate,
+                                GrantDate = LinkedGrantPackageCodeDtoQuery.GrantDate,
+                                GrantType = awardType.ToString(),
+                                GrantNumber = LinkedGrantPackageCodeDtoQuery.GrantNumber,
+                                GrantPackageCode = LinkedGrantPackageCodeDtoQuery.GrantPackageCode,
+                                PlanName = LinkedGrantPackageCodeDtoQuery.PlanName,
+                                GrantId = LinkedGrantPackageCodeDtoQuery.GrantId,
+                                GrantStatus = LinkedGrantPackageCodeDtoQuery.GrantStatus.ToString(),
+                                EnvelopeCode =LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber}" : null
+                            }
+                        }
+                    };
+                }
+            }
+        }
+
+        public static class ReleaseGrantPackageCodeEnvelopes
+        {
+            public static IEnumerable<object[]> FilterReleaseLinkedRecipientData()
+            {
+                DateTime now = DateTime.Now;
+                var grantEnumTranslator = new AwardEnumTranslator();
+                return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
+
+                IEnumerable<(List<LinkedGrantPackageCodeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)> GetDataCollection()
+                {
+                    yield return GetData(
+                        new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.ISO, null) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.ISO, null) });
+
+                    yield return GetData(
+                        new List<(int id, AwardType awardType)>() { (1, AwardType.RSA) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
+
+                    yield return GetData(
+                        new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.ISO, null), (1, AwardType.RSA, null) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.ISO, null) });
+
+                    yield return GetData(
+                        new List<(int id, AwardType awardType)>() { (1, AwardType.RSA) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.ISO, null), (1, AwardType.RSA, null) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
+
+                    yield return GetData(
+                        new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.ISO, EnvelopeStatus.Voided), (1, AwardType.ISO, null) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.ISO, null) });
+
+                    yield return GetData(
+                        new List<(int id, AwardType awardType)>() { (1, AwardType.RSA) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null), (1, AwardType.RSA, EnvelopeStatus.Voided) },
+                        new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
+                }
+
+                (List<LinkedGrantPackageCodeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)
+                    GetData(List<(int id, AwardType awardType)> dtos,
+                        List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> data,
+                        List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> expectedResults)
+                {
+                    return (
+                        dtos.Select(dto => new LinkedGrantPackageCodeDTO()
+                        {
+                            GrantDate = now.AddDays(-1),
+                            GrantId = dto.id,
+                            GrantNumber = "awd num",
+                            GrantType = dto.awardType.ToString(),
+                            DisplayName = "display name",
+                            EquityHolderCode = "eqh code",
+                            FirstName = "first name",
+                            GrantPackageCode = "gpc",
+                            LastName = "last name",
+                            MiddleName = "middle name",
+                            PlanName = "plan name",
+                            Status = null,
+                            StatusDate = null
+                        }).ToList(),
+                        data.Select(d => new LinkedGrantPackageCodeRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                HomeCellPhone = "1234567890",
+                                Email = "email@email.com",
+                                FirstName = "first name",
+                                LastName = "last name",
+                            },
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = d.id,
+                                GrantType = d.awardType.ToString(),
+                            },
+                            EnvelopeStatus = d.envelopeStatus,
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientId = 9,
+                            RecipientIndex = 1,
+                            RecipientRole = RecipientRole.Signer,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 1
+                        }).ToList(),
+                        expectedResults.Select(er => new LinkedGrantPackageCodeRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                HomeCellPhone = "1234567890",
+                                Email = "email@email.com",
+                                FirstName = "first name",
+                                LastName = "last name",
+                            },
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = er.id,
+                                GrantType = er.awardType.ToString(),
+                            },
+                            EnvelopeStatus = er.envelopeStatus,
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientId = 9,
+                            RecipientIndex = 1,
+                            RecipientRole = RecipientRole.Signer,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 1
+                        }).ToList());
+                }
+            }
+        }
+
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)
         {
             PackageStatus packageStatus;
@@ -2945,32 +3186,32 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 var grantEnumTranslator = new AwardEnumTranslator();
                 yield return (
-                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1) } },
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)}},
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) } },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Pending)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Repriced)}},
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)}},
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Repriced)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) } },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Pending)}},
                    });
                 yield return (
-                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
-                        new List<T>()
-                        {
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)} },
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)} },
+                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
+                    new List<T>()
+                    {
+                    new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) } },
+                    new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Pending)}},
+                    new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Repriced)}},
                    },
                    new List<T>()
                    {
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)1)} },
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)2)} },
-                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus((GrantStatus)3)} },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Pending)}},
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) } },
+                        new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Repriced)}},
                     });
             }
 

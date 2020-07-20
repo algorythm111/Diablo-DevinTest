@@ -304,15 +304,15 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>("envelopeCode"), visible: true, type: "number", },
-                        { displayName: "NAME", field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>("displayName"), visible: true },
-                        { displayName: "PARTICIPANT ID", field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>("equityHolderCode"), visible: true },
-                        { displayName: "GRANT NUMBER", field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
-                        { displayName: 'GRANT DATE', field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
-                        { displayName: "PLAN", field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>("planName"), visible: true },
-                        { displayName: 'GRANT PACKAGE CODE', field: cthelper.nameof<documentPackages.ILinkedGrantSummaryDto>('grantPackageCode'), visible: false, filter: { type: 'select' } },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantSummaryDto>("envelopeCode"), visible: true, type: "number", },
+                        { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantSummaryDto>("displayName"), visible: true },
+                        { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantSummaryDto>("equityHolderCode"), visible: true },
+                        { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedGrantSummaryDto>("grantNumber"), visible: true },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantSummaryDto>("planName"), visible: true },
+                        { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantPackageCode'), visible: false, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedGrantSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
@@ -625,31 +625,31 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("envelopeCode"), visible: true, type: "number", },
-                        { displayName: 'GRANT PACKAGE CODE', field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode'), visible: true, filter: { type: 'select' } },
-                        { displayName: "NAME", field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("displayName"), visible: true },
-                        { displayName: "PARTICIPANT ID", field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("equityHolderCode"), visible: true },
-                        { displayName: "GRANT NUMBER", field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
-                        { displayName: 'GRANT DATE', field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
-                        { displayName: "PLAN", field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("envelopeCode"), visible: true, type: "number", },
+                        { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode'), visible: true, filter: { type: 'select' } },
+                        { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("displayName"), visible: true },
+                        { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("equityHolderCode"), visible: true },
+                        { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantNumber"), visible: true },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
                         {
-                            displayName: "STATUS", field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
-                                cthelper.nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
+                            displayName: "STATUS", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
+                                nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
                             visible: true, filter: { type: "select" }, type: "number"
                         },
-                        { displayName: 'STATUS DATE', field: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     ],
                     serverfilterpromise: this.$q.all([gpcPromise])
                         .then(r => {
                             return [
                                 {
-                                    id: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." + cthelper.nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
+                                    id: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
                                     value: _.values(this.envelopeEnumProvider.envelopeStatus).map(e => e.description)
                                 },
                                 {
-                                    id: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantType"),
+                                    id: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantType"),
                                     value: _.sortBy([
                                         admin.grants.AwardType.ISO,
                                         admin.grants.AwardType.NQSO,
@@ -669,11 +669,11 @@
                                     ], at => at),
                                 },
                                 {
-                                    id: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantPackageCode"),
+                                    id: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantPackageCode"),
                                     value: r[0].data.lookupValues.map(lv => lv.value)
                                 },
                                 {
-                                    id: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantStatus"),
+                                    id: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantStatus"),
                                     value: _.sortBy([
                                         admin.grants.GrantStatus.Active,
                                         admin.grants.GrantStatus.Inactive,
@@ -711,20 +711,20 @@
                     return null;
                 }
                 return {
-                    displayName: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('displayName')],
-                    equityHolderCode: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('equityHolderCode')],
+                    displayName: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('displayName')],
+                    equityHolderCode: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('equityHolderCode')],
                     status: _.values(this.envelopeEnumProvider.envelopeStatus).filter(s => {
-                        let f = filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusEnumDetail') + "." + cthelper.nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')];
+                        let f = filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusEnumDetail') + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')];
                         return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
                     }).map(s => s.enum),
-                    statusDate: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusDate')],
-                    grantDate: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantDate')],
-                    grantNumber: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantNumber')],
-                    grantStatus: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus')],
-                    grantType: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType')],
-                    planName: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('planName')],
-                    envelopeCode: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('envelopeCode')],
-                    grantPackageCode: filters[cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')]
+                    statusDate: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusDate')],
+                    grantDate: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantDate')],
+                    grantNumber: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantNumber')],
+                    grantStatus: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus')],
+                    grantType: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType')],
+                    planName: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('planName')],
+                    envelopeCode: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('envelopeCode')],
+                    grantPackageCode: filters[nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')]
                 };
             }
 
@@ -733,9 +733,9 @@
                     return null;
                 }
 
-                if (sort.sortColumn == cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusEnumDetail') + "." + cthelper.nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')) {
+                if (sort.sortColumn == nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusEnumDetail') + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')) {
                     return {
-                        sortColumn: cthelper.nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('status'),
+                        sortColumn: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('status'),
                         sortDescending: sort.sortDescending
                     };
                 }
