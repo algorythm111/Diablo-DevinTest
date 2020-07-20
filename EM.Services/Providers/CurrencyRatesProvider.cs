@@ -19,7 +19,10 @@ using Newtonsoft.Json.Serialization;
 
 namespace EM.Services.Providers
 {
-    public class CurrencyRatesProvider: ICurrencyRatesProvider
+    /// <summary>
+    /// Class that uses for getting currency Foreign Exchange Rates
+    /// </summary>
+    public class CurrencyRatesProvider : ICurrencyRatesProvider
     {
         private class CurrencyRateResponseData
         {
@@ -35,7 +38,7 @@ namespace EM.Services.Providers
         }
         private class CurrencyRateByDateRangeResponse
         {
-         
+
             public CurrencyRateResponseData[] Data { get; set; }
             public string Currency { get; set; }
             public string TargetCurrency { get; set; }
@@ -64,6 +67,10 @@ namespace EM.Services.Providers
         private string CurrencyRateServiceUrl = ConfigurationManager.AppSettings.Get("CurrencyRateServiceUrl");
         private IEnumerable<Currency> AvailableCurrencies { get; set; }
 
+        /// <summary>
+        /// Available currencies fro FX Rates
+        /// </summary>
+        /// <returns>An Array of Currency</returns>
         public Task<IEnumerable<Currency>> GetAvailableCurrencies()
         {
             return AvailableCurrencies == null
@@ -71,6 +78,13 @@ namespace EM.Services.Providers
                 : Task.FromResult(AvailableCurrencies);
         }
 
+        /// <summary>
+        /// Get Currency FX Rates for particular Date
+        /// </summary>
+        /// <param name="currency"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <returns>CurrencyRateResponse</returns>
         public async Task<CurrencyRateResponse> GetCurrencyRateByDateRange(Currency currency, DateTime startDate, DateTime endDate)
         {
             var response = new CurrencyRateResponse();
@@ -84,7 +98,9 @@ namespace EM.Services.Providers
             {
                 return null;
             }
+
             log.Debug($"Start request currency rate for {currency} to USD by {CurrencyProvider}");
+
             try
             {
 
@@ -108,7 +124,8 @@ namespace EM.Services.Providers
                     });
                     var rates = ConvertCurrencyRateResponseData(apiResponseBody.Data, currency);
                     response.Rates = rates;
-                } else
+                }
+                else
                 {
                     var currencyRateErrrorResponse = JsonConvert.DeserializeObject<CurrencyRatesResponseError>(apiResponseBodyString, new JsonSerializerSettings()
                     {

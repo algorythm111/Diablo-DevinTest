@@ -20,14 +20,16 @@ namespace EM.Services.Controllers
     {
         private readonly ICurrencyRatesProvider _currencyRatesProvider;
 
+        /// <summary>
+        /// Currency FX Rates API
+        /// </summary>
+        /// <param name="currencyRatesProvider"></param>
         public CurrencyController(ICurrencyRatesProvider currencyRatesProvider)
         {
-            if (currencyRatesProvider == null)
-                throw new ArgumentNullException(nameof(currencyRatesProvider));
             _currencyRatesProvider = currencyRatesProvider;
         }
         /// <summary>
-        ///
+        /// Get Currency Rate By Date Range
         /// </summary>
         /// <param name="dateFrom"></param>
         /// <param name="dateTo"></param>
