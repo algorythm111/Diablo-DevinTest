@@ -55,9 +55,11 @@ namespace EM.BusinessLogic.Interfaces.Services
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedAwardDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedPlanDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) GetLinkedGrantPackageCodeEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         Task<ISaveResult> ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedAwardDTO> linkedAwards);
         Task<ISaveResult> ReleaseEquityHolderEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
         Task<ISaveResult> ReleasePlanEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedPlanDTO> linkedPlans);
+        Task<ISaveResult> ReleaseGrantPackageCodeEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedGrantPackageCodeDTO> linkedAwards);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
         Task ProcessEnvelopeWebhookAsync(string requestBody);

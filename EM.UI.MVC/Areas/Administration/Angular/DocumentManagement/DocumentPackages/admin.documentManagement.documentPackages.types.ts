@@ -12,6 +12,9 @@
 
         getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]>;
         releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
+        releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
@@ -27,6 +30,9 @@
 
         getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]>;
         releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
+        releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
     }
 
     export interface IPackagetDtoFilter {
@@ -136,6 +142,10 @@
     export interface ILinkedPlanSummaryFilter extends ILinkedGrantSummaryFilter {
         sequenceNumber: string[];
     }
+
+    export interface ILinkedGrantPackageCodeSummaryDto extends ILinkedGrantSummaryDto { }
+
+    export interface ILinkedGrantPackageCodeSummaryFilter extends ILinkedGrantSummaryFilter { }
 
     export interface IEnumDetailsProvider {
         PackageTypeLookup: {
