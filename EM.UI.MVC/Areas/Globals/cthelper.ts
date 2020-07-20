@@ -1,2 +1,2 @@
 ﻿// This method works similarly to nameof(...) in C#
-let nameof: <T>(name: keyof T) => any = n => n;
+function nameof<T>(name: keyof T) { return name; }
