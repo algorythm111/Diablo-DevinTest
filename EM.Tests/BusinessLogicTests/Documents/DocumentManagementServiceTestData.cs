@@ -131,7 +131,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 {
                                     Email = email,
                                     HomeCellPhone = cellphone
-                                }
+                                },
+                                Id = 20
                             }
                         }, expectation
                 };
@@ -202,7 +203,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 {
                                     EmailAddress = email,
                                     CellPhone = cellphone
-                                }
+                                },
+                                Id = 20
                             }
                         }, expectation
                 };

@@ -632,7 +632,8 @@ namespace EM.Entities.Repositories
                             RecipientIndex = (int)r.RECIPIENTINDEX,
                             RecipientRole = (RecipientRole)r.RecipientRole,
                             RecipientType = RecipientType.EquityHolder,
-                            SignOrder = (int)r.SIGNORDER
+                            SignOrder = (int)r.SIGNORDER,
+                            PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
                         })
                 .AsExpandable()
                 .Select(eqhSelector);
@@ -672,11 +673,13 @@ namespace EM.Entities.Repositories
                                     TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE((decimal)r.COMPANY_CONTACT.EQUITYHOLDERID, DateTime.Now),
                                 },
                                 RecipientAuth = r.COMPANY_CONTACT.RecipientAuthType,
+                                Id = (int)r.COMPANYCONTACTID
                             },
                             RecipientIndex = (int)r.RECIPIENTINDEX,
                             RecipientRole = (RecipientRole)r.RecipientRole,
                             RecipientType = RecipientType.CompanyContact,
-                            SignOrder = (int)r.SIGNORDER
+                            SignOrder = (int)r.SIGNORDER,
+                            PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
                         })
                 .AsExpandable()
                 .Select(companyContactEquityHolderSelector);
@@ -715,11 +718,13 @@ namespace EM.Entities.Repositories
                             TerminationDate = null,
                         }, // must not be null because EF does not support constant null
                         RecipientAuth = cc.RecipientAuth,
+                        Id = (int)cc.COMPANYCONTACTID
                     },
                     RecipientIndex = (int)cc.RECIPIENTINDEX,
                     RecipientRole = (RecipientRole)cc.RecipientRole,
                     RecipientType = RecipientType.CompanyContact,
-                    SignOrder = (int)cc.SIGNORDER
+                    SignOrder = (int)cc.SIGNORDER,
+                    PackageRecipientId = (int)cc.DOCUMENTPACKAGERECIPIENTID,
                 })
                 .AsExpandable()
                 .Select(ciSelector);
@@ -1154,10 +1159,10 @@ namespace EM.Entities.Repositories
             return this.Materialize(sortAndFilter(query).Select(selector), page, pageSize);
         }
 
-        public (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodes<T>(int companyId, int packageId, 
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, T>> selector, 
-            Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> sortAndFilter, 
-            int page, 
+        public (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodes<T>(int companyId, int packageId,
+            Expression<Func<LinkedGrantPackageCodeRecipientQuery, T>> selector,
+            Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> sortAndFilter,
+            int page,
             int pageSize)
         {
             Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
@@ -2049,7 +2054,8 @@ namespace EM.Entities.Repositories
         {
             return cc => new CompanyContactQuery()
             {
-                RecipientAuth = cc.RecipientAuthType
+                RecipientAuth = cc.RecipientAuthType,
+                Id = (int)cc.ID
             };
         }
 

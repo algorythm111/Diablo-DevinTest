@@ -1103,7 +1103,7 @@ namespace EM.BusinessLogic.Services
                     SmsPhone = al.CellPhone
                 });
         }
-       
+
         public Task<ISaveResult> ReleaseGrantPackageCodeEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedGrantPackageCodeDTO> linkedAwards)
         {
             return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedAwards,
@@ -1192,6 +1192,7 @@ namespace EM.BusinessLogic.Services
                     AuthType = dyn.AuthType,
                     RecipientRole = dyn.RecipientRole,
                     RecipientType = dyn.RecipientType,
+                    RecipientLinkType = null,
                     Email = (string)null,
                     Cell = (string)null,
                     FistName = (string)null,
@@ -1199,12 +1200,15 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
                     IsValid = true,
+                    PackageRecipientId = dyn.PackageRecipientId,
+                    EntityId = null
                 },
                 eqh => new ReleasePackageRecipientQuery()
                 {
                     AuthType = eqh.AuthType,
                     RecipientRole = eqh.RecipientRole,
                     RecipientType = eqh.RecipientType,
+                    RecipientLinkType = RecipientLinkType.EquityHolder,
                     Email = eqh.EquityHolder.Email,
                     Cell = eqh.EquityHolder.HomeCellPhone,
                     FistName = eqh.EquityHolder.FirstName,
@@ -1212,12 +1216,15 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
                     IsValid = equityHolderRecipientValidator.Invoke(eqh),
+                    PackageRecipientId = eqh.PackageRecipientId,
+                    EntityId = eqh.EquityHolder.Id
                 },
                 ccEqh => new ReleasePackageRecipientQuery()
                 {
                     AuthType = ccEqh.AuthType,
                     RecipientRole = ccEqh.RecipientRole,
                     RecipientType = ccEqh.RecipientType,
+                    RecipientLinkType = RecipientLinkType.CompanyContact,
                     Email = ccEqh.CompanyContactQuery.EquityHolderQuery.Email,
                     Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
                     FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
@@ -1225,12 +1232,15 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
                     IsValid = companyContactEquityHolderRecipientValidator.Invoke(ccEqh),
+                    PackageRecipientId = ccEqh.PackageRecipientId,
+                    EntityId = ccEqh.CompanyContactQuery.Id
                 },
                 ccCi => new ReleasePackageRecipientQuery()
                 {
                     AuthType = ccCi.AuthType,
                     RecipientRole = ccCi.RecipientRole,
                     RecipientType = ccCi.RecipientType,
+                    RecipientLinkType = RecipientLinkType.CompanyContact,
                     Email = ccCi.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
                     Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
                     FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
@@ -1238,6 +1248,8 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
                     IsValid = companyContactInfoRecipientValidator.Invoke(ccCi),
+                    PackageRecipientId = ccCi.PackageRecipientId,
+                    EntityId = ccCi.CompanyContactQuery.Id
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
 
@@ -1336,7 +1348,7 @@ namespace EM.BusinessLogic.Services
                     .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
                     {
                         Email = recipient.Email,
-                        EntityId = null,
+                        EntityId = recipient.EntityId,
                         EnvelopeId = envelope.Id,
                         // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
                         // This value will not be committed as we do not commit unless there is a successful response from vendor
@@ -1346,9 +1358,9 @@ namespace EM.BusinessLogic.Services
                         RecipientAuth = recipient.AuthType,
                         Id = 0,
                         LastName = recipient.LastName,
-                        PackageRecipientId = null,
+                        PackageRecipientId = recipient.PackageRecipientId,
                         RecipientIndex = recipient.RecipientIndex,
-                        RecipientLinkType = null,
+                        RecipientLinkType = recipient.RecipientLinkType,
                         RecipientRole = recipient.RecipientRole,
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = recipient.RecipientType,
@@ -2877,6 +2889,9 @@ namespace EM.BusinessLogic.Services
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
             public bool IsValid { get; internal set; }
+            public RecipientLinkType? RecipientLinkType { get; set; }
+            public int PackageRecipientId { get; internal set; }
+            public int? EntityId { get; set; }
         }
 
         internal class ReleaseLinkedRecipientQuery

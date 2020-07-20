@@ -264,7 +264,7 @@ namespace EM.Services.Controllers
         /// Release batch of envelopes linked to package by grant id (stock options and restricted stocks)
         /// </summary>
         /// <param name="id"></param>
-        /// <param name="linkedAwards"></param>
+        /// <param name="linkedGrantPackageCodeDTOs"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages/{id:int}/releasegrantPackageCodes")]
