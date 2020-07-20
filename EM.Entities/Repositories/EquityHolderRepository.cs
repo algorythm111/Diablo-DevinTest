@@ -2969,7 +2969,7 @@ namespace EM.Entities.Repositories
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
                 entity.PARTICIPANTCOMMENT = equityHolder.Comments;
-
+                entity.PRECLEARANCEREQD = equityHolder.PreClearanceRequired ? "Y" : "N";
                 entity.PROHIBITESPPLONGSHARES = equityHolder.ProhibitEsppLongShares ? "Y" : "N";
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
@@ -5280,6 +5280,7 @@ namespace EM.Entities.Repositories
                                 ProhibitEsppLongShares = e.PROHIBITESPPLONGSHARES,
                                 ProhibitOptionLongShares = e.PROHIBITOPTIONLONGSHARES,
                                 ProhibitRsLongShares = e.PROHIBITRSLONGSHARES,
+                                PreClearanceRequired = e.PRECLEARANCEREQD,
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
 
                                 //sub components of an equityholder
@@ -5392,7 +5393,8 @@ namespace EM.Entities.Repositories
                 eqh.UserId = entity.UserId.HasValue ? entity.UserId.Value.ToInt() : 0;
                 eqh.AsOfDate = comparisonDate;
                 eqh.ValidBrokerageAccount = entity.ValidBrokerageAccounts == 1;
-
+                eqh.PreClearanceRequired = !string.IsNullOrWhiteSpace(entity.PreClearanceRequired) &&
+                    entity.PreClearanceRequired.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 //eqh.TaxID = taxid;
 

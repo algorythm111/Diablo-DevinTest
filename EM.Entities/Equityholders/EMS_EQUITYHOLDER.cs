@@ -119,6 +119,8 @@ namespace EM.Entities.Equityholders
         public string PROHIBITESPPLONGSHARES { get; set; }
         public string PROHIBITOPTIONLONGSHARES { get; set; }
         public string PROHIBITRSLONGSHARES { get; set; }
+        public string PRECLEARANCEREQD { get; set; }
+
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
