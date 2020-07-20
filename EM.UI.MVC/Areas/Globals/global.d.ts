@@ -78,4 +78,3 @@ interface ISaveResult {
 interface ISaveResultOfT<T> extends ISaveResult {
     value: T;
 }
-

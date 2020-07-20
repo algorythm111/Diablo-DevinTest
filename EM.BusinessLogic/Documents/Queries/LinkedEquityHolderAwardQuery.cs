@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedEquityHolderAwardQuery : Awards.Queries.AwardQuery
+    public class LinkedEquityHolderAwardQuery : Awards.Queries.GrantQuery
     {
         public string GrantStatus { get; set; }
         public DateTime? GrantDate { get; set; }
