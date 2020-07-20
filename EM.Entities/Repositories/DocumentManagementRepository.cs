@@ -838,7 +838,6 @@ namespace EM.Entities.Repositories
                     FirstName = entity.recipient.FIRSTNAME,
                     Id = entity.recipient.DOCUMENTENVELOPERECIPIENTID.ToInt(),
                     LastName = entity.recipient.LASTNAME,
-                    PackageRecipientId = entity.link?.DOCUMENTPACKAGERECIPIENTID.ToInt(),
                     RecipientAuth = entity.recipient.RecipientAuth,
                     RecipientIndex = entity.recipient.RECIPIENTINDEX.ToInt(),
                     RecipientLinkType = entity.link?.RecipientLinkType,
@@ -1357,7 +1356,6 @@ namespace EM.Entities.Repositories
                 {
                     Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
                     EnvelopeId = (int)envelopeRecipient.DOCUMENTENVELOPEID,
-                    PackageRecipientId = (int)recipientLink.DOCUMENTPACKAGERECIPIENTID,
                     RecipientStatus = envelopeRecipient.RecipientStatus,
                     RecipientAuth = envelopeRecipient.RecipientAuth,
                     RecipientRole = envelopeRecipient.RecipientRole,
@@ -1379,7 +1377,6 @@ namespace EM.Entities.Repositories
             {
                 Id = (int)envelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
                 EnvelopeId = (int)envelopeRecipient.DOCUMENTENVELOPEID,
-                PackageRecipientId = null,
                 RecipientStatus = (RecipientStatus)envelopeRecipient.RecipientStatus,
                 RecipientAuth = (RecipientAuth)envelopeRecipient.RecipientAuth,
                 RecipientRole = (RecipientRole)envelopeRecipient.RecipientRole,
