@@ -2547,7 +2547,7 @@ namespace EM.BusinessLogic.Services
                 case DocLib.Enums.RecipientStatus.Completed: return RecipientStatus.Completed;
                 case DocLib.Enums.RecipientStatus.Declined: return RecipientStatus.Declined;
                 case DocLib.Enums.RecipientStatus.Error: return RecipientStatus.Error;
-                case DocLib.Enums.RecipientStatus.Sent: return RecipientStatus.Sent;
+                case DocLib.Enums.RecipientStatus.Sent: return RecipientStatus.Released;
                 case DocLib.Enums.RecipientStatus.Viewed: return RecipientStatus.Viewed;
                 default: throw new NotImplementedException();
             }
@@ -2588,8 +2588,8 @@ namespace EM.BusinessLogic.Services
                 case RecipientStatus.Declined: return currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined;
                 case RecipientStatus.Error:
                     return currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined && currentStatus != RecipientStatus.Error;
-                case RecipientStatus.Sent: return currentStatus == RecipientStatus.Pending;
-                case RecipientStatus.Viewed: return currentStatus == RecipientStatus.Pending || currentStatus == RecipientStatus.Sent;
+                case RecipientStatus.Released: return currentStatus == RecipientStatus.Pending;
+                case RecipientStatus.Viewed: return currentStatus == RecipientStatus.Pending || currentStatus == RecipientStatus.Released;
                 default: return false;
             }
         }
