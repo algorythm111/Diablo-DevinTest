@@ -396,6 +396,7 @@
     <Compile Include="Documents\Queries\EquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\IDocumentPackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedGrantPackageCodeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPlanRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />

@@ -16,5 +16,6 @@ namespace EM.BusinessLogic.Awards.Queries
         public string PlanName { get; set; }
         public string GrantStatus { get; set; }
         public int PlanId { get; set; }
+        public int? GrantPackageCodeId { get; set; }
     }
 }

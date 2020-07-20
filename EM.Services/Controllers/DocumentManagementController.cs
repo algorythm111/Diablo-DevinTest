@@ -235,6 +235,46 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        // Linked grants envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedGrantPackageCodes")]
+        [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeDTO>>))]
+        public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release batch of envelopes linked to package by grant id (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedAwards"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releasegrantPackageCodes")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeDTO> linkedGrantPackageCodeDTOs)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedGrantPackageCodeDTOs);
+            return Request.CreateResponse(saveResult);
+        }
+
         // Package Links
         /// <summary>
         /// Get list of equityholders linked to package

@@ -82,6 +82,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> sortAndFilter,
             int page,
             int pageSize);
+        (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodes<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedGrantPackageCodeRecipientQuery, T>> selector,
+            Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> sortAndFilter,
+            int page,
+            int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,
