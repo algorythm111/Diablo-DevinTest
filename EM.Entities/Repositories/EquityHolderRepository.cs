@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -640,6 +641,10 @@ namespace EM.Entities.Repositories
                             //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
                         };
                         contact.JOBTITLELOOKUPVALUEID = jobLookup;
+                        contact.EQUITYHOLDERID = null;
+                        contact.RecipientAuthType = (contact.RecipientAuthType == RecipientAuth.Portal) ?
+                                                     RecipientAuth.EmailTwoFactor : 
+                                                     contact.RecipientAuthType;
                     }
                     context.SaveChanges();
 
