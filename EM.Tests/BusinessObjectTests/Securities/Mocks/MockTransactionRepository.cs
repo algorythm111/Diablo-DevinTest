@@ -591,6 +591,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                        SeedCapitalId = 2m
                    };
         }
+        #endregion
 
         public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
@@ -601,6 +602,10 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
-        #endregion
+
+        public List<PiuRepurchaseEvent> GetPiuRepurchaseEventsByAward(int companyId, int awardId)
+        {
+            throw new NotImplementedException();
+        }        
     }
 }

@@ -129,7 +129,7 @@
         }
 
         vm.getPiuRepurchaseEvents = function(awardId) {
-            var piuRepurchaseEventsResource = gatewaySvc.createResourceWithParams('/em/api/award/:id/piuRepurchaseEvents', { id: awardId });
+            var piuRepurchaseEventsResource = gatewaySvc.createResourceWithParams('/em/api/award/rs/:id/piuRepurchaseEvents', { id: awardId });
             return piuRepurchaseEventsResource.query().$promise;
         }
 
