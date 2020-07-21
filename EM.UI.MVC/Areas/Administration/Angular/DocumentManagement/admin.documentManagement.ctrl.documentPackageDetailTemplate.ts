@@ -141,8 +141,8 @@
                 };
 
                 this.vm = {
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf"],
-                    mergeTypes: ["htm", "html", "doc", "docx"],
+                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
+                    mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
                     hasDocumentAttachments: false,
                     hasSigners: false,
                     documentLinkingCardTitle: "DOCUMENT LINKING",

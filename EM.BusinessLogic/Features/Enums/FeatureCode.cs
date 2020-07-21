@@ -9,6 +9,7 @@
         UniversalTransactionInterface,
         ProfitInterestUnits,
         EnableForeignExchangeRate,
-        EnablePreClearance
+        EnablePreClearance,
+        InvestorView
     }
 }
