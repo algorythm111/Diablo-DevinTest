@@ -4652,5 +4652,23 @@ namespace EM.Entities.Repositories
 
             return events;
         }
+
+        public List<PiuRepurchaseEvent> GetPiuRepurchaseEventsByAward(int companyId, int awardId)
+        {
+            Expression<Func<EMS_STOCK_REPURCHASE, bool>> predicate = PredicateBuilder
+                .True<EMS_STOCK_REPURCHASE>()
+                .And(rp => rp.EMS_RS_AWARD.COMPANYID == companyId)
+                .And(rp => rp.RSAWARDID == awardId);
+
+            List<PiuRepurchaseEvent> repurchaseEvents = this.QueryPiuRepurchaseEvents(
+                companyId: companyId,
+                page: 1,
+                // DEVNOTE: setting page size REALLY high to make sure we get everything.
+                //          Also reusing this method to avoid writing a second query to get the same data with different filtering logic.
+                pageSize: 10000,
+                predicate: predicate);
+
+            return repurchaseEvents;
+        }
     }
 }
