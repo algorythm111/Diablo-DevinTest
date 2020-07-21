@@ -1206,6 +1206,28 @@ namespace EM.Services.Controllers
             return response;
         }
 
+
+        /// <summary>
+        /// Updates the specified piu repurchase event
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("piurepurchases/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdatePiuRepurchaseEvent(int id, PiuRepurchaseEventDTO dto)
+        {
+            var bo = Mapper.Map<PiuRepurchaseEvent>(dto);
+            var result = bo.Update(_transactionRepository, SessionVars.CompanyID, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
         #endregion  piu repurchase
 
         #endregion piu events

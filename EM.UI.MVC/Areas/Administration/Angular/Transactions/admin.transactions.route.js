@@ -153,11 +153,13 @@
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS");
             }
         });
+
         $stateProvider.state("Transactions.EquityTransactions.Details.PiuRepurchaseEvent", {
             url: "/PiuRepurchaseEvent",
             views: {
                 "main@Transactions.EquityTransactions.Details": {
-                    template: "<piu-repurchase-event></piu-repurchase-event>"
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.piuRepurchaseEventDetails.html",
+                    controller: "adminTransactionsPiuRepurchaseEventDetailsController as $ctrl"
                 }
             },
             onEnter: function () {

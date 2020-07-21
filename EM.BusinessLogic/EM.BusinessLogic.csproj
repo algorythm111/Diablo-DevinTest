@@ -930,6 +930,7 @@
     <Compile Include="Transactions\SeedCapital\Validation\NewSeedCapitalPaymentsValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalIssuanceValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalPaymentValidator.cs" />
+    <Compile Include="Transactions\Validation\PiuRepurchaseEventValidator.cs" />
     <Compile Include="Transactions\Validation\ProcessInterimAwardValidator.cs" />
     <Compile Include="Transactions\Validation\RepurchaseValidator.cs" />
     <Compile Include="Transactions\Validation\RestrictedStockEventValidator.cs" />

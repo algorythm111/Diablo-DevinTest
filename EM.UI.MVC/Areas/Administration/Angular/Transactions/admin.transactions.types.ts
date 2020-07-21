@@ -3,5 +3,4 @@
     export interface IUibAccordionGroupOpenStatusObject {
         open: boolean;
     }
-
 }
