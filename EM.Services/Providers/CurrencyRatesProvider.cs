@@ -71,11 +71,11 @@ namespace EM.Services.Providers
         /// Available currencies fro FX Rates
         /// </summary>
         /// <returns>An Array of Currency</returns>
-        public Task<IEnumerable<Currency>> GetAvailableCurrencies()
+        public IEnumerable<Currency> GetAvailableCurrencies()
         {
             return AvailableCurrencies == null
                 ? RetrieveAvailableCurrencies()
-                : Task.FromResult(AvailableCurrencies);
+                : AvailableCurrencies;
         }
 
         /// <summary>
@@ -188,14 +188,33 @@ namespace EM.Services.Providers
             return request;
         }
 
-        private Task<IEnumerable<Currency>> RetrieveAvailableCurrencies()
+        private IEnumerable<Currency> RetrieveAvailableCurrencies()
         {
-            var currencies = new Currency[]
+            string baseUrl = CurrencyRateServiceUrl;
+
+            if (string.IsNullOrEmpty(baseUrl))
             {
-                new Currency("EUR", "Euro"),
-                new Currency("CNY", "Chinese yuan")
-            };
-            return Task.FromResult(currencies.AsEnumerable());
+                return null;
+            }
+
+            try
+            {
+                var url = $"{baseUrl}/supportedTargetCurrencies";
+                var apiResponseBodyString = httpClient.GetStringAsync(url).GetAwaiter().GetResult();
+                var contractResolver = new CamelCasePropertyNamesContractResolver();
+                var currencies = JsonConvert.DeserializeObject<IEnumerable<Currency>>(apiResponseBodyString, new JsonSerializerSettings()
+                {
+                    ContractResolver = contractResolver,
+                    Formatting = Formatting.Indented
+                });
+                return currencies;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while fetching currency rates: " + ex.Message, ex);
+                throw ex;
+            }
+
         }
 
     }

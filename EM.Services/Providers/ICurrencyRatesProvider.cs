@@ -15,7 +15,7 @@ namespace EM.Services.Providers
 
     public interface ICurrencyRatesProvider
     {
-        Task<IEnumerable<Currency>> GetAvailableCurrencies();
+        IEnumerable<Currency> GetAvailableCurrencies();
         Task<CurrencyRateResponse> GetCurrencyRateByDateRange(Currency currency, DateTime startDate, DateTime endDate);
     }
 }
