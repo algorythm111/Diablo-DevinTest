@@ -1,11 +1,10 @@
-﻿(function () {
+"use strict";
+(function () {
     'use strict';
     angular.module("admin.transactions").controller("adminTransactionsEquityTransactionsHeaderCtrl", ctrlFn);
-
     ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "uiAlertsService", "$scope", "$uibModal", "exerciseStatusEnum", "$localStorage", "$confirm", "roleEnum"];
-
     function ctrlFn(transactionSvc, $stateParams, $state, uiAlertsService, $scope, $uibModal, exerciseStatusEnum, $localStorage, $confirm, roleEnum) {
-        debugger;
+        var _this = this;
         var vm = this;
         vm.transactionSvc = transactionSvc;
         vm.transactionSvc.exerciseId = Number($stateParams.id);
@@ -13,66 +12,68 @@
         vm.transactionSvc.prevExerciseStatus = null;
         vm.transactionSvc.sourceEvent = null;
         vm.transactionSvc.isInitialized.initialized = false;
-
         $scope.rsEventDetailForm = {};
         $scope.optionDetailForm = {};
-
+        $scope.piuRepurchaseEventForm = {};
         vm.currentState = $state.current.name;
-
         vm.save = function () {
             vm.prePersistExercise(false);
         };
-
         vm.saveAndExit = function () {
             vm.prePersistExercise(true);
         };
-
         vm.exit = function () {
             window.location.href = '/em/Administration/Transactions/Index';
         };
-
         vm.viewRelatedParticipant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
                 vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
                 vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" ||
                 vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.rsEvent.equityHolder.id;
-
+            }
+            if (vm.currentState === "Transactions.EquityTransactions.Details.PiuRepurchaseEvent") {
+                window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.piuRepurchaseEvent.equityHolder.id;
             }
             window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.exercise.equityholder.id;
         };
-
         vm.viewRelatedGrant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" || 
-                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" || 
+                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
+                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" ||
                 vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 if (vm.transactionSvc.rsEvent.restrictedAward.performanceAwardType && vm.transactionSvc.rsEvent.restrictedAward.awardType === "PIU") {
                     window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
-                } else {
+                }
+                else {
                     window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
                 }
             }
-
+            if (vm.currentState === "Transactions.EquityTransactions.Details.PiuRepurchaseEvent") {
+                if (vm.transactionSvc.piuRepurchaseEvent.restrictedAward.performanceAwardType && vm.transactionSvc.piuRepurchaseEvent.restrictedAward.awardType === "PIU") {
+                    window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.piuRepurchaseEvent.restrictedAward.awardType + "/" + vm.transactionSvc.piuRepurchaseEvent.awardId;
+                }
+                else {
+                    window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.piuRepurchaseEvent.restrictedAward.awardType + "/" + vm.transactionSvc.piuRepurchaseEvent.awardId;
+                }
+            }
             window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
         };
-
         vm.revertToTransacted = function () {
             if (vm.transactionSvc.exercise.transaction.exerciseStatus !== exerciseStatusEnum.settled) {
                 vm.ChangeStatus(exerciseStatusEnum.transacted);
-            } else {
+            }
+            else {
                 // check for exercise approval needed/given already
                 if (vm.transactionSvc.exercise.transaction.approvalRequired && vm.transactionSvc.exercise.transaction.approvalDate.toString() === "Invalid Date") {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert("This exercise requires approval before Exercise Status can be changed.");
                     return false;
                 }
-
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavingAlert();
                 vm.transactionSvc.isInitialized.initialized = false;
                 var updatePromise = vm.transactionSvc.updateExerciseStatus(exerciseStatusEnum.transacted);
-
                 updatePromise.then(function () {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
@@ -89,7 +90,6 @@
                 return updatePromise;
             }
         };
-
         vm.recalculateAndSave = function () {
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
@@ -109,64 +109,55 @@
                 vm.transactionSvc.initializeExercise();
             });
         };
-
-        vm.saveAsSettled = function() {
+        vm.saveAsSettled = function () {
             vm.ChangeStatus(exerciseStatusEnum.settled);
         };
-
         vm.ChangeStatus = function (status) {
             // check for exercise approval needed/given already
             if (vm.transactionSvc.exercise.transaction.approvalRequired &&
                 vm.transactionSvc.exercise.transaction.approvalDate.toString() === "Invalid Date") {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(
-                    "This exercise requires approval before Exercise Status can be changed.");
+                uiAlertsService.createErrorAlert("This exercise requires approval before Exercise Status can be changed.");
                 return false;
             }
-
             vm.transactionSvc.prevExerciseStatus = vm.transactionSvc.exercise.transaction.exerciseStatus;
             vm.transactionSvc.exercise.transaction.exerciseStatus = status;
             vm.prePersistExercise(false);
         };
-
         vm.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
         };
-
         vm.prePersistExercise = function (shouldExit) {
             // If LongShares is Enabled
             var isExercise = !!vm.transactionSvc.exercise && !!vm.transactionSvc.exercise.transaction;
-            var hasAnyLots = isExercise && (
-                vm.transactionSvc.exercise.transaction.hasLongSharesLots ||
+            var hasAnyLots = isExercise && (vm.transactionSvc.exercise.transaction.hasLongSharesLots ||
                 vm.transactionSvc.exercise.transaction.hasCreatedLongSharesLots);
             if (isExercise && !hasAnyLots && vm.isLongSharesEnabled() && vm.transactionSvc.exercise.transaction.roleAllowedToCreateLots) {
                 // If previous Exercise Status is not 'Transacted' or 'Settled 
                 // That means lot is not yet created.
-                
                 var newStatus = vm.transactionSvc.exercise.transaction.exerciseStatus;
                 var isWhtc = isWhtcExercise();
                 var shouldCreateLotForWhtc = isWhtc && newStatus === exerciseStatusEnum.settled;
                 var shouldCreateLotForNonWhtc = !isWhtc && (newStatus === exerciseStatusEnum.transacted || newStatus === exerciseStatusEnum.settled);
                 var shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null && (shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
-
                 if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
-                    $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
-                        { size: "sm" })
+                    $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." }, { size: "sm" })
                         .then(function () {
-                            vm.persistExercise(shouldExit, true);
-                        }, function () {
-                            vm.transactionSvc.exercise.transaction.exerciseStatus = vm.transactionSvc.prevExerciseStatus;
-                        });
-                } else {
+                        vm.persistExercise(shouldExit, true);
+                    }, function () {
+                        vm.transactionSvc.exercise.transaction.exerciseStatus = vm.transactionSvc.prevExerciseStatus;
+                    });
+                }
+                else {
                     vm.persistExercise(shouldExit);
                 }
-            } else {
+            }
+            else {
                 vm.persistExercise(shouldExit);
             }
         };
-
         vm.printSummary = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.modal.printTransactionSummary.html",
@@ -175,7 +166,109 @@
                 controllerAs: "ctrl"
             });
         };
-
+        vm.savePiuRepurchase = function () {
+            vm.persistPiuRepurchase(false);
+        };
+        vm.savePiuRepurchaseAndExit = function () {
+            vm.persistPiuRepurchase(true);
+        };
+        vm.persistPiuRepurchase = function (shouldExit) {
+            uiAlertsService.clearAlerts();
+            uiAlertsService.createSavingAlert();
+            var activeForm = $scope.piuRepurchaseEventForm.eventDetailForm;
+            var alert = {};
+            if (activeForm.repurchaseDate.$invalid) {
+                alert = {
+                    type: 'danger',
+                    message: 'Repurchase date is required. See the field indicated below.'
+                };
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.$broadcast("manualValidation", true);
+                vm.transactionSvc.isInitialized.initialized = true;
+                return;
+            }
+            var repurchaseDate = new Date(_this.transactionSvc.piuRepurchaseEvent.repurchaseDate.getFullYear(), _this.transactionSvc.piuRepurchaseEvent.repurchaseDate.getMonth(), _this.transactionSvc.piuRepurchaseEvent.repurchaseDate.getDate());
+            var tempDt = new Date();
+            var todayDate = new Date(tempDt.getFullYear(), tempDt.getMonth(), tempDt.getDate());
+            if (repurchaseDate > todayDate) {
+                alert = {
+                    type: 'danger',
+                    message: "Repurchase date cannot be a future date. See the field indicated below."
+                };
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.$broadcast("manualValidation", true);
+                vm.transactionSvc.isInitialized.initialized = true;
+                return;
+            }
+            var scheduleDate = _this.transactionSvc.piuRepurchaseEvent.scheduledDate;
+            if (repurchaseDate > scheduleDate) {
+                alert = {
+                    type: 'danger',
+                    message: "Repurchase date cannot be after scheduled date. See the field indicated below."
+                };
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.$broadcast("manualValidation", true);
+                vm.transactionSvc.isInitialized.initialized = true;
+                return;
+            }
+            if (activeForm.repurchasePrice.$invalid) {
+                alert = {
+                    type: 'danger',
+                    message: 'Repurchase price is required. See the field indicated below.'
+                };
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.$broadcast("manualValidation", true);
+                vm.transactionSvc.isInitialized.initialized = true;
+                return;
+            }
+            if (_this.transactionSvc.piuRepurchaseEvent.repurchasePrice < 0) {
+                alert = {
+                    type: 'danger',
+                    message: 'Repurchase price must be greater than or equal to 0. See the field indicated below.'
+                };
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.$broadcast("manualValidation", true);
+                vm.transactionSvc.isInitialized.initialized = true;
+                return;
+            }
+            vm.transactionSvc.isInitialized.initialized = false;
+            var promise = _this.transactionSvc.updatePiuRepurchaseEvent();
+            promise.then(function (result) {
+                if (!result.successful) {
+                    alert = {
+                        type: 'danger',
+                        message: 'Unable to update the repurchase for this record.'
+                    };
+                    uiAlertsService.addNewAlert(alert);
+                }
+                uiAlertsService.clearAndSuccess('PIU Repurchase Event');
+                if (shouldExit) {
+                    _this.exit();
+                }
+                else {
+                    _this.transactionSvc.initializePiuRepurchaseEvent();
+                }
+            });
+            promise.catch(function (error) {
+                uiAlertsService.clearAlerts();
+                if (error.data) {
+                    if (error.data.errors && error.data.errors.length > 0) {
+                        error.data.errors.forEach(function (err) {
+                            uiAlertsService.addNew('error', 'PIU Repurchase Event', err);
+                        });
+                    }
+                    else {
+                        uiAlertsService.addNew('error', 'PIU Repurchase Event', error.data.Message);
+                    }
+                }
+            });
+            promise.finally(function () { return vm.transactionSvc.isInitialized.initialized = true; });
+        };
         // isAdvisorRole is a boolean flag that will only be true if the current user's role is
         // 'Advisor'. the flag is used to make the 'Save', 'Save and Exit', 'Save as Transacted'
         // and 'Save as Settled' actions for exercises "safe for readonly"
@@ -185,11 +278,9 @@
         // if true, the security level of the user and role combo is 2 or greater
         var isReadWriteSecurityLevel = !isNaN(+$localStorage.userProfileLocal.securityLevel) &&
             +$localStorage.userProfileLocal.securityLevel > 1;
-
         if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
             // init rs event detail
             vm.transactionSvc.transactionType = "RS Event";
-
             vm.actionList = [
                 {
                     displayName: 'SAVE',
@@ -216,9 +307,7 @@
             ];
         }
         else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
-
             vm.transactionSvc.transactionType = "Performance Event";
-
             vm.actionList = [
                 {
                     displayName: 'SAVE',
@@ -246,10 +335,8 @@
             ];
         }
         else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
-
             vm.transactionSvc.transactionType = "PIU Event";
             vm.transactionSvc.isPerformancePiu = vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent';
-
             vm.actionList = [
                 {
                     displayName: 'SAVE',
@@ -275,18 +362,36 @@
                     action: vm.viewRelatedGrant
                 }
             ];
-        } else if (vm.currentState ===  'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
+        }
+        else if (vm.currentState === 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
             vm.transactionSvc.transactionType = "PIU Repurchase";
             vm.actionList = [
                 {
+                    displayName: 'SAVE',
+                    action: vm.savePiuRepurchase,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: 'SAVE AND EXIT',
+                    action: vm.savePiuRepurchaseAndExit,
+                    safeForReadOnly: false
+                }, {
                     displayName: 'EXIT WITHOUT SAVING',
                     action: vm.exit,
                     safeForReadOnly: false
+                },
+                {
+                    displayName: "VIEW PARTICIPANT RECORD",
+                    action: vm.viewRelatedParticipant
+                },
+                {
+                    displayName: "VIEW GRANT RECORD",
+                    action: vm.viewRelatedGrant
                 }
             ];
-        } else {
+        }
+        else {
             vm.transactionSvc.transactionType = "Exercise";
-
             vm.actionList = [
                 {
                     displayName: 'SAVE',
@@ -335,19 +440,16 @@
                 }
             ];
         }
-
         vm.persistExercise = function (shouldExit, createLot) {
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
             vm.transactionSvc.isInitialized.initialized = false;
             vm.transactionSvc.sourceEvent = null;
-            
             var activeForm = $scope.rsEventDetailForm.eventDetailForm;
-
             var savePromise;
+            var alert = {};
             if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent' ||
                 vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
-
                 if (activeForm.$invalid) {
                     uiAlertsService.clearAlerts();
                     alert.type = "danger";
@@ -356,7 +458,8 @@
                     $scope.$broadcast("manualValidationForEventDetail", true);
                     vm.transactionSvc.isInitialized.initialized = true;
                     return null;
-                } else {
+                }
+                else {
                     //this can now be removed, as we have the hacky time zone converter to remove the time.
                     // if you see this, and it is after Summit 2017, please remove
                     //if (angular.isDate(vm.transactionSvc.rsEvent.eventDate)) {
@@ -364,8 +467,8 @@
                     //}
                     savePromise = vm.transactionSvc.updateRestrictedAwardEvent();
                 }
-
-            } else {
+            }
+            else {
                 // validate comment length
                 if (vm.transactionSvc.exercise.transaction.comment && vm.transactionSvc.exercise.transaction.comment.length > 250) {
                     uiAlertsService.clearAlerts();
@@ -384,7 +487,6 @@
                 }
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavedAlert();
-
                 // Check if we need to create a lot
                 if (createLot) {
                     var lotPromise;
@@ -404,12 +506,8 @@
                         uiAlertsService.addNewAlert(alert);
                     });
                 }
-
                 if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
-                    $state.go("Transactions.EquityTransactions.Details.RSEvent",
-                        { id: $stateParams.id },
-                        { reload: false }
-                    );
+                    $state.go("Transactions.EquityTransactions.Details.RSEvent", { id: $stateParams.id }, { reload: false });
                 }
                 else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
                     $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: $stateParams.id }, { reload: true });
@@ -421,19 +519,14 @@
                     $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: $stateParams.id }, { reload: true });
                 }
                 else if (window.location.href.endsWith("/Order")) {
-                    $state.go("Transactions.EquityTransactions.Details.OrdersTab",
-                        { id: $stateParams.id },
-                        { reload: false });
+                    $state.go("Transactions.EquityTransactions.Details.OrdersTab", { id: $stateParams.id }, { reload: false });
                 }
                 else if (window.location.href.endsWith("/Detail")) {
-                    $state.go("Transactions.EquityTransactions.Details.DetailsTab",
-                        { id: $stateParams.id },
-                        { reload: false });
+                    $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: $stateParams.id }, { reload: false });
                 }
                 else {
                     $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: $stateParams.id }, { reload: true });
                 }
-
                 updateActionMenu();
             });
             savePromise.catch(function (response) {
@@ -443,28 +536,26 @@
             savePromise.finally(function () {
                 if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent") {
                     vm.transactionSvc.initializeRSEventDetail();
-                } else if (vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
+                }
+                else if (vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
                     && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                     vm.transactionSvc.initializeExercise(); // use initializeExercise to reload the transaction
                 }
             });
             return savePromise;
-        }
-
+        };
         function isSaleExercise() {
             return vm.transactionSvc.exercise && vm.transactionSvc.exercise.transaction &&
-                    (['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds']
+                (['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds']
                     .indexOf(vm.transactionSvc.exercise.transaction.grantPaymentMethod) >= 0
                     || ['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds', '']
-                    .indexOf(vm.transactionSvc.exercise.transaction.taxPayment) >= 0);
+                        .indexOf(vm.transactionSvc.exercise.transaction.taxPayment) >= 0);
         }
-
         function isWhtcExercise() {
             return vm.transactionSvc.exercise && vm.transactionSvc.exercise.transaction &&
                 (vm.transactionSvc.exercise.transaction.grantPaymentMethod === "Withhold to Cover" ||
-                vm.transactionSvc.exercise.transaction.taxPayment === "Withhold to Cover");
+                    vm.transactionSvc.exercise.transaction.taxPayment === "Withhold to Cover");
         }
-
         function updateActionMenu() {
             if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
                 vm.actionList.forEach(function (action) {
@@ -479,8 +570,8 @@
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled
                             || vm.transactionSvc.exercise.transaction.sharesExercised === 0
                             || !vm.transactionSvc.exercise.transaction.releaseForSettlement
-                            && (vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfSale && isSaleExercise()
-                            || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale && !isSaleExercise());
+                                && (vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfSale && isSaleExercise()
+                                    || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale && !isSaleExercise());
                     }
                     if (action.displayName === 'SAVE AS TRANSACTED') {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
@@ -490,8 +581,8 @@
                     }
                 });
             }
-        };
-
+        }
+        ;
         // Two events when we need to change the enabled/disabled state of action menu items:
         // 1. initializeExercise() has initialized transactionSvc.exercise.transaction with the data received from an API request
         //    (This happens after the page is loaded or after the transaction is saved)
@@ -500,9 +591,12 @@
             function () { return vm.transactionSvc.exercise.transaction; },
             function () { return vm.transactionSvc.exercise.transaction && vm.transactionSvc.exercise.transaction.sharesExercised; }
         ], function () {
-            if (!vm.transactionSvc.exercise.transaction) return;
-            if (!vm.transactionSvc.exercise.transaction.exerciseStatus) return;
+            if (!vm.transactionSvc.exercise.transaction)
+                return;
+            if (!vm.transactionSvc.exercise.transaction.exerciseStatus)
+                return;
             updateActionMenu();
         });
     }
 })();
+//# sourceMappingURL=admin.transactions.equitytransactions.header.js.map

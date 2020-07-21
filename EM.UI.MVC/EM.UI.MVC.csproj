@@ -250,7 +250,10 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.piuRepurchaseEventDetails.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsGateway.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsService.js" />
     <Content Include="Areas\Reports\JQWidgets\BAMLCSS.css" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
