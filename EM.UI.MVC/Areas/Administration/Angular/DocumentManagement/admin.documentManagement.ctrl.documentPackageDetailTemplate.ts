@@ -50,8 +50,8 @@
                 grantPackageCodeGridOptions: selectorDirectives.IGridOptions,
 
                 selectedRows: recipients.ILink[],
-                loading: boolean;
-                isPackageReleased: boolean;
+                loading: boolean,
+                isPackageReleased: boolean
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -408,14 +408,44 @@
             private deleteDocument(file) {
                 this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
-                    this.vm.package.documents.splice(index, 1);
+                    if (file.id > 0) {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({type: "info", message: "Deleting select document.."})
+                        this.docMgmtSvc.deleteDocument(file.id)
+                            .then(result => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "success", message: "Document deleted successfully"})
+                                this.vm.package.documents.splice(index, 1);
+                            }).catch(err => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "danger", message: "Error deleting document"})
+                            });
+                    }
+                    else {
+                        this.vm.package.documents.splice(index, 1);
+                    }
                 });
             }
 
             private deleteSigner(signer) {
                 this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.recipients.indexOf(signer);
-                    this.vm.package.recipients.splice(index, 1);
+                    if (signer.id > 0) {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({type: "info", message: "Deleting selected signer.."})
+                        this.docMgmtSvc.deleteRecipient(signer.id, false)
+                            .then(result => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "success", message: "Signer deleted successfully"})
+                                this.vm.package.recipients.splice(index, 1);
+                            }).catch(err => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "danger", message: "Error deleting signer"})
+                            });
+                    }
+                    else {
+                        this.vm.package.recipients.splice(index, 1);
+                    }
                 });
             }
 
@@ -725,7 +755,7 @@
                                 plan: null,
                                 grant: null,
                                 entityId: value.id,
-                                Id: null,
+                                id: null,
                                 type: recipients.RecipientLinkType.EquityHolder
                             };
                             this.vm.newPlaceHolderSigner.links.push(link);
@@ -786,7 +816,7 @@
                                         }
                                     },
                                     entityId: value.id,
-                                    Id: null,
+                                    id: null,
                                     type: value.awardType === admin.grants.AwardType.ISO ? recipients.RecipientLinkType.StockOption : recipients.RecipientLinkType.RsAward
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
@@ -845,7 +875,7 @@
                                     },
                                     grant: null,
                                     entityId: value.id,
-                                    Id: null,
+                                    id: null,
                                     type: recipients.RecipientLinkType.Plan
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
@@ -899,7 +929,7 @@
                                         description: value.description
                                     },
                                     entityId: value.id,
-                                    Id: null,
+                                    id: null,
                                     type: recipients.RecipientLinkType.GrantPackageCode
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
@@ -931,7 +961,7 @@
                 var confirmStr = " Document Link(s) will be deleted. Continue?";
                 var infoStr = "Deleting selected document link(s)...";
                 var alertStr = "Sucessfully deleted selected document link(s)";
-
+                var deleteIds = [];
                 var accepted = false;
                 var confirmResult = this.$confirm({
                     text: this.vm.selectedRows.length + confirmStr
@@ -953,6 +983,9 @@
                         angular.forEach(this.vm.selectedRows, (value, key) => {
                             var index = this.vm.newPlaceHolderSigner.links.indexOf(value);
                             if (index >= 0) {
+                                if (value.id > 0) {
+                                    deleteIds.push(value.id);
+                                }
                                 this.vm.newPlaceHolderSigner.links.splice(index, 1);
                             }
                         });
@@ -963,12 +996,22 @@
                                 this.vm.package.recipients.splice(index, 1);
                             }
                         }
-                        alert = {
-                            type: "success",
-                            message: alertStr
-                        };
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert(alert);
+
+                        this.docMgmtSvc.deleteLinks(deleteIds, false)
+                            .then(result => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({
+                                    type: "success",
+                                    message: alertStr
+                                });
+                            })
+                            .catch(error => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({
+                                    type: "danger",
+                                    message: "Error deleting links"
+                                });
+                            });
                     }
                 });
             }
@@ -1010,9 +1053,20 @@
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
+                            var deleteAll = true;
                             this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
-                            this.vm.package.recipients = [];
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({type: "info", message: "Deleting all signers"})
+                            this.docMgmtSvc.deleteRecipient(this.vm.package.id, deleteAll)
+                                .then(result => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.vm.package.recipients = [];
+                                    this.uiAlertsService.addNewAlert({type: "success", message: "Signers removed successfully"});
+                                }).catch(err => {
+                                    this.uiAlertsService.clearAlerts(); 
+                                    this.uiAlertsService.addNewAlert({type: "danger", message: "Error removing signers"});
+                            });
                             if (placeHolderSigner) {
                                 placeHolderSigner.role = admin.documentManagement.recipients.SignerRole.CarbonCopy; 
                                 this.vm.package.recipients.push(placeHolderSigner);
@@ -1046,7 +1100,18 @@
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
-                            this.clearLinks();
+                            var deleteAll = true;
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({type: "info", message: "Deleting all attachments"})
+                            this.docMgmtSvc.deleteLinks([this.vm.package.id], deleteAll)
+                                .then(result => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.clearLinks();
+                                    this.uiAlertsService.addNewAlert({type: "success", message: "Attachments removed successfully"});
+                                }).catch(err => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({type: "danger", message: "Error removing attachments"});
+                                });
                         })
                         confirmResult.finally(() => {
                             if (changeAccepted === false) {

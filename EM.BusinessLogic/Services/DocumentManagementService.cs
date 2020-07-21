@@ -29,7 +29,6 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using DocLib = Certent.EM.DocumentManagement.Abstractions;
@@ -44,14 +43,18 @@ namespace EM.BusinessLogic.Services
         private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly IDistributionPackageCreateValidator _distributionCreateValidator;
+        private readonly IDistributionPackageUpdateValidator _distributionUpgradeValidator;
         private readonly IEnvelopeEventValidator _envelopeEventValidator;
         private readonly IExerciseAcceptancePackageCreateValidator _exerciseAcceptanceCreateValidator;
+        private readonly IExerciseAcceptancePackageUpdateValidator _exerciseAcceptanceUpdateValidator;
         private readonly IGrantAcceptancePackageCreateValidator _grantAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageUpdateValidator _grantAcceptanceUpdateValidator;
         private readonly ISecurityCertificatePackageCreateValidator _securityCertificatePackageCreateValidator;
+        private readonly ISecurityCertificatePackageUpdateValidator _securityCertificatePackageUpdateValidator;
         private readonly IPackageDeleteValidator _packageDeleteValidator;
         private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
+        private readonly ISignaturePackageUpdateValidator _signatureUpdateValidator;
         private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
         private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
         private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
@@ -78,14 +81,18 @@ namespace EM.BusinessLogic.Services
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
             IDistributionPackageCreateValidator distributionCreateValidator,
+            IDistributionPackageUpdateValidator distributionUpdateValidator,
             IEnvelopeEventValidator envelopeEventValidator,
             IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator,
+            IExerciseAcceptancePackageUpdateValidator exerciseAcceptanceUpdateValidator,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator,
             ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator,
+            ISecurityCertificatePackageUpdateValidator securityCertificatePackageUpdateValidator,
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator,
+            ISignaturePackageUpdateValidator signatureUpdateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
             IUserManagementRepository userManagementRepository,
@@ -94,14 +101,18 @@ namespace EM.BusinessLogic.Services
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
+            _distributionUpgradeValidator = distributionUpdateValidator;
             _envelopeEventValidator = envelopeEventValidator;
             _exerciseAcceptanceCreateValidator = exerciseAcceptanceCreateValidator;
+            _exerciseAcceptanceUpdateValidator = exerciseAcceptanceUpdateValidator;
             _grantAcceptanceCreateValidator = grantAcceptanceCreateValidator;
             _grantAcceptanceUpdateValidator = grantAcceptanceUpdateValidator;
             _securityCertificatePackageCreateValidator = securityCertificatePackageCreateValidator;
+            _securityCertificatePackageUpdateValidator = securityCertificatePackageUpdateValidator;
             _packageDeleteValidator = packageDeleteValidator;
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
+            _signatureUpdateValidator = signatureUpdateValidator;
             _getPackageQueryContainer = new PackageQueryContainer()
             {
                 DistSelector = this.GetDistributionQuery(),
@@ -181,6 +192,11 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
+        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
+        {
+            return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
+        }
+
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             var recipientId = _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
@@ -194,9 +210,27 @@ namespace EM.BusinessLogic.Services
             return recipientId;
         }
 
+        public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
+        {
+            var recipientId = _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
+            if (recipient.Links != null)
+            {
+                foreach (var link in recipient.Links)
+                {
+                    link.AddNew(this, recipient.Id.Value, userId);
+                }
+            }
+            return recipientId;
+        }
+
         public decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
+        }
+
+        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
+        {
+            return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
         }
         #endregion
 
@@ -362,6 +396,79 @@ namespace EM.BusinessLogic.Services
             };
         }
 
+        public ISaveResult DeleteDocument(int docId, int companyId)
+        {
+            var results = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = 1,
+                Warnings = new List<string>()
+            };
+
+            try
+            {
+                _documentManagementRepository.DeleteDocument(docId, companyId);
+                results.Errors = new List<string>();
+            } 
+            catch (Exception ex)
+            {
+                _log.Error("Delete document failed", ex);
+                results.Errors.Add("Error during save operation");
+            }
+
+            return results;
+        }
+
+        public ISaveResult DeleteRecipient(int recId, bool removeAll, int companyId)
+        {
+            var results = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = 1,
+                Warnings = new List<string>()
+            };
+            
+            try
+            {
+                _documentManagementRepository.DeleteRecipient(recId, removeAll, companyId);
+            }
+            catch (Exception ex)
+            {
+                _log.Error("Delete recipient failed", ex);
+                results.Errors.Add("Error during save operation");
+            }
+
+            return results;
+        }
+
+        public ISaveResult DeleteLinks(List<int> linkIds, bool removeAll, int companyId)
+        {
+            var results = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = linkIds.Count,
+                Warnings = new List<string>()
+            };
+            
+            try
+            {
+                _documentManagementRepository.DeleteLinks(linkIds, removeAll, companyId);
+            }
+            catch (Exception ex)
+            {
+                _log.Error("Delete link failed", ex);
+                results.Errors.Add("Error during save operation");
+            }
+
+            return results;
+        }
+
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
             (int totalData, List<PackageDtoQuery> packageQuery) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
@@ -396,7 +503,8 @@ namespace EM.BusinessLogic.Services
                      LastName = null,
                      RecipientIndex = dyn.RecipientIndex,
                      SignOrder = dyn.SignOrder,
-                     LinkedType = dyn.LinkedType
+                     LinkedType = dyn.LinkedType,
+                     Id = dyn.PackageRecipientId
                  },
                 eqh => new RecipientQuery()
                 {
@@ -409,7 +517,8 @@ namespace EM.BusinessLogic.Services
                     LastName = eqh.EquityHolder.LastName,
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
-                    LinkedType = null
+                    LinkedType = null,
+                    Id = eqh.PackageRecipientId
                 },
                 ccEqh => new RecipientQuery()
                 {
@@ -422,7 +531,8 @@ namespace EM.BusinessLogic.Services
                     LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
-                    LinkedType = null
+                    LinkedType = null,
+                    Id = ccEqh.PackageRecipientId
                 },
                 ccCi => new RecipientQuery()
                 {
@@ -435,7 +545,8 @@ namespace EM.BusinessLogic.Services
                     LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
-                    LinkedType = null
+                    LinkedType = null,
+                    Id = ccCi.PackageRecipientId
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
             //usefilterand sort to order by
@@ -604,7 +715,36 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
         {
-            throw new NotImplementedException();
+            return ValidateWrapper(package, userId, companyId, _distributionUpgradeValidator.Validate, UpdatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var UpdatedIds = new List<decimal>();
+                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        if (doc.Id > 0)
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
+                        } else 
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                    }
+                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+                    {
+                        if (r.Id > 0)
+                        {
+                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                        } else
+                        {
+                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                        }
+                    }
+
+                    return UpdatedIds;
+                });
+            });
         }
 
         public ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
@@ -617,12 +757,48 @@ namespace EM.BusinessLogic.Services
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
         }
 
         public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId)
+        {
+            return ValidateWrapper(package, userId, companyId, _signatureUpdateValidator.Validate, UpdatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var UpdatedIds = new List<decimal>();
+                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        if (doc.Id > 0)
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                    }
+                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+                    {
+                        if (r.Id > 0)
+                        {
+                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                        }
+                    }
+
+                    return UpdatedIds;
+                });
+            });
+        }
+
+        public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
         }
@@ -1763,7 +1939,7 @@ namespace EM.BusinessLogic.Services
                 Email = r.Email,
                 EntityId = 0,
                 FirstName = r.FistName,
-                Id = 0,
+                Id = r.Id,
                 LastName = r.LastName,
                 Links = null,
                 Phone = r.Cell,
@@ -2662,6 +2838,7 @@ namespace EM.BusinessLogic.Services
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
             public RecipientDynamicType? LinkedType { get; set; }
+            public decimal Id { get; set; }
         }
 
         internal class LinkedRecipientQueryBase

@@ -8,8 +8,11 @@ using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web;
@@ -63,8 +66,8 @@ namespace EM.Services.Controllers
         {
             var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
             var package = Mapper.Map<IPackage>(packageModel);
-            //var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
-            return Request.CreateResponse("");
+            var result = package.Update(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -313,9 +316,78 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage DeletePackage(int id)
         {
-            ISaveResult saveResult = _documentManagementService.DeletePackage(id, SessionVars.CompanyID);
+            ISaveResult saveResult = _documentManagementService.DeletePackage(id, this.SessionVars.CompanyID);
+            return Request.CreateResponse(new SaveResult()
+            {
+                CreatedIds = saveResult.CreatedIds,
+                Errors = saveResult.Errors,
+                Messages = saveResult.Messages,
+                RecordsChanged = saveResult.RecordsChanged,
+                Warnings = saveResult.Warnings
+            });
+        }
+
+
+        /// <summary>
+        /// Delete a Document
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("packages/document/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteDocument(int id)
+        {
+            ISaveResult saveResult = _documentManagementService.DeleteDocument(id, this.SessionVars.CompanyID);
+            return Request.CreateResponse(new SaveResult()
+            {
+                CreatedIds = saveResult.CreatedIds,
+                Errors = saveResult.Errors,
+                Messages = saveResult.Messages,
+                RecordsChanged = saveResult.RecordsChanged,
+                Warnings = saveResult.Warnings
+            });
+        }
+
+
+        /// <summary>
+        /// Delete a Recipient
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="removeAll"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("packages/recipient/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteRecipient(int id, bool removeAll)
+        {
+            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, removeAll, this.SessionVars.CompanyID);
+            return Request.CreateResponse(new SaveResult()
+            {
+                CreatedIds = saveResult.CreatedIds,
+                Errors = saveResult.Errors,
+                Messages = saveResult.Messages,
+                RecordsChanged = saveResult.RecordsChanged,
+                Warnings = saveResult.Warnings
+            });
+        }
+
+
+        /// <summary>
+        /// Delete a Link
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <param name="removeAll"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("packages/link")]
+        public HttpResponseMessage DeleteLink(string ids, bool removeAll)
+        {
+            List<int> idsList = ids.Split(',').ToList().ConvertAll(new Converter<string, int>( x => { return x.ToInt(); } ));
+            ISaveResult saveResult = _documentManagementService.DeleteLinks(idsList, removeAll, this.SessionVars.CompanyID);
             return Request.CreateResponse(new SaveResult()
             {
                 CreatedIds = saveResult.CreatedIds,

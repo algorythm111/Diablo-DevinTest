@@ -21,5 +21,6 @@ namespace EM.BusinessLogic.Documents.DocPackages
         public PackageStatus Status { get; set; }
 
         public abstract ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);
+        public abstract ISaveResult Update(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);
     }
 }

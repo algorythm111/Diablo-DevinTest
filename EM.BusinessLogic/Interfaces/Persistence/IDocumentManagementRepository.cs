@@ -27,6 +27,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
+        void DeleteLinks(List<int> ids, bool removeAll, int companyId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
@@ -36,15 +37,27 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewPackage(SecurityCertificatePackage package, decimal userId);
         decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal AddNewPackage(SignaturePackage package, decimal userId);
+        decimal UpdatePackage(DistributionPackage package, decimal userId);
+        decimal UpdatePackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
+        decimal UpdatePackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
+        decimal UpdatePackage(SecurityCertificatePackage package, decimal userId);
+        decimal UpdatePackage(SignaturePackage package, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
+        decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
+        decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
+        decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
+        void DeleteRecipient(int id, bool removeAll, int companyId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
+        decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId);
+        void DeleteDocument(int id, int companyId);
         Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
         IEnumerable<string> GetPackageNames(decimal companyId);
+        IEnumerable<string> GetPackageNames(decimal companyId, decimal id);
         (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,

@@ -22,6 +22,7 @@ using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Microsoft.AspNet.Identity;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -38,6 +39,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using System.Web;
+using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -220,6 +222,30 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
+        public void DeleteLinks(List<int> ids, bool removeAll, int companyId)
+        {
+            IQueryable<DOCUMENT_PKG_RCPT_LINK> entities = null;
+            if (removeAll)
+            {
+                var firstEntry = ids.FirstOrDefault();
+                if (firstEntry > 0)
+                {
+                    entities = context.DOCUMENT_PKG_RCPT_LINKS.Where(x => firstEntry == x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
+                }
+            }
+            else
+            {
+                entities = context.DOCUMENT_PKG_RCPT_LINKS.Where(x => ids.Contains((int)x.DOCUMENTPKGRCPTLINKID) && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            }
+
+            if (entities != null)
+            {
+                context.DOCUMENT_PKG_RCPT_LINKS.RemoveRange(entities);
+            }
+
+            context.SaveChanges();
+        }
+
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
@@ -313,6 +339,25 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
+        public decimal UpdatePackage(DistributionPackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageDistribution>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            if (entity != null)
+            {
+                entity.COMPANYID = package.CompanyId;
+                entity.DESCRIPTION = package.Description;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = (int)userId;
+                entity.NAME = package.Name;
+                entity.EFFECTIVEDATE = package.EffectiveDate;
+                entity.PUBLICTOPARTICIPANTPORTAL = package.PublicToParticipantPortal ? "Y" : "N";
+            }
+
+            return package.Id.Value;
+        }
+
         public decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -328,6 +373,24 @@ namespace EM.Entities.Repositories
                 LASTMODUSERID = userId,
                 NAME = package.Name,
             });
+
+            return package.Id.Value;
+        }
+
+        public decimal UpdatePackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageExerciseAcceptance>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            if (entity != null)
+            {
+                entity.COMPANYID = package.CompanyId;
+                entity.DESCRIPTION = package.Description;
+                entity.EXERCISEPACKAGECODEID = exercisePackageCodeId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = (int)userId;
+                entity.NAME = package.Name;
+            }
 
             return package.Id.Value;
         }
@@ -351,6 +414,24 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
+        public decimal UpdatePackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageGrantAcceptance>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            if (entity != null)
+            {
+                entity.COMPANYID = package.CompanyId;
+                entity.DESCRIPTION = package.Description;
+                entity.GRANTPACKAGECODEID = grantPackageCodeId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = (int)userId;
+                entity.NAME = package.Name;
+            }
+
+            return package.Id.Value;
+        }
+
         public decimal AddNewPackage(SecurityCertificatePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -365,6 +446,23 @@ namespace EM.Entities.Repositories
                 LASTMODUSERID = userId,
                 NAME = package.Name,
             });
+
+            return package.Id.Value;
+        }
+
+        public decimal UpdatePackage(SecurityCertificatePackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSecurityCertificate>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            if (entity != null)
+            {
+                entity.COMPANYID = package.CompanyId;
+                entity.DESCRIPTION = package.Description;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = (int)userId;
+                entity.NAME = package.Name;
+            }
 
             return package.Id.Value;
         }
@@ -401,6 +499,23 @@ namespace EM.Entities.Repositories
                 LASTMODUSERID = userId,
                 NAME = package.Name,
             });
+
+            return package.Id.Value;
+        }
+
+        public decimal UpdatePackage(SignaturePackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            if (entity != null)
+            {
+                entity.COMPANYID = package.CompanyId;
+                entity.DESCRIPTION = package.Description;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = (int)userId;
+                entity.NAME = package.Name;
+            }
 
             return package.Id.Value;
         }
@@ -448,6 +563,31 @@ namespace EM.Entities.Repositories
                 DOCID = newDoc.DocId.Value,
                 DOCUMENTINDEX = newDoc.DocumentIndex
             }).DOCID;
+        }
+
+        public decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId)
+        {
+            var newDoc = this.UpdateParticipantDocument(document, companyId, userId: userId, categoryId: document.CategoryId);
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+
+            if (entity != null)
+            {
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+            }
+
+            return entity.DOCID;
+        }
+
+        public void DeleteDocument(int id, int companyId)
+        {
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault(x => x.DOCID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            if (entity != null)
+            {
+                context.DOCUMENT_PACKAGE_DOCUMENTS.Remove(entity);
+            }
+
+            context.SaveChanges();
         }
 
         public Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
@@ -513,6 +653,49 @@ namespace EM.Entities.Repositories
             return newDoc;
         }
 
+        public Document UpdateParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
+        {
+            if (sourceDoc == null) throw new ArgumentNullException(nameof(sourceDoc));
+            if (!categoryId.HasValue || categoryId.Value <= 0)
+            {
+                categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            }
+
+            var updateDoc = new Document()
+            {
+                CategoryId = categoryId.Value,
+                ContentLength = sourceDoc.ContentLength,
+                ContentType = sourceDoc.ContentType,
+                Data = sourceDoc.Data,
+                Description = sourceDoc.Description,
+                DocId = sourceDoc.Id,
+                DocumentIndex = sourceDoc.DocumentIndex,
+                FileName = sourceDoc.FileName,
+                Name = sourceDoc.Name,
+                UseMergeTags = sourceDoc.UseMergeTags
+            };
+
+            var entity = context.EMS_PARTICIPANT_DOCUMENTS.FirstOrDefault(x => x.DOCID == updateDoc.DocId);
+            
+            if (entity != null)
+            {
+                entity.COMPANYID = companyId;
+                entity.DOCTITLE = updateDoc.Name;
+                entity.CATEGORYID = categoryId.Value;
+                entity.DESCR = updateDoc.Description;
+                entity.FILENAME = updateDoc.FileName;
+                entity.MERGETYPEDOCUMENT = updateDoc.UseMergeTags ? "Y" : "N";
+                entity.ISRESTRICTED = "N";
+                entity.ACCEPTANCEREQUIRED = "N";
+                entity.ASOFDATE = DateTime.Now;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+                entity.PUBLICFLAG = isPublic ? "Y" : "N";
+            }
+
+            return updateDoc;
+        }
+
         public List<Document> GetDocuments(int companyId, int packageId)
         {
             var dbDocs = this.context.DOCUMENT_PACKAGE_DOCUMENTS
@@ -527,7 +710,7 @@ namespace EM.Entities.Repositories
                 Data = d.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
                 Description = d.EMS_PARTICIPANT_DOCUMENT.DESCR,
                 FileName = d.EMS_PARTICIPANT_DOCUMENT.FILENAME,
-                Id = null,
+                Id = d.EMS_PARTICIPANT_DOCUMENT.DOCID,
                 Name = d.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
                 UseMergeTags = d.EMS_PARTICIPANT_DOCUMENT.MERGETYPEDOCUMENT == "Y",
 
@@ -556,6 +739,25 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
+        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
+        {
+            if (recipient == null) throw new ArgumentNullException(nameof(recipient));
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientCompanyContact>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+                
+            if (entity != null)
+            {
+                entity.COMPANYCONTACTID = recipient.CompanyContactId;
+                entity.DOCUMENTPACKAGEID = packageId;
+                entity.RecipientAuth = recipient.Authentication;
+                entity.RecipientRole = recipient.Role;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+                entity.SIGNORDER = recipient.SignOrder;
+                entity.RECIPIENTINDEX = recipient.RecipientIndex;
+            }
+            return recipient.Id.Value;
+        }
+
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
@@ -572,6 +774,25 @@ namespace EM.Entities.Repositories
                 SIGNORDER = recipient.SignOrder,
                 RECIPIENTINDEX = recipient.RecipientIndex
             });
+            return recipient.Id.Value;
+        }
+
+        public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
+        {
+            if (recipient == null) throw new ArgumentNullException(nameof(recipient));
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+
+            if (entity != null)
+            {
+                entity.DOCUMENTPACKAGEID = packageId;
+                entity.RecipientAuth = recipient.Authentication;
+                entity.RecipientDynamicType = recipient.DynamicType;
+                entity.RecipientRole = recipient.Role;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+                entity.SIGNORDER = recipient.SignOrder;
+                entity.RECIPIENTINDEX = recipient.RecipientIndex;
+            }
             return recipient.Id.Value;
         }
 
@@ -593,6 +814,46 @@ namespace EM.Entities.Repositories
             });
             return recipient.Id.Value;
         }
+
+        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
+        {
+            if (recipient == null) throw new ArgumentNullException(nameof(recipient));
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientEquityHolder>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+
+            if (entity != null)
+            {
+                entity.DOCUMENTPACKAGEID = packageId;
+                entity.RecipientAuth = recipient.Authentication;
+                entity.RecipientRole = recipient.Role;
+                entity.EQUITYHOLDERID = recipient.EquityHolderId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+                entity.SIGNORDER = recipient.SignOrder;
+                entity.RECIPIENTINDEX = recipient.RecipientIndex;
+            }
+            return recipient.Id.Value;
+        }
+
+        public void DeleteRecipient(int id, bool removeAll, int companyId)
+        {
+            IQueryable<DOCUMENT_PACKAGE_RECIPIENT> entities = null;
+            if (removeAll)
+            {
+                entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGEID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            }
+            else
+            {
+                entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGERECIPIENTID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            }
+
+            if (entities != null)
+            {
+                context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(entities);
+            }
+
+            context.SaveChanges();
+        }
+
 
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
             Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
@@ -632,7 +893,8 @@ namespace EM.Entities.Repositories
                             RecipientIndex = (int)r.RECIPIENTINDEX,
                             RecipientRole = (RecipientRole)r.RecipientRole,
                             RecipientType = RecipientType.EquityHolder,
-                            SignOrder = (int)r.SIGNORDER
+                            SignOrder = (int)r.SIGNORDER,
+                            PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID
                         })
                 .AsExpandable()
                 .Select(eqhSelector);
@@ -676,7 +938,8 @@ namespace EM.Entities.Repositories
                             RecipientIndex = (int)r.RECIPIENTINDEX,
                             RecipientRole = (RecipientRole)r.RecipientRole,
                             RecipientType = RecipientType.CompanyContact,
-                            SignOrder = (int)r.SIGNORDER
+                            SignOrder = (int)r.SIGNORDER,
+                            PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID
                         })
                 .AsExpandable()
                 .Select(companyContactEquityHolderSelector);
@@ -719,7 +982,8 @@ namespace EM.Entities.Repositories
                     RecipientIndex = (int)cc.RECIPIENTINDEX,
                     RecipientRole = (RecipientRole)cc.RecipientRole,
                     RecipientType = RecipientType.CompanyContact,
-                    SignOrder = (int)cc.SIGNORDER
+                    SignOrder = (int)cc.SIGNORDER,
+                    PackageRecipientId = (int)cc.DOCUMENTPACKAGERECIPIENTID
                 })
                 .AsExpandable()
                 .Select(ciSelector);
@@ -1472,6 +1736,14 @@ namespace EM.Entities.Repositories
         {
             return context.DOCUMENT_PACKAGES
                 .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y")
+                .Select(x => x.NAME)
+                .AsEnumerable();
+        }
+
+        public IEnumerable<string> GetPackageNames(decimal companyId, decimal id)
+        {
+            return context.DOCUMENT_PACKAGES
+                .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y" && x.DOCUMENTPACKAGEID != id)
                 .Select(x => x.NAME)
                 .AsEnumerable();
         }
