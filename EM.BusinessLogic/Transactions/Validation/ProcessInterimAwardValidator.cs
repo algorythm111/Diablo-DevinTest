@@ -7,9 +7,8 @@ namespace EM.BusinessLogic.Transactions.Validation
     {
         public ProcessInterimAwardValidator()
         {
-            RuleFor(x => x.RepurchaseDate).NotNull()
-                .WithMessage("Repurchase date is required.");
-            RuleFor(x => x.RepurchaseDate).NotNull().LessThan(DateTime.Today)
+            RuleFor(x => x.RepurchaseDate).NotNull();
+            RuleFor(x => x.RepurchaseDate).LessThanOrEqualTo(DateTime.Today)
                 .WithMessage("Repurchase date should be same or before today's date.");
         }
     }

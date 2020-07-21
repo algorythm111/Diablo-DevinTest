@@ -445,44 +445,76 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
-        [StringLength(1)]
-        public string PPT_PC_POGRANTNUM { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POACTION { get; set; }
+        public string PPT_PC_PO_ACTION { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POGRANTTYPE { get; set; }
+        public string PPT_PC_PO_GRANTNUMBER { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POGRANTDATE { get; set; }
+        public string PPT_PC_PO_GRANTDATE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POSHARESGRANTED { get; set; }
+        public string PPT_PC_PO_GRANTEXPIRATION { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POUNVESTEDOUTSTANDING { get; set; }
+        public string PPT_PC_PO_GRANTTYPE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POEXCERCISED { get; set; }
+        public string PPT_PC_PO_GRANTPRICE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POEXCERCISABLE { get; set; }
+        public string PPT_PC_PO_PLAN { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POGRANTPRICE { get; set; }
+        public string PPT_PC_PO_GRANTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_PONETSHARES { get; set; }
+        public string PPT_PC_PO_EARNABLESHARES { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_PONETSHAREVALUES { get; set; }
+        public string PPT_PC_PO_VESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POSHARESWTHELDFTAXES { get; set; }
+        public string PPT_PC_PO_EXCERCISED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POEARNABLESHARES { get; set; }
+        public string PPT_PC_PO_EXCERCISEPENDING { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_CANCELLED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_EXCERCISABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_UNVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_CURMKPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_VESTEDVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_UNVESTEDVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_EXCERCISABLEVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_NETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_NETSHARESVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_SHARESWTHELDFTAXES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_TOTAL { get; set; }
+
 
         [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }
