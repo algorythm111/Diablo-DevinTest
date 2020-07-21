@@ -248,6 +248,9 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.piuRepurchaseEventDetails.html" />
     <Content Include="Areas\Reports\JQWidgets\BAMLCSS.css" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
@@ -525,7 +528,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newSecurityTransactionBase.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newtransaction.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.details.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.header.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.list.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.module.js" />
@@ -554,8 +557,8 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.securitytransactions.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.transactionsbase.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.transferShares.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsGateway.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsService.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsService.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transfershares.js" />
     <Content Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.ctrl.bankingCycleMain.js" />
     <Content Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.tmpl.bankingCycleMain.html" />

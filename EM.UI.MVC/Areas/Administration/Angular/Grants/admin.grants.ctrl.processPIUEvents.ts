@@ -515,7 +515,7 @@
                         this.useValidLabel = false;
                         alert = {
                             type: 'danger',
-                            message: `Repurchase date should be same or before today's date. See the field indicated below.`
+                            message: `Repurchase date is required. See the field indicated below.`
                         };
                         this.uiAlertsService.addNewAlert(alert);
                         this.$scope.$broadcast("manualValidation", true);
@@ -531,7 +531,7 @@
                         this.useValidLabel = false;
                         alert = {
                             type: 'danger',
-                            message: `Repurchase date should be same or before today's date. See the field indicated below.`
+                            message: `Repurchase date cannot be a future date. See the field indicated below.`
                         };
                         this.uiAlertsService.addNewAlert(alert);
                         this.$scope.$broadcast("manualValidation", true);
@@ -820,7 +820,7 @@
                 return _.map(array, (item: string) => new Date(item));
             }
 
-            setCallingDataPagerFn = (fn: () => void):void => {
+            setCallingDataPagerFn = (fn: () => void): void => {
                 this.repurchaseGrid.callingDataPagerDirFn = fn;
             }
         }

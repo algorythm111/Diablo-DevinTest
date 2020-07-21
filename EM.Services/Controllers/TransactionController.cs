@@ -1086,7 +1086,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("pirepurchase/awards")]
+        [Route("piurepurchases/awards")]
         [ResponseType(typeof(MetaData<List<InterimAwardDTO>>))]
         public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "{\"sortColumn\":\"awardNumber\",\"sortDescending\":true}")
         {
@@ -1120,7 +1120,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("pirepurchase/awards/process")]
+        [Route("piurepurchases/awards/process")]
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage ProcessPiuRepurchaseEvent(ProcessInterimAwardDTO dto)
         {
@@ -1139,22 +1139,87 @@ namespace EM.Services.Controllers
 
             var result = processAward.ProcessPiuRepurchase(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
 
+
+            var response = result.Successful
+                ? Request.CreateResponse(result)
+                : Request.CreateResponse(HttpStatusCode.BadRequest, result);
+
+            return response;
+        }
+
+
+        /// <summary>
+        /// Gets PIU Repurchase events
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("piurepurchases")]
+        [ResponseType(typeof(MetaData<List<PiuRepurchaseEventDTO>>))]
+        public HttpResponseMessage GetPiuRepurchaseEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var bos = _transactionRepository.GetPiuRepurchaseEvents(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _transactionRepository.GetPiuRepurchaseEventsCount(SessionVars.CompanyID, deserializedFilters);
+            var dto = Mapper.Map<List<PiuRepurchaseEventDTO>>(bos);
+            return Request.CreateResponseMessage(dto, count);
+        }
+
+        /// <summary>
+        /// Gets the specified PIU Repurchase event
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("piurepurchases/{id:int}")]
+        [ResponseType(typeof(PiuRepurchaseEventDTO))]
+        public HttpResponseMessage GetPiuRepurchaseEvent(int id)
+        {
+            var bos = _transactionRepository.GetPiuRepurchaseEvent(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<PiuRepurchaseEventDTO>(bos);
+            return Request.CreateResponse(dto);
+        }
+
+
+        /// <summary>
+        /// Delete RS Events
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("piurepurchases/delete/{id:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePiuRepurchaseEvent(int id)
+        {
+            var result = _eventRepository.DeletePiuRepurchaseEvent(id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
             var response = Request.CreateResponse(result);
             return response;
         }
 
 
         /// <summary>
-        /// Delete Piu Repurchase Event
+        /// Updates the specified piu repurchase event
         /// </summary>
-        /// <param name="id"></param>
         /// <returns></returns>
-        [HttpDelete]
-        [Route("pirepurchase/delete/{id:int}")]
-        [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeletePiuRepurchaseEvent(int id)
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("piurepurchases/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdatePiuRepurchaseEvent(int id, PiuRepurchaseEventDTO dto)
         {
-            var result = _eventRepository.DeletePiuRepurchaseEvent(id);
+            var bo = Mapper.Map<PiuRepurchaseEvent>(dto);
+            var result = bo.Update(_transactionRepository, SessionVars.CompanyID, SessionVars.UserID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

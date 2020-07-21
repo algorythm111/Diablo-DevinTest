@@ -913,6 +913,7 @@
     <Compile Include="Transactions\LongSharesTransaction.cs" />
     <Compile Include="Transactions\PendingExerciseApproval.cs" />
     <Compile Include="Transactions\PerformanceAwardTempData.cs" />
+    <Compile Include="Transactions\PiuRepurchaseEvent.cs" />
     <Compile Include="Transactions\ProcessEventsFilters.cs" />
     <Compile Include="Transactions\ProcessInterimSelectedAward.cs" />
     <Compile Include="Transactions\ProcessOverride.cs" />
@@ -938,6 +939,7 @@
     <Compile Include="Transactions\SeedCapital\Validation\NewSeedCapitalPaymentsValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalIssuanceValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalPaymentValidator.cs" />
+    <Compile Include="Transactions\Validation\PiuRepurchaseEventValidator.cs" />
     <Compile Include="Transactions\Validation\ProcessInterimAwardValidator.cs" />
     <Compile Include="Transactions\Validation\RepurchaseValidator.cs" />
     <Compile Include="Transactions\Validation\RestrictedStockEventValidator.cs" />
