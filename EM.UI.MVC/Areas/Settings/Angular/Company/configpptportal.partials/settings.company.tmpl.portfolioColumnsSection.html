@@ -546,188 +546,259 @@
                 </div>
 
                 <!-- SAFE Columns -->
-                <div class="col-sm-4" ng-if="ctrl.companySvc.options.hasSeedCapital">
-                    <h4>SAFE Columns</h4>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeAction" id="safeAction" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfAction" />
-                            <label class="control-label" for="safeAction">Action</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeId" id="safeId" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfId" />
-                            <label class="control-label" for="safeId">SAFE ID</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeIssueDate" id="safeIssueDate" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfIssueDate" />
-                            <label class="control-label" for="safeIssueDate">Issue Date</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safePrincipal" id="safePrincipal" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfPrincipal" />
-                            <label class="control-label" for="safePrincipal">Principal Invested</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeConversionPrice" id="safeConversionPrice" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConversionPrice" />
-                            <label class="control-label" for="safeConversionPrice">Estimated Conversion Price</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeDiscount" id="safeDiscount" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfDiscount" />
-                            <label class="control-label" for="safeDiscount">Discount</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeDiscountPrice" id="safeDiscountPrice" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfDiscountPrice" />
-                            <label class="control-label" for="safeDiscountPrice">Estimated Discount Price</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeConversionShares" id="safeConversionShares" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfEstimatedConversionShares" />
-                            <label class="control-label" for="safeConversionShares">Estimated Conversion Shares</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeConversionSecurity" id="safeConversionSecurity" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConversionSecurity" />
-                            <label class="control-label" for="safeConversionSecurity">Conversion Security</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeConverted" id="safeConverted" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConverted" />
-                            <label class="control-label" for="safeConverted">Converted</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeConversionDate" id="safeConversionDate" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConversionDate" />
-                            <label class="control-label" for="safeConversionDate">Conversion Date</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="safeTotal" id="safeTotal" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfTotal" />
-                            <label class="control-label" for="safeTotal">Total</label>
-                        </div>
+            <div class="col-sm-4" ng-if="ctrl.companySvc.options.hasSeedCapital">
+                <h4>SAFE Columns</h4>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeAction" id="safeAction" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfAction" />
+                        <label class="control-label" for="safeAction">Action</label>
                     </div>
                 </div>
-                <!-- Performance Options -->
-                <div class="col-sm-4">
-                    <h4>Performance Options Columns</h4>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poGrantNumber" id="poGrantNumber" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantNumber" />
-                            <label class="control-label" for="poGrantNumber">Option No.</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poAction" id="poAction" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()"  ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poAction" />
-                            <label class="control-label" for="poAction">Action</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poGrantType" id="poGrantType" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantType" />
-                            <label class="control-label" for="poGrantType">Grant Type</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poGrantDate" id="poGrantDate" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantDate" />
-                            <label class="control-label" for="poGrantDate">Grant Date</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poSharesGranted" id="poSharesGranted" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poSharesGranted" />
-                            <label class="control-label" for="poSharesGranted">Shares Granted</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poUnvestedOutstanding" id="poUnvestedOutstanding" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poUnvestedOutstanding" />
-                            <label class="control-label" for="poUnvestedOutstanding">Unvested/Outstanding</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poExcercised" id="poExcercised" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poExcercised" />
-                            <label class="control-label" for="poExcercised">Exercised</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poExcercisable" id="poExcercisable" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poExcercisable" />
-                            <label class="control-label" for="poExcercisable">Exercisable</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poGrantPrice" id="poGrantPrice" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantPrice" />
-                            <label class="control-label" for="poGrantPrice">Grant Price</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poNetShares" id="poNetShares" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poNetShares" />
-                            <label class="control-label" for="poNetShares">Net Shares</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poNetShareValues" id="poNetShareValues" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poNetShareValues" />
-                            <label class="control-label" for="poNetShareValues">Net Shares Value</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poSharesWithheldForTaxes" id="poSharesWithheldForTaxes" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poSharesWithheldForTaxes" />
-                            <label class="control-label" for="poSharesWithheldForTaxes">Shares Withheld For Taxes</label>
-                        </div>
-                    </div>
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="poEarnableShares" id="poEarnableShares" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poEarnableShares" />
-                            <label class="control-label" for="poEarnableShares">Earnable Shares</label>
-                        </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeId" id="safeId" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfId" />
+                        <label class="control-label" for="safeId">SAFE ID</label>
                     </div>
                 </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeIssueDate" id="safeIssueDate" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfIssueDate" />
+                        <label class="control-label" for="safeIssueDate">Issue Date</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safePrincipal" id="safePrincipal" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfPrincipal" />
+                        <label class="control-label" for="safePrincipal">Principal Invested</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeConversionPrice" id="safeConversionPrice" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConversionPrice" />
+                        <label class="control-label" for="safeConversionPrice">Estimated Conversion Price</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeDiscount" id="safeDiscount" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfDiscount" />
+                        <label class="control-label" for="safeDiscount">Discount</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeDiscountPrice" id="safeDiscountPrice" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfDiscountPrice" />
+                        <label class="control-label" for="safeDiscountPrice">Estimated Discount Price</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeConversionShares" id="safeConversionShares" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfEstimatedConversionShares" />
+                        <label class="control-label" for="safeConversionShares">Estimated Conversion Shares</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeConversionSecurity" id="safeConversionSecurity" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConversionSecurity" />
+                        <label class="control-label" for="safeConversionSecurity">Conversion Security</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeConverted" id="safeConverted" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConverted" />
+                        <label class="control-label" for="safeConverted">Converted</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeConversionDate" id="safeConversionDate" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfConversionDate" />
+                        <label class="control-label" for="safeConversionDate">Conversion Date</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="safeTotal" id="safeTotal" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.sfTotal" />
+                        <label class="control-label" for="safeTotal">Total</label>
+                    </div>
+                </div>
+            </div>
+
+                <!-- Performance Option -->
+            <div class="col-sm-4">
+                <h4>Performance Option Columns</h4>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poAction" id="poAction" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poAction" />
+                        <label class="control-label" for="poAction">Action</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poGrantNumber" id="poGrantNumber" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantNumber" />
+                        <label class="control-label" for="poGrantNumber">Grant Number</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poGrantDate" id="poGrantDate" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantDate" />
+                        <label class="control-label" for="poGrantDate">Grant Date</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poGrantExpiration" id="poGrantExpiration" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantExpiration" />
+                        <label class="control-label" for="poGrantExpiration">Grant Expiration</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poGrantType" id="poGrantType" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantType" />
+                        <label class="control-label" for="poGrantType">Grant Type</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poGrantPrice" id="poGrantPrice" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGrantPrice" />
+                        <label class="control-label" for="poGrantPrice">Grant Price</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poPlan" id="poPlan" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poPlan" />
+                        <label class="control-label" for="poPlan">Grant Price</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poGranted" id="poGranted" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poGranted" />
+                        <label class="control-label" for="poGranted">Granted</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poEarnableShares" id="poEarnableShares" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poEarnableShares" />
+                        <label class="control-label" for="poEarnableShares">Earnable Shares</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poVestedExercisable" id="poVestedExercisable" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poVestedExercisable" />
+                        <label class="control-label" for="poVestedExercisable">Vested/Exercisable</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poExcercised" id="poExcercised" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poExcercised" />
+                        <label class="control-label" for="poExcercised">Exercised</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poExcercisePending" id="poExcercisePending" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poExcercisePending" />
+                        <label class="control-label" for="poExcercisePending">Exercise Pending</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poCancelled" id="poCancelled" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poCancelled" />
+                        <label class="control-label" for="poCancelled">Cancelled</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poExcercisable" id="poExcercisable" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poExcercisable" />
+                        <label class="control-label" for="poExcercisable">Exercisable</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poUnvested" id="poUnvested" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poUnvested" />
+                        <label class="control-label" for="poUnvested">Unvested</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poCurrentMarketPrice" id="poCurrentMarketPrice" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poCurrentMarketPrice" />
+                        <label class="control-label" for="poCurrentMarketPrice">Current Market Price</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poVestedValue" id="poVestedValue" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poVestedValue" />
+                        <label class="control-label" for="poVestedValue">Vested Value</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poUnvestedValue" id="poUnvestedValue" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poUnvestedValue" />
+                        <label class="control-label" for="poUnvestedValue">Unvested Value</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poExercisableValue" id="poExercisableValue" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poExercisableValue" />
+                        <label class="control-label" for="poExercisableValue">Exercisable Value</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poNetShares" id="poNetShares" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poNetShares" />
+                        <label class="control-label" for="poNetShares">Net Shares</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poNetSharesValue" id="poNetSharesValue" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poNetSharesValue" />
+                        <label class="control-label" for="poNetSharesValue">Net Shares Value</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poSharesWithheldForTaxes" id="poSharesWithheldForTaxes" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poSharesWithheldForTaxes" />
+                        <label class="control-label" for="poSharesWithheldForTaxes">Shares Withheld For Taxes</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poTotal" id="poTotal" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poTotal" />
+                        <label class="control-label" for="poTotal">Total</label>
+                    </div>
+                </div>
+            </div>
             </div>
             <div class="row">
                 <!-- Cash Dividends -->

@@ -258,8 +258,8 @@ namespace EM.Entities.Repositories
                         PANetShares = string.Equals(raw.PPT_PC_PANETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PANetShareValues = string.Equals(raw.PPT_PC_PANETSHAREVALUES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PASharesWithheldForTaxes = string.Equals(raw.PPT_PC_PASHARESWTHELDFTAXES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        PONetShares = string.Equals(raw.PPT_PC_PONETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        PONetShareValues = string.Equals(raw.PPT_PC_PONETSHAREVALUES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PONetShares = string.Equals(raw.PPT_PC_PO_NETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PONetSharesValue = string.Equals(raw.PPT_PC_PO_NETSHARESVALUE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                         RAAction = string.Equals(raw.PPT_PC_RA_ACTION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RAGrantNumber = string.Equals(raw.PPT_PC_RA_GRANTNUM ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2320,20 +2320,31 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SF_CONVERSIONDATE = pc.SFConversionDate ? "Y" : "N";
             entity.PPT_PC_SF_TOTAL = pc.SFTotal ? "Y" : "N";
 
-            // performance options
-            entity.PPT_PC_POGRANTNUM = pc.POGrantNumber ? "Y" : "N";
-            entity.PPT_PC_POACTION = pc.POAction ? "Y" : "N";
-            entity.PPT_PC_POGRANTTYPE = pc.POGrantType ? "Y" : "N";
-            entity.PPT_PC_POGRANTDATE = pc.POGrantDate ? "Y" : "N";
-            entity.PPT_PC_POSHARESGRANTED = pc.POSharesGranted ? "Y" : "N";
-            entity.PPT_PC_POUNVESTEDOUTSTANDING = pc.POUnvestedOutstanding ? "Y" : "N";
-            entity.PPT_PC_POEXCERCISED = pc.POExcercised ? "Y" : "N";
-            entity.PPT_PC_POEXCERCISABLE = pc.POExcercisable ? "Y" : "N";
-            entity.PPT_PC_POGRANTPRICE = pc.POGrantPrice ? "Y" : "N";
-            entity.PPT_PC_PONETSHARES = pc.PONetShares ? "Y" : "N";
-            entity.PPT_PC_PONETSHAREVALUES = pc.PONetShareValues ? "Y" : "N";
-            entity.PPT_PC_POSHARESWTHELDFTAXES = pc.POSharesWithheldForTaxes ? "Y" : "N";
-            entity.PPT_PC_POEARNABLESHARES = pc.POEarnableShares ? "Y" : "N";
+            // performance option
+            entity.PPT_PC_PO_ACTION = pc.POAction ? "Y" : "N";
+            entity.PPT_PC_PO_GRANTNUMBER = pc.POGrantNumber ? "Y" : "N";
+            entity.PPT_PC_PO_GRANTDATE = pc.POGrantDate ? "Y" : "N";
+            entity.PPT_PC_PO_GRANTEXPIRATION = pc.POGrantExpiration ? "Y" : "N";
+            entity.PPT_PC_PO_GRANTTYPE = pc.POGrantType ? "Y" : "N";
+            entity.PPT_PC_PO_GRANTPRICE = pc.POGrantPrice ? "Y" : "N";
+            entity.PPT_PC_PO_PLAN = pc.POPlan ? "Y" : "N";
+            entity.PPT_PC_PO_GRANTED = pc.POGranted ? "Y" : "N";
+            entity.PPT_PC_PO_EARNABLESHARES = pc.POEarnableShares ? "Y" : "N";
+            entity.PPT_PC_PO_VESTED = pc.POVestedExercisable ? "Y" : "N";
+            entity.PPT_PC_PO_EXCERCISED = pc.POExcercised ? "Y" : "N";
+            entity.PPT_PC_PO_EXCERCISEPENDING = pc.POExcercisePending ? "Y" : "N";
+            entity.PPT_PC_PO_CANCELLED = pc.POCancelled ? "Y" : "N";
+            entity.PPT_PC_PO_EXCERCISABLE = pc.POExcercisable ? "Y" : "N";
+            entity.PPT_PC_PO_UNVESTED = pc.POUnvested ? "Y" : "N";
+            entity.PPT_PC_PO_CURMKPRICE = pc.POCurrentMarketPrice ? "Y" : "N";
+            entity.PPT_PC_PO_VESTEDVALUE = pc.POVestedValue ? "Y" : "N";
+            entity.PPT_PC_PO_UNVESTEDVALUE = pc.POUnvestedValue ? "Y" : "N";
+            entity.PPT_PC_PO_EXCERCISABLEVALUE = pc.POExercisableValue ? "Y" : "N";
+            entity.PPT_PC_PO_NETSHARES = pc.PONetShares ? "Y" : "N";
+            entity.PPT_PC_PO_NETSHARESVALUE = pc.PONetSharesValue ? "Y" : "N";
+            entity.PPT_PC_PO_SHARESWTHELDFTAXES = pc.POSharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PC_PO_TOTAL = pc.POTotal ? "Y" : "N";
+
             // cash dividends
             entity.PPT_PC_DIDIVID = pc.DIDivId ? "Y" : "N";
             entity.PPT_PC_DITRANSACTIONID = pc.DITransactionId ? "Y" : "N";
@@ -2676,20 +2687,31 @@ namespace EM.Entities.Repositories
                 SFConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
 
-                // Performance Options
-                POGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POSharesGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POSHARESGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POUnvestedOutstanding = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POUNVESTEDOUTSTANDING, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POExcercised = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POExcercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PONetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PONetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PONETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POSHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                // Performance Option
+                POAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_ACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTNUMBER, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantExpiration = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTEXPIRATION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_PLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POVestedExercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExcercised = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExcercisePending = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISEPENDING, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POCancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_CANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExcercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POCurrentMarketPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_CURMKPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_VESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_UNVESTEDVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExercisableValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISABLEVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PONetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_NETSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PONetSharesValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_NETSHARESVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POTotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+
                 // Holdings
                 HDAcquiredDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDACQUIREDDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDSource = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDSOURCE, "Y", StringComparison.InvariantCultureIgnoreCase),
