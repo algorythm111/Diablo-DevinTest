@@ -7,6 +7,6 @@ namespace EM.Services.Models
 {
     public class CurrencyRatesDTO
     {
-        public IEnumerable<CurrencyRate> data { get; set; }
+        public IEnumerable<CurrencyRate> Data { get; set; }
     }
 }
