@@ -561,7 +561,6 @@
     <Content Include="app.config">
       <SubType>Designer</SubType>
     </Content>
-    <Content Include=".editorconfig" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
