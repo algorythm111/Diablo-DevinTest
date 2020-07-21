@@ -231,10 +231,10 @@
             }
 
             const scheduleDate = this.transactionSvc.piuRepurchaseEvent.scheduledDate;
-            if (repurchaseDate > scheduleDate) {
+            if (repurchaseDate < scheduleDate) {
                 alert = {
                     type: 'danger',
-                    message: `Repurchase date cannot be after scheduled date. See the field indicated below.`
+                    message: `Repurchase date cannot be before scheduled date. See the field indicated below.`
                 };
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
