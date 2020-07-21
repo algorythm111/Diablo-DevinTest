@@ -77,8 +77,8 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PANETSHARES { get; set; }
         public string PPT_PC_PANETSHAREVALUES { get; set; }
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
-        public string PPT_PC_PONETSHARES { get; set; }
-        public string PPT_PC_PONETSHAREVALUES { get; set; }
+        public string PPT_PC_PO_NETSHARES { get; set; }
+        public string PPT_PC_PO_NETSHARESVALUE { get; set; }
 
         public string PPT_PC_RA_ACTION { get; set; }
         public string PPT_PC_RA_GRANTNUM { get; set; }

@@ -26,7 +26,11 @@ namespace EM.BusinessLogic.Documents.Envelopes
 
         // Properties for relating an envelope recipient back to 
         // the source for the recipient
-        public int? PackageRecipientId { get; set; }
+        // This property is internal so that Entities layer cannot set it and we can keep
+        // som separation of concern between envelope and package recipients. This is because 
+        // it should not be read from database and used. Only keeping column in case 
+        // AC changes and we need to relate back to package recipient.        
+        public int? PackageRecipientId { get; internal set; }
         public RecipientLinkType? RecipientLinkType { get; set; }
         public int? EntityId { get; set; }
     }

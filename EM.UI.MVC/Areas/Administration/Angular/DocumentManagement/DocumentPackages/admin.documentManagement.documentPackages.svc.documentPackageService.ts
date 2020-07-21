@@ -39,6 +39,14 @@
                 return promise;
             }
 
+            getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]> {
+                let promise = this.gateway.getLinkedGrantPackageCodeSummaries(id, pageSize, page, filter, sort);
+                promise.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                }));
+                return promise;
+            }
+
             getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
                 let promise = this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort);
                 promise.then(r => r.data.forEach(d => {
@@ -79,6 +87,10 @@
 
             releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gateway.releaseGrantEnvelopes(packageId, grants);
+            }
+
+            releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gateway.releaseGrantPackageCodeEnvelopes(packageId, grants);
             }
 
             private setAdditionalFields(packageDto: IPackageDto) {
