@@ -1281,6 +1281,22 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets PIU Repurchase events for a given award
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs/{id}/piuRepurchaseEvent")]
+        [ResponseType(typeof(MetaData<List<int>>))]
+        public HttpResponseMessage GetPiuRepurchaseEvents(int id)
+        {
+
+        }
+
+
+        /// <summary>
         /// Updates an existing RSU restricted award. Partial updates are unsupported.
         /// </summary>
         /// <param name="id"></param>

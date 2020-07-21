@@ -248,6 +248,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.piuRepurchaseEventDetails.html" />
@@ -373,7 +374,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.profile.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.securityTransactions.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.taxableEvents.ts" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.transactions.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.transactions.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.viewGrantPackage.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.dir.listpage.js" />

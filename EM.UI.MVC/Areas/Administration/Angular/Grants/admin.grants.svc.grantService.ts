@@ -306,6 +306,7 @@
                     dataPromises.taxableEvents = grantGateway.getTaxableEvents(vm.grantId);
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
+                    dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
 
                 } else if (vm.isAward) {
 
@@ -313,6 +314,7 @@
                     dataPromises.taxableEvents = grantGateway.getTaxableEvents(vm.grantId);
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
+                    dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
 
                 } else if (vm.isPerformanceOption) {
 

@@ -128,6 +128,11 @@
             return dividendEquivalentsPromise;
         }
 
+        vm.getPiuRepurchaseEvents = function(awardId) {
+            var piuRepurchaseEventsResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases', { grantId: awardId });
+            return piuRepurchaseEventsResource.query().$promise;
+        }
+
         vm.getExercises = function (awardId) {
             var exercisesResource = gatewaySvc.createResourceWithParams('/em/api/award/options/:id/exercises', { id: awardId });
             var exercisesPromise = exercisesResource.query().$promise;

@@ -207,6 +207,18 @@
 
                         </div>
                     </uib-accordion-group>
+
+                    <uib-accordion-group class="card card-default" is-open="ctrl.piuRepurchaseSection.open" ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                        <uib-accordion-heading>
+                            <span class="card-heading no-border">Repurchase Events</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.piuRepurchaseSection.open, 'glyphicon-chevron-right': !ctrl.piuRepurchaseSection.open}"></i>
+                        </uib-accordion-heading>
+                        <div class="card-body" ng-controller="adminGrantsPiuRepurchaseEvents as ctrl">
+                            <treasure-overlay-spinner active="!ctrl.isInitialized">
+                                
+                            </treasure-overlay-spinner>
+                        </div>
+                    </uib-accordion-group>
                 </div>
 
             </uib-accordion>

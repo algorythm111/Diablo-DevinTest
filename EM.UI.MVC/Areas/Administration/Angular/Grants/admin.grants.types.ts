@@ -7,6 +7,7 @@
         dividendEquivalents: Promise<any>;
         exercises: Promise<any>;
         isodds: Promise<any>;
+        piuRepurchaseEvents: Promise<unknown>;
     }
 
     export interface IVestingSchedule {
