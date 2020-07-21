@@ -495,9 +495,32 @@
                 this.piuRepurchaseEvent.repurchaseDate = new Date(this.piuRepurchaseEvent.repurchaseDate);
                 this.piuRepurchaseEvent.processedEventDate = new Date(this.piuRepurchaseEvent.processedEventDate);
                 this.piuRepurchaseEvent.scheduledDate = new Date(this.piuRepurchaseEvent.scheduledDate);
-                this.piuRepurchaseEvent.restrictedAward.grantDate = new Date(this.piuRepurchaseEvent.restrictedAward.grantDate);
+                
+
+                const grantDetailsPromise = this.isPerformancePiu
+                    ? this.getRSAward(result.awardId)
+                    : this.getPerfAward(result.awardId);
+
+                const eqHolderPromise = this.getEquityholderDetails(result.equityholderId);
+
+                const promises = [grantDetailsPromise, eqHolderPromise];
+
+                $q.all(promises).then(results => {
+                    this.piuRepurchaseEvent.restrictedAward = results[0];
+                    this.piuRepurchaseEvent.equityHolder = results[1];
+
+                    this.piuRepurchaseEvent.restrictedAward.grantDate = new Date(this.piuRepurchaseEvent.restrictedAward.grantDate);
+
+                    if (this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.status === "Terminated" &&
+                        this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf) {
+                        this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf =
+                            new Date(this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf);
+                    } else {
+                        this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf = null;
+                    }
+                }).finally(() => this.isInitialized.initialized = true);
+
             });
-            piuRepurchasePromise.finally(() => this.isInitialized.initialized = true);
     };
 
         vm.initializeRSEventDetail = function () {
