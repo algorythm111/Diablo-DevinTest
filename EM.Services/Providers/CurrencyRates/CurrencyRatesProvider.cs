@@ -24,6 +24,7 @@ namespace EM.Services.Providers.CurrencyRates
     /// </summary>
     public class CurrencyRatesProvider : ICurrencyRatesProvider
     {
+        public string BaseCurrencyCode { get; protected set; } = "USD";
 
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private static HttpClient httpClient = new HttpClient(new HttpClientHandler() { MaxConnectionsPerServer = 5 });
@@ -31,7 +32,6 @@ namespace EM.Services.Providers.CurrencyRates
         private string CurrencyProvider = string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider"))
                 ? ProviderType.XIgnite.ToString()
                 : ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider");
-        private string BaseCurrencyCode = "USD";
         private string CurrencyRateServiceUrl = ConfigurationManager.AppSettings.Get("CurrencyRateServiceUrl");
         private IEnumerable<Currency> AvailableCurrencies { get; set; }
 

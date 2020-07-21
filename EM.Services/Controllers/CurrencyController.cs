@@ -44,8 +44,9 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(CurrencyRatesDTO))]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
         {
+            var baseCurrencyCode = _currencyRatesProvider.BaseCurrencyCode;
             var response = new List<CurrencyRate>();
-            var availableCurrencies = _currencyRatesProvider.GetAvailableCurrencies().Where(x => x.Symbol != "USD");
+            var availableCurrencies = _currencyRatesProvider.GetAvailableCurrencies().Where(x => x.Symbol != baseCurrencyCode);
             foreach(var availableCurrency in availableCurrencies)
             {
                 var res = await _currencyRatesProvider.GetCurrencyRateByDateRange(availableCurrency, dateFrom, dateTo);

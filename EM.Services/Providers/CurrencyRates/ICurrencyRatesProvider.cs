@@ -13,6 +13,10 @@ namespace EM.Services.Providers.CurrencyRates
     public interface ICurrencyRatesProvider
     {
         /// <summary>
+        /// Base Currency. USD
+        /// </summary>
+        string BaseCurrencyCode { get; }
+        /// <summary>
         /// Allow retrieve available currencies from FX Rates service
         /// </summary>
         /// <returns></returns>
