@@ -12,6 +12,9 @@
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
+        deleteDocument: (id: number) => ng.IPromise<any>;
+        deleteRecipient: (id: number, deleteAll: boolean) => ng.IPromise<any>;
+        deleteLinks: (id: number[], deleteAll: boolean) => ng.IPromise<any>;
     }
 
     (function () {
@@ -78,6 +81,21 @@
 
             public getParticipantAddress(equityHolderId, asOfDate, addressType) {
                 var promise = this.docMgmtGatewaySvc.getParticipantAddress(equityHolderId, asOfDate, addressType);
+                return promise;
+            }
+
+            public deleteDocument(id: number) {
+                var promise = this.docMgmtGatewaySvc.deleteDocument(id);
+                return promise;
+            }
+
+            public deleteRecipient(id: number, deleteAll: boolean) {
+                var promise = this.docMgmtGatewaySvc.deleteRecipient(id, deleteAll);
+                return promise;
+            }
+
+            public deleteLinks(ids: number[],  deleteAll: boolean) {
+                var promise = this.docMgmtGatewaySvc.deleteLinks(ids, deleteAll)
                 return promise;
             }
         }

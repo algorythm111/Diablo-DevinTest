@@ -6,6 +6,7 @@ namespace EM.DTO.Transactions
 {
     public class PiuRepurchaseEventDTO
     {
+        public int Id { get; set; }
         public int EquityholderId { get; set; }
         public int AwardId { get; set; }
         public DateTime? RepurchaseDate { get; set; }

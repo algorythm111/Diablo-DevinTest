@@ -363,6 +363,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
+        public ISaveResult UpdatePiuRepurchaseEvent(PiuRepurchaseEvent piuRepurchaseEvent, int companyId, int userId)
+        {
+            throw new NotImplementedException();
+        }
+
         #endregion Long Shares
 
         #region private utility methods

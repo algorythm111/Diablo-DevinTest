@@ -95,6 +95,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PiuRepurchaseEvent> GetPiuRepurchaseEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         int GetPiuRepurchaseEventsCount(int companyId, Dictionary<string, List<string>> filters = null);
         PiuRepurchaseEvent GetPiuRepurchaseEvent(int companyId, int eventId);
+        ISaveResult UpdatePiuRepurchaseEvent(PiuRepurchaseEvent piuRepurchaseEvent, int companyId, int userId);
         List<PiuRepurchaseEvent> GetPiuRepurchaseEventsByAward(int companyId, int awardId);
     }
 }
