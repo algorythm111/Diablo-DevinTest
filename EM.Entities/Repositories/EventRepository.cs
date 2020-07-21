@@ -3377,13 +3377,11 @@ namespace EM.Entities.Repositories
                 join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE}
                     equals new {A = repurchase.RSAWARDID, B = repurchase.VESTDATE} into repurchaseJoin
                 from r in repurchaseJoin.DefaultIfEmpty()
-                join taxEvent in context.EMS_RS_TAXABLE_EVENTS.Where(a => !a.RSTAXEVENTTYPECODE.ToLower().Equals("83b")) on new
+                join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new
                     {A = (decimal?) award.RSAWARDID, B = segment.VESTDATE} equals new
                     {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
                 from t in taxEventJoin.DefaultIfEmpty()
-                join taxEvent83B in context.EMS_RS_TAXABLE_EVENTS.Where(a => a.RSTAXEVENTTYPECODE.ToLower().Equals("83b")) on new {A = (decimal?) award.RSAWARDID} equals new {A = taxEvent83B.RSAWARDID} into taxEventJoin83B
-                from t83B in taxEventJoin83B.DefaultIfEmpty()
-                where r == null && t == null && t83B == null && filteredAward.STATUS.Equals("A")
+                where r == null && t == null && filteredAward.STATUS.Equals("A")
                 select new
                 {
                     Id = (int) award.RSAWARDID,
