@@ -8,9 +8,9 @@ namespace EM.BusinessLogic.Transactions.Validation
         public PiuRepurchaseEventValidator()
         {
             RuleFor(x => x.RepurchaseDate).NotNull();
-            RuleFor(x => x.RepurchaseDate).LessThanOrEqualTo(DateTime.Today).WithMessage("Repurchase date should be same or before today's date.");
-            RuleFor(x => x.RepurchaseDate).LessThanOrEqualTo(x=>x.ScheduledDate).WithMessage("Repurchase date should be same or before scheduled date.");
-            RuleFor(x => x.RepurchasePrice).GreaterThanOrEqualTo(0).WithMessage("Repurchase price should be same or greater than 0");
+            RuleFor(x => x.RepurchaseDate).LessThanOrEqualTo(DateTime.Today).WithMessage("Repurchase date cannot be a future date.");
+            RuleFor(x => x.RepurchaseDate).LessThanOrEqualTo(x=>x.ScheduledDate).WithMessage("Repurchase date cannot be after scheduled date.");
+            RuleFor(x => x.RepurchasePrice).GreaterThanOrEqualTo(0).WithMessage("Repurchase price must be greater than or equal to 0.");
         }
     }
 }

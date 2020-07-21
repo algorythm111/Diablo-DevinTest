@@ -221,7 +221,7 @@
             if (repurchaseDate > todayDate) {
                 alert = {
                     type: 'danger',
-                    message: `Repurchase date should be same or before today's date. See the field indicated below.`
+                    message: `Repurchase date cannot be a future date. See the field indicated below.`
                 };
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
@@ -234,7 +234,7 @@
             if (repurchaseDate > scheduleDate) {
                 alert = {
                     type: 'danger',
-                    message: `Repurchase date should be same or before scheduled date. See the field indicated below.`
+                    message: `Repurchase date cannot be after scheduled date. See the field indicated below.`
                 };
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
@@ -258,7 +258,7 @@
             if (this.transactionSvc.piuRepurchaseEvent.repurchasePrice < 0) {
                 alert = {
                     type: 'danger',
-                    message: 'Repurchase price should be same or greater than 0. See the field indicated below.'
+                    message: 'Repurchase price must be greater than or equal to 0. See the field indicated below.'
                 }
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
