@@ -99,23 +99,31 @@
         public bool SFConversionDate { get; set; }
         public bool SFTotal { get; set; }
 
-        //Performance Options Columns
-        public bool POGrantNumber { get; set; }
+        //Performance Option Columns
         public bool POAction { get; set; }
-        public bool POGrantType { get; set; }
+        public bool POGrantNumber { get; set; }
         public bool POGrantDate { get; set; }
-        public bool POSharesGranted { get; set; }
-        public bool POUnvestedOutstanding { get; set; }
-        public bool POExcercised { get; set; }
-        public bool POExcercisable { get; set; }
+        public bool POGrantExpiration { get; set; }
+        public bool POGrantType { get; set; }
         public bool POGrantPrice { get; set; }
-        public bool PONetShares { get; set; }
-
-        public bool PONetShareValues { get; set; }
-
-        public bool POSharesWithheldForTaxes { get; set; }
+        public bool POPlan { get; set; }
+        public bool POGranted { get; set; }
         public bool POEarnableShares { get; set; }
-
+        public bool POVestedExercisable { get; set; }
+        public bool POExcercised { get; set; }
+        public bool POExcercisePending { get; set; }
+        public bool POCancelled { get; set; }
+        public bool POExcercisable { get; set; }
+        public bool POUnvested { get; set; }
+        public bool POCurrentMarketPrice { get; set; }
+        public bool POVestedValue { get; set; }
+        public bool POUnvestedValue { get; set; }
+        public bool POExercisableValue { get; set; }
+        public bool PONetShares { get; set; }
+        public bool PONetSharesValue { get; set; }
+        public bool POSharesWithheldForTaxes { get; set; }
+        public bool POTotal { get; set; }
+      
         //Cash Dividends Columns
         public bool DIDivId { get; set; }
         public bool DITransactionId { get; set; }

@@ -45,8 +45,8 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.8.0.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.8.0.6\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.8.0.9, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.8.0.9\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
@@ -198,7 +198,7 @@
     <Compile Include="Awards\PPIU.cs" />
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
     <Compile Include="Awards\ProfitInterest.cs" />
-    <Compile Include="Awards\Queries\AwardQuery.cs" />
+    <Compile Include="Awards\Queries\GrantQuery.cs" />
     <Compile Include="Awards\RestrictedAwardRepurchase.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
@@ -396,10 +396,14 @@
     <Compile Include="Documents\Queries\EquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\IDocumentPackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedGrantPackageCodeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedPlanRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
-    <Compile Include="Documents\Queries\PlanQuery.cs" />
+    <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
+    <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />
@@ -926,6 +930,7 @@
     <Compile Include="Transactions\SeedCapital\Validation\NewSeedCapitalPaymentsValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalIssuanceValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalPaymentValidator.cs" />
+    <Compile Include="Transactions\Validation\ProcessInterimAwardValidator.cs" />
     <Compile Include="Transactions\Validation\RepurchaseValidator.cs" />
     <Compile Include="Transactions\Validation\RestrictedStockEventValidator.cs" />
     <Compile Include="Transactions\Validation\SeedCapitalSecurityTransactionValidator.cs" />

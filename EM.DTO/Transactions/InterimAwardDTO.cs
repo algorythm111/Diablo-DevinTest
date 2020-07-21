@@ -33,5 +33,6 @@ namespace EM.DTO.Transactions
         public decimal? DeuSharesAwarded { get; set; }
         public DateTime? MarketPriceDate { get; set; }
         public DateTime? AsOfDate { get; set; }
+        public decimal? MarketPrice { get; set; }
     }
 }

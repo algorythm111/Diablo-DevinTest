@@ -29,6 +29,8 @@ namespace EM.BusinessLogic.Awards
         List<RestrictedAwardCancellation> Cancellations { get; set; }
         List<CancellationSegment> CombinedCancellations { get; }
         List<RestrictedAwardRepurchase> Repurchases { get; set; }
+        decimal SharesRepurchased { get; }
+
         decimal? OriginalSharesAwarded { get; set; }
         decimal UnvestedShares { get; }
         decimal GrantPrice { get; set; }

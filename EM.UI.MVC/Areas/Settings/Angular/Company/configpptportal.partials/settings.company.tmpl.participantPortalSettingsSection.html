@@ -143,17 +143,17 @@
                 </div>
             </div>
             <div class="form form-group">
-                <label class="control-label" for="exerciseAgreementType">Exercise Agreement Type</label>
-                <select name="name" ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.exerciseAgreementType" class="form-control input-sm" element-modifier="inputValModifier" 
-                        ng-disabled="headerCtrl.isNewAdvisorRole()" ng-required="true"
-                        ng-options="key as value for (key, value) in ctrl.companySvc.exerciseAgreementTypes" id="exerciseAgreementType"></select>
-            </div>
-            <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="applyMaxPerfFactorToEarnableShares" id="applyMaxPerfFactorToEarnableShares" element-modifier="inputValModifier"
                            ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.applyMaxPerfFactorToEarnableShares" />
                     <label class="control-label" for="applyMaxPerfFactorToEarnableShares">Apply Max Perf. Factor to Earnable Shares</label>
                 </div>
+            </div>
+            <div class="form form-group">
+                <label class="control-label" for="exerciseAgreementType">Exercise Agreement Type</label>
+                <select name="name" ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.exerciseAgreementType" class="form-control input-sm" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()" ng-required="true"
+                        ng-options="key as value for (key, value) in ctrl.companySvc.exerciseAgreementTypes" id="exerciseAgreementType"></select>
             </div>
             <div class="form form-group">
                 <label class="control-label" for="signatureAgreementTextForPrivateCompany">Signature Agreement Text for Private Company</label>

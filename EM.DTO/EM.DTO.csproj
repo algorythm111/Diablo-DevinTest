@@ -154,6 +154,8 @@
     <Compile Include="Documents\GrantDetailLinkDTO.cs" />
     <Compile Include="Documents\LinkDTO.cs" />
     <Compile Include="Documents\LinkedAwardDTO.cs" />
+    <Compile Include="Documents\LinkedGrantPackageCodeDTO.cs" />
+    <Compile Include="Documents\LinkedPlanDTO.cs" />
     <Compile Include="Documents\LinkedRecipientSummaryDTO.cs" />
     <Compile Include="Documents\LinkedEquityHolderDTO.cs" />
     <Compile Include="Documents\PackageBaseDTO.cs" />

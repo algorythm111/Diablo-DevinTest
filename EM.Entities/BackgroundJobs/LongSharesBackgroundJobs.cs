@@ -714,7 +714,8 @@ namespace EM.Entities.BackgroundJobs
                     var rsReleaseReq = new RSReleaseRequest
                     {
                         LotId = queuedEvent.LOTID.ToInt(),
-                        CoverAmount = queuedEvent.SALEAMOUNT
+                        Amount = queuedEvent.SALEAMOUNT,
+                        AmountType = queuedEvent.SALEAMOUNTUNITS
                     };
                     rsReleaseRequests.Add(rsReleaseReq);
 

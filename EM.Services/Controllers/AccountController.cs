@@ -913,6 +913,7 @@ namespace EM.Services.Controllers
             dto.BrokerPartner = Mapper.Map<BrokerPartnerDTO>(_companyRepo.GetBrokerPartnerByCompanyId(SessionVars.CompanyID));
             dto.CertentSupport = _userRepo.IsUserSA(SessionVars.UserID);
             dto.ShowPIU = _companyRepo.IsPIUEnabled(SessionVars.CompanyID);
+            dto.PreClearanceEnabled = _companyRepo.IsPreClearanceEnabled(SessionVars.CompanyID);
             dto.ForeignExchangeRateEnabled = _companyRepo.IsForeignExchangeRateEnable(SessionVars.CompanyID);
             dto.EnableStatisticalVolatality = _companyRepo.EnabledStatisticalVolatality(SessionVars.CompanyID);
             return Request.CreateResponse(HttpStatusCode.OK, dto);

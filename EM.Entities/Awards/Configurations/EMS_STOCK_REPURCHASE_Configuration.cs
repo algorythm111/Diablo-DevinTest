@@ -25,6 +25,12 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
 
+            Property(e => e.VESTDATE)
+                .IsRequired();
+
+            Property(e => e.REPURCHASEPRICE)
+                .HasPrecision(38, 0);
+
         }
     }
 }

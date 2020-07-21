@@ -234,8 +234,8 @@ namespace EM.Entities.Helpers
         {
             switch (code)
             {
-                case SaleAmountUnits.Dollars: return "Dollars";
-                case SaleAmountUnits.Shares: return "Shares";
+                case SaleAmountUnits.Dollars: return "DOLLARS";
+                case SaleAmountUnits.Shares: return "SHARES";
                 default:
                     throw new ArgumentException("Unsupported value for " + code);
             }

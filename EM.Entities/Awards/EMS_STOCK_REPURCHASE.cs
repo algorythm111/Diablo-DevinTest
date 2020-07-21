@@ -15,6 +15,9 @@ namespace EM.Entities.Awards
         public decimal? SHARESREPURCHASED { get; set; }
         public DateTime? LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
+
+        public DateTime? VESTDATE { get; set; }
+        public decimal? REPURCHASEPRICE { get; set; }
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
     }
 }
