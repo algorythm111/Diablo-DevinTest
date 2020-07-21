@@ -17,45 +17,13 @@ using log4net;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace EM.Services.Providers
+namespace EM.Services.Providers.CurrencyRates
 {
     /// <summary>
     /// Class that uses for getting currency Foreign Exchange Rates
     /// </summary>
     public class CurrencyRatesProvider : ICurrencyRatesProvider
     {
-        private class CurrencyRateResponseData
-        {
-            public DateTime CreateDate { get; set; }
-            public DateTime AsOfDate { get; set; }
-            public decimal OpenRate { get; set; }
-            public decimal HighRate { get; set; }
-            public decimal LowRate { get; set; }
-            public decimal CloseRate { get; set; }
-            public decimal AverageRate { get; set; }
-            public DateTime? StartDate { get; set; }
-            public DateTime? EndDate { get; set; }
-        }
-        private class CurrencyRateByDateRangeResponse
-        {
-
-            public CurrencyRateResponseData[] Data { get; set; }
-            public string Currency { get; set; }
-            public string TargetCurrency { get; set; }
-            public string Provider { get; set; }
-        }
-        private class CurrencyRateByDateRangeRequest
-        {
-            public string startDate;
-            public string endDate;
-            public string currency;
-            public string targetCurrency;
-            public string provider;
-        }
-        private class CurrencyRatesResponseError
-        {
-            public IEnumerable<string> Errors { get; set; }
-        }
 
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private static HttpClient httpClient = new HttpClient(new HttpClientHandler() { MaxConnectionsPerServer = 5 });
@@ -179,11 +147,11 @@ namespace EM.Services.Providers
             }
             var request = new CurrencyRateByDateRangeRequest()
             {
-                currency = BaseCurrencyCode,
-                startDate = startDate.ToString("yyyy-MM-ddTHH:mm:ssZ"),
-                endDate = endDate.ToString("yyyy-MM-ddTHH:mm:ssZ"),
-                targetCurrency = currency.Symbol,
-                provider = CurrencyProvider
+                Currency = BaseCurrencyCode,
+                StartDate = startDate.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                EndDate = endDate.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                TargetCurrency = currency.Symbol,
+                Provider = CurrencyProvider
             };
             return request;
         }

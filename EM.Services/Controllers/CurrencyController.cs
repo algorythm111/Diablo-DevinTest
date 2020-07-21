@@ -9,6 +9,7 @@ using System.Net.Http;
 using System.Web.Http.Description;
 using EM.Services.Attributes;
 using EM.Services.Models;
+using EM.Services.Providers.CurrencyRates;
 
 namespace EM.Services.Controllers
 {
@@ -28,6 +29,7 @@ namespace EM.Services.Controllers
         {
             _currencyRatesProvider = currencyRatesProvider;
         }
+
         /// <summary>
         /// Get Currency Rate By Date Range
         /// </summary>
