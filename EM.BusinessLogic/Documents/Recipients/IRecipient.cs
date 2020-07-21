@@ -16,5 +16,6 @@ namespace EM.BusinessLogic.Documents.Recipients
         RecipientRole Role { get; set; }
 
         decimal AddNew(IDocumentManagementService documentManagementService, decimal packageId, decimal userId);
+        decimal Update(IDocumentManagementService documentManagementService, decimal packageId, decimal userId);
     }
 }

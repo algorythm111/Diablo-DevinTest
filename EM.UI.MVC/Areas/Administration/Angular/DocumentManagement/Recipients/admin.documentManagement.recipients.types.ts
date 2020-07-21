@@ -24,7 +24,7 @@
         grant?: admin.grants.IGrant,
         grantPackageCode?: settings.utilities.lookups.services.ILookupValueDto,
         entityId: number,
-        Id?: number,
+        id?: number,
         type: recipients.RecipientLinkType
     }
 
