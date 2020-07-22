@@ -504,13 +504,13 @@
                     columndefs: [
                         { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedPlanSummaryDto>("envelopeCode"), visible: true, type: "numberStr" },
                         { displayName: "PLAN ID", field: nameof<documentPackages.ILinkedPlanSummaryDto>("sequenceNumber"), visible: true },
+                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedPlanSummaryDto>("planName"), visible: true },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedPlanSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedPlanSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedPlanSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                         { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
-                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedPlanSummaryDto>("planName"), visible: true },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
