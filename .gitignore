@@ -246,3 +246,4 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js

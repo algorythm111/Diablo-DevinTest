@@ -422,9 +422,10 @@ namespace EM.Services.Controllers
         /// <param name="ids"></param>
         /// <param name="removeAll"></param>
         /// <returns></returns>
-        [HttpDelete]
+        [HttpPost]
         [Route("packages/link")]
-        public HttpResponseMessage DeleteLink(string ids, bool removeAll)
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteLink(bool removeAll, [FromBody]string ids)
         {
             List<int> idsList = ids.Split(',').ToList().ConvertAll(new Converter<string, int>( x => { return x.ToInt(); } ));
             ISaveResult saveResult = _documentManagementService.DeleteLinks(idsList, removeAll, this.SessionVars.CompanyID);
