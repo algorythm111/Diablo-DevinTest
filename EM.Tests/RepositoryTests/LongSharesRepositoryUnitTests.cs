@@ -114,6 +114,14 @@ namespace EM.Tests.RepositoryTests
             // Assert
             Assert.NotNull(result);
             Assert.Equal(expectSuccess, result.Successful);
+            if (expectSuccess)
+            {
+                orderRepository.Received()
+                    .CreateOrder(webserviceHost, Arg.Any<decimal>(), Convert.ToDecimal(numberOfSharesToSell),
+                        limitPrice, orderActionType, Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(),
+                        advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
+                        Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>());
+            }
             if (expectCheckBalanceToBeCalled)
             {
                 longSharesRepository.Received().CheckAccountSharesBalance(companyId, accountNumber,
