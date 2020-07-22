@@ -22,7 +22,6 @@ using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Microsoft.AspNet.Identity;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -37,7 +36,6 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Web;
 using Z.EntityFramework.Plus;
@@ -2277,49 +2275,6 @@ namespace EM.Entities.Repositories
             return entity;
         }
 
-        private IQueryable<PackageEnvelopeRecipientLink<T>> GetPackageEnvelopeRecipients<T>(int companyId,
-            int packageId,
-            Expression<Func<T, int>> keySelector)
-            where T : DOCUMENT_PKG_RCPT_LINK
-        {
-            // General sub queries
-            IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y");
-
-            IQueryable<T> packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
-                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
-                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
-                .OfType<T>();
-
-            IQueryable<PackageEnvelopeRecipientLink<T>> nonVoidedLinks = packageRecpientLinks
-                .LeftJoin(packageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
-                    prl => keySelector.Invoke(prl),
-                    perl => perl.ENTITYLINKID,
-                    (prl, perl) => new PackageEnvelopeRecipientLink<T>()
-                    {
-                        DOCUMENT_PKG_RCPT_LINK = prl,
-                        DOCUMENT_ENVELOPE_RCPT_LINK = perl,
-                        EntityId = keySelector.Invoke(prl)
-                    });
-
-            IQueryable<PackageEnvelopeRecipientLink<T>> voidedLinks = packageEnvelopeRecipientLinks
-                .Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided)
-                .LeftJoin(packageRecpientLinks,
-                    perl => perl.ENTITYLINKID,
-                    prl => keySelector.Invoke(prl),
-                    (perl, prl) => new PackageEnvelopeRecipientLink<T>()
-                    {
-                        DOCUMENT_PKG_RCPT_LINK = prl,
-                        DOCUMENT_ENVELOPE_RCPT_LINK = perl,
-                        EntityId = (int)perl.ENTITYLINKID
-                    });
-
-            return nonVoidedLinks.Union(voidedLinks);
-        }
-
         private IQueryable<EquityHolderDataContainer> GetEquityHolderDataContainers(int companyId)
         {
             return from e in this.context.EMS_EQUITYHOLDERS.Where(eqh => eqh.COMPANYID == companyId)
@@ -2531,14 +2486,6 @@ namespace EM.Entities.Repositories
             public EMS_EQUITYHOLDER_LOOKUP_CATEG ExperienceGroup { get; set; }
             public EMS_EQUITYHOLDER_LOOKUP_CATEG SubsidiaryCode { get; set; }
             public COMPANY_CONTACT COMPANY_CONTACT { get; set; }
-        }
-
-        private class PackageEnvelopeRecipientLink<T>
-            where T : DOCUMENT_PKG_RCPT_LINK
-        {
-            public T DOCUMENT_PKG_RCPT_LINK { get; set; }
-            public DOCUMENT_ENVELOPE_RCPT_LINK DOCUMENT_ENVELOPE_RCPT_LINK { get; set; }
-            public int EntityId { get; set; }
         }
     }
 }
