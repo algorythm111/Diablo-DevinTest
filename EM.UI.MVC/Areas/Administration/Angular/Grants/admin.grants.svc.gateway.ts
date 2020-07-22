@@ -555,8 +555,8 @@
             return savePromise;
         }
 
-        vm.getRecordsForPiuRepurchase = (eventFilters, pageSize, pageNum, filters, sort) => {
-            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/awards', { eventFilters: eventFilters, page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+        vm.getRecordsForPiuRepurchase = (eventFilters) => {
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/awards', { eventFilters: eventFilters});
             const getPromise = apiResource.query().$promise;
             return getPromise;
         }
