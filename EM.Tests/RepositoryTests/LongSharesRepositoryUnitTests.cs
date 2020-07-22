@@ -14,6 +14,7 @@ using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
+using EM.DTO.Orders;
 using EM.Entities;
 using EM.Entities.Brokers;
 using EM.Entities.ESPP;
@@ -39,6 +40,89 @@ namespace EM.Tests.RepositoryTests
     {
         [Theory]
         [Trait("TestCategory", "UnitTest")]
+        [InlineData(1, 40, null, SaleOrderType.DAY, true, true)]
+        [InlineData(1, 30, 1.5, SaleOrderType.DAY, true, true)]
+        [InlineData(2, 60, null, SaleOrderType.MKT, true, true)]
+        [InlineData(3, 1, null, SaleOrderType.MKT, false, false)]
+        [InlineData(4, 5, null, SaleOrderType.MKT, false, false)]
+        public void CanCreateStandardLongShareSaleLotRecord(int lotId, int numberOfSharesToSell,
+           double? limitPriceAsDouble, SaleOrderType orderType, bool expectSuccess, bool expectCheckBalanceToBeCalled)
+        {
+            // Arrange
+            const string accountNumber = "this_is_a_test";
+            const decimal advisorId = 86420;
+            const int companyId = 12345;
+            const int brokerId = 67890;
+            const int equityHolderId = 1234;
+            const decimal orderId = 98765;
+            const int userId = 12345;
+            const string webserviceHost = "tcp://gopher.company.org:70";
+
+            ILotSaleSubmittedResult result = null;
+
+            var createOrderErrors = expectSuccess
+                ? Enumerable.Empty<string>()
+                : new[] { "this_is_a_create_order_error" };
+            var limitPrice = limitPriceAsDouble.HasValue ? Convert.ToDecimal(limitPriceAsDouble.Value) : (decimal?)null;
+            var orderActionType = new LongSharesEnumTranslator().TranslateSaleOrderTypeToOrderAction(orderType);
+            var rawLots = GetRawLotsForLongSharesSaleTransactionTesting(new[] { LotStatus.Active });
+            var targetLot = rawLots.First(l => l.lotid == lotId);
+            var suid = Guid.NewGuid().ToString();
+            var saleRequest = new LotSaleRequestDto
+            {
+                limitPrice = limitPrice,
+                lotShareSales = new[] {
+                    new LotSaleRequest { lotId = lotId, numOfShares = numberOfSharesToSell }
+                },
+                orderType = orderType
+            };
+
+            var brokerRepository = Substitute.For<IBrokerRepository>();
+            var oracleDbContext = Substitute.For<IOracleContext>();
+            var orderRepository = Substitute.For<IOrderRepository>();
+            var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
+                null, brokerRepository);
+
+            brokerRepository.GetBrokerId(companyId).Returns(brokerId);
+            brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
+                .Returns(new EquityHolderAccountAndAdvisorId
+                {
+                    AccountNumber = accountNumber,
+                    AdvisorId = advisorId
+                });
+
+            longSharesRepository.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
+            longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
+                Arg.Any<LotStatus[]>(), true)
+                .Returns(rawLots);
+             longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), numberOfSharesToSell)
+                .Returns(true);
+
+            oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
+                Enumerable.Empty<EMS_COMPANY_BROKER>().ToList());
+
+            orderRepository.CreateOrder(webserviceHost, Arg.Any<decimal>(), Convert.ToDecimal(numberOfSharesToSell),
+                limitPrice, orderActionType, Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(),
+                advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
+                Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
+                .Returns((orderId, createOrderErrors));
+
+            // Act
+            result = longSharesRepository.SubmitLotSale(saleRequest, suid, companyId, equityHolderId,
+                userId, webserviceHost, false);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(expectSuccess, result.Successful);
+            if (expectCheckBalanceToBeCalled)
+            {
+                longSharesRepository.Received().CheckAccountSharesBalance(companyId, accountNumber,
+                    Arg.Any<string>(), numberOfSharesToSell);
+            }
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(1, 40, 12.56, true)]
         [InlineData(2, 50, 123.45, true)]
         [InlineData(3, 10, 0.23, false)]
@@ -54,7 +138,7 @@ namespace EM.Tests.RepositoryTests
             const int equityHolderId = 1234;
             const int userId = 12345;
 
-            var rawLots = GetRawLotsForNonFixSaleTransactionTesting();
+            var rawLots = GetRawLotsForLongSharesSaleTransactionTesting(new[] { LotStatus.Active });
             var targetLot = rawLots.First(l => l.lotid == lotId);
 
             ILotSaleSubmittedResult result = null;
@@ -83,10 +167,11 @@ namespace EM.Tests.RepositoryTests
             var saleRequest = new LotSaleRequestDto
             {
                 equityHolderId = equityHolderId,
-                lotShareSales = new[] {
+                lotShareSales = new[]
+                {
                     new LotSaleRequest { lotId = lotId, numOfShares = numberOfSharesToSell }
                 },
-                orderType = DTO.Orders.SaleOrderType.NA,
+                orderType = SaleOrderType.NA,
                 saleDateOverride = new DateTime(2020, 1, 1),
                 salePriceOverride = salePriceOverride
             };
@@ -2272,15 +2357,18 @@ namespace EM.Tests.RepositoryTests
             return uut;
         }
 
-        private static IList<LongSharesLot> GetRawLotsForNonFixSaleTransactionTesting()
+        private static IList<LongSharesLot> GetRawLotsForLongSharesSaleTransactionTesting(LotStatus[] includeStatusFilter = null)
         {
-            return new List<LongSharesLot>
+            var lots = new List<LongSharesLot>
             {
                 new LongSharesLot
                 {
                     availableshares = 100,
+                    lotdate = new DateTime(2019, 9, 15),
                     lotid = 1,
+                    numberofshares = 200,
                     sharesPending = 0,
+                    sourceevent = "OptionExercise",
                     status = "Active"
                 },
                 new LongSharesLot
@@ -2303,8 +2391,50 @@ namespace EM.Tests.RepositoryTests
                     lotid = 4,
                     sharesPending = 0,
                     status = "Active"
+                },
+                // LS Sale, LS Transfer Out, LS Transfer In Existing
+                new LongSharesLot
+                {
+                    availableshares = 100,
+                    costbasis = 12.34m,
+                    lotdate = new DateTime(2019, 10, 31),
+                    lotid = 5,
+                    numberofshares = 200,
+                    sourceevent = "OptionExercise",
+                    status = "Active"
+                },
+                // LS Transfer In New
+                new LongSharesLot
+                {
+                    availableshares = 500,
+                    costbasis = 123.45m,
+                    lotdate = new DateTime(2020, 1, 1),
+                    lotid = 6,
+                    numberofshares = 500,
+                    sourceevent = "TransferIntoPartnerAccount",
+                    status = "Active"
+                },
+                new LongSharesLot
+                {
+                    availableshares = 100,
+                    lotid = 7,
+                    sharesPending = 0,
+                    status = "Pending"
                 }
             };
+
+            if (includeStatusFilter == null)
+            {
+                return lots;
+            }
+            else
+            {
+                var translator = new LongSharesEnumTranslator();
+                return lots.Where(l => includeStatusFilter
+                        .Any(s => l.status.Equals(translator.TranslateLotStatus(s),
+                            StringComparison.OrdinalIgnoreCase)))
+                        .ToList();
+            }
         }
     }
 }

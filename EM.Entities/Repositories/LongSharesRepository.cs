@@ -2496,7 +2496,7 @@ namespace EM.Entities.Repositories
         /// <param name="tickerSymbol"></param>
         /// <param name="totalRequestedShares">The total number of shares that the participant wants to sell.</param>
         /// <returns><c>true</c> if the account has enough shares to cover the sale request; otherwise <c>false</c>.</returns>
-        private bool CheckAccountSharesBalance(int companyId, string accountNumber, string tickerSymbol,
+        public virtual bool CheckAccountSharesBalance(int companyId, string accountNumber, string tickerSymbol,
             decimal totalRequestedShares)
         {
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
