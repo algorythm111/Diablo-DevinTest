@@ -1087,28 +1087,16 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("piurepurchases/awards")]
-        [ResponseType(typeof(MetaData<List<InterimAwardDTO>>))]
-        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "{\"sortColumn\":\"awardNumber\",\"sortDescending\":true}")
+        [ResponseType(typeof(ProcessInterimAwardDTO))]
+        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters)
         {
-            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
-            // validate paging inputs
-            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
-            if (page < 1) page = 1;
-            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
 
-
-            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
-                                      new Dictionary<string, List<string>>();
-
-            var eventFiltersDto = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
-            var eventFiltersBo = Mapper.Map<ProcessEventsFilters>(eventFiltersDto);
-
-            var totalCount = _eventRepository.CountAllPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, deserializedFilters);
-            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
-            var dto = Mapper.Map<List<InterimAwardDTO>>(processAwards);
-            var response = Request.CreateResponseMessage(dto, totalCount);
-            return response;
+            var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
+            var processAward = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, bo);
+            var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
+            return Request.CreateResponse(dto);
 
         }
 

@@ -1171,8 +1171,8 @@
             }
 
 
-            vm.getRecordsForPiuRepurchase = (eventFilters, pageSize, pageNum, filters, sort)  => {
-                const getPromise = grantGateway.getRecordsForPiuRepurchase(eventFilters, pageSize, pageNum, filters, sort);
+            vm.getRecordsForPiuRepurchase = (eventFilters) => {
+                const getPromise = grantGateway.getRecordsForPiuRepurchase(eventFilters);
                 return getPromise;
             }
 
