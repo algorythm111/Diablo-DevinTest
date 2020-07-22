@@ -325,7 +325,7 @@
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="paValueAtGrantPerShare" id="paValueAtGrantPerShare" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paValueAtGrantPerShare" />
-                            <label class="control-label" for="paValueAtGrantPerShare">Value at Grant per Share</label>
+                            <label class="control-label" for="paValueAtGrantPerShare">Market Price at Grant</label>
                         </div>
                     </div>
                     <div class="form form-group">
@@ -340,6 +340,13 @@
                             <input type="checkbox" name="paGranted" id="paGranted" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paGranted" />
                             <label class="control-label" for="paGranted">Granted</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="paEarnableShares" id="paEarnableShares" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paEarnableShares" />
+                            <label class="control-label" for="paEarnableShares">Earnable Shares</label>
                         </div>
                     </div>
                     <div class="form form-group">

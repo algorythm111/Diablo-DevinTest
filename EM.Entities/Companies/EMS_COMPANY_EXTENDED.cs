@@ -402,6 +402,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAGRANTED { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PAEARNABLESHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PAVESTED { get; set; }
 
         [StringLength(1)]
