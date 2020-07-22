@@ -120,7 +120,7 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("envelopeCode"), visible: true, type: "number" },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("envelopeCode"), visible: true, type: "numberStr" },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("equityHolderCode"), visible: true },
                         {

@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Common;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
+using EM.Entities.Documents;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
@@ -273,7 +274,7 @@ namespace EM.Entities.Repositories
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
                     IsActive = cc.ISACTIVE,
-                    RecipientAuth = cc.RecipientAuthType
+                    RecipientAuth = cc.RecipientAuthType,
                 });
 
             // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to

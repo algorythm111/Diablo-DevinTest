@@ -10,11 +10,11 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class PackageRecipientQuery
     {
+        public int PackageRecipientId { get; set; }
         public RecipientRole RecipientRole { get; set; }
         public RecipientType RecipientType { get; set; }
         public RecipientAuth AuthType { get; set; }
         public int RecipientIndex { get; set; }
         public int SignOrder { get; set; }
-        public int PackageRecipientId { get; set; }
     }
 }
