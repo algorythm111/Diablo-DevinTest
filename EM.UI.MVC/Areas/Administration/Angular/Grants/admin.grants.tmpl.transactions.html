@@ -215,8 +215,22 @@
                         </uib-accordion-heading>
                         <div class="card-body" ng-controller="adminGrantsPiuRepurchaseEvents as ctrl">
                             <treasure-overlay-spinner active="!ctrl.isInitialized">
-                                
-                                <grant-list options="ctrl.gridOptions" onclickfunc="ctrl.showPiuRepurchaseDetail"></grant-list>
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteRepurchaseEvents()" ng-disabled="ctrl.selectedRepurchaseEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <grant-list options="ctrl.gridOptions"
+                                            onclickfunc="ctrl.showPiuRepurchaseDetail"
+                                            enablerowselection="true"
+                                            enableselectall="true"
+                                            selectionrowheaderwidth="80"
+                                            selectedrows="ctrl.selectedRepurchaseEvents">
+                                </grant-list>
                             </treasure-overlay-spinner>
                         </div>
                     </uib-accordion-group>

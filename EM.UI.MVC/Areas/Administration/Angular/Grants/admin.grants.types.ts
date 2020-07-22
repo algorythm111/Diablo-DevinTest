@@ -8,6 +8,7 @@
             // Catch-all property. Remove once this interface is fully implemented
             [prop: string]: any;
         };
+        formatShareNumber: () => string;
 
         // Catch-all property. Remove once this interface is fully implemented
         [prop: string]: any;
@@ -184,7 +185,8 @@
         equityHolderCode: string,
     }
 
-    interface IRestrictedAwardDto extends IGrant {
+    export interface IRestrictedAwardDto extends IGrant {
         // TODO: fill this in as needed
+        grantPrice: number;
     }
 }

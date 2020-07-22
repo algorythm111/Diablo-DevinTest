@@ -3,8 +3,8 @@
         "use strict";
 
         angular.module("admin.grants").controller("adminGrantsPiuRepurchaseEvents", [
-            "$scope", "$uibModal", "grantService", "uiAlertsService",
-            ($scope, $uibModal, grantService, uiAlertService) => new PiuRepurchaseController($scope, $uibModal, grantService, uiAlertService)
+            "$scope", "$uibModal", "$localStorage", "grantService", "uiAlertsService",
+            ($scope, $uibModal, $localStorage, grantService, uiAlertService) => new PiuRepurchaseController($scope, $uibModal, $localStorage, grantService, uiAlertService)
         ])
     })();
 
@@ -12,14 +12,20 @@
 
         isInitialized: boolean;
         gridOptions: uiGrid.IGridOptions;
+        selectedRepurchaseEvents: IPiuRepurchaseEventDTO[];
+        safeForReadOnly: boolean;
 
         constructor(
             private $scope: ng.IScope,
             private $uibModel: ng.ui.bootstrap.IModalService,
+            private $localStorage: { userProfileLocal: any },
             private grantService: IGrantService,
             private uiAlertService: IUiAlertsService) {
 
-            this.isInitialized = true;
+            this.isInitialized = false;
+            this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
+            this.selectedRepurchaseEvents = [];
+
             this.gridOptions = {
                 enableCellEdit: false,
                 enableColumnMenus: false,
@@ -43,6 +49,27 @@
                         cellFilter: "date: 'MM/dd/yyyy'",
                         cellClass: "grid-align-center",
                         minWidth: 150
+                    }, {
+                        field: nameof<IPiuRepurchaseEventDTO>("sharesRepurchased"),
+                        displayName: "Shares Repurchased",
+                        type: "number",
+                        cellFilter: this.grantService.formatShareNumber(),
+                        cellClass: "grid-align-number-right",
+                        minWidth: 100
+                    }, {
+                        field: `${nameof<IPiuRepurchaseEventDTO>("restrictedAward")}.${nameof<IRestrictedAwardDto>("grantPrice")}`,
+                        displayName: "Grant Price",
+                        type: "number",
+                        cellFilter: "customCurrency",
+                        cellClass: "grid-align-number-right",
+                        minWidth: 100
+                    }, {
+                        field: nameof<IPiuRepurchaseEventDTO>("repurchasePrice"),
+                        displayName: "Repurchase Price",
+                        type: "number",
+                        cellFilter: "customCurrency",
+                        cellClass: "grid-align-number-right",
+                        minWidth: 100
                     }
                 ]
             };
@@ -62,6 +89,10 @@
             if (this.grantService.grant.piuRepurchaseEvents) {
                 this.gridOptions.data = this.grantService.grant.piuRepurchaseEvents;
             }
+        }
+
+        deleteRepurchaseEvents = (): void => {
+            alert("deleting " + this.selectedRepurchaseEvents.length + " events");
         }
     }
 }
