@@ -746,7 +746,6 @@ namespace EM.Entities.Repositories
                 
             if (entity != null)
             {
-                entity.COMPANYCONTACTID = recipient.CompanyContactId;
                 entity.DOCUMENTPACKAGEID = packageId;
                 entity.RecipientAuth = recipient.Authentication;
                 entity.RecipientRole = recipient.Role;
