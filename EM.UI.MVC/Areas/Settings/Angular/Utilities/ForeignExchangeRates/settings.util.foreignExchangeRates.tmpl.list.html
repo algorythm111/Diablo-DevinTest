@@ -1,0 +1,20 @@
+<div ng-if="ctrl.foreignExchangeRateEnabled">
+  <div class="tabbedList">
+    <list-page name="{{ctrl.pageName}}"
+      columndefs="ctrl.columnDefs"
+      datapager="ctrl.dataPager"
+      excludeexport="true"
+      preventrowclick="true"
+      preventRowSelection="false"
+      spinnerstatus="ctrl.spinner">
+    </list-page>
+  </div>
+  <div style="margin-top: 96px;">
+    <p>
+      * This rates are used on the participant portal to allow participants to see their values in the currency of their choice.
+    </p>
+    <p>
+      ** All transactions must be conducted in US Dollars.
+    </p>
+  </div>
+</div>

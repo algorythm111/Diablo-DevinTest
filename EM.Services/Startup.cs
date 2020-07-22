@@ -30,6 +30,7 @@ using EM.Entities.Repositories.Validation;
 using EM.Identity;
 using EM.Services.Mappings;
 using EM.Services.Providers;
+using EM.Services.Providers.CurrencyRates;
 using EM.Services.Security;
 using EM.Services.Services;
 using EM.Utilities.Extensions;
@@ -399,6 +400,8 @@ namespace EM.Services
             //register logger with container
             collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
+
+            collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
 
             return collection.BuildServiceProvider(true);
         }
