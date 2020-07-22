@@ -396,8 +396,8 @@
         };
 
         this.getLongSharesForEquityHolderPromise = function (equityHolderId, statusFilter) {
-            var params = {
-                equityHolderId: equityHolderId,
+            var params: {equityHolderId: number, statusFilters?: string} = {
+                equityHolderId: equityHolderId
             };
 
             if (typeof statusFilter !== "undefined" || statusFilter !== null) {
