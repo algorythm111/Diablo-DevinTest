@@ -23,9 +23,9 @@ namespace EM.BusinessLogic.Documents.Queries
 
         public class PackageEnvelopeQuery
         {
-            public DateTimeOffset? EnvelopeStatusLastModDateTime { get; set; }
-            public EnvelopeStatus? EnvelopeStatus { get; set; }
-            public int? SequenceNumber { get; set; }
+            public DateTimeOffset EnvelopeStatusLastModDateTime { get; set; }
+            public EnvelopeStatus EnvelopeStatus { get; set; }
+            public int SequenceNumber { get; set; }
         }
 
         public class PackageEnvelopeRecipientQuery

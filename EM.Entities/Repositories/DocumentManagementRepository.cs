@@ -2417,7 +2417,7 @@ namespace EM.Entities.Repositories
             return e => e == null ? null : new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
             {
                 EnvelopeStatus = e.EnvelopeStatus,
-                EnvelopeStatusLastModDateTime = e.DOCUMENT_ENVELOPE_EVENTS.Max(ee => (DateTimeOffset?)ee.TIMESTAMP),
+                EnvelopeStatusLastModDateTime = e.DOCUMENT_ENVELOPE_EVENTS.Max(ee => ee.TIMESTAMP),
                 SequenceNumber = (int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER,
             };
         }
