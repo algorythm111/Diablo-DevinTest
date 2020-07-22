@@ -30,6 +30,7 @@ using EM.Entities.Repositories.Validation;
 using EM.Identity;
 using EM.Services.Mappings;
 using EM.Services.Providers;
+using EM.Services.Providers.CurrencyRates;
 using EM.Services.Security;
 using EM.Services.Services;
 using EM.Utilities.Extensions;
@@ -325,14 +326,18 @@ namespace EM.Services
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
+            collection.AddScoped<IDistributionPackageUpdateValidator, DistributionPackageUpdateValidator>();
             collection.AddScoped<IEnvelopeEventValidator, EnvelopeEventValidator>();
             collection.AddScoped<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
+            collection.AddScoped<IExerciseAcceptancePackageUpdateValidator, ExerciseAcceptancePackageUpdateValidator>();
             collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
             collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
             collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
             collection.AddScoped<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
+            collection.AddScoped<ISecurityCertificatePackageUpdateValidator, SecurityCertificatePackageUpdateValidator>();
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
+            collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddSingleton<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddScoped<PhoneValidator>();
             // Register Partner API client and factory
@@ -395,6 +400,8 @@ namespace EM.Services
             //register logger with container
             collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
+
+            collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
 
             return collection.BuildServiceProvider(true);
         }

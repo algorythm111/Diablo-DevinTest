@@ -318,8 +318,14 @@
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="Documents\DocPackages\SecurityCertificatePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAcceptancePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\ExerciseAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SecurityCertificatePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageBaseValidator.cs" />
@@ -332,8 +338,10 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\SecurityCertificatePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
@@ -905,6 +913,7 @@
     <Compile Include="Transactions\LongSharesTransaction.cs" />
     <Compile Include="Transactions\PendingExerciseApproval.cs" />
     <Compile Include="Transactions\PerformanceAwardTempData.cs" />
+    <Compile Include="Transactions\PiuRepurchaseEvent.cs" />
     <Compile Include="Transactions\ProcessEventsFilters.cs" />
     <Compile Include="Transactions\ProcessInterimSelectedAward.cs" />
     <Compile Include="Transactions\ProcessOverride.cs" />
@@ -930,6 +939,7 @@
     <Compile Include="Transactions\SeedCapital\Validation\NewSeedCapitalPaymentsValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalIssuanceValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalPaymentValidator.cs" />
+    <Compile Include="Transactions\Validation\PiuRepurchaseEventValidator.cs" />
     <Compile Include="Transactions\Validation\ProcessInterimAwardValidator.cs" />
     <Compile Include="Transactions\Validation\RepurchaseValidator.cs" />
     <Compile Include="Transactions\Validation\RestrictedStockEventValidator.cs" />

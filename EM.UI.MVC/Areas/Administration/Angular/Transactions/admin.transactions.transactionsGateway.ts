@@ -241,10 +241,20 @@
             return getResource.query().$promise;
         };
 
+        vm.getPiuRepurchaseEvent  = id => {
+            const getResource = gatewaySvc.createResourceWithParams("/em/api/transaction/piurepurchases/:id", { id: id });
+            return getResource.query().$promise;
+        }
+
         vm.updateRestrictedAwardEvent = function(id, taxDto) {
             var updateResource = gatewaySvc.createResourceWithParams("/em/api/transaction/rsevents/:id", { id: id });
             return updateResource.update(taxDto).$promise;
         };
+
+        vm.updatePiuRepurchaseEvent = (id, piuRepurchaseEventDto) => {
+            const updateResource = gatewaySvc.createResourceWithParams("/em/api/transaction/piurepurchases/:id", { id: id });
+            return updateResource.update(piuRepurchaseEventDto).$promise;
+        }
 
         vm.addTaxItemToRSEvent = function(id, newTaxDto) {
             var postResource = gatewaySvc.createResourceWithParams("/em/api/transaction/rsevents/:id/tax", { id: id });
@@ -268,7 +278,7 @@
         };
 
         vm.deletePiuRepurchase = function(eventId) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pirepurchase/delete/:id', { id: eventId });
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/delete/:id', { id: eventId });
             var deletePromise = apiResource.delete().$promise;
             return deletePromise;
         };

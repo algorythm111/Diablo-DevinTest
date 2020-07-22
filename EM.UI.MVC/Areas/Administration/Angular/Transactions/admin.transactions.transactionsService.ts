@@ -334,9 +334,7 @@
                     vm.calculateFeeAndCommissionTotal();
                     vm.exercise.transaction.totalTaxCost = _
                         .reduce(vm.exercise.transaction.taxItems,
-                            function(memo, currentValue) {
-                                return memo + currentValue.cost;
-                            },
+                            (memo, currentValue: any) => memo + currentValue.cost,
                             0);
                 }).finally(function () {
                     vm.isInitialized.initialized = true;
@@ -487,6 +485,47 @@
             vm.rsEvent.totalTaxesDue = vm.rsEvent.totalTaxesDue.toFixed(highestPrecision);
         };
 
+        this.getPiuRepurchaseEvent = id => {
+            const getPromise = transactionsGatewaySvc.getPiuRepurchaseEvent(id);
+            return getPromise;
+        }
+
+        this.initializePiuRepurchaseEvent = () => {
+            this.isInitialized.initialized = false;
+            const piuRepurchasePromise = this.getPiuRepurchaseEvent(vm.rsEventId);
+            piuRepurchasePromise.then(result => {
+                this.piuRepurchaseEvent = result;
+                this.piuRepurchaseEvent.repurchaseDate = new Date(this.piuRepurchaseEvent.repurchaseDate);
+                this.piuRepurchaseEvent.processedEventDate = new Date(this.piuRepurchaseEvent.processedEventDate);
+                this.piuRepurchaseEvent.scheduledDate = new Date(this.piuRepurchaseEvent.scheduledDate);
+                
+
+                const grantDetailsPromise = this.isPerformancePiu
+                    ? this.getRSAward(result.awardId)
+                    : this.getPerfAward(result.awardId);
+
+                const eqHolderPromise = this.getEquityholderDetails(result.equityholderId);
+
+                const promises = [grantDetailsPromise, eqHolderPromise];
+
+                $q.all(promises).then(results => {
+                    this.piuRepurchaseEvent.restrictedAward = results[0];
+                    this.piuRepurchaseEvent.equityHolder = results[1];
+
+                    this.piuRepurchaseEvent.restrictedAward.grantDate = new Date(this.piuRepurchaseEvent.restrictedAward.grantDate);
+
+                    if (this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.status === "Terminated" &&
+                        this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf) {
+                        this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf =
+                            new Date(this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf);
+                    } else {
+                        this.piuRepurchaseEvent.equityHolder.equityHolderCompanyInfo.statusAsOf = null;
+                    }
+                }).finally(() => this.isInitialized.initialized = true);
+
+            });
+    };
+
         vm.initializeRSEventDetail = function () {
             vm.isInitialized.initialized = false;
             var rsEventPromise = vm.getRestrictedAwardEvent(vm.rsEventId);
@@ -543,11 +582,11 @@
                                 vm.rsEvent.restrictedAward.eventIncrementalShares = cycleIncremental;
                                 vm.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance = cycleCancelled;
                             } else {
-                                var findPerfCycleSegment = _.find(results[0].performanceCycleSegments,
-                                    function(segment) {
-                                        var beginDate = new Date(segment.cycleBeginDate);
-                                        var endDate = new Date(segment.cycleEndDate);
-                                        var eventDate = new Date(vm.rsEvent.scheduledDate);
+                                const findPerfCycleSegment = _.find(results[0].performanceCycleSegments,
+                                    (segment: any) => {
+                                        const beginDate = new Date(segment.cycleBeginDate);
+                                        const endDate = new Date(segment.cycleEndDate);
+                                        const eventDate = new Date(vm.rsEvent.scheduledDate);
                                         return beginDate <= eventDate && eventDate <= endDate;
                                     });
                                 if (findPerfCycleSegment) {
@@ -583,7 +622,7 @@
                         vm.taxItemsOptionList = results[1].data;
                         vm.getTaxItemCostWithPrecision(vm.rsEvent.taxItems, vm.taxItemsOptionList);
                     })
-                    .finally(function() {
+                    .finally(() => {
                         vm.isInitialized.initialized = true;
                         setupDataEvent();
                     });
@@ -625,6 +664,7 @@
             return longsharesResource;
         };
 
+
         vm.deleteLots = function (lotId) {
             var deletePromise = transactionsGatewaySvc.deleteLots(lotId);
             return deletePromise;
@@ -640,12 +680,15 @@
             return createLotPromise;
         };
 
+        this.updatePiuRepurchaseEvent = () => {
+            const updatePromise = transactionsGatewaySvc.updatePiuRepurchaseEvent(this.piuRepurchaseEvent.id, this.piuRepurchaseEvent);
+            return updatePromise;
+        }
         this.getLongSharesForEquityHolder = function (equityHolderId, statusFilter) {
             return vm.transactionsGateway.getLongSharesForEquityHolderPromise(equityHolderId, statusFilter);
         };
 
         this.createManualLsTransaction = function (request) {
             return vm.transactionsGateway.createManualLsTransactionPromise(request);
-        };
-    }
+        };    }
 })();
