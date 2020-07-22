@@ -102,7 +102,7 @@
             }
 
             public deleteLinks(ids: number[], deleteAll: boolean) {
-                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/link', { ids: ids.join(','), removeAll: deleteAll }).delete().$promise;
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/link', { removeAll: deleteAll }).set(ids.join(',')).$promise;
             }
         }
 
