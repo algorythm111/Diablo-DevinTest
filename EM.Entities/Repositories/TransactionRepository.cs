@@ -4568,10 +4568,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private List<PiuRepurchaseEvent> QueryPiuRepurchaseEvents(int companyId, int pageSize, int page, Expression<Func<EMS_STOCK_REPURCHASE, bool>> predicate, string sortColumn = "Id", bool sortDescending = false)
+        private List<PiuRepurchaseEvent> QueryPiuRepurchaseEvents(int companyId, int? pageSize, int? page, Expression<Func<EMS_STOCK_REPURCHASE, bool>> predicate, string sortColumn = "Id", bool sortDescending = false)
         {
             // see option_exercise_tax_items20.ascx.vb line 213 (the name is all wrong, but that's par for the course in legacy)
-            var entities = context.EMS_STOCK_REPURCHASES.AsExpandable().Where(predicate).Select(x => new
+            var entities = context.EMS_STOCK_REPURCHASES.AsExpandable()
+                .Where(x => x.EMS_RS_AWARD.COMPANYID == companyId)
+                .Where(predicate)
+                .Select(x => new
             {
                 Id = x.ID,
                 AwardId = x.RSAWARDID,
@@ -4626,7 +4629,17 @@ namespace EM.Entities.Repositories
                 }
             }).Sort(sortColumn, sortDescending);
 
-            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            var pagedEntities = entities;
+
+            // Perform paging if page and page size were provided
+            if (page.HasValue && pageSize.HasValue)
+            {
+                pagedEntities = pagedEntities
+                    .Skip(pageSize.Value * (page.Value - 1))
+                    .Take(pageSize.Value);
+            }
+
+            var materializedEntities = pagedEntities.ToList();
 
             var events = new List<PiuRepurchaseEvent>();
             var taxTrans = new TaxEnumTranslator();
@@ -4686,15 +4699,12 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<EMS_STOCK_REPURCHASE, bool>> predicate = PredicateBuilder
                 .True<EMS_STOCK_REPURCHASE>()
-                .And(rp => rp.EMS_RS_AWARD.COMPANYID == companyId)
                 .And(rp => rp.RSAWARDID == awardId);
 
             List<PiuRepurchaseEvent> repurchaseEvents = this.QueryPiuRepurchaseEvents(
                 companyId: companyId,
-                page: 1,
-                // DEVNOTE: setting page size REALLY high to make sure we get everything.
-                //          Also reusing this method to avoid writing a second query to get the same data with different filtering logic.
-                pageSize: 10000,
+                pageSize: null,
+                page: null,
                 predicate: predicate);
 
             return repurchaseEvents;

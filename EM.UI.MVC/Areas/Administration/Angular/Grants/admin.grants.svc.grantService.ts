@@ -4,8 +4,8 @@
 
         svcFn.$inject = ["grantGateway", "gatewaySvc", "$q", "$localStorage"];
 
-        function svcFn(grantGateway, gatewaySvc, $q, $localStorage) {
-            var vm = this;
+        function svcFn(grantGateway, gatewaySvc, $q: ng.IQService, $localStorage) {
+            var vm: IGrantService = this;
             vm.grant = {};
             vm.grantId = 0;
             vm.isInitialized = { intialized: false };
@@ -554,6 +554,11 @@
                     // store dividend 
                     if (results.dividendEquivalents) {
                         vm.grant.dividendEquivalents = results.dividendEquivalents.data;
+                    }
+
+                    // PIU repurchase events
+                    if (results.piuRepurchaseEvents) {
+                        vm.grant.piuRepurchaseEvents = results.piuRepurchaseEvents.data;
                     }
 
                     // store exercise

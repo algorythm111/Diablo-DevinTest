@@ -1,5 +1,18 @@
 ﻿namespace admin.grants {
 
+    export interface IGrantService {
+        // TODO: finish typing admin.grants.grantService
+        grant: {
+            piuRepurchaseEvents?: IPiuRepurchaseEventDTO[];
+
+            // Catch-all property. Remove once this interface is fully implemented
+            [prop: string]: any;
+        };
+
+        // Catch-all property. Remove once this interface is fully implemented
+        [prop: string]: any;
+    }
+
     export interface IGrantPromise {
         grant: Promise<any>;
         taxableEvents: Promise<any>;
@@ -7,7 +20,7 @@
         dividendEquivalents: Promise<any>;
         exercises: Promise<any>;
         isodds: Promise<any>;
-        piuRepurchaseEvents: Promise<unknown>;
+        piuRepurchaseEvents: ng.IHttpPromise<IPiuRepurchaseEventDTO[]>;
     }
 
     export interface IVestingSchedule {
@@ -136,5 +149,42 @@
         RS = "RS",
         ISONQSO = "ISONQSO",
         OPTIONSARONLY = "OPTIONSARONLY"
+    }
+
+    export interface IPiuRepurchaseEventDTO {
+        id: number;
+        equityHolderId: number;
+        awardId: number;
+        repurchaseDate: Date,
+        transactionType: string;
+        processedEventDate: Date;
+        scheduledDate: Date;
+        sharesRepurchased: number;
+        eventShares: number;
+        repurchasePrice: number;
+        repurchaseDateFmv: number;
+        fmVonEventDate: number;
+        RepurchaseCost: number;
+        equityHolder: admin.participants.IEquityHolder;
+        restrictedAward: IRestrictedAwardDto;
+    }
+
+    export interface IGrant {
+        id: number,
+        awardNumber: string,
+        awardType: string,
+        grantDate: string | Date,
+        grantStatus: string,
+        planName: string,
+        equityHolder: IGrantEquityHolder;
+    }
+
+    interface IGrantEquityHolder {
+        displayName: string,
+        equityHolderCode: string,
+    }
+
+    interface IRestrictedAwardDto extends IGrant {
+        // TODO: fill this in as needed
     }
 }

@@ -216,6 +216,7 @@
                         <div class="card-body" ng-controller="adminGrantsPiuRepurchaseEvents as ctrl">
                             <treasure-overlay-spinner active="!ctrl.isInitialized">
                                 
+                                <grant-list options="ctrl.gridOptions" onclickfunc="ctrl.showPiuRepurchaseDetail"></grant-list>
                             </treasure-overlay-spinner>
                         </div>
                     </uib-accordion-group>

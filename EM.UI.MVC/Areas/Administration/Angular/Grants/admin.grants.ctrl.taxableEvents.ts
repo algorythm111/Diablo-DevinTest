@@ -5,13 +5,8 @@
         interface IGrantsTaxEventsControllerScope extends ng.IScope {
         }
 
-        interface IGridOptions {
-            data: any[];
-            columnDefs: uic.types.IListPageColumnDefinition[];
-        }
-
         class GrantsTaxEventsController implements ng.IController {
-            gridOptions: IGridOptions;
+            gridOptions: uiGrid.IGridOptions;
             safeForReadOnly: boolean;
             isInitialized: boolean;
             selectedTaxableEvents: any[];
@@ -20,7 +15,7 @@
                 private uiAlertsService: IUiAlertsService,
                 private $q: ng.IQService,
                 private $window: ng.IWindowService,
-                private $confirm: any,
+                private $confirm: IConfirmFactory,
                 private $localStorage: Storage,
                 private uiMessageProvider: util.interfaces.IUiMessageProvider) {
 
