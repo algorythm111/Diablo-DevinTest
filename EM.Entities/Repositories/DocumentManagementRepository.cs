@@ -746,8 +746,6 @@ namespace EM.Entities.Repositories
                 
             if (entity != null)
             {
-                entity.COMPANYCONTACTID = recipient.CompanyContactId;
-                entity.DOCUMENTPACKAGEID = packageId;
                 entity.RecipientAuth = recipient.Authentication;
                 entity.RecipientRole = recipient.Role;
                 entity.LASTMODDATETIME = DateTime.Now;
@@ -784,7 +782,6 @@ namespace EM.Entities.Repositories
 
             if (entity != null)
             {
-                entity.DOCUMENTPACKAGEID = packageId;
                 entity.RecipientAuth = recipient.Authentication;
                 entity.RecipientDynamicType = recipient.DynamicType;
                 entity.RecipientRole = recipient.Role;
@@ -822,10 +819,8 @@ namespace EM.Entities.Repositories
 
             if (entity != null)
             {
-                entity.DOCUMENTPACKAGEID = packageId;
                 entity.RecipientAuth = recipient.Authentication;
                 entity.RecipientRole = recipient.Role;
-                entity.EQUITYHOLDERID = recipient.EquityHolderId;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
