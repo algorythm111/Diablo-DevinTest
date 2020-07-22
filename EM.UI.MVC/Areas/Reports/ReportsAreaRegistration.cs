@@ -69,7 +69,7 @@ namespace EM.UI.MVC.Areas.Reports
             }
             else if ("tda".Equals(BrandingHelper.GetBrandClass(ConfigurationManager.AppSettings["CompanyName"]), StringComparison.InvariantCultureIgnoreCase) )
             {
-                bundles.Add(new StyleBundle("~/Content/Styles/tda")
+                bundles.Add(new StyleBundle("~/Content/Styles/tda.css")
                   .Include("~/Content/Styles/tda.css")
                 );
             }
