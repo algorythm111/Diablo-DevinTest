@@ -304,7 +304,7 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantSummaryDto>("envelopeCode"), visible: true, type: "number", },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantSummaryDto>("envelopeCode"), visible: true, type: "numberStr", },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedGrantSummaryDto>("grantNumber"), visible: true },
@@ -502,14 +502,14 @@
                     selectedrows: [],
                     callingDataPager: this.callingLinkedPlanDataPager.bind(this),
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedPlanSummaryDto>("envelopeCode"), visible: true, type: "number" },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedPlanSummaryDto>("envelopeCode"), visible: true, type: "numberStr" },
                         { displayName: "PLAN ID", field: nameof<documentPackages.ILinkedPlanSummaryDto>("sequenceNumber"), visible: true },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedPlanSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedPlanSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedPlanSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantType'), visible: true, filter: { type: 'select' } },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' } },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
                         { displayName: "PLAN", field: nameof<documentPackages.ILinkedPlanSummaryDto>("planName"), visible: true },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
@@ -625,7 +625,7 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("envelopeCode"), visible: true, type: "number", },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("envelopeCode"), visible: true, type: "numberStr", },
                         { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode'), visible: true, filter: { type: 'select' } },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("equityHolderCode"), visible: true },
