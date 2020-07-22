@@ -1199,6 +1199,10 @@
                 return deletePromise;
             };
 
+            vm.deletePiuRepurchase = (repurchaseEventId: number): ng.IPromise<any> => {
+                return grantGateway.deletePiuRepurchase(repurchaseEventId);
+            }
+
             // update grant status 
             vm.updateGrantActionStatusForRs = function(awardId, specialInstructionsCode, statusCode) {
                 var putPromise =

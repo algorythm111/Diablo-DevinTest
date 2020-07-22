@@ -9,6 +9,10 @@
             [prop: string]: any;
         };
         formatShareNumber: () => string;
+        deletePiuRepurchase: (eventId: number) => ng.IPromise<any>;
+        isInitialized: {
+            initialized: boolean;
+        };
 
         // Catch-all property. Remove once this interface is fully implemented
         [prop: string]: any;

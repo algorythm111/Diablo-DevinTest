@@ -569,11 +569,11 @@
                 return savePromise;
             }
 
-        vm.getRecordsForPiuRepurchase = (eventFilters) => {
-            const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/awards', { eventFilters: eventFilters});
-            const getPromise = apiResource.query().$promise;
-            return getPromise;
-        }
+            vm.getRecordsForPiuRepurchase = (eventFilters) => {
+                const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/awards', { eventFilters: eventFilters});
+                const getPromise = apiResource.query().$promise;
+                return getPromise;
+            }
 
             vm.processPiuRepurchase = (processInterimSelectedAward) => {
                 const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/awards/process');
@@ -592,6 +592,11 @@
                     .createResourceWithParams("/em/api/transaction/exercise/:id", { id: exerciseId });
                 return apiResource.delete().$promise;
             };
+
+            vm.deletePiuRepurchase = (repurchaseEventId: number): ng.IHttpPromise<any> => {
+                let res = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/delete/:id', { id: repurchaseEventId });
+                return res.delete().$promise;
+            }
 
             vm.getPPTOptions = function() {
                 var getOptionsResource = gatewaySvc.createResource('/EM/api/equityholder/options');

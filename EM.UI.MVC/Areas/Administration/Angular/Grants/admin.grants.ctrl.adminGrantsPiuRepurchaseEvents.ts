@@ -3,8 +3,9 @@
         "use strict";
 
         angular.module("admin.grants").controller("adminGrantsPiuRepurchaseEvents", [
-            "$scope", "$uibModal", "$localStorage", "grantService", "uiAlertsService",
-            ($scope, $uibModal, $localStorage, grantService, uiAlertService) => new PiuRepurchaseController($scope, $uibModal, $localStorage, grantService, uiAlertService)
+            "$scope", "$q", "$localStorage", "$window", "$confirm", "grantService", "uiAlertsService",
+            ($scope, $q, $localStorage, $window, $confirm, grantService, uiAlertService) =>
+                new PiuRepurchaseController($scope, $q, $localStorage, $window, $confirm, grantService, uiAlertService)
         ])
     })();
 
@@ -17,8 +18,10 @@
 
         constructor(
             private $scope: ng.IScope,
-            private $uibModel: ng.ui.bootstrap.IModalService,
+            private $q: ng.IQService,
             private $localStorage: { userProfileLocal: any },
+            private $window: ng.IWindowService,
+            private $confirm: IConfirmFactory,
             private grantService: IGrantService,
             private uiAlertService: IUiAlertsService) {
 
@@ -41,7 +44,7 @@
                         type: "date",
                         cellFilter: "date: 'MM/dd/yyyy'",
                         cellClass: "grid-align-center",
-                        minWidth: 250
+                        minWidth: 150
                     }, {
                         field: nameof<IPiuRepurchaseEventDTO>("scheduledDate"),
                         displayName: "Scheduled Date",
@@ -81,8 +84,9 @@
             this.isInitialized = true;
         }
 
-        showPiuRepurchaseDetail = (): void => {
-            alert("show repurchase details...")
+        showPiuRepurchaseDetail = (rowItem: IPiuRepurchaseEventDTO): void => {
+            const url = `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${rowItem.id}/PiuRepurchaseEvent`;
+            this.$window.open(url, "_self");
         }
 
         setGridData = (): void => {
@@ -92,7 +96,37 @@
         }
 
         deleteRepurchaseEvents = (): void => {
-            alert("deleting " + this.selectedRepurchaseEvents.length + " events");
+            this.uiAlertService.clearAlerts();
+
+            this.$confirm({ text: "Deleting repurchase event(s). Continue?" }, { size: "sm" })
+                .then(() => {
+                    this.isInitialized = false;
+
+                    let promises = this.selectedRepurchaseEvents.map(ev => this.grantService.deletePiuRepurchase(ev.id));
+                    return this.$q.all(promises);
+                })
+                .then(results => {
+                    let successCount = results.filter(r => r.successful === true).length;
+
+                    if (successCount == this.selectedRepurchaseEvents.length) {
+                        this.uiAlertService.addNewAlert({
+                            type: "success",
+                            message: "Deleted all selected repurchase events."
+                        });
+                    } else {
+                        this.uiAlertService.addNewAlert({
+                            type: "warning",
+                            message: "Unable to delete all selected repurchase events."
+                        });
+                    }
+
+                    this.grantService.isInitialized.initialized = false;
+                    this.selectedRepurchaseEvents = [];
+                    this.$scope.$emit("finishUpdatingInGrantsIndependentTab", true);
+                })
+                .finally(() => {
+                    this.isInitialized = true;
+                });
         }
     }
 }
