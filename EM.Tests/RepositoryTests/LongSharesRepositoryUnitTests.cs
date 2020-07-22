@@ -122,9 +122,22 @@ namespace EM.Tests.RepositoryTests
                         advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
                         Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>());
             }
+            else
+            {
+                orderRepository.DidNotReceive()
+                    .CreateOrder(webserviceHost, Arg.Any<decimal>(), Convert.ToDecimal(numberOfSharesToSell),
+                        limitPrice, orderActionType, Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(),
+                        advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
+                        Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>());
+            }
             if (expectCheckBalanceToBeCalled)
             {
                 longSharesRepository.Received().CheckAccountSharesBalance(companyId, accountNumber,
+                    Arg.Any<string>(), numberOfSharesToSell);
+            }
+            else
+            {
+                longSharesRepository.DidNotReceive().CheckAccountSharesBalance(companyId, accountNumber,
                     Arg.Any<string>(), numberOfSharesToSell);
             }
         }
@@ -192,6 +205,13 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(result);
             Assert.Equal(expectSuccess, result.Successful);
             longSharesRepository.Received().LongSharesFeatureEnabledForParticipant(companyId);
+            longSharesRepository.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
+                Arg.Any<string>(), Arg.Any<decimal>());
+            orderRepository.DidNotReceive()
+                .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
+                    Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
+                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
+                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<double?>());
 
             if (expectSuccess)
             {
