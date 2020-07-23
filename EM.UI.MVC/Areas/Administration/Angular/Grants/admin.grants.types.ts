@@ -11,7 +11,11 @@
         formatShareNumber: () => string;
         deletePiuRepurchase: (eventId: number) => ng.IPromise<any>;
         isInitialized: {
-            initialized: boolean;
+            /**
+             * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead
+             */
+            intialized: boolean; // TODO: this is spelled incorrectly, but it's EVERYWHERE. FIX IT then do regression testing...
+            initialized: boolean; // This is the CORRECT property. Some consumers use this one.
         };
 
         // Catch-all property. Remove once this interface is fully implemented

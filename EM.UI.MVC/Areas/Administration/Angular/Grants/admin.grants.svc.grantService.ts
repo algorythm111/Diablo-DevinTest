@@ -8,7 +8,21 @@
             var vm: IGrantService = this;
             vm.grant = {};
             vm.grantId = 0;
-            vm.isInitialized = { intialized: false };
+            vm.isInitialized = {
+                /**
+                 * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
+                 */
+                get intialized(): boolean {
+                    return vm.isInitialized.initialized
+                },
+                /**
+                 * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
+                 */
+                set intialized(value: boolean) {
+                    vm.isInitialized.initialized = value;
+                },
+                initialized: false
+            };
             vm.isAward = false;
             vm.isPerformanceAward = false;
             vm.isOption = false;
