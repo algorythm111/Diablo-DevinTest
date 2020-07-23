@@ -13,7 +13,7 @@
                  * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
                  */
                 get intialized(): boolean {
-                    return vm.isInitialized.initialized
+                    return vm.isInitialized.initialized;
                 },
                 /**
                  * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
