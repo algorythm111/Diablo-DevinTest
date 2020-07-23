@@ -21,6 +21,7 @@
                 me.taxEventSection.open = false;
                 me.securitySection.open = false;
                 me.dividendSection.open = false;
+                me.piuRepurchaseSection.open = false;
                 me.isoddSection = false;
                 me.toggleAllText = "Expand All";
             } else {
@@ -28,6 +29,7 @@
                 me.taxEventSection.open = true;
                 me.securitySection.open = true;
                 me.dividendSection.open = true;
+                me.piuRepurchaseSection.open = true;
                 me.isoddSection = true;
                 me.toggleAllText = "Collapse All";
             }
