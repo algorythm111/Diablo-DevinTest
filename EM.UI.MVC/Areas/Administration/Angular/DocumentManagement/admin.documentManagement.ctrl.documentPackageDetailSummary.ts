@@ -145,8 +145,8 @@
                             visible: true, filter: { type: "select" }
                         },
                         {
-                            displayName: "STATUS DATE", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("statusDate"),
-                            cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" }
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: this.$q.all([
@@ -198,9 +198,13 @@
                 let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedEquityHolderFilter(filters),
                     this.getLinkedEquityHolderSort(sort));
-                promise.finally(() => {
-                    this.vm.linkedEquityHolder.spinnerstatus.active = false;
-                });
+                promise
+                    .then(r => r.data.forEach(d => {
+                        d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                    }))
+                    .finally(() => {
+                        this.vm.linkedEquityHolder.spinnerstatus.active = false;
+                    });
 
                 return promise;
             }
@@ -318,7 +322,10 @@
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
                             visible: true, filter: { type: "select" }, type: "number"
                         },
-                        { displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        {
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
                     ],
                     serverfilterpromise: this.$q.all([gpcPromise])
                         .then(r => {
@@ -516,7 +523,10 @@
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
                             visible: true, filter: { type: "select" }
                         },
-                        { displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        {
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
                     ],
                     datapager: this.planDatapager.bind(this),
                     name: "Signature Documents",
@@ -639,7 +649,10 @@
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
                             visible: true, filter: { type: "select" }, type: "number"
                         },
-                        { displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        {
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
                     ],
                     serverfilterpromise: this.$q.all([gpcPromise])
                         .then(r => {
