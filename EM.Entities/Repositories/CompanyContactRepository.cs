@@ -9,7 +9,6 @@ using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
 using EM.Utilities;
-using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
