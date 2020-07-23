@@ -2297,9 +2297,7 @@ namespace EM.Entities.Repositories
                    join loc in this.GetEquityHolderLocations(companyId, "R") on e.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
                    from loc in locGroup.DefaultIfEmpty()
 
-                   join cc in this.context.COMPANY_CONTACT
-                        .Where(cc1 => cc1.COMPANYID == companyId)
-
+                   join cc in this.context.COMPANY_CONTACT.Where(cc1 => cc1.COMPANYID == companyId)
                         on e.EQUITYHOLDERID equals cc.EQUITYHOLDERID into ccGroup
                    from cc in ccGroup.DefaultIfEmpty()
 
