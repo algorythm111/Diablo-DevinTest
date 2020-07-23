@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Lookup;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
@@ -286,10 +287,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedEquityHolders")]
-        [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkDetailDTO<LinkedEquityHolderDetailDTO>>>))]
         public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
         {
-            List<EquityHolderDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders(this.SessionVars.CompanyID, id);
+            List<LinkDetailDTO<LinkedEquityHolderDetailDTO>> dtos = _documentManagementService.GetPackageLinkedEquityHolders(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -300,10 +301,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedPlans")]
-        [ResponseType(typeof(MetaData<List<PlanDetailLinkDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkDetailDTO<LinkedPlanDetailDTO>>>))]
         public HttpResponseMessage GetPackageLinkedPlans(int id)
         {
-            List<PlanDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
+            List<LinkDetailDTO<LinkedPlanDetailDTO>> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -314,10 +315,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedGrantPackageCodes")]
-        [ResponseType(typeof(MetaData<List<GrantPackageCodeLinkDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkDetailDTO<LookupValueDTO>>>))]
         public HttpResponseMessage GetPackageLinkedGrantPackageCodes(int id)
         {
-            List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
+            List<LinkDetailDTO<LookupValueDTO>> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -342,10 +343,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedGrants")]
-        [ResponseType(typeof(MetaData<List<GrantDetailLinkDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkDetailDTO<LinkedGrantDetailDTO>>>))]
         public HttpResponseMessage GetPackageLinkedGrants(int id)
         {
-            List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
+            List<LinkDetailDTO<LinkedGrantDetailDTO>> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -427,7 +428,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage DeleteLink(bool removeAll, [FromBody]string ids)
         {
-            List<int> idsList = ids.Split(',').ToList().ConvertAll(new Converter<string, int>( x => { return x.ToInt(); } ));
+            List<int> idsList = ids.Split(',').ToList().ConvertAll(new Converter<string, int>(x => { return x.ToInt(); }));
             ISaveResult saveResult = _documentManagementService.DeleteLinks(idsList, removeAll, this.SessionVars.CompanyID);
             return Request.CreateResponse(new SaveResult()
             {
