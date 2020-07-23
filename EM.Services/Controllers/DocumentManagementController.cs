@@ -425,10 +425,9 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/link")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage DeleteLink(bool removeAll, [FromBody]string ids)
+        public HttpResponseMessage DeleteLink(bool removeAll, List<int> ids)
         {
-            List<int> idsList = ids.Split(',').ToList().ConvertAll(new Converter<string, int>( x => { return x.ToInt(); } ));
-            ISaveResult saveResult = _documentManagementService.DeleteLinks(idsList, removeAll, this.SessionVars.CompanyID);
+            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, removeAll, this.SessionVars.CompanyID);
             return Request.CreateResponse(new SaveResult()
             {
                 CreatedIds = saveResult.CreatedIds,
