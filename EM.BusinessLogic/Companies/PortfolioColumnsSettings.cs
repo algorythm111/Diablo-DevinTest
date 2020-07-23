@@ -54,6 +54,7 @@
         public bool PAValueAtGrantPerShare { get; set; }
         public bool PAPlan { get; set; }
         public bool PAGranted { get; set; }
+        public bool PAEarnableShares { get; set; }
         public bool PAVested { get; set; }
         public bool PAReleased { get; set; }
         public bool PACancelled { get; set; }
