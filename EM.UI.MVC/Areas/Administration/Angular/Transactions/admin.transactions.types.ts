@@ -1,4 +1,4 @@
-﻿namespace Admin.Transactions {
+﻿namespace admin.Transactions {
 
     export interface IUibAccordionGroupOpenStatusObject {
         open: boolean;
