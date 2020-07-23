@@ -3,11 +3,11 @@
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
         updatePackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
         getPackageTemplate: (packageId: number) => ng.IPromise<any>;
-        getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
-        getLinkedPlans: (packageId: number) => ng.IPromise<any>;
-        getLinkedGrants: (packageId: number) => ng.IPromise<any>;
-        getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
-        getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
+        getLinkedEquityHolders: (packageId: number) => ng.IHttpPromise<any>;
+        getLinkedPlans: (packageId: number) => ng.IHttpPromise<any>;
+        getLinkedGrants: (packageId: number) => ng.IHttpPromise<any>;
+        getLinkedGrantPackageCodes: (packageId: number) => ng.IHttpPromise<any>;
+        getLinkedDistributionGroup: (packageId: number) => ng.IHttpPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;

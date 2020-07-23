@@ -23,4 +23,27 @@
         distributionGroup: settings.utilities.lookups.services.ILookupValueDto,
         newContact: settings.company.contacts.IContact;
     }
+
+    interface ILinkDetailDTO<T> extends recipients.ILink {
+        entity: T;
+        entityLinkId: number;
+        envelopeStatus: string;
+        id: number;
+    }
+
+    interface ILinkedEquityHolderDetail {
+
+    }
+
+    interface ILinkedPlanDetail {
+
+    }
+
+    interface ILinkedGrantDetail {
+
+    }
+
+    interface ILinkedGrantPackageCodeDetail {
+
+    }
 }
