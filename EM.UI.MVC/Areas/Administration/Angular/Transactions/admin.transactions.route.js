@@ -4,7 +4,7 @@
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
 
     function routeConfig($stateProvider, $urlRouterProvider) {
-        
+
         //set default state
         $urlRouterProvider.when("", "Transactions");
         $urlRouterProvider.when("/Transactions/Dividends", "/Transactions/Dividends/Summary");
@@ -188,7 +188,7 @@
         $stateProvider.state("Transactions.SecurityTransactions.NewTransaction",
         {
             url: "/NewTransaction",
-            abstract: true, 
+            abstract: true,
             views: {
                 "main@Transactions": {
                     templateUrl:
@@ -507,6 +507,20 @@
             },
             onEnter: function() {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.LONGSHARESDETAILS");
+            }
+        });
+
+        $stateProvider.state("Transactions.LongShares.NewTransaction", {
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.LONGSHARES.NEWTRANSACTION");
+            },
+            url: "/NewTransaction",
+            views: {
+                "main@Transactions": {
+                    controller: "newLongShareTransactionController",
+                    controllerAs: "controller",
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.newLongSharesTransaction.html"
+                }
             }
         });
 
