@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -2296,7 +2297,10 @@ namespace EM.Entities.Repositories
                    join loc in this.GetEquityHolderLocations(companyId, "R") on e.EQUITYHOLDERID equals loc.EQUITYHOLDERID into locGroup
                    from loc in locGroup.DefaultIfEmpty()
 
-                   join cc in this.context.COMPANY_CONTACT on e.EQUITYHOLDERID equals cc.EQUITYHOLDERID into ccGroup
+                   join cc in this.context.COMPANY_CONTACT
+                        .Where(cc1 => cc1.COMPANYID == companyId)
+
+                        on e.EQUITYHOLDERID equals cc.EQUITYHOLDERID into ccGroup
                    from cc in ccGroup.DefaultIfEmpty()
 
                    select new EquityHolderDataContainer()
