@@ -3,6 +3,7 @@
     public class PortfolioColumnsSettings
     {
         // Stock Option columns
+        public bool SOAction { get; set; }
         public bool SOGrantNumber { get; set; }
         public bool SOGrantDate { get; set; }
         public bool SOGrantType { get; set; }
@@ -23,6 +24,7 @@
         public bool SONetShareValues { get; set; }
         public bool SOSharesWithheldForTaxes { get; set; }
         public bool SOGrantExpiration { get; set; }
+        public bool SOTotal { get; set; }
 
         //Restricted Awards Columns
         public bool RAAction { get; set; }
