@@ -556,7 +556,7 @@ namespace EM.BusinessLogic.Services
 
         public List<LinkDetailDTO<LinkedEquityHolderDetailDTO>> GetPackageLinkedEquityHolders(int companyId, int packageId)
         {
-            List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+            List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
                 sel => new Equityholders.Queries.LinkedEquityHolderDetail()
                 {
                     LinkId = sel.PackageRecipientLink.PackageRecipientLinkId,
@@ -607,7 +607,7 @@ namespace EM.BusinessLogic.Services
 
         public List<LinkDetailDTO<LinkedGrantDetailDTO>> GetPackageLinkedGrants(int companyId, int packageId)
         {
-            List<LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
+            List<LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
                 s => new LinkedEquityHolderAwardQuery
                 {
                     Id = s.GrantQuery.Id,
@@ -876,7 +876,7 @@ namespace EM.BusinessLogic.Services
             Expression<Func<LinkedPackageRecipientQuery, EquityHolderQuery, CompanyContactQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
 
-            (int filterCount, List<LinkedEquityHolderDtoQuery> equityHoldersLinks) = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+            (int filterCount, List<LinkedEquityHolderDtoQuery> equityHoldersLinks) = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
                 s => new LinkedEquityHolderDtoQuery
                 {
                     Department = s.EquityHolder.Department,
@@ -945,7 +945,7 @@ namespace EM.BusinessLogic.Services
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
             var grantStatusSelector = this.GrantStatusSelector();
 
-            (int filterCount, List<LinkedAwardDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
+            (int filterCount, List<LinkedAwardDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
                 arq => new LinkedAwardDtoQuery
                 {
                     EquityHolderCode = arq.EquityHolder.EquityHolderCode,
@@ -1073,7 +1073,7 @@ namespace EM.BusinessLogic.Services
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
             var grantStatusSelector = this.GrantStatusSelector();
 
-            (int filterCount, List<LinkedGrantPackageCodeDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
+            (int filterCount, List<LinkedGrantPackageCodeDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
                 arq => new LinkedGrantPackageCodeDtoQuery()
                 {
                     EquityHolderCode = arq.EquityHolder.EquityHolderCode,
@@ -1128,7 +1128,7 @@ namespace EM.BusinessLogic.Services
                     Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
 
                     //Select information for award
-                    ReleaseLinkedAwardRecipientQuery awardLink = _documentManagementRepository.GetPackageLinkedAwards(companyId, packageId, arq => new ReleaseLinkedAwardRecipientQuery()
+                    ReleaseLinkedAwardRecipientQuery awardLink = _documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId, arq => new ReleaseLinkedAwardRecipientQuery()
                     {
                         AuthType = arq.PackageRecipient != null ? arq.PackageRecipient.AuthType : arq.PackageEnvelopeRecipient.AuthType,
                         AwardId = arq.GrantQuery.Id,
@@ -1181,7 +1181,7 @@ namespace EM.BusinessLogic.Services
                 (package, sel) =>
                 {
                     Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
-                    var link = _documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
+                    var link = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
                         eqh => new ReleaseLinkedEquityHolderRecipientQuery
                         {
                             AuthType = eqh.PackageRecipient != null ? eqh.PackageRecipient.AuthType : eqh.PackageEnvelopeRecipient.AuthType,
@@ -1297,7 +1297,7 @@ namespace EM.BusinessLogic.Services
                     Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
 
                     //Select information for award
-                    ReleaseLinkedAwardRecipientQuery awardLink = _documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId, arq => new ReleaseLinkedAwardRecipientQuery()
+                    ReleaseLinkedAwardRecipientQuery awardLink = _documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId, arq => new ReleaseLinkedAwardRecipientQuery()
                     {
                         AuthType = arq.PackageRecipient != null ? arq.PackageRecipient.AuthType : arq.PackageEnvelopeRecipient.AuthType,
                         AwardId = arq.GrantQuery.Id,
@@ -2120,15 +2120,15 @@ namespace EM.BusinessLogic.Services
             return true;
         }
 
-        private Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> GetlinkedEquityHolderSortAndFilter(Dictionary<string, List<string>> filterDictionary,
+        private Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> GetlinkedEquityHolderSortAndFilter(Dictionary<string, List<string>> filterDictionary,
             SortDTO sortDto,
-            Expression<Func<LinkedEquityHolderRecipientQuery, EnvelopeStatus>> statusSelector,
-            Expression<Func<LinkedEquityHolderRecipientQuery, DateTimeOffset?>> statusDateSelector)
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, EnvelopeStatus>> statusSelector,
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DateTimeOffset?>> statusDateSelector)
         {
             return q =>
             {
-                IQueryable<LinkedEquityHolderRecipientQuery> qF = q;
-                foreach (Expression<Func<LinkedEquityHolderRecipientQuery, bool>> filter in this.GetLinkedEquityHolderFilters(filterDictionary, statusSelector, statusDateSelector))
+                IQueryable<LinkedEquityHolderRecipientEnvelopeQuery> qF = q;
+                foreach (Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, bool>> filter in this.GetLinkedEquityHolderFilters(filterDictionary, statusSelector, statusDateSelector))
                 {
                     qF = qF.Where(filter);
                 }
@@ -2137,12 +2137,12 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        private List<Expression<Func<LinkedEquityHolderRecipientQuery, bool>>> GetLinkedEquityHolderFilters(Dictionary<string, List<string>> filter,
-            Expression<Func<LinkedEquityHolderRecipientQuery, EnvelopeStatus>> statusSelector,
-            Expression<Func<LinkedEquityHolderRecipientQuery, DateTimeOffset?>> statusDateSelector)
+        private List<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, bool>>> GetLinkedEquityHolderFilters(Dictionary<string, List<string>> filter,
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, EnvelopeStatus>> statusSelector,
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DateTimeOffset?>> statusDateSelector)
         {
             return GetFilters().ToList();
-            IEnumerable<Expression<Func<LinkedEquityHolderRecipientQuery, bool>>> GetFilters()
+            IEnumerable<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, bool>>> GetFilters()
             {
                 if (filter == null)
                 {
@@ -2192,16 +2192,16 @@ namespace EM.BusinessLogic.Services
                     yield return e => termStart <= e.EquityHolder.TerminationDate && e.EquityHolder.TerminationDate <= termEnd;
                 }
 
-                foreach (var commonFilter in this.GetGeneralLinkFilters<LinkedEquityHolderRecipientQuery>(filter, statusSelector, statusDateSelector))
+                foreach (var commonFilter in this.GetGeneralLinkFilters<LinkedEquityHolderRecipientEnvelopeQuery>(filter, statusSelector, statusDateSelector))
                 {
                     yield return commonFilter;
                 }
             }
         }
 
-        private Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> GetLinkedEquityholderSort(SortDTO sortDto,
-            Expression<Func<LinkedEquityHolderRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedEquityHolderRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        private Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> GetLinkedEquityholderSort(SortDTO sortDto,
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             if (sortDto == null)
             {
@@ -2241,7 +2241,7 @@ namespace EM.BusinessLogic.Services
                 return q => sortDto.SortDescending ? q.OrderByDescending(e => e.EquityHolder.TerminationDate) : q.OrderBy(e => e.EquityHolder.TerminationDate);
             }
 
-            var general = this.GetGeneralLinkSort<LinkedEquityHolderRecipientQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
+            var general = this.GetGeneralLinkSort<LinkedEquityHolderRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
             if (general != null)
             {
                 return general;
@@ -2250,27 +2250,27 @@ namespace EM.BusinessLogic.Services
             return q => q.OrderBy(a => a.EquityHolder.Id);
         }
 
-        private Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> GetLinkedAwardSortAndFilter(Dictionary<string, List<string>> filterDictionary,
+        private Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> GetLinkedAwardSortAndFilter(Dictionary<string, List<string>> filterDictionary,
             SortDTO sortDto,
-            Expression<Func<LinkedAwardRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedAwardRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+            Expression<Func<LinkedAwardRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedAwardRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             return q =>
             {
-                IQueryable<LinkedAwardRecipientQuery> qF = q;
-                foreach (Expression<Func<LinkedAwardRecipientQuery, bool>> filter in this.GetLinkedGrantsFilters<LinkedAwardRecipientQuery>(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
+                IQueryable<LinkedAwardRecipientEnvelopeQuery> qF = q;
+                foreach (Expression<Func<LinkedAwardRecipientEnvelopeQuery, bool>> filter in this.GetLinkedGrantsFilters<LinkedAwardRecipientEnvelopeQuery>(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     qF = qF.Where(filter);
                 }
 
-                return this.GetLinkedGrantsSort<LinkedAwardRecipientQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF);
+                return this.GetLinkedGrantsSort<LinkedAwardRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF);
             };
         }
 
         private List<Expression<Func<T, bool>>> GetLinkedGrantsFilters<T>(Dictionary<string, List<string>> filter,
             Expression<Func<T, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<T, DateTimeOffset?>> envelopeStatusDateSelector)
-            where T : LinkedAwardRecipientQuery
+            where T : LinkedAwardRecipientEnvelopeQuery
         {
             return GetFilters().ToList();
             IEnumerable<Expression<Func<T, bool>>> GetFilters()
@@ -2324,7 +2324,7 @@ namespace EM.BusinessLogic.Services
         private Func<IQueryable<T>, IQueryable<T>> GetLinkedGrantsSort<T>(SortDTO sortDto,
             Expression<Func<T, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<T, DateTimeOffset?>> envelopeStatusDateSelector)
-            where T : LinkedAwardRecipientQuery
+            where T : LinkedAwardRecipientEnvelopeQuery
         {
             if (sortDto == null)
             {
@@ -2367,14 +2367,14 @@ namespace EM.BusinessLogic.Services
             return q => q.OrderBy(a => a.GrantQuery.GrantDate);
         }
 
-        private Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> GetLinkedPlanSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto,
-            Expression<Func<LinkedPlanRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedPlanRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        private Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> GetLinkedPlanSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             return q =>
             {
-                IQueryable<LinkedPlanRecipientQuery> qF = q;
-                foreach (Expression<Func<LinkedPlanRecipientQuery, bool>> filter in this.GetLinkedPlansFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
+                IQueryable<LinkedPlanRecipientEnvelopeQuery> qF = q;
+                foreach (Expression<Func<LinkedPlanRecipientEnvelopeQuery, bool>> filter in this.GetLinkedPlansFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     qF = qF.Where(filter);
                 }
@@ -2383,12 +2383,12 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        private List<Expression<Func<LinkedPlanRecipientQuery, bool>>> GetLinkedPlansFilters(Dictionary<string, List<string>> filter,
-            Expression<Func<LinkedPlanRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedPlanRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        private List<Expression<Func<LinkedPlanRecipientEnvelopeQuery, bool>>> GetLinkedPlansFilters(Dictionary<string, List<string>> filter,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             return GetFilters().ToList();
-            IEnumerable<Expression<Func<LinkedPlanRecipientQuery, bool>>> GetFilters()
+            IEnumerable<Expression<Func<LinkedPlanRecipientEnvelopeQuery, bool>>> GetFilters()
             {
                 if (filter == null)
                 {
@@ -2402,16 +2402,16 @@ namespace EM.BusinessLogic.Services
                     yield return q => q.PlanQuery.SequenceNumber == sequenceNumber;
                 }
 
-                foreach (Expression<Func<LinkedPlanRecipientQuery, bool>> commonFilter in this.GetLinkedGrantsFilters<LinkedPlanRecipientQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector))
+                foreach (Expression<Func<LinkedPlanRecipientEnvelopeQuery, bool>> commonFilter in this.GetLinkedGrantsFilters<LinkedPlanRecipientEnvelopeQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     yield return commonFilter;
                 }
             }
         }
 
-        private Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> GetLinkedPlansSort(SortDTO sortDto,
-            Expression<Func<LinkedPlanRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedPlanRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        private Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> GetLinkedPlansSort(SortDTO sortDto,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             if (sortDto == null)
             {
@@ -2423,7 +2423,7 @@ namespace EM.BusinessLogic.Services
                 return q => sortDto.SortDescending ? q.OrderByDescending(a => a.PlanQuery.SequenceNumber) : q.OrderBy(a => a.PlanQuery.SequenceNumber);
             }
 
-            Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> commonSort = this.GetLinkedGrantsSort<LinkedPlanRecipientQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
+            Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> commonSort = this.GetLinkedGrantsSort<LinkedPlanRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
             if (commonSort != null)
             {
                 return commonSort;
@@ -2432,15 +2432,15 @@ namespace EM.BusinessLogic.Services
             return q => q.OrderBy(a => a.GrantQuery.GrantDate);
         }
 
-        private Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> GetLinkedPackageCodesSortAndFilter(Dictionary<string, List<string>> filterDictionary,
+        private Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> GetLinkedPackageCodesSortAndFilter(Dictionary<string, List<string>> filterDictionary,
             SortDTO sortDto,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             return q =>
             {
-                IQueryable<LinkedGrantPackageCodeRecipientQuery> qF = q;
-                foreach (Expression<Func<LinkedGrantPackageCodeRecipientQuery, bool>> filter in this.GetLinkedGrantPackageCodesFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
+                IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery> qF = q;
+                foreach (Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, bool>> filter in this.GetLinkedGrantPackageCodesFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     qF = qF.Where(filter);
                 }
@@ -2449,18 +2449,18 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        private List<Expression<Func<LinkedGrantPackageCodeRecipientQuery, bool>>> GetLinkedGrantPackageCodesFilters(Dictionary<string, List<string>> filter,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        private List<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, bool>>> GetLinkedGrantPackageCodesFilters(Dictionary<string, List<string>> filter,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
-            return this.GetLinkedGrantsFilters<LinkedGrantPackageCodeRecipientQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector).ToList();
+            return this.GetLinkedGrantsFilters<LinkedGrantPackageCodeRecipientEnvelopeQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector).ToList();
         }
 
-        private Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> GetLinkedGrantPackageCodesSort(SortDTO sortDto,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        private Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> GetLinkedGrantPackageCodesSort(SortDTO sortDto,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
-            return this.GetLinkedGrantsSort<LinkedGrantPackageCodeRecipientQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
+            return this.GetLinkedGrantsSort<LinkedGrantPackageCodeRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
         }
 
         private List<Expression<Func<T, bool>>> GetGeneralLinkFilters<T>(Dictionary<string, List<string>> filter,

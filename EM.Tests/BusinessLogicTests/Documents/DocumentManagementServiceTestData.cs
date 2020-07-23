@@ -1381,7 +1381,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             public static IEnumerable<object[]> FilterLinkedEquityHolderData()
             {
-                foreach (FilterData<LinkedEquityHolderRecipientQuery> data in GetCommonFilterData<LinkedEquityHolderRecipientQuery>())
+                foreach (FilterData<LinkedEquityHolderRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedEquityHolderRecipientEnvelopeQuery>())
                 {
                     // Need to add default sort for sort function.
                     data.Data.ForEach(d => d.EquityHolder = d.EquityHolder ?? new EquityHolderQuery() { Id = 0 });
@@ -1392,7 +1392,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> SortLinkedEquityHolderData()
             {
-                foreach ((SortDTO, List<LinkedEquityHolderRecipientQuery>, List<LinkedEquityHolderRecipientQuery>) data in GetCommonSortData<LinkedEquityHolderRecipientQuery>())
+                foreach ((SortDTO, List<LinkedEquityHolderRecipientEnvelopeQuery>, List<LinkedEquityHolderRecipientEnvelopeQuery>) data in GetCommonSortData<LinkedEquityHolderRecipientEnvelopeQuery>())
                 {
                     yield return new object[] { data.Item1, data.Item2, data.Item3 };
                 }
@@ -1482,7 +1482,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                foreach (FilterData<LinkedAwardRecipientQuery> data in GetCommonFilterData<LinkedAwardRecipientQuery>())
+                foreach (FilterData<LinkedAwardRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedAwardRecipientEnvelopeQuery>())
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -1490,7 +1490,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return new object[] { data };
                 }
 
-                foreach (FilterData<LinkedAwardRecipientQuery> data in GetCommonGrantFilterData<LinkedAwardRecipientQuery>())
+                foreach (FilterData<LinkedAwardRecipientEnvelopeQuery> data in GetCommonGrantFilterData<LinkedAwardRecipientEnvelopeQuery>())
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -1501,12 +1501,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> SortLinkedData()
             {
-                foreach ((SortDTO, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>) data in GetCommonSortData<LinkedAwardRecipientQuery>())
+                foreach ((SortDTO, List<LinkedAwardRecipientEnvelopeQuery>, List<LinkedAwardRecipientEnvelopeQuery>) data in GetCommonSortData<LinkedAwardRecipientEnvelopeQuery>())
                 {
                     yield return new object[] { data.Item1, data.Item2, data.Item3 };
                 }
 
-                foreach ((SortDTO, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>) data in GetCommonGrantSortData<LinkedAwardRecipientQuery>())
+                foreach ((SortDTO, List<LinkedAwardRecipientEnvelopeQuery>, List<LinkedAwardRecipientEnvelopeQuery>) data in GetCommonGrantSortData<LinkedAwardRecipientEnvelopeQuery>())
                 {
                     yield return new object[] { data.Item1, data.Item2, data.Item3 };
                 }
@@ -1647,7 +1647,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
-                IEnumerable<(List<LinkedEquityHolderEnvelopeDTO>, List<LinkedEquityHolderRecipientQuery>, List<LinkedEquityHolderRecipientQuery>)> GetDataCollection()
+                IEnumerable<(List<LinkedEquityHolderEnvelopeDTO>, List<LinkedEquityHolderRecipientEnvelopeQuery>, List<LinkedEquityHolderRecipientEnvelopeQuery>)> GetDataCollection()
                 {
                     yield return GetData(
                         new List<int>() { 1 },
@@ -1665,7 +1665,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new List<(int id, EnvelopeStatus? envelopeStatus)>() { (1, null) });
                 }
 
-                (List<LinkedEquityHolderEnvelopeDTO>, List<LinkedEquityHolderRecipientQuery>, List<LinkedEquityHolderRecipientQuery>)
+                (List<LinkedEquityHolderEnvelopeDTO>, List<LinkedEquityHolderRecipientEnvelopeQuery>, List<LinkedEquityHolderRecipientEnvelopeQuery>)
                     GetData(List<int> dtoIds,
                         List<(int id, EnvelopeStatus? envelopeStatus)> data,
                         List<(int id, EnvelopeStatus? envelopeStatus)> expectedResults)
@@ -1690,7 +1690,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             Subsidiary = null,
                             TerminationDate = null
                         }).ToList(),
-                        data.Select(d => new LinkedEquityHolderRecipientQuery()
+                        data.Select(d => new LinkedEquityHolderRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = d.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -1735,7 +1735,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 LastName = "last name",
                             },
                         }).ToList(),
-                        expectedResults.Select(er => new LinkedEquityHolderRecipientQuery()
+                        expectedResults.Select(er => new LinkedEquityHolderRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = er.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -1792,7 +1792,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var grantEnumTranslator = new AwardEnumTranslator();
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
-                IEnumerable<(List<LinkedGrantEnvelopeDTO>, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>)> GetDataCollection()
+                IEnumerable<(List<LinkedGrantEnvelopeDTO>, List<LinkedAwardRecipientEnvelopeQuery>, List<LinkedAwardRecipientEnvelopeQuery>)> GetDataCollection()
                 {
                     yield return GetData(
                         new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
@@ -1825,7 +1825,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
                 }
 
-                (List<LinkedGrantEnvelopeDTO>, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>)
+                (List<LinkedGrantEnvelopeDTO>, List<LinkedAwardRecipientEnvelopeQuery>, List<LinkedAwardRecipientEnvelopeQuery>)
                     GetData(List<(int id, AwardType awardType)> dtos,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> data,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> expectedResults)
@@ -1847,7 +1847,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             Status = null,
                             StatusDate = null
                         }).ToList(),
-                        data.Select(d => new LinkedAwardRecipientQuery()
+                        data.Select(d => new LinkedAwardRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = d.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -1895,7 +1895,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantType = d.awardType.ToString(),
                             },
                         }).ToList(),
-                        expectedResults.Select(er => new LinkedAwardRecipientQuery()
+                        expectedResults.Select(er => new LinkedAwardRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = er.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -1968,7 +1968,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                foreach (FilterData<LinkedPlanRecipientQuery> data in GetCommonFilterData<LinkedPlanRecipientQuery>())
+                foreach (FilterData<LinkedPlanRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedPlanRecipientEnvelopeQuery>())
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -1976,7 +1976,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return new object[] { data };
                 }
 
-                foreach (FilterData<LinkedPlanRecipientQuery> data in GetCommonGrantFilterData<LinkedPlanRecipientQuery>())
+                foreach (FilterData<LinkedPlanRecipientEnvelopeQuery> data in GetCommonGrantFilterData<LinkedPlanRecipientEnvelopeQuery>())
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -1984,17 +1984,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return new object[] { data };
                 }
                 int id = 0;
-                yield return SimpleFilter_Decimal<LinkedPlanRecipientQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), v => new LinkedPlanRecipientQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() });
+                yield return SimpleFilter_Decimal<LinkedPlanRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), v => new LinkedPlanRecipientEnvelopeQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() });
             }
 
             public static IEnumerable<object[]> SortLinkedData()
             {
-                foreach ((SortDTO, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>) data in GetCommonSortData<LinkedPlanRecipientQuery>())
+                foreach ((SortDTO, List<LinkedPlanRecipientEnvelopeQuery>, List<LinkedPlanRecipientEnvelopeQuery>) data in GetCommonSortData<LinkedPlanRecipientEnvelopeQuery>())
                 {
                     yield return new object[] { data.Item1, data.Item2, data.Item3 };
                 }
 
-                foreach ((SortDTO, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>) data in GetCommonGrantSortData<LinkedPlanRecipientQuery>())
+                foreach ((SortDTO, List<LinkedPlanRecipientEnvelopeQuery>, List<LinkedPlanRecipientEnvelopeQuery>) data in GetCommonGrantSortData<LinkedPlanRecipientEnvelopeQuery>())
                 {
                     yield return new object[] { data.Item1, data.Item2, data.Item3 };
                 }
@@ -2002,33 +2002,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new object[]
                 {
                     new SortDTO(){SortColumn = nameof(LinkedPlanEnvelopeDTO.SequenceNumber).FormatCamelCase(), SortDescending = true},
-                    new List<LinkedPlanRecipientQuery>()
+                    new List<LinkedPlanRecipientEnvelopeQuery>()
                     {
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 1 } },
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 3 } },
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 2 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 1 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 3 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 2 } },
                     },
-                    new List<LinkedPlanRecipientQuery>()
+                    new List<LinkedPlanRecipientEnvelopeQuery>()
                     {
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 3 } },
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 2 } },
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 1 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 3 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 2 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 1 } },
                     }
                 };
                 yield return new object[]
                 {
                     new SortDTO(){SortColumn = nameof(LinkedPlanEnvelopeDTO.SequenceNumber).FormatCamelCase(), SortDescending = false},
-                    new List<LinkedPlanRecipientQuery>()
+                    new List<LinkedPlanRecipientEnvelopeQuery>()
                     {
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 1 } },
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 3 } },
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 2 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 1 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 3 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 2 } },
                     },
-                    new List<LinkedPlanRecipientQuery>()
+                    new List<LinkedPlanRecipientEnvelopeQuery>()
                     {
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 1 } },
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 2 }},
-                        new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 3 }},
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 1 } },
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 2 }},
+                        new LinkedPlanRecipientEnvelopeQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 3 }},
                     }
                 };
             }
@@ -2136,7 +2136,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
-                IEnumerable<(List<LinkedPlanEnvelopeDTO>, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>)> GetDataCollection()
+                IEnumerable<(List<LinkedPlanEnvelopeDTO>, List<LinkedPlanRecipientEnvelopeQuery>, List<LinkedPlanRecipientEnvelopeQuery>)> GetDataCollection()
                 {
                     yield return GetData(
                         new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
@@ -2169,7 +2169,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
                 }
 
-                (List<LinkedPlanEnvelopeDTO>, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>)
+                (List<LinkedPlanEnvelopeDTO>, List<LinkedPlanRecipientEnvelopeQuery>, List<LinkedPlanRecipientEnvelopeQuery>)
                     GetData(List<(int id, AwardType grantType)> dtos,
                         List<(int id, AwardType grantType, EnvelopeStatus? envelopeStatus)> data,
                         List<(int id, AwardType grantType, EnvelopeStatus? envelopeStatus)> expectedResults)
@@ -2190,7 +2190,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             Status = null,
                             StatusDate = null
                         }).ToList(),
-                        data.Select(d => new LinkedPlanRecipientQuery()
+                        data.Select(d => new LinkedPlanRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = d.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -2246,7 +2246,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 SequenceNumber = 1209
                             }
                         }).ToList(),
-                        expectedResults.Select(er => new LinkedPlanRecipientQuery()
+                        expectedResults.Select(er => new LinkedPlanRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = er.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -2311,7 +2311,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                foreach (FilterData<LinkedGrantPackageCodeRecipientQuery> data in GetCommonFilterData<LinkedGrantPackageCodeRecipientQuery>())
+                foreach (FilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery>())
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -2319,7 +2319,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return new object[] { data };
                 }
 
-                foreach (FilterData<LinkedGrantPackageCodeRecipientQuery> data in GetCommonGrantFilterData<LinkedGrantPackageCodeRecipientQuery>())
+                foreach (FilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery> data in GetCommonGrantFilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery>())
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -2330,12 +2330,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> SortLinkedData()
             {
-                foreach ((SortDTO, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>) data in GetCommonSortData<LinkedGrantPackageCodeRecipientQuery>())
+                foreach ((SortDTO, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>) data in GetCommonSortData<LinkedGrantPackageCodeRecipientEnvelopeQuery>())
                 {
                     yield return new object[] { data.Item1, data.Item2, data.Item3 };
                 }
 
-                foreach ((SortDTO, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>) data in GetCommonGrantSortData<LinkedGrantPackageCodeRecipientQuery>())
+                foreach ((SortDTO, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>) data in GetCommonGrantSortData<LinkedGrantPackageCodeRecipientEnvelopeQuery>())
                 {
                     yield return new object[] { data.Item1, data.Item2, data.Item3 };
                 }
@@ -2442,7 +2442,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var grantEnumTranslator = new AwardEnumTranslator();
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
-                IEnumerable<(List<LinkedGrantPackageCodeEnvelopeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)> GetDataCollection()
+                IEnumerable<(List<LinkedGrantPackageCodeEnvelopeDTO>, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>)> GetDataCollection()
                 {
                     yield return GetData(
                         new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
@@ -2475,7 +2475,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
                 }
 
-                (List<LinkedGrantPackageCodeEnvelopeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)
+                (List<LinkedGrantPackageCodeEnvelopeDTO>, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>, List<LinkedGrantPackageCodeRecipientEnvelopeQuery>)
                     GetData(List<(int id, AwardType awardType)> dtos,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> data,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> expectedResults)
@@ -2497,7 +2497,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             Status = null,
                             StatusDate = null
                         }).ToList(),
-                        data.Select(d => new LinkedGrantPackageCodeRecipientQuery()
+                        data.Select(d => new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = d.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -2545,7 +2545,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantType = d.awardType.ToString(),
                             },
                         }).ToList(),
-                        expectedResults.Select(er => new LinkedGrantPackageCodeRecipientQuery()
+                        expectedResults.Select(er => new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                         {
                             CompanyContactQuery = null,
                             PackageEnvelope = er.envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
@@ -3004,7 +3004,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         }
 
         private static IEnumerable<FilterData<T>> GetCommonGrantFilterData<T>()
-            where T : LinkedAwardRecipientQuery, new()
+            where T : LinkedAwardRecipientEnvelopeQuery, new()
         {
             int id = 0;
 
@@ -3320,7 +3320,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         }
 
         private static IEnumerable<(SortDTO, List<T>, List<T>)> GetCommonGrantSortData<T>()
-            where T : LinkedAwardRecipientQuery, new()
+            where T : LinkedAwardRecipientEnvelopeQuery, new()
         {
             DateTime now = DateTime.Now;
 

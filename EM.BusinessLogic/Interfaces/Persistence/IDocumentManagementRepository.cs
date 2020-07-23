@@ -77,28 +77,28 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateEnvelopeRecipientStatus(decimal id, decimal companyId, RecipientStatus status);
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
         IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId);
-        (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopes<T>(int companyId,
                     int packageId,
-                    Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
-                    Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> sortAndFilter,
+                    Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, T>> equityHolderSelector,
+                    Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> sortAndFilter,
                    int page,
                    int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedAwards<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedAwardEnvelopes<T>(int companyId,
             int packageId,
-            Expression<Func<LinkedAwardRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedAwardRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
         (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId,
             int packageId,
-            Expression<Func<LinkedPlanRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
             int packageId,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,

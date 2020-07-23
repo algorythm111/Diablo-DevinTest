@@ -1165,10 +1165,10 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
-        public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
+        public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopes<T>(int companyId,
             int packageId,
-            Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
-            Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, T>> equityHolderSelector,
+            Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1204,7 +1204,7 @@ namespace EM.Entities.Repositories
                 .Join(this.GetEquityHolderDataContainers(companyId),
                     r => r.EntityId,
                     eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                    (r, eqh) => new LinkedEquityHolderRecipientQuery()
+                    (r, eqh) => new LinkedEquityHolderRecipientEnvelopeQuery()
                     {
                         PackageEnvelope = envelopeSelector.Invoke(r.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                         PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(r.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT),
@@ -1221,10 +1221,10 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
-        public (int filterCount, List<T> envelopes) GetPackageLinkedAwards<T>(int companyId,
+        public (int filterCount, List<T> envelopes) GetPackageLinkedAwardEnvelopes<T>(int companyId,
             int packageId,
-            Expression<Func<LinkedAwardRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedAwardRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1306,11 +1306,11 @@ namespace EM.Entities.Repositories
                         EMS_EQUITYHOLDER = so.EMS_EQUITYHOLDER,
                     });
 
-            IQueryable<LinkedAwardRecipientQuery> query = rsLinks.Concat(soLinks)
+            IQueryable<LinkedAwardRecipientEnvelopeQuery> query = rsLinks.Concat(soLinks)
                 .Join(this.GetEquityHolderDataContainers(companyId),
                      r => r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                     (e, eqh) => new LinkedAwardRecipientQuery()
+                     (e, eqh) => new LinkedAwardRecipientEnvelopeQuery()
                      {
                          GrantQuery = e.AwardQuery,
                          PackageEnvelope = e.PackageEnvelope,
@@ -1327,8 +1327,8 @@ namespace EM.Entities.Repositories
         }
 
         public (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId, int packageId,
-            Expression<Func<LinkedPlanRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1413,11 +1413,11 @@ namespace EM.Entities.Repositories
                         PlanQuery = planQuerySelector.Invoke(so.BS__EMS_STOCK_OPTION_PLAN)
                     });
 
-            IQueryable<LinkedPlanRecipientQuery> query = rsLinks.Concat(soLinks)
+            IQueryable<LinkedPlanRecipientEnvelopeQuery> query = rsLinks.Concat(soLinks)
                 .Join(this.GetEquityHolderDataContainers(companyId),
                      r => r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                     (e, eqh) => new LinkedPlanRecipientQuery()
+                     (e, eqh) => new LinkedPlanRecipientEnvelopeQuery()
                      {
                          GrantQuery = e.AwardQuery,
                          PackageEnvelope = e.PackageEnvelope,
@@ -1434,9 +1434,9 @@ namespace EM.Entities.Repositories
             return this.Materialize(query.Select(selector), page, pageSize);
         }
 
-        public (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodes<T>(int companyId, int packageId,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> sortAndFilter,
+        public (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodeEnvelopes<T>(int companyId, int packageId,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1528,11 +1528,11 @@ namespace EM.Entities.Repositories
                         EMS_EQUITYHOLDER = so.EMS_EQUITYHOLDER,
                     });
 
-            IQueryable<LinkedGrantPackageCodeRecipientQuery> query = rsLinks.Concat(soLinks)
+            IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery> query = rsLinks.Concat(soLinks)
                 .Join(this.GetEquityHolderDataContainers(companyId),
                      r => r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                     (e, eqh) => new LinkedGrantPackageCodeRecipientQuery()
+                     (e, eqh) => new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                      {
                          GrantQuery = e.AwardQuery,
                          PackageEnvelope = e.PackageEnvelope,
