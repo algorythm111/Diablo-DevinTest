@@ -2,7 +2,7 @@
 
 namespace EM.DTO.Documents
 {
-    public class LinkedRecipientSummaryDTO
+    public class LinkedRecipientEnvelopeDTO
     {
         public string EnvelopeCode { get; set; }
         public virtual string EquityHolderCode { get; set; }

@@ -1000,7 +1000,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 eqhSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -1049,7 +1049,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 ccEqhSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -1098,7 +1098,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 ciSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -1246,7 +1246,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 var soData = new LinkedAwardRecipientQuery()
@@ -1456,7 +1456,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
 
                 // Assert
                 filterFunc(filterData.Data.AsQueryable()).Should().BeEquivalentTo(filterData.Expected.AsQueryable());
@@ -1504,7 +1504,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
                 var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
@@ -1518,7 +1518,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopes.MapQueryToDTOData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedAwardDtoQuery> data,
-                List<LinkedAwardDTO> expected)
+                List<LinkedGrantEnvelopeDTO> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -1554,7 +1554,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
                     persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 pageData.Should().BeEquivalentTo(expected);
@@ -3031,7 +3031,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>());
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -3069,7 +3069,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>());
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -3107,7 +3107,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>());
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -3135,7 +3135,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int roleId = 20;
                 int packageId = 3;
                 DateTime now = DateTime.Now;
-                var dto = new LinkedAwardDTO()
+                var dto = new LinkedGrantEnvelopeDTO()
                 {
                     GrantDate = null,
                     GrantId = 1,
@@ -3191,7 +3191,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { dto });
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { dto });
 
                 // Assert
                 var soData = new LinkedAwardRecipientQuery()
@@ -3362,7 +3362,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.ReleaseAwardEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleaseAwardEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal async Task Should_FilterLinkedData(List<LinkedAwardDTO> dtos,
+            internal async Task Should_FilterLinkedData(List<LinkedGrantEnvelopeDTO> dtos,
                 List<LinkedAwardRecipientQuery> data,
                 List<LinkedAwardRecipientQuery> expected)
             {
@@ -3508,7 +3508,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -3609,7 +3609,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -3705,7 +3705,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -3848,7 +3848,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
 
                 // Assert
@@ -4156,9 +4156,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId,
-                    new List<LinkedAwardDTO>() {
-                        new LinkedAwardDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedAwardDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                    new List<LinkedGrantEnvelopeDTO>() {
+                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
+                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -4323,7 +4323,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 eqhSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -4372,7 +4372,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 ccEqhSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -4421,7 +4421,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 ciSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -4712,7 +4712,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 var soExpected = new DocumentManagementService.LinkedPlanDtoQuery()
@@ -4799,7 +4799,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
 
                 // Assert
                 filterFunc(filterData.Data.AsQueryable()).Should().BeEquivalentTo(filterData.Expected.AsQueryable());
@@ -4847,7 +4847,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
                 var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
@@ -4861,7 +4861,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopes.MapQueryToDTOData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedPlanDtoQuery> data,
-                List<LinkedPlanDTO> expected)
+                List<LinkedPlanEnvelopeDTO> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -4897,7 +4897,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
                     persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 pageData.Should().BeEquivalentTo(expected);
@@ -4990,7 +4990,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>());
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -5028,7 +5028,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>());
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -5066,7 +5066,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>());
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -5094,7 +5094,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int roleId = 20;
                 int packageId = 3;
                 DateTime now = DateTime.Now;
-                var dto = new LinkedPlanDTO()
+                var dto = new LinkedPlanEnvelopeDTO()
                 {
                     GrantDate = null,
                     GrantId = 1,
@@ -5149,7 +5149,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { dto });
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { dto });
 
                 // Assert
                 var soData = new LinkedPlanRecipientQuery()
@@ -5320,7 +5320,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.ReleasePlanEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleasePlanEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal async Task Should_FilterLinkedData(List<LinkedPlanDTO> dtos,
+            internal async Task Should_FilterLinkedData(List<LinkedPlanEnvelopeDTO> dtos,
                 List<LinkedPlanRecipientQuery> data,
                 List<LinkedPlanRecipientQuery> expected)
             {
@@ -5465,7 +5465,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -5566,7 +5566,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -5662,7 +5662,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -5805,7 +5805,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
 
                 // Assert
@@ -6113,9 +6113,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId,
-                    new List<LinkedPlanDTO>() {
-                        new LinkedPlanDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedPlanDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                    new List<LinkedPlanEnvelopeDTO>() {
+                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
+                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -6280,7 +6280,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 eqhSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -6329,7 +6329,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 ccEqhSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -6378,7 +6378,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 ciSelector.Compile()(recipientQuery).Should().Be(expected);
@@ -6526,7 +6526,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 var soData = new LinkedGrantPackageCodeRecipientQuery()
@@ -6741,7 +6741,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
 
                 // Assert
                 filterFunc(filterData.Data.AsQueryable()).Should().BeEquivalentTo(filterData.Expected.AsQueryable());
@@ -6789,7 +6789,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
                 var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
@@ -6803,7 +6803,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopes.MapQueryToDTOData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery> data,
-                List<LinkedGrantPackageCodeDTO> expected)
+                List<LinkedGrantPackageCodeEnvelopeDTO> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -6839,7 +6839,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
                     persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 pageData.Should().BeEquivalentTo(expected);
@@ -6932,7 +6932,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>());
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -6970,7 +6970,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>());
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -7008,7 +7008,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>());
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -7036,7 +7036,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int roleId = 20;
                 int packageId = 3;
                 DateTime now = DateTime.Now;
-                var dto = new LinkedGrantPackageCodeDTO()
+                var dto = new LinkedGrantPackageCodeEnvelopeDTO()
                 {
                     GrantDate = null,
                     GrantId = 1,
@@ -7092,7 +7092,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { dto });
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { dto });
 
                 // Assert
                 var soData = new LinkedGrantPackageCodeRecipientQuery()
@@ -7263,7 +7263,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.ReleaseGrantPackageCodeEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleaseGrantPackageCodeEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal async Task Should_FilterLinkedData(List<LinkedGrantPackageCodeDTO> dtos,
+            internal async Task Should_FilterLinkedData(List<LinkedGrantPackageCodeEnvelopeDTO> dtos,
                 List<LinkedGrantPackageCodeRecipientQuery> data,
                 List<LinkedGrantPackageCodeRecipientQuery> expected)
             {
@@ -7409,7 +7409,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -7510,7 +7510,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -7606,7 +7606,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -7749,7 +7749,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
 
                 // Assert
@@ -8057,9 +8057,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId,
-                    new List<LinkedGrantPackageCodeDTO>() {
-                        new LinkedGrantPackageCodeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedGrantPackageCodeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                    new List<LinkedGrantPackageCodeEnvelopeDTO>() {
+                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
+                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 

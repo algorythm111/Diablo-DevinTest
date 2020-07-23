@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class LinkedEquityHolderEnvelopeDTO : LinkedRecipientSummaryDTO
+    public class LinkedEquityHolderEnvelopeDTO : LinkedRecipientEnvelopeDTO
     {
         public int EquityHolderId { get; set; }
         public virtual DateTime? HireDate { get; set; }

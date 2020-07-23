@@ -170,10 +170,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedAwards")]
-        [ResponseType(typeof(MetaData<List<LinkedAwardDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedAwardEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            (List<LinkedAwardDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -192,7 +192,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releasegrants")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseGrantEnvelopes(int id, List<LinkedAwardDTO> linkedAwards)
+        public async Task<HttpResponseMessage> ReleaseGrantEnvelopes(int id, List<LinkedGrantEnvelopeDTO> linkedAwards)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
             return Request.CreateResponse(saveResult);
@@ -210,10 +210,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedPlans")]
-        [ResponseType(typeof(MetaData<List<LinkedPlanDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedPlanEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            (List<LinkedPlanDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
+            (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -232,7 +232,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseplans")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleasePlanEnvelopes(int id, List<LinkedPlanDTO> linkedPlans)
+        public async Task<HttpResponseMessage> ReleasePlanEnvelopes(int id, List<LinkedPlanEnvelopeDTO> linkedPlans)
         {
             ISaveResult saveResult = await _documentManagementService.ReleasePlanEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedPlans);
             return Request.CreateResponse(saveResult);
@@ -250,10 +250,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedGrantPackageCodes")]
-        [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -272,7 +272,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releasegrantPackageCodes")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeDTO> linkedGrantPackageCodeDTOs)
+        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeEnvelopeDTO> linkedGrantPackageCodeDTOs)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedGrantPackageCodeDTOs);
             return Request.CreateResponse(saveResult);

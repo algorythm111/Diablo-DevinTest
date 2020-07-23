@@ -153,11 +153,11 @@
     <Compile Include="Documents\Packages\DocumentDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\GrantDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\LinkDTO.cs" />
-    <Compile Include="Documents\Envelopes\LinkedAwardDTO.cs" />
-    <Compile Include="Documents\Envelopes\LinkedGrantPackageCodeDTO.cs" />
-    <Compile Include="Documents\Envelopes\LinkedPlanDTO.cs" />
-    <Compile Include="Documents\Envelopes\LinkedRecipientSummaryDTO.cs" />
-    <Compile Include="Documents\Envelopes\LinkedEquityHolderDTO.cs" />
+    <Compile Include="Documents\Envelopes\LinkedGrantEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\LinkedGrantPackageCodeEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\LinkedPlanEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\LinkedRecipientEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\LinkedEquityHolderEnvelopeDTO.cs" />
     <Compile Include="Documents\Packages\PackageBaseDTO.cs" />
     <Compile Include="Documents\Packages\PackageDetailDTO.cs" />
     <Compile Include="Documents\Packages\PackageDTO.cs" />

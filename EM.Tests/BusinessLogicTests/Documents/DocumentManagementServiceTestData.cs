@@ -1579,9 +1579,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     return new object[] {
                         new List<DocumentManagementService.LinkedAwardDtoQuery>(){ linkedAwardDtoQuery },
-                        new List<LinkedAwardDTO>()
+                        new List<LinkedGrantEnvelopeDTO>()
                         {
-                            new LinkedAwardDTO()
+                            new LinkedGrantEnvelopeDTO()
                             {
                                 DisplayName = $"{linkedAwardDtoQuery.LastName}, {linkedAwardDtoQuery.FirstName} {linkedAwardDtoQuery.MiddleName}",
                                 EquityHolderCode  = linkedAwardDtoQuery.EquityHolderCode,
@@ -1792,7 +1792,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var grantEnumTranslator = new AwardEnumTranslator();
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
-                IEnumerable<(List<LinkedAwardDTO>, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>)> GetDataCollection()
+                IEnumerable<(List<LinkedGrantEnvelopeDTO>, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>)> GetDataCollection()
                 {
                     yield return GetData(
                         new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
@@ -1825,13 +1825,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
                 }
 
-                (List<LinkedAwardDTO>, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>)
+                (List<LinkedGrantEnvelopeDTO>, List<LinkedAwardRecipientQuery>, List<LinkedAwardRecipientQuery>)
                     GetData(List<(int id, AwardType awardType)> dtos,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> data,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> expectedResults)
                 {
                     return (
-                        dtos.Select(dto => new LinkedAwardDTO()
+                        dtos.Select(dto => new LinkedGrantEnvelopeDTO()
                         {
                             GrantDate = now.AddDays(-1),
                             GrantId = dto.id,
@@ -1984,7 +1984,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return new object[] { data };
                 }
                 int id = 0;
-                yield return SimpleFilter_Decimal<LinkedPlanRecipientQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanDTO.SequenceNumber), v => new LinkedPlanRecipientQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() });
+                yield return SimpleFilter_Decimal<LinkedPlanRecipientQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), v => new LinkedPlanRecipientQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() });
             }
 
             public static IEnumerable<object[]> SortLinkedData()
@@ -2001,7 +2001,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase(), SortDescending = true},
+                    new SortDTO(){SortColumn = nameof(LinkedPlanEnvelopeDTO.SequenceNumber).FormatCamelCase(), SortDescending = true},
                     new List<LinkedPlanRecipientQuery>()
                     {
                         new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){ SequenceNumber = 1 } },
@@ -2017,7 +2017,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 yield return new object[]
                 {
-                    new SortDTO(){SortColumn = nameof(LinkedPlanDTO.SequenceNumber).FormatCamelCase(), SortDescending = false},
+                    new SortDTO(){SortColumn = nameof(LinkedPlanEnvelopeDTO.SequenceNumber).FormatCamelCase(), SortDescending = false},
                     new List<LinkedPlanRecipientQuery>()
                     {
                         new LinkedPlanRecipientQuery(){PlanQuery = new PlanQuery(){SequenceNumber = 1 } },
@@ -2103,9 +2103,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     return new object[] {
                         new List<DocumentManagementService.LinkedPlanDtoQuery>(){ LinkedPlanDtoQuery },
-                        new List<LinkedPlanDTO>()
+                        new List<LinkedPlanEnvelopeDTO>()
                         {
-                            new LinkedPlanDTO()
+                            new LinkedPlanEnvelopeDTO()
                             {
                                 DisplayName = $"{LinkedPlanDtoQuery.LastName}, {LinkedPlanDtoQuery.FirstName} {LinkedPlanDtoQuery.MiddleName}",
                                 EquityHolderCode  = LinkedPlanDtoQuery.EquityHolderCode,
@@ -2137,7 +2137,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
-                IEnumerable<(List<LinkedPlanDTO>, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>)> GetDataCollection()
+                IEnumerable<(List<LinkedPlanEnvelopeDTO>, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>)> GetDataCollection()
                 {
                     yield return GetData(
                         new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
@@ -2170,13 +2170,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
                 }
 
-                (List<LinkedPlanDTO>, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>)
+                (List<LinkedPlanEnvelopeDTO>, List<LinkedPlanRecipientQuery>, List<LinkedPlanRecipientQuery>)
                     GetData(List<(int id, AwardType grantType)> dtos,
                         List<(int id, AwardType grantType, EnvelopeStatus? envelopeStatus)> data,
                         List<(int id, AwardType grantType, EnvelopeStatus? envelopeStatus)> expectedResults)
                 {
                     return (
-                        dtos.Select(dto => new LinkedPlanDTO()
+                        dtos.Select(dto => new LinkedPlanEnvelopeDTO()
                         {
                             GrantDate = now.AddDays(-1),
                             GrantId = dto.id,
@@ -2409,9 +2409,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     return new object[] {
                         new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>(){ LinkedGrantPackageCodeDtoQuery },
-                        new List<LinkedGrantPackageCodeDTO>()
+                        new List<LinkedGrantPackageCodeEnvelopeDTO>()
                         {
-                            new LinkedGrantPackageCodeDTO()
+                            new LinkedGrantPackageCodeEnvelopeDTO()
                             {
                                 DisplayName = $"{LinkedGrantPackageCodeDtoQuery.LastName}, {LinkedGrantPackageCodeDtoQuery.FirstName} {LinkedGrantPackageCodeDtoQuery.MiddleName}",
                                 EquityHolderCode  = LinkedGrantPackageCodeDtoQuery.EquityHolderCode,
@@ -2443,7 +2443,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var grantEnumTranslator = new AwardEnumTranslator();
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
-                IEnumerable<(List<LinkedGrantPackageCodeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)> GetDataCollection()
+                IEnumerable<(List<LinkedGrantPackageCodeEnvelopeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)> GetDataCollection()
                 {
                     yield return GetData(
                         new List<(int id, AwardType awardType)>() { (1, AwardType.ISO) },
@@ -2476,13 +2476,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)>() { (1, AwardType.RSA, null) });
                 }
 
-                (List<LinkedGrantPackageCodeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)
+                (List<LinkedGrantPackageCodeEnvelopeDTO>, List<LinkedGrantPackageCodeRecipientQuery>, List<LinkedGrantPackageCodeRecipientQuery>)
                     GetData(List<(int id, AwardType awardType)> dtos,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> data,
                         List<(int id, AwardType awardType, EnvelopeStatus? envelopeStatus)> expectedResults)
                 {
                     return (
-                        dtos.Select(dto => new LinkedGrantPackageCodeDTO()
+                        dtos.Select(dto => new LinkedGrantPackageCodeEnvelopeDTO()
                         {
                             GrantDate = now.AddDays(-1),
                             GrantId = dto.id,
@@ -2751,7 +2751,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "2" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "2" } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2765,7 +2765,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2779,7 +2779,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " env-2  " } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " env-2  " } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2793,7 +2793,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV-2   " } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV-2   " } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2807,7 +2807,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV   " } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { " ENV   " } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2822,7 +2822,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "  2   " } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2836,7 +2836,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "3" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "3" } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2849,7 +2849,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "anv" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "anv" } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2862,7 +2862,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-3" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-3" } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2875,7 +2875,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env3" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env3" } } },
                     Data = new List<T>()
                         {
                             new T(){ PackageEnvelope = new  LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ SequenceNumber = 1} },
@@ -2888,14 +2888,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             // Equity Holder Code
-            yield return SimpleFilter_String<T>(nameof(GetCommonFilterData) + " " + ++id, nameof(LinkedRecipientSummaryDTO.EquityHolderCode), (v) => new T() { EquityHolder = new EquityHolderQuery() { EquityHolderCode = v } });
+            yield return SimpleFilter_String<T>(nameof(GetCommonFilterData) + " " + ++id, nameof(LinkedRecipientEnvelopeDTO.EquityHolderCode), (v) => new T() { EquityHolder = new EquityHolderQuery() { EquityHolderCode = v } });
 
             // Display Name
             {
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc" } } },
                     Data = new List<T>()
                         {
                             new T(){EquityHolder = new EquityHolderQuery(){ LastName = "the Abc thing", FirstName = "", MiddleName = "" } },
@@ -2915,7 +2915,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc, efg" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc, efg" } } },
                     Data = new List<T>()
                         {
                             new T(){EquityHolder = new EquityHolderQuery(){ LastName = "match aBc", FirstName = "eFg match", MiddleName = ""} },
@@ -2933,7 +2933,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc, efg, hij" } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), new List<string>() { "abc, efg, hij" } } },
                     Data = new List<T>()
                         {
                             new T(){EquityHolder = new EquityHolderQuery(){ LastName = "match aBc", FirstName = "eFg", MiddleName = "hij match"} },
@@ -2953,7 +2953,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString() } } },
                     Data = new List<T>()
                         {
                             new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Completed } },
@@ -2974,7 +2974,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.Status).FormatCamelCase(), new List<string>() { EnvelopeStatus.Completed.ToString(), EnvelopeStatus.Voided.ToString() } } },
                     Data = new List<T>()
                         {
                             new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Completed }       },
@@ -2997,7 +2997,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             // Status Date
             {
-                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedRecipientSummaryDTO.StatusDate), (d) => new T() { PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery() { EnvelopeStatusLastModDateTime = d } }))
+                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedRecipientEnvelopeDTO.StatusDate), (d) => new T() { PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery() { EnvelopeStatusLastModDateTime = d } }))
                 {
                     yield return data;
                 }
@@ -3011,17 +3011,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             // Grant Date
             {
-                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedAwardDTO.GrantDate), d => new T() { GrantQuery = new GrantQuery() { GrantDate = d } }))
+                foreach (FilterData<T> data in DateFilter<T>(nameof(LinkedGrantEnvelopeDTO.GrantDate), d => new T() { GrantQuery = new GrantQuery() { GrantDate = d } }))
                 {
                     yield return data;
                 }
             }
 
             // Grant Number
-            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantNumber), v => new T() { GrantQuery = new GrantQuery() { GrantNumber = v } });
+            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedGrantEnvelopeDTO.GrantNumber), v => new T() { GrantQuery = new GrantQuery() { GrantNumber = v } });
 
             // Grant Package Code
-            yield return StringEnumFilter<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.GrantPackageCode), v => new T() { GrantQuery = new GrantQuery() { GrantPackageCode = v } });
+            yield return StringEnumFilter<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedGrantEnvelopeDTO.GrantPackageCode), v => new T() { GrantQuery = new GrantQuery() { GrantPackageCode = v } });
 
             // Grant Status
             {
@@ -3029,7 +3029,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
                     Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new GrantQuery() { GrantStatus = gs }, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery() { LinkType = RecipientLinkType.StockOption } }).ToList(),
                     Expected = new List<T>()
                     {
@@ -3039,7 +3039,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Repriced.ToString() } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Repriced.ToString() } } },
                     Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new GrantQuery() { GrantStatus = gs }, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery() { LinkType = RecipientLinkType.StockOption } }).ToList(),
                     Expected = new List<T>()
                     {
@@ -3050,7 +3050,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString() } } },
                     Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new GrantQuery() { GrantStatus = gs }, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery() { LinkType = RecipientLinkType.RsAward } }).ToList(),
                     Expected = new List<T>()
                     {
@@ -3060,7 +3060,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 yield return new FilterData<T>()
                 {
                     TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
-                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Repriced.ToString() } } },
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), new List<string>() { GrantStatus.Active.ToString(), GrantStatus.Repriced.ToString() } } },
                     Data = new string[] { "R", "P", "A", }.Select(gs => new T() { GrantQuery = new GrantQuery() { GrantStatus = gs }, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery() { LinkType = RecipientLinkType.RsAward } }).ToList(),
                     Expected = new List<T>()
                     {
@@ -3084,7 +3084,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     yield return new FilterData<T>()
                     {
                         TestName = nameof(GetCommonGrantFilterData) + " " + ++id,
-                        Filter = new Dictionary<string, List<string>>() { { nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), new List<string>() { at.ToString() } } },
+                        Filter = new Dictionary<string, List<string>>() { { nameof(LinkedGrantEnvelopeDTO.GrantType).FormatCamelCase(), new List<string>() { at.ToString() } } },
                         Data = awardData,
                         Expected = awardData.Where(ad => ad.GrantQuery.GrantType == awardEnumTranslator.TranslateAwardType(at)).ToList()
                     };
@@ -3092,7 +3092,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             // Plan Name
-            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedAwardDTO.PlanName), v => new T() { GrantQuery = new GrantQuery() { PlanName = v } });
+            yield return SimpleFilter_String<T>(nameof(GetCommonGrantFilterData) + " " + ++id, nameof(LinkedGrantEnvelopeDTO.PlanName), v => new T() { GrantQuery = new GrantQuery() { PlanName = v } });
         }
 
         private static IEnumerable<(SortDTO, List<T>, List<T>)> GetCommonSortData<T>()
@@ -3102,7 +3102,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Envelope Code
             {
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), SortDescending = false },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), SortDescending = false },
                     new List<T>()
                     {
                         new T() { PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){SequenceNumber = 3} },
@@ -3116,7 +3116,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T() { PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){SequenceNumber = 3}},
                     });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EnvelopeCode).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.EnvelopeCode).FormatCamelCase(), SortDescending = true },
                     new List<T>()
                     {
                         new T() { PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){SequenceNumber = 3} },
@@ -3134,7 +3134,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Equity Holder Code
             {
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EquityHolderCode).FormatCamelCase(), SortDescending = false },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.EquityHolderCode).FormatCamelCase(), SortDescending = false },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ EquityHolderCode = "B"} },
@@ -3148,7 +3148,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){EquityHolder = new EquityHolderQuery(){ EquityHolderCode = "C"} },
                     });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.EquityHolderCode).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.EquityHolderCode).FormatCamelCase(), SortDescending = true },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ EquityHolderCode = "B"} },
@@ -3167,7 +3167,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Display Name 
             {
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = false },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "A", FirstName = "B", MiddleName = "D"} },
@@ -3181,7 +3181,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "A", FirstName = "B", MiddleName = "E"} },
                     });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "A", FirstName = "B", MiddleName = "D"} },
@@ -3196,7 +3196,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     });
 
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = false },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "A", FirstName = "D", MiddleName = "B"} },
@@ -3210,7 +3210,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "A", FirstName = "E", MiddleName = "B"}},
                     });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "A", FirstName = "D", MiddleName = "B"} },
@@ -3225,7 +3225,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     });
 
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = false },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = false },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "D", FirstName = "A", MiddleName = "B"} },
@@ -3239,7 +3239,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "E", FirstName = "A", MiddleName = "B"}},
                     });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.DisplayName).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.DisplayName).FormatCamelCase(), SortDescending = true },
                     new List<T>()
                     {
                         new T(){EquityHolder = new EquityHolderQuery(){ LastName = "D", FirstName = "A", MiddleName = "B"} },
@@ -3258,7 +3258,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Status
             {
                 yield return (
-                        new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), SortDescending = false },
+                        new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.Status).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
                         new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){EnvelopeStatus =  EnvelopeStatus.Completed} }     ,
@@ -3272,7 +3272,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){EnvelopeStatus =  EnvelopeStatus.Completed} },
                         });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.Status).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.Status).FormatCamelCase(), SortDescending = true },
                         new List<T>()
                         {
                         new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){EnvelopeStatus =  EnvelopeStatus.Completed} },
@@ -3290,7 +3290,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Status Date
             {
                 yield return (
-                        new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.StatusDate).FormatCamelCase(), SortDescending = false },
+                        new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.StatusDate).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
                         new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){EnvelopeStatusLastModDateTime = now.AddDays(1)} },
@@ -3304,7 +3304,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){EnvelopeStatusLastModDateTime = now.AddDays(1)} },
                         });
                 yield return (
-                        new SortDTO() { SortColumn = nameof(LinkedRecipientSummaryDTO.StatusDate).FormatCamelCase(), SortDescending = true },
+                        new SortDTO() { SortColumn = nameof(LinkedRecipientEnvelopeDTO.StatusDate).FormatCamelCase(), SortDescending = true },
                         new List<T>()
                         {
                         new T(){PackageEnvelope = new LinkedPackageRecipientQuery.PackageEnvelopeQuery(){EnvelopeStatusLastModDateTime = now.AddDays(1)} },
@@ -3328,7 +3328,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Grant Date
             {
                 yield return (
-                   new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantDate).FormatCamelCase(), SortDescending = true },
+                   new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantDate).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
                         new T(){GrantQuery = new GrantQuery(){ GrantDate = now.AddDays(1)} },
@@ -3342,7 +3342,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(-1)} },
                    });
                 yield return (
-                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantDate).FormatCamelCase(), SortDescending = false },
+                            new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantDate).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
                         new T(){GrantQuery = new GrantQuery(){GrantDate = now.AddDays(1)} },
@@ -3360,7 +3360,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Grant Number
             {
                 yield return (
-                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantNumber).FormatCamelCase(), SortDescending = true },
+                       new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantNumber).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
                         new T(){GrantQuery = new GrantQuery(){GrantNumber = "B"} },
@@ -3374,7 +3374,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){GrantNumber = "A"}},
                    });
                 yield return (
-                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantNumber).FormatCamelCase(), SortDescending = false },
+                            new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantNumber).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
                         new T(){GrantQuery = new GrantQuery(){GrantNumber = "B"} },
@@ -3392,7 +3392,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Grant Package Code
             {
                 yield return (
-                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = true },
+                       new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantPackageCode).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
                         new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "B"} },
@@ -3406,7 +3406,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "A"}},
                    });
                 yield return (
-                            new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantPackageCode).FormatCamelCase(), SortDescending = false },
+                            new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantPackageCode).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
                         new T(){GrantQuery = new GrantQuery(){GrantPackageCode = "B"} },
@@ -3425,7 +3425,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 var grantEnumTranslator = new AwardEnumTranslator();
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
                         new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) }, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery(){LinkType = RecipientLinkType.RsAward } },
@@ -3439,7 +3439,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Pending)}, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery(){LinkType = RecipientLinkType.RsAward }},
                    });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
+                    new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
                     new List<T>()
                     {
                     new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) } , PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery(){LinkType = RecipientLinkType.RsAward }},
@@ -3453,7 +3453,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Repriced)}, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery(){LinkType = RecipientLinkType.RsAward }},
                     });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
+                    new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
                         new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) }, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery(){LinkType = RecipientLinkType.StockOption } },
@@ -3467,7 +3467,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Pending)}, PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery(){LinkType = RecipientLinkType.StockOption }},
                    });
                 yield return (
-                    new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
+                    new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantStatus).FormatCamelCase(), SortDescending = false },
                     new List<T>()
                     {
                     new T(){GrantQuery = new GrantQuery(){GrantStatus = grantEnumTranslator.TranslateGrantStatus(GrantStatus.Active) } , PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery(){LinkType = RecipientLinkType.StockOption }},
@@ -3485,7 +3485,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Grant Type
             {
                 yield return (
-                   new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), SortDescending = true },
+                   new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantType).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
                             new T(){GrantQuery = new GrantQuery(){GrantType = "B"} },
@@ -3499,7 +3499,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             new T(){GrantQuery = new GrantQuery(){GrantType = "A"} },
                    });
                 yield return (
-                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.GrantType).FormatCamelCase(), SortDescending = false },
+                        new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.GrantType).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
                         new T(){GrantQuery = new GrantQuery(){GrantType = "B"} },
@@ -3517,7 +3517,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             // Plan Name
             {
                 yield return (
-                       new SortDTO() { SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = true },
+                       new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.PlanName).FormatCamelCase(), SortDescending = true },
                    new List<T>()
                    {
                         new T(){GrantQuery = new GrantQuery(){PlanName = "B"} },
@@ -3531,7 +3531,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){PlanName = "A"} },
                    });
                 yield return (
-                        new SortDTO() { SortColumn = nameof(LinkedAwardDTO.PlanName).FormatCamelCase(), SortDescending = false },
+                        new SortDTO() { SortColumn = nameof(LinkedGrantEnvelopeDTO.PlanName).FormatCamelCase(), SortDescending = false },
                         new List<T>()
                         {
                         new T(){ GrantQuery = new GrantQuery(){PlanName = "B"} },

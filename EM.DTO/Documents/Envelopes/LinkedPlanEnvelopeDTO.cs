@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class LinkedPlanDTO : LinkedAwardDTO
+    public class LinkedPlanEnvelopeDTO : LinkedGrantEnvelopeDTO
     {
         public int PlanId { get; set; }
         public decimal? SequenceNumber { get; set; }
