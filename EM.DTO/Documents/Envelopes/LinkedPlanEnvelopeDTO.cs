@@ -8,7 +8,6 @@ namespace EM.DTO.Documents
 {
     public class LinkedPlanEnvelopeDTO : LinkedGrantEnvelopeDTO
     {
-        public int PlanId { get; set; }
         public decimal? SequenceNumber { get; set; }
     }
 }

@@ -8,7 +8,6 @@ namespace EM.DTO.Documents
 {
     public class LinkedEquityHolderEnvelopeDTO : LinkedRecipientEnvelopeDTO
     {
-        public int EquityHolderId { get; set; }
         public virtual DateTime? HireDate { get; set; }
         public virtual string RelationshipToCompany { get; set; }
         public virtual string EquityHolderStatus { get; set; }

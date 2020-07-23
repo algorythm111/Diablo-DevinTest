@@ -1456,7 +1456,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 Department = linkedEquityHolderDtoQuery.Department,
                                 DisplayName = $"{linkedEquityHolderDtoQuery.LastName}, {linkedEquityHolderDtoQuery.FirstName} {linkedEquityHolderDtoQuery.MiddleName}",
                                 EquityHolderCode  = linkedEquityHolderDtoQuery.EquityHolderCode,
-                                EquityHolderId = linkedEquityHolderDtoQuery.EquityHolderId,
+                                EntityId = linkedEquityHolderDtoQuery.EquityHolderId,
                                 EquityHolderStatus =equityHolderStatus.ToString(),
                                 ExperienceGroup = linkedEquityHolderDtoQuery.ExperienceGroup,
                                 FirstName = linkedEquityHolderDtoQuery.FirstName,
@@ -1595,7 +1595,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantNumber = linkedAwardDtoQuery.GrantNumber,
                                 GrantPackageCode = linkedAwardDtoQuery.GrantPackageCode,
                                 PlanName = linkedAwardDtoQuery.PlanName,
-                                GrantId = linkedAwardDtoQuery.GrantId,
+                                EntityId = linkedAwardDtoQuery.GrantId,
                                 GrantStatus = linkedAwardDtoQuery.GrantStatus.ToString(),
                                 EnvelopeCode =linkedAwardDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{linkedAwardDtoQuery.EnvelopeSequenceNumber}" : null
                             }
@@ -1681,7 +1681,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             Status = null,
                             StatusDate = null,
                             Department = null,
-                            EquityHolderId = id,
+                            EntityId = id,
                             EquityHolderStatus = null,
                             ExperienceGroup = null,
                             HireDate = null,
@@ -1834,7 +1834,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         dtos.Select(dto => new LinkedGrantEnvelopeDTO()
                         {
                             GrantDate = now.AddDays(-1),
-                            GrantId = dto.id,
+                            EntityId = dto.id,
                             GrantNumber = "awd num",
                             GrantType = dto.awardType.ToString(),
                             DisplayName = "display name",
@@ -2118,10 +2118,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantType = awardType.ToString(),
                                 GrantNumber = LinkedPlanDtoQuery.GrantNumber,
                                 PlanName = LinkedPlanDtoQuery.PlanName,
-                                GrantId = LinkedPlanDtoQuery.GrantId,
+                                EntityId = LinkedPlanDtoQuery.GrantId,
                                 GrantStatus = LinkedPlanDtoQuery.GrantStatus.ToString(),
                                 EnvelopeCode =LinkedPlanDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedPlanDtoQuery.EnvelopeSequenceNumber}": null,
-                                PlanId = LinkedPlanDtoQuery.PlanId,
                                 SequenceNumber = LinkedPlanDtoQuery.PlanSequenceNumber
                             }
                         }
@@ -2179,7 +2178,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         dtos.Select(dto => new LinkedPlanEnvelopeDTO()
                         {
                             GrantDate = now.AddDays(-1),
-                            GrantId = dto.id,
+                            EntityId = dto.id,
                             GrantNumber = "awd num",
                             GrantType = dto.grantType.ToString(),
                             DisplayName = "display name",
@@ -2425,7 +2424,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantNumber = LinkedGrantPackageCodeDtoQuery.GrantNumber,
                                 GrantPackageCode = LinkedGrantPackageCodeDtoQuery.GrantPackageCode,
                                 PlanName = LinkedGrantPackageCodeDtoQuery.PlanName,
-                                GrantId = LinkedGrantPackageCodeDtoQuery.GrantId,
+                                EntityId = LinkedGrantPackageCodeDtoQuery.GrantId,
                                 GrantStatus = LinkedGrantPackageCodeDtoQuery.GrantStatus.ToString(),
                                 EnvelopeCode =LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber}" : null
                             }
@@ -2485,7 +2484,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         dtos.Select(dto => new LinkedGrantPackageCodeEnvelopeDTO()
                         {
                             GrantDate = now.AddDays(-1),
-                            GrantId = dto.id,
+                            EntityId = dto.id,
                             GrantNumber = "awd num",
                             GrantType = dto.awardType.ToString(),
                             DisplayName = "display name",

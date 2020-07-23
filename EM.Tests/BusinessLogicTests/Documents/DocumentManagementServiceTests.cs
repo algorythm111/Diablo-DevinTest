@@ -1903,7 +1903,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 var dto = new LinkedEquityHolderEnvelopeDTO()
                 {
-                    EquityHolderId = 1,
+                    EntityId = 1,
                     DisplayName = null,
                     EquityHolderCode = null,
                     FirstName = null,
@@ -2519,7 +2519,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId, new List<LinkedEquityHolderEnvelopeDTO>() {
-                    new LinkedEquityHolderEnvelopeDTO(){EquityHolderId = equityHolderId } });
+                    new LinkedEquityHolderEnvelopeDTO(){EntityId = equityHolderId } });
 
                 // Assert
 
@@ -2824,8 +2824,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedEquityHolderEnvelopeDTO>() {
-                        new LinkedEquityHolderEnvelopeDTO(){EquityHolderId = linkedRecipient1.EquityHolderId },
-                        new LinkedEquityHolderEnvelopeDTO(){EquityHolderId= linkedRecipient2.EquityHolderId },
+                        new LinkedEquityHolderEnvelopeDTO(){EntityId = linkedRecipient1.EquityHolderId },
+                        new LinkedEquityHolderEnvelopeDTO(){EntityId = linkedRecipient2.EquityHolderId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -3138,7 +3138,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var dto = new LinkedGrantEnvelopeDTO()
                 {
                     GrantDate = null,
-                    GrantId = 1,
+                    EntityId = 1,
                     GrantNumber = null,
                     GrantType = AwardType.ISO.ToString(),
                     DisplayName = null,
@@ -3849,7 +3849,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
-                {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
+                {GrantType = AwardType.ISO.ToString(), EntityId = awardId } });
 
                 // Assert
 
@@ -4157,8 +4157,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedGrantEnvelopeDTO>() {
-                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
+                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, EntityId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -5097,7 +5097,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var dto = new LinkedPlanEnvelopeDTO()
                 {
                     GrantDate = null,
-                    GrantId = 1,
+                    EntityId = 1,
                     GrantNumber = null,
                     GrantType = AwardType.ISO.ToString(),
                     DisplayName = null,
@@ -5806,7 +5806,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
-                {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
+                {GrantType = AwardType.ISO.ToString(), EntityId = awardId } });
 
                 // Assert
 
@@ -6114,8 +6114,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedPlanEnvelopeDTO>() {
-                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
+                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, EntityId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -7039,7 +7039,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var dto = new LinkedGrantPackageCodeEnvelopeDTO()
                 {
                     GrantDate = null,
-                    GrantId = 1,
+                    EntityId = 1,
                     GrantNumber = null,
                     GrantType = AwardType.ISO.ToString(),
                     DisplayName = null,
@@ -7750,7 +7750,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
-                {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
+                {GrantType = AwardType.ISO.ToString(), EntityId = awardId } });
 
                 // Assert
 
@@ -8058,8 +8058,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userManagementRepository: userManagementRepository);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedGrantPackageCodeEnvelopeDTO>() {
-                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
+                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, EntityId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
