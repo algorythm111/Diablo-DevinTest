@@ -3,11 +3,11 @@
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
         updatePackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
         getPackageTemplate: (packageId: number) => ng.IPromise<any>;
-        getLinkedEquityHolders: (packageId: number) => ng.IHttpPromise<ILinkDetailDTO<ILinkedEquityHolderDetail>[]>;
-        getLinkedPlans: (packageId: number) => ng.IHttpPromise<ILinkDetailDTO<ILinkedEquityHolderDetail>[]>;
-        getLinkedGrants: (packageId: number) => ng.IHttpPromise<ILinkDetailDTO<ILinkedEquityHolderDetail>[]>;
-        getLinkedDistributionGroup: (packageId: number) => ng.IHttpPromise<settings.utilities.lookups.services.ILookupValueDto>;
-        getLinkedGrantPackageCodes: (packageId: number) => ng.IHttpPromise<ILinkDetailDTO<ILinkedGrantPackageCodeDetail>[]>;
+        getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
+        getLinkedPlans: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrants: (packageId: number) => ng.IPromise<any>;
+        getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
         searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
@@ -36,33 +36,29 @@
 
             public getPackageTemplate(packageId) {
                 var promise = this.docMgmtGatewaySvc.getPackageTemplate(packageId);
-                return promise;
+                return promise; 
             }
 
             public getLinkedEquityHolders(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedEquityHolders(packageId);
-                promise.then(p => p.data.forEach(d => { d.equityHolder = d.entity }));
                 return promise;
             }
 
             public getLinkedPlans(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedPlans(packageId);
-                promise.then(p => p.data.forEach(d => { d.plan = d.entity }));
                 return promise;
             }
 
             public getLinkedGrants(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedGrants(packageId);
-                promise.then(p => p.data.forEach(d => { d.grant = d.entity }));
                 return promise;
             }
 
             public getLinkedGrantPackageCodes(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedGrantPackageCodes(packageId);
-                promise.then(p => p.data.forEach(d => { d.grantPackageCode = d.entity }));
                 return promise;
             }
-
+    
             public getLinkedDistributionGroup(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedDistributionGroup(packageId);
                 return promise;
@@ -73,12 +69,12 @@
                 return promise;
             }
 
-            public getPptOptions() {
+            public getPptOptions () {
                 var promise = this.docMgmtGatewaySvc.getPptOptions();
                 return promise;
             }
 
-            public getDocumentOptionDefaults() {
+            public getDocumentOptionDefaults () {
                 var optionsPromise = this.docMgmtGatewaySvc.getDocumentOptionDefaults();
                 return optionsPromise;
             };
@@ -98,7 +94,7 @@
                 return promise;
             }
 
-            public deleteLinks(ids: number[], deleteAll: boolean) {
+            public deleteLinks(ids: number[],  deleteAll: boolean) {
                 var promise = this.docMgmtGatewaySvc.deleteLinks(ids, deleteAll)
                 return promise;
             }

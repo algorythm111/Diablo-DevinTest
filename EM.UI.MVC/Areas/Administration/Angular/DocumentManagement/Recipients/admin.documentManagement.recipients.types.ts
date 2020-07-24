@@ -18,7 +18,7 @@
         links: ILink[]
     }
 
-    export interface ILink {
+    interface ILink {
         equityHolder?: admin.participants.IEquityHolder,
         plan?: settings.plans.IPlan,
         grant?: admin.grants.IGrant,
