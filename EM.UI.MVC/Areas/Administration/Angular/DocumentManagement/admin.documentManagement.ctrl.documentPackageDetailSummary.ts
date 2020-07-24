@@ -9,11 +9,12 @@
             "admin.part.services.enumProvider",
             "admin.documentManagement.documentEnvelopes.enumProvider",
             "uiAlertsService",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService)
+            "$state",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state)
         ]);
 
-        type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager';
+        type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'onclickfunc';
         class DocumentPackageDetailSummaryController implements ng.IController {
             vm: {
                 package: documentPackages.IPackageDto;
@@ -40,7 +41,8 @@
                 private $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
-                private alertService: IUiAlertsService
+                private alertService: IUiAlertsService,
+                private $state: ng.ui.IStateService
             ) {
 
                 setActions([]);
@@ -189,7 +191,8 @@
                     spinnerstatus: { active: false },
                     datapager: this.equityHolderDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this)
+                    callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this),
+                    onclickfunc: (e) => this.$state.go("EnvelopeDetail", { packageId: this.existingPackage.id, entityId: e.entityId })
                 }
             }
 
@@ -372,7 +375,8 @@
                     spinnerstatus: { active: false },
                     datapager: this.grantDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedGrantDataPager.bind(this)
+                    callingDataPager: this.callingLinkedGrantDataPager.bind(this),
+                    onclickfunc: (e) => this.$state.go("EnvelopeDetail", { packageId: this.existingPackage.id, entityId: e.entityId })
                 }
             }
 
@@ -533,7 +537,8 @@
                     serverfilterpromise: defer.promise,
                     spinnerstatus: {
                         active: true
-                    }
+                    },
+                    onclickfunc: (e) => this.$state.go("EnvelopeDetail", { packageId: this.existingPackage.id, entityId: e.entityId })
                 }
             }
 
@@ -699,7 +704,8 @@
                     spinnerstatus: { active: false },
                     datapager: this.grantPackageCodeDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedGrantPackageCodesDataPager.bind(this)
+                    callingDataPager: this.callingLinkedGrantPackageCodesDataPager.bind(this),
+                    onclickfunc: (e) => this.$state.go("EnvelopeDetail", { packageId: this.existingPackage.id, entityId: e.entityId })
                 }
             }
 

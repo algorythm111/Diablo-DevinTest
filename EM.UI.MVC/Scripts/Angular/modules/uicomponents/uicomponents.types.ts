@@ -15,17 +15,18 @@
         sortColumn: string;
     }
 
-    export interface IListPageViewModel<TRESULT> {
+    export interface IListPageViewModel<T> {
         name: string;
-        datapager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) => ng.IHttpPromise<TRESULT>;
+        datapager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) => ng.IHttpPromise<T>;
         actionlist: ICallbackAction[];
         columndefs: IListPageColumnDefinition[];
         detailrelativeurl: string;
-        selectedrows: TRESULT[];
+        selectedrows: T[];
         spinnerstatus: { active: boolean; };
         serverfilterpromise: ng.IPromise<IListPageServerFilter[]>;
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
+        onclickfunc: (entity: T) => void;
     }
 
     export interface IListPageColumnDefinition {

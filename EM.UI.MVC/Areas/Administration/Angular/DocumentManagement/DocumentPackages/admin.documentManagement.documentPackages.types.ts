@@ -76,6 +76,7 @@
     }
 
     export interface ILinkedRecipientSummaryDto {
+        entityId: number;
         status: documentEnvelopes.EnvelopeStatus;
         statusEnumDetail: IEnumDetail<documentEnvelopes.EnvelopeStatus>;
         statusDate: string | Date;
@@ -135,7 +136,6 @@
     }
 
     export interface ILinkedPlanSummaryDto extends ILinkedGrantSummaryDto {
-        planId: number;
         sequenceNumber: number;
     }
 
