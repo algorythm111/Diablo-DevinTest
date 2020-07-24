@@ -572,7 +572,7 @@ namespace EM.BusinessLogic.Services
                     TerminationDate = sel.EquityHolder.TerminationDate,
                     EnvelopeStatus = sel.PackageEnvelope.EnvelopeStatus
                 },
-                q => q.Where(d => d.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.EquityHolder.Id),
+                q => q.Where(d => d.PackageRecipient != null && d.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.EquityHolder.Id),
                 1,
                 int.MaxValue
                 ).envelopes;
@@ -623,7 +623,7 @@ namespace EM.BusinessLogic.Services
                     EquityHolderCode = s.EquityHolder.EquityHolderCode,
                     PlanName = s.GrantQuery.PlanName
                 },
-                q => q.Where(d => d.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.GrantQuery.GrantDate),
+                q => q.Where(d => d.PackageRecipient != null && d.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.GrantQuery.GrantDate),
                 1,
                 int.MaxValue).envelopes;
 
