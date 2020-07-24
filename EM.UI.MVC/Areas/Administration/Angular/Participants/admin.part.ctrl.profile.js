@@ -768,6 +768,11 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
+        vm.isPreClearanceEnabled = function () {
+            return typeof $localStorage.userProfileLocal.preClearanceEnabled === "boolean" &&
+                $localStorage.userProfileLocal.preClearanceEnabled;
+        };
+
         vm.isBrokerageInformationEnabled = function () {
             if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
                 vm.particiantInfoDisabled = true;

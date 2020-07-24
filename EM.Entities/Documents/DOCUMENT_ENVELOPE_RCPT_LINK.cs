@@ -17,11 +17,13 @@ namespace EM.Entities.Documents
         /// to safely return to original package recipient as package recipient can be updated
         /// after the fact. Not removing as AC is still in flux
         /// </Remark>
+        [Obsolete]
         public virtual decimal DOCUMENTPACKAGERECIPIENTID { get; set; }
         public virtual RecipientLinkType RecipientLinkType { get; set; }
         public virtual decimal ENTITYLINKID { get; set; }
 
         public virtual DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }
+        [Obsolete]
         public virtual DOCUMENT_PACKAGE_RECIPIENT DOCUMENT_PACKAGE_RECIPIENT { get; set; }
     }
 }

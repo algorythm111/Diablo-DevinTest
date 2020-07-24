@@ -120,7 +120,7 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("envelopeCode"), visible: true, type: "number" },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("envelopeCode"), visible: true, type: "numberStr" },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("equityHolderCode"), visible: true },
                         {
@@ -145,8 +145,8 @@
                             visible: true, filter: { type: "select" }
                         },
                         {
-                            displayName: "STATUS DATE", field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>("statusDate"),
-                            cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" }
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedEquityHolderSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: this.$q.all([
@@ -198,9 +198,13 @@
                 let promise = this.documentPackageService.getLinkedEquityHolderSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedEquityHolderFilter(filters),
                     this.getLinkedEquityHolderSort(sort));
-                promise.finally(() => {
-                    this.vm.linkedEquityHolder.spinnerstatus.active = false;
-                });
+                promise
+                    .then(r => r.data.forEach(d => {
+                        d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                    }))
+                    .finally(() => {
+                        this.vm.linkedEquityHolder.spinnerstatus.active = false;
+                    });
 
                 return promise;
             }
@@ -304,21 +308,24 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantSummaryDto>("envelopeCode"), visible: true, type: "number", },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantSummaryDto>("envelopeCode"), visible: true, type: "numberStr", },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedGrantSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
                         { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantSummaryDto>("planName"), visible: true },
                         { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantPackageCode'), visible: false, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedGrantSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }, type: "number"
+                            visible: true, filter: { type: "select" }
                         },
-                        { displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        {
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
                     ],
                     serverfilterpromise: this.$q.all([gpcPromise])
                         .then(r => {
@@ -502,21 +509,24 @@
                     selectedrows: [],
                     callingDataPager: this.callingLinkedPlanDataPager.bind(this),
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedPlanSummaryDto>("envelopeCode"), visible: true, type: "number" },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedPlanSummaryDto>("envelopeCode"), visible: true, type: "numberStr" },
                         { displayName: "PLAN ID", field: nameof<documentPackages.ILinkedPlanSummaryDto>("sequenceNumber"), visible: true },
+                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedPlanSummaryDto>("planName"), visible: true },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedPlanSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedPlanSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedPlanSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantType'), visible: true, filter: { type: 'select' } },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' } },
-                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedPlanSummaryDto>("planName"), visible: true },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedPlanSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
                             visible: true, filter: { type: "select" }
                         },
-                        { displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedPlanSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        {
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
                     ],
                     datapager: this.planDatapager.bind(this),
                     name: "Signature Documents",
@@ -625,21 +635,24 @@
                     ],
                     selectedrows: [],
                     columndefs: [
-                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("envelopeCode"), visible: true, type: "number", },
+                        { displayName: "ENVELOPE CODE", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("envelopeCode"), visible: true, type: "numberStr", },
                         { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode'), visible: true, filter: { type: 'select' } },
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
                         { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }, type: "number"
+                            visible: true, filter: { type: "select" }
                         },
-                        { displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('statusDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        {
+                            displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
                     ],
                     serverfilterpromise: this.$q.all([gpcPromise])
                         .then(r => {

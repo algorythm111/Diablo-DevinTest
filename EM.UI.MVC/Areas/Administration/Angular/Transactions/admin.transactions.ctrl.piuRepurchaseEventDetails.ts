@@ -1,4 +1,4 @@
-﻿namespace Admin.Transactions {
+﻿namespace admin.Transactions {
     (() => {
         interface IPiuRepurchaseScope extends ng.IScope {
             piuRepurchaseEventForm: { eventDetailForm: ng.IFormController};

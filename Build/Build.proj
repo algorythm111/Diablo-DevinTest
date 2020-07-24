@@ -78,8 +78,10 @@
       <ConfigsToTransform Include="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\**\web.config" />
     </ItemGroup>
     
+    <!-- 
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{CustomErrorsOn}" ReplacementText="$(CustomErrors)" />
-        
+    -->
+    
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{requireSSL}" ReplacementText="true" />
     
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{AssemblyVersion}" ReplacementText="$(AppVersion)" />

@@ -997,21 +997,29 @@
                             }
                         }
 
-                        this.docMgmtSvc.deleteLinks(deleteIds, false)
-                            .then(result => {
-                                this.uiAlertsService.clearAlerts();
+                        if (deleteIds.length > 0) {
+                            this.docMgmtSvc.deleteLinks(deleteIds, false)
+                                .then(result => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "success",
+                                        message: alertStr
+                                    });
+                                })
+                                .catch(error => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "danger",
+                                        message: "Error deleting links"
+                                    });
+                                });
+                        } else {
+                            this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({
                                     type: "success",
                                     message: alertStr
                                 });
-                            })
-                            .catch(error => {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({
-                                    type: "danger",
-                                    message: "Error deleting links"
-                                });
-                            });
+                        }
                     }
                 });
             }
