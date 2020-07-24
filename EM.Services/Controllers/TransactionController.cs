@@ -6,9 +6,12 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using System.Web.Http.Results;
 using AutoMapper;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -17,6 +20,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using EM.DTO;
 using EM.DTO.Common;
+using EM.DTO.LongShares;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
 using EM.Entities.Results;
@@ -28,7 +32,7 @@ using Newtonsoft.Json;
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// 
+    ///
     /// </summary>
     [RoutePrefix("transaction")]
     public class TransactionController : BaseController
@@ -52,7 +56,7 @@ namespace EM.Services.Controllers
         }
 
         #region Exercise
-        
+
         /// <summary>
         /// This api returns a combined list of exercises and events for the list page.
         /// </summary>
@@ -209,7 +213,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="id"></param>
         /// <param name="statuses"></param>
@@ -436,7 +440,7 @@ namespace EM.Services.Controllers
         #endregion Orders
 
         #region Security Transactions
-        
+
         /// <summary>
         /// Gets all the security transactions for the currently logged in company
         /// </summary>
@@ -538,7 +542,7 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             return response;
         }
-        
+
         /// <summary>
         /// Cancels the security transactions for the supplied IDs
         /// </summary>
@@ -603,7 +607,7 @@ namespace EM.Services.Controllers
             //    masterResult.Errors.Add("Cannot transfer shares for grants.");
             //    return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
             //}
-    
+
             // check if there are enough shares to transfer
             decimal totalShares = 0;
             foreach (var transferDetail in transferDetails)
@@ -638,7 +642,7 @@ namespace EM.Services.Controllers
         #endregion Security Transactions
 
         #region RS Events
-        
+
         /// <summary>
         /// Gets RS events
         /// </summary>
@@ -769,7 +773,7 @@ namespace EM.Services.Controllers
         [Route("rsevents/{id:int}/tax/{seqno:int}")]
         [ResponseType(typeof(OptionExerciseDTO))]
         public HttpResponseMessage DeleteTaxesForRsEvent(int id, int seqno)
-        {           
+        {
             var result = _transactionRepository.DeleteTaxItemFromRSEvent(SessionVars.CompanyID, id, seqno, SessionVars.UserID);
             if (!result.Successful)
             {
@@ -870,7 +874,7 @@ namespace EM.Services.Controllers
         #endregion RS Events
 
         #region Performance Events
-        
+
         /// <summary>
         /// Gets performance Awards and options for performance Events and banking processing
         /// </summary>
@@ -945,7 +949,7 @@ namespace EM.Services.Controllers
 
         #region piu events
 
-        
+
         #region piu options
 
         /// <summary>
@@ -963,7 +967,7 @@ namespace EM.Services.Controllers
             var dto = Mapper.Map<ProcessPerformanceAwardOptionsDTO>(options);
             var response = Request.CreateResponse(dto);
             return response;
-        }       
+        }
 
         #endregion piu options
 
@@ -1086,29 +1090,17 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("pirepurchase/awards")]
-        [ResponseType(typeof(MetaData<List<InterimAwardDTO>>))]
-        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "{\"sortColumn\":\"awardNumber\",\"sortDescending\":true}")
+        [Route("piurepurchases/awards")]
+        [ResponseType(typeof(ProcessInterimAwardDTO))]
+        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters)
         {
-            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
-            // validate paging inputs
-            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
-            if (page < 1) page = 1;
-            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
 
-
-            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
-                                      new Dictionary<string, List<string>>();
-
-            var eventFiltersDto = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
-            var eventFiltersBo = Mapper.Map<ProcessEventsFilters>(eventFiltersDto);
-
-            var totalCount = _eventRepository.CountAllPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, deserializedFilters);
-            var processAwards = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, eventFiltersBo, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
-            var dto = Mapper.Map<List<InterimAwardDTO>>(processAwards);
-            var response = Request.CreateResponseMessage(dto, totalCount);
-            return response;
+            var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
+            var processAward = _eventRepository.GetPiuAwardsForRepurchase(SessionVars.CompanyID, bo);
+            var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
+            return Request.CreateResponse(dto);
 
         }
 
@@ -1120,8 +1112,8 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("pirepurchase/awards/process")]
-        [ResponseType(typeof(SaveAwardsProcessingResult))]
+        [Route("piurepurchases/awards/process")]
+        [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage ProcessPiuRepurchaseEvent(ProcessInterimAwardDTO dto)
         {
             ProcessInterimAward processAward;
@@ -1139,22 +1131,87 @@ namespace EM.Services.Controllers
 
             var result = processAward.ProcessPiuRepurchase(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
 
+
+            var response = result.Successful
+                ? Request.CreateResponse(result)
+                : Request.CreateResponse(HttpStatusCode.BadRequest, result);
+
+            return response;
+        }
+
+
+        /// <summary>
+        /// Gets PIU Repurchase events
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("piurepurchases")]
+        [ResponseType(typeof(MetaData<List<PiuRepurchaseEventDTO>>))]
+        public HttpResponseMessage GetPiuRepurchaseEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var bos = _transactionRepository.GetPiuRepurchaseEvents(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _transactionRepository.GetPiuRepurchaseEventsCount(SessionVars.CompanyID, deserializedFilters);
+            var dto = Mapper.Map<List<PiuRepurchaseEventDTO>>(bos);
+            return Request.CreateResponseMessage(dto, count);
+        }
+
+        /// <summary>
+        /// Gets the specified PIU Repurchase event
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("piurepurchases/{id:int}")]
+        [ResponseType(typeof(PiuRepurchaseEventDTO))]
+        public HttpResponseMessage GetPiuRepurchaseEvent(int id)
+        {
+            var bos = _transactionRepository.GetPiuRepurchaseEvent(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<PiuRepurchaseEventDTO>(bos);
+            return Request.CreateResponse(dto);
+        }
+
+
+        /// <summary>
+        /// Delete RS Events
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("piurepurchases/delete/{id:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePiuRepurchaseEvent(int id)
+        {
+            var result = _eventRepository.DeletePiuRepurchaseEvent(id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
             var response = Request.CreateResponse(result);
             return response;
         }
 
 
         /// <summary>
-        /// Delete Piu Repurchase Event
+        /// Updates the specified piu repurchase event
         /// </summary>
-        /// <param name="id"></param>
         /// <returns></returns>
-        [HttpDelete]
-        [Route("pirepurchase/delete/{id:int}")]
-        [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeletePiuRepurchaseEvent(int id)
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("piurepurchases/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdatePiuRepurchaseEvent(int id, PiuRepurchaseEventDTO dto)
         {
-            var result = _eventRepository.DeletePiuRepurchaseEvent(id);
+            var bo = Mapper.Map<PiuRepurchaseEvent>(dto);
+            var result = bo.Update(_transactionRepository, SessionVars.CompanyID, SessionVars.UserID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -1301,6 +1358,49 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets all long share lots for a specific equity holder.
+        /// </summary>
+        /// <param name="equityHolderId">An <see cref="int"/> value representing the unique ID of the
+        /// equity holder to get long share lots for.</param>
+        /// <param name="statusFilters"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("equityholder/{equityHolderId:int}/longshares")]
+        [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
+        public IHttpActionResult GetLongSharesForEquityHolder(int equityHolderId, [FromUri] string statusFilters = "")
+        {
+            var statusFilter = JsonConvert.DeserializeObject<string[]>(statusFilters);
+            var result = _longsharesRepository.GetLongSharesForEquityHolder(SessionVars.CompanyID,
+                SessionVars.RoleID, equityHolderId, statusFilter);
+            var dtos = Mapper.Map<List<LongSharesLotDTO>>(result.LongShareLots);
+            return Ok(dtos);
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        /// <response code="201">Created</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("longshares/createsale")]
+        [ResponseType(typeof(ILotSaleSubmittedResult))]
+        public IHttpActionResult CreateManualLongSharesTransaction([FromBody] LotSaleRequestDto request)
+        {
+            var result = _longsharesRepository.SubmitLotSale(request, null, SessionVars.CompanyID,
+                request.equityHolderId.Value, SessionVars.UserID, null, true);
+            if (result.Successful)
+            {
+                return Ok(result);
+            }
+            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
+        }
+
+        /// <summary>
         /// Gets the specified Long Shares Lot Details
         /// </summary>
         /// <returns></returns>
@@ -1317,7 +1417,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets the list of long shares transactions 
+        /// Gets the list of long shares transactions
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>

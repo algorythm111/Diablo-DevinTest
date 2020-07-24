@@ -58,6 +58,7 @@
         ];
         if (vm.showPIU) {
             fixedAwardTypes.push("PIU");
+            fixedEventTypes.push('PIU Repurchase');
         }
         var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
 
@@ -136,7 +137,7 @@
                     vm.selectedTransactions.forEach(function (transaction) {
                         if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || (transaction.transactionListType.indexOf("PIU Event") > -1 && transaction.transactionType !== "PIU Repurchase")) {
                             deletePromises.push(transactionSvc.deleteTaxableEvents(transaction.id));
-                        } else if (transaction.transactionListType.indexOf("PIU Event") > -1 && transaction.transactionType === "PIU Repurchase") {
+                        } else if (transaction.transactionListType === "PIU Repurchase") {
                             deletePromises.push(transactionSvc.deletePiuRepurchase(transaction.id));
                         } else {
                             deletePromises.push(transactionSvc.deleteExercise(transaction.id));
@@ -251,27 +252,15 @@
             
             if (rowEntity.transactionListType === 'RS Event') {
                 $state.go("Transactions.EquityTransactions.Details.RSEvent", { id: rowEntity.id });
-            }
-            else if (rowEntity.transactionListType === 'Performance Event') {
+            } else if (rowEntity.transactionListType === 'Performance Event') {
                 $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: rowEntity.id });
-            }
-            else if (rowEntity.transactionListType === 'PIU Event') {
-                if (rowEntity.transactionType === 'PIU Repurchase') {
-                    var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.grantId;
-                    $window.open(url, '_blank');
-                } else {
-                    $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: rowEntity.id });
-                }
-            }
-            else if (rowEntity.transactionListType === 'PPIU Event') {
-                if (rowEntity.transactionType === 'PIU Repurchase') {
-                    var url = "/em/Administration/Grants/Detail/P" + rowEntity.awardType + "/" + rowEntity.grantId;
-                    $window.open(url, '_blank');
-                } else {
-                    $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: rowEntity.id });
-                }
-            }
-            else {
+            } else if (rowEntity.transactionListType === 'PIU Repurchase') {
+                $state.go("Transactions.EquityTransactions.Details.PiuRepurchaseEvent", { id: rowEntity.id });
+            } else if (rowEntity.transactionListType === 'PIU Event') {
+                $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: rowEntity.id });
+            } else if (rowEntity.transactionListType === 'PPIU Event') {
+                $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: rowEntity.id });
+            } else {
                 $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: rowEntity.id });
             }
         }
@@ -312,7 +301,10 @@
                             data.transactionListType = data.awardType && data.awardType[0] === 'P' || data.awardType === 'CPSU'
                                 ? "Performance Event"
                                 : "RS Event";
-                            if (data.awardType === 'PIU') {
+                            if (data.awardType === 'PIU' && data.transactionType === 'PIU Repurchase') {
+                                data.transactionListType = 'PIU Repurchase';
+                            }
+                            if (data.awardType === 'PIU' && data.transactionType !== 'PIU Repurchase') {
                                 data.transactionListType = data.isPiuPerformance ? "PPIU Event" : "PIU Event";
                             } 
                         } else {

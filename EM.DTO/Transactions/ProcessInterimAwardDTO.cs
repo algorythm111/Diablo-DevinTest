@@ -15,5 +15,6 @@ namespace EM.DTO.Transactions
         public bool IsPlansWithoutFmvRecords { get; set; }
         public string PlansWithoutFmvRecordsMessage { get; set; }
         public string RsTaxEventTypeCode { get; set; }
+        public DateTime? RepurchaseDate { get; set; }
     }
 }

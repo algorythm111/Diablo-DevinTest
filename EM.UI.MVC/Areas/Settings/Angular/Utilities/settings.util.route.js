@@ -205,6 +205,17 @@
             }
         });
 
+        $stateProvider.state("ForeignExchangeRates",
+        {
+            url: "/ForeignExchangeRates",
+            templateUrl:
+                "/EM/Areas/Settings/Angular/Utilities/ForeignExchangeRates/settings.util.foreignExchangeRates.tmpl.list.html",
+            controller: "settingsUtilitiesForeignExchangeRatesListController as ctrl",
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.FOREIGNEXCHANGERATES');
+            }
+        });
+
         $stateProvider.state("ImporterTemplates",
         {
             url: "/ImporterTemplates",

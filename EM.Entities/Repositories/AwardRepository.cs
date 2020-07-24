@@ -711,7 +711,7 @@ namespace EM.Entities.Repositories
                 cancel.Comment = entity.CANCELLATIONCOMMENT ?? "";
                 cancel.EffectiveDate = entity.ENTRYDATE;
                 cancel.SharesCancelled = entity.SHARESTRANSACTED ?? 0;
-                cancel.SystemEntryDate = entity.SYSENTRYDATE.Value;
+                cancel.SystemEntryDate = entity.SYSENTRYDATE;
                 cancel.TransanctionNumber = entity.CANCTRANSACTIONNUMBER ?? 0;
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
@@ -1249,7 +1249,9 @@ namespace EM.Entities.Repositories
                     x.RSAWARDID,
                     x.ASOFDATE,
                     x.REPURCHASEDATE,
-                    x.SHARESREPURCHASED
+                    x.SHARESREPURCHASED,
+                    x.VESTDATE,
+                    x.REPURCHASEPRICE
                 }).OrderBy(a => a.REPURCHASEDATE).ToList();
 
             var repurchases = new List<RestrictedAwardRepurchase>();
@@ -1257,11 +1259,13 @@ namespace EM.Entities.Repositories
             {
                 repurchases.Add(new RestrictedAwardRepurchase
                 {
-                    ID = entity.ID,
-                    RSAWARDID = entity.RSAWARDID,
-                    ASOFDATE = entity.ASOFDATE,
-                    REPURCHASEDATE = entity.REPURCHASEDATE,
-                    SHARESREPURCHASED = entity.SHARESREPURCHASED
+                    Id = entity.ID.ToInt(),
+                    RsAwardId = entity.RSAWARDID,
+                    AsOfDate = entity.ASOFDATE,
+                    RepurchaseDate = entity.REPURCHASEDATE,
+                    SharesRepurchased = entity.SHARESREPURCHASED,
+                    VestDate = entity.VESTDATE,
+                    RepurchasePrice = entity.REPURCHASEPRICE
                 });
             });
             return repurchases;
@@ -2893,7 +2897,10 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
                 var searchItem = filters["exercisableShares"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate) == searchItem);
+                predicate = predicate.And(x => 
+                    (OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate) 
+                     - OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"))
+                     == searchItem);
             }
             if (filters.ContainsKey("employeeAwardAccountingMethod") && filters["employeeAwardAccountingMethod"].Count > 0)
             {
@@ -4704,7 +4711,7 @@ namespace EM.Entities.Repositories
                 award.CancelledShares = entity.CancelledShares;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
-                award.ExercisableShares = entity.ExercisableShares ?? 0;
+                award.ExercisableShares = CalculateExercisableShares(entity.ExercisableShares, entity.CancelledShares);
                 award.ExercisedShares = entity.ExercisedShares ?? 0;
                 award.SharesVested = entity.SharesVested ?? 0;
                 award.ExerciseExpirationDate = entity.ExerciseExpirationDate?.Date;
@@ -5067,6 +5074,9 @@ namespace EM.Entities.Repositories
 
             return awards;
         }
+
+        private decimal CalculateExercisableShares(decimal? exercisableShares, decimal cancelledShares) =>
+            (exercisableShares ?? 0) - cancelledShares;
 
         private GeneralCodes GetGrantControl(decimal controlId, string controlKey, string controlLabel, string controlIsRequired, string controlType, string controlDefault,
             string textType, string controlIsChecked, EMS_AWARD_GRANT_CODE grantCodesEntity)
@@ -6061,6 +6071,7 @@ namespace EM.Entities.Repositories
                 award.VestingScheduleId = entity.VestingScheduleId.ToInt();
                 award.VestingTemplateId = entity.VestingTemplateId.ToInt();
                 award.AwardComment = entity.AwardComment;
+
                 if (!string.IsNullOrEmpty(entity.EmployeeAwardAccountingMethod))
                 {
                     award.EmployeeAwardAccountingMethod =
@@ -6096,11 +6107,11 @@ namespace EM.Entities.Repositories
                 {
                     stockOption.GrantPrice = entity.GrantPrice.ToDecimal();
                     stockOption.SharesGranted = entity.SharesGranted.ToDecimal();
-                    stockOption.ExercisedShares = entity.ExercisedShares.ToDecimal();
+                    stockOption.ExercisedShares = CalculateExercisableShares(entity.ExercisedShares, entity.CancelledShares);
                     stockOption.Prefix = entity.Prefix;
                     stockOption.Suffix = entity.Suffix;
                     stockOption.ShareBalance = Math.Max(0,
-                        stockOption.SharesGranted - stockOption.ExercisedShares - stockOption.CancelledShares);
+                        stockOption.SharesGranted - stockOption.ExercisedShares);
                     if (entity.OptionExpirationDate.HasValue)
                     {
                         if (entity.ExerciseExpirationDate.HasValue)
@@ -6123,7 +6134,6 @@ namespace EM.Entities.Repositories
                     }
                     stockOption.PlanProvisionOverride.AllowEarlyExercise = entity.SupportsEarlyExercise;
                     stockOption.PlanProvisionOverride.RequireExerciseApproval = entity.ExerciseRequiresApproval;
-                    stockOption.ExercisableShares = entity.ExercisableShares ?? 0;
                     stockOption.MarketPriceAtAward = GetMarketPrice((int)entity.PlanId, entity.GrantDate);
                     stockOption.OriginalSharesGranted = entity.OriginalSharesGranted;
                 }
@@ -6151,7 +6161,7 @@ namespace EM.Entities.Repositories
                     perfOption.SharesWithheldForTaxes = entity.SharesWithheldForTaxes.ToDecimal();
                     perfOption.MarketPriceAtAward = GetMarketPrice((int)entity.PlanId, entity.GrantDate);
                     perfOption.ShareBalance = Math.Max(0,
-                        perfOption.SharesGranted - perfOption.ExercisedShares.ToDecimal() - perfOption.CancelledShares);
+                        perfOption.SharesGranted - perfOption.ExercisedShares.ToDecimal());
                     perfOption.PerformanceSchedule = entity.PerformanceSchedule;
                     perfOption.PerformanceTreatmentType = awardTranslator.TranslatePerformanceTreatmentType(entity.PerfTreatmentTypeId.ToInt());
                 }

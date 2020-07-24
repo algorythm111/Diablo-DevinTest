@@ -13,5 +13,6 @@ namespace EM.DTO.Transactions
         public decimal? OverrideWhtcFmv { get; set; }
         public string OverrideAcctEffectiveDateType { get; set; }
         public DateTime? OverrideAcctEffectiveDate { get; set; }
+        public decimal? OverrideRepurchasePrice { get; set; }
     }
 }

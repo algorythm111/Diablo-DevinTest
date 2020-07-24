@@ -30,9 +30,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
 
-        List<InterimAward> GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "awardDate", bool sortDescending = false);
+        ProcessInterimAward GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters);
         int CountAllPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, Dictionary<string, List<string>> filters = null);
-        ISaveAwardsProcessingResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward processAward);
+        ISaveResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward processAward);
 
         ISaveResult DeletePiuRepurchaseEvent(int repurchaseEventId);
 
