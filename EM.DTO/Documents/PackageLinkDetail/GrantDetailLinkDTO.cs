@@ -7,9 +7,12 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class LinkDetailDTO<T>: LinkDTO
+    public class GrantDetailLinkDTO
     {
+        public int EntityId { get; set; }
+        public int Id { get; set; }
+        public string Type { get; set; }
         public string EnvelopeStatus { get; set; }
-        public T Entity { get; set; }
+        public LinkedGrantDetailDTO Grant { get; set; }
     }
 }

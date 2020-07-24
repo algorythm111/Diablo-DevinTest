@@ -151,7 +151,7 @@
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
     <Compile Include="Documents\Packages\DocumentDTO.cs" />
-    <Compile Include="Documents\PackageLinkDetail\LinkDetailDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\GrantDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\LinkDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedGrantEnvelopeDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedGrantPackageCodeEnvelopeDTO.cs" />
@@ -162,6 +162,7 @@
     <Compile Include="Documents\Packages\PackageDetailDTO.cs" />
     <Compile Include="Documents\Packages\PackageDTO.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeEventDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\GrantPackageCodeLinkDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\LinkedEquityHolderDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\LinkedGrantDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\PlanDetailLinkDTO.cs" />

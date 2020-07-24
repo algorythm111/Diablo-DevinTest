@@ -6,6 +6,14 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
+    public class PlanDetailLinkDTO
+    {
+        public int EntityId { get; set; }
+        public int Id { get; set; }
+        public string Type { get; set; }
+        public LinkedPlanDetailDTO Plan { get; set; }
+    }
+
     public class LinkedPlanDetailDTO
     {
         public string PlanName { get; set; }

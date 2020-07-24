@@ -554,7 +554,7 @@ namespace EM.BusinessLogic.Services
             return CreatePackageDetailDto(package, documents, packageRecipients);
         }
 
-        public List<LinkDetailDTO<LinkedEquityHolderDetailDTO>> GetPackageLinkedEquityHolders(int companyId, int packageId)
+        public List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
         {
             List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
                 sel => new Equityholders.Queries.LinkedEquityHolderDetail()
@@ -577,13 +577,13 @@ namespace EM.BusinessLogic.Services
                 int.MaxValue
                 ).envelopes;
 
-            List<LinkDetailDTO<LinkedEquityHolderDetailDTO>> dtos =
-                 linkedEquityHolders.Select(l => new LinkDetailDTO<LinkedEquityHolderDetailDTO>()
+            List<EquityHolderDetailLinkDTO> dtos =
+                 linkedEquityHolders.Select(l => new EquityHolderDetailLinkDTO
                  {
                      EntityId = l.Id,
                      Id = l.LinkId,
                      Type = RecipientLinkType.EquityHolder.ToString(),
-                     Entity = new LinkedEquityHolderDetailDTO
+                     EquityHolder = new LinkedEquityHolderDetailDTO
                      {
                          Id = l.Id,
                          FirstName = l.FirstName,
@@ -605,7 +605,7 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
-        public List<LinkDetailDTO<LinkedGrantDetailDTO>> GetPackageLinkedGrants(int companyId, int packageId)
+        public List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId)
         {
             List<LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
                 s => new LinkedEquityHolderAwardQuery
@@ -627,14 +627,14 @@ namespace EM.BusinessLogic.Services
                 1,
                 int.MaxValue).envelopes;
 
-            List<LinkDetailDTO<LinkedGrantDetailDTO>> packageGrants =
-                packageGrantQuery.Select(l => new LinkDetailDTO<LinkedGrantDetailDTO>()
+            List<GrantDetailLinkDTO> packageGrants =
+                packageGrantQuery.Select(l => new GrantDetailLinkDTO
                 {
                     EntityId = l.Id,
                     Id = l.LinkId,
                     Type = RecipientLinkType.RsAward.ToString(),
                     EnvelopeStatus = l.EnvelopeStatus.ToString(),
-                    Entity = new LinkedGrantDetailDTO
+                    Grant = new LinkedGrantDetailDTO
                     {
                         Id = l.Id,
                         AwardNumber = l.GrantNumber,
@@ -647,24 +647,23 @@ namespace EM.BusinessLogic.Services
                             DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
                             EquityHolderCode = l.EquityHolderCode
                         }
-                    },
+                    }
                 }).ToList();
 
             return packageGrants;
         }
 
-        public List<LinkDetailDTO<LinkedPlanDetailDTO>> GetPackageLinkedPlans(int companyId, int packageId)
+        public List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId)
         {
             List<PackageLinkRecipientQuery<PlanQuery>> linkedPlans = _documentManagementRepository.GetLinkedPlanDetails(companyId, packageId);
 
-            List<LinkDetailDTO<LinkedPlanDetailDTO>> dtos =
-                linkedPlans.Select(l => new LinkDetailDTO<LinkedPlanDetailDTO>()
+            List<PlanDetailLinkDTO> dtos =
+                linkedPlans.Select(l => new PlanDetailLinkDTO
                 {
                     EntityId = l.LinkedItemQuery.Id,
                     Id = l.Id,
                     Type = RecipientLinkType.Plan.ToString(),
-                    EnvelopeStatus = null,
-                    Entity = new LinkedPlanDetailDTO
+                    Plan = new LinkedPlanDetailDTO
                     {
                         EffectiveDate = l.LinkedItemQuery.EffectiveDate,
                         Id = l.LinkedItemQuery.Id,
@@ -681,18 +680,17 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
-        public List<LinkDetailDTO<LookupValueDTO>> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
+        public List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
         {
             List<LookupRecipientLinkQuery> grantPackageCodes = _documentManagementRepository.GetLinkedGrantPackageCodeDetails(companyId, packageId);
 
-            List<LinkDetailDTO<LookupValueDTO>> dtos =
-                grantPackageCodes.Select(g => new LinkDetailDTO<LookupValueDTO>()
+            List<GrantPackageCodeLinkDTO> dtos =
+                grantPackageCodes.Select(g => new GrantPackageCodeLinkDTO
                 {
                     EntityId = g.Id,
                     Id = g.LinkId,
                     Type = RecipientLinkType.GrantPackageCode.ToString(),
-                    EnvelopeStatus = null,
-                    Entity = new LookupValueDTO()
+                    GrantPackageCode = new LookupValueDTO()
                     {
                         Description = g.Description,
                         Id = g.Id,
