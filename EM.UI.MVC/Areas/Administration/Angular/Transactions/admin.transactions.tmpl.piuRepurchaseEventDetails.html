@@ -109,8 +109,7 @@
                         <div class="form-group col-sm-3">
                             <label for="repurchaseDate" class="form-label">REPURCHASE DATE</label>
                             <date-picker-input input-id="repurchaseDate" input-name="repurchaseDate" date-model="$ctrl.transactionSvc.piuRepurchaseEvent.repurchaseDate"
-                                               element-modifier="inputValModifier"></date-picker-input>
-                                               <!--is-required="true" element-modifier="inputValModifier"></date-picker-input>-->
+                                               is-required="true" element-modifier="inputValModifier"></date-picker-input>
                         </div>
                         <div class="form-group col-sm-9">
                             <label for="eventType" class="form-label">EVENT TYPE</label>
@@ -140,8 +139,7 @@
                         </div>
                         <div class="form form-group col-sm-3">
                             <label for="repurchasePrice" class="form-label">REPURCHASE PRICE</label>
-                            <!--<input type="text" name="repurchasePrice" id="repurchasePrice" class="form-control input-sm text-right" required element-modifier="inputValModifier"-->
-                            <input type="text" name="repurchasePrice" id="repurchasePrice" class="form-control input-sm text-right" element-modifier="inputValModifier"
+                            <input type="text" name="repurchasePrice" id="repurchasePrice" class="form-control input-sm text-right" required element-modifier="inputValModifier"
                                    ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.repurchasePrice" format-numbers />
                         </div>
                         <div class="form-group col-sm-3">
