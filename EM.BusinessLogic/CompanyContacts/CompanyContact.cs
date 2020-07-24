@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.CompanyContacts
         public bool IsActive { get; set; }
         public DateTime LastModifiedDate { get; set; }
         public RecipientAuth AuthType { get; set; }
+        public bool IsLinkedToPackageEnvelope { get; set; }
 
         public abstract ISaveResultOfT<CompanyContactDTO> Create(ICompanyContactService companyContactService);
         public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService, LookupCategoryDomain companyTitles);

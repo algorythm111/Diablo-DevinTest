@@ -250,7 +250,8 @@ namespace EM.Services.Services
                 LastName = equityHolder.LastName,
                 Phone = _equityHolderRepository.GetEquityHolderCell((int)companyContact.EquityHolderId, DateTime.Now),
                 LastModifiedDate = companyContact.LastModifiedDate,
-                AuthType = _docAuthTypes.Value[companyContact.AuthType]
+                AuthType = _docAuthTypes.Value[companyContact.AuthType],
+                IsLinkedToPackageEnvelope = companyContact.IsLinkedToPackageEnvelope
             };
         }
 
@@ -271,7 +272,8 @@ namespace EM.Services.Services
                 LastName = contactInfo.LastName,
                 Phone = contactInfo.CellPhone,
                 LastModifiedDate = companyContact.LastModifiedDate,
-                AuthType = _docAuthTypes.Value[companyContact.AuthType]
+                AuthType = _docAuthTypes.Value[companyContact.AuthType],
+                IsLinkedToPackageEnvelope = companyContact.IsLinkedToPackageEnvelope
             };
         }
 

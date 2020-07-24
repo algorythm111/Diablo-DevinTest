@@ -4,12 +4,14 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Common;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
+using EM.Entities.Documents;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -258,6 +260,19 @@ namespace EM.Entities.Repositories
 
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
         {
+            var dprContactIds = _oracleContext.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientCompanyContact>()
+                .Where(p => p.COMPANY_CONTACT.COMPANYID == companyId)
+                .Select(p => p.COMPANYCONTACTID)
+                .Distinct();
+
+            var derContactIds = _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS
+                .Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.CompanyContact)
+                .Select(e => e.ENTITYLINKID)
+                .Distinct();
+
+            var linkedContactIds = dprContactIds.Union(derContactIds).ToList();
+   
             IQueryable<CompanyContactQueryEntity> contactQuery = _oracleContext.COMPANY_CONTACT
                 .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null && cc.COMPANYID == companyId) // Safety as equityholderid gets nulled out when equity holder is deleted
                 .Select(cc => new CompanyContactQueryEntity()
@@ -273,8 +288,9 @@ namespace EM.Entities.Repositories
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
                     IsActive = cc.ISACTIVE,
-                    RecipientAuth = cc.RecipientAuthType
-                });
+                    RecipientAuth = cc.RecipientAuthType,
+                    IsLinkedToPackageEnvelope = linkedContactIds.Contains(cc.ID)
+                }); ;
 
             // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to
             // structure query to be Oracle 11 friendly.
@@ -315,7 +331,8 @@ namespace EM.Entities.Repositories
                                                                   Email = eqh.EMAILADDRESS,
                                                                   CellPhone = l.CELLPHONE,
                                                                   IsActive = cc.ISACTIVE,
-                                                                  RecipientAuth = cc.RecipientAuthType
+                                                                  RecipientAuth = cc.RecipientAuthType,
+                                                                  IsLinkedToPackageEnvelope = linkedContactIds.Contains(cc.ID)
                                                               });
 
             IQueryable<CompanyContactQueryEntity> query = contactQuery.Union(eqhQuery);
@@ -409,7 +426,8 @@ namespace EM.Entities.Repositories
                 Id = (int)entity.Contact.ID,
                 IsActive = entity.IsActive == "Y",
                 LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
-                AuthType = entity.RecipientAuth
+                AuthType = entity.RecipientAuth,
+                IsLinkedToPackageEnvelope = entity.IsLinkedToPackageEnvelope
             } : (ICompanyContact)new ContactInfoCompanyContact()
             {
                 CompanyId = (int)entity.Contact.COMPANYID,
@@ -424,7 +442,8 @@ namespace EM.Entities.Repositories
                 JobTitleId = (int?)entity.JobTitle?.LOOKUPID,
                 LastName = entity.LastName,
                 Phone = entity.CellPhone,
-                AuthType = entity.RecipientAuth
+                AuthType = entity.RecipientAuth,
+                IsLinkedToPackageEnvelope = entity.IsLinkedToPackageEnvelope
             };
         }
 
@@ -441,6 +460,7 @@ namespace EM.Entities.Repositories
             public string CellPhone { get; set; }
             public string IsActive { get; set; }
             public RecipientAuth RecipientAuth { get; set; }
+            public bool IsLinkedToPackageEnvelope { get; set; }
         }
     }
 }
