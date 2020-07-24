@@ -25,6 +25,7 @@ namespace EM.DTO.Equityholders
         public int UserId { get; set; }
         public int CompanyId { get; set; }
         public bool ValidBrokerageAccount { get; set; }
+        public bool PreClearanceRequired { get; set; }
 
         #region Participant-level Long Shares restrictions
 
