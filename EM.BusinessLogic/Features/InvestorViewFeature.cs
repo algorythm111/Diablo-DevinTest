@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Lookup;
 using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Features
@@ -24,6 +25,16 @@ namespace EM.BusinessLogic.Features
             }
 
             return base.FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
+        }
+
+        public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
+        {
+            if (this.IsFeatureEnabled(companyId))
+            {
+                return categories;
+            }
+
+            return base.FilterLookupTableCategories(FeatureFilterKey.InvestorViewLookupTable, categories);
         }
 
         private bool IsFeatureEnabled(int companyId)
