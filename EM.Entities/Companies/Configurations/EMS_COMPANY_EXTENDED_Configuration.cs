@@ -423,6 +423,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.PPT_PC_SF_ACTION)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             Property(e => e.PPT_PC_SF_ID)
                 .IsFixedLength()
                 .IsUnicode(false);
@@ -439,7 +443,7 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(e => e.PPT_PC_SF_DISCOUNTPERCENT)
+            Property(e => e.PPT_PC_SF_DISCOUNT)
                 .IsFixedLength()
                 .IsUnicode(false);
 
@@ -460,6 +464,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsUnicode(false);
 
             Property(e => e.PPT_PC_SF_CONVERSIONDATE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_SF_TOTAL)
                 .IsFixedLength()
                 .IsUnicode(false);
 
@@ -600,8 +608,16 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.PPT_RPT_GRANTSTATUSSTATEMENT)
+            .IsFixedLength()
+            .IsUnicode(false);
+
             Property(e => e.DEFAULTLONGSHARESSECURITYID)
                 .HasPrecision(38, 0);
+
+            Property(e => e.EXERCISEAGREEMENTTYPE)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }

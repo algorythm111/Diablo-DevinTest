@@ -81,7 +81,7 @@ $deploymentResponse = Invoke-RestMethod -Method Get -Headers @{Authorization=("B
 
 # Handle if a deployment is already in progress
 if ($deploymentResponse.count -gt 0) {
-  for($i=1; $i -le 5; $i++) {
+  for($i=1; $i -le 2; $i++) {
     Write-Output "Deployment already in progress. Attempting again after 60 seconds."
     Start-Sleep -s $waitTime
 
@@ -93,7 +93,7 @@ if ($deploymentResponse.count -gt 0) {
 
   if ($deploymentResponse.count -gt 0) {
     Write-Output "Failed twice. Aborting deployment."
-    exit 1
+    exit 0
   }
 }
 

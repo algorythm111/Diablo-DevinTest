@@ -45,15 +45,24 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.7.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.7.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.8.0.9, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.8.0.9\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Libs\ComponentSpace.SAML2.dll</HintPath>
     </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
     <Reference Include="FluentValidation, Version=6.1.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.6.1.0.0\lib\Net45\FluentValidation.dll</HintPath>
+    </Reference>
+    <Reference Include="LinqKit, Version=1.1.3.1, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
+      <HintPath>..\packages\LinqKit.1.1.3.1\lib\net45\LinqKit.dll</HintPath>
     </Reference>
     <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
@@ -189,7 +198,7 @@
     <Compile Include="Awards\PPIU.cs" />
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
     <Compile Include="Awards\ProfitInterest.cs" />
-    <Compile Include="Awards\Queries\AwardQuery.cs" />
+    <Compile Include="Awards\Queries\GrantQuery.cs" />
     <Compile Include="Awards\RestrictedAwardRepurchase.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
@@ -274,6 +283,7 @@
     <Compile Include="CompanyContacts\EquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\ICompanyContact.cs" />
     <Compile Include="CompanyContacts\Queries\CompanyContactInfoQuery.cs" />
+    <Compile Include="CompanyContacts\Queries\CompanyContactQuery.cs" />
     <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />
@@ -308,8 +318,14 @@
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="Documents\DocPackages\SecurityCertificatePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAcceptancePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\ExerciseAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SecurityCertificatePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageBaseValidator.cs" />
@@ -322,8 +338,10 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\SecurityCertificatePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
@@ -377,17 +395,23 @@
     <Compile Include="Documents\Links\Validation\SeedCapitalIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\StockOptionLinkValidator.cs" />
     <Compile Include="Documents\Queries\DyanamicPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedEquityHolderAwardQuery.cs" />
     <Compile Include="Documents\Queries\LinkedEquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedAwardRecipientQuery.cs" />
-    <Compile Include="Documents\Queries\CompanyContactInfoRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\CompanyContactRecipientQuery.cs" />
     <Compile Include="Documents\Queries\DistributionPackageQuery.cs" />
     <Compile Include="Documents\Queries\DocumentPackageQuery.cs" />
     <Compile Include="Documents\Queries\EquityHolderRecipientQuery.cs" />
     <Compile Include="Documents\Queries\IDocumentPackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedGrantPackageCodeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedPlanRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
-    <Compile Include="Documents\Queries\PlanQuery.cs" />
+    <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
+    <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
     <Compile Include="Documents\Recipients\EquityHolderRecipient.cs" />
@@ -528,6 +552,7 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IPersistenceHelper.cs" />
     <Compile Include="Interfaces\Translators\IAwardEnumTranslator.cs" />
     <Compile Include="Interfaces\Translators\IEquityHolderEnumTranslator.cs" />
     <Compile Include="Logging\ILog.cs" />
@@ -537,6 +562,7 @@
     <Compile Include="LongShares\UtxLotTransaction.cs" />
     <Compile Include="LongShares\UtxLotTransactionRaw.cs" />
     <Compile Include="LongShares\GetLongSharesForEquityHolderResult.cs" />
+    <Compile Include="Lookup\Queries\LookupQuery.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
@@ -887,6 +913,7 @@
     <Compile Include="Transactions\LongSharesTransaction.cs" />
     <Compile Include="Transactions\PendingExerciseApproval.cs" />
     <Compile Include="Transactions\PerformanceAwardTempData.cs" />
+    <Compile Include="Transactions\PiuRepurchaseEvent.cs" />
     <Compile Include="Transactions\ProcessEventsFilters.cs" />
     <Compile Include="Transactions\ProcessInterimSelectedAward.cs" />
     <Compile Include="Transactions\ProcessOverride.cs" />
@@ -912,6 +939,8 @@
     <Compile Include="Transactions\SeedCapital\Validation\NewSeedCapitalPaymentsValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalIssuanceValidator.cs" />
     <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalPaymentValidator.cs" />
+    <Compile Include="Transactions\Validation\PiuRepurchaseEventValidator.cs" />
+    <Compile Include="Transactions\Validation\ProcessInterimAwardValidator.cs" />
     <Compile Include="Transactions\Validation\RepurchaseValidator.cs" />
     <Compile Include="Transactions\Validation\RestrictedStockEventValidator.cs" />
     <Compile Include="Transactions\Validation\SeedCapitalSecurityTransactionValidator.cs" />

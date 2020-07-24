@@ -1232,20 +1232,37 @@
 
             //export data from the grid
             function exportFunction() {
-
                 if (this.dataExportFormat === 'csv') {
                     $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
                 } else if (this.dataExportFormat === 'pdf') {
                     $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
                 };
+            }
 
-
-
+            function exportAllFunction() {
+                $uibModal.open({
+                    templateUrl: '/em/Scripts/Angular/modules/uicomponents/listpage.export.template.html',
+                    controller: 'listpageExportController',
+                    controllerAs: 'ctrl',
+                    size: 'sm',
+                    scope: $scope,
+                    keyboard: false,
+                    backdrop: 'static'
+                });
             }
 
             //add more action to the actionlist
             function completeActionList(actionList) {
                 if (!vm.hideActionButtons && angular.isDefined(actionList)) {
+                    if (!vm.excludeExport && !_.some(actionList, { displayName: 'EXPORT ALL' })) {
+                        actionList.push(
+                            {
+                                displayName: "EXPORT ALL",
+                                action: exportAllFunction,
+                                disabled: true
+                            });
+                    }
+
                     // torch the "export" action and re-hydrate it based on our selection state
                     var exportIndex1 = _.findLastIndex(actionList, { displayName: "EXPORT SELECTED" });
                     if (exportIndex1 > -1) {
@@ -1530,11 +1547,22 @@
             }
 
             $scope.$watch(function () {
+                return vm.totalUnfilteredRecords;
+            }, function (newVal, oldVal) {
+                // Disable EXPORT ALL when there are no records
+                if ((vm.dataPromise && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
+                    var exportAllItem = _.find(vm.actionlist, { displayName: "EXPORT ALL" });
+                    if (exportAllItem) {
+                        exportAllItem.disabled = newVal <= 0;
+                    }
+                }
+            });
+
+            $scope.$watch(function () {
                 return vm.gridSpinner.active;
             },
                 function (newVal, oldVal) {
                     if (angular.isDefined(newVal) && newVal !== oldVal) {
-
                         var filterContainers = $element[0].getElementsByClassName("ui-grid-filter-container");
                         Array.prototype.forEach.call(filterContainers, function (filterContainer) {
                             var inputElms = filterContainer.getElementsByTagName("input");
@@ -1550,7 +1578,6 @@
                         });
                     }
                 });
-
         }
 
         return {

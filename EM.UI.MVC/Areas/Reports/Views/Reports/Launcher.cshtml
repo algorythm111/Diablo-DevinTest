@@ -1,4 +1,5 @@
 ﻿@using System.Configuration
+@using System.Web.Optimization
 @using EM.UI.MVC.Helpers
 @{
     Layout = null;
@@ -11,8 +12,19 @@
     <meta charset="utf-8" />
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    <link rel="icon" type="image/ico" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    @{
+        var companytype = BrandingHelper.GetBrandClass(companyName);
+        if (companytype == "tda")
+        {
+            @Styles.Render("~/Content/Styles/tda.css");
+        }
+        else
+        {
+            @Styles.Render("~/Areas/Reports/JQWidgets/styles/css");
+        }
+    }
     <style type="text/css">
         .report-table {
             font-size: 10px;
@@ -166,55 +178,9 @@
             transform: translate(-50%, -50%);
         }
 
-        .btn-primary,
-        .btn-primary:focus,
-        .btn-primary:visited {
-            color: #fff;
-            background-color: #FF7130 !important;
-            border-color: #ff6017 !important;
-        }
-
-            .btn-primary:hover, .btn-primary:active {
-                color: #fff;
-                background-color: #fc4f00 !important;
-                border-color: #d84400 !important;
-            }
-
-            .btn-primary.baml,
-            .btn-primary.baml:focus,
-            .btn-primary.baml:visited {
-                background-color: #012169 !important;
-                border-color: #012169 !important;
-            }
-
-                .btn-primary.baml:hover, .btn-primary.baml:active {
-                    background-color: rgba(1, 33, 105, 0.8) !important;
-                    border-color: rgba(1, 33, 105, 0.8) !important;
-                }
-
-            .btn-primary.tda {
-                background-color: #087900 !important;
-                border-color: #FFFFFF !important;
-                color: #FFFFFF !important;
-                box-shadow: none !important;
-                outline: none !important;
-                transition: 0.2s ease;
-            }
-
-                .btn-primary.tda:hover {
-                    background-color: #0A8F00 !important;
-                    border-color: #FFFFFF !important;
-                    color: #FFFFFF !important;
-                }
-
-                .btn-primary.tda:active, .btn-primary.tda:focus {
-                    background-color: #076600 !important;
-                    border-color: #FFFFFF !important;
-                    color: #FFFFFF !important;
-                }
     </style>
 </head>
-<body>
+<body class="@companytype">
     <div class="spinnercontainer">
         <div class="vertical-center">
             <img src="~/Areas/Reports/jQWidgets/styles/Spinner-1s-82px.svg" />
@@ -222,7 +188,7 @@
                 Loading<BR />
                 &nbsp;
             </div>
-            <button type="button" class="btn btn-primary @BrandingHelper.GetBrandClass(companyName)" id="cancel_report" onclick="cancelReport()">Cancel Report Request</button>
+            <button type="button" class="btn btn-primary" id="cancel_report" onclick="cancelReport()">Cancel Report Request</button>
             <div id="closemsg"></div>
         </div>
     </div>
@@ -541,10 +507,8 @@
                                 var div = w.document.getElementById("processmsg");
                                 resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;
                                 div.innerHTML = resStr;
-
                                 if (resStr == "Report Request Cancelled")
                                     closeAfterCancel();
-
                                 //debugger
                                 var tm = {};
                                 tm[resStr] = new Date().toLocaleString();

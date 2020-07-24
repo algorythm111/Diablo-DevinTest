@@ -16,8 +16,9 @@
             "setActions",
             "package",
             "$q",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q)
+            "admin.documentManagement.documentPackages.documentPackageService",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService) =>
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -49,8 +50,8 @@
                 grantPackageCodeGridOptions: selectorDirectives.IGridOptions,
 
                 selectedRows: recipients.ILink[],
-                loading: boolean;
-                isPackageReleased: boolean;
+                loading: boolean,
+                isPackageReleased: boolean
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -97,7 +98,8 @@
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
-                $q: ng.IQService) {
+                $q: ng.IQService,
+                private documentPackageService: documentPackages.IDocumentPackageService) {
 
                 uiAlertsService.clearAlerts();
 
@@ -139,8 +141,8 @@
                 };
 
                 this.vm = {
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf"],
-                    mergeTypes: ["htm", "html", "doc", "docx"],
+                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
+                    mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
                     hasDocumentAttachments: false,
                     hasSigners: false,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
@@ -323,17 +325,20 @@
                     let packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
                         .then(p => this.vm.package = p.data);
 
-                    if (existingPackage.status === "Released") {
-                        this.vm.isPackageReleased = true;
-                    }
+                    let packageSummaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
+                        .then(r => existingPackage.status = r.data.status);
 
-                    $q.all([packagePromise])
+                    $q.all([packagePromise, packageSummaryPromise])
                         .finally(() => this.actions.initiateExistingPackage());
                 }
 
             }
 
             private initiateExistingPackage() {
+                this.selection.packageTypeSelectedOption = this.vm.package.packageType;
+                if (this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released) {
+                    this.vm.isPackageReleased = true;
+                }
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                     this.vm.package.setSigningOrder = false;
@@ -349,9 +354,11 @@
                     let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                     if (distributionGroupSigner) {
                         distributionGroupSigner.isDistributionGroupSigner = true;
-                        distributionGroupSigner.firstName = "DISTRIBUTION GROUP - HARDCODED";
                         distributionGroupSigner.isPlaceHolderSigner = false;
                         distributionGroupSigner.isParticipantContact = false;
+
+                        this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
+                            .then(p => (distributionGroupSigner.firstName = p.data.value));
                     }
                 }
 
@@ -368,7 +375,11 @@
                                 this.vm.attachmentType = recipients.AttachmentType.EquityHolder));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
-
+                        this.docMgmtSvc.getLinkedGrants(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.Grants));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
                         this.docMgmtSvc.getLinkedPlans(this.vm.package.id)
@@ -378,9 +389,16 @@
                                 this.vm.attachmentType = recipients.AttachmentType.Plans));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
-
+                        this.docMgmtSvc.getLinkedGrantPackageCodes(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode));
                     }
+                }
 
+                if (this.vm.package.effectiveDate) {
+                    this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
                 }
 
                 this.vm.loading = false;
@@ -390,14 +408,44 @@
             private deleteDocument(file) {
                 this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
-                    this.vm.package.documents.splice(index, 1);
+                    if (file.id > 0) {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({type: "info", message: "Deleting select document.."})
+                        this.docMgmtSvc.deleteDocument(file.id)
+                            .then(result => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "success", message: "Document deleted successfully"})
+                                this.vm.package.documents.splice(index, 1);
+                            }).catch(err => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "danger", message: "Error deleting document"})
+                            });
+                    }
+                    else {
+                        this.vm.package.documents.splice(index, 1);
+                    }
                 });
             }
 
             private deleteSigner(signer) {
                 this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.recipients.indexOf(signer);
-                    this.vm.package.recipients.splice(index, 1);
+                    if (signer.id > 0) {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({type: "info", message: "Deleting selected signer.."})
+                        this.docMgmtSvc.deleteRecipient(signer.id, false)
+                            .then(result => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "success", message: "Signer deleted successfully"})
+                                this.vm.package.recipients.splice(index, 1);
+                            }).catch(err => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({type: "danger", message: "Error deleting signer"})
+                            });
+                    }
+                    else {
+                        this.vm.package.recipients.splice(index, 1);
+                    }
                 });
             }
 
@@ -427,9 +475,24 @@
                         this.vm.hasSigners = true;
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
 
-                        this.vm.newSigner = this.returnPlaceHolderSigner();
-                        this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";
-                        this.vm.package.recipients.unshift(this.vm.newSigner);
+                        this.vm.newPlaceHolderSigner = {
+                            firstName: "EXERCISE PARTICIPANT SIGNER",
+                            lastName: null,
+                            role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                            signOrder: 1,
+                            isPlaceHolderSigner: true,
+                            isDistributionGroupSigner: false,
+                            isParticipantContact: false,
+                            authentication: recipients.AuthenticationType.Portal,
+                            phone: null,
+                            email: null,
+                            type: recipients.SignerSource.Dynamic,
+                            entityId: null,
+                            dynamicType: recipients.RecipientDynamicType.LinkedPlans,
+                            links: [],
+                            recipientIndex: 0
+                        };
+                        this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                         this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
@@ -654,12 +717,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -692,7 +755,7 @@
                                 plan: null,
                                 grant: null,
                                 entityId: value.id,
-                                Id: null,
+                                id: null,
                                 type: recipients.RecipientLinkType.EquityHolder
                             };
                             this.vm.newPlaceHolderSigner.links.push(link);
@@ -717,12 +780,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -753,7 +816,7 @@
                                         }
                                     },
                                     entityId: value.id,
-                                    Id: null,
+                                    id: null,
                                     type: value.awardType === admin.grants.AwardType.ISO ? recipients.RecipientLinkType.StockOption : recipients.RecipientLinkType.RsAward
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
@@ -779,12 +842,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -812,7 +875,7 @@
                                     },
                                     grant: null,
                                     entityId: value.id,
-                                    Id: null,
+                                    id: null,
                                     type: recipients.RecipientLinkType.Plan
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
@@ -839,12 +902,12 @@
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
-                                role: admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                                 signOrder: 1,
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
-                                authentication: recipients.AuthenticationType.None,
+                                authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
                                 type: recipients.SignerSource.Dynamic,
@@ -866,7 +929,7 @@
                                         description: value.description
                                     },
                                     entityId: value.id,
-                                    Id: null,
+                                    id: null,
                                     type: recipients.RecipientLinkType.GrantPackageCode
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
@@ -898,7 +961,7 @@
                 var confirmStr = " Document Link(s) will be deleted. Continue?";
                 var infoStr = "Deleting selected document link(s)...";
                 var alertStr = "Sucessfully deleted selected document link(s)";
-
+                var deleteIds = [];
                 var accepted = false;
                 var confirmResult = this.$confirm({
                     text: this.vm.selectedRows.length + confirmStr
@@ -920,6 +983,9 @@
                         angular.forEach(this.vm.selectedRows, (value, key) => {
                             var index = this.vm.newPlaceHolderSigner.links.indexOf(value);
                             if (index >= 0) {
+                                if (value.id > 0) {
+                                    deleteIds.push(value.id);
+                                }
                                 this.vm.newPlaceHolderSigner.links.splice(index, 1);
                             }
                         });
@@ -930,12 +996,30 @@
                                 this.vm.package.recipients.splice(index, 1);
                             }
                         }
-                        alert = {
-                            type: "success",
-                            message: alertStr
-                        };
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert(alert);
+
+                        if (deleteIds.length > 0) {
+                            this.docMgmtSvc.deleteLinks(deleteIds, false)
+                                .then(result => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "success",
+                                        message: alertStr
+                                    });
+                                })
+                                .catch(error => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "danger",
+                                        message: "Error deleting links"
+                                    });
+                                });
+                        } else {
+                            this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.addNewAlert({
+                                    type: "success",
+                                    message: alertStr
+                                });
+                        }
                     }
                 });
             }
@@ -944,7 +1028,7 @@
                 return this.vm.newSigner = {
                     firstName: "GRANT PARTICIPANT SIGNER",
                     lastName: "",
-                    role: admin.documentManagement.recipients.SignerRole.Signer,
+                    role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                     signOrder: null,
                     isPlaceHolderSigner: true,
                     isDistributionGroupSigner: false,
@@ -968,18 +1052,31 @@
 
                     this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Signature;
                     this.vm.package.effectiveDate = null;
-                    //change default assignment
-                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.EquityHolder;
+                    if (this.vm.newPlaceHolderSigner) {
+                        this.vm.newPlaceHolderSigner.role = admin.documentManagement.recipients.SignerRole.Signer;
+                    }
                 }
                 else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
                     if (this.vm.package.recipients.length > 0) {
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
+                            var deleteAll = true;
                             this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
-                            this.vm.package.recipients = [];
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({type: "info", message: "Deleting all signers"})
+                            this.docMgmtSvc.deleteRecipient(this.vm.package.id, deleteAll)
+                                .then(result => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.vm.package.recipients = [];
+                                    this.uiAlertsService.addNewAlert({type: "success", message: "Signers removed successfully"});
+                                }).catch(err => {
+                                    this.uiAlertsService.clearAlerts(); 
+                                    this.uiAlertsService.addNewAlert({type: "danger", message: "Error removing signers"});
+                            });
                             if (placeHolderSigner) {
+                                placeHolderSigner.role = admin.documentManagement.recipients.SignerRole.CarbonCopy; 
                                 this.vm.package.recipients.push(placeHolderSigner);
                             }
                         })
@@ -1011,7 +1108,18 @@
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
-                            this.clearLinks();
+                            var deleteAll = true;
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({type: "info", message: "Deleting all attachments"})
+                            this.docMgmtSvc.deleteLinks([this.vm.package.id], deleteAll)
+                                .then(result => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.clearLinks();
+                                    this.uiAlertsService.addNewAlert({type: "success", message: "Attachments removed successfully"});
+                                }).catch(err => {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({type: "danger", message: "Error removing attachments"});
+                                });
                         })
                         confirmResult.finally(() => {
                             if (changeAccepted === false) {
@@ -1023,11 +1131,13 @@
             }
 
             private clearLinks() {
-                this.vm.newPlaceHolderSigner.links = [];
-                this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
-                this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                if (this.vm.newPlaceHolderSigner) {
+                    this.vm.newPlaceHolderSigner.links = [];
+                    this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                }
                 var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {
                     var index = this.vm.package.recipients.indexOf(placeHolderSigner);

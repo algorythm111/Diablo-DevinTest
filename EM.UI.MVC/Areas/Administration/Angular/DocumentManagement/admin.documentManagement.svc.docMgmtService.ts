@@ -5,10 +5,16 @@
         getPackageTemplate: (packageId: number) => ng.IPromise<any>;
         getLinkedEquityHolders: (packageId: number) => ng.IPromise<any>;
         getLinkedPlans: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrants: (packageId: number) => ng.IPromise<any>;
+        getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
+        getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
         searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
+        deleteDocument: (id: number) => ng.IPromise<any>;
+        deleteRecipient: (id: number, deleteAll: boolean) => ng.IPromise<any>;
+        deleteLinks: (id: number[], deleteAll: boolean) => ng.IPromise<any>;
     }
 
     (function () {
@@ -43,6 +49,21 @@
                 return promise;
             }
 
+            public getLinkedGrants(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedGrants(packageId);
+                return promise;
+            }
+
+            public getLinkedGrantPackageCodes(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedGrantPackageCodes(packageId);
+                return promise;
+            }
+    
+            public getLinkedDistributionGroup(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedDistributionGroup(packageId);
+                return promise;
+            }
+
             public searchParticipants(pageSize, pageNum, asOfDate, filters) {
                 var promise = this.docMgmtGatewaySvc.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
                 return promise;
@@ -60,6 +81,21 @@
 
             public getParticipantAddress(equityHolderId, asOfDate, addressType) {
                 var promise = this.docMgmtGatewaySvc.getParticipantAddress(equityHolderId, asOfDate, addressType);
+                return promise;
+            }
+
+            public deleteDocument(id: number) {
+                var promise = this.docMgmtGatewaySvc.deleteDocument(id);
+                return promise;
+            }
+
+            public deleteRecipient(id: number, deleteAll: boolean) {
+                var promise = this.docMgmtGatewaySvc.deleteRecipient(id, deleteAll);
+                return promise;
+            }
+
+            public deleteLinks(ids: number[],  deleteAll: boolean) {
+                var promise = this.docMgmtGatewaySvc.deleteLinks(ids, deleteAll)
                 return promise;
             }
         }

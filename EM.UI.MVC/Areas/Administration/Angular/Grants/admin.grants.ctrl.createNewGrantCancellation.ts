@@ -1,13 +1,11 @@
 ﻿namespace admin.grants {
-    (function() {
-        'use strict';
-
+    (() => {
+        
         angular.module('admin.grants').controller('adminGrantsCreateNewCancellationController', ctrlFn);
 
         ctrlFn.$inject = [
             'grantService', 'validationService', '$scope', '$state', 'uiAlertsService', '$confirm', '$timeout', '$uibModal', 'grantConstants'
         ];
-
 
         function ctrlFn(
             grantService,
@@ -60,7 +58,7 @@
 
                 const isOption = this.baseType() === this.constants.baseGrantType.option || this.baseType() === this.constants.baseGrantType.perfOption;
                 const isRepurchase = (!isOption && this.grantService.grant.repurchases && this.grantService.grant.repurchases.length > 0) || false;
-                this.cancellation.repurchaseLatestDate = !isOption && isRepurchase ? new Date(Math.max(...this.grantService.grant.repurchases.map(repurchase => new Date(repurchase.repurchasedate)))) : null;
+                this.cancellation.repurchaseLatestDate = !isOption && isRepurchase ? new Date(Math.max(...this.grantService.grant.repurchases.map(repurchase => new Date(repurchase.vestDate)))) : null;
 
                 //modify vesting segments with new column
                 this.cancellation.vestingSegments.forEach(item => {
@@ -205,13 +203,6 @@
                     return;
                 }
 
-                if (!effectiveDateCheck && this.cancellation.repurchaseLatestDate !== null && cancellationDate <= this.cancellation.repurchaseLatestDate) {
-                    alert.type = 'danger';
-                    alert.message = 'Cancellation date should be greater than Repurchase date.';
-                    uiAlertsService.addNewAlert(alert);
-                    return;
-                }
-
                 //call to modify the vesting segments with new column
                 if (populate) {
                     populateVestingRecordsForCancellation(true, false);
@@ -266,7 +257,7 @@
 
                 if ([vm.constants.baseGrantType.perfAward, vm.constants.baseGrantType.perfOption].indexOf(vm.baseType()) >= 0) {
                     if ([vm.constants.awardOrSecurityType.pssb, vm.constants.awardOrSecurityType.psub,
-                    vm.constants.awardOrSecurityType.cpsub, vm.constants.awardOrSecurityType.pnq]
+                            vm.constants.awardOrSecurityType.cpsub, vm.constants.awardOrSecurityType.pnq]
                         .indexOf(vm.grantService.grant.awardType) >= 0) {
                         $uibModal.open({
                             templateUrl:
@@ -296,24 +287,24 @@
 
                 //get cancellation Reasons
                 switch (vm.baseType()) {
-                    case vm.constants.baseGrantType.option:
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                        break;
-                    case vm.constants.baseGrantType.perfAward:
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                        break;
-                    case vm.constants.baseGrantType.perfOption:
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                        break;
-                    default:
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                        break;
+                case vm.constants.baseGrantType.option:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                    break;
+                case vm.constants.baseGrantType.perfAward:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                    break;
+                case vm.constants.baseGrantType.perfOption:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                    break;
+                default:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                    break;
                 }
 
                 vm.expenseTreatments = vm.constants.expenseTreatments;
@@ -766,5 +757,6 @@
                 this.valSvc.setFormDirty($scope.createNewCancellationForm);
             });
         }
+
     })();
 }

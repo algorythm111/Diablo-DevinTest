@@ -22,10 +22,6 @@
             
         }
 
-        me.ExportAllDispositions = function () {
-            return me.gateway.ExportAllDispositions(me.responseAsByteArray);
-        }
-
         me.getDispositionLots = function (eqhId, dispositionDt, dispositionId) {
             return me.gateway.getDispositionLotsPromise(eqhId, dispositionDt, dispositionId);
         }

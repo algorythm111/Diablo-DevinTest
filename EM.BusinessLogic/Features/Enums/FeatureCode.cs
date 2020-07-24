@@ -7,6 +7,9 @@
         Onboarding,
         DocumentManagement,
         UniversalTransactionInterface,
-        ProfitInterestUnits
+        ProfitInterestUnits,
+        EnableForeignExchangeRate,
+        EnablePreClearance,
+        InvestorView
     }
 }

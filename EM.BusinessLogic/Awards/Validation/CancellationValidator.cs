@@ -18,7 +18,6 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(CancellationNoSharesOk).WithMessage("There are no shares to cancel.");
             RuleFor(x => x).Must(DeuCancellationWithCorrespondingGrantCancellationOK).WithMessage(
                 "DEU vesting segment cancellation is only possible if the related vesting segment for the grant has Cancel/Forfeit greater than 0.");
-            RuleFor(x => x).Must(CancellationDateAndRepurchaseOk).WithMessage("Cancellation date should be greater than Repurchase date.");
         }
 
         private bool CancellationDateAndVestingAsOfDateOk(Cancellation cancellation)
@@ -39,11 +38,6 @@ namespace EM.BusinessLogic.Awards.Validation
         private bool CancellationNoSharesOk(Cancellation cancellation)
         {
             return cancellation.TotalUnitsCancelled > 0;
-        }
-
-        private bool CancellationDateAndRepurchaseOk(Cancellation cancellation)
-        {
-            return cancellation.CancellationDate > cancellation.RepurchaseLatestDate;
         }
 
         private bool DeuCancellationWithCorrespondingGrantCancellationOK(Cancellation cancellation)

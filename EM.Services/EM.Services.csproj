@@ -49,11 +49,11 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.7.0.7, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.7.0.7\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.8.0.9, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.8.0.9\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=20.7.0.7, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.20.7.0.7\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=20.8.0.9, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.20.8.0.9\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -218,8 +218,8 @@
     <Reference Include="Microsoft.Extensions.Primitives, Version=3.1.5.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Primitives.3.1.5\lib\netstandard2.0\Microsoft.Extensions.Primitives.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Net.Http.Headers, Version=2.2.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Net.Http.Headers.2.2.0\lib\netstandard2.0\Microsoft.Net.Http.Headers.dll</HintPath>
+    <Reference Include="Microsoft.Net.Http.Headers, Version=2.2.8.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Net.Http.Headers.2.2.8\lib\netstandard2.0\Microsoft.Net.Http.Headers.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Owin, Version=3.0.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Owin.3.0.1\lib\net45\Microsoft.Owin.dll</HintPath>
@@ -405,6 +405,7 @@
     <Compile Include="Controllers\ConnectorController.cs" />
     <Compile Include="Controllers\BrokerController.cs" />
     <Compile Include="Controllers\CommunicationController.cs" />
+    <Compile Include="Controllers\CurrencyController.cs" />
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
@@ -428,6 +429,7 @@
     <Compile Include="Controllers\UserAccountController.cs" />
     <Compile Include="Controllers\UserManagementController.cs" />
     <Compile Include="Controllers\WorkflowController.cs" />
+    <Compile Include="Enums\CurrencyRates.cs" />
     <Compile Include="Enums\SignInError.cs" />
     <Compile Include="Helpers\CacheWarmup.cs" />
     <Compile Include="Helpers\DateTimeParameterBinding.cs" />
@@ -439,6 +441,16 @@
     <Compile Include="Helpers\HttpResponseExtensions.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
+    <Compile Include="Models\Currency.cs" />
+    <Compile Include="Models\CurrencyRate.cs" />
+    <Compile Include="Models\CurrencyRatesDTO.cs" />
+    <Compile Include="Providers\CurrencyRates\CurrencyRateByDateRangeRequest.cs" />
+    <Compile Include="Providers\CurrencyRates\CurrencyRateByDateRangeResponse.cs" />
+    <Compile Include="Providers\CurrencyRates\CurrencyRateResponse.cs" />
+    <Compile Include="Providers\CurrencyRates\CurrencyRateResponseData.cs" />
+    <Compile Include="Providers\CurrencyRates\CurrencyRatesProvider.cs" />
+    <Compile Include="Providers\CurrencyRates\CurrencyRatesResponseError.cs" />
+    <Compile Include="Providers\CurrencyRates\ICurrencyRatesProvider.cs" />
     <Compile Include="Providers\ISessionProvider.cs" />
     <Compile Include="Providers\MachineKeyProtectionProvider.cs" />
     <Compile Include="Providers\SessionProvider.cs" />

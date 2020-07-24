@@ -228,6 +228,9 @@ namespace EM.Entities.Companies
         public string PPT_SHOWESPP { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SOACTION { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -282,61 +285,70 @@ namespace EM.Entities.Companies
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAGRANTNUM { get; set; }
+        public string PPT_PC_SOTOTAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAGRANTDATE { get; set; }
+        public string PPT_PC_RA_ACTION { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_RA_GRANTNUM { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAGRANTTYPE { get; set; }
+        public string PPT_PC_RA_GRANTDATE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAVALATGRANT { get; set; }
+        public string PPT_PC_RA_GRANTTYPE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAPLAN { get; set; }
+        public string PPT_PC_RA_MKPRICEGRANT { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAGRANTED { get; set; }
+        public string PPT_PC_RA_PLAN { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAVESTED { get; set; }
+        public string PPT_PC_RA_GRANTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RARELEASED { get; set; }
+        public string PPT_PC_RA_VESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RACANCELLED { get; set; }
+        public string PPT_PC_RA_RELEASED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAUNVESTED { get; set; }
+        public string PPT_PC_RA_CANCELLED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RACURRMKTSHARE { get; set; }
+        public string PPT_PC_RA_UNVESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAVESTEDVAL { get; set; }
+        public string PPT_PC_RA_RELEASABLE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RAUNVESTEDVAL { get; set; }
+        public string PPT_PC_RA_DEFERREDVESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RANETSHARES { get; set; }
+        public string PPT_PC_RA_CURMKPRICE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RANETSHAREVALUES { get; set; }
+        public string PPT_PC_RA_VESTEDVAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RASHARESWTHELDFTAXES { get; set; }
+        public string PPT_PC_RA_UNVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_NETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_NETSHAREVALUES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_SHARESWTHELDFTAXES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RA_TOTAL { get; set; }
+
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
-
-        [StringLength(1)]
-        public string PPT_PC_RARELEASABLE { get; set; }
-
-        [StringLength(1)]
-        public string PPT_PC_RADEFERREDVESTED { get; set; }
 
         public string SPLASHSCREENMESSAGE { get; set; }
 
@@ -371,6 +383,9 @@ namespace EM.Entities.Companies
         public string PPT_RPT_RELEASESUMMARY { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PAACTION { get; set; }
+        
+        [StringLength(1)]
         public string PPT_PC_PAGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -378,6 +393,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAGRANTTYPE { get; set; }
+        
+        [StringLength(1)]
+        public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PAVALATGRANT { get; set; }
@@ -387,6 +405,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAGRANTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAEARNABLESHARES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PAVESTED { get; set; }
@@ -407,6 +428,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PADEFERREDVESTED { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PACURRENTMARKETPRICE { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PACURRMKTSHARE { get; set; }
 
         [StringLength(1)]
@@ -423,48 +447,82 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PATOTAL { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
-        [StringLength(1)]
-        public string PPT_PC_POGRANTNUM { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POACTION { get; set; }
+        public string PPT_PC_PO_ACTION { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POGRANTTYPE { get; set; }
+        public string PPT_PC_PO_GRANTNUMBER { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POGRANTDATE { get; set; }
+        public string PPT_PC_PO_GRANTDATE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POSHARESGRANTED { get; set; }
+        public string PPT_PC_PO_GRANTEXPIRATION { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POUNVESTEDOUTSTANDING { get; set; }
+        public string PPT_PC_PO_GRANTTYPE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POEXCERCISED { get; set; }
+        public string PPT_PC_PO_GRANTPRICE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POEXCERCISABLE { get; set; }
+        public string PPT_PC_PO_PLAN { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POGRANTPRICE { get; set; }
+        public string PPT_PC_PO_GRANTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_PONETSHARES { get; set; }
+        public string PPT_PC_PO_EARNABLESHARES { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_PONETSHAREVALUES { get; set; }
+        public string PPT_PC_PO_VESTED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POSHARESWTHELDFTAXES { get; set; }
+        public string PPT_PC_PO_EXCERCISED { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_POEARNABLESHARES { get; set; }
+        public string PPT_PC_PO_EXCERCISEPENDING { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_CANCELLED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_EXCERCISABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_UNVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_CURMKPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_VESTEDVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_UNVESTEDVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_EXCERCISABLEVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_NETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_NETSHARESVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_SHARESWTHELDFTAXES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_TOTAL { get; set; }
+
 
         [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }
@@ -555,6 +613,34 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_DITOTAL { get; set; }
 
+        //Warrants
+        [StringLength(1)]
+        public string PPT_PC_WR_WARRANTNUMBER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_ISSUEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_EXPIRATIONDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_SHAREPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_SHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_STATUS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_CLASS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_WR_CANCELLATIONDATE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_WR_TOTAL { get; set; }
+
+
         [StringLength(1)]
         public string PPT_SHOWDASHBOARD { get; set; }
 
@@ -591,6 +677,9 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string HIDEINTERACTIVEV1 { get; set; }
         // convertible debt
+        [StringLength(1)]
+        public string PPT_PC_CD_ACTION { get; set; }
+        
         [StringLength(1)]
         public string PPT_PC_CD_ID { get; set; }
 
@@ -629,7 +718,15 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_CD_MATURITYDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_TOTAL { get; set; }
+
         // safe
+
+        [StringLength(1)]
+        public string PPT_PC_SF_ACTION { get; set; }
+
         [StringLength(1)]
         public string PPT_PC_SF_ID { get; set; }
 
@@ -643,13 +740,17 @@ namespace EM.Entities.Companies
         public string PPT_PC_SF_CONVERSIONPRICE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_SF_DISCOUNTPERCENT { get; set; }
+        public string PPT_PC_SF_DISCOUNT { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SF_DISCOUNTPRICE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SF_ESTCONVERSIONSHRS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_TOTAL { get; set; }
+
 
         [StringLength(1)]
         public string PPT_PC_SF_CONVERSIONSECURITY { get; set; }
@@ -739,16 +840,13 @@ namespace EM.Entities.Companies
         public string PPT_EC_EMACTION { get; set; }
 
         [StringLength(1)]
-        public string PPT_EC_PHPURCHASENUMBER { get; set; }
-
-        [StringLength(1)]
         public string PPT_EC_PHOFFERINGPERIOD { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_PHPURCHASEDATE { get; set; }
 
         [StringLength(1)]
-        public string PPT_EC_PHCONTRIBUTION { get; set; }
+        public string PPT_EC_PHCONTRIBUTIONSUSED { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_PHSHARESPURCHASED { get; set; }
@@ -764,6 +862,8 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_EC_PHESTIMATEDVALUE { get; set; }
+        [StringLength(1)]
+        public string PPT_EC_PHTOTAL { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_HDACQUIREDDATE { get; set; }
@@ -827,6 +927,9 @@ namespace EM.Entities.Companies
         
         public decimal? DEFAULTLONGSHARESSECURITYID { get; set; }
 
+        [StringLength(50)]
+        public string EXERCISEAGREEMENTTYPE { get; set; }
+
         /// <summary>
         /// allow the creation of 0 tax items when annual salary limit reached
         /// </summary>
@@ -838,6 +941,9 @@ namespace EM.Entities.Companies
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; }
 
     }
 }

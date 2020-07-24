@@ -304,20 +304,6 @@
             return resource.set(enrollmentIds).$promise;
         }
 
-        me.ExportAllEnrollments = function (offeringPeriodId, responseAsByteArray) {
-            var resource = gatewaySvc
-                .createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId/exportallenrollments",
-                    { offeringPeriodId: offeringPeriodId }, null, false, responseAsByteArray);
-            return resource.set(offeringPeriodId).$promise;
-        }
-
-        me.ExportAllPurchases = function (purchasePeriodId, includetemptable, responseAsByteArray) {
-            var resource = gatewaySvc
-                .createResourceWithParams("/em/api/espp/offeringperiods/exportallpurchases/:purchasePeriodId",
-                    { purchasePeriodId: purchasePeriodId, includetemptable: includetemptable }, null, false, responseAsByteArray);
-            return resource.set(purchasePeriodId).$promise;
-        }
-
         me.createMidCycleElection = function (offeringPeriodId, enrollmentId, model, type, isDateChanged) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments/:enrollmentId/midcycleelection',

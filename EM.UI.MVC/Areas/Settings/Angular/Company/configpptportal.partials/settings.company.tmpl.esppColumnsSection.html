@@ -4,6 +4,13 @@
             <h4>Enrollment</h4>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="emAction" id="emAction" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.emAction" />
+                    <label class="control-label" for="emAction">Action</label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="emOfferingNumber" id="emOfferingNumber" element-modifier="inputValModifier"
                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.emOfferingNumber" />
                     <label class="control-label" for="emOfferingNumber">Offering Number</label>
@@ -32,16 +39,16 @@
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" name="emPurchaseDate" id="emPurchaseDate" element-modifier="inputValModifier"
-                          ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.emPurchaseDate" />
-                    <label class="control-label" for="emPurchaseDate">Next Purchase Date</label>
+                    <input type="checkbox" name="emPurchasePeriod" id="emPurchasePeriod" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.emPurchasePeriod" />
+                    <label class="control-label" for="emPurchasePeriod">Enrollment Purchase Period</label>
                 </div>
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" name="emPurchasePeriod" id="emPurchasePeriod" element-modifier="inputValModifier"
-                         ng-disabled="headerCtrl.isNewAdvisorRole()"  ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.emPurchasePeriod" />
-                    <label class="control-label" for="emPurchasePeriod">Purchase Period</label>
+                    <input type="checkbox" name="emPurchaseDate" id="emPurchaseDate" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.emPurchaseDate" />
+                    <label class="control-label" for="emPurchaseDate">Next Purchase Date</label>
                 </div>
             </div>
             <div class="form form-group">
@@ -72,77 +79,71 @@
                     <label class="control-label" for="emContributionBalanceDate">Contribution Balance to Date</label>
                 </div>
             </div>
-            <div class="form form-group">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox" name="emAction" id="emAction" element-modifier="inputValModifier"
-                            ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.emAction" />
-                    <label class="control-label" for="emAction">Action</label>
-                </div>
-            </div>
         </div>
         <div class="col-sm-4">
             <h4>Purchase History</h4>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" name="phPurchaseNumber" id="phPurchaseNumber" element-modifier="inputValModifier"
-                          ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phPurchaseNumber" />
-                    <label class="control-label" for="phPurchaseNumber">Purchase Number</label>
-                </div>
-            </div>
-            <div class="form form-group">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox" name="phOfferingPeriod" id="phOfferingPeriod" element-modifier="inputValModifier"
-                          ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phOfferingPeriod" />
-                    <label class="control-label" for="phOfferingPeriod">Offering Period</label>
-                </div>
-            </div>
-            <div class="form form-group">
-                <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="phPurchaseDate" id="phPurchaseDate" element-modifier="inputValModifier"
-                          ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phPurchaseDate" />
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phPurchaseDate" />
                     <label class="control-label" for="phPurchaseDate">Purchase Date</label>
                 </div>
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" name="phContribution" id="phContribution" element-modifier="inputValModifier"
-                          ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phContribution" />
-                    <label class="control-label" for="phContribution">Contributions</label>
+                    <input type="checkbox" name="phOfferingPeriod" id="phOfferingPeriod" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phOfferingPeriod" />
+                    <label class="control-label" for="phOfferingPeriod">Offering Period</label>
+                </div>
+            </div>
+
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="phContributionsUsed" id="phContributionsUsed" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phContributionsUsed" />
+                    <label class="control-label" for="phContributionsUsed">Contributions Used</label>
                 </div>
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="phSharesPurchased" id="phSharesPurchased" element-modifier="inputValModifier"
-                          ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phSharesPurchased" />
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phSharesPurchased" />
                     <label class="control-label" for="phSharesPurchased">Shares Purchased</label>
                 </div>
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="phPurchasePrice" id="phPurchasePrice" element-modifier="inputValModifier"
-                         ng-disabled="headerCtrl.isNewAdvisorRole()"  ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phPurchasePrice" />
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phPurchasePrice" />
                     <label class="control-label" for="phPurchasePrice">Purchase Price</label>
                 </div>
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="phAvailableShares" id="phAvailableShares" element-modifier="inputValModifier"
-                         ng-disabled="headerCtrl.isNewAdvisorRole()"  ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phAvailableShares" />
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phAvailableShares" />
                     <label class="control-label" for="phAvailableShares">Shares available to sell</label>
                 </div>
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="phSoldDisposite" id="phSoldDisposite" element-modifier="inputValModifier"
-                         ng-disabled="headerCtrl.isNewAdvisorRole()"  ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phSoldDisposite" />
-                    <label class="control-label" for="phSoldDisposite">Disqualifying Disposition if sold before</label>
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phSoldDisposite" />
+                    <label class="control-label" for="phSoldDisposite">Disqualifying Disposition If Sold on or Before</label>
                 </div>
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="phEstimatedValue" id="phEstimatedValue" element-modifier="inputValModifier"
-                         ng-disabled="headerCtrl.isNewAdvisorRole()"  ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phEstimatedValue" />
-                    <label class="control-label" for="phEstimatedValue">Estimated Value</label>
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phEstimatedValue" />
+                    <label class="control-label" for="phEstimatedValue">Estimated Value Remaining</label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="phTotal" id="phTotal" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.esppColumnsSettings.phTotal" />
+                    <label class="control-label" for="phTotal">Total</label>
                 </div>
             </div>
         </div>

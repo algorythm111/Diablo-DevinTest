@@ -19,6 +19,7 @@ namespace EM.Entities.Documents
         public string LASTNAME { get; set; }
         public string EMAIL { get; set; }
         public string SMSPHONE { get; set; }
+        public string VENDORURL { get; set; }
 
         public virtual DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
         public virtual ICollection<DOCUMENT_ENVELOPE_EVENT> DOCUMENT_ENVELOPE_EVENTS { get; set; }

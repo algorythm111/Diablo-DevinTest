@@ -3,7 +3,7 @@
     public enum RecipientStatus
     {
         Pending = 1,
-        Sent,
+        Released,
         Viewed,
         Completed,
         Declined,

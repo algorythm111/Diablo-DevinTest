@@ -260,6 +260,7 @@ namespace EM.Tests.RepositoryTests
                         ShowCustomDatesForStatements = true,
                         ShowExerciseStatement = true,
                         ShowParticipantHoldings = true,
+                        ShowParticipantGrantStatus = false,
                         ShowPortfolioStatement = true,
                         ShowRestrictedBasedAwardTransaction = true,
                         ShowTaxForm6039Form3921ISOExercises = true,

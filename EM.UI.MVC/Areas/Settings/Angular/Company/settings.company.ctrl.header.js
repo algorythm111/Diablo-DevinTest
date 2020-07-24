@@ -33,7 +33,7 @@
         };
 
         me.displayConfigurePptTab = function() {
-            return this.accessibleMenus.indexOf("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL") > 0 
+            return this.accessibleMenus.indexOf("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL") > 0
 
         };
 
@@ -148,6 +148,8 @@
                 alert.message = !isCreation ? "Update successful" : "Company created successfully";
                 uiAlertsService.addNewAlert(alert);
                 me.profileState.reload();
+
+                $scope.$broadcast("companySettings.save.success");
             });
             promise.catch(function (err) {
                 errorAlert(err);

@@ -1,38 +1,28 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IO;
+using System.Configuration;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.Web.Http.Results;
 using AutoMapper;
-using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.FTP;
 using EM.BusinessLogic.FTP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.Brokers;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Utilities.Extensions;
-using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.Identity;
-using System.Web;
-using System.Configuration;
-using EM.BusinessLogic.Brokers;
-using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// 
+    ///
     /// </summary>
     [RoutePrefix("company")]
     public class CompanyController : BaseController
@@ -40,19 +30,23 @@ namespace EM.Services.Controllers
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ICompanyRepository _companyRepository;
         private readonly ISeedCapitalRepository _seedCapitalRepository;
+        private readonly ICompanyValidationRepository _companyValidationRepository;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyRepository"></param>
-        public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository)
+        /// <param name="seedCapitalRepository"></param>
+        /// <param name="companyValidationRepository"></param>
+        public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository, ICompanyValidationRepository companyValidationRepository)
         {
             _companyRepository = companyRepository;
             _seedCapitalRepository = seedCapitalRepository;
+            _companyValidationRepository = companyValidationRepository;
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -71,7 +65,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -92,7 +86,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyDTO"></param>
         /// <returns></returns>
@@ -117,7 +111,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 
-            var validationResult = company.Validate();
+            var validationResult = company.Validate(_companyValidationRepository);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
@@ -133,7 +127,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyDTO"></param>
         /// <returns></returns>
@@ -150,12 +144,12 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
-                var company = Mapper.Map<Company>(companyDTO);
-                var validationResult = company.Validate();
-                if (!validationResult.IsValid) {
-                    var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-                    return CreateErrorResponse(errors);
-                }
+            var company = Mapper.Map<Company>(companyDTO);
+            var validationResult = company.Validate(_companyValidationRepository);
+            if (!validationResult.IsValid) {
+                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                return CreateErrorResponse(errors);
+            }
 
             var result = SessionVars.RoleID == (int)RoleEnum.NewAdvisor
                 ? _companyRepository.UpdateCompanyAndBrokerSettings(company, SessionVars.UserID, SessionVars.RoleID)
@@ -171,7 +165,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="ftpProfile"></param>
         /// <returns></returns>
@@ -208,7 +202,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -241,7 +235,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
@@ -259,7 +253,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>

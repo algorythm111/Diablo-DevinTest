@@ -21,6 +21,7 @@ namespace EM.Entities.CompanyContacts.Configurations
                 .HasPrecision(38, 0);
             Property(c => c.JOBTITLELOOKUPVALUEID)
                 .HasPrecision(38, 0);
+            Property(c => c.RecipientAuthType).HasColumnName("DOCUMENTRECIPIENTAUTHID");
 
             this.HasOptional(c => c.JobTitleLookupValue)
                 .WithMany()

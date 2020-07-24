@@ -12,7 +12,7 @@ namespace EM.DTO.Brokers
         public string BrokerName { get; set; }
         public bool ChargeForSameDaySale { get; set; }
         public bool ChargeForNonSameDaySale { get; set; }
-        
+
         public bool NonSection16DefaultBroker { get; set; }
         public bool NonSection16DedicatedFixBroker { get; set; }
         public bool NonSection16FAFacilitatesSDS { get; set; }
@@ -66,6 +66,7 @@ namespace EM.DTO.Brokers
         public bool ProrateCommissionOnPartialFill { get; set; }
 
         public string ShareOrDollarAmountCode { get; set; }
+        public int? StcBufferAmount { get; set; }
 
         public Dictionary<bool, string> LimitPriceChange { get; set; }
         public List<CompanyBrokerFeesDTO> BrokerFees { get; set; }

@@ -438,6 +438,7 @@
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
+    <Compile Include="Functions\F_REGEXP_INSTR_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
@@ -787,6 +788,7 @@
     <Compile Include="Integrations\Configurations\EMS_INTG_TYPE_Configuration.cs" />
     <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
     <Compile Include="IOracleContext.cs" />
+    <Compile Include="IQueryableExtensions.cs" />
     <Compile Include="ISequence.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_LOG_Configuration.cs" />
@@ -884,6 +886,7 @@
     <Compile Include="PartnerIntegration\PARTINT_NOTIFICATION.cs" />
     <Compile Include="PartnerIntegration\PARTINT_DICTIONARY_KEY.cs" />
     <Compile Include="PartnerIntegration\PARTINT_PARTNER.cs" />
+    <Compile Include="PersistenceHelper.cs" />
     <Compile Include="Plans\BS__EMS_PLAN_RESERVE_SHARES.cs" />
     <Compile Include="Plans\BS__EMS_RESTRICTION_EXEMPTED.cs" />
     <Compile Include="Plans\BS__EMS_STK_OPT_PLAN_PROVISION.cs" />

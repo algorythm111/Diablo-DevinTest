@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class CompanyContactInfoRecipientQuery : PackageRecipientQuery
+    public class CompanyContactRecipientQuery : PackageRecipientQuery
     {
-        public CompanyContactInfoQuery ContactInfo { get; set; }
+        public CompanyContactQuery CompanyContactQuery { get; set; }
     }
 }

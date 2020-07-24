@@ -23,10 +23,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPPurchasePeriod> GetPurchasePeriods(int companyId, int offeringPeriodId);
         ESPPPurchasePeriod GetPurchasePeriod(int companyId, int offeringPeriodId, int purchasePeriodId);
         ISaveResult SavePurchasePeriod(int companyId, int offeringPeriod, ESPPPurchasePeriod purchasePeriod);
-        ISaveResult ExportAllEnrollments(int companyId, int offeringPeriodId);
-        ISaveResult ExportAllPurchases(int companyId, int purchasePeriodId,int includetemptable);
-        ISaveResult ExportAllEnrollmentList(int companyId);
-
         List<ESPPEnrollmentPeriod> GetEnrollmentPeriods(int companyId, int offeringPeriodId);
         ISaveResult SaveEnrollmentPeriod(int companyId, int offeringPeriodId, ESPPEnrollmentPeriod enrollmentPeriod);
         ISaveResult DeleteEnrollmentPeriod(int companyId, int offeringPeriodId, int enrollmentPeriodId);
