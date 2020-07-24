@@ -312,15 +312,15 @@
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedGrantSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
                         { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantSummaryDto>("planName"), visible: true },
                         { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantPackageCode'), visible: false, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedGrantSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }, type: "number"
+                            visible: true, filter: { type: "select" }
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
@@ -640,14 +640,14 @@
                         { displayName: "NAME", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("grantNumber"), visible: true },
-                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, type: "number" },
+                        { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
                         { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }, type: "number"
+                            visible: true, filter: { type: "select" }
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('statusDate'),
