@@ -506,7 +506,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/details")]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/details")]
         [ResponseType(typeof(MetaData<EnvelopeDetailDTO>))]
         public HttpResponseMessage GetEnvelopeDetail(int packageId, int entityId, int linkType)
         {
@@ -514,7 +514,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/documents")]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/documents")]
         [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
         public HttpResponseMessage GetEnvelopeDocuments(int packageId, int entityId, int linkType)
         {
@@ -522,7 +522,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/recipients")]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/recipients")]
         [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
         public HttpResponseMessage GetEnvelopeRecipients(int packageId, int entityId, int linkType)
         {
@@ -530,7 +530,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/events")]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/events")]
         [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
         public HttpResponseMessage GetEnvelopeEvents(int packageId, int entityId, int linkType)
         {
