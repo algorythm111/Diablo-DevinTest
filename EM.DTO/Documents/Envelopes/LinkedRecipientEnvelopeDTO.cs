@@ -13,5 +13,6 @@ namespace EM.DTO.Documents
         public virtual string LastName { get; set; }
         public virtual string Status { get; set; }
         public virtual DateTimeOffset? StatusDate { get; set; }
+        public virtual string LinkType { get; set; }
     }
 }

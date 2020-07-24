@@ -118,8 +118,66 @@
                     description: "Linked SeedCapital Issues",
                     enum: RecipientDynamicType.LinkedSeedCapitalIssues
                 },
+            },
+            RecipientLinkType: {
+                [RecipientLinkType.CompanyContact]: {
+                    description: "Company Contact",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.DistributionGroup]: {
+                    description: "Distribution Group",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.EquityHolder]: {
+                    description: "Equity Holder",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.Exercise]: {
+                    description: "Exercise",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.GrantPackageCode]: {
+                    description: "Grant Package Code",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.Plan]: {
+                    description: "Plan",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.RsAward]: {
+                    description: "RS Award",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.Security]: {
+                    description: "Security",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.SecurityIssue]: {
+                    description: "Security Issue",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.SeedCapitalIssue]: {
+                    description: "Seed Capital Issue",
+                    enum: RecipientLinkType.CompanyContact
+                },
+                [RecipientLinkType.StockOption]: {
+                    description: "Stock Option",
+                    enum: RecipientLinkType.CompanyContact
+                },
+            },
+            RecipientLinkTypeNumericValue: {
+                [RecipientLinkType.CompanyContact]: 1,
+                [RecipientLinkType.DistributionGroup]: 2,
+                [RecipientLinkType.EquityHolder]: 3,
+                [RecipientLinkType.Exercise]: 4,
+                [RecipientLinkType.GrantPackageCode]: 5,
+                [RecipientLinkType.Plan]: 6,
+                [RecipientLinkType.RsAward]: 7,
+                [RecipientLinkType.Security]: 8,
+                [RecipientLinkType.SecurityIssue]: 9,
+                [RecipientLinkType.SeedCapitalIssue]: 10,
+                [RecipientLinkType.StockOption]: 11,
             }
-
         }
 
         angular.module("admin.documentmanagement.contactinfo")

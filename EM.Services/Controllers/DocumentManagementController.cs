@@ -1,15 +1,18 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using Swashbuckle.Swagger;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -500,6 +503,38 @@ namespace EM.Services.Controllers
             }
             _log.Warn($"Unauthorized {nameof(Request.RequestUri)}: {Request.RequestUri?.AbsoluteUri ?? "null"}");
             return Request.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
+        }
+
+        [HttpGet]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/details")]
+        [ResponseType(typeof(MetaData<EnvelopeDetailDTO>))]
+        public HttpResponseMessage GetEnvelopeDetail(int packageId, int entityId, int linkType)
+        {
+            return Request.CreateResponse(new EnvelopeDetailDTO());
+        }
+
+        [HttpGet]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/documents")]
+        [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
+        public HttpResponseMessage GetEnvelopeDocuments(int packageId, int entityId, int linkType)
+        {
+            return Request.CreateResponse(new List<EnvelopeDocumentDTO>());
+        }
+
+        [HttpGet]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/recipients")]
+        [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
+        public HttpResponseMessage GetEnvelopeRecipients(int packageId, int entityId, int linkType)
+        {
+            return Request.CreateResponse(new List<EnvelopeRecipientDTO>());
+        }
+
+        [HttpGet]
+        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType: int}/events")]
+        [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
+        public HttpResponseMessage GetEnvelopeEvents(int packageId, int entityId, int linkType)
+        {
+            return Request.CreateResponse(new List<EnvelopeEventDTO>());
         }
     }
 }

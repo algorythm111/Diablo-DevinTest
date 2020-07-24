@@ -250,6 +250,8 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.ctrl.envelopeDetail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.svc.documentEnvelopesGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.svc.documentEnvelopesService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />

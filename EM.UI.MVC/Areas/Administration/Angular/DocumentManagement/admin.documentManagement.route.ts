@@ -76,7 +76,7 @@
                 }
             })
             .state("EnvelopeDetail", {
-                url: "/EnvelopeDetail?packageId&entityId",
+                url: "/EnvelopeDetail?packageId&entityId&linkType",
                 onEnter: () => currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.ENVELOPE.DETAIL"),
                 controller: "admin.documentManagement.documentEnvelopes.envelopeDetailController",
                 controllerAs: "ctrl",
