@@ -27,6 +27,12 @@
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
         onclickfunc: (entity: T) => void;
+        datasourcepromise: ng.IPromise<T[]>;
+    }
+
+    export interface ISimpleListPageVIewModel<T> {
+        data: T[];
+        columnDefs: IListPageColumnDefinition[];
     }
 
     export interface IListPageColumnDefinition {

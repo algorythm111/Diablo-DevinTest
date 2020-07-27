@@ -16,7 +16,7 @@
                                    ng-model="ctrl.vm.envelopeDetails.envelopeCode" />
                         </div>
                         <div class="col-sm-2 form-group">
-                            <label class="control-label" for="envelopeStatus">Status</label>
+                            <label class="control-label" for="envelopeStatus">Envelope Status</label>
                             <input type="text" class="form-control input-sm"
                                    id="envelopeStatus"
                                    name="envelopeStatus"
@@ -39,10 +39,11 @@
                                    readonly
                                    ng-model="ctrl.vm.envelopeDetails.createdDate" />
                         </div>
-                        </div>
+                    </div>
+
                     <div class="row">
                         <div class="col-sm-4 form-group">
-                            <label class="control-label" for="packageName">Document Package</label>
+                            <label class="control-label" for="packageName">Package Name</label>
                             <input type="text" class="form-control input-sm"
                                    id="packageName"
                                    name="packageName"
@@ -68,6 +69,37 @@
                     </div>
                 </div>
             </div>
+
+            <div class="card">
+                <div class="card-body no-padding">
+                    <list-page name="Documents"
+                               datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
+                               columndefs="ctrl.vm.documentsListView.columndefs"
+                               hideactionbuttons="'true'">
+                    </list-page>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body no-padding">
+                    <list-page name="Signature Workflow Status"
+                               datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
+                               columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
+                               hideactionbuttons="'true'">
+                    </list-page>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body no-padding">
+                    <list-page name="Document History"
+                               datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
+                               columndefs="ctrl.vm.envelopeEventsListView.columndefs"
+                               hideactionbuttons="'true'">
+                    </list-page>
+                </div>
+            </div>
+
         </div>
     </treasure-overlay-spinner>
 </div>
