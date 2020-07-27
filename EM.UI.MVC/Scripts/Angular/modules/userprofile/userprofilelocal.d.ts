@@ -57,4 +57,7 @@ interface UserProfileLocalStorage {
     readonly userId: number;
     readonly userName: string;
     readonly version: string;
+    readonly foreignExchangeRateEnabled: boolean;
+    readonly preClearanceEnabled: boolean;
+    readonly esppTradeRestrictionsEnabled: boolean;
 }
