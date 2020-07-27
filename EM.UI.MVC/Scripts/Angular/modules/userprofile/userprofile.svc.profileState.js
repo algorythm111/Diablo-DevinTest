@@ -56,6 +56,7 @@
         me.enableAuditUI = false;
         me.showPIU = false;
         me.foreignExchangeRateEnabled = false;
+        me.esppTradeRestrictionsEnabled = false;
         me.preClearanceEnabled = false;
 
 
@@ -111,6 +112,7 @@
             me.preClearanceEnabled = false;
             me.enableStatisticalVolatality = false;
             me.foreignExchangeRateEnabled = false;
+            me.esppTradeRestrictionsEnabled = false;
         }
 
         me.reload = function (forceReload) {
@@ -197,6 +199,7 @@
                     me.preClearanceEnabled = result.preClearanceEnabled;
                     me.enableStatisticalVolatality = result.enableStatisticalVolatality;
                     me.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
+                    me.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -264,6 +267,7 @@
             me.preClearanceEnabled = me.storage["preClearanceEnabled"];
             me.enableStatisticalVolatality = me.storage["enableStatisticalVolatality"];
             me.foreignExchangeRateEnabled = me.storage["foreignExchangeRateEnabled"];
+            me.esppTradeRestrictionsEnabled = me.storage["esppTradeRestrictionsEnabled"];
         }
 
         function saveToCache() {
@@ -323,6 +327,7 @@
             me.storage["preClearanceEnabled"] = me.preClearanceEnabled;
             me.storage["enableStatisticalVolatality"] = me.enableStatisticalVolatality;
             me.storage["foreignExchangeRateEnabled"] = me.foreignExchangeRateEnabled;
+            me.storage["esppTradeRestrictionsEnabled"] = me.esppTradeRestrictionsEnabled;
         }
 
     }

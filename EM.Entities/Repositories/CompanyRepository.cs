@@ -835,6 +835,12 @@ namespace EM.Entities.Repositories
             return foreignExchangeRateFeature.Enabled;
         }
 
+        public bool IsEsppTradeRestrictionsEnabled(int companyId)
+        {
+            var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableEsppTradeRestrictions, companyId);
+            return feature.Enabled;
+        }
+
         public bool IsPreClearanceEnabled(int companyId)
         {
             var preClearanceFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
