@@ -147,19 +147,27 @@
                                 <!--<form-input model="ctrl.participantService.equityHolder.firstName" labeltext="FIRST NAME" name="firstName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
                             </div>
                         </div>
-                    </div>
-
-                    <div class="row" ng-if="ctrl.isLongSharesEnabled()">
-                        <div class="col-sm-3 col-xs-6">
-                            <div class="form-group">
-                                <label class="control-label" for="isValidBrokerageAccount">VALID BROKERAGE ACCT</label>
-                                <input class="disabled form-control input-sm" disabled id="isValidBrokerageAccount"
-                                       ng-value="ctrl.participantService.equityHolder.validBrokerageAccount | yesNo" type="text" />
+                        <div class="col-sm-3" ng-if="ctrl.isPreClearanceEnabled()">
+                            <div class="form form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input id="preClearanceRequired" ng-model="ctrl.participantService.equityHolder.preClearanceRequired" type="checkbox" />
+                                    <label class="control-label" for="preClearanceRequired">PRECLEARANCE REQUIRED</label>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                </div>
+                        <div class="row" ng-if="ctrl.isLongSharesEnabled()">
+                            <div class="col-sm-3 col-xs-6">
+                                <div class="form-group">
+                                    <label class="control-label" for="isValidBrokerageAccount">VALID BROKERAGE ACCT</label>
+                                    <input class="disabled form-control input-sm" disabled id="isValidBrokerageAccount"
+                                           ng-value="ctrl.participantService.equityHolder.validBrokerageAccount | yesNo" type="text" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
             </div>
 
             <!-- Brokerage Information card -->
