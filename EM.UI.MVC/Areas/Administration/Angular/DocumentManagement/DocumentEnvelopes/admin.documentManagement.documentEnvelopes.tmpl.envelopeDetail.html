@@ -1,1 +1,73 @@
-﻿<h1>envelope details</h1>
+﻿<div class="envelopeDetail">
+    <treasure-overlay-spinner active="ctrl.vm.loading">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-heading">
+                    ENVELOPE
+                </div>
+                <div class="card-body card-body-element-pad">
+                    <div class="row">
+                        <div class="col-sm-2 form-group">
+                            <label class="control-label" for="envelopeCode">Envelope Code</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="envelopeCode"
+                                   name="envelopeCode"
+                                   readonly
+                                   ng-model="ctrl.vm.envelopeDetails.envelopeCode" />
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <label class="control-label" for="envelopeStatus">Status</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="envelopeStatus"
+                                   name="envelopeStatus"
+                                   readonly
+                                   ng-model="ctrl.vm.envelopeDetails.envelopeStatusDetail.description" />
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <label class="control-label" for="statusDate">Status Date</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="statusDate"
+                                   name="statusDate"
+                                   readonly
+                                   ng-model="ctrl.vm.envelopeDetails.statusDate" />
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <label class="control-label" for="createdDate">Created Date</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="createdDate"
+                                   name="createdDate"
+                                   readonly
+                                   ng-model="ctrl.vm.envelopeDetails.createdDate" />
+                        </div>
+                        </div>
+                    <div class="row">
+                        <div class="col-sm-4 form-group">
+                            <label class="control-label" for="packageName">Document Package</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="packageName"
+                                   name="packageName"
+                                   readonly
+                                   ng-model="ctrl.vm.package.name" />
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <label class="control-label" for="linkType">Attached To - {{ctrl.vm.envelopeDetails.linkTypeDetail.description}}</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="linkType"
+                                   name="linkType"
+                                   readonly
+                                   ng-model="ctrl.vm.entityId" />
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <label class="control-label" for="releaseDate">Release Date</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="releaseDate"
+                                   name="releaseDate"
+                                   readonly
+                                   ng-model="ctrl.vm.envelopeDetails.releaseDate" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>

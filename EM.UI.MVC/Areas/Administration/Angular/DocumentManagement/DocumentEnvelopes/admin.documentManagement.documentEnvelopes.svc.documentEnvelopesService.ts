@@ -16,21 +16,41 @@
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider) { }
 
             getEnvelopeDetails(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeDetailDto> {
-                return this.gateway.getEnvelopeDetails(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+                let p = this.gateway.getEnvelopeDetails(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+                p.then(r => {
+                    r.data.envelopeStatusDetail = this.documentEnvelopeEnumProvider.envelopeStatus[r.data.envelopeStatus];
+                    r.data.linkTypeDetail = this.recipientEnumDetailLookup.RecipientLinkType[r.data.linkType];
+                });
+                return p;
             }
 
             getEnvelopeDocuments(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeDocumentDto[]> {
-                return this.gateway.getEnvelopeDocuments(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+                let p = this.gateway.getEnvelopeDocuments(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+
+                return p;
             }
 
             getEnvelopeRecipients(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeRecipientDto[]> {
-                return this.gateway.getEnvelopeRecipients(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+                let p = this.gateway.getEnvelopeRecipients(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+                p.then(r => {
+                    r.data.forEach(d => {
+                        d.signerRoleDetail = this.recipientEnumDetailLookup.SignerRoleLookup[d.signerRole];
+                        d.statusDetail = this.documentEnvelopeEnumProvider.envelopeRecipientStatus[d.status];
+                    });
+                });
+                return p;
             }
 
             getEnvelopeEvents(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeEventDto[]> {
-                return this.gateway.getEnvelopeEvents(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+                let p = this.gateway.getEnvelopeEvents(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+                p.then(r => {
+                    r.data.forEach(d => {
+                        d.eventTypeDetail = this.documentEnvelopeEnumProvider.eventType[d.eventType];
+                        d.messageTypeDetail = this.documentEnvelopeEnumProvider.messageType[d.messageType];
+                    });
+                })
+                return p;
             }
-
 
             getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]> {
                 let promise = this.gateway.getLinkedEquityHolderSummaries(id, pageSize, page, filter, sort);

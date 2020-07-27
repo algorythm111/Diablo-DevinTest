@@ -8,15 +8,30 @@ namespace EM.DTO.Documents.Envelopes
 {
     public class EnvelopeDetailDTO
     {
+        public string EnvelopeCode { get; set; }
+        public string EnvelopeStatus { get; set; }
+        public DateTimeOffset StatusDate { get; set; }
+        public DateTimeOffset CreatedDate { get; set; }
+        public string LinkType { get; set; }
+        public DateTimeOffset ReleaseDate { get; set; }
     }
 
     public class EnvelopeDocumentDTO
     {
-
+        public string Name { get; set; }
+        public string DocumentCode { get; set; }
+        public string Category { get; set; }
     }
 
     public class EnvelopeRecipientDTO
     {
-
+        public int SignOrder { get; set; }
+        public string DisplayName { get; set; }
+        public string Email { get; set; }
+        public string Type { get; set; }
+        public string EquityHolderCode { get; set; }
+        public string SignerRole { get; set; }
+        public string Status { get; set; }
+        public DateTimeOffset StatusDate { get; set; }
     }
 }

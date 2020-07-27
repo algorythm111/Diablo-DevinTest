@@ -11,9 +11,48 @@
         Voided = "Voided"
     }
 
+    export const enum EnvelopeRecipientStatus {
+        Pending = "Pending",
+        Released = "Released",
+        Viewed = "Viewed",
+        Completed = "Completed",
+        Declined = "Declined",
+        Error = "Error",
+    }
+
+    export const enum EnvelopeEventType {
+        Created = "Created",
+        Queued = "Queued",
+        Released = "Released",
+        NotificationQueueIdCreated = "NotificationQueueIdCreated",
+        RecipientViewed = "RecipientViewed",
+        RecipientSigned = "RecipientSigned",
+        RecipientApproved = "RecipientApproved",
+        RecipientDeclined = "RecipientDeclined",
+        Completed = "Completed",
+        DeletedAtVendor = "DeletedAtVendor",
+        Voided = "Voided ",
+        RecipientValidationError = "RecipientValidationError",
+        Error = "Error",
+        RecipientError = "RecipientError"
+    }
+
+    export const enum EnvelopeMessageType {
+        UnknownError = "UnknownError"
+    }
+
     export interface IEnumProvider {
         envelopeStatus: {
             [key: string]: IEnumDetail<EnvelopeStatus>
+        };
+        envelopeRecipientStatus: {
+            [key: string]: IEnumDetail<EnvelopeRecipientStatus>
+        };
+        eventType: {
+            [key: string]: IEnumDetail<EnvelopeEventType>
+        };
+        messageType: {
+            [key: string]: IEnumDetail<EnvelopeMessageType>
         };
     }
 
@@ -56,19 +95,45 @@
     }
 
     export interface IEnvelopeDetailDto {
-
+        envelopeCode: string;
+        envelopeStatus: string;
+        envelopeStatusDetail: IEnumDetail<EnvelopeStatus>;
+        statusDate: string | Date;
+        createdDate: string | Date;
+        linkType: string;
+        linkTypeDetail: IEnumDetail<recipients.RecipientLinkType>;
+        releaseDate: string | Date;
     }
 
     export interface IEnvelopeDocumentDto {
-
+        name: string;
+        documentCode: string;
+        category: string;
     }
 
     export interface IEnvelopeRecipientDto {
-
+        signOrder: number;
+        displayName: string;
+        email: string;
+        type: string;
+        equityHolderCode: string;
+        signerRole: string;
+        signerRoleDetail: IEnumDetail<recipients.SignerRole>;
+        status: string;
+        statusDetail: IEnumDetail<EnvelopeRecipientStatus>;
+        statusDate: string | Date
     }
 
     export interface IEnvelopeEventDto {
-
+        envelopeRecipientId: number;
+        eventType: string;
+        eventTypeDetail: IEnumDetail<EnvelopeEventType>;
+        message: string;
+        messageType: string;
+        messageTypeDetail: IEnumDetail<EnvelopeMessageType>;
+        notificationQueueId: number;
+        performedBy: string;
+        timeStamp: string | Date;
     }
 
     export interface ILinkedRecipientSummaryDto {

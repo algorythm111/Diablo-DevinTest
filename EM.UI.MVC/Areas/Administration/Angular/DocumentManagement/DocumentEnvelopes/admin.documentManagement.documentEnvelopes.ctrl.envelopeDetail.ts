@@ -14,13 +14,44 @@
         }
 
         class EnvelopeDetail implements ng.IController {
+            vm: {
+                entityId: number;
+                envelopeDetails: IEnvelopeDetailDto;
+                envelopeDocuments: IEnvelopeDocumentDto[];
+                envelopeRecipients: IEnvelopeRecipientDto[];
+                envelopeEvents: IEnvelopeEventDto[];
+            }
             constructor(params: IEnvelopeStateParams,
                 documentEnvelopeService: IDocumentEnvelopeService) {
 
-                documentEnvelopeService.getEnvelopeDetails(params.packageId, params.entityId, params.linkType);
-                documentEnvelopeService.getEnvelopeDocuments(params.packageId, params.entityId, params.linkType);
-                documentEnvelopeService.getEnvelopeRecipients(params.packageId, params.entityId, params.linkType);
-                documentEnvelopeService.getEnvelopeEvents(params.packageId, params.entityId, params.linkType);
+                this.vm = {
+                    entityId: params.entityId,
+                    envelopeDetails: null,
+                    envelopeDocuments: null,
+                    envelopeEvents: null,
+                    envelopeRecipients: null
+                }
+
+                documentEnvelopeService.getEnvelopeDetails(params.packageId, params.entityId, params.linkType)
+                    .then(r => {
+                        console.dir(r);
+                        this.vm.envelopeDetails = r.data;
+                    });
+                documentEnvelopeService.getEnvelopeDocuments(params.packageId, params.entityId, params.linkType)
+                    .then(r => {
+                        console.dir(r);
+                        this.vm.envelopeDocuments = r.data;
+                    });
+                documentEnvelopeService.getEnvelopeRecipients(params.packageId, params.entityId, params.linkType)
+                    .then(r => {
+                        console.dir(r);
+                        this.vm.envelopeRecipients = r.data;
+                    });
+                documentEnvelopeService.getEnvelopeEvents(params.packageId, params.entityId, params.linkType)
+                    .then(r => {
+                        console.dir(r);
+                        this.vm.envelopeEvents = r.data;
+                    });
             }
         }
     })();

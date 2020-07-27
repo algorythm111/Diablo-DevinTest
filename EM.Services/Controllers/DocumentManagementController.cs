@@ -510,7 +510,15 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<EnvelopeDetailDTO>))]
         public HttpResponseMessage GetEnvelopeDetail(int packageId, int entityId, int linkType)
         {
-            return Request.CreateResponse(new EnvelopeDetailDTO());
+            return Request.CreateResponseMessage(new EnvelopeDetailDTO()
+            {
+                EnvelopeCode = "ENV-1",
+                EnvelopeStatus = EnvelopeStatus.Completed.ToString(),
+                StatusDate = DateTimeOffset.Now,
+                CreatedDate = DateTimeOffset.Now.AddDays(-1),
+                LinkType = RecipientLinkType.EquityHolder.ToString(),
+                ReleaseDate = DateTimeOffset.Now.AddDays(-1),
+            });
         }
 
         [HttpGet]
@@ -518,7 +526,21 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
         public HttpResponseMessage GetEnvelopeDocuments(int packageId, int entityId, int linkType)
         {
-            return Request.CreateResponse(new List<EnvelopeDocumentDTO>());
+            return Request.CreateResponseMessage(new List<EnvelopeDocumentDTO>()
+            {
+                new EnvelopeDocumentDTO()
+                {
+                    Name = "Some Name 1",
+                    DocumentCode = "Grant001",
+                    Category = "Grant",
+                },
+                new EnvelopeDocumentDTO()
+                {
+                    Name = "Some Name 2",
+                    DocumentCode = "EQH001",
+                    Category = "EquityHolder",
+                }
+            });
         }
 
         [HttpGet]
@@ -526,7 +548,31 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
         public HttpResponseMessage GetEnvelopeRecipients(int packageId, int entityId, int linkType)
         {
-            return Request.CreateResponse(new List<EnvelopeRecipientDTO>());
+            return Request.CreateResponseMessage(new List<EnvelopeRecipientDTO>()
+            {
+                new EnvelopeRecipientDTO()
+                {
+                    SignOrder = 1,
+                    DisplayName = "Doe, John A",
+                    Email = "email@email.com",
+                    Type = "?",
+                    EquityHolderCode = "EQHJAD1",
+                    SignerRole = RecipientRole.Signer.ToString(),
+                    Status = RecipientStatus.Released.ToString(),
+                    StatusDate = DateTimeOffset.Now.AddDays(-1),
+                },
+                new EnvelopeRecipientDTO()
+                {
+                    SignOrder = 1,
+                    DisplayName = "Doe, Jane A",
+                    Email = "email@email.com",
+                    Type = "?",
+                    EquityHolderCode = null,
+                    SignerRole = RecipientRole.CarbonCopy.ToString(),
+                    Status = RecipientStatus.Released.ToString(),
+                    StatusDate = DateTimeOffset.Now.AddDays(-1),
+                },
+            });
         }
 
         [HttpGet]
@@ -534,7 +580,29 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
         public HttpResponseMessage GetEnvelopeEvents(int packageId, int entityId, int linkType)
         {
-            return Request.CreateResponse(new List<EnvelopeEventDTO>());
+            return Request.CreateResponseMessage(new List<EnvelopeEventDTO>()
+            {
+                new EnvelopeEventDTO()
+                {
+                    EnvelopeRecipientId =1,
+                    EventType = EnvelopeEventType.Created.ToString(),
+                    Message = null,
+                    MessageType = EnvelopeMessageType.UnknownError.ToString(),
+                    NotificationQueueId = null,
+                    PerformedBy = "system",
+                    TimeStamp = DateTimeOffset.Now.AddDays(-1),
+                },
+                new EnvelopeEventDTO()
+                {
+                    EnvelopeRecipientId =null,
+                    EventType = EnvelopeEventType.Created.ToString(),
+                    Message = null,
+                    MessageType = null,
+                    NotificationQueueId = null,
+                    PerformedBy = "system",
+                    TimeStamp = DateTimeOffset.Now.AddDays(-1),
+                }
+            });
         }
     }
 }
