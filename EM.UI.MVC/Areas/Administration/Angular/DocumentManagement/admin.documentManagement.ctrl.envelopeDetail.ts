@@ -1,10 +1,11 @@
-﻿namespace admin.documentManagement.documentEnvelopes {
+﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement.documentEnvelopes")
-            .controller("admin.documentManagement.documentEnvelopes.envelopeDetailController", [
+        angular.module("admin.documentManagement")
+            .controller("admin.documentManagement.envelopeDetailController", [
                 "$stateParams",
                 "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-                ($stateParams, documentEnvelopeService) => new EnvelopeDetail($stateParams, documentEnvelopeService)
+                "admin.documentManagement.documentPackages.documentPackageService",
+                ($stateParams, documentEnvelopeService, documentPackageService) => new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService)
             ]);
 
         interface IEnvelopeStateParams {
@@ -16,21 +17,29 @@
         class EnvelopeDetail implements ng.IController {
             vm: {
                 entityId: number;
-                envelopeDetails: IEnvelopeDetailDto;
-                envelopeDocuments: IEnvelopeDocumentDto[];
-                envelopeRecipients: IEnvelopeRecipientDto[];
-                envelopeEvents: IEnvelopeEventDto[];
+                envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
+                envelopeDocuments: documentEnvelopes.IEnvelopeDocumentDto[];
+                envelopeRecipients: documentEnvelopes.IEnvelopeRecipientDto[];
+                envelopeEvents: documentEnvelopes.IEnvelopeEventDto[];
+                package: documentPackages.IPackageDto;
             }
             constructor(params: IEnvelopeStateParams,
-                documentEnvelopeService: IDocumentEnvelopeService) {
+                documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                documentPackageService: documentPackages.IDocumentPackageService) {
 
                 this.vm = {
                     entityId: params.entityId,
                     envelopeDetails: null,
                     envelopeDocuments: null,
                     envelopeEvents: null,
-                    envelopeRecipients: null
+                    envelopeRecipients: null,
+                    package: null
                 }
+
+                documentPackageService.getPackageSummary(params.packageId)
+                    .then(r => {
+                        this.vm.package = r.data;
+                    })
 
                 documentEnvelopeService.getEnvelopeDetails(params.packageId, params.entityId, params.linkType)
                     .then(r => {
