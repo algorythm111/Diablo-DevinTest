@@ -11,14 +11,19 @@
         vm.profileSection = { open: true };
         vm.purchaseContributionSection = { open: true };
         vm.limitSection = { open: true };
+        vm.postPurchaseSaleRestrictionsSection = { open: true };
+        vm.postPurchaseSaleRestrictionsSection = { open: true };
         vm.toggleAllText = "Collapse All";
         vm.loadingFMVatGrant = false;
+        vm.esppSaleRestrictionDaysCollection = Array.from({length: 31}, function(e,i) { return i+1});
+        vm.esppSaleRestrictionMonthsCollection = Array.from({length: 12}, function(e,i) { return i+1});
+        vm.esppSaleRestrictionYearsCollection = Array.from({length: 10}, function(e,i) { return i+1});
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
-                vm.profileSection.open = vm.purchaseContributionSection.open = vm.limitSection.open = false;
+                vm.profileSection.open = vm.purchaseContributionSection.open = vm.limitSection.open = vm.postPurchaseSaleRestrictionsSection.open = false;
                 vm.toggleAllText = "Expand All";
             } else {
-                vm.profileSection.open = vm.purchaseContributionSection.open = vm.limitSection.open = true;
+                vm.profileSection.open = vm.purchaseContributionSection.open = vm.limitSection.open = vm.postPurchaseSaleRestrictionsSection.open = true;
                 vm.toggleAllText = "Collapse All";
             }
         }
