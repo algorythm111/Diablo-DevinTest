@@ -11,9 +11,7 @@
             ]);
 
         interface IEnvelopeStateParams {
-            packageId: number;
-            entityId: number;
-            linkType: recipients.RecipientLinkType;
+            envelopeId: number;
         }
 
         interface IEnvelopeRecipientVm extends documentEnvelopes.IEnvelopeRecipientDto {
@@ -23,7 +21,6 @@
 
         class EnvelopeDetail implements ng.IController {
             vm: {
-                entityId: number;
                 envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
                 documents: documentEnvelopes.IEnvelopeDocumentDto[];
                 documentsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeDocumentDto>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
@@ -44,19 +41,19 @@
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService) {
 
-                let packageSummaryPromise = documentPackageService.getPackageSummary(params.packageId)
-                    .then(r => {
-                        this.vm.package = r.data;
-                    })
-
-                let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.packageId, params.entityId, params.linkType).then(r => {
+                let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
                     r.data.releaseDate = new Date(r.data.releaseDate);
                     r.data.statusDate = new Date(r.data.statusDate);
                     this.vm.envelopeDetails = r.data
+
+                    return documentPackageService.getPackageSummary(r.data.packageId)
+                        .then(r => {
+                            this.vm.package = r.data;
+                        })
                 });
 
-                let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.packageId, params.entityId, params.linkType)
+                let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
                     .then(r => {
                         r.data.forEach(d => {
                             (<any>d).isCheckboxRemoved = true;
@@ -65,7 +62,7 @@
                         return r.data;
                     });
 
-                let recPromise = documentEnvelopeService.getEnvelopeRecipients(params.packageId, params.entityId, params.linkType)
+                let recPromise = documentEnvelopeService.getEnvelopeRecipients(params.envelopeId)
                     .then(r => {
                         r.data.forEach(d => { (<any>d).isCheckboxRemoved = true; });
                         this.vm.envelopeRecipients = r.data.map(d => {
@@ -117,7 +114,7 @@
                         return this.vm.envelopeRecipients;
                     });
 
-                let eventPromise = documentEnvelopeService.getEnvelopeEvents(params.packageId, params.entityId, params.linkType)
+                let eventPromise = documentEnvelopeService.getEnvelopeEvents(params.envelopeId)
                     .then(r => {
                         r.data.forEach(d => {
                             (<any>d).isCheckboxRemoved = true;
@@ -128,7 +125,6 @@
                     });
 
                 this.vm = {
-                    entityId: params.entityId,
                     envelopeDetails: null,
                     envelopeEvents: null,
                     envelopeRecipients: null,
@@ -172,7 +168,7 @@
                     }
                 };
 
-                $q.all([packageSummaryPromise, envelopeDetailPromise, docPromise, recPromise, eventPromise])
+                $q.all([envelopeDetailPromise, docPromise, recPromise, eventPromise])
                     .then(() => { this.vm.loading = false; })
             }
         }

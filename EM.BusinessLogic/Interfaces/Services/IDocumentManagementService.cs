@@ -1,11 +1,13 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -71,5 +73,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
         Task ProcessEnvelopeWebhookAsync(string requestBody);
+        EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
     }
 }

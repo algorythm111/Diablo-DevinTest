@@ -9,6 +9,7 @@ using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
+using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -126,5 +127,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);
         Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
+        EnvelopeDetailDTO GetEnvelopeDetails(int companyId, int packageId);
     }
 }

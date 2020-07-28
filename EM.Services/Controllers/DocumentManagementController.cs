@@ -442,33 +442,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get list of envelope events for an envelope
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="pageSize"></param>
-        /// <param name="page"></param>
-        /// <param name="filters"></param>
-        /// <param name="sort"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("envelopes/{id:int}/events")]
-        [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
-        public HttpResponseMessage GetEnvelopeEvents(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
-        {
-            (List<EnvelopeEvent> pageData, int totalCount) = _documentManagementService.GetEnvelopeEvents(
-                SessionVars.CompanyID,
-                id,
-                pageSize,
-                page,
-                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
-                JsonConvert.DeserializeObject<SortDTO>(sort));
-
-            var dto = Mapper.Map<List<EnvelopeEventDTO>>(pageData);
-
-            return Request.CreateResponseMessage(dto, totalRecords: totalCount);
-        }
-
-        /// <summary>
         /// Create an envelope event for an envelope
         /// </summary>
         /// <param name="id"></param>
@@ -506,25 +479,18 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/details")]
+        [Route("envelopes/{envelopeId:int}/details")]
         [ResponseType(typeof(MetaData<EnvelopeDetailDTO>))]
-        public HttpResponseMessage GetEnvelopeDetail(int packageId, int entityId, int linkType)
+        public HttpResponseMessage GetEnvelopeDetail(int envelopeId)
         {
-            return Request.CreateResponseMessage(new EnvelopeDetailDTO()
-            {
-                EnvelopeCode = "ENV-1",
-                EnvelopeStatus = EnvelopeStatus.Completed.ToString(),
-                StatusDate = DateTimeOffset.Now,
-                CreatedDate = DateTimeOffset.Now.AddDays(-1),
-                LinkType = RecipientLinkType.EquityHolder.ToString(),
-                ReleaseDate = DateTimeOffset.Now.AddDays(-1),
-            });
+            EnvelopeDetailDTO envelopeDetailDTO = _documentManagementService.GetEnvelopeDetail(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(envelopeDetailDTO);
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/documents")]
+        [Route("envelopes/{envelopeId:int}/documents")]
         [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
-        public HttpResponseMessage GetEnvelopeDocuments(int packageId, int entityId, int linkType)
+        public HttpResponseMessage GetEnvelopeDocuments(int envelopeId)
         {
             return Request.CreateResponseMessage(new List<EnvelopeDocumentDTO>()
             {
@@ -544,9 +510,9 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/recipients")]
+        [Route("envelopes/{envelopeId:int}/recipients")]
         [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
-        public HttpResponseMessage GetEnvelopeRecipients(int packageId, int entityId, int linkType)
+        public HttpResponseMessage GetEnvelopeRecipients(int envelopeId)
         {
             return Request.CreateResponseMessage(new List<EnvelopeRecipientDTO>()
             {
@@ -574,9 +540,9 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/envelopes/{entityId:int}/{linkType:int}/events")]
+        [Route("envelopes/{envelopeId:int}/events")]
         [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
-        public HttpResponseMessage GetEnvelopeEvents(int packageId, int entityId, int linkType)
+        public HttpResponseMessage GetEnvelopeEvents(int envelopeId)
         {
             return Request.CreateResponseMessage(new List<EnvelopeEventDTO>()
             {

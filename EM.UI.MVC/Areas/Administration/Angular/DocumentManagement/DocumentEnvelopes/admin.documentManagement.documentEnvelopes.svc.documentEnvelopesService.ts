@@ -15,8 +15,8 @@
                 private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider,
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider) { }
 
-            getEnvelopeDetails(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeDetailDto> {
-                let p = this.gateway.getEnvelopeDetails(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+            getEnvelopeDetails(envelopeId: number): angular.IHttpPromise<IEnvelopeDetailDto> {
+                let p = this.gateway.getEnvelopeDetails(envelopeId);
                 p.then(r => {
                     r.data.envelopeStatusDetail = this.documentEnvelopeEnumProvider.envelopeStatus[r.data.envelopeStatus];
                     r.data.linkTypeDetail = this.recipientEnumDetailLookup.RecipientLinkType[r.data.linkType];
@@ -24,14 +24,14 @@
                 return p;
             }
 
-            getEnvelopeDocuments(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeDocumentDto[]> {
-                let p = this.gateway.getEnvelopeDocuments(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+            getEnvelopeDocuments(envelopeId: number): angular.IHttpPromise<IEnvelopeDocumentDto[]> {
+                let p = this.gateway.getEnvelopeDocuments(envelopeId);
 
                 return p;
             }
 
-            getEnvelopeRecipients(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeRecipientDto[]> {
-                let p = this.gateway.getEnvelopeRecipients(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+            getEnvelopeRecipients(envelopeId: number): angular.IHttpPromise<IEnvelopeRecipientDto[]> {
+                let p = this.gateway.getEnvelopeRecipients(envelopeId);
                 p.then(r => {
                     r.data.forEach(d => {
                         d.signerRoleDetail = this.recipientEnumDetailLookup.SignerRoleLookup[d.signerRole];
@@ -41,8 +41,8 @@
                 return p;
             }
 
-            getEnvelopeEvents(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeEventDto[]> {
-                let p = this.gateway.getEnvelopeEvents(packageId, entityId, this.recipientEnumDetailLookup.RecipientLinkTypeNumericValue[linkType]);
+            getEnvelopeEvents(envelopeId: number): angular.IHttpPromise<IEnvelopeEventDto[]> {
+                let p = this.gateway.getEnvelopeEvents(envelopeId);
                 p.then(r => {
                     r.data.forEach(d => {
                         d.eventTypeDetail = this.documentEnvelopeEnumProvider.eventType[d.eventType];

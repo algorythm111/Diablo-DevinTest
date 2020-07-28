@@ -4,6 +4,7 @@ namespace EM.DTO.Documents
 {
     public class LinkedRecipientEnvelopeDTO
     {
+        public virtual int? EnvelopeId { get; set; }
         public virtual int EntityId { get; set; }
         public virtual string EnvelopeCode { get; set; }
         public virtual string EquityHolderCode { get; set; }

@@ -8,45 +8,37 @@
         class documentEnvelopeGateway implements IDocumentEnvelopeGateway {
             constructor(private gatewaySvc: any) { }
 
-            getEnvelopeDetails(packageId: number, entityId: number, linkType: number): angular.IHttpPromise<IEnvelopeDetailDto> {
+            getEnvelopeDetails(envelopeId: number): angular.IHttpPromise<IEnvelopeDetailDto> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/envelopes/:entityId/:linkType/details", {
-                        packageId: packageId,
-                        entityId: entityId,
-                        linkType: linkType,
+                    .createResourceWithParams("/em/api/documentmanagement/envelopes/:envelopeId/details", {
+                        envelopeId: envelopeId,
                     })
                     .query()
                     .$promise;
             }
 
-            getEnvelopeDocuments(packageId: number, entityId: number, linkType: number): angular.IHttpPromise<IEnvelopeDocumentDto[]> {
+            getEnvelopeDocuments(envelopeId: number): angular.IHttpPromise<IEnvelopeDocumentDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/envelopes/:entityId/:linkType/documents", {
-                        packageId: packageId,
-                        entityId: entityId,
-                        linkType: linkType,
+                    .createResourceWithParams("/em/api/documentmanagement/envelopes/:envelopeId/documents", {
+                        envelopeId: envelopeId,
                     })
                     .query()
                     .$promise;
             }
 
-            getEnvelopeRecipients(packageId: number, entityId: number, linkType: number): angular.IHttpPromise<IEnvelopeRecipientDto[]> {
+            getEnvelopeRecipients(envelopeId: number): angular.IHttpPromise<IEnvelopeRecipientDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/envelopes/:entityId/:linkType/recipients", {
-                        packageId: packageId,
-                        entityId: entityId,
-                        linkType: linkType,
+                    .createResourceWithParams("/em/api/documentmanagement/envelopes/:envelopeId/recipients", {
+                        envelopeId: envelopeId,
                     })
                     .query()
                     .$promise;
             }
 
-            getEnvelopeEvents(packageId: number, entityId: number, linkType: number): angular.IHttpPromise<IEnvelopeEventDto[]> {
+            getEnvelopeEvents(envelopeId: number): angular.IHttpPromise<IEnvelopeEventDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/envelopes/:entityId/:linkType/events", {
-                        packageId: packageId,
-                        entityId: entityId,
-                        linkType: linkType,
+                    .createResourceWithParams("/em/api/documentmanagement/envelopes/:envelopeId/events", {
+                        envelopeId: envelopeId,
                     })
                     .query()
                     .$promise;

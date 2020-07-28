@@ -57,10 +57,10 @@
     }
 
     export interface IDocumentEnvelopeService {
-        getEnvelopeDetails(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeDetailDto>;
-        getEnvelopeDocuments(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeDocumentDto[]>;
-        getEnvelopeRecipients(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeRecipientDto[]>;
-        getEnvelopeEvents(packageId: number, entityId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeEventDto[]>;
+        getEnvelopeDetails(envelopeId: number): ng.IHttpPromise<IEnvelopeDetailDto>;
+        getEnvelopeDocuments(envelopeId: number): ng.IHttpPromise<IEnvelopeDocumentDto[]>;
+        getEnvelopeRecipients(envelopeId: number): ng.IHttpPromise<IEnvelopeRecipientDto[]>;
+        getEnvelopeEvents(envelopeId: number): ng.IHttpPromise<IEnvelopeEventDto[]>;
 
         getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
@@ -76,10 +76,10 @@
     }
 
     export interface IDocumentEnvelopeGateway {
-        getEnvelopeDetails(packageId: number, entityId: number, linkType: number): ng.IHttpPromise<IEnvelopeDetailDto>;
-        getEnvelopeDocuments(packageId: number, entityId: number, linkType: number): ng.IHttpPromise<IEnvelopeDocumentDto[]>;
-        getEnvelopeRecipients(packageId: number, entityId: number, linkType: number): ng.IHttpPromise<IEnvelopeRecipientDto[]>;
-        getEnvelopeEvents(packageId: number, entityId: number, linkType: number): ng.IHttpPromise<IEnvelopeEventDto[]>;
+        getEnvelopeDetails(envelopeId: number): ng.IHttpPromise<IEnvelopeDetailDto>;
+        getEnvelopeDocuments(envelopeId: number): ng.IHttpPromise<IEnvelopeDocumentDto[]>;
+        getEnvelopeRecipients(envelopeId: number): ng.IHttpPromise<IEnvelopeRecipientDto[]>;
+        getEnvelopeEvents(envelopeId: number): ng.IHttpPromise<IEnvelopeEventDto[]>;
 
         getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
         releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
@@ -95,6 +95,7 @@
     }
 
     export interface IEnvelopeDetailDto {
+        entityId: number;
         envelopeCode: string;
         envelopeStatus: string;
         envelopeStatusDetail: IEnumDetail<EnvelopeStatus>;
@@ -136,6 +137,7 @@
     }
 
     export interface ILinkedRecipientSummaryDto {
+        envelopeId: number;
         entityId: number;
         status: EnvelopeStatus;
         statusEnumDetail: IEnumDetail<EnvelopeStatus>;

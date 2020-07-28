@@ -19,6 +19,7 @@ using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.DTO.Lookup;
 using EM.Utilities;
 using EM.Utilities.Extensions;
@@ -895,7 +896,8 @@ namespace EM.BusinessLogic.Services
                     Status = envelopeStatusSelector.Invoke(s, s.EquityHolder, s.CompanyContactQuery),
                     StatusDate = envelopeStatusDateSelector.Invoke(s),
                     EnvelopeSequenceNumber = s.PackageEnvelope == null ? null : (int?)s.PackageEnvelope.SequenceNumber,
-                    LinkType = s.PackageRecipientLink != null ? s.PackageRecipientLink.LinkType : s.PackageEnvelopeRecipientLink.LinkType
+                    LinkType = s.PackageRecipientLink != null ? s.PackageRecipientLink.LinkType : s.PackageEnvelopeRecipientLink.LinkType,
+                    EnvelopeId = s.PackageEnvelope == null ? null : (int?)s.PackageEnvelope.Id
                 },
                 this.GetlinkedEquityHolderSortAndFilter(filter, sortDto, eqh => envelopeStatusSelector.Invoke(eqh, eqh.EquityHolder, eqh.CompanyContactQuery), eqh => envelopeStatusDateSelector.Invoke(eqh)),
                 page,
@@ -903,6 +905,7 @@ namespace EM.BusinessLogic.Services
 
             var dtos = equityHoldersLinks.Select(l => new LinkedEquityHolderEnvelopeDTO()
             {
+                EnvelopeId = l.EnvelopeId,
                 Department = l.Department,
                 DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
                 EquityHolderCode = l.EquityHolderCode,
@@ -962,7 +965,8 @@ namespace EM.BusinessLogic.Services
                     Status = envelopeStatusSelector.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery),
                     StatusDate = envelopeStatusDateSelector.Invoke(arq),
                     EnvelopeSequenceNumber = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.SequenceNumber,
-                    LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType
+                    LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType,
+                    EnvelopeId = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.Id
                 },
                 this.GetLinkedAwardSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g, g.EquityHolder, g.CompanyContactQuery), g => envelopeStatusDateSelector.Invoke(g)),
                 page,
@@ -970,6 +974,7 @@ namespace EM.BusinessLogic.Services
 
             var dtos = awardLinks.Select(l => new LinkedGrantEnvelopeDTO()
             {
+                EnvelopeId = l.EnvelopeId,
                 EntityId = l.GrantId,
                 GrantNumber = l.GrantNumber,
                 DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
@@ -1029,7 +1034,8 @@ namespace EM.BusinessLogic.Services
                     StatusDate = envelopeStatusDateSelector.Invoke(p),
                     EnvelopeSequenceNumber = p.PackageEnvelope == null ? null : (int?)p.PackageEnvelope.SequenceNumber,
                     GrantPackageCode = p.GrantQuery.GrantPackageCode,
-                    LinkType = p.PackageRecipientLink != null ? p.PackageRecipientLink.LinkType : p.PackageEnvelopeRecipientLink.LinkType
+                    LinkType = p.PackageRecipientLink != null ? p.PackageRecipientLink.LinkType : p.PackageEnvelopeRecipientLink.LinkType,
+                    EnvelopeId = p.PackageEnvelope == null ? null : (int?)p.PackageEnvelope.Id
                 },
                 this.GetLinkedPlanSortAndFilter(filters, sortDTO, p => envelopeStatusSelector.Invoke(p, p.EquityHolder, p.CompanyContactQuery), p => envelopeStatusDateSelector.Invoke(p)),
                 page,
@@ -1037,6 +1043,9 @@ namespace EM.BusinessLogic.Services
 
             var dtos = awardLinks.Select(l => new LinkedPlanEnvelopeDTO()
             {
+                EnvelopeId = l.EnvelopeId,
+                GrantPackageCode = l.GrantPackageCode,
+                LinkType = l.LinkType.ToString(),
                 DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
                 EquityHolderCode = l.EquityHolderCode,
                 FirstName = l.FirstName,
@@ -1093,7 +1102,8 @@ namespace EM.BusinessLogic.Services
                     Status = envelopeStatusSelector.Invoke(arq, arq.EquityHolder, arq.CompanyContactQuery),
                     StatusDate = envelopeStatusDateSelector.Invoke(arq),
                     EnvelopeSequenceNumber = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.SequenceNumber,
-                    LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType
+                    LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType,
+                    EnvelopeId = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.Id
                 },
                 this.GetLinkedPackageCodesSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g, g.EquityHolder, g.CompanyContactQuery), g => envelopeStatusDateSelector.Invoke(g)),
                 page,
@@ -1101,6 +1111,7 @@ namespace EM.BusinessLogic.Services
 
             var dtos = awardLinks.Select(l => new LinkedGrantPackageCodeEnvelopeDTO()
             {
+                EnvelopeId = l.EnvelopeId,
                 EntityId = l.GrantId,
                 GrantNumber = l.GrantNumber,
                 DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
@@ -2967,6 +2978,11 @@ namespace EM.BusinessLogic.Services
             return (aq, link) => subSelector.Invoke(aq.GrantStatus, balanceSelector.Invoke(aq, link));
         }
 
+        public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
+        {
+            return _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId);
+        }
+
         #endregion
 
         private class DocumentManagementSaveResult : ISaveResult
@@ -3048,6 +3064,7 @@ namespace EM.BusinessLogic.Services
             public string RelationshipToCompany { get; set; }
             public string Subsidiary { get; set; }
             public DateTime? TerminationDate { get; set; }
+            public int? EnvelopeId { get; set; }
         }
 
         internal class LinkedAwardDtoQuery : LinkedRecipientQueryBase
@@ -3059,6 +3076,7 @@ namespace EM.BusinessLogic.Services
             public GrantStatus GrantStatus { get; set; }
             public string GrantType { get; set; }
             public string PlanName { get; set; }
+            public int? EnvelopeId { get; internal set; }
         }
 
         internal class LinkedPlanDtoQuery : LinkedAwardDtoQuery

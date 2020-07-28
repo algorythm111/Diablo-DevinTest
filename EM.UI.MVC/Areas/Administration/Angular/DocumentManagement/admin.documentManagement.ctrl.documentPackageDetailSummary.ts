@@ -194,7 +194,21 @@
                     datapager: this.equityHolderDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this),
-                    onclickfunc: this.goToEnvelopeDetail.bind(this),
+                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
+                        department: undefined,
+                        displayName: undefined,
+                        envelopeCode: undefined,
+                        equityHolderCode: [e.equityHolderCode],
+                        equityHolderStatus: undefined,
+                        experienceGroup: undefined,
+                        hireDate: undefined,
+                        jobTitle: undefined,
+                        relationshipToCompany: undefined,
+                        status: undefined,
+                        statusDate: undefined,
+                        subsidiary: undefined,
+                        terminationDate: undefined
+                    }, null))
                 }
             }
 
@@ -378,7 +392,19 @@
                     datapager: this.grantDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedGrantDataPager.bind(this),
-                    onclickfunc: this.goToEnvelopeDetail.bind(this),
+                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
+                        displayName: undefined,
+                        envelopeCode: undefined,
+                        equityHolderCode: undefined,
+                        grantDate: undefined,
+                        grantNumber: [e.grantNumber],
+                        grantPackageCode: undefined,
+                        grantStatus: undefined,
+                        grantType: [e.grantType],
+                        planName: undefined,
+                        status: undefined,
+                        statusDate: undefined
+                    }, null))
                 }
             }
 
@@ -540,7 +566,20 @@
                     spinnerstatus: {
                         active: true
                     },
-                    onclickfunc: this.goToEnvelopeDetail.bind(this),
+                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
+                        displayName: undefined,
+                        envelopeCode: undefined,
+                        equityHolderCode: undefined,
+                        grantDate: undefined,
+                        grantNumber: [e.grantNumber],
+                        grantPackageCode: undefined,
+                        grantStatus: undefined,
+                        grantType: [e.grantType],
+                        planName: undefined,
+                        status: undefined,
+                        statusDate: undefined,
+                        sequenceNumber: undefined
+                    }, null))
                 }
             }
 
@@ -707,7 +746,19 @@
                     datapager: this.grantPackageCodeDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedGrantPackageCodesDataPager.bind(this),
-                    onclickfunc: this.goToEnvelopeDetail.bind(this),
+                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
+                        displayName: undefined,
+                        envelopeCode: undefined,
+                        equityHolderCode: undefined,
+                        grantDate: undefined,
+                        grantNumber: [e.grantNumber],
+                        grantPackageCode: undefined,
+                        grantStatus: undefined,
+                        grantType: [e.grantType],
+                        planName: undefined,
+                        status: undefined,
+                        statusDate: undefined
+                    }, null))
                 }
             }
 
@@ -817,8 +868,15 @@
                     .finally(() => this.vm.loading = false);
             }
 
-            private goToEnvelopeDetail(recipientEnvelope: documentEnvelopes.ILinkedRecipientSummaryDto) {
-                this.$state.go("EnvelopeDetail", { packageId: this.existingPackage.id, entityId: recipientEnvelope.entityId, linkType: recipientEnvelope.linkTypeEnumDetail.enum })
+            private goToEnvelopeDetail(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
+                this.vm.loading = true;
+                envelopePromise
+                    .then(d => {
+                        if (d.data.length == 1 && d.data[0].envelopeCode != null) {
+                            this.$state.go("EnvelopeDetail", { envelopeId: d.data[0].envelopeId })
+                        }
+                    })
+                    .finally(() => { this.vm.loading = false });
             }
         }
     })();

@@ -12,6 +12,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Documents;
@@ -1547,6 +1548,25 @@ namespace EM.Entities.Repositories
             return this.Materialize(sortAndFilter(query).Select(selector), page, pageSize);
         }
 
+        public EnvelopeDetailDTO GetEnvelopeDetails(int companyId, int envelopeId)
+        {
+            //this.context.DOCUMENT_PACKAGES
+            //    .Where(p => p.COMPANYID == companyId)
+            //    .Where(p => p.DOCUMENTPACKAGEID == packageId);
+
+            return new EnvelopeDetailDTO()
+            {
+                PackageId = 1001407,
+                EntityId = 1,
+                EnvelopeCode = "ENV-1",
+                EnvelopeStatus = EnvelopeStatus.Completed.ToString(),
+                StatusDate = DateTimeOffset.Now,
+                CreatedDate = DateTimeOffset.Now.AddDays(-1),
+                LinkType = RecipientLinkType.EquityHolder.ToString(),
+                ReleaseDate = DateTimeOffset.Now.AddDays(-1),
+            };
+        }
+
         public Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate)
         {
             return (aq, link) => link == RecipientLinkType.StockOption ? OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(aq.Id, asofDate)
@@ -2371,6 +2391,7 @@ namespace EM.Entities.Repositories
                 EnvelopeStatus = e.EnvelopeStatus,
                 EnvelopeStatusLastModDateTime = e.DOCUMENT_ENVELOPE_EVENTS.Max(ee => ee.TIMESTAMP),
                 SequenceNumber = (int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER,
+                Id = (int)e.DOCUMENTENVELOPEID
             };
         }
 
@@ -2470,6 +2491,7 @@ namespace EM.Entities.Repositories
                 SequenceNumber = sop.SEQUENCENUM
             };
         }
+
 
         #endregion
 

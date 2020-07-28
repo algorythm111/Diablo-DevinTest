@@ -76,7 +76,7 @@
                 }
             })
             .state("EnvelopeDetail", {
-                url: "/EnvelopeDetail?packageId&entityId&linkType",
+                url: "/EnvelopeDetail?envelopeId",
                 onEnter: () => currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.ENVELOPE.DETAIL"),
                 controller: "admin.documentManagement.envelopeDetailController as ctrl",
                 templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.envelopeDetail.html"
