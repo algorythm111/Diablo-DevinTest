@@ -207,6 +207,33 @@
 
                         </div>
                     </uib-accordion-group>
+
+                    <uib-accordion-group class="card card-default" is-open="ctrl.piuRepurchaseSection.open" ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                        <uib-accordion-heading>
+                            <span class="card-heading no-border">Repurchase Events</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.piuRepurchaseSection.open, 'glyphicon-chevron-right': !ctrl.piuRepurchaseSection.open}"></i>
+                        </uib-accordion-heading>
+                        <div class="card-body" ng-controller="adminGrantsPiuRepurchaseEvents as ctrl">
+                            <treasure-overlay-spinner active="!ctrl.isInitialized">
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteRepurchaseEvents()" ng-disabled="ctrl.selectedRepurchaseEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <grant-list options="ctrl.gridOptions"
+                                            onclickfunc="ctrl.showPiuRepurchaseDetail"
+                                            enablerowselection="true"
+                                            enableselectall="true"
+                                            selectionrowheaderwidth="80"
+                                            selectedrows="ctrl.selectedRepurchaseEvents">
+                                </grant-list>
+                            </treasure-overlay-spinner>
+                        </div>
+                    </uib-accordion-group>
                 </div>
 
             </uib-accordion>

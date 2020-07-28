@@ -1,0 +1,219 @@
+﻿<div class="container-fluid title-bar-container" id="newTransactionHeader">
+  <div class="row title-bar static-first-row">
+    <div class="col-sm-6 pull-left">
+      <h1>
+        <a class="disabled-gray" href="" ng-click="controller.exitWithoutSaving()" ui-sref="Transactions.LongShares">Transactions</a>
+        <i class="fa fa-angle-right disabled-gray"></i>
+        <span>New Long Shares Transaction</span>
+      </h1>
+    </div>
+
+    <div class="col-sm-6">
+      <div class="title-bar-buttons">
+        <div class="form-group">
+          <button class="btn btn-primary" ng-class="{'disabled': controller.createTransactionButtonDisabled}"
+                  ng-click="controller.createNewTransaction()"
+                  ng-disabled="controller.createTransactionButtonDisabled">
+            CREATE TRANSACTION
+          </button>
+          <button class="btn btn-primary" ng-click="controller.exitWithoutSaving()">EXIT WITHOUT SAVING</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row static-second-row-tall">
+    <div class="col-sm-offset-3 col-sm-6 top-buffer">
+      <form-alert class="borderless"></form-alert>
+    </div>
+  </div>
+</div>
+
+<treasure-overlay-spinner active="controller.processingTransaction" ng-form="newLongShareTransactionForm">
+  <div class="container static-tabless-header-view-container" id="newTransactionParticipant">
+    <div class="row">
+      <div class="col-md-offset-1 col-md-10">
+
+        <div class="row">
+          <div class="col-sm-push-6 col-sm-6 col-md-offset-1 col-md-5">
+            <div class="disclaimer-container">
+              <p class="disclaimer">
+                This sale record will not be sent for execution, only sales
+                that have already been completed should be input here.
+              </p>
+            </div>
+          </div>
+          <div class="col-sm-3 col-sm-pull-6 participant-search">
+            <div class="form-group">
+              <label class="control-label profile-label sr-only" for="participantSelector">Participant Search</label>
+              <input autofocus class="form-control input-sm" id="participantSelector"
+                     ng-blur="controller.onParticipantSearchBlur()"
+                     ng-focus="controller.onParticipantSearchFocus($event)"
+                     ng-if="controller.participantSearchEnabled"
+                     ng-model="controller.participantSearchName"
+                     placeholder="Enter Participant name or ID"
+                     tabindex="1" type="text"
+                     typeahead-append-to-body="true"
+                     typeahead-input-formatter="controller.participantSearchInputFormatter($model)"
+                     typeahead-loading="controller.isSearchingParticipants"
+                     typeahead-min-length="1"
+                     typeahead-no-results="controller.noMatchingParticipantFound"
+                     typeahead-on-select="controller.onSelectParticipant($item, $model, $label, $event)"
+                     typeahead-select-on-blur="false"
+                     typeahead-wait-ms="500"
+                     uib-typeahead="eqh.id as controller.getParticpantName(eqh) for eqh in controller.searchParticipants($viewValue)" />
+              <div ng-if="!controller.participantSearchEnabled">
+                <span>{{ controller.participantSearchName }}</span>
+                &nbsp;
+                <i aria-hidden="true" class="fa fa-pencil-square-o" ng-click="controller.enableParticipantSearch()"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-3 col-sm-pull-6 search-status-container">
+            <div class="search-status" ng-show="controller.participantSearchEnabled">
+              <div ng-show="controller.participantSearchHasFocus && controller.isSearchingParticipants">
+                <i class="fa fa-circle-o-notch fa-spin"></i> Searching...
+              </div>
+              <div ng-show="controller.participantSearchHasFocus && controller.noMatchingParticipantFound">
+                <i class="glyphicon glyphicon-remove"></i> No matching participants found
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-spacer"></div>
+
+        <div class="row">
+          <div class="col-sm-6 col-md-3">
+            <div class="form-group">
+              <label class="control-label" for="participantId">PARTICIPANT ID</label>
+              <input class="form-control input-sm" id="participantId" name="participantId"
+                     ng-model="controller.participant.equityHolderCode" readonly type="text" />
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="form-group">
+              <label class="control-label" for="participantName">PARTICIPANT NAME</label>
+              <input class="form-control input-sm" id="participantName" name="participantName"
+                     ng-model="controller.participant.displayName" readonly type="text" />
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="form-group">
+              <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
+              <input class="form-control input-sm" name="participantStatus" id="participantStatus"
+                     ng-model="controller.participant.equityHolderCompanyInfo.status" readonly type="text" />
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="form-group">
+              <label class="control-label" for="terminationDate">TERMINATION DATE</label>
+              <date-picker-input date-model="controller.participant.equityHolderCompanyInfo.terminationDate"
+                                 input-id="terminationDate" input-name="terminationDate" is-readonly="true">
+              </date-picker-input>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="row-spacer"></div>
+
+  <div class="container" id="newTransactionForm">
+    <div class="row">
+      <div class="col-md-offset-1 col-md-10">
+
+        <div class="panel-group" role="tablist">
+          <div class="card panel panel-default panel-open">
+            <div class="panel-heading">
+              <h4 class="panel-title">Lot Selection</h4>
+            </div>
+            <div class="panel-collapse collapse in" role="tabpanel">
+              <div class="panel-body" role="tabpanel">
+                <treasure-overlay-spinner active="controller.isLoadingLots && !controller.processingTransaction">
+                  <div class="table-responsive">
+                    <table class="table table-condensed table-hover table-striped lots-table">
+                      <thead>
+                        <tr>
+                          <th>&nbsp;</th>
+                          <th>LOT ID</th>
+                          <th>SOURCE TYPE</th>
+                          <th>ISSUE DATE</th>
+                          <th>SHARES HELD</th>
+                          <th>COST BASIS</th>
+                          <th>SHARES SOLD</th>
+                          <th>SHARES OUTSTANDING</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr ng-repeat="lot in controller.participantLongShareLots">
+                          <td>
+                            <div class="radio radio-primary">
+                              <input id="{{ lot.lotid }}" element-modifier="inputValModifier"
+                                     name="selectedLot" ng-click="controller.onSelectLot(lot)"
+                                     ng-model="controller.selectedLotId" type="radio" value="{{ lot.lotid }}" />
+                              <label class="control-label" for="{{ lot.logid }}"></label>
+                            </div>
+                          </td>
+                          <td>{{ lot.lotid }}</td>
+                          <td>{{ lot.granttype }}</td>
+                          <td>{{ lot.lotdate }}</td>
+                          <td>{{ lot.numberofshares }}</td>
+                          <td>{{ lot.costbasis }}</td>
+                          <td>{{ lot.sharessold }}</td>
+                          <td>{{ lot.availableshares }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </treasure-overlay-spinner>
+              </div>
+            </div>
+          </div>
+
+          <div class="card panel panel-default panel-open">
+            <div class="panel-heading">
+              <h4 class="panel-title">Transaction Detail</h4>
+            </div>
+            <div class="panel-collapse collapse in" role="tabpanel">
+              <div class="panel-body" role="tabpanel">
+                <div class="row">
+                  <div class="col-sm-4 col-md-3">
+                    <div class="form-group">
+                      <label class="control-label" for="exerciseDate">EXERCISE DATE</label>
+                      <date-picker-input date-model="controller.transaction.saleDate"
+                                         element-modifier="inputValModifier"
+                                         input-id="exerciseDate" input-name="exerciseDate" is-required="true">
+                      </date-picker-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-4 col-md-3">
+                    <div class="form-group">
+                      <label class="control-label" for="sharesSold">SHARES TO EXERCISE</label>
+                      <input class="form-control input-sm" element-modifier="inputValModifier"
+                             id="sharesSold" min="1" name="sharesSold" ng-max="controller.maxExercisableShares"
+                             ng-model="controller.transaction.sharesSold"
+                             required step="1" type="number" />
+                    </div>
+                  </div>
+                  <div class="col-sm-4 col-md-3">
+                    <div class="form-group">
+                      <label class="control-label" for="salePrice">SALE PRICE</label>
+                      <input class="form-control input-sm" element-modifier="inputValModifier"
+                             id="salePrice" min="0.01" name="salePrice"
+                             ng-model="controller.transaction.salePrice"
+                             required step="0.01" type="number" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</treasure-overlay-spinner>

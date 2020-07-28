@@ -9,7 +9,6 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class DyanamicPackageRecipientQuery : PackageRecipientQuery
     {
-        public int PackageRecipientId { get; set; }
         public RecipientDynamicType? LinkedType { get; set; }
     }
 }

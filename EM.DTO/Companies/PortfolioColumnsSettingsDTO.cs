@@ -3,6 +3,7 @@
     public class PortfolioColumnsSettingsDTO
     {
         // Stock Option columns
+        public bool SOAction { get; set; }
         public bool SOGrantNumber { get; set; }
         public bool SOGrantDate { get; set; }
         public bool SOGrantType { get; set; }
@@ -23,6 +24,7 @@
         public bool SONetShareValues { get; set; }
         public bool SOSharesWithheldForTaxes { get; set; }
         public bool SOGrantExpiration { get; set; }
+        public bool SOTotal { get; set; }
 
         //Restricted Awards Columns
         public bool RAAction { get; set; }
@@ -54,6 +56,7 @@
         public bool PAValueAtGrantPerShare { get; set; }
         public bool PAPlan { get; set; }
         public bool PAGranted { get; set; }
+        public bool PAEarnableShares { get; set; }
         public bool PAVested { get; set; }
         public bool PAReleased { get; set; }
         public bool PACancelled { get; set; }
@@ -98,21 +101,31 @@
         public bool SFConverted { get; set; }
         public bool SFConversionDate { get; set; }
         public bool SFTotal { get; set; }
-        
-        //Performance Options Columns
-        public bool POGrantNumber { get; set; }
+
+        //Performance Option Columns
         public bool POAction { get; set; }
-        public bool POGrantType { get; set; }
+        public bool POGrantNumber { get; set; }
         public bool POGrantDate { get; set; }
-        public bool POSharesGranted { get; set; }
-        public bool POUnvestedOutstanding { get; set; }
-        public bool POExcercised { get; set; }
-        public bool POExcercisable { get; set; }
+        public bool POGrantExpiration { get; set; }
+        public bool POGrantType { get; set; }
         public bool POGrantPrice { get; set; }
-        public bool PONetShares { get; set; }
-        public bool PONetShareValues { get; set; }
-        public bool POSharesWithheldForTaxes { get; set; }
+        public bool POPlan { get; set; }
+        public bool POGranted { get; set; }
         public bool POEarnableShares { get; set; }
+        public bool POVestedExercisable { get; set; }
+        public bool POExcercised { get; set; }
+        public bool POExcercisePending { get; set; }
+        public bool POCancelled { get; set; }
+        public bool POExcercisable { get; set; }
+        public bool POUnvested { get; set; }
+        public bool POCurrentMarketPrice { get; set; }
+        public bool POVestedValue { get; set; }
+        public bool POUnvestedValue { get; set; }
+        public bool POExercisableValue { get; set; }
+        public bool PONetShares { get; set; }
+        public bool PONetSharesValue { get; set; }
+        public bool POSharesWithheldForTaxes { get; set; }
+        public bool POTotal { get; set; }
 
         //Cash Dividends Columns
         public bool DIDivId { get; set; }

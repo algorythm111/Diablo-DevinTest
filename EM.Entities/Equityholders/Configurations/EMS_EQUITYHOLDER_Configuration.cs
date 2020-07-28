@@ -65,6 +65,8 @@ namespace EM.Entities.Equityholders.Configurations
             Property(e => e.NICKNAME)
                 .IsUnicode(false);
 
+            Property(e => e.PRECLEARANCEREQD).IsUnicode(false);
+
             Property(e => e.PROHIBITESPPLONGSHARES).IsUnicode(false);
             Property(e => e.PROHIBITOPTIONLONGSHARES).IsUnicode(false);
             Property(e => e.PROHIBITRSLONGSHARES).IsUnicode(false);

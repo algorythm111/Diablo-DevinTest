@@ -276,6 +276,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPPurchaseDTOProfile());
                 config.AddProfile(new ToESPPPurchaseShallowDTOProfile());
                 config.AddProfile(new ToESPPPurchasePeriodDTOProfile());
+                config.AddProfile(new ToESPPSaleRestrictionDTOProfile());
                 config.AddProfile(new ToESPPPurchasePeriodShallowDTOProfile());
                 config.AddProfile(new ToESPPPurchasePriceBasisEnumDTOProfile());
                 config.AddProfile(new ToESPPLookupCategoriesDTOProfile());
@@ -571,6 +572,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToGrantTempPerformanceOptionDTOProfile());
                 config.AddProfile(new ToPerformanceAwardTempDataDTOProfile());
                 config.AddProfile(new ToRestrictedStockEventDTOProfile());
+                config.AddProfile(new ToPiuRepurchaseEventDTOProfile());
                 config.AddProfile(new ToWarrantDTOProfile());
                 config.AddProfile(new ToPendingExerciseApprovalDTOProfile());
                 config.AddProfile(new ToSecurityTransferDTOProfile());
@@ -841,6 +843,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromInterimPerformanceAwardDTOProfile());
                 config.AddProfile(new FromProcessInterimPerformanceAwardDTOProfile());
                 config.AddProfile(new FromRestrictedStockEventDTOProfile());
+                config.AddProfile(new FromPiuRepurchaseEventDTOProfile());
                 config.AddProfile(new FromWarrantDTOProfile());
                 config.AddProfile(new FromRepurchaseDTOProfile());
                 config.AddProfile(new FromSecurityTransferDTOProfile());
@@ -870,6 +873,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromESPPPlanReserveDTOProfile());
                 config.AddProfile(new FromESPPOfferingPeriodDTOProfile());
                 config.AddProfile(new FromESPPPurchasePeriodDTOProfile());
+                config.AddProfile(new FromESPPSaleRestrictionDTOProfile());
                 config.AddProfile(new FromESPPEnrollmentPeriodDTOProfile());
                 config.AddProfile(new FromESPPOfferingPeriodPurchaseContributionsDTOProfile());
                 config.AddProfile(new FromESPPOfferingPeriodElectionSettingsDTOProfile());

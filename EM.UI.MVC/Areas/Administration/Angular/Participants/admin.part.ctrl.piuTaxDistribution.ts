@@ -9,10 +9,6 @@
             "uiAlertsService",
             ($scope, $confirm, participantSvc, validationService, uiGridConstants, uiAlertsService) => new PiuTaxDistributionController($scope, $confirm, participantSvc, validationService, uiGridConstants, uiAlertsService)]);
 
-        // This method works similarly to nameof(...) in C#
-        // RESOLVE: this should really be a global helper method
-        const nameof = <T>(name: keyof T) => name;
-
         interface IPiuTaxDistributionControllerScope extends ng.IScope {
             piuTaxDistributionsForm: ng.IFormController;
         }

@@ -82,7 +82,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREVestWRel) return "RSUREVestWRel";
                 if (code == TransactionType.RSUREVestWDef) return "RSUREVestWDef";
                 if (code == TransactionType.LongSharesSale) return "LongSharesSale";
-                if (code == TransactionType.PIURepurchase && oracleTable=="EMS_STOCK_REPURCHASE") return "PIU Repurchase";
+                if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
             }
             else
             {

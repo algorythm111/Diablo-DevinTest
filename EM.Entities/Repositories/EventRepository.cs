@@ -3081,8 +3081,9 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        public List<InterimAward> GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "awardDate", bool sortDescending = false)
+        public ProcessInterimAward GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters)
         {
+            var processAward = new ProcessInterimAward();
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
             predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.ToLower().Equals("piu"));
@@ -3091,16 +3092,9 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(a =>
                     a.AWARDNUMBER.ToLower().Contains(processEventsFilters.GrantNumber.ToLower()));
 
-            var sort = ParsePiuRepurchaseSortColumn(sortColumn);
-
-            if (filters != null)
-            {
-                var filterPredicate = BuildPiuRepurchasePredicate(filters, companyId);
-                predicate = predicate.And(filterPredicate);
-            }
-
-            var awards = QueryPiuAwardsForRepurchase(processEventsFilters, pageSize, page, predicate, sort, sortDescending);
-            return awards;
+            var awards = QueryPiuAwardsForRepurchase(processEventsFilters, predicate);
+            processAward.Awards = awards;
+            return processAward;
         }
 
         /// <summary>
@@ -3115,6 +3109,9 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
             predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.ToLower().Equals("piu"));
+            if (!string.IsNullOrEmpty(processEventsFilters.GrantNumber))
+                predicate = predicate.And(a =>
+                    a.AWARDNUMBER.ToLower().Contains(processEventsFilters.GrantNumber.ToLower()));
 
             if (filters != null)
             {
@@ -3243,7 +3240,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        private List<InterimAward> QueryPiuAwardsForRepurchase(ProcessEventsFilters processEventsFilters, int pageSize, int page, Expression<Func<EMS_RS_AWARD, bool>> predicate, string sortColumn, bool sortDescending = false)
+        private List<InterimAward> QueryPiuAwardsForRepurchase(ProcessEventsFilters processEventsFilters, Expression<Func<EMS_RS_AWARD, bool>> predicate)
         {
             var awards = new List<InterimAward>();
 
@@ -3389,7 +3386,8 @@ namespace EM.Entities.Repositories
                     EquityholderId = (int) award.EQUITYHOLDERID,
                     EquityholderCode = equityholder.EQUITYHOLDERCODE,
                     Name = filteredAward.EQUITYHOLDERID.HasValue
-                        ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int)filteredAward.EQUITYHOLDERID, "H", filteredAward.COMPANYID,
+                        ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) filteredAward.EQUITYHOLDERID, "H",
+                            filteredAward.COMPANYID,
                             null)
                         : null,
                     AwardType = filteredAward.RESTRICTEDSTOCKTYPECODE,
@@ -3413,10 +3411,11 @@ namespace EM.Entities.Repositories
                                 award.STOCKOPTIONPLANID, "PGROSSCASHVALUE", 0)
                             : OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
                                 award.STOCKOPTIONPLANID, "PPGROSSCASHVALUE", 0)
-                }).Sort(sortColumn, sortDescending);
+                });
 
 
-            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            //var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            var materializedEntities = entities.ToList();
 
             materializedEntities.ForEach(entity =>
             {

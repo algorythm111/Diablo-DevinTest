@@ -346,6 +346,28 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+        public List<PiuRepurchaseEvent> GetPiuRepurchaseEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id",
+            bool sortDescending = false)
+        {
+            throw new NotImplementedException();
+        }
+
+        public int GetPiuRepurchaseEventsCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            throw new NotImplementedException();
+        }
+
+        public PiuRepurchaseEvent GetPiuRepurchaseEvent(int companyId, int eventId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ISaveResult UpdatePiuRepurchaseEvent(PiuRepurchaseEvent piuRepurchaseEvent, int companyId, int userId)
+        {
+            throw new NotImplementedException();
+        }
+
         #endregion Long Shares
 
         #region private utility methods
@@ -574,6 +596,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                        SeedCapitalId = 2m
                    };
         }
+        #endregion
 
         public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
@@ -584,6 +607,10 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
-        #endregion
+
+        public List<PiuRepurchaseEvent> GetPiuRepurchaseEventsByAward(int companyId, int awardId)
+        {
+            throw new NotImplementedException();
+        }        
     }
 }
