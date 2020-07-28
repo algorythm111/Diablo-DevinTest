@@ -82,6 +82,11 @@
                     return memo.concat(r);
                 }, []);
 
+                // transform data if needed
+                if (angular.isDefined(vm.transformer)) {
+                    data = vm.transformer()(data);
+                }
+
                 // build data rows
                 var exportData = _.map(data, function (x) {
                     return _.map(grid.options.columnDefs, function (c) {
