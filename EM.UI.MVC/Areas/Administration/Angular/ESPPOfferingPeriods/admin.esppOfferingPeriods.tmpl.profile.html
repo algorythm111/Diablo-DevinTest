@@ -473,7 +473,7 @@
 
                 </uib-accordion-group>
                 <!-- Post Purchase Sale Restrictions -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.limitSection.open">
+                <uib-accordion-group ng-if="ctrl.esppTradeRestrictionsEnabled" class="card card-default" is-open="ctrl.limitSection.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Post Purchase Sale Restrictions</span>
                         <i class="pull-right glyphicon"
@@ -488,21 +488,21 @@
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="enableEsppSaleRestrictions" name="enableEsppSaleRestrictions"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.enableEsppSaleRestrictions" />
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled" />
                                         <label class="control-label" for="enableEsppSaleRestrictions">ENABLE ESPP SALE RESTRICTIONS</label>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="row" ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.enableEsppSaleRestrictions">
+                        <div class="row" ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled">
                             <!-- ESPP Sale Restriction Days -->
                             <div class="col-sm-4">
                                 <div class="form form-group">
                                     <label class="control-label" for="esppSaleRestrictionDays">DAYS</label>
                                     <select name="esppSaleRestrictionDays"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestrictionDays"
-                                        class="form-control input-sm" required element-modifier="inputValModifier"
-                                        ng-options="item as item for item in ctrl.esppSaleRestrictionDaysCollection" id="esppSaleRestrictionDays">
+                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.days"
+                                        class="form-control input-sm" element-modifier="inputValModifier"
+                                        ng-options="item for item in ctrl.esppSaleRestrictionDaysCollection" id="esppSaleRestrictionDays">
                                         <option></option>
                                     </select>
                                 </div>
@@ -512,8 +512,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="esppSaleRestrictionMonths">MONTH</label>
                                     <select name="esppSaleRestrictionMonths"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestrictionMonths"
-                                        class="form-control input-sm" required element-modifier="inputValModifier"
+                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.months"
+                                        class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-options="item as item for item in ctrl.esppSaleRestrictionMonthsCollection" id="esppSaleRestrictionMonths">
                                         <option></option>
                                     </select>
@@ -524,8 +524,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="esppSaleRestrictionYears">YEARS</label>
                                     <select name="esppSaleRestrictionYears"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.Year"
-                                        class="form-control input-sm" required element-modifier="inputValModifier"
+                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.years"
+                                        class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-options="item as item for item in ctrl.esppSaleRestrictionYearsCollection" id="esppSaleRestrictionYear">
                                         <option></option>
                                     </select>

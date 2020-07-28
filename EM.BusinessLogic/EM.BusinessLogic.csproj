@@ -410,6 +410,7 @@
     <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
+    <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />

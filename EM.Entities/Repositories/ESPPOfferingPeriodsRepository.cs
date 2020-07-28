@@ -3519,7 +3519,12 @@ namespace EM.Entities.Repositories
                 ResetDate = x.RESETDATE,
                 RollforwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
-                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS
+                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS,
+                ESPPSaleRestrictionEnabled = x.ESPP_SALE_RESTRICTION_ENABLED,
+                ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
+                ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
+                ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
+
             });
             var translator = new ESPPEnumTranslator();
             foreach (var entity in entities)
@@ -3574,6 +3579,13 @@ namespace EM.Entities.Repositories
                     IncSuspendAsDecrease = entity.IncludeSuspendAsDecrease == "Y",
                     LockoutPortalInstructions = entity.LockoutPeriodInstructions,
                     ApplyMidcycleChangeTo = entity.ApplyMidcycleChangeTo
+                };
+                offeringPeriod.ESPPSaleRestriction = new ESPPSaleRestriction()
+                {
+                    Enabled = entity.ESPPSaleRestrictionEnabled.ToBoolean(),
+                    Days = entity.ESPPSaleRestrictionDays,
+                    Months = entity.ESPPSaleRestrictionMonths,
+                    Years = entity.ESPPSaleRestrictionYears
                 };
 
                 if (entity.AllowMidCycleIncreases != null && (entity.AllowMidCycleIncreases == "Y" || entity.AllowMidCycleIncreases == "N"))
@@ -5156,6 +5168,20 @@ namespace EM.Entities.Repositories
                 entity.SEL_GROUP4_WITHDRAW_DAYS = null;
             }
             entity.APPLYMIDCYCLECHANGETO = offeringPeriod.ElectionSettings.ApplyMidcycleChangeTo;
+
+            entity.ESPP_SALE_RESTRICTION_ENABLED = offeringPeriod.ESPPSaleRestriction.Enabled ? "Y" : "N";
+            if (offeringPeriod.ESPPSaleRestriction.Enabled)
+            {
+                entity.ESPP_SALE_RESTRICTION_DAYS = offeringPeriod.ESPPSaleRestriction.Days;
+                entity.ESPP_SALE_RESTRICTION_MONTHS = offeringPeriod.ESPPSaleRestriction.Months;
+                entity.ESPP_SALE_RESTRICTION_YEARS = offeringPeriod.ESPPSaleRestriction.Years;
+            }
+            else
+            {
+                entity.ESPP_SALE_RESTRICTION_DAYS = 0;
+                entity.ESPP_SALE_RESTRICTION_MONTHS = 0;
+                entity.ESPP_SALE_RESTRICTION_YEARS = 0;
+            }
 
             try
             {
