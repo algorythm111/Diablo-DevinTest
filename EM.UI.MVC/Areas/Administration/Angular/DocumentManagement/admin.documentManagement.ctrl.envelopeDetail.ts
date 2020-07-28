@@ -169,7 +169,7 @@
                 };
 
                 $q.all([envelopeDetailPromise, docPromise, recPromise, eventPromise])
-                    .then(() => { this.vm.loading = false; })
+                    .finally(() => { this.vm.loading = false; })
             }
         }
     })();

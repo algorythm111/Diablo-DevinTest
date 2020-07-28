@@ -1630,6 +1630,34 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
+        public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
+        {
+            var data = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                (p, e, events, recipients) => new
+                {
+                    PackageId = p.Id,
+                    EntityId = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).EntityId,
+                    SequenceNumber = e.SequenceNumber,
+                    EnvelopeStatus = e.EnvelopeStatus,
+                    StatusDate = events.Max(e => e.TimpeStamp),
+                    CreatedDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Created).Max(e => e.TimpeStamp),
+                    LinkType = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).RecipientLinkType,
+                    ReleaseDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Released).Max(e => (DateTimeOffset?)e.TimpeStamp),
+                });
+
+            return new EnvelopeDetailDTO()
+            {
+                PackageId = data.PackageId,
+                EntityId = data.EntityId,
+                EnvelopeCode = $"ENV-{data.SequenceNumber}",
+                EnvelopeStatus = data.EnvelopeStatus.ToString(),
+                StatusDate = data.StatusDate,
+                CreatedDate = data.CreatedDate,
+                LinkType = data.LinkType.ToString(),
+                ReleaseDate = data.ReleaseDate
+            };
+        }
+
         public bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body)
         {
             var result = _envelopeSerivce.AuthorizeRequest(digests, body);
@@ -2977,12 +3005,6 @@ namespace EM.BusinessLogic.Services
 
             return (aq, link) => subSelector.Invoke(aq.GrantStatus, balanceSelector.Invoke(aq, link));
         }
-
-        public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
-        {
-            return _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId);
-        }
-
         #endregion
 
         private class DocumentManagementSaveResult : ISaveResult

@@ -408,6 +408,11 @@
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPlanRecipientEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />
+    <Compile Include="Documents\Queries\PackageEnvelopeEventQuery.cs" />
+    <Compile Include="Documents\Queries\PackageEnvelopeQuery.cs" />
+    <Compile Include="Documents\Queries\PackageEnvelopeRecipientLinkQuery.cs" />
+    <Compile Include="Documents\Queries\PackageEnvelopeRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\PackageRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />

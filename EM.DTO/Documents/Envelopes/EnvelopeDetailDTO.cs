@@ -13,7 +13,7 @@ namespace EM.DTO.Documents.Envelopes
         public DateTimeOffset StatusDate { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public string LinkType { get; set; }
-        public DateTimeOffset ReleaseDate { get; set; }
+        public DateTimeOffset? ReleaseDate { get; set; }
         public int PackageId { get; set; }
         public int EntityId { get; set; }
     }

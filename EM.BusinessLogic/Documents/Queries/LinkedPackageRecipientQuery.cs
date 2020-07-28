@@ -15,32 +15,5 @@ namespace EM.BusinessLogic.Documents.Queries
         public CompanyContactQuery CompanyContactQuery { get; set; }
         public EquityHolderQuery EquityHolder { get; set; }
 
-        public class PackageRecipientLinkQuery
-        {
-            public RecipientLinkType LinkType { get; set; }
-            public int PackageRecipientLinkId { get; set; }
-        }
-
-        public class PackageEnvelopeQuery
-        {
-            public int Id { get; set; }
-            public DateTimeOffset EnvelopeStatusLastModDateTime { get; set; }
-            public EnvelopeStatus EnvelopeStatus { get; set; }
-            public int SequenceNumber { get; set; }
-        }
-
-        public class PackageEnvelopeRecipientQuery
-        {
-            public RecipientRole RecipientRole { get; set; }
-            public RecipientType RecipientType { get; set; }
-            public RecipientAuth AuthType { get; set; }
-            public int RecipientIndex { get; set; }
-            public int SignOrder { get; set; }
-        }
-
-        public class PackageEnvelopeRecipientLinkQuery
-        {
-            public RecipientLinkType LinkType { get; set; }
-        }
     }
 }
