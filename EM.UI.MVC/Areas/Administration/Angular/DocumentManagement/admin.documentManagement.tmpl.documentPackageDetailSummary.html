@@ -116,5 +116,19 @@
                        callingdatapager="ctrl.vm.linkedPlans.callingDataPager(theDirFn)">
             </list-page>
         </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedGrantPackageCodes">
+            <list-page name="{{ctrl.vm.linkedGrantPackageCodes.name}}"
+                       actionlist="ctrl.vm.linkedGrantPackageCodes.actionlist"
+                       selectedrows="ctrl.vm.linkedGrantPackageCodes.selectedrows"
+                       datapager="ctrl.vm.linkedGrantPackageCodes.datapager"
+                       columndefs="ctrl.vm.linkedGrantPackageCodes.columndefs"
+                       spinnerstatus="ctrl.vm.linkedGrantPackageCodes.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedGrantPackageCodes.serverfilterpromise"
+                       preventRowClick="'true'"
+                       callingdatapager="ctrl.vm.linkedGrantPackageCodes.callingDataPager(theDirFn)">
+            </list-page>
+        </div>
     </div>
 </treasure-overlay-spinner>

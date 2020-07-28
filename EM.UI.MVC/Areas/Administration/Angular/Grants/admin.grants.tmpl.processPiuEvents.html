@@ -252,7 +252,7 @@
                             <br />
                             <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
                         </div>
-                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0 &&  ctrl.grantService.selectedEventType < ctrl.piuEventType.PiuRepurchase">
+                        <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0">
                             <div class="form form-group">
                                 <list-page name="Records"
                                            staticdata="ctrl.gridOptions.data"
@@ -263,22 +263,6 @@
                                            selectedrows="selectedRecords.rows"
                                            preventrowclick="true"
                                            onfilterchangedfunc="ctrl.onFilterChangedFunc()">
-                                </list-page>
-                            </div>
-                                
-                        </div>
-                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === ctrl.piuEventType.PiuRepurchase">
-                            <div class="form form-group">
-                                <list-page name="Repurchase Records"
-                                           datapager="ctrl.repurchaseGrid.dataPager"
-                                           enablecheckboxremoved="true"
-                                           columndefs="ctrl.repurchaseOptions.columnDefs"
-                                           selectedrows="selectedRecords.rows"
-                                           preventrowclick="true"
-                                           spinnerstatus="ctrl.repurchaseOptions.spinnerStatus"
-                                           callingDataPager="ctrl.repurchaseGrid.setCallingDataPagerFn(theDirFn)"
-                                           enableserverfiltering="'true'"
-                                           serverfilterpromise="ctrl.serverFilters">
                                 </list-page>
                             </div>
                         </div>

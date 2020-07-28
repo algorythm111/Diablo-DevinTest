@@ -67,13 +67,6 @@ namespace EM.UI.MVC.Areas.Reports
                 .Include("~/Areas/Reports/JQWidgets/BAMLCSS.css")
                 );
             }
-            else if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) && 
-                "tda".Equals(BrandingHelper.GetBrandClass(ConfigurationManager.AppSettings["CompanyName"]), StringComparison.InvariantCultureIgnoreCase) )
-            {
-                bundles.Add(new StyleBundle("~/Content/Styles/tda")
-                  .Include("~/Content/Styles/tda.css")
-                );
-            }
             else
             {
                 bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")

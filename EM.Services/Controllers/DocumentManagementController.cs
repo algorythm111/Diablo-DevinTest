@@ -8,8 +8,11 @@ using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web;
@@ -63,8 +66,8 @@ namespace EM.Services.Controllers
         {
             var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
             var package = Mapper.Map<IPackage>(packageModel);
-            //var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
-            return Request.CreateResponse("");
+            var result = package.Update(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -235,6 +238,46 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        // Linked grants envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedGrantPackageCodes")]
+        [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeDTO>>))]
+        public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release batch of envelopes linked to package by grant id (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedGrantPackageCodeDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releasegrantPackageCodes")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeDTO> linkedGrantPackageCodeDTOs)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedGrantPackageCodeDTOs);
+            return Request.CreateResponse(saveResult);
+        }
+
         // Package Links
         /// <summary>
         /// Get list of equityholders linked to package
@@ -313,9 +356,78 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage DeletePackage(int id)
         {
-            ISaveResult saveResult = _documentManagementService.DeletePackage(id, SessionVars.CompanyID);
+            ISaveResult saveResult = _documentManagementService.DeletePackage(id, this.SessionVars.CompanyID);
+            return Request.CreateResponse(new SaveResult()
+            {
+                CreatedIds = saveResult.CreatedIds,
+                Errors = saveResult.Errors,
+                Messages = saveResult.Messages,
+                RecordsChanged = saveResult.RecordsChanged,
+                Warnings = saveResult.Warnings
+            });
+        }
+
+
+        /// <summary>
+        /// Delete a Document
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("packages/document/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteDocument(int id)
+        {
+            ISaveResult saveResult = _documentManagementService.DeleteDocument(id, this.SessionVars.CompanyID);
+            return Request.CreateResponse(new SaveResult()
+            {
+                CreatedIds = saveResult.CreatedIds,
+                Errors = saveResult.Errors,
+                Messages = saveResult.Messages,
+                RecordsChanged = saveResult.RecordsChanged,
+                Warnings = saveResult.Warnings
+            });
+        }
+
+
+        /// <summary>
+        /// Delete a Recipient
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="removeAll"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("packages/recipient/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteRecipient(int id, bool removeAll)
+        {
+            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, removeAll, this.SessionVars.CompanyID);
+            return Request.CreateResponse(new SaveResult()
+            {
+                CreatedIds = saveResult.CreatedIds,
+                Errors = saveResult.Errors,
+                Messages = saveResult.Messages,
+                RecordsChanged = saveResult.RecordsChanged,
+                Warnings = saveResult.Warnings
+            });
+        }
+
+
+        /// <summary>
+        /// Delete a Link
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <param name="removeAll"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/link")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteLink(bool removeAll, List<int> ids)
+        {
+            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, removeAll, this.SessionVars.CompanyID);
             return Request.CreateResponse(new SaveResult()
             {
                 CreatedIds = saveResult.CreatedIds,

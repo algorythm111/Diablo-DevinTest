@@ -154,6 +154,7 @@
     <Compile Include="Documents\GrantDetailLinkDTO.cs" />
     <Compile Include="Documents\LinkDTO.cs" />
     <Compile Include="Documents\LinkedAwardDTO.cs" />
+    <Compile Include="Documents\LinkedGrantPackageCodeDTO.cs" />
     <Compile Include="Documents\LinkedPlanDTO.cs" />
     <Compile Include="Documents\LinkedRecipientSummaryDTO.cs" />
     <Compile Include="Documents\LinkedEquityHolderDTO.cs" />
@@ -206,6 +207,7 @@
     <Compile Include="ESPP\ESPPPurchasePeriodShallowDTO.cs" />
     <Compile Include="ESPP\ESPPPurchaseShallowDTO.cs" />
     <Compile Include="ESPP\ESPPPurchaseDTO.cs" />
+    <Compile Include="ESPP\ESPPSaleRestrictionDTO.cs" />
     <Compile Include="ESPP\ESPPSimplePlanDTO.cs" />
     <Compile Include="ESPP\ESPPTransactionsMoneyAmountDTO.cs" />
     <Compile Include="ESPP\ESPPVolatilityRateDTO.cs" />
@@ -405,6 +407,7 @@
     <Compile Include="Transactions\LongSharesTransactionDTO.cs" />
     <Compile Include="Transactions\PendingExerciseApprovalDTO.cs" />
     <Compile Include="Transactions\PerformanceAwardTempDataDTO.cs" />
+    <Compile Include="Transactions\PiuRepurchaseEventDTO.cs" />
     <Compile Include="Transactions\ProcessEventsFiltersDTO.cs" />
     <Compile Include="Transactions\ProcessOverrideDTO.cs" />
     <Compile Include="Transactions\ProcessInterimPerformanceAwardDTO.cs" />

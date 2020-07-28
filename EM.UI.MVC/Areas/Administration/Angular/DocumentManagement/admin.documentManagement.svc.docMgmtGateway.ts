@@ -12,6 +12,9 @@
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
+        deleteDocument: (id: number) => ng.IPromise<any>;
+        deleteRecipient: (id: number, deleteAll: boolean) => ng.IPromise<any>;
+        deleteLinks: (id: number[], deleteAll: boolean) => ng.IPromise<any>;
     }
 
     (function () {
@@ -88,6 +91,18 @@
                 var parsedDate = asOfDate.toJSON().slice(0, 10);
                 var getParticipantAddressPromise = this.gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/address', { id: equityHolderId, asOfDate: parsedDate, addressType: addressType });
                 return getParticipantAddressPromise.query().$promise;
+            }
+            
+            public deleteDocument(id: number) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/document/' + id).delete().$promise;
+            }
+            
+            public deleteRecipient(id: number, deleteAll: boolean) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/recipient/' + id, { removeAll: deleteAll}).delete().$promise;
+            }
+
+            public deleteLinks(ids: number[], deleteAll: boolean) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/link', { removeAll: deleteAll }).set(ids).$promise;
             }
         }
 
