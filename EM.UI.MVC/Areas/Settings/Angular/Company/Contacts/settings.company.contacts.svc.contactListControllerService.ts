@@ -151,7 +151,7 @@ namespace settings.company.contacts {
 
             public deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void) {
                 let contactsLinkedToPackageEnvelope: number[] = [];
-                this.$confirm({ text: 'Deleting contacts cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
+                this.$confirm({ text: 'Deleting contact(s) cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
 
                     listVm.selectedContacts.forEach(contact => {
                         if (contact.isLinkedToPackageEnvelope === true) {
@@ -168,19 +168,62 @@ namespace settings.company.contacts {
                             size: 'sm'
                         });
                     } else {
-                        listVm.selectedContacts.forEach(contact => {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected contact.." });
-                            this.contactService.deleteContact(contact.id)
-                                .then(result => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.uiAlertsService.addNewAlert({ type: "success", message: "Contact deleted successfully" });
-                                    refreshAfterDelCallback();
-                                }).catch(err => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" });
-                                });
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected contact.." });
+                        let promises = [];
+                        let selectContactsCount = listVm.selectedContacts.length;
+                        listVm.selectedContacts.forEach(contact => {                            
+                            promises.push(this.contactService.deleteContact(contact.id));
                         });
+
+                        this.$q.all(promises)
+                            .then(results => {
+                                let successfulCount = 0;
+                                let warnings:string[] = [];
+                                let index = 0;
+                                results.forEach(result => {
+                                    if (result.successfulWithWarnings) {
+                                        if (warnings.indexOf(result.warnings[0]) === -1) {
+                                            warnings = warnings.concat(result.warnings[0]);                                        
+                                        }
+                                        listVm.selectedContacts.splice(index, 1);
+                                        index--;
+                                    } else if (result.successful) {
+                                        successfulCount++;
+                                    }
+                                    index++;
+                                });
+
+                                if (successfulCount == selectContactsCount) {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({ type: "success", message: successfulCount + " Contact(s) deleted successfully" });
+
+                                } else if (warnings.length > 0) {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: 'danger',
+                                        message: 'Error deleting some or all the contact(s). Please see the warnings below.'
+                                    });
+
+                                    warnings.forEach(warning => {
+                                        this.uiAlertsService.addNewAlert({
+                                            type: 'warning',
+                                            message: warning
+                                        });
+                                    });
+                                } else {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: 'danger',
+                                        message: 'Error deleting contact(s).'
+                                    });
+                                }
+                            }).catch(err => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.createErrorAlert(err);
+                            }).finally(() => {
+                                refreshAfterDelCallback();
+                            });
                     }
                 });
             }

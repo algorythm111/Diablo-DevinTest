@@ -216,9 +216,9 @@ namespace EM.Services.Services
             };
         }
 
-        public void DeleteContact(int companyId, int companyContactId)
+        public ISaveResult DeleteContact(int companyId, int companyContactId)
         {
-            _companyContactRepository.DeleteContact(companyId, companyContactId);
+            return _companyContactRepository.DeleteContact(companyId, companyContactId);
         }
 
         public CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact companyContact)

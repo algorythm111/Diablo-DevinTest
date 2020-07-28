@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
@@ -8,6 +9,7 @@ using EM.Entities.Documents;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
+using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities;
 using EM.Utilities.Extensions;
@@ -141,10 +143,41 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public void DeleteContact(int companyId, int companyContactId)
+        public ISaveResult DeleteContact(int companyId, int companyContactId)
         {
-            _oracleContext.COMPANY_CONTACT.RemoveRange(_oracleContext.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.ID == companyContactId));
-            _oracleContext.SaveChanges();
+            var result = new SaveResult();
+
+            var companyContactIdLinks = _oracleContext.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientCompanyContact>()
+                .Where(p => p.COMPANY_CONTACT.COMPANYID == companyId && p.COMPANYCONTACTID == companyContactId)
+                .Select(p => p.COMPANYCONTACTID)
+                .Distinct()
+                .Union(_oracleContext.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkCompanyContact>()
+                .Where(l => l.COMPANYCONTACTID == companyContactId)
+                .Select(l => l.COMPANYCONTACTID)
+                .Distinct())
+                .Union(_oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS
+                .Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.CompanyContact && e.ENTITYLINKID == companyContactId)
+                .Select(e => e.ENTITYLINKID)
+                .Distinct());
+
+            if (companyContactIdLinks.ToList().Any())
+            {
+                result.Warnings.Add("The contact is linked to a document package or envelope. Deselect the Active flag to disable the record.");
+                return result;
+            }
+
+            try
+            {
+                _oracleContext.COMPANY_CONTACT.RemoveRange(_oracleContext.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.ID == companyContactId && !companyContactIdLinks.ToList().Any()));
+                _oracleContext.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add("Database error during delete operation");
+            }
+            return result;
         }
 
         public ICompanyContact GetContact(int companyId, int id)
@@ -266,12 +299,17 @@ namespace EM.Entities.Repositories
                 .Select(p => p.COMPANYCONTACTID)
                 .Distinct();
 
+            var dprlContactIds = _oracleContext.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkCompanyContact>()
+                .Select(l => l.COMPANYCONTACTID)
+                .Distinct();
+
             var derContactIds = _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS
                 .Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.CompanyContact)
                 .Select(e => e.ENTITYLINKID)
                 .Distinct();
 
-            var linkedContactIds = dprContactIds.Union(derContactIds).ToList();
+            var linkedContactIds = dprContactIds.Union(dprlContactIds).Union(derContactIds).ToList();
    
             IQueryable<CompanyContactQueryEntity> contactQuery = _oracleContext.COMPANY_CONTACT
                 .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null && cc.COMPANYID == companyId) // Safety as equityholderid gets nulled out when equity holder is deleted

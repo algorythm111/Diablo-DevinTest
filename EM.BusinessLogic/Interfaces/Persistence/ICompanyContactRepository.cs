@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ContactInfoCompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact);
         EquityHolderCompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact);
         (int totalCount, List<ICompanyContact> pageData) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
-        void DeleteContact(int companyId, int companyContactId);
+        ISaveResult DeleteContact(int companyId, int companyContactId);
         ICompanyContact GetContact(int companyId, int id);
         ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact);
         EquityHolderCompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact);

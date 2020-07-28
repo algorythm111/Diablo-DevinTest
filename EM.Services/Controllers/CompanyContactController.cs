@@ -87,12 +87,19 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpDelete]
         [Route("contacts/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage DeleteCompanyContact(int id)
         {
-            _companyContactService.DeleteContact(SessionVars.CompanyID, id);
-            return Request.CreateResponse(new SaveResult());
+            var result = _companyContactService.DeleteContact(SessionVars.CompanyID, id);
+            var response = Request.CreateResponse(result);
+            return response;
         }
 
         /// <summary>
