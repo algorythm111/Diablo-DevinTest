@@ -52,8 +52,8 @@
                 promises.push(vm.datasourcepromise);
             } else {
                 var dataPager = vm.dataPager();
-                var pageSize = getPageSize(vm.totalRecords);
-                var lastPage = Math.ceil(vm.totalRecords / pageSize) || 1;
+                var pageSize = getPageSize(vm.totalUnfilteredRecords);
+                var lastPage = Math.ceil(vm.totalUnfilteredRecords / pageSize) || 1;
                 var loadAll = false;
 
                 // grant list does not support classic pagination
