@@ -1,6 +1,6 @@
 ﻿<div class="envelopeDetail">
     <treasure-overlay-spinner active="ctrl.vm.loading">
-        <div class="container-fluid">
+        <div class="container container-fluid static-header-view-container">
             <div class="card card-default">
                 <div class="card-heading">
                     ENVELOPE
@@ -25,7 +25,7 @@
                         </div>
                         <div class="col-sm-2 form-group">
                             <label class="control-label" for="statusDate">Status Date</label>
-                            <input type="text" class="form-control input-sm"
+                            <input type="date" class="form-control input-sm"
                                    id="statusDate"
                                    name="statusDate"
                                    readonly
@@ -33,7 +33,7 @@
                         </div>
                         <div class="col-sm-2 form-group">
                             <label class="control-label" for="createdDate">Created Date</label>
-                            <input type="text" class="form-control input-sm"
+                            <input type="date" class="form-control input-sm"
                                    id="createdDate"
                                    name="createdDate"
                                    readonly
@@ -60,7 +60,7 @@
                         </div>
                         <div class="col-sm-2 form-group">
                             <label class="control-label" for="releaseDate">Release Date</label>
-                            <input type="text" class="form-control input-sm"
+                            <input type="date" class="form-control input-sm"
                                    id="releaseDate"
                                    name="releaseDate"
                                    readonly
@@ -70,36 +70,61 @@
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-body no-padding">
-                    <list-page name="Documents"
-                               datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
-                               columndefs="ctrl.vm.documentsListView.columndefs"
-                               hideactionbuttons="'true'">
-                    </list-page>
-                </div>
-            </div>
+            <uib-accordion close-others="false">
+                <div class="row-spacer"></div>
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.documentsListIsOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Documents</span>
+                        <span class="pull-right">
+                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.documentsListIsOpen, 'glyphicon-chevron-right': !ctrl.vm.documentsListIsOpen}"></i>
+                        </span>
+                    </uib-accordion-heading>
+                    <div class="card-body no-padding">
+                        <list-page datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
+                                   columndefs="ctrl.vm.documentsListView.columndefs"
+                                   enablecheckboxremoved="ctrl.vm.documentsListView.enablecheckboxremoved"
+                                   hideactionbuttons="'true'"
+                                   hideheader="'true'">
+                        </list-page>
+                    </div>
+                </uib-accordion-group>
 
-            <div class="card">
-                <div class="card-body no-padding">
-                    <list-page name="Signature Workflow Status"
-                               datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
-                               columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
-                               hideactionbuttons="'true'">
-                    </list-page>
-                </div>
-            </div>
+                <div class="row-spacer"></div>
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.recipientListIsOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Signature Workflow Status</span>
+                        <span class="pull-right">
+                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.recipientListIsOpen, 'glyphicon-chevron-right': !ctrl.vm.recipientListIsOpen}"></i>
+                        </span>
+                    </uib-accordion-heading>
+                    <div class="card-body no-padding">
+                        <list-page datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
+                                   columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
+                                   enablecheckboxremoved="ctrl.vm.envelopeRecipientsListView.enablecheckboxremoved"
+                                   hideactionbuttons="'true'"
+                                   hideheader="'true'">
+                        </list-page>
+                    </div>
+                </uib-accordion-group>
 
-            <div class="card">
-                <div class="card-body no-padding">
-                    <list-page name="Document History"
-                               datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
-                               columndefs="ctrl.vm.envelopeEventsListView.columndefs"
-                               hideactionbuttons="'true'">
-                    </list-page>
-                </div>
-            </div>
-
+                <div class="row-spacer"></div>
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.eventHistoryIsOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Document History</span>
+                        <span class="pull-right">
+                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.eventHistoryIsOpen, 'glyphicon-chevron-right': !ctrl.vm.eventHistoryIsOpen}"></i>
+                        </span>
+                    </uib-accordion-heading>
+                    <div class="card-body no-padding">
+                        <list-page datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
+                                   columndefs="ctrl.vm.envelopeEventsListView.columndefs"
+                                   enablecheckboxremoved="ctrl.vm.envelopeEventsListView.enablecheckboxremoved"
+                                   hideactionbuttons="'true'"
+                                   hideheader="'true'">
+                        </list-page>
+                    </div>
+                </uib-accordion-group>
+            </uib-accordion>
         </div>
     </treasure-overlay-spinner>
 </div>

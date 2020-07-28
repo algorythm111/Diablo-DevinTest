@@ -28,6 +28,8 @@
         callingDataPager: (theDirFn: () => void) => void;
         onclickfunc: (entity: T) => void;
         datasourcepromise: ng.IPromise<T[]>;
+        enablecheckboxremoved: boolean;
+        hideheader: boolean;
     }
 
     export interface ISimpleListPageVIewModel<T> {
@@ -40,7 +42,7 @@
         displayName?: string;
         visible?: boolean;
         filter?: {
-            type: string
+            type: "select"
         };
         // "text" may not be valid value for ui.grid, but I am adding it here for backwards compatibility with already written code
         type?: "string" | "boolean" | "number" | "date" | "object" | "numberStr" | "text";

@@ -25,10 +25,9 @@ namespace EM.DTO.Documents.Envelopes
 
     public class EnvelopeRecipientDTO
     {
-        public int SignOrder { get; set; }
+        public int RecipientIndex { get; set; }
         public string DisplayName { get; set; }
         public string Email { get; set; }
-        public string Type { get; set; }
         public string EquityHolderCode { get; set; }
         public string SignerRole { get; set; }
         public string Status { get; set; }

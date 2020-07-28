@@ -552,10 +552,9 @@ namespace EM.Services.Controllers
             {
                 new EnvelopeRecipientDTO()
                 {
-                    SignOrder = 1,
+                    RecipientIndex = 1,
                     DisplayName = "Doe, John A",
                     Email = "email@email.com",
-                    Type = "?",
                     EquityHolderCode = "EQHJAD1",
                     SignerRole = RecipientRole.Signer.ToString(),
                     Status = RecipientStatus.Released.ToString(),
@@ -563,10 +562,9 @@ namespace EM.Services.Controllers
                 },
                 new EnvelopeRecipientDTO()
                 {
-                    SignOrder = 1,
+                    RecipientIndex = 2,
                     DisplayName = "Doe, Jane A",
                     Email = "email@email.com",
-                    Type = "?",
                     EquityHolderCode = null,
                     SignerRole = RecipientRole.CarbonCopy.ToString(),
                     Status = RecipientStatus.Released.ToString(),

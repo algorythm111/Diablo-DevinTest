@@ -112,10 +112,9 @@
     }
 
     export interface IEnvelopeRecipientDto {
-        signOrder: number;
+        recipientIndex: number;
         displayName: string;
         email: string;
-        type: string;
         equityHolderCode: string;
         signerRole: string;
         signerRoleDetail: IEnumDetail<recipients.SignerRole>;

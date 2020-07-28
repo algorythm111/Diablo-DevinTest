@@ -5,7 +5,9 @@
                 "$stateParams",
                 "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
                 "admin.documentManagement.documentPackages.documentPackageService",
-                ($stateParams, documentEnvelopeService, documentPackageService) => new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService)
+                "uiGridConstants",
+                "$q",
+                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q) => new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q)
             ]);
 
         interface IEnvelopeStateParams {
@@ -14,41 +16,113 @@
             linkType: recipients.RecipientLinkType;
         }
 
+        interface IEnvelopeRecipientVm extends documentEnvelopes.IEnvelopeRecipientDto {
+            statusDetailVm: string;
+            isCheckboxRemoved: boolean;
+        }
+
         class EnvelopeDetail implements ng.IController {
             vm: {
                 entityId: number;
                 envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
                 documents: documentEnvelopes.IEnvelopeDocumentDto[];
-                documentsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeDocumentDto>, 'columndefs' | 'datasourcepromise'>;
-                envelopeRecipients: documentEnvelopes.IEnvelopeRecipientDto[];
-                envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeRecipientDto>, 'columndefs' | 'datasourcepromise'>;
+                documentsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeDocumentDto>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
+                envelopeRecipients: IEnvelopeRecipientVm[];
+                envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<IEnvelopeRecipientVm>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
                 envelopeEvents: documentEnvelopes.IEnvelopeEventDto[];
-                envelopeEventsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeEventDto>, 'columndefs' | 'datasourcepromise'>;
+                envelopeEventsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeEventDto>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
                 package: documentPackages.IPackageDto;
+                documentsListIsOpen: boolean;
+                recipientListIsOpen: boolean;
+                eventHistoryIsOpen: boolean;
+                loading: boolean;
             }
+
             constructor(params: IEnvelopeStateParams,
                 documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                documentPackageService: documentPackages.IDocumentPackageService) {
+                documentPackageService: documentPackages.IDocumentPackageService,
+                uiGridConstants: IUIGridConstants,
+                $q: ng.IQService) {
 
-                documentPackageService.getPackageSummary(params.packageId)
+                let packageSummaryPromise = documentPackageService.getPackageSummary(params.packageId)
                     .then(r => {
                         this.vm.package = r.data;
                     })
 
-                documentEnvelopeService.getEnvelopeDetails(params.packageId, params.entityId, params.linkType).then(r => r.data);
+                let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.packageId, params.entityId, params.linkType).then(r => {
+                    r.data.createdDate = new Date(r.data.createdDate);
+                    r.data.releaseDate = new Date(r.data.releaseDate);
+                    r.data.statusDate = new Date(r.data.statusDate);
+                    this.vm.envelopeDetails = r.data
+                });
 
                 let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.packageId, params.entityId, params.linkType)
                     .then(r => {
+                        r.data.forEach(d => {
+                            (<any>d).isCheckboxRemoved = true;
+                        });
                         this.vm.documents = r.data;
                         return r.data;
                     });
+
                 let recPromise = documentEnvelopeService.getEnvelopeRecipients(params.packageId, params.entityId, params.linkType)
                     .then(r => {
-                        this.vm.envelopeRecipients = r.data;
-                        return r.data;
+                        r.data.forEach(d => { (<any>d).isCheckboxRemoved = true; });
+                        this.vm.envelopeRecipients = r.data.map(d => {
+                            let statusVm: string = null;
+                            switch (d.status) {
+                                case documentEnvelopes.EnvelopeRecipientStatus.Completed: {
+                                    statusVm = "Completed"
+                                    break;
+                                }
+                                case documentEnvelopes.EnvelopeRecipientStatus.Declined: {
+                                    statusVm = "Declined"
+                                    break;
+                                }
+                                case documentEnvelopes.EnvelopeRecipientStatus.Error: {
+                                    statusVm = "Error"
+                                    break;
+                                }
+                                case documentEnvelopes.EnvelopeRecipientStatus.Pending: {
+                                    statusVm = "Waiting for Others"
+                                    break;
+                                }
+                                case documentEnvelopes.EnvelopeRecipientStatus.Released: {
+                                    statusVm = d.signerRole == recipients.SignerRole.Signer ? "Needs to Sign" :
+                                        d.signerRole == recipients.SignerRole.Approver ? "Needs to Approve" :
+                                            d.signerRole == recipients.SignerRole.CarbonCopy ? "Sent Copy" :
+                                                null;
+                                    break;
+                                }
+                                case documentEnvelopes.EnvelopeRecipientStatus.Viewed: {
+                                    statusVm = "Viewed"
+                                    break;
+                                }
+                            }
+
+                            return {
+                                displayName: d.displayName,
+                                email: d.email,
+                                equityHolderCode: d.equityHolderCode,
+                                isCheckboxRemoved: true,
+                                recipientIndex: d.recipientIndex,
+                                signerRole: d.signerRole,
+                                signerRoleDetail: d.signerRoleDetail,
+                                status: d.status,
+                                statusDate: new Date(d.statusDate),
+                                statusDetail: d.statusDetail,
+                                statusDetailVm: statusVm
+                            }
+                        });
+                        return this.vm.envelopeRecipients;
                     });
+
                 let eventPromise = documentEnvelopeService.getEnvelopeEvents(params.packageId, params.entityId, params.linkType)
                     .then(r => {
+                        r.data.forEach(d => {
+                            (<any>d).isCheckboxRemoved = true;
+                            d.timeStamp = new Date(d.timeStamp);
+                        });
                         this.vm.envelopeEvents = r.data;
                         return r.data;
                     });
@@ -60,27 +134,46 @@
                     envelopeRecipients: null,
                     package: null,
                     documents: null,
+                    documentsListIsOpen: true,
+                    eventHistoryIsOpen: true,
+                    recipientListIsOpen: true,
+                    loading: true,
                     documentsListView: {
                         columndefs: [
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "NAME", type: "string" },
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("documentCode").name, displayName: "DOCUMENT CODE", type: "string" },
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("category").name, displayName: "CATEGORY", type: "string" },
                         ],
-                        datasourcepromise: docPromise
+                        datasourcepromise: docPromise,
+                        enablecheckboxremoved: true
                     },
                     envelopeEventsListView: {
                         columndefs: [
-                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventType").name, displayName: "Event", type: "string" },
+                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventTypeDetail").chain("description").name, displayName: "EVENT", type: "string", filter: { type: "select" } },
+                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name, displayName: "DETAILS", type: "string" },
+                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name, displayName: "DATE", type: "date", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("performedBy").name, displayName: "EVENT BY", type: "string" },
                         ],
-                        datasourcepromise: eventPromise
+                        datasourcepromise: eventPromise,
+                        enablecheckboxremoved: true
                     },
                     envelopeRecipientsListView: {
                         columndefs: [
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("signOrder").name, displayName: "Order", type: "number" },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("recipientIndex").name, displayName: "ORDER", type: "number", sort: { direction: uiGridConstants.ASC } },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("displayName").name, displayName: "NAME", type: "string" },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("equityHolderCode").name, displayName: "PARTICIPANT ID", type: "string" },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("email").name, displayName: "EMAIL", type: "string" },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("signerRoleDetail").chain("description").name, displayName: "ROLE", type: "string" },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDetail").chain("description").name, displayName: "STATUS", type: "string", filter: { type: "select" } },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDate").name, displayName: "STATUS DATE", type: "date", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         ],
-                        datasourcepromise: recPromise
+                        datasourcepromise: recPromise,
+                        enablecheckboxremoved: true
                     }
                 };
+
+                $q.all([packageSummaryPromise, envelopeDetailPromise, docPromise, recPromise, eventPromise])
+                    .then(() => { this.vm.loading = false; })
             }
         }
     })();

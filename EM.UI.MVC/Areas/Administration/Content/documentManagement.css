@@ -81,7 +81,16 @@
     display: inline-block;
 }
 
-@media only screen and (max-width: 700px) and (min-width: 500px)  {
+/*This selector is so that lists appear nicely in accordion groups*/
+.envelopeDetail uib-accordion .panel-body {
+    padding: 0px;
+}
+
+.envelopeDetail list-page .custom-grid {
+    height: calc(50vh - 170px);
+}
+
+@media only screen and (max-width: 700px) and (min-width: 500px) {
     .documentManagement-myHandle {
         padding-top: 0px;
         padding-bottom: 40px;
