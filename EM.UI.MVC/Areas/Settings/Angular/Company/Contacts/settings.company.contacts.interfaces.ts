@@ -83,6 +83,8 @@
         participant: dtos.IEquityHolderDto;
         id: number;
         authType: admin.documentManagement.recipients.AuthenticationType;
+        isLinkedToPackageEnvelope: boolean;
+        
     }
 
     export interface IContactDetailVM {
