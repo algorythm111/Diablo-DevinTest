@@ -362,6 +362,10 @@
                     }
                 }
 
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
+                    this.vm.hasSigners = true;
+                }
+
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
@@ -460,11 +464,11 @@
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Grants;
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
 
                         //set signer defaults
-                        this.vm.newSigner = this.returnPlaceHolderSigner();
-                        this.vm.package.recipients.unshift(this.vm.newSigner);
+                        this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner();
+                        this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                         //set default titles
                         this.vm.documentLinkingCardTitle = "GRANTS";
@@ -1029,17 +1033,17 @@
                     firstName: "GRANT PARTICIPANT SIGNER",
                     lastName: "",
                     role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                    signOrder: null,
+                    signOrder: 1,
                     isPlaceHolderSigner: true,
                     isDistributionGroupSigner: false,
                     isParticipantContact: false,
                     authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
                     phone: null,
                     email: null,
-                    type: null,
+                    type: admin.documentManagement.recipients.SignerSource.Dynamic,
                     entityId: null,
-                    dynamicType: null,
-                    links: null,
+                    dynamicType: recipients.RecipientDynamicType.LinkedGrants,
+                    links: [],
                     recipientIndex: 0
                 };
             }
