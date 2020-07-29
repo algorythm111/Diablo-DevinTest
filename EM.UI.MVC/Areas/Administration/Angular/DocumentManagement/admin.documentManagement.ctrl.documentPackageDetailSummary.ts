@@ -315,8 +315,8 @@
                         { displayName: 'GRANT TYPE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
                         { displayName: 'GRANT DATE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'GRANT STATUS', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
-                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantSummaryDto>("planName"), visible: true },
-                        { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantPackageCode'), visible: false, filter: { type: 'select' } },
+                        { displayName: "PLAN", field: nameof<documentPackages.ILinkedGrantSummaryDto>("planName"), visible: false },
+                        { displayName: 'GRANT PACKAGE CODE', field: nameof<documentPackages.ILinkedGrantSummaryDto>('grantPackageCode'), visible: true, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameof<documentPackages.ILinkedGrantSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
