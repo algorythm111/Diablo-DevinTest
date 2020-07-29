@@ -36,6 +36,7 @@ namespace EM.Entities.ESPP
         public decimal? FAIRMARKETVALUEATGRANTDATE { get; set; }
 
         public DateTime? SETTLEMENTDATE { get; set; }
+        public DateTime? AVAILABLESALEDATE { get; set; }
 
         public DateTime? PURCHASEDATE { get; set; }
 

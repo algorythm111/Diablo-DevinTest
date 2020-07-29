@@ -34,6 +34,18 @@
                            ng-model="ctrl.purchase.purchasePrice" format-numbers/>
                 </div>
             </div>
+            <div class="col-sm-6" ng-if="ctrl.availableForSaleDateVisible">
+                <div class="form-group">
+                    <label for="availableForSaleDate" class="form-label">AVAILABLE FOR SALE DATE</label>
+                    <date-picker-input 
+                        input-id="availableForSaleDate"
+                        input-name="availableForSaleDate"
+                        date-model="ctrl.purchase.availableForSaleDate"
+                        date-change="ctrl.validateAvailableForSaleDate()"
+                        element-modifier="inputValModifier">
+                    </date-picker-input>
+                </div>
+            </div>
         </div>
         
     </treasure-overlay-spinner>
