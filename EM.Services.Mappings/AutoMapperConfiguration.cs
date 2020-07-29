@@ -276,6 +276,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPPurchaseDTOProfile());
                 config.AddProfile(new ToESPPPurchaseShallowDTOProfile());
                 config.AddProfile(new ToESPPPurchasePeriodDTOProfile());
+                config.AddProfile(new ToESPPSaleRestrictionDTOProfile());
                 config.AddProfile(new ToESPPPurchasePeriodShallowDTOProfile());
                 config.AddProfile(new ToESPPPurchasePriceBasisEnumDTOProfile());
                 config.AddProfile(new ToESPPLookupCategoriesDTOProfile());
@@ -872,6 +873,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromESPPPlanReserveDTOProfile());
                 config.AddProfile(new FromESPPOfferingPeriodDTOProfile());
                 config.AddProfile(new FromESPPPurchasePeriodDTOProfile());
+                config.AddProfile(new FromESPPSaleRestrictionDTOProfile());
                 config.AddProfile(new FromESPPEnrollmentPeriodDTOProfile());
                 config.AddProfile(new FromESPPOfferingPeriodPurchaseContributionsDTOProfile());
                 config.AddProfile(new FromESPPOfferingPeriodElectionSettingsDTOProfile());

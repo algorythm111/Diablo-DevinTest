@@ -158,5 +158,10 @@ namespace EM.Entities.ESPP
 
         [StringLength(1)]
         public string ALLOW_FRACTIONAL_PENNY_TRANS { get; set; }
+        [StringLength(1)]
+        public string ESPP_SALE_RESTRICTION_ENABLED { get; set; }
+        public int ESPP_SALE_RESTRICTION_DAYS { get; set; }
+        public int ESPP_SALE_RESTRICTION_MONTHS { get; set; }
+        public int ESPP_SALE_RESTRICTION_YEARS { get; set; }
     }
 }

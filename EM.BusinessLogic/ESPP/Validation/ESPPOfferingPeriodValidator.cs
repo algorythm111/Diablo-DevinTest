@@ -24,6 +24,13 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .Must(x => IsOfferingPeriodNumberUnique(x.Plan.Id, x.OfferingPeriodNumber, repo, x.Id))
                 .When(x => x.Plan.Id != 0 && !string.IsNullOrEmpty(x.OfferingPeriodNumber))
                 .WithMessage("Offering period number must be unique per plan.");
+            RuleFor(x => x)
+                .Must(x => x.ESPPSaleRestriction.Days >= 1 && x.ESPPSaleRestriction.Days <= 31
+                           && x.ESPPSaleRestriction.Months >= 1 && x.ESPPSaleRestriction.Months <= 12
+                           && x.ESPPSaleRestriction.Years >= 1 && x.ESPPSaleRestriction.Years <= 10
+                )
+                .When(x => x.ESPPSaleRestriction != null && x.ESPPSaleRestriction.Enabled)
+                .WithMessage("Error in ESPP Sale Restriction Period");
         }
 
         private bool HasValidBeginDate(DateTime? beginDate, int planId, IESPPValidationRepository repo)

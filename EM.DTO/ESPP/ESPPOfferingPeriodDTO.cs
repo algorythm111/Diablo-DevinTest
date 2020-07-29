@@ -38,5 +38,6 @@ namespace EM.DTO.ESPP
         public bool AllowFractionalPenny { get; set; }
         //public List<ESPPPurchasePeriodDTO> PurchasePeriods { get; set; }
         //public List<ESPPEnrollmentPeriodsDTO> EnrollmentPeriods { get; set; }
+        public ESPPSaleRestrictionDTO EsppSaleRestriction { get; set; }
     }
 }
