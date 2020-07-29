@@ -31,7 +31,7 @@
                                         element-modifier="inputValModifier"
                                         ng-options="value.enum as value.description for (key, value) in ctrl.docpackagesEnumDetailProvider.PackageTypeLookup | packageTypesFilter"
                                         ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
-                                        ng-disabled="ctrl.vm.isPackageReleased"
+                                        ng-disabled="ctrl.existingPackage !== null"
                                         required></select>
                             </div>
                         </div>
