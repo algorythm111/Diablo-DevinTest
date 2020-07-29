@@ -74,6 +74,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
         Task ProcessEnvelopeWebhookAsync(string requestBody);
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
-        List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyID, int envelopeId);
+        List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId);
+        List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
+        List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
     }
 }

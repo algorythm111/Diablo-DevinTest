@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Documents.Queries
     {
         public EnvelopeEventType EnvelopeEventType { get; set; }
         public DateTimeOffset TimeStamp { get; set; }
-        public string PerformedBy { get; set; }
         public string Message { get; set; }
+        public string PerformedBy { get; set; }
     }
 }

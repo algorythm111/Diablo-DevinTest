@@ -858,6 +858,22 @@ namespace EM.BusinessLogic.Services
             return (envelopeEvents, filterCount);
         }
 
+        public List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId)
+        {
+            return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId, ee => new
+            {
+                EnvelopeEvent = ee
+            })
+                .Select(ee => new EnvelopeEventDTO()
+                {
+                    EventType = ee.EnvelopeEvent.EnvelopeEventType.ToString(),
+                    Message = ee.EnvelopeEvent.Message,
+                    TimeStamp = ee.EnvelopeEvent.TimeStamp,
+                    PerformedBy = ee.EnvelopeEvent.PerformedBy,
+                })
+                .ToList();
+        }
+
         public (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyId,
             int packageId,
             int pageSize,
@@ -1404,6 +1420,31 @@ namespace EM.BusinessLogic.Services
                     DocumentCode = $"{d.Prefix}{d.DocNumber:00000000}",
                     Name = d.Name
                 }).ToList();
+        }
+
+        public List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId)
+        {
+            return _documentManagementRepository.GetEnvelopeRecipients(companyId, envelopeId, (r, events) => new
+            {
+                Email = r.Email,
+                RecipientIndex = r.RecipientIndex,
+                SignerRole = r.RecipientRole,
+                Status = r.Status,
+                StatusDate = (DateTimeOffset?)events.Max(e => e.TimeStamp),
+                r.FirstName,
+                r.LastName,
+            })
+                .Select(r => new EnvelopeRecipientDTO()
+                {
+                    DisplayName = $"{r.LastName}, {r.FirstName}",
+                    Email = r.Email,
+                    EquityHolderCode = null,
+                    RecipientIndex = r.RecipientIndex,
+                    SignerRole = r.SignerRole.ToString(),
+                    Status = r.Status.ToString(),
+                    StatusDate = r.StatusDate
+                })
+                .ToList();
         }
 
         public bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body)

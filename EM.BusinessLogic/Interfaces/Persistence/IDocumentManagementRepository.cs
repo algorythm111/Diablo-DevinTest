@@ -71,12 +71,26 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId);
         ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId);
         (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId, decimal envelopeId, Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter, int page, int pageSize);
+        List<T> GetEnvelopeEvents<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeEventQuery, T>> selector);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId);
         void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status);
         void UpdateEnvelopeRecipientStatus(decimal id, decimal companyId, RecipientStatus status);
+        /// <summary>
+        /// Get recipients for envelope. To be used when company id is derived from envelope.
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
+        /// <summary>
+        /// Get recipients for envelope in company. To be used when envelope id comes from 
+        /// external source.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
+        List<T> GetEnvelopeRecipients<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeRecipientQuery, IQueryable<PackageEnvelopeEventQuery>, T>> selector);
         IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId);
         (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopes<T>(int companyId,
                     int packageId,

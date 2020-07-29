@@ -501,29 +501,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
         public HttpResponseMessage GetEnvelopeRecipients(int envelopeId)
         {
-            return Request.CreateResponseMessage(new List<EnvelopeRecipientDTO>()
-            {
-                new EnvelopeRecipientDTO()
-                {
-                    RecipientIndex = 1,
-                    DisplayName = "Doe, John A",
-                    Email = "email@email.com",
-                    EquityHolderCode = "EQHJAD1",
-                    SignerRole = RecipientRole.Signer.ToString(),
-                    Status = RecipientStatus.Released.ToString(),
-                    StatusDate = DateTimeOffset.Now.AddDays(-1),
-                },
-                new EnvelopeRecipientDTO()
-                {
-                    RecipientIndex = 2,
-                    DisplayName = "Doe, Jane A",
-                    Email = "email@email.com",
-                    EquityHolderCode = null,
-                    SignerRole = RecipientRole.CarbonCopy.ToString(),
-                    Status = RecipientStatus.Released.ToString(),
-                    StatusDate = DateTimeOffset.Now.AddDays(-1),
-                },
-            });
+            List<EnvelopeRecipientDTO> data = _documentManagementService.GetEnvelopeRecipients(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(data);
         }
 
         [HttpGet]
@@ -531,29 +510,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
         public HttpResponseMessage GetEnvelopeEvents(int envelopeId)
         {
-            return Request.CreateResponseMessage(new List<EnvelopeEventDTO>()
-            {
-                new EnvelopeEventDTO()
-                {
-                    EnvelopeRecipientId =1,
-                    EventType = EnvelopeEventType.Created.ToString(),
-                    Message = null,
-                    MessageType = EnvelopeMessageType.UnknownError.ToString(),
-                    NotificationQueueId = null,
-                    PerformedBy = "system",
-                    TimeStamp = DateTimeOffset.Now.AddDays(-1),
-                },
-                new EnvelopeEventDTO()
-                {
-                    EnvelopeRecipientId =null,
-                    EventType = EnvelopeEventType.Created.ToString(),
-                    Message = null,
-                    MessageType = null,
-                    NotificationQueueId = null,
-                    PerformedBy = "system",
-                    TimeStamp = DateTimeOffset.Now.AddDays(-1),
-                }
-            });
+            List<EnvelopeEventDTO> data = _documentManagementService.GetEnvelopeEvents(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(data);
         }
     }
 }

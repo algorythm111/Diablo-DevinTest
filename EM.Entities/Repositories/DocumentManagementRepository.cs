@@ -1108,6 +1108,21 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public List<T> GetEnvelopeRecipients<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeRecipientQuery, IQueryable<PackageEnvelopeEventQuery>, T>> selector)
+        {
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> recipientSelector = this.GetEnvelopeRecipientSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_EVENT, PackageEnvelopeEventQuery>> eventSelector = this.GetEnvelopeEventQuerySelector();
+            return this.context.DOCUMENT_ENVELOPE_RECIPIENTS
+                .Where(erl => erl.DOCUMENTENVELOPEID == envelopeId)
+                .Where(erl => erl.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .AsExpandable()
+                .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS,
+                    er => er.DOCUMENTENVELOPERECIPIENTID,
+                    erl => erl.DOCUMENTENVELOPERECIPIENTID,
+                    (er, erl) => selector.Invoke(recipientSelector.Invoke(er, erl), er.DOCUMENT_ENVELOPE_EVENTS.AsQueryable().Select(eventSelector)))
+                .ToList();
+        }
+
         public IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId)
         {
             var entities = context.DOCUMENT_ENVELOPE_DOCUMENTS
@@ -1164,6 +1179,17 @@ namespace EM.Entities.Repositories
                 });
             query = sortAndFilter(query);
             return this.Materialize(query, page, pageSize);
+        }
+
+        public List<T> GetEnvelopeEvents<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeEventQuery, T>> selector)
+        {
+            return this.context.DOCUMENT_ENVELOPE_EVENTS
+                .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID == envelopeId)
+                .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Select(this.GetEnvelopeEventQuerySelector())
+                .AsExpandable()
+                .Select(selector)
+                .ToList();
         }
 
         public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopes<T>(int companyId,
@@ -1591,7 +1617,6 @@ namespace EM.Entities.Repositories
                 .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
-
                 .Select(d => new PackageEnvelopeDocumentQuery()
                 {
                     SignedDoc = new DocumentQuery()
@@ -1602,6 +1627,7 @@ namespace EM.Entities.Repositories
                         Code = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER
                     }
                 })
+                .AsExpandable()
                 .Select(selector)
                 .ToList();
         }
@@ -2436,7 +2462,11 @@ namespace EM.Entities.Repositories
                 RecipientType = er.RecipientType,
                 SignOrder = (int)er.SIGNORDER,
                 EntityId = (int)erl.ENTITYLINKID,
-                RecipientLinkType = erl.RecipientLinkType
+                RecipientLinkType = erl.RecipientLinkType,
+                FirstName = er.FIRSTNAME,
+                LastName = er.LASTNAME,
+                Email = er.EMAIL,
+                Status = er.RecipientStatus,
             };
         }
 
