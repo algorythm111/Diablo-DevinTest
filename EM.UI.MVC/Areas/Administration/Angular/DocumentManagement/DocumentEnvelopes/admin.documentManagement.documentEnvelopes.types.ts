@@ -126,13 +126,9 @@
     }
 
     export interface IEnvelopeEventDto {
-        envelopeRecipientId: number;
         eventType: string;
         eventTypeDetail: IEnumDetail<EnvelopeEventType>;
         message: string;
-        messageType: string;
-        messageTypeDetail: IEnumDetail<EnvelopeMessageType>;
-        notificationQueueId: number;
         performedBy: string;
         timeStamp: string | Date;
     }

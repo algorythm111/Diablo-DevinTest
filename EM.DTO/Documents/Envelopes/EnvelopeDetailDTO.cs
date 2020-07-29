@@ -33,6 +33,6 @@ namespace EM.DTO.Documents.Envelopes
         public string EquityHolderCode { get; set; }
         public string SignerRole { get; set; }
         public string Status { get; set; }
-        public DateTimeOffset StatusDate { get; set; }
+        public DateTimeOffset? StatusDate { get; set; }
     }
 }

@@ -16,5 +16,9 @@ namespace EM.BusinessLogic.Documents.Queries
         public int SignOrder { get; set; }
         public int EntityId { get; set; }
         public RecipientLinkType RecipientLinkType { get; set; }
+        public string Email { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public RecipientStatus Status { get; set; }
     }
 }

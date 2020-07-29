@@ -10,6 +10,8 @@ namespace EM.BusinessLogic.Documents.Queries
     public class PackageEnvelopeEventQuery
     {
         public EnvelopeEventType EnvelopeEventType { get; set; }
-        public DateTimeOffset TimpeStamp { get; set; }
+        public DateTimeOffset TimeStamp { get; set; }
+        public string Message { get; set; }
+        public string PerformedBy { get; set; }
     }
 }
