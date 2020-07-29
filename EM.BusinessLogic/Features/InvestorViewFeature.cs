@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Features
                 return accessibleMenus;
             }
 
-            return base.FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
+            return this.FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
         }
 
         public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.Features
                 return categories;
             }
 
-            return base.FilterLookupTableCategories(FeatureFilterKey.InvestorViewLookupTable, categories);
+            return this.FilterLookupTableCategories(FeatureFilterKey.InvestorViewLookupTable, categories);
         }
 
         private bool IsFeatureEnabled(int companyId)
