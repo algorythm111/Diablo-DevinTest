@@ -1579,6 +1579,27 @@ namespace EM.Entities.Repositories
 
         }
 
+        public List<T> GetEnvleopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        {
+            return this.context.DOCUMENT_ENVELOPES
+                .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
+                .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
+
+                .Select(d => new PackageEnvelopeDocumentQuery()
+                {
+                    SignedDoc = new DocumentQuery()
+                    {
+                        Name = d.EMS_PARTICIPANT_DOCUMENT_Signed.FILENAME,
+                        Category = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                        Prefix = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
+                        Code = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER
+                    }
+                })
+                .Select(selector)
+                .ToList();
+        }
+
         public Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate)
         {
             return (aq, link) => link == RecipientLinkType.StockOption ? OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(aq.Id, asofDate)

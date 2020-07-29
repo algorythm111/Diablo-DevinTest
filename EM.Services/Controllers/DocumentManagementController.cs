@@ -492,21 +492,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
         public HttpResponseMessage GetEnvelopeDocuments(int envelopeId)
         {
-            return Request.CreateResponseMessage(new List<EnvelopeDocumentDTO>()
-            {
-                new EnvelopeDocumentDTO()
-                {
-                    Name = "Some Name 1",
-                    DocumentCode = "Grant001",
-                    Category = "Grant",
-                },
-                new EnvelopeDocumentDTO()
-                {
-                    Name = "Some Name 2",
-                    DocumentCode = "EQH001",
-                    Category = "EquityHolder",
-                }
-            });
+            List<EnvelopeDocumentDTO> data = _documentManagementService.GetEnvelopeDocuments(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(data);
         }
 
         [HttpGet]

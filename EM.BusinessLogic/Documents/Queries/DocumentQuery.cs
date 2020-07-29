@@ -8,5 +8,9 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class DocumentQuery
     {
+        public string Name { get; set; }
+        public string Category { get; set; }
+        public string Prefix { get; set; }
+        public int Code { get; set; }
     }
 }
