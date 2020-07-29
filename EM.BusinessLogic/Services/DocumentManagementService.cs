@@ -1370,10 +1370,10 @@ namespace EM.BusinessLogic.Services
                     EntityId = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).EntityId,
                     SequenceNumber = e.SequenceNumber,
                     EnvelopeStatus = e.EnvelopeStatus,
-                    StatusDate = events.Max(e => e.TimpeStamp),
-                    CreatedDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Created).Max(e => e.TimpeStamp),
+                    StatusDate = events.Max(e => e.TimeStamp),
+                    CreatedDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Created).Max(e => e.TimeStamp),
                     LinkType = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).RecipientLinkType,
-                    ReleaseDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Released).Max(e => (DateTimeOffset?)e.TimpeStamp),
+                    ReleaseDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Released).Max(e => (DateTimeOffset?)e.TimeStamp),
                 });
 
             return new EnvelopeDetailDTO()

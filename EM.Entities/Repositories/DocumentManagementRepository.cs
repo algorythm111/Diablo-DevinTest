@@ -1553,17 +1553,24 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetEnvelopeSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_EVENT, PackageEnvelopeEventQuery>> envelopeEventQuerySelector = this.GetEnvelopeEventQuerySelector();
+            Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> envelopeEventQuerySelector = this.GetEnvelopeEventQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
-
+            
             T data = this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .AsExpandable()
                 .Select(e => new
                 {
                     Package = packageQuerySelector.Invoke(e.DOCUMENT_PACKAGE),
                     Envelope = envelopeQuerySelector.Invoke(e),
-                    Events = e.DOCUMENT_ENVELOPE_EVENTS.AsQueryable().Select(envelopeEventQuerySelector),
+                    Events = (from ee in this.context.DOCUMENT_ENVELOPE_EVENTS
+                              join m in this.context.DOCUMENT_ENVELOPE_MESSAGES on ee.EnvelopeMessageType equals m.EnvelopeMessageType into mGroup
+                              from m in mGroup.DefaultIfEmpty()
+                              where ee.DOCUMENTENVELOPEID == e.DOCUMENTENVELOPEID
+                              select new { ee, m })
+                             .AsQueryable()
+                             .Select(ee => envelopeEventQuerySelector.Invoke(ee.ee, ee.m)),
                     Recipients = e.DOCUMENT_ENVELOPE_RECIPIENTS.AsQueryable()
                         .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS,
                             er => er.DOCUMENTENVELOPERECIPIENTID,
@@ -1571,7 +1578,6 @@ namespace EM.Entities.Repositories
                             envelopeRecipientSelector)
                 })
                 .Select(e => selector.Invoke(e.Package, e.Envelope, e.Events, e.Recipients))
-                .AsExpandable()
                 .Single();
 
             return data;
@@ -2409,12 +2415,14 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<DOCUMENT_ENVELOPE_EVENT, PackageEnvelopeEventQuery>> GetEnvelopeEventQuerySelector()
+        private Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> GetEnvelopeEventQuerySelector()
         {
-            return e => new PackageEnvelopeEventQuery()
+            return (e, m) => new PackageEnvelopeEventQuery()
             {
                 EnvelopeEventType = e.EnvelopeEventType,
-                TimpeStamp = e.TIMESTAMP
+                TimeStamp = e.TIMESTAMP,
+                Message = m.MESSAGE,
+                PerformedBy = e.PERFORMEDBY
             };
         }
 
