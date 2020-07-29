@@ -281,7 +281,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        public List<LookupRecipientLinkQuery> GetCompanyLinkedGrantPackageCodeDetails(int companyId)
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(int companyId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                          where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
