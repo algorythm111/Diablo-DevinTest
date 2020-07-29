@@ -37,6 +37,7 @@ namespace EM.BusinessLogic.LongShares
         public decimal? brokerId { get; set; }
         public decimal? equityHolderId { get; set; }
         public IEnumerable<LotTransaction> transactions;
+        public DateTime? availableSaleDate { get; set; }
 
         #region Calculated Shares
         public decimal sharesSoldOrTransfered { get; set; }

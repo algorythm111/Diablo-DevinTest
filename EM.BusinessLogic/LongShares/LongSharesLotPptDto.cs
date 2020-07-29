@@ -19,8 +19,9 @@ namespace EM.BusinessLogic.LongShares
         public decimal availableshares { get; set; }
         public decimal sharesSoldOrTransfered { get; set; }
         public string status { get; set; }
+        public DateTime? availableSaleDate { get; set; }
 
-        public decimal sharesBlockedFromSale { get; set; }
+        public decimal sharesBlocked { get; set; }
         public decimal estimatedGain { get; set; }
         public decimal estimatedProceeds { get; set; }
         public decimal sharesPending { get; set; }

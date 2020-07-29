@@ -2912,6 +2912,7 @@ namespace EM.Entities.Repositories
                         OracleFunctions.F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD(
                             x.Lot.EQUITYHOLDERID ?? 0, x.Lot.SECURITYID ?? 0, "s", DateTime.Now, null, blackoutLsTrxType, null, null).ToLower() == "y" :
                             (bool?)null,
+                    availableSaleDate = x.AvailableSaleDate,
 
                     // calculated in memory
                     availableshares = 0,
@@ -3016,6 +3017,8 @@ namespace EM.Entities.Repositories
                     lotstatus = null,
                     salerestrictiontype = null,
                     salerestrictiondate = null,
+
+                    availableSaleDate = x.qry.AvailableSaleDate,
 
                     // calculated in memory
                     availableshares = 0,
@@ -3235,6 +3238,7 @@ namespace EM.Entities.Repositories
                 {
                     e.EMPLOYEETRANSACTIONID,
                     e.ESPP_PURCHASE_PERIOD.PURCHASEPERIODNUM,
+                    e.ESPP_PURCHASE_PERIOD.AVAILABLESALEDATE,
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID
                 });
@@ -3275,6 +3279,7 @@ namespace EM.Entities.Repositories
                         x.grant,
                         op = espp == null ? null : espp.OFFERINGPERIODNUM,
                         pp = espp == null ? null : espp.PURCHASEPERIODNUM,
+                        availableSaleDate = espp == null ? null : espp.AVAILABLESALEDATE,
                         offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
                     }
                 )
@@ -3296,6 +3301,7 @@ namespace EM.Entities.Repositories
                                       : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
                         OfferingPeriodNum = x.op,
                         PurchasePeriodNum = x.pp,
+                        AvailableSaleDate = x.availableSaleDate,
                         OfferingPeriodId = x.offeringPeriodId,
                         GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
                         GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
@@ -4836,6 +4842,7 @@ namespace EM.Entities.Repositories
             public string SecurityName { get; set; }
             public decimal? AwardId { get; set; }
             public string ShareElectionMethod { get; set; }
+            public DateTime? AvailableSaleDate { get; set; }
             public IEnumerable<LotTransaction> Transactions { get; set; }
         }
 
