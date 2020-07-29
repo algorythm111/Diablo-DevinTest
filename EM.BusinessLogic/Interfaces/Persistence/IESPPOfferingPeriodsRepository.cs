@@ -78,7 +78,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         DateTime? GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate);
         Tuple<int, List<ESPPPurchase>> PreviewPurchase(int companyId, int planId, int offeringPeriodId,
             int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice,
-            int userId, int isTrial, DateTime? settlementDate,  int pageSize, int page, Dictionary<string, List<string>> filters = null,
+            int userId, int isTrial, DateTime? settlementDate,  DateTime? availableForSaleDate, int pageSize, int page, Dictionary<string, List<string>> filters = null,
             string sortColumn = "Id", bool sortDescending = false);
         Tuple<int, List<ESPPPurchase>> GetPurchasePeriodPurchasesWithSprocNew(int companyId, int purchasePeriodId, int includetemptable, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
