@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.ESPP.Validation
                            && x.ESPPSaleRestriction.Months >= 1 && x.ESPPSaleRestriction.Months <= 12
                            && x.ESPPSaleRestriction.Years >= 1 && x.ESPPSaleRestriction.Years <= 10
                 )
-                .When(x => x.ESPPSaleRestriction.Enabled)
+                .When(x => x.ESPPSaleRestriction != null && x.ESPPSaleRestriction.Enabled)
                 .WithMessage("Error in ESPP Sale Restriction Period");
         }
 
