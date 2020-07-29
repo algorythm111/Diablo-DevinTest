@@ -2395,6 +2395,24 @@ namespace EM.Entities.Repositories
             return (lotShares + sharesTransferedInto) - (sharesSold + sharesPendingSale + sharesTransferedOut);
         }
 
+        public decimal CalculateSharesAvailableForSale(
+            decimal lotShares,
+            decimal sharesTransferedInto,
+            decimal sharesSold,
+            decimal sharesPendingSale,
+            decimal sharesTransferedOut,
+            string eventSource)
+        {
+            return eventSource != "ESPP" ? CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPendingSale, sharesTransferedOut) : 0;
+        }
+
+        public decimal CalculateSharesBlocked(decimal lotShares
+            , decimal sharesSold
+            , decimal sharesPending)
+        {
+            return lotShares - sharesSold - sharesPending;
+        }
+
         public decimal CalculateSharesSoldOrTransfered(decimal lotShares, decimal sharesTransferedOut)
         {
             return lotShares + sharesTransferedOut;
@@ -2902,6 +2920,7 @@ namespace EM.Entities.Repositories
                     sharesSoldOrTransfered = 0,
                     transferInPartner = 0,
                     transferOutPartner = 0,
+                    sharesBlocked = 0,
                     sourceid = null,
                     disqualifyingDispositionBeforeDate = null
                 })
@@ -2932,7 +2951,9 @@ namespace EM.Entities.Repositories
                     dto.transferInPartner,
                     dto.sharessold,
                     dto.sharesPending,
-                    dto.transferOutPartner);
+                    dto.transferOutPartner,
+                    dto.sourceevent);
+                dto.sharesBlocked = this.CalculateSharesBlocked(dto.numberofshares, dto.sharessold, dto.sharesPending);
             }
             return lotDtos;
         }
@@ -3034,7 +3055,8 @@ namespace EM.Entities.Repositories
                 lotDetails.transferInPartner,
                 lotDetails.sharessold,
                 lotDetails.sharesPending,
-                lotDetails.transferOutPartner);
+                lotDetails.transferOutPartner,
+                lotDetails.sourceevent);
 
             var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             if (lotDetails.status != activeLotStatus)
@@ -3042,6 +3064,8 @@ namespace EM.Entities.Repositories
                 lotDetails.sharesPending = lotDetails.availableshares;
                 lotDetails.availableshares = 0;
             }
+
+            lotDetails.sharesBlocked = this.CalculateSharesBlocked(lotDetails.numberofshares, lotDetails.sharessold, lotDetails.sharesPending);
 
             return lotDetails;
         }

@@ -37,6 +37,7 @@ namespace EM.BusinessLogic.LongShares
         public decimal sharesPending { get; set; }
         public DateTime? disqualifyingDispositionBeforeDate { get; set; }
         public bool? lotSalesInBlackout { get; set; }
+        public decimal sharesBlocked { get; set; }
         #endregion
     }
 }
