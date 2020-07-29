@@ -1108,10 +1108,11 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public List<T> GetEnvelopeRecipients<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeRecipientQuery, IQueryable<PackageEnvelopeEventQuery>, T>> selector)
+        public List<T> GetEnvelopeRecipients<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeRecipientQuery, string, IQueryable<PackageEnvelopeEventQuery>, T>> selector)
         {
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> recipientSelector = this.GetEnvelopeRecipientSelector();
             Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> eventSelector = this.GetEnvelopeEventQuerySelector();
+
             return this.context.DOCUMENT_ENVELOPE_RECIPIENTS
                 .Where(erl => erl.DOCUMENTENVELOPEID == envelopeId)
                 .Where(erl => erl.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
@@ -1120,11 +1121,43 @@ namespace EM.Entities.Repositories
                     er => er.DOCUMENTENVELOPERECIPIENTID,
                     erl => erl.DOCUMENTENVELOPERECIPIENTID,
                     (er, erl) => new { er, erl })
-                .Select(e => selector.Invoke(recipientSelector.Invoke(e.er, e.erl), (from ee in this.context.DOCUMENT_ENVELOPE_EVENTS
-                                                                                     join m in this.context.DOCUMENT_ENVELOPE_MESSAGES on ee.EnvelopeMessageType equals m.EnvelopeMessageType into mGroup
-                                                                                     from m in mGroup.DefaultIfEmpty()
-                                                                                     where ee.DOCUMENTENVELOPERECIPIENTID == e.er.DOCUMENTENVELOPERECIPIENTID
-                                                                                     select eventSelector.Invoke(ee, m)).AsQueryable()))
+                .LeftJoin(this.context.COMPANY_CONTACT,
+                    e => e.erl.ENTITYLINKID,
+                    cc => cc.ID,
+                    (e, cc) => new { e.er, e.erl, cc })
+                .LeftJoin(this.context.BS__EMS_OPTION_GRANTS,
+                    e => e.erl.ENTITYLINKID,
+                    g => g.GRANTID,
+                    (e, g) => new { e.er, e.erl, e.cc, so = g })
+                .LeftJoin(this.context.EMS_RS_AWARDS,
+                    e => e.erl.ENTITYLINKID,
+                    g => g.RSAWARDID,
+                    (e, g) => new { e.er, e.erl, e.cc, e.so, rs = g })
+                .LeftJoin(this.context.BS__EMS_SECURITY_ISSUES,
+                    e => e.erl.ENTITYLINKID,
+                    s => s.SECURITYISSUEID,
+                    (e, s) => new { e.er, e.erl, e.cc, e.so, e.rs, sec = s })
+                .LeftJoin(this.context.EMS_SEEDCAPITAL_SEC_ISSUE,
+                    e => e.erl.ENTITYLINKID,
+                    sc => sc.ID,
+                    (e, sc) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, sc })
+                .LeftJoin(this.context.EMS_EQUITYHOLDERS,
+                    e => e.erl.ENTITYLINKID,
+                    eqh => eqh.EQUITYHOLDERID,
+                    (e, eqh) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, e.sc, eqh })
+                .Select(e => selector.Invoke(recipientSelector.Invoke(e.er, e.erl),
+                    (e.erl.RecipientLinkType == RecipientLinkType.CompanyContact ? e.cc.EquityHolder :
+                        e.erl.RecipientLinkType == RecipientLinkType.EquityHolder ? e.eqh :
+                        e.erl.RecipientLinkType == RecipientLinkType.RsAward ? e.rs.EMS_EQUITYHOLDER :
+                        e.erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? e.sc.EMS_EQUITYHOLDER :
+                        e.erl.RecipientLinkType == RecipientLinkType.SecurityIssue ? e.sec.EMS_EQUITYHOLDER :
+                        e.erl.RecipientLinkType == RecipientLinkType.StockOption ? e.so.EMS_EQUITYHOLDER :
+                        null).EQUITYHOLDERCODE,
+                    (from ee in this.context.DOCUMENT_ENVELOPE_EVENTS
+                     join m in this.context.DOCUMENT_ENVELOPE_MESSAGES on ee.EnvelopeMessageType equals m.EnvelopeMessageType into mGroup
+                     from m in mGroup.DefaultIfEmpty()
+                     where ee.DOCUMENTENVELOPERECIPIENTID == e.er.DOCUMENTENVELOPERECIPIENTID
+                     select eventSelector.Invoke(ee, m)).AsQueryable()))
                 .ToList();
         }
 

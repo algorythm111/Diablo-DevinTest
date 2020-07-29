@@ -1424,7 +1424,7 @@ namespace EM.BusinessLogic.Services
 
         public List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId)
         {
-            return _documentManagementRepository.GetEnvelopeRecipients(companyId, envelopeId, (r, events) => new
+            return _documentManagementRepository.GetEnvelopeRecipients(companyId, envelopeId, (r,eqhCode, events) => new
             {
                 Email = r.Email,
                 RecipientIndex = r.RecipientIndex,
@@ -1433,16 +1433,17 @@ namespace EM.BusinessLogic.Services
                 StatusDate = (DateTimeOffset?)events.Max(e => e.TimeStamp),
                 r.FirstName,
                 r.LastName,
+                EquityHolderCode = eqhCode
             })
                 .Select(r => new EnvelopeRecipientDTO()
                 {
                     DisplayName = $"{r.LastName}, {r.FirstName}",
                     Email = r.Email,
-                    EquityHolderCode = null,
+                    EquityHolderCode = r.EquityHolderCode,
                     RecipientIndex = r.RecipientIndex,
                     SignerRole = r.SignerRole.ToString(),
                     Status = r.Status.ToString(),
-                    StatusDate = r.StatusDate
+                    StatusDate = r.StatusDate,
                 })
                 .ToList();
         }
