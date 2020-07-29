@@ -5169,8 +5169,9 @@ namespace EM.Entities.Repositories
             }
             entity.APPLYMIDCYCLECHANGETO = offeringPeriod.ElectionSettings.ApplyMidcycleChangeTo;
 
-            entity.ESPP_SALE_RESTRICTION_ENABLED = offeringPeriod.ESPPSaleRestriction.Enabled ? "Y" : "N";
-            if (offeringPeriod.ESPPSaleRestriction.Enabled)
+            var esppSaleRestrictionEnabled = offeringPeriod.ESPPSaleRestriction != null && offeringPeriod.ESPPSaleRestriction.Enabled;
+            entity.ESPP_SALE_RESTRICTION_ENABLED = esppSaleRestrictionEnabled ? "Y" : "N";
+            if (esppSaleRestrictionEnabled)
             {
                 entity.ESPP_SALE_RESTRICTION_DAYS = offeringPeriod.ESPPSaleRestriction.Days;
                 entity.ESPP_SALE_RESTRICTION_MONTHS = offeringPeriod.ESPPSaleRestriction.Months;
