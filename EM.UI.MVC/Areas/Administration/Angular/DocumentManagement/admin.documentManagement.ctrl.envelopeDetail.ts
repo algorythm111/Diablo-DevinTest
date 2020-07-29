@@ -43,8 +43,8 @@
 
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
-                    r.data.releaseDate = new Date(r.data.releaseDate);
-                    r.data.statusDate = new Date(r.data.statusDate);
+                    r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
+                    r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
                     this.vm.envelopeDetails = r.data
 
                     return documentPackageService.getPackageSummary(r.data.packageId)
@@ -106,7 +106,7 @@
                                 signerRole: d.signerRole,
                                 signerRoleDetail: d.signerRoleDetail,
                                 status: d.status,
-                                statusDate: new Date(d.statusDate),
+                                statusDate: d.statusDate == null ? null : new Date(d.statusDate),
                                 statusDetail: d.statusDetail,
                                 statusDetailVm: statusVm
                             }
@@ -118,7 +118,7 @@
                     .then(r => {
                         r.data.forEach(d => {
                             (<any>d).isCheckboxRemoved = true;
-                            d.timeStamp = new Date(d.timeStamp);
+                            d.timeStamp = d.timeStamp == null ? null : new Date(d.timeStamp);
                         });
                         this.vm.envelopeEvents = r.data;
                         return r.data;

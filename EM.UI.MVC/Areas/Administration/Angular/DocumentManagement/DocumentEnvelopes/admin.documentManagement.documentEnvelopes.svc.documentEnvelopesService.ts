@@ -46,7 +46,6 @@
                 p.then(r => {
                     r.data.forEach(d => {
                         d.eventTypeDetail = this.documentEnvelopeEnumProvider.eventType[d.eventType];
-                        d.messageTypeDetail = this.documentEnvelopeEnumProvider.messageType[d.messageType];
                     });
                 })
                 return p;

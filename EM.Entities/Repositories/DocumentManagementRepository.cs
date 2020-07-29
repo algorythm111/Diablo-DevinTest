@@ -1111,7 +1111,7 @@ namespace EM.Entities.Repositories
         public List<T> GetEnvelopeRecipients<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeRecipientQuery, IQueryable<PackageEnvelopeEventQuery>, T>> selector)
         {
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> recipientSelector = this.GetEnvelopeRecipientSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_EVENT, PackageEnvelopeEventQuery>> eventSelector = this.GetEnvelopeEventQuerySelector();
+            Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> eventSelector = this.GetEnvelopeEventQuerySelector();
             return this.context.DOCUMENT_ENVELOPE_RECIPIENTS
                 .Where(erl => erl.DOCUMENTENVELOPEID == envelopeId)
                 .Where(erl => erl.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
@@ -1119,7 +1119,12 @@ namespace EM.Entities.Repositories
                 .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS,
                     er => er.DOCUMENTENVELOPERECIPIENTID,
                     erl => erl.DOCUMENTENVELOPERECIPIENTID,
-                    (er, erl) => selector.Invoke(recipientSelector.Invoke(er, erl), er.DOCUMENT_ENVELOPE_EVENTS.AsQueryable().Select(eventSelector)))
+                    (er, erl) => new { er, erl })
+                .Select(e => selector.Invoke(recipientSelector.Invoke(e.er, e.erl), (from ee in this.context.DOCUMENT_ENVELOPE_EVENTS
+                                                                                     join m in this.context.DOCUMENT_ENVELOPE_MESSAGES on ee.EnvelopeMessageType equals m.EnvelopeMessageType into mGroup
+                                                                                     from m in mGroup.DefaultIfEmpty()
+                                                                                     where ee.DOCUMENTENVELOPERECIPIENTID == e.er.DOCUMENTENVELOPERECIPIENTID
+                                                                                     select eventSelector.Invoke(ee, m)).AsQueryable()))
                 .ToList();
         }
 
@@ -1186,7 +1191,10 @@ namespace EM.Entities.Repositories
             return this.context.DOCUMENT_ENVELOPE_EVENTS
                 .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID == envelopeId)
                 .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Select(this.GetEnvelopeEventQuerySelector())
+                .LeftJoin(this.context.DOCUMENT_ENVELOPE_MESSAGES,
+                    ee => ee.EnvelopeMessageType,
+                    m => m.EnvelopeMessageType,
+                    this.GetEnvelopeEventQuerySelector())
                 .AsExpandable()
                 .Select(selector)
                 .ToList();
@@ -1581,7 +1589,7 @@ namespace EM.Entities.Repositories
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetEnvelopeSelector();
             Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> envelopeEventQuerySelector = this.GetEnvelopeEventQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
-            
+
             T data = this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
@@ -1607,8 +1615,6 @@ namespace EM.Entities.Repositories
                 .Single();
 
             return data;
-
-
         }
 
         public List<T> GetEnvleopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
