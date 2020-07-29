@@ -23,7 +23,7 @@
             vm: {
                 envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
                 documents: documentEnvelopes.IEnvelopeDocumentDto[];
-                documentsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeDocumentDto>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
+                documentsListView: Pick<uic.types.IListPageGridViewModel<documentEnvelopes.IEnvelopeDocumentDto, { download: (e: documentEnvelopes.IEnvelopeDocumentDto) => void, quickView: (e: documentEnvelopes.IEnvelopeDocumentDto) => void }>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved' | 'appscopeprovider'>;
                 envelopeRecipients: IEnvelopeRecipientVm[];
                 envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<IEnvelopeRecipientVm>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
                 envelopeEvents: documentEnvelopes.IEnvelopeEventDto[];
@@ -139,9 +139,20 @@
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "NAME", type: "string" },
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("documentCode").name, displayName: "DOCUMENT CODE", type: "string" },
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("category").name, displayName: "CATEGORY", type: "string" },
+                            {
+                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "ACTIONS", width: 162,
+                                cellTemplate: "<div class='text-center actions-column'>" +
+                                    "<i class='fa fa-eye fa-2x' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
+                                    "<i class='fa fa-download fa-2x' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
+                                    "</div>"
+                            }
                         ],
                         datasourcepromise: docPromise,
-                        enablecheckboxremoved: true
+                        enablecheckboxremoved: true,
+                        appscopeprovider: {
+                            download: e => console.dir(e),
+                            quickView: e => console.dir(e)
+                        }
                     },
                     envelopeEventsListView: {
                         columndefs: [

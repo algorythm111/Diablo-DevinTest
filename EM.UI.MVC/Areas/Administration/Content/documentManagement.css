@@ -90,6 +90,10 @@
     height: calc(50vh - 170px);
 }
 
+.envelopeDetail .actions-column i {
+    padding: 0px 10px 0px 10px;
+}
+
 @media only screen and (max-width: 700px) and (min-width: 500px) {
     .documentManagement-myHandle {
         padding-top: 0px;

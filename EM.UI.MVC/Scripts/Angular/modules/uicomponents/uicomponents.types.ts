@@ -32,6 +32,10 @@
         hideheader: boolean;
     }
 
+    export interface IListPageGridViewModel<TData, TGridData> extends IListPageViewModel<TData> {
+        appscopeprovider: TGridData;
+    }
+
     export interface ISimpleListPageVIewModel<T> {
         data: T[];
         columnDefs: IListPageColumnDefinition[];
@@ -51,11 +55,13 @@
         cellClass?: string;
         headerCellClass?: string;
         minWidth?: number;
+        width?: number;
         sort?: {
             direction: string;
         };
         enableCellEdit?: boolean;
         enableColumnMenu?: boolean;
+        cellTemplate?: string;
     }
 
     export interface IListPageServerFilter {
