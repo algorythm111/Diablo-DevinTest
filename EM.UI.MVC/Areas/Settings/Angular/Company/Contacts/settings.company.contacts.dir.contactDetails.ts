@@ -170,7 +170,8 @@
                     title: null,
                     participant: null,
                     id: null,
-                    authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor
+                    authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
+                    isLinkedToPackageEnvelope: false
                 };
             }
 

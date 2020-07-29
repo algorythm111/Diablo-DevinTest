@@ -247,6 +247,7 @@
     <Compile Include="FromDTO\ESPP\FromESPPPlanReserveDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPPurchaseDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPPurchasePeriodDTOProfile.cs" />
+    <Compile Include="FromDTO\ESPP\FromESPPSaleRestrictionDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPSimplePlanDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPTempEnrollmentsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPTransactionsMoneyAmountDTOProfile.cs" />
@@ -630,6 +631,7 @@
     <Compile Include="ToDTO\ESPP\ToESPPPurchasePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPPurchasePeriodShallowDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPPurchaseShallowDTOProfile.cs" />
+    <Compile Include="ToDTO\ESPP\ToESPPSaleRestrictionDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPSimplePlanDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPTempEnrollmentsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPTransactionsMoneyAmountDTOProfile.cs" />

@@ -7,7 +7,9 @@ namespace settings.company.contacts {
             "$filter",
             "deleteService",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
-            (contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup)]);
+            "$uibModal",
+            "$confirm",
+            (contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup, $uibModal, $confirm) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup, $uibModal, $confirm)]);
 
         class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
@@ -15,7 +17,9 @@ namespace settings.company.contacts {
                 private $q: ng.IQService,
                 private $filter: ng.IFilterService,
                 private deleteService: util.interfaces.IDeleteService,
-                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) { }
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider,
+                private $uibModal: ng.ui.bootstrap.IModalService,
+                private $confirm: any) { }
 
             public getViewModel(): ICompanyContactListVM {
                 let vm: ICompanyContactListVM = {
@@ -137,7 +141,8 @@ namespace settings.company.contacts {
                     distributionGroupsDisplay: null,
                     displayName: contact.lastName + ", " + contact.firstName,
                     authType: contact.authType,
-                    authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType]
+                    authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType],
+                    isLinkedToPackageEnvelope: contact.isLinkedToPackageEnvelope
                 }
                 vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
 
@@ -145,17 +150,82 @@ namespace settings.company.contacts {
             }
 
             public deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void) {
-                this.deleteService.confirmAndDelete(
-                    "Deleting contacts cannot be undone. Continue?",
-                    "sm",
-                    listVm.selectedContacts,
-                    "contacts",
-                    {
-                        reloadData: refreshAfterDelCallback
-                    },
-                    listVm.spinnerStatus.active,
-                    this.uiAlertsService,
-                    (id: number) => this.contactService.deleteContact(id));
+                let contactsLinkedToPackageEnvelope: number[] = [];
+                this.$confirm({ text: 'Deleting contact(s) cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
+
+                    listVm.selectedContacts.forEach(contact => {
+                        if (contact.isLinkedToPackageEnvelope === true) {
+                            contactsLinkedToPackageEnvelope.push(contact.id);
+                        }
+                    });
+
+                    if (contactsLinkedToPackageEnvelope.length > 0) {
+                        this.$uibModal.open({
+                            templateUrl:
+                                '/em/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.modal.warningForDeleteContact.html',
+                            controller: 'settingsCompanyContactsValidationDeleteWarningCtrl',
+                            controllerAs: 'ctrl',
+                            size: 'sm'
+                        });
+                    } else {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected contact.." });
+                        let promises = [];
+                        let selectContactsCount = listVm.selectedContacts.length;
+                        listVm.selectedContacts.forEach(contact => {                            
+                            promises.push(this.contactService.deleteContact(contact.id));
+                        });
+
+                        this.$q.all(promises)
+                            .then(results => {
+                                let successfulCount = 0;
+                                let warnings:string[] = [];
+                                let index = 0;
+                                results.forEach(result => {
+                                    if (result.successfulWithWarnings) {
+                                        if (warnings.indexOf(result.warnings[0]) === -1) {
+                                            warnings = warnings.concat(result.warnings[0]);                                        
+                                        }
+                                        listVm.selectedContacts.splice(index, 1);
+                                        index--;
+                                    } else if (result.successful) {
+                                        successfulCount++;
+                                    }
+                                    index++;
+                                });
+
+                                if (successfulCount == selectContactsCount) {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({ type: "success", message: successfulCount + " Contact(s) deleted successfully" });
+
+                                } else if (warnings.length > 0) {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: 'danger',
+                                        message: 'Error deleting some or all the contact(s). Please see the warnings below.'
+                                    });
+
+                                    warnings.forEach(warning => {
+                                        this.uiAlertsService.addNewAlert({
+                                            type: 'warning',
+                                            message: warning
+                                        });
+                                    });
+                                } else {
+                                    this.uiAlertsService.clearAlerts();
+                                    this.uiAlertsService.addNewAlert({
+                                        type: 'danger',
+                                        message: 'Error deleting contact(s).'
+                                    });
+                                }
+                            }).catch(err => {
+                                this.uiAlertsService.clearAlerts();
+                                this.uiAlertsService.createErrorAlert(err);
+                            }).finally(() => {
+                                refreshAfterDelCallback();
+                            });
+                    }
+                });
             }
         }
     })();

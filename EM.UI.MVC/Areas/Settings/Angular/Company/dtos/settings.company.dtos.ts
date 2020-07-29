@@ -15,6 +15,7 @@
         lastModifiedDate: string;
         authType: string;
         authTypeDetails: IEnumDetail<admin.documentManagement.recipients.AuthenticationType>;
+        isLinkedToPackageEnvelope: boolean;
     }
 
     export interface ICompanyContactFilter {
