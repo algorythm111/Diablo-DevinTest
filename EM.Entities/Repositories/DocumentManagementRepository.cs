@@ -1650,22 +1650,25 @@ namespace EM.Entities.Repositories
             return data;
         }
 
+        public T GetEnvleopeDocument<T>(int companyId, int documentId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        {
+            return this.context.DOCUMENT_ENVELOPES
+                .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
+                .Where(d => d.SIGNEDDOCID == documentId)
+                .Select(this.GetPackageEnvelopeDocumentSelector())
+                .AsExpandable()
+                .Select(selector)
+                .Single();
+        }
+
         public List<T> GetEnvleopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             return this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
-                .Select(d => new PackageEnvelopeDocumentQuery()
-                {
-                    SignedDoc = new DocumentQuery()
-                    {
-                        Name = d.EMS_PARTICIPANT_DOCUMENT_Signed.FILENAME,
-                        Category = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
-                        Prefix = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
-                        Code = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER
-                    }
-                })
+                .Select(this.GetPackageEnvelopeDocumentSelector())
                 .AsExpandable()
                 .Select(selector)
                 .ToList();
@@ -2470,6 +2473,23 @@ namespace EM.Entities.Repositories
                     .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
                     .Where(ed3 => ed3.EMS_EQUITYHOLDER.COMPANYID == companyId)
                     .Max(ed3 => ed3.ASOFDATE));
+        }
+
+        private Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> GetPackageEnvelopeDocumentSelector()
+        {
+            return d => new PackageEnvelopeDocumentQuery()
+            {
+                SignedDoc = new DocumentQuery()
+                {
+                    Id = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCID,
+                    Name = d.EMS_PARTICIPANT_DOCUMENT_Signed.FILENAME,
+                    Category = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                    Prefix = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
+                    Code = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER,
+                    ContentType = d.EMS_PARTICIPANT_DOCUMENT_Signed.CONTENTTYPE,
+                    Data = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT
+                }
+            };
         }
 
         private Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> GetEnvelopeRecipientLinkSelector()

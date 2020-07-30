@@ -7,7 +7,10 @@
                 "admin.documentManagement.documentPackages.documentPackageService",
                 "uiGridConstants",
                 "$q",
-                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q) => new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q)
+                "downloadFileSvc",
+                "$window",
+                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window) =>
+                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window)
             ]);
 
         interface IEnvelopeStateParams {
@@ -39,7 +42,9 @@
                 documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
                 documentPackageService: documentPackages.IDocumentPackageService,
                 uiGridConstants: IUIGridConstants,
-                $q: ng.IQService) {
+                $q: ng.IQService,
+                downloadFileSvc: util.interfaces.IDownloadService,
+                $window: ng.IWindowService) {
 
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
@@ -142,16 +147,20 @@
                             {
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "ACTIONS", width: 162,
                                 cellTemplate: "<div class='text-center actions-column'>" +
-                                    "<i class='fa fa-eye fa-2x' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "<i class='fa fa-download fa-2x' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
+                                    "<i class='fa fa-eye fa-2x' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "</div>"
                             }
                         ],
                         datasourcepromise: docPromise,
                         enablecheckboxremoved: true,
                         appscopeprovider: {
-                            download: e => console.dir(e),
-                            quickView: e => console.dir(e)
+                            download: e => documentEnvelopeService.showDocument(e.id).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
+                            quickView: e => documentEnvelopeService.showDocument(e.id).then(d => {
+                                let file = new Blob([d.data], { type: "application/pdf" });
+                                let url = URL.createObjectURL(file);
+                                $window.open(url, "__blank")
+                            }),
                         }
                     },
                     envelopeEventsListView: {

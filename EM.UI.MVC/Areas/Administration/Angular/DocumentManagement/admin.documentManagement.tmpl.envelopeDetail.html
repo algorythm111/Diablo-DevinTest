@@ -1,9 +1,18 @@
 ﻿<div class="envelopeDetail">
     <treasure-overlay-spinner active="ctrl.vm.loading">
+        <div class="row title-bar static-first-row">
+            <div class="col-sm-10 pull-left">
+                <h1>
+                    <a href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{ctrl.vm.package.id}}#/DocumentPackageDetail/SummaryDetail" class="disabled-gray">Envelopes</a>
+                    <i class="fa fa-angle-right disabled-gray"></i>
+                    <span class="ng-cloak">{{ctrl.vm.envelopeDetails.envelopeCode}}</span>
+                </h1>
+            </div>
+        </div>
         <div class="container container-fluid static-header-view-container">
             <div class="card card-default">
                 <div class="card-heading">
-                    ENVELOPE
+                    Envelope
                 </div>
                 <div class="card-body card-body-element-pad">
                     <div class="row">

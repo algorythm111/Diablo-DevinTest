@@ -16,7 +16,9 @@ using Swashbuckle.Swagger;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
@@ -494,6 +496,31 @@ namespace EM.Services.Controllers
         {
             List<EnvelopeDocumentDTO> data = _documentManagementService.GetEnvelopeDocuments(SessionVars.CompanyID, envelopeId);
             return Request.CreateResponseMessage(data);
+        }
+
+        [HttpGet]
+        [Route("envelopes/documents/{documentId:int}/file")]
+        public HttpResponseMessage GetEnvelopeDocument(int documentId)
+        {
+            (byte[] data, string fileName, string contentType) = _documentManagementService.GetEnvelopeDocument(this.SessionVars.CompanyID, documentId);
+
+            if (data == null)
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+
+            fileName = !string.IsNullOrEmpty(fileName) ? fileName.Replace(" ", "_") : "";
+            contentType = !string.IsNullOrEmpty(contentType) ? contentType : "application/octet-stream";
+
+            if (!string.IsNullOrEmpty(fileName))
+                contentType = $"{contentType}";
+
+            response.Content = new ByteArrayContent(data);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            response.Content.Headers.ContentDisposition.FileName = fileName;
+
+            return response;
         }
 
         [HttpGet]

@@ -119,6 +119,11 @@
                     .set(linkedAwards)
                     .$promise;
             }
+
+            showDocument(documentId: number): angular.IHttpPromise<number[]> {
+                var showDocument = this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/envelopes/documents/:documentId/file", { documentId: documentId }, false, false, true);
+                return showDocument.query().$promise;
+            };
         }
     })();
 }

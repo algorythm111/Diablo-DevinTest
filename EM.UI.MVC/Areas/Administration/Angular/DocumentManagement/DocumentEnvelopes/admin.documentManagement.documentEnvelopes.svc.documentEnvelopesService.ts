@@ -104,6 +104,10 @@
             releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gateway.releaseGrantPackageCodeEnvelopes(packageId, grants);
             }
+
+            showDocument(documentId: number): angular.IHttpPromise<number[]> {
+                return this.gateway.showDocument(documentId);
+            }
         }
     })();
 }

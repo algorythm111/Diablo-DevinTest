@@ -20,6 +20,7 @@ namespace EM.DTO.Documents.Envelopes
 
     public class EnvelopeDocumentDTO
     {
+        public int Id { get; set; }
         public string Name { get; set; }
         public string DocumentCode { get; set; }
         public string Category { get; set; }

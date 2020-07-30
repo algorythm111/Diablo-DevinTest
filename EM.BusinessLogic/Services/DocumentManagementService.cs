@@ -1405,10 +1405,23 @@ namespace EM.BusinessLogic.Services
             };
         }
 
+        public (byte[] data, string fileName, string contentType) GetEnvelopeDocument(int companyId, int documentId)
+        {
+            var data = _documentManagementRepository.GetEnvleopeDocument(companyId, documentId, d => new
+            {
+                d.SignedDoc.Data,
+                d.SignedDoc.Name,
+                d.SignedDoc.ContentType
+            });
+
+            return (data.Data, data.Name, data.ContentType);
+        }
+
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
         {
             return _documentManagementRepository.GetEnvleopeDocuments(companyId, envelopeId, d => new
             {
+                Id = d.SignedDoc.Id,
                 Category = d.SignedDoc.Category,
                 Name = d.SignedDoc.Name,
                 Prefix = d.SignedDoc.Prefix,
@@ -1416,6 +1429,7 @@ namespace EM.BusinessLogic.Services
             })
                 .Select(d => new EnvelopeDocumentDTO()
                 {
+                    Id = d.Id,
                     Category = d.Category,
                     DocumentCode = $"{d.Prefix}{d.DocNumber:00000000}",
                     Name = d.Name
@@ -1424,7 +1438,7 @@ namespace EM.BusinessLogic.Services
 
         public List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId)
         {
-            return _documentManagementRepository.GetEnvelopeRecipients(companyId, envelopeId, (r,eqhCode, events) => new
+            return _documentManagementRepository.GetEnvelopeRecipients(companyId, envelopeId, (r, eqhCode, events) => new
             {
                 Email = r.Email,
                 RecipientIndex = r.RecipientIndex,
