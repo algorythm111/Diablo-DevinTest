@@ -32,6 +32,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void DeleteLinks(List<int> ids, bool removeAll, int companyId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
+        List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(int companyId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);

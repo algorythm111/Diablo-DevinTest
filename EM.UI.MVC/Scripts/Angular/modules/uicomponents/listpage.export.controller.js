@@ -52,8 +52,8 @@
                 promises.push(vm.datasourcepromise);
             } else {
                 var dataPager = vm.dataPager();
-                var pageSize = getPageSize(vm.totalRecords);
-                var lastPage = Math.ceil(vm.totalRecords / pageSize) || 1;
+                var pageSize = getPageSize(vm.totalUnfilteredRecords);
+                var lastPage = Math.ceil(vm.totalUnfilteredRecords / pageSize) || 1;
                 var loadAll = false;
 
                 // grant list does not support classic pagination
@@ -81,6 +81,11 @@
                             result.data : [];
                     return memo.concat(r);
                 }, []);
+
+                // transform data if needed
+                if (angular.isDefined(vm.transformer)) {
+                    data = vm.transformer()(data);
+                }
 
                 // build data rows
                 var exportData = _.map(data, function (x) {

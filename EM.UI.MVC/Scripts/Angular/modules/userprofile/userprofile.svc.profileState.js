@@ -56,6 +56,9 @@
         me.enableAuditUI = false;
         me.showPIU = false;
         me.foreignExchangeRateEnabled = false;
+        me.esppTradeRestrictionsEnabled = false;
+        me.preClearanceEnabled = false;
+
 
         me.clear = function() {
             me.userName = "";
@@ -106,8 +109,10 @@
             me.brokerPartner = null;
             me.enableAuditUI = false;
             me.showPIU = false;
+            me.preClearanceEnabled = false;
             me.enableStatisticalVolatality = false;
             me.foreignExchangeRateEnabled = false;
+            me.esppTradeRestrictionsEnabled = false;
         }
 
         me.reload = function (forceReload) {
@@ -191,8 +196,10 @@
                     me.certentSupport = result.certentSupport;
                     me.enableAuditUI = result.enableAuditUI;
                     me.showPIU = result.showPIU;
+                    me.preClearanceEnabled = result.preClearanceEnabled;
                     me.enableStatisticalVolatality = result.enableStatisticalVolatality;
                     me.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
+                    me.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -257,8 +264,10 @@
             me.certentSupport = me.storage["certentSupport"];
             me.enableAuditUI = me.storage["enableAuditUI"];
             me.showPIU = me.storage["showPIU"];
+            me.preClearanceEnabled = me.storage["preClearanceEnabled"];
             me.enableStatisticalVolatality = me.storage["enableStatisticalVolatality"];
             me.foreignExchangeRateEnabled = me.storage["foreignExchangeRateEnabled"];
+            me.esppTradeRestrictionsEnabled = me.storage["esppTradeRestrictionsEnabled"];
         }
 
         function saveToCache() {
@@ -315,8 +324,10 @@
             me.storage["certentSupport"] = me.certentSupport;
             me.storage["enableAuditUI"] = me.enableAuditUI;
             me.storage["showPIU"] = me.showPIU;
+            me.storage["preClearanceEnabled"] = me.preClearanceEnabled;
             me.storage["enableStatisticalVolatality"] = me.enableStatisticalVolatality;
             me.storage["foreignExchangeRateEnabled"] = me.foreignExchangeRateEnabled;
+            me.storage["esppTradeRestrictionsEnabled"] = me.esppTradeRestrictionsEnabled;
         }
 
     }

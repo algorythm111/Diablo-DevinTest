@@ -27,5 +27,6 @@ namespace EM.DTO.Companies
         public int? ContactInfoId { get; set; }
         public int CompanyId { get; set; }
         public string AuthType { get; set; }
+        public bool IsLinkedToPackageEnvelope { get; set; }
     }
 }

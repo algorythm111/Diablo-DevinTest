@@ -208,6 +208,7 @@
     <Compile Include="ESPP\ESPPPurchasePeriodShallowDTO.cs" />
     <Compile Include="ESPP\ESPPPurchaseShallowDTO.cs" />
     <Compile Include="ESPP\ESPPPurchaseDTO.cs" />
+    <Compile Include="ESPP\ESPPSaleRestrictionDTO.cs" />
     <Compile Include="ESPP\ESPPSimplePlanDTO.cs" />
     <Compile Include="ESPP\ESPPTransactionsMoneyAmountDTO.cs" />
     <Compile Include="ESPP\ESPPVolatilityRateDTO.cs" />

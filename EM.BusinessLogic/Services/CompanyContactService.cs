@@ -216,9 +216,9 @@ namespace EM.Services.Services
             };
         }
 
-        public void DeleteContact(int companyId, int companyContactId)
+        public ISaveResult DeleteContact(int companyId, int companyContactId)
         {
-            _companyContactRepository.DeleteContact(companyId, companyContactId);
+            return _companyContactRepository.DeleteContact(companyId, companyContactId);
         }
 
         public CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact companyContact)
@@ -250,7 +250,8 @@ namespace EM.Services.Services
                 LastName = equityHolder.LastName,
                 Phone = _equityHolderRepository.GetEquityHolderCell((int)companyContact.EquityHolderId, DateTime.Now),
                 LastModifiedDate = companyContact.LastModifiedDate,
-                AuthType = _docAuthTypes.Value[companyContact.AuthType]
+                AuthType = _docAuthTypes.Value[companyContact.AuthType],
+                IsLinkedToPackageEnvelope = companyContact.IsLinkedToPackageEnvelope
             };
         }
 
@@ -271,7 +272,8 @@ namespace EM.Services.Services
                 LastName = contactInfo.LastName,
                 Phone = contactInfo.CellPhone,
                 LastModifiedDate = companyContact.LastModifiedDate,
-                AuthType = _docAuthTypes.Value[companyContact.AuthType]
+                AuthType = _docAuthTypes.Value[companyContact.AuthType],
+                IsLinkedToPackageEnvelope = companyContact.IsLinkedToPackageEnvelope
             };
         }
 

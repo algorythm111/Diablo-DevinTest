@@ -11,7 +11,6 @@
         var userProfile = $localStorage["userProfileLocal"] || {};
         var configCompanyName = userProfile.configCompanyName;
         me.isBaml = /BAML/i.test(configCompanyName);
-        me.isBamlAndCompanyNameNotABCESPP = me.isBaml && userProfile.companyId !== 664646;
 
         me.run = function () {
             me.reportService.runHandsFree();

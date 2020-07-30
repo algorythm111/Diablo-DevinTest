@@ -2216,7 +2216,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/previewpurchases")]
         [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
-        public HttpResponseMessage PreviewPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, DateTime? settlementDate, int pageSize, int pageNum, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage PreviewPurchases(
+            int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice
+            , int isTrial, DateTime? settlementDate, DateTime? availableForSaleDate
+            , int pageSize, int pageNum, [FromUri]string filters = "", [FromUri]string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -2225,7 +2228,7 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.PreviewPurchase(SessionVars.CompanyID, planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, SessionVars.UserID, isTrial, settlementDate, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppOfferingPeriodsRepository.PreviewPurchase(SessionVars.CompanyID, planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, SessionVars.UserID, isTrial, settlementDate, availableForSaleDate, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = tuple.Item1;
             var purchase = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchase);

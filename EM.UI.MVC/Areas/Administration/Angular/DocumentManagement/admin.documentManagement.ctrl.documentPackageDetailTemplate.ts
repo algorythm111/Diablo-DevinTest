@@ -75,7 +75,7 @@
                 addGrantPackageCodeModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addLinks: () => void,
-                returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
+                returnPlaceHolderSigner: (fName: string, packageLinkType: admin.documentManagement.recipients.RecipientDynamicType) => admin.documentManagement.recipients.ISigner,
                 onHasSignersChanged: () => void,
                 onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
@@ -362,6 +362,10 @@
                     }
                 }
 
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
+                    this.vm.hasSigners = true;
+                }
+
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
@@ -460,11 +464,11 @@
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Grants;
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
 
                         //set signer defaults
-                        this.vm.newSigner = this.returnPlaceHolderSigner();
-                        this.vm.package.recipients.unshift(this.vm.newSigner);
+                        this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants);
+                        this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                         //set default titles
                         this.vm.documentLinkingCardTitle = "GRANTS";
@@ -1024,22 +1028,22 @@
                 });
             }
 
-            private returnPlaceHolderSigner() {
+            private returnPlaceHolderSigner(fName: string, recipientLinkType: admin.documentManagement.recipients.RecipientDynamicType) {
                 return this.vm.newSigner = {
-                    firstName: "GRANT PARTICIPANT SIGNER",
+                    firstName: fName,
                     lastName: "",
                     role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                    signOrder: null,
+                    signOrder: 1,
                     isPlaceHolderSigner: true,
                     isDistributionGroupSigner: false,
                     isParticipantContact: false,
                     authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
                     phone: null,
                     email: null,
-                    type: null,
+                    type: admin.documentManagement.recipients.SignerSource.Dynamic,
                     entityId: null,
-                    dynamicType: null,
-                    links: null,
+                    dynamicType: recipientLinkType,
+                    links: [],
                     recipientIndex: 0
                 };
             }
