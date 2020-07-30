@@ -1420,6 +1420,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Subsidiary = "the sub",
                     TerminationDate = DateTime.Now.AddDays(10),
                     EnvelopeSequenceNumber = 15,
+                    EnvelopeId = 98,
+                    LinkType = RecipientLinkType.StockOption,
                 }, EquityHolderStatus.Terminated, EquityHolderRelationship.Employee);
                 yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedEquityHolderDtoQuery()
                 {
@@ -1441,6 +1443,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Subsidiary = "the sub",
                     TerminationDate = DateTime.Now.AddDays(10),
                     EnvelopeSequenceNumber = null,
+                    EnvelopeId = 98,
+                    LinkType = RecipientLinkType.RsAward,
                 }, EquityHolderStatus.Terminated, EquityHolderRelationship.Employee);
 
                 object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedEquityHolderDtoQuery linkedEquityHolderDtoQuery,
@@ -1469,7 +1473,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 StatusDate = linkedEquityHolderDtoQuery.StatusDate,
                                 Subsidiary = linkedEquityHolderDtoQuery.Subsidiary,
                                 TerminationDate = linkedEquityHolderDtoQuery.TerminationDate,
-                                EnvelopeCode =linkedEquityHolderDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{linkedEquityHolderDtoQuery.EnvelopeSequenceNumber}" : null
+                                EnvelopeCode =linkedEquityHolderDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{linkedEquityHolderDtoQuery.EnvelopeSequenceNumber}" : null,
+                                EnvelopeId = linkedEquityHolderDtoQuery.EnvelopeId,
+                                LinkType = linkedEquityHolderDtoQuery.LinkType.ToString()
                             }
                         }
                     };
@@ -1533,6 +1539,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "the plan name",
                         GrantStatus = GrantStatus.Active,
                         EnvelopeSequenceNumber = 15,
+                        EnvelopeId = 98,
+                        LinkType = RecipientLinkType.StockOption,
                     }, at);
                 }
 
@@ -1554,6 +1562,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "the plan name",
                         GrantStatus = gs,
                         EnvelopeSequenceNumber = 15,
+                        EnvelopeId = 98,
+                        LinkType = RecipientLinkType.RsAward,
                     }, AwardType.ISO);
                 }
 
@@ -1573,6 +1583,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanName = "the plan name",
                     GrantStatus = GrantStatus.Active,
                     EnvelopeSequenceNumber = null,
+                    EnvelopeId = 98,
+                    LinkType = RecipientLinkType.StockOption,
                 }, AwardType.ISO);
 
                 object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedAwardDtoQuery linkedAwardDtoQuery, AwardType awardType)
@@ -1597,7 +1609,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 PlanName = linkedAwardDtoQuery.PlanName,
                                 EntityId = linkedAwardDtoQuery.GrantId,
                                 GrantStatus = linkedAwardDtoQuery.GrantStatus.ToString(),
-                                EnvelopeCode =linkedAwardDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{linkedAwardDtoQuery.EnvelopeSequenceNumber}" : null
+                                EnvelopeCode =linkedAwardDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{linkedAwardDtoQuery.EnvelopeSequenceNumber}" : null,
+                                EnvelopeId = linkedAwardDtoQuery.EnvelopeId,
+                                LinkType  =linkedAwardDtoQuery.LinkType.ToString()
                             }
                         }
                     };
@@ -2054,7 +2068,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantStatus = GrantStatus.Active,
                         EnvelopeSequenceNumber = 15,
                         PlanId = 20,
-                        PlanSequenceNumber = 35
+                        PlanSequenceNumber = 35,
+                        EnvelopeId = 98,
+                        GrantPackageCode = "gpc code",
+                        LinkType = RecipientLinkType.StockOption
                     }, at);
                 }
 
@@ -2076,7 +2093,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantStatus = gs,
                         EnvelopeSequenceNumber = null,
                         PlanId = 20,
-                        PlanSequenceNumber = 35
+                        PlanSequenceNumber = 35,
+                        EnvelopeId = 98,
+                        GrantPackageCode = "gpc code",
+                        LinkType = RecipientLinkType.RsAward
                     }, AwardType.ISO);
                 }
 
@@ -2096,7 +2116,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     GrantStatus = GrantStatus.Active,
                     EnvelopeSequenceNumber = null,
                     PlanId = 20,
-                    PlanSequenceNumber = null
+                    PlanSequenceNumber = null,
+                    EnvelopeId = 98,
+                    GrantPackageCode = "gpc code",
+                    LinkType = RecipientLinkType.StockOption
                 }, AwardType.ISO);
 
                 object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedPlanDtoQuery LinkedPlanDtoQuery, AwardType awardType)
@@ -2121,7 +2144,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 EntityId = LinkedPlanDtoQuery.GrantId,
                                 GrantStatus = LinkedPlanDtoQuery.GrantStatus.ToString(),
                                 EnvelopeCode =LinkedPlanDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedPlanDtoQuery.EnvelopeSequenceNumber}": null,
-                                SequenceNumber = LinkedPlanDtoQuery.PlanSequenceNumber
+                                SequenceNumber = LinkedPlanDtoQuery.PlanSequenceNumber,
+                                EnvelopeId = LinkedPlanDtoQuery.EnvelopeId,
+                                GrantPackageCode = LinkedPlanDtoQuery.GrantPackageCode,
+                                LinkType = LinkedPlanDtoQuery.LinkType.ToString()
                             }
                         }
                     };
@@ -2362,6 +2388,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "the plan name",
                         GrantStatus = GrantStatus.Active,
                         EnvelopeSequenceNumber = 15,
+                        EnvelopeId = 98,
+                        LinkType = RecipientLinkType.StockOption,
                     }, at);
                 }
 
@@ -2383,6 +2411,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "the plan name",
                         GrantStatus = gs,
                         EnvelopeSequenceNumber = 15,
+                        EnvelopeId = 98,
+                        LinkType = RecipientLinkType.RsAward,
                     }, AwardType.ISO);
                 }
 
@@ -2402,6 +2432,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanName = "the plan name",
                     GrantStatus = GrantStatus.Active,
                     EnvelopeSequenceNumber = null,
+                    EnvelopeId = 98,
+                    LinkType = RecipientLinkType.StockOption,
                 }, AwardType.ISO);
 
                 object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedGrantPackageCodeDtoQuery LinkedGrantPackageCodeDtoQuery, AwardType awardType)
@@ -2426,7 +2458,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 PlanName = LinkedGrantPackageCodeDtoQuery.PlanName,
                                 EntityId = LinkedGrantPackageCodeDtoQuery.GrantId,
                                 GrantStatus = LinkedGrantPackageCodeDtoQuery.GrantStatus.ToString(),
-                                EnvelopeCode =LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber}" : null
+                                EnvelopeCode =LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber}" : null,
+                                EnvelopeId = LinkedGrantPackageCodeDtoQuery.EnvelopeId,
+                                LinkType  =LinkedGrantPackageCodeDtoQuery.LinkType.ToString()
                             }
                         }
                     };

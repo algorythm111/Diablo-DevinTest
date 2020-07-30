@@ -725,7 +725,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 345678
+                        SequenceNumber = 345678,
+                        Id = 086543
                     } : null,
                     PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
@@ -733,7 +734,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientIndex = 8,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.EquityHolder,
-                        SignOrder = 7
+                        SignOrder = 7,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
@@ -793,7 +800,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     StatusDate = expectedStatusDateTIme,
                     Subsidiary = data.EquityHolder.Subsidiary,
                     TerminationDate = data.EquityHolder.TerminationDate,
-                    EnvelopeSequenceNumber = data.PackageEnvelope?.SequenceNumber
+                    EnvelopeSequenceNumber = data.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = data.PackageEnvelope?.Id,
+                    LinkType = data.PackageRecipientLink.LinkType
                 };
                 selector.Compile()(data).Should().BeEquivalentTo(expected);
             }
@@ -1255,7 +1264,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 876543
+                        SequenceNumber = 876543,
+                        Id = 765
                     } : null,
                     PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
@@ -1264,6 +1274,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
@@ -1281,7 +1297,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
-                        PackageRecipientLinkId = 654
+                        PackageRecipientLinkId = 654,
                     },
                     CompanyContactQuery = defaultAuth.HasValue ? new CompanyContactQuery() { RecipientAuth = defaultAuth.Value } : null,
                     EquityHolder = new EquityHolderQuery()
@@ -1300,7 +1316,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         MiddleName = "the middleName",
                         RelationshipToCompany = "the relationship",
                         Subsidiary = "the sub",
-                        TerminationDate = now.AddYears(1)
+                        TerminationDate = now.AddYears(1),
                     },
                     GrantQuery = new GrantQuery()
                     {
@@ -1311,6 +1327,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 7410963,
+                        PlanId = 123
                     }
                 };
                 var rsData = new LinkedAwardRecipientEnvelopeQuery()
@@ -1319,7 +1337,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 876543
+                        SequenceNumber = 876543,
+                        Id = 852,
                     } : null,
                     PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
@@ -1328,6 +1347,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.RsAward,
+                        Status = RecipientStatus.Viewed,
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
@@ -1345,7 +1370,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
-                        PackageRecipientLinkId = 654
+                        PackageRecipientLinkId = 654,
                     },
                     EquityHolder = new EquityHolderQuery()
                     {
@@ -1374,6 +1399,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 456789,
+                        PlanId = 8920435
                     }
                 };
 
@@ -1392,7 +1419,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     GrantPackageCode = soData.GrantQuery.GrantPackageCode,
                     PlanName = soData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
-                    EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber
+                    EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = soData.PackageEnvelope?.Id,
+                    LinkType = soData.PackageRecipientLink.LinkType,
                 };
                 var rsExpected = new DocumentManagementService.LinkedAwardDtoQuery()
                 {
@@ -1409,7 +1438,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     GrantPackageCode = rsData.GrantQuery.GrantPackageCode,
                     PlanName = rsData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
-                    EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber
+                    EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = rsData.PackageEnvelope?.Id,
+                    LinkType = rsData.PackageRecipientLink.LinkType,
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
@@ -4537,6 +4568,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
+                        Id = 567,
+                        SequenceNumber = 0987
                     } : null,
                     PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
@@ -4545,6 +4578,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
@@ -4592,6 +4631,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 982043894,
+                        PlanId = 829438473
                     },
                     PlanQuery = new PlanQuery()
                     {
@@ -4599,7 +4640,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 46,
                         PlanName = "the plan name",
                         SecurityName = "the security name",
-                        SequenceNumber = 908
+                        SequenceNumber = 908,
                     }
                 };
                 var rsData = new LinkedPlanRecipientEnvelopeQuery()
@@ -4608,7 +4649,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 345
+                        SequenceNumber = 345,
+                        Id = 456
                     } : null,
                     PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
@@ -4617,6 +4659,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.RsAward,
+                        Status = RecipientStatus.Viewed
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
@@ -4664,6 +4712,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 6678,
+                        PlanId = 789
                     },
                     PlanQuery = new PlanQuery()
                     {
@@ -4732,7 +4782,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanId = soData.PlanQuery.Id,
                     PlanSequenceNumber = soData.PlanQuery.SequenceNumber,
                     EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
-                    GrantPackageCode = soData.GrantQuery.GrantPackageCode
+                    GrantPackageCode = soData.GrantQuery.GrantPackageCode,
+                    EnvelopeId = soData.PackageEnvelope?.Id,
+                    LinkType = soData.PackageRecipientLink.LinkType
                 };
                 var rsExpected = new DocumentManagementService.LinkedPlanDtoQuery()
                 {
@@ -4751,7 +4803,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanId = rsData.PlanQuery.Id,
                     PlanSequenceNumber = rsData.PlanQuery.SequenceNumber,
                     EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber,
-                    GrantPackageCode = rsData.GrantQuery.GrantPackageCode
+                    GrantPackageCode = rsData.GrantQuery.GrantPackageCode,
+                    EnvelopeId = rsData.PackageEnvelope?.Id,
+                    LinkType = rsData.PackageRecipientLink.LinkType
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
@@ -6535,7 +6589,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 1234
+                        SequenceNumber = 1234,
+                        Id = 12678
                     } : null,
                     PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
@@ -6544,6 +6599,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
@@ -6561,7 +6622,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
-                        PackageRecipientLinkId = 654
+                        PackageRecipientLinkId = 654,
                     },
                     CompanyContactQuery = defaultAuth.HasValue ? new CompanyContactQuery() { RecipientAuth = defaultAuth.Value } : null,
                     EquityHolder = new EquityHolderQuery()
@@ -6592,7 +6653,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
                         GrantPackageCodeId = 0989,
-                        PlanId = 12354
+                        PlanId = 12354,
                     }
                 };
                 var rsData = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
@@ -6602,6 +6663,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                         SequenceNumber = 1234,
+                        Id = 098890
                     } : null,
                     PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
@@ -6610,6 +6672,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.RsAward,
+                        Status = RecipientStatus.Viewed
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
@@ -6658,7 +6726,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
                         GrantPackageCodeId = 0989,
-                        PlanId = 12354
+                        PlanId = 12354,
                     }
                 };
 
@@ -6678,6 +6746,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanName = soData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
                     EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = soData.PackageEnvelope?.Id,
+                    LinkType = soData.PackageRecipientLink.LinkType,
                 };
                 var rsExpected = new DocumentManagementService.LinkedGrantPackageCodeDtoQuery()
                 {
@@ -6694,7 +6764,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     GrantPackageCode = rsData.GrantQuery.GrantPackageCode,
                     PlanName = rsData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
-                    EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = rsData.PackageEnvelope?.Id,
+                    LinkType = rsData.PackageRecipientLink.LinkType,
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
