@@ -107,6 +107,7 @@
         linkType: string;
         linkTypeDetail: IEnumDetail<recipients.RecipientLinkType>;
         releaseDate: string | Date;
+        linkToCode: string;
     }
 
     export interface IEnvelopeDocumentDto {

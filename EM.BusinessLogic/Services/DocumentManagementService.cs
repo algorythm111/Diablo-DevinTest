@@ -1380,7 +1380,7 @@ namespace EM.BusinessLogic.Services
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
         {
             var data = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                (p, e, events, recipients) => new
+                (p, e, events, recipients, linkToCode, _) => new
                 {
                     PackageId = p.Id,
                     EntityId = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).EntityId,
@@ -1390,6 +1390,7 @@ namespace EM.BusinessLogic.Services
                     CreatedDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Created).Max(e => e.TimeStamp),
                     LinkType = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).RecipientLinkType,
                     ReleaseDate = events.Where(e => e.EnvelopeEventType == EnvelopeEventType.Released).Max(e => (DateTimeOffset?)e.TimeStamp),
+                    LinkToCode = linkToCode,
                 });
 
             return new EnvelopeDetailDTO()
@@ -1401,7 +1402,8 @@ namespace EM.BusinessLogic.Services
                 StatusDate = data.StatusDate,
                 CreatedDate = data.CreatedDate,
                 LinkType = data.LinkType.ToString(),
-                ReleaseDate = data.ReleaseDate
+                ReleaseDate = data.ReleaseDate,
+                LinkToCode = data.LinkToCode
             };
         }
 
