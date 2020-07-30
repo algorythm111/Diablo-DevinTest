@@ -480,6 +480,11 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
         }
 
+        /// <summary>
+        /// Get details for a given envelope
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/details")]
         [ResponseType(typeof(MetaData<EnvelopeDetailDTO>))]
@@ -489,6 +494,11 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(envelopeDetailDTO);
         }
 
+        /// <summary>
+        /// Get document information for a given envelope
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/documents")]
         [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
@@ -498,6 +508,11 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(data);
         }
 
+        /// <summary>
+        /// Get content of given envelope document. Specifically gets the signing document (post merge tags)
+        /// </summary>
+        /// <param name="documentId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("envelopes/documents/{documentId:int}/file")]
         public HttpResponseMessage GetEnvelopeDocument(int documentId)
@@ -523,6 +538,11 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Get recipients for the provided envelope.
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/recipients")]
         [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
@@ -532,6 +552,11 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(data);
         }
 
+        /// <summary>
+        /// Get events for the provided envelope
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/events")]
         [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
