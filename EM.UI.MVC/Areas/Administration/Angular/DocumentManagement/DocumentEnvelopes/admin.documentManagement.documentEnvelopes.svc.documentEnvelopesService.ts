@@ -105,7 +105,7 @@
                 return this.gateway.releaseGrantPackageCodeEnvelopes(packageId, grants);
             }
 
-            showDocument(documentId: number): angular.IHttpPromise<number[]> {
+            showDocument(documentId: number): angular.IHttpPromise<any> {
                 return this.gateway.showDocument(documentId);
             }
         }

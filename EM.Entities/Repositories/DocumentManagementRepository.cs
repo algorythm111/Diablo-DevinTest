@@ -1650,7 +1650,7 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        public T GetEnvleopeDocument<T>(int companyId, int documentId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        public T GetEnvelopeDocument<T>(int companyId, int documentId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             return this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
@@ -1662,12 +1662,13 @@ namespace EM.Entities.Repositories
                 .Single();
         }
 
-        public List<T> GetEnvleopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        public List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             return this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
+                .OrderBy(e => e.DOCUMENTINDEX)
                 .Select(this.GetPackageEnvelopeDocumentSelector())
                 .AsExpandable()
                 .Select(selector)

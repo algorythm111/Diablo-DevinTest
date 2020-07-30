@@ -1407,7 +1407,7 @@ namespace EM.BusinessLogic.Services
 
         public (byte[] data, string fileName, string contentType) GetEnvelopeDocument(int companyId, int documentId)
         {
-            var data = _documentManagementRepository.GetEnvleopeDocument(companyId, documentId, d => new
+            var data = _documentManagementRepository.GetEnvelopeDocument(companyId, documentId, d => new
             {
                 d.SignedDoc.Data,
                 d.SignedDoc.Name,
@@ -1419,7 +1419,7 @@ namespace EM.BusinessLogic.Services
 
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
         {
-            return _documentManagementRepository.GetEnvleopeDocuments(companyId, envelopeId, d => new
+            return _documentManagementRepository.GetEnvelopeDocuments(companyId, envelopeId, d => new
             {
                 Id = d.SignedDoc.Id,
                 Category = d.SignedDoc.Category,

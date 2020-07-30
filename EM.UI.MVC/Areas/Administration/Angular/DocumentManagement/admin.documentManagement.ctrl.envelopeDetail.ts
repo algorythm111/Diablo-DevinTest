@@ -149,7 +149,8 @@
                                 cellTemplate: "<div class='text-center actions-column'>" +
                                     "<i class='fa fa-download fa-2x' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
                                     "<i class='fa fa-eye fa-2x' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
-                                    "</div>"
+                                    "</div>",
+                                filteringDisabled: true
                             }
                         ],
                         datasourcepromise: docPromise,
@@ -158,8 +159,13 @@
                             download: e => documentEnvelopeService.showDocument(e.id).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
                             quickView: e => documentEnvelopeService.showDocument(e.id).then(d => {
                                 let file = new Blob([d.data], { type: "application/pdf" });
-                                let url = URL.createObjectURL(file);
-                                $window.open(url, "__blank")
+                                if ($window.navigator && $window.navigator.msSaveOrOpenBlob) {
+                                    $window.navigator.msSaveOrOpenBlob(file);
+                                }
+                                else {
+                                    var url = URL.createObjectURL(file);
+                                    $window.open(url, "__blank")
+                                }
                             }),
                         }
                     },
@@ -179,7 +185,7 @@
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("displayName").name, displayName: "NAME", type: "string" },
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("equityHolderCode").name, displayName: "PARTICIPANT ID", type: "string" },
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("email").name, displayName: "EMAIL", type: "string" },
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("signerRoleDetail").chain("description").name, displayName: "ROLE", type: "string" },
+                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("signerRoleDetail").chain("description").name, displayName: "ROLE", type: "string", filter: { type: "select" } },
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDetail").chain("description").name, displayName: "STATUS", type: "string", filter: { type: "select" } },
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDate").name, displayName: "STATUS DATE", type: "date", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         ],

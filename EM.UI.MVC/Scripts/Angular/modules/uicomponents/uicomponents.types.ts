@@ -62,6 +62,7 @@
         enableCellEdit?: boolean;
         enableColumnMenu?: boolean;
         cellTemplate?: string;
+        filteringDisabled?: boolean;
     }
 
     export interface IListPageServerFilter {
