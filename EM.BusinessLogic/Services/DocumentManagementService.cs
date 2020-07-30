@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using ComponentSpace.SAML2.Metadata;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -860,16 +861,13 @@ namespace EM.BusinessLogic.Services
 
         public List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId)
         {
-            return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId, ee => new
-            {
-                EnvelopeEvent = ee
-            })
+            return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId, ee => ee)
                 .Select(ee => new EnvelopeEventDTO()
                 {
-                    EventType = ee.EnvelopeEvent.EnvelopeEventType.ToString(),
-                    Message = ee.EnvelopeEvent.Message,
-                    TimeStamp = ee.EnvelopeEvent.TimeStamp,
-                    PerformedBy = ee.EnvelopeEvent.PerformedBy,
+                    EventType = ee.EnvelopeEventType.ToString(),
+                    Message = ee.Message,
+                    TimeStamp = ee.TimeStamp,
+                    PerformedBy = ee.PerformedBy,
                 })
                 .ToList();
         }
@@ -1380,7 +1378,7 @@ namespace EM.BusinessLogic.Services
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
         {
             var data = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                (p, e, events, recipients, linkToCode, _) => new
+                (p, e, events, recipients, linkToCode, _) => new EnvelopeDetailDtoQuery()
                 {
                     PackageId = p.Id,
                     EntityId = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).EntityId,
@@ -3227,6 +3225,19 @@ namespace EM.BusinessLogic.Services
             public int AwardId { get; internal set; }
             public string AwardType { get; internal set; }
             public RecipientLinkType LinkType { get; internal set; }
+        }
+
+        internal class EnvelopeDetailDtoQuery
+        {
+            public int PackageId { get; set; }
+            public int EntityId { get; set; }
+            public int SequenceNumber { get; set; }
+            public EnvelopeStatus EnvelopeStatus { get; set; }
+            public DateTimeOffset StatusDate { get; set; }
+            public DateTimeOffset CreatedDate { get; set; }
+            public RecipientLinkType LinkType { get; set; }
+            public DateTimeOffset? ReleaseDate { get; set; }
+            public string LinkToCode { get; set; }
         }
     }
 }

@@ -17,6 +17,7 @@ using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Helpers;
 using EM.Tests.Helpers;
 using EM.Utilities;
@@ -8248,6 +8249,97 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         ee.EventType == EnvelopeEventType.Released &&
                         ee.IsValid == true),
                     userId, roleId);
+            }
+        }
+
+        public class GetEnvelopeDetails
+        {
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_SelectData()
+            {
+                // Arrange
+                int companyId = 203;
+                int envelopeId = 76;
+                var createdDate = DateTimeOffset.Now.AddDays(-2);
+                var releasedDate = DateTimeOffset.Now.AddDays(-1);
+                var statusDate = DateTimeOffset.Now.AddDays(1);
+                int entityId = 234567;
+                RecipientLinkType recipientLinkType = RecipientLinkType.RsAward;
+                var packageData = new DocumentPackageQuery()
+                {
+                    Id = 8790,
+                };
+                var envelopeData = new PackageEnvelopeQuery()
+                {
+                    EnvelopeStatus = EnvelopeStatus.WaitingForOthers,
+                    SequenceNumber = 951
+                };
+                var events = new List<PackageEnvelopeEventQuery>()
+                {
+                    new PackageEnvelopeEventQuery()
+                    {
+                        EnvelopeEventType = EnvelopeEventType.Created,
+                        Message = "bleh",
+                        PerformedBy = "you know who",
+                        TimeStamp = createdDate,
+                    },
+                    new PackageEnvelopeEventQuery()
+                    {
+                        EnvelopeEventType = EnvelopeEventType.Released,
+                        Message = null,
+                        PerformedBy = null,
+                        TimeStamp = releasedDate
+                    },
+                    new PackageEnvelopeEventQuery()
+                    {
+                        EnvelopeEventType = EnvelopeEventType.RecipientSigned,
+                        Message = null,
+                        PerformedBy = null,
+                         TimeStamp = statusDate
+                    }
+                }.AsQueryable();
+                var recipients = new List<PackageEnvelopeRecipientQuery>()
+                {
+                    new PackageEnvelopeRecipientQuery()
+                    {
+                        RecipientType = RecipientType.CompanyContact,
+                        EntityId = 987
+                    },
+                    new PackageEnvelopeRecipientQuery()
+                    {
+                        RecipientType = RecipientType.Dynamic,
+                        EntityId = entityId,
+                        RecipientLinkType  = recipientLinkType,
+                    }
+                }.AsQueryable();
+                string code = "some code";
+
+                Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, DocumentManagementService.EnvelopeDetailDtoQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                    Arg.Do<Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, DocumentManagementService.EnvelopeDetailDtoQuery>>>(e => selector = e))
+                    .Returns(ci => selector.Compile()(packageData, envelopeData, events, recipients, code, -1));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                EnvelopeDetailDTO result = uut.GetEnvelopeDetail(companyId, envelopeId);
+
+                // Assert
+                result.Should()
+                    .BeEquivalentTo(new EnvelopeDetailDTO()
+                    {
+                        CreatedDate = createdDate,
+                        EntityId = entityId,
+                        EnvelopeCode = $"ENV-{envelopeData.SequenceNumber}",
+                        EnvelopeStatus = envelopeData.EnvelopeStatus.ToString(),
+                        LinkToCode = code,
+                        LinkType = recipientLinkType.ToString(),
+                        PackageId = packageData.Id,
+                        ReleaseDate = releasedDate,
+                        StatusDate = statusDate
+                    });
             }
         }
 
