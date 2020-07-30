@@ -149,6 +149,7 @@
         public bool HDAvailable { get; set; }
         public bool HDEstimatedGain { get; set; }
         public bool HDEstimatedProceed { get; set; }
+        public bool HDAvailableSaleDate { get; set; }
 
         // Profit Interest
         public bool PIGrantAgreementAction { get; set; }
