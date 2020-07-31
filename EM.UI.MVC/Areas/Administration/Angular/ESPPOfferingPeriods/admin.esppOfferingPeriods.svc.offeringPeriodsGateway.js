@@ -405,12 +405,12 @@
             return resource.set(eIds).$promise;
         }
 
-        me.PreviewPurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice,isTrial, settlementDate, pageSize, pageNum) {
+        me.PreviewPurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate, availableForSaleDate, pageSize, pageNum) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/previewpurchases',
                     {
                         planId: planId, offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, purchaseDate: purchaseDate,
-                        purchasePrice: purchasePrice, isTrial: isTrial, settlementDate: settlementDate, pageSize: pageSize, pageNum: pageNum
+                        purchasePrice: purchasePrice, isTrial: isTrial, settlementDate: settlementDate, availableForSaleDate: availableForSaleDate, pageSize: pageSize, pageNum: pageNum
                     });
             return resource.query().$promise;
         }

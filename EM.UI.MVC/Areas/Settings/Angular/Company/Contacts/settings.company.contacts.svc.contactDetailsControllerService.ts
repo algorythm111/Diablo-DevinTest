@@ -45,7 +45,8 @@
                         participant: null,
                         phone: null,
                         title: null,
-                        authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor
+                        authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
+                        isLinkedToPackageEnvelope: false
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,
@@ -83,7 +84,8 @@
                         participant: null,
                         phone: null,
                         title: null,
-                        authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor
+                        authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
+                        isLinkedToPackageEnvelope: false
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,
@@ -150,7 +152,8 @@
                         participant: eqh,
                         phone: contactDto.phone,
                         title: jobTitles.find(jt => jt.id === contactDto.jobTitleId),
-                        authType: this.enumDetailLookup.AuthenticationLookup[contactDto.authType].enum
+                        authType: this.enumDetailLookup.AuthenticationLookup[contactDto.authType].enum,
+                        isLinkedToPackageEnvelope: contactDto.isLinkedToPackageEnvelope
                     };
 
                     return contact;
@@ -172,7 +175,8 @@
                     jobTitleId: contact.title?.id,
                     lastModifiedDate: null,
                     authType: contact.authType,
-                    authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType]
+                    authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType],
+                    isLinkedToPackageEnvelope: null
                 };
             }
         }

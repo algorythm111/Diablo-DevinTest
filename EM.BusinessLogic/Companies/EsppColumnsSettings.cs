@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Companies
 
         //Holdings
         public bool HDAcquiredDate { get; set; }
+        public bool HDAvailableSaleDate { get; set; }
         public bool HDSource { get; set; }
         public bool HDCostBasis { get; set; }
         public bool HDQuantity { get; set; }

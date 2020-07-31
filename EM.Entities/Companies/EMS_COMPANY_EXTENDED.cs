@@ -527,6 +527,10 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }
 
+
+        [StringLength(1)]
+        public string PPT_PC_HDAVAILABLESALEDATE { get; set; }
+
         [StringLength(1)]
         public string PPT_PC_HDSOURCE { get; set; }
 
@@ -867,6 +871,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_EC_HDACQUIREDDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDAVAILABLESALEDATE { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_HDSOURCE { get; set; }
