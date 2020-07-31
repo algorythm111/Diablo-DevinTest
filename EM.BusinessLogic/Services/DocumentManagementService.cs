@@ -752,7 +752,39 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
         {
-            throw new NotImplementedException();
+            return ValidateWrapper(package, userId, companyId, _exerciseAcceptanceUpdateValidator.Validate, UpdatePackage, () =>
+            {
+                var UpdatedIds = new List<decimal>();
+                var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.UpdatePackage(package, exercisePackageCodeId, userId);
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        if (doc.Id > 0)
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                    }
+                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+                    {
+                        if (r.Id > 0)
+                        {
+                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                        }
+                    }
+
+                    return UpdatedIds;
+                });
+            });
         }
 
         public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)

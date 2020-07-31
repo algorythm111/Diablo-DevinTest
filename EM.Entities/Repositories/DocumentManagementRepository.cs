@@ -285,6 +285,7 @@ namespace EM.Entities.Repositories
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                          where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
+                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
                                          select new LookupRecipientLinkQuery
                                          {
                                              Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
@@ -294,6 +295,40 @@ namespace EM.Entities.Repositories
                                          }).ToList();
 
             return grantPackageCodeLinks;
+        }
+
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(int companyId)
+        {
+            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAcceptance
+                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                                         select new LookupRecipientLinkQuery
+                                         {
+                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
+                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                             Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
+                                             Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
+                                         }).ToList();
+
+            return grantPackageCodeLinks;
+        }
+
+        public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsForExerciseAgreementPkg(int companyId)
+        {
+            var planQuerySelector = this.GetPlanQuerySelector();
+            var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
+                 .Select(p => new { prl = p, plan = p.BS__EMS_STOCK_OPTION_PLAN })
+                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAcceptance && 
+                        p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                 .AsExpandable()
+                 .Select(p => new PackageLinkRecipientQuery<PlanQuery>()
+                 {
+                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                     LinkedItemQuery = planQuerySelector.Invoke(p.plan)
+                 })
+                 .ToList();
+
+            return planLinks;
         }
 
         public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)

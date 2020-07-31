@@ -93,7 +93,7 @@
                 private $uibModal: ng.ui.bootstrap.IModalService,
                 private recipientsEnumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
                 private $window: ng.IWindowService,
-                $localStorage: any,
+                private $localStorage: any,
                 // docpackagesEnumDetailProvider is used by html
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
@@ -366,6 +366,10 @@
                     this.vm.hasSigners = true;
                 }
 
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance && this.vm.package.recipients.length > 0) {
+                    this.vm.hasSigners = true;
+                }
+
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
@@ -477,7 +481,17 @@
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
+                        this.vm.hasDocumentAttachments = true;
+                        
+                        if (this.$localStorage.userProfileLocal.exerciseAgreementType.replace(/\s/g, '') === admin.documentManagement.recipients.RecipientLinkType.GrantPackageCode) {
+                            this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
+                            this.vm.documentLinkingCardTitle = "GRANTS";
+                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associate participant in each grant.";
+                        } else {
+                            this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
+                            this.vm.documentLinkingCardTitle = "PLANS";
+                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
+                        }
 
                         this.vm.newPlaceHolderSigner = {
                             firstName: "EXERCISE PARTICIPANT SIGNER",
@@ -498,8 +512,6 @@
                         };
                         this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
-                        this.vm.documentLinkingCardTitle = "PLANS";
-                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
