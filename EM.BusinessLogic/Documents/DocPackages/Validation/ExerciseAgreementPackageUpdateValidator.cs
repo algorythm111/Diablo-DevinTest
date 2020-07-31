@@ -5,6 +5,7 @@ using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Plans.Queries;
+using EM.Utilities.Extensions;
 using FluentValidation;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,22 +19,22 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
             RuleFor(x => x.Documents).NotEmpty().Must(x => x.Any(y => y.UseMergeTags == true))
                 .WithMessage("Package must have at least one document that uses merge tags");
-            RuleFor(x => x.Recipients).NotEmpty().Must(x => x.OfType<DynamicRecipient>().Count(y => y.DynamicType == RecipientDynamicType.LinkedPlans) == 1)
-                .WithMessage($"Package must have a dynamic recipient that links to plans");
+            RuleFor(x => x.Recipients).NotEmpty().Must(x => x.OfType<DynamicRecipient>().Count(y => y.DynamicType == RecipientDynamicType.LinkedPlans || y.DynamicType == RecipientDynamicType.LinkedGrantPackageCodes) == 1)
+                .WithMessage($"Package must have a dynamic recipient that links to plan or grant package code");
             RuleFor(x => x.Name)
                 .Must((x, name) => !documentManagementRepository.GetPackageNames(x.CompanyId, x.Id.Value).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
                 .WithMessage("Package name must be unique.");
             RuleFor(x => x)
-               .Must(x => ValidateGrantPackCodes((int)x.CompanyId, x.Recipients, documentManagementRepository))
+               .Must(x => ValidateGrantPackCodes((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
                .WithMessage("Grant Package Code(s) are attached to another Exercise Agreement Package");
             RuleFor(x => x)
-               .Must(x => ValidatePlans((int)x.CompanyId, x.Recipients, documentManagementRepository))
+               .Must(x => ValidatePlans((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
                .WithMessage("Plan(s) are attached to another Exercise Agreement Package");
         }
 
-        private bool ValidateGrantPackCodes(int companyId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
+        private bool ValidateGrantPackCodes(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId);
+            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {
@@ -52,9 +53,9 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             return true;
         }
 
-        private bool ValidatePlans(int companyId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
+        private bool ValidatePlans(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<PackageLinkRecipientQuery<PlanQuery>> linkedPlans = repo.GetLinkedPlanDetailsForExerciseAgreementPkg(companyId);
+            List<PackageLinkRecipientQuery<PlanQuery>> linkedPlans = repo.GetLinkedPlanDetailsForExerciseAgreementPkg(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {

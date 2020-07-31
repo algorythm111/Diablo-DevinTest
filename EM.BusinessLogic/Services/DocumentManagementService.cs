@@ -218,7 +218,10 @@ namespace EM.BusinessLogic.Services
             {
                 foreach (var link in recipient.Links)
                 {
-                    link.AddNew(this, recipient.Id.Value, userId);
+                    if (link.Id == null)
+                    {
+                        link.AddNew(this, recipient.Id.Value, userId);
+                    }
                 }
             }
             return recipientId;

@@ -482,15 +482,18 @@
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
                         this.vm.hasDocumentAttachments = true;
+                        let dynamicType = null;
                         
                         if (this.$localStorage.userProfileLocal.exerciseAgreementType.replace(/\s/g, '') === admin.documentManagement.recipients.RecipientLinkType.GrantPackageCode) {
                             this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
                             this.vm.documentLinkingCardTitle = "GRANTS";
                             this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associate participant in each grant.";
+                            dynamicType = recipients.RecipientDynamicType.LinkedGrantPackageCodes;
                         } else {
                             this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
                             this.vm.documentLinkingCardTitle = "PLANS";
                             this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
+                            dynamicType = recipients.RecipientDynamicType.LinkedPlans;
                         }
 
                         this.vm.newPlaceHolderSigner = {
@@ -506,7 +509,7 @@
                             email: null,
                             type: recipients.SignerSource.Dynamic,
                             entityId: null,
-                            dynamicType: recipients.RecipientDynamicType.LinkedPlans,
+                            dynamicType: dynamicType,
                             links: [],
                             recipientIndex: 0
                         };
