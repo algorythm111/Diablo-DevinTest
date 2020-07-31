@@ -67,7 +67,7 @@
                 saveChanges: () => void,
                 adjustOrdinalsBeforeSave: () => void,
                 cancelChanges: () => void,
-                saveAndExit: () => void,
+                saveAndExit: (isExit: boolean) => void,
                 addSignerModal: () => void,
                 addEquityHolderDocumentLinkModal: () => void,
                 addGrantLinkModal: () => void,
@@ -201,12 +201,12 @@
                     actionList: [
                         {
                             displayName: "SAVE",
-                            action: this.saveChanges.bind(this),
+                            action: this.saveAndExit.bind(this, false),
                             disabled: false
                         },
                         {
                             displayName: "SAVE & EXIT",
-                            action: this.saveAndExit.bind(this),
+                            action: this.saveAndExit.bind(this, true),
                             disabled: false
                         },
                         {
@@ -1255,10 +1255,14 @@
                 }
             }
 
-            private saveAndExit() {
+            private saveAndExit(isExit: boolean) {
                 this.saveChanges().then((result) => {
                     if (result.successful) {
-                        this.exit();
+                        if (isExit) {
+                            this.exit();
+                        } else if (this.existingPackage == null && result.createdIds.length > 0) {
+                            this.redirect(result.createdIds[0]);
+                        }
                     }
                 });
             }
@@ -1266,6 +1270,11 @@
             private exit() {
                 //go back to list page
                 this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+            }
+
+            private redirect(packageId: number) {
+                //go to package details page
+                this.$window.location.pathname = 'em/Administration/DocumentManagement/DocumentPackageDetails/' + packageId; 
             }
         }
     })();
