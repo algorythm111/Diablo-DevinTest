@@ -242,7 +242,14 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.transactions.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.js
 
+# Long shares TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
 
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
+
+
+# Local Serilog config. Each developer should populate this with custom settings for their local dev environment.
+/EM.Services/serilog.local.json
+

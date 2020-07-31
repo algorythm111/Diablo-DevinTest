@@ -1,6 +1,8 @@
 ﻿using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using Certent.EM.Logging.Standard;
+using Certent.EM.Logging.Standard.Serilog;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
@@ -41,6 +43,7 @@ using log4net;
 using log4net.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
@@ -217,6 +220,17 @@ namespace EM.Services
             log.Debug("Registering IOC");
 
             var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+
+            // logging
+            collection.AddLogging(options =>
+            {
+                options.ClearProviders();
+
+                options.AddStandardSerilog(
+                    configBasePath: @"C:\GIT\EM\Diablo\EM.Services", // TODO: make this work in any environment
+                    environmentType: EnvironmentType.Local, // TODO: determine this dynamically
+                    serilogAppConfigurationFileName: "serilog.app.json");
+            });
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();

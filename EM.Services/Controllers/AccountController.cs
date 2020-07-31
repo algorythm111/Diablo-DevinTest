@@ -36,6 +36,7 @@ using EM.DTO.Log;
 using EM.Entities.Results;
 using EM.DTO.Brokers;
 using EM.BusinessLogic.Features.Interface;
+using Microsoft.Extensions.Logging;
 
 namespace EM.Services.Controllers
 {
@@ -53,6 +54,7 @@ namespace EM.Services.Controllers
         private readonly ISiteRepository _siteRepo;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureService _featureService;
+        private readonly ILogger<AccountController> _logger;
 
         /// <summary>
         /// Default ctor that requires dependencies
@@ -63,7 +65,8 @@ namespace EM.Services.Controllers
             IPathProvider pathProvider,
             ISiteRepository siteRepository,
             ISchemaPropertiesRepository schemaPropertiesRepository,
-            IFeatureService featureService)
+            IFeatureService featureService,
+            ILogger<AccountController> logger) // TODO(DJ): make this required and fix unit tests
         {
             _userRepo = userRepository;
             _companyRepo = companyRepository;
@@ -72,6 +75,7 @@ namespace EM.Services.Controllers
             _siteRepo = siteRepository;
             _schemaPropertiesRepository = schemaPropertiesRepository;
             _featureService = featureService;
+            _logger = logger;
         }
 
 
@@ -397,7 +401,8 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage ChooseRole([FromBody] int roleID)
         {
-            log.Debug("Role assignment of " + roleID + " from user ID of " + SessionVars.UserID);
+            //log.Debug("Role assignment of " + roleID + " from user ID of " + SessionVars.UserID);
+            _logger.LogDebug("Role assignment of {roleID} from user ID of {userId}", roleID, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
