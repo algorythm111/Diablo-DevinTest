@@ -1,5 +1,27 @@
 ﻿namespace admin.grants {
 
+    export interface IGrantService {
+        // TODO: finish typing admin.grants.grantService
+        grant: {
+            piuRepurchaseEvents?: IPiuRepurchaseEventDTO[];
+
+            // Catch-all property. Remove once this interface is fully implemented
+            [prop: string]: any;
+        };
+        formatShareNumber: () => string;
+        deletePiuRepurchase: (eventId: number) => ng.IPromise<any>;
+        isInitialized: {
+            /**
+             * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead
+             */
+            intialized: boolean; // TODO: this is spelled incorrectly, but it's EVERYWHERE. FIX IT then do regression testing...
+            initialized: boolean; // This is the CORRECT property. Some consumers use this one.
+        };
+
+        // Catch-all property. Remove once this interface is fully implemented
+        [prop: string]: any;
+    }
+
     export interface IGrantPromise {
         grant: Promise<any>;
         taxableEvents: Promise<any>;
@@ -7,6 +29,7 @@
         dividendEquivalents: Promise<any>;
         exercises: Promise<any>;
         isodds: Promise<any>;
+        piuRepurchaseEvents: ng.IHttpPromise<IPiuRepurchaseEventDTO[]>;
     }
 
     export interface IVestingSchedule {
@@ -93,6 +116,18 @@
         }
     }
 
+    export const enum GrantStatus {
+        Pending = "Pending",
+        Active = "Active",
+        Cancelled = "Cancelled",
+        Repriced = "Repriced",
+        Replaced = "Replaced",
+        Terminated = "Terminated",
+        Forfeited = "Forfeited",
+        Exercised = "Exercised",
+        Inactive = "Inactive"
+    }
+
     export const enum AwardType {
         ALL = "ALL",
         ISO = "ISO",
@@ -123,5 +158,43 @@
         RS = "RS",
         ISONQSO = "ISONQSO",
         OPTIONSARONLY = "OPTIONSARONLY"
+    }
+
+    export interface IPiuRepurchaseEventDTO {
+        id: number;
+        equityHolderId: number;
+        awardId: number;
+        repurchaseDate: Date,
+        transactionType: string;
+        processedEventDate: Date;
+        scheduledDate: Date;
+        sharesRepurchased: number;
+        eventShares: number;
+        repurchasePrice: number;
+        repurchaseDateFmv: number;
+        fmVonEventDate: number;
+        RepurchaseCost: number;
+        equityHolder: admin.participants.IEquityHolder;
+        restrictedAward: IRestrictedAwardDto;
+    }
+
+    export interface IGrant {
+        id: number,
+        awardNumber: string,
+        awardType: string,
+        grantDate: string | Date,
+        grantStatus: string,
+        planName: string,
+        equityHolder: IGrantEquityHolder;
+    }
+
+    interface IGrantEquityHolder {
+        displayName: string,
+        equityHolderCode: string,
+    }
+
+    export interface IRestrictedAwardDto extends IGrant {
+        // TODO: fill this in as needed
+        grantPrice: number;
     }
 }

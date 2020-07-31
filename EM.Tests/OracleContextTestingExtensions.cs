@@ -3,8 +3,10 @@ using EM.Utilities.Extensions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.Tests
 {
@@ -65,6 +67,7 @@ namespace EM.Tests
             dbSet.When(s => s.Add(Arg.Any<T>())).Do(ci => data.Add(ci.Arg<T>()));
             dbSet.When(s => s.AddRange(Arg.Any<IEnumerable<T>>())).Do(ci => data.AddRange(ci.Arg<IEnumerable<T>>()));
             dbSet.When(s => s.AsNoTracking()).DoNotCallBase();
+            dbSet.When(s => s.Include(Arg.Any<string>())).DoNotCallBase();
             dbSet.Remove(Arg.Any<T>()).Returns(ci =>
             {
                 T arg = ci.Arg<T>();
@@ -84,6 +87,7 @@ namespace EM.Tests
                 return removedItems;
             });
             dbSet.AsNoTracking().Returns(dbSet);
+            dbSet.Include(Arg.Any<string>()).Returns(dbSet);
 
             return dbSet;
         }

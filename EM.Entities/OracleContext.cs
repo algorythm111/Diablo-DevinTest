@@ -10,6 +10,8 @@ using EM.Entities.Communications;
 using EM.Entities.Communications.Configurations;
 using EM.Entities.Companies;
 using EM.Entities.Companies.Configurations;
+using EM.Entities.CompanyContacts;
+using EM.Entities.CompanyContacts.Configurations;
 using EM.Entities.Connectors;
 using EM.Entities.Connectors.Configurations;
 using EM.Entities.Documents;
@@ -70,8 +72,6 @@ using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
-using EM.Entities.CompanyContacts;
-using EM.Entities.CompanyContacts.Configurations;
 
 namespace EM.Entities
 {
@@ -717,6 +717,9 @@ namespace EM.Entities
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
+
+            // Wrapper functions
+            modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
 
             // load function conventions
             modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());

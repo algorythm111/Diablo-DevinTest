@@ -303,51 +303,6 @@ namespace EM.Entities.Repositories
             return dispositions;
         }
 
-        public ISaveResult ExportAllDispositions(int companyId)
-        {
-            var result = new ReportResult();
-            var sql = GetSelectSql(companyId);
-            var conn = new OracleConnection(context.Database.Connection.ConnectionString);
-            if (conn.State != ConnectionState.Open)
-            {
-                conn.Open();
-            }
-            var cmd = new OracleCommand(sql, conn);
-            var dataTable = new DataTable();
-            cmd.BindByName = true;
-            OracleDataAdapter da = new OracleDataAdapter(cmd);
-            da.Fill(dataTable);
-            StringBuilder sb = new StringBuilder();
-            foreach (DataRow dr in dataTable.Rows)
-            {
-                List<string> fields = new List<string>();
-                foreach (string field in dr.ItemArray)
-                {
-                    fields.Add(field);
-                }
-                sb.Append(String.Join(",", fields) + Environment.NewLine);
-            }
-            result.StringData = sb.ToString();
-            da.Dispose();
-            conn.Close();
-            return result;
-        }
-
-        private string GetSelectSql(int companyId)
-        {
-            var sql = "select a,b,c,d,e,f,g,h from ( ";
-            sql += "select 1, 'DISPOSITION SEQUENCE NUMBER' a, 'DISPOSITION NUMBER' b, 'PARTICIPANT NAME' c, 'PARTICIPANT ID' d, 'DISPOSITION TYPE' e, 'DISPOSITION DATE' f, 'SHARES' g, 'DISPOSITION PRICE' h from dual ";
-            sql += "union ";
-            sql += "select 9, nvl(cast(sequencenr as varchar2(100)), ' '), nvl(dispositionnumber, ' '), nvl('\"'||displayName||'\"', ' '), nvl(equityholdercode, ' '), nvl(dispType, ' '), ";
-            sql += "nvl(to_char(dispositiondate,'MM/DD/YYYY'), ' '), nvl(cast(nrshares as varchar2(100)), ' '), nvl(cast(saleprice as varchar2(100)), ' ') from ( ";
-            sql += "select 9, d.sequencenr, d.dispositionnumber, f_ems_equityholder_name(h.equityholderid, 'H') displayName, h.equityholdercode, PKG_ESPP_DISPOSITIONS.F_GET_DISPOTYPE_STR(d.dispositionType) dispType, ";
-            sql += "d.dispositiondate, d.nrshares, d.saleprice ";
-            sql += "from espp_dispositions d, ems_equityholder h where d.equityholderid = h.equityholderid and h.companyid = " + companyId.ToString();
-            sql += " order by d.dispositiondate asc)  ";
-            sql += "order by 1) ";
-            return sql;
-        }
-
         private string GetSort(string sortCol)
         {
             if (sortCol == "equityHolder.displayName") return "lastName";

@@ -8,12 +8,12 @@
         }
 
         enum PiuEventType {
-            PIUDistribution = 0,
-            PIUBanking = 1,
-            PIUPerformanceCash = 2,
-            PIUPerformanceStock = 3,
-            PIU83b = 4,
-            PIURepurchase = 5
+            PiuDistribution = 0,
+            PiuBanking = 1,
+            PiuPerformanceCash = 2,
+            PiuPerformanceStock = 3,
+            Piu83b = 4,
+            PiuRepurchase = 5
         }
 
         interface IProcessEventsFilters {
@@ -37,6 +37,7 @@
             isUnsuspended: boolean;
             taxEventTypeCode: string;
             grantTypes: string[];
+            repurchaseDate: Date;
         }
 
         interface IProcessInterimSelectedAward {
@@ -46,6 +47,8 @@
             overrideWhtcFmv: number;
             overrideAcctEffectiveDateType: string;
             overrideAcctEffectiveDate: Date;
+            overrideRepurchasePrice: number;
+            repurchaseDate: Date;
             awards: any[];
         }
 
@@ -75,12 +78,6 @@
             [key: string]: T;
         }
 
-        interface IRepurchaseGrid {
-            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: IDictionary<string[]>, sort: ISort) => ng.IHttpPromise<any>;
-            setCallingDataPagerFn: (fn: () => void) => void;
-            callingDataPagerDirFn: () => void;
-        }
-
         class GrantsProcessPiuEventsController implements ng.IController {
             showRecords: boolean;
             noRecordsFound: boolean;
@@ -105,13 +102,12 @@
             useValidEventTypeLabel: boolean;
             useValidLabel: boolean;
             isPerformanceFactorDisabled: boolean;
-
+            defer: angular.IDeferred<any>;
             defaultFilter: IDictionary<string[]>;
             defaultSort: ISort;
-            
+            serverFilters: angular.IPromise<any>;
 
-            repurchaseGrid: IRepurchaseGrid;
-
+            piuEventType = PiuEventType;
 
             constructor(private grantService: any,
                 private $scope: IProfitInterestControllerScope,
@@ -155,8 +151,9 @@
                     endDate: null,
                     isUnsuspended: false,
                     taxEventTypeCode: null,
-                    grantTypes: ['PIU']
-                }
+                    grantTypes: ['PIU'],
+                    repurchaseDate: this.todayDate
+            }
 
                 this.processInterimSelectedAward = {
                     eventsFilters: this.processEventsFilters,
@@ -165,18 +162,15 @@
                     overrideWhtcFmv: null,
                     overrideAcctEffectiveDateType: "",
                     overrideAcctEffectiveDate: null,
+                    overrideRepurchasePrice: null,
+                    repurchaseDate: null,
                     awards: []
                 };
 
                 this.gridOptions = { data: [], columnDefs: [] };
                 this.defaultSort = { sortColumn: "awardNumber", sortDescending: false };
-                this.repurchaseGrid = {
-                    dataPager: this.dataPager.bind(this),
-                    setCallingDataPagerFn: this.setCallingDataPagerFn.bind(this),
-                    callingDataPagerDirFn: null
-            };
 
-                 this.$scope.$on('manualValidation',
+                this.$scope.$on('manualValidation',
                     value => {
                         if (angular.isDefined(value)) {
                             validationService.setFormDirty($scope.piuViewProcessEventForm);
@@ -194,53 +188,16 @@
                         }
                     });
 
+                this.defer = $q.defer();
+                this.serverFilters = this.defer.promise;
+
                 window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PIU');
             }
-
-            dataPager = (pageSize: number, pageNum: number, asofDate: Date, filters: any, sort: any): any => {
-                if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
-                    this.repurchaseOptions.spinnerStatus.active = true;
-                    filters = filters ? filters : this.defaultFilter;
-                    sort = sort ? sort : this.defaultSort;
-                    const eventFilters = JSON.stringify(this.processEventsFilters);
-                    const promise = this.grantService.getRecordsForPiuRepurchase(eventFilters, pageSize, pageNum, filters, sort);
-                    const todayDate = new Date(this.todayDate.getFullYear(),
-                        this.todayDate.getMonth(),
-                        this.todayDate.getDate());
-                    promise.then((result) => {
-                        result.data.forEach((item) => {
-                            let dt = new Date(item.eventDate);
-                            if (dt > todayDate) {
-                                item.isCheckboxRemoved = true;
-                            }
-                        });
-                    });
-                    promise.catch(() => {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({
-                            type: 'danger',
-                            message: 'Unable to retrieve repurchase records.'
-                        });
-                    });
-                    promise.finally(() => {
-                        this.uiAlertsService.clearAlerts();
-                        this.repurchaseOptions.spinnerStatus.active = false;
-                        this.grantService.isInitialized.intialized = true;
-                    });
-                    return promise;
-                } else {
-                    this.repurchaseOptions.spinnerStatus.active = false;
-                    const defer = this.$q.defer();
-                    this.repurchaseOptions.spinnerStatus.active = true;
-                    return defer.promise;
-                }
-            };
-
 
             generateEventGrid = () => {
                 let columns = [];
 
-                if (this.grantService.selectedEventType === PiuEventType.PIU83b) {
+                if (this.grantService.selectedEventType === PiuEventType.Piu83b) {
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -252,7 +209,7 @@
                         { field: 'eventDate', displayName: 'EVENT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
                         { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 }
                     ];
-                } else if (PiuEventType.PIUDistribution === this.grantService.selectedEventType) { // PIU distribution
+                } else if (PiuEventType.PiuDistribution === this.grantService.selectedEventType) { // PIU distribution
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -275,7 +232,7 @@
                         { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
                     ];
 
-                } else if (this.grantService.selectedEventType === PiuEventType.PIUBanking) { // Perf Banking
+                } else if (this.grantService.selectedEventType === PiuEventType.PiuBanking) { // Perf Banking
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false, minWidth: 150 }, // participant name
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableColumnMenu: false, minWidth: 150 },
@@ -292,7 +249,7 @@
                         { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() }
 
                     ];
-                } else if ([PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) { // PIU Cash distributon and PIU Share distribution
+                } else if ([PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) { // PIU Cash distributon and PIU Share distribution
 
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
@@ -317,7 +274,7 @@
                         { field: 'branch', displayName: 'BRANCH', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
                         { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
                     ];
-                } else if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
+                } else if (this.grantService.selectedEventType === PiuEventType.PiuRepurchase) {
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -334,16 +291,7 @@
                     ];
                 }
 
-                if (this.grantService.selectedEventType < 4) {
-                    this.gridOptions.columnDefs = columns;
-                } else {
-                    this.repurchaseOptions = {
-                        columnDefs: columns,
-                        spinnerStatus: { active: false }
-                    };
-                    this.repurchaseOptions.columnDefs = columns;
-                }
-
+                this.gridOptions.columnDefs = columns;
             };
 
             settingModelAndFactorFields = () => {
@@ -378,27 +326,28 @@
                     endDate: null,
                     isUnsuspended: false,
                     taxEventTypeCode: null,
-                    grantTypes: ['PIU']
+                    grantTypes: ['PIU'],
+                    repurchaseDate: this.processEventsFilters.repurchaseDate !== null ? this.processEventsFilters.repurchaseDate: this.todayDate
                 }
 
                 this.gridOptions = { data: [], columnDefs: [] }
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
-                if ([PiuEventType.PIUDistribution, PiuEventType.PIURepurchase].indexOf(this.grantService.selectedEventType) >= 0) {
+                if ([PiuEventType.PiuDistribution, PiuEventType.PiuRepurchase].indexOf(this.grantService.selectedEventType) >= 0) {
                     const monthAgoDate = new Date();
                     monthAgoDate.setMonth(monthAgoDate.getMonth() - 1);
                     this.processEventsFilters.vestDateStart = monthAgoDate;
                     this.processEventsFilters.vestDateEnd = this.todayDate;
                     this.processEventsFilters.vestBeginDate = monthAgoDate;
                     this.processEventsFilters.vestEndDate = this.todayDate;
-                    if (this.grantService.selectedEventType === PiuEventType.PIUDistribution) {
+                    if (this.grantService.selectedEventType === PiuEventType.PiuDistribution) {
                         this.isUnsuspendedCheckboxDisabled = false;
                     }
-                } else if (this.grantService.selectedEventType === PiuEventType.PIUBanking) {
+                } else if (this.grantService.selectedEventType === PiuEventType.PiuBanking) {
                     this.processEventsFilters.performanceModel = 2;
                     this.isPerfModelSelectDisabled = true;
-                    this.isPerformanceFactorDisabled = this.grantService.selectedEventType !== PiuEventType.PIUBanking;
+                    this.isPerformanceFactorDisabled = this.grantService.selectedEventType !== PiuEventType.PiuBanking;
                     this.processEventsFilters.performanceFactor = null;
 
                 } else {
@@ -406,7 +355,7 @@
                     this.isPerfModelSelectDisabled = false;
                     this.isPerformanceFactorDisabled = false;
                     this.processEventsFilters.performanceFactor = null;
-                    if (this.grantService.selectedEventType === PiuEventType.PIUDistribution) {
+                    if (this.grantService.selectedEventType === PiuEventType.PiuDistribution) {
                         this.isUnsuspendedCheckboxDisabled = false;
                     }
                 }
@@ -417,12 +366,20 @@
             };
 
 
-            resettingLabel() {
+            resettingPerformanceFactorLabel = () => {
 
                 if (this.processEventsFilters.performanceFactor) {
                     this.useValidLabel = true;
                 } else {
                     this.useValidLabel = false;
+                }
+            }
+
+            resettingRepurchaseDateLabel = () => {
+                this.useValidLabel = true;
+                if (this.processEventsFilters.repurchaseDate) {
+                    this.$scope.piuViewProcessEventForm.repurchaseDate.$setValidity("invalidRepurchaseDateInPiuRepurchaseEvent", true);
+                    this.$scope.piuViewProcessEventForm.repurchaseDate.$setPristine();
                 }
             }
 
@@ -462,7 +419,7 @@
                     return;
                 }
 
-                if ([PiuEventType.PIUBanking, PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
+                if ([PiuEventType.PiuBanking, PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
                     if (activeForm.performanceModel.$invalid) {
                         this.useValidLabel = false;
                         alert = {
@@ -479,6 +436,35 @@
                             type: 'danger',
                             message: 'Performance Factor is required. See the field indicated below.'
                         }
+                        this.uiAlertsService.addNewAlert(alert);
+                        this.$scope.$broadcast("manualValidation", true);
+                        return;
+                    }
+                }
+
+                if (this.grantService.selectedEventType === PiuEventType.PiuRepurchase) {
+                    if (activeForm.repurchaseDate.$invalid) {
+                        this.useValidLabel = false;
+                        alert = {
+                            type: 'danger',
+                            message: `Repurchase date is required. See the field indicated below.`
+                        };
+                        this.uiAlertsService.addNewAlert(alert);
+                        this.$scope.$broadcast("manualValidation", true);
+                        return;
+                    }
+
+                    const repurchaseDate = new Date(this.processEventsFilters.repurchaseDate.getFullYear(),
+                        this.processEventsFilters.repurchaseDate.getMonth(),
+                        this.processEventsFilters.repurchaseDate.getDate());
+
+                    if (repurchaseDate > this.todayDate) {
+                        activeForm.repurchaseDate.$setValidity("invalidRepurchaseDateInPiuRepurchaseEvent", false);
+                        this.useValidLabel = false;
+                        alert = {
+                            type: 'danger',
+                            message: `Repurchase date cannot be a future date. See the field indicated below.`
+                        };
                         this.uiAlertsService.addNewAlert(alert);
                         this.$scope.$broadcast("manualValidation", true);
                         return;
@@ -511,9 +497,9 @@
 
                 this.uiAlertsService.addNewAlert(alert);
 
-                if ([PiuEventType.PIUDistribution, PiuEventType.PIU83b].indexOf(this.grantService.selectedEventType) >= 0) {
+                if ([PiuEventType.PiuDistribution, PiuEventType.Piu83b].indexOf(this.grantService.selectedEventType) >= 0) {
                     this.processEventsFilters.isUnsuspended = this.isUnsuspended;
-                    this.processEventsFilters.taxEventTypeCode = this.grantService.selectedEventType === PiuEventType.PIU83b ? 'PIU83b' : 'PIU';
+                    this.processEventsFilters.taxEventTypeCode = this.grantService.selectedEventType === PiuEventType.Piu83b ? 'PIU83b' : 'PIU';
                     this.processInterimSelectedAward.eventsFilters = this.processEventsFilters;
                     this.processInterimSelectedAward.eventsFilters.isUnsuspended = this.isUnsuspended;
                     this.processInterimSelectedAward.overrideEventDate = null;
@@ -521,6 +507,8 @@
                     this.processInterimSelectedAward.overrideWhtcFmv = null;
                     this.processInterimSelectedAward.overrideAcctEffectiveDateType = "";
                     this.processInterimSelectedAward.overrideAcctEffectiveDate = null;
+                    this.processInterimSelectedAward.overrideRepurchasePrice = null;
+                    this.processInterimSelectedAward.repurchaseDate = null;
                     this.grantService.processInterimSelectedAward = this.processInterimSelectedAward;
 
                     const eventFilters = JSON.stringify(this.processEventsFilters);
@@ -591,7 +579,7 @@
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if ([PiuEventType.PIUBanking, PiuEventType.PIUPerformanceCash, PiuEventType.PIUPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
+                } else if ([PiuEventType.PiuBanking, PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
                     this.processEventsFilters.vestBeginDate = this.processEventsFilters.vestDateStart;
                     this.processEventsFilters.vestEndDate = this.processEventsFilters.vestDateEnd;
                     this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;
@@ -604,6 +592,7 @@
                         this.totalRecords = result.awards.length;
                         this.noRecordsFound = result.awards.length === 0;
                         this.showRecords = result.awards.length > 0;
+                        this.isFilterDisabled = this.showRecords;
 
                         this.gridOptions.data = modifiedRecords;
 
@@ -620,10 +609,39 @@
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if (this.grantService.selectedEventType === PiuEventType.PIURepurchase) {
-                    if (this.repurchaseGrid.callingDataPagerDirFn) {
-                        this.repurchaseGrid.callingDataPagerDirFn();
-                    }
+                } else if (this.grantService.selectedEventType === PiuEventType.PiuRepurchase) {
+                    this.processInterimSelectedAward.overrideRepurchasePrice = null;
+                    this.processInterimSelectedAward.repurchaseDate = new Date(
+                        this.processEventsFilters.repurchaseDate.getFullYear(),
+                        this.processEventsFilters.repurchaseDate.getMonth(),
+                        this.processEventsFilters.repurchaseDate.getDate());
+                    this.grantService.processInterimSelectedAward = this.processInterimSelectedAward;
+
+                    const eventFilters = JSON.stringify(this.processEventsFilters);
+                    const repurchaseDate = new Date(this.processEventsFilters.repurchaseDate.getFullYear(),
+                        this.processEventsFilters.repurchaseDate.getMonth(),
+                        this.processEventsFilters.repurchaseDate.getDate());
+                    const getPromise = this.grantService.getRecordsForPiuRepurchase(eventFilters);
+                    getPromise.then(result => {
+                        this.showRecords = result.awards.length > 0;
+                        this.noRecordsFound = !this.showRecords;
+                        this.isFilterDisabled = this.showRecords;
+                        result.awards.forEach((item) => {
+                            const dt = new Date(item.eventDate);
+                            if (dt > repurchaseDate) {
+                                item.isCheckboxRemoved = true;
+                            }
+                        });
+                        this.gridOptions.data = result.awards;
+                        this.uiAlertsService.clearAlerts();
+                    });
+                    getPromise.catch(error => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(error);
+                    });
+                    getPromise.finally(() => {
+                        this.grantService.isInitialized.intialized = true;
+                    });
                 }
 
             } // it could be -1, if entity not found
@@ -671,6 +689,7 @@
                 this.showRecords = false;
                 this.isFilterDisabled = false;
                 this.noRecordsFound = false;
+                this.isViewClicked = false;
                 for (let key in this.processEventsFilters) {
                     if (this.processEventsFilters.hasOwnProperty(key)) {
                         this.processEventsFilters[key] = null;
@@ -684,7 +703,7 @@
                     columnDefs: []
                 }
                 this.$scope.selectedRecords.rows = [];
-                this.grantService.selectedEventType = null;
+                this.grantService.selectedEventType = -1;
                 this.isUnsuspended = false;
                 this.isUnsuspendedCheckboxDisabled = true;
                 this.validationService.setFormPristine(this.$scope.piuViewProcessEventForm);
@@ -754,10 +773,6 @@
 
             getDatesFromArray = (array): Date[] => {
                 return _.map(array, (item: string) => new Date(item));
-            }
-
-            setCallingDataPagerFn = (fn: () => void):void => {
-                this.repurchaseGrid.callingDataPagerDirFn = fn;
             }
         }
 

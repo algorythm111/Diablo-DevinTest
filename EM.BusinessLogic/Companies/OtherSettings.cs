@@ -17,5 +17,7 @@
 
         public string SignatureAgreementTextForPrivateCompany { get; set; }
 
+        public string ExerciseAgreementType { get; set; }
+
     }
 }

@@ -34,24 +34,25 @@
                 //me.fixSettingsSection.open = false;
                 me.fixExerciseSettingsSection.open = false;
                 me.companyTransactionDetailsSection.open = false;
-                me.companyCommissionSchedulesSection.open = false; 
+                me.companyCommissionSchedulesSection.open = false;
                 me.toggleAllText = "Expand All";
             } else {
                 me.brokerListSection.open = true;
                 //me.fixSettingsSection.open = true;
                 me.fixExerciseSettingsSection.open = true;
                 me.companyTransactionDetailsSection.open = true;
-                me.companyCommissionSchedulesSection.open = true; 
+                me.companyCommissionSchedulesSection.open = true;
                 me.toggleAllText = "Collapse All";
             }
-        }
+        };
 
         me.addNewBrokerTable = function () {
             me.showBrokerTable = true;
-        }
+        };
+
         me.closeBrokerTable = function() {
             me.showBrokerTable = false;
-        }
+        };
 
         me.addBrokerToCompany = function () {
             uiAlertsService.clearAlerts();
@@ -68,20 +69,20 @@
                 uiAlertsService.addNewAlert(alert);
             }
 
-        }
+        };
 
         me.isCommissionScheduleVisible = function () {
             if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
                 return true;
             }
             return false;
-        }
+        };
 
         me.setCommissionTierToDefault = function () {
             me.tierLBound = 0;
             me.tierUBound = 0;
             me.cost = 0;
-        }
+        };
 
         me.addCommissionTier = function () {
             var commissionTier = {
@@ -97,15 +98,15 @@
             $scope.tiersForm.tierLBound.$setPristine();
             $scope.tiersForm.tierLBound.$setPristine();
             $scope.tiersForm.tierLBound.$setPristine();
-        }
+        };
 
         me.deleteCommissionTier = function (index) {
             me.companySvc.selectedBroker.companyBrokerTierSchedules.splice(index, 1);
-        }
+        };
 
         // validation
         $scope.$watch('brokerForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
+            if (angular.isDefined(value)) {
                 me.companySvc.validationContext.brokerForm = value;
 
                 //Force the field validation
@@ -115,13 +116,12 @@
             }
         });
 
+        $scope.$on("companySettings.save.success", function (event, data) {
+            me.valSvc.setFormPristine($scope.brokerForm);
+        });
+
         $scope.$on("manualValidation", function (event, data) {
             me.valSvc.setFormDirty($scope.brokerForm);
         });
-
-
-
-
     }
-
 })();

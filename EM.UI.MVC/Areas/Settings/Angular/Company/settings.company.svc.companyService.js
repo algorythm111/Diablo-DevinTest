@@ -1,11 +1,11 @@
 ﻿(function() {
-	"use strict";
+    "use strict";
 
-	angular.module("settings.company").service("companySvc", companySvcFunction);
+    angular.module("settings.company").service("companySvc", companySvcFunction);
 
-	companySvcFunction.$inject = ["companyGatewaySvc", "gatewaySvc", "$q", "profileState"];
-	function companySvcFunction(companyGatewaySvc, gatewaySvc, $q, profileState) {
-	    var me = this;
+    companySvcFunction.$inject = ["companyGatewaySvc", "gatewaySvc", "$q", "profileState"];
+    function companySvcFunction(companyGatewaySvc, gatewaySvc, $q, profileState) {
+        var me = this;
 
 	    me.companyGatewaySvc = companyGatewaySvc;
         
@@ -13,74 +13,78 @@
 	    me.isInitialized = { initialized: false };
 	    me.options = {};
 	    me.security = {};
-	    me.securities = [];
+        me.securities = [];
+        me.exerciseAgreementTypes = {
+            "Plan": "Plan",
+            "Grant Package Code": "Grant Package Code"
+        }
 
-	    me.options.reportParametersOnCsv = {
+        me.options.reportParametersOnCsv = {
              "None" : "None" ,
              "Top": "Include on Top" ,
              "Bottom": "Include on Bottom"
-	    };
-	    me.selectedBroker = {};
-	    me.removedBrokers = [];
-	    me.ftp = {
-	        testing: false,
-	        success: false,
-	        fail: false,
+        };
+        me.selectedBroker = {};
+        me.removedBrokers = [];
+        me.ftp = {
+            testing: false,
+            success: false,
+            fail: false,
             message : ""
-	    };
+        };
 
-	    me.validationContext = {};
-	    me.validationContext.activeForm = "General"; //default form
-	    me.validationContext.persistTabErrors = false;
-	    me.validationContext.generalForm = true;
-	    me.validationContext.brokerForm = true;
-	    me.validationContext.configpptPortalForm = true;
+        me.validationContext = {};
+        me.validationContext.activeForm = "General"; //default form
+        me.validationContext.persistTabErrors = false;
+        me.validationContext.generalForm = true;
+        me.validationContext.brokerForm = true;
+        me.validationContext.configpptPortalForm = true;
 
-	    me.validationContext.isValid = function () {
-	        return me.validationContext.generalForm && me.validationContext.brokerForm && me.validationContext.configpptPortalForm;
-        }
+        me.validationContext.isValid = function () {
+            return me.validationContext.generalForm && me.validationContext.brokerForm && me.validationContext.configpptPortalForm;
+        };
 
         me.getCompanyDetails = function() {
             var getCompanyDetail = me.companyGatewaySvc.getCompanyDetail(me.companyId);
             return getCompanyDetail;
-        }
+        };
 
         me.getOptions = function() {
             var getOptions = me.companyGatewaySvc.getOptions(me.companyId);
             return getOptions;
-        }
+        };
 
         me.getSecurities = function () {
             var getSecurities = me.companyGatewaySvc.getSecurities();
             return getSecurities;
-        }
+        };
 
         me.getBroker = function(brokerId) {
             var getBrokerDetails = me.companyGatewaySvc.getBrokerDetails(brokerId);
             return getBrokerDetails;
-        }
+        };
 
         me.updateCompany = function (company) {
             if (me.security != undefined)
                 company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId = me.security.id;
             var updatePromise = me.companyGatewaySvc.updateCompany(company);
             return updatePromise;
-        }
+        };
 
         me.testFtpConnection = function () {
             var testFtpPromise = me.companyGatewaySvc.testFtpConnection(me.company.ftpProfile);
             return testFtpPromise;
-        }
+        };
 
-	    me.uploadLogo = function(image) {
-	        var uploadImagePromise = me.companyGatewaySvc.uploadLogo(image, me.companyId);
-	        return uploadImagePromise;
-	    };
+        me.uploadLogo = function(image) {
+            var uploadImagePromise = me.companyGatewaySvc.uploadLogo(image, me.companyId);
+            return uploadImagePromise;
+        };
 
-	    me.deleteLogo = function () {
-	        var deletePromise = me.companyGatewaySvc.deleteLogo(me.companyId);
-	        return deletePromise;
-	    };
+        me.deleteLogo = function () {
+            var deletePromise = me.companyGatewaySvc.deleteLogo(me.companyId);
+            return deletePromise;
+        };
 
         var initializeCompany = function () {
             var getCompanyPromise = me.getCompanyDetails();
@@ -105,10 +109,9 @@
                     me.company.participantPortalConfiguration.participantPortalLabels = JSON.parse(me.company.participantPortalConfiguration.participantPortalLabels);
                 }
             });
-            
-            return getCompanyPromise;
 
-        }
+            return getCompanyPromise;
+        };
 
         var initializeOptions = function () {
             var optionsPromise = me.getOptions();
@@ -129,6 +132,7 @@
                 me.options.companybrokers = result.companyBrokers;
                 me.options.hasSeedCapital = result.hasSeedCapital;
                 me.options.possibleMinPriceIncrement = gatewaySvc.propToArray(result.possibleMinPriceIncrement);
+                me.options.stcBufferAmountValues = result.stcBufferAmountValues;
                 me.options.useBankingForIncremental = [{
                     id: true,
                     value: "Banking  Processing Date"
@@ -139,7 +143,7 @@
             });
 
             return optionsPromise;
-        }
+        };
 
         var initializeSecurities = function () {
             var securitiesPromise = me.getSecurities();
@@ -148,10 +152,9 @@
             });
 
             return securitiesPromise;
-        }
+        };
 
         me.getBrokerDetails = function (brokerId, brokerSettings) {
-            
             // check if broker information is available in me.companySvc.options.possiblebrokers, if not, getBrokerDetails
             var brokerFromRemoved = _.find(me.removedBrokers,
                 function(obj) {
@@ -182,8 +185,7 @@
                         me.isInitialized.initialized = true;
                     });
             }
-
-        }
+        };
 
         me.removeSelectedBrokers = function () {
             // get brokers to remove
@@ -208,7 +210,7 @@
                     newPossible.value = value.brokerName;
                     me.options.possiblebrokers.push(newPossible);
                 });
-        }
+        };
 
         var getData = function() {
             var deferredValue = $q.defer();
@@ -223,54 +225,54 @@
                     deferredValue.resolve();
                 });
             return deferredValue.promise;
+        };
+
+        me.initializeData = function() {
+            if (me.isInitialized.initialized === true)
+                return true;
+
+            me.companyId = profileState.storage.companyId;
+            return me.companyId === 0 ? true : getData();
+        };
+
+        me.testFtp = function () {
+            me.ftp.testing = true;
+
+            var testPromise = me.testFtpConnection();
+            $q.all([testPromise])
+                .then(function (response) {
+                    response = response[0];
+                    me.ftp.message = response.messages[0];
+                    me.ftp.testing = false;
+                    if (response.successful) {
+                        me.ftp.success = true;
+                        me.ftp.fail = false;
+                    } else {
+                        me.ftp.success = false;
+                        me.ftp.fail = true;
+                    }
+                });
+        };
+
+        me.changeSelectedBroker = function () {
+            me.selectedBroker = getSelectedBroker();
+        };
+
+
+        function getSelectedBroker() {
+            return $.grep(me.options.companybrokers, function (e) { return e.brokerId == me.company.brokerId; })[0];
         }
 
-	    me.initializeData = function() {
-	        if (me.isInitialized.initialized === true)
-	            return true;
-
-	        me.companyId = profileState.storage.companyId;
-	        return me.companyId === 0 ? true : getData();
-	    };
-
-	    me.testFtp = function () {
-	        me.ftp.testing = true;
-
-	        var testPromise = me.testFtpConnection();
-	        $q.all([testPromise])
-	            .then(function (response) {
-	                response = response[0];
-	                me.ftp.message = response.messages[0];
-	                me.ftp.testing = false;
-	                if (response.successful) {
-	                    me.ftp.success = true;
-	                    me.ftp.fail = false;
-	                } else {
-	                    me.ftp.success = false;
-	                    me.ftp.fail = true;
-	                }
-	            });
-	    }
-
-	    me.changeSelectedBroker = function () {
-	        me.selectedBroker = getSelectedBroker();
-        }
-      
-
-	    function getSelectedBroker() {
-	        return $.grep(me.options.companybrokers, function (e) { return e.brokerId == me.company.brokerId; })[0];
-	    }
-        
-	    me.updateDefaultBrokerSelection = function(brokerId, value, attributeToChange) {
+        me.updateDefaultBrokerSelection = function(brokerId, value, attributeToChange) {
             if (!value) return;
-	        _.each(me.options.companybrokers,
-	            function (broker) {
-	                if (broker.brokerId != brokerId) {
+            _.each(me.options.companybrokers,
+                function (broker) {
+                    if (broker.brokerId != brokerId) {
                         broker[attributeToChange] = false;
-	                }
-	            });
-	    }
-        
+                    }
+                });
+        };
+
         function clearOptions() {
             me.options = {
                 dateformats : [],
@@ -290,6 +292,5 @@
                 possibleMinPriceIncrement: []
             }
         }
-	}
-
+    }
 })();

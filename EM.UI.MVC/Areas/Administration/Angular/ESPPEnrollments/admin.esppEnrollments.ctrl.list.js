@@ -37,26 +37,8 @@
                 action: me.showParticipantId,
                 hide: me.eqhCodeVisible,
                 disabled: true
-            },
-            {
-                displayName: "EXPORT ALL",
-                action: exportAll
             }
         ];
-        //export All Enrollments
-        function exportAll() {
-            var promise = me.esppEnrollmentsService.ExportAllEnrollmentList();
-            promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = "downloadAll.csv";
-                    var contentType = headers["content-type"];
-                    me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
-                    return;
-                }
-            });
-        }
 
         // name of the page to be passed into the list page directive
         me.pageName = "Enrollment List";

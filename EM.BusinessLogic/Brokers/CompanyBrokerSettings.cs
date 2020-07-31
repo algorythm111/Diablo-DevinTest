@@ -6,29 +6,30 @@ using FluentValidation.Results;
 
 namespace EM.BusinessLogic.Brokers
 {
-     public class CompanyBrokerSettings : BaseEntity
+    public class CompanyBrokerSettings : BaseEntity
     {
-         public CompanyBrokerSettings()
-         {
+        public CompanyBrokerSettings()
+        {
             LimitPriceChange = new Dictionary<bool, string>();
             BrokerFees = new List<CompanyBrokerFees>();
             CompanyBrokerTierSchedules = new List<CompanyBrokerTierSchedule>();
-         }
+        }
+
         public int BrokerId { get; set; }
         public int CompanyId { get; set; }
 
         public string BrokerName { get;set; } // => bs__ems_company
-        public bool ChargeForSameDaySale { get; set; } 
+        public bool ChargeForSameDaySale { get; set; }
         public bool ChargeForNonSameDaySale { get; set; }
 
-        public bool NonSection16DefaultBroker { get; set; } 
-        public bool NonSection16DedicatedFixBroker { get; set; } 
-        public bool NonSection16FAFacilitatesSDS { get; set; } 
+        public bool NonSection16DefaultBroker { get; set; }
+        public bool NonSection16DedicatedFixBroker { get; set; }
+        public bool NonSection16FAFacilitatesSDS { get; set; }
         public bool NonSection16FAFacilitatesNonSDS { get; set; }
         public bool NonSection16BrokerSDS { get; set; }
         public bool NonSection16BrokerNonSDS { get; set; }
 
-        public bool Section16DefaultBroker { get; set; } 
+        public bool Section16DefaultBroker { get; set; }
         public bool Section16DedicatedFixBroker { get; set; }
         public bool Section16FAFacilitatesSDS { get; set; }
         public bool Section16FAFacilitatesNonSDS { get; set; }
@@ -59,7 +60,7 @@ namespace EM.BusinessLogic.Brokers
         public bool CalculateSECSection31Fee { get; set; }
         public int STCPaddingsHRAmount { get; set; }
         public int MaxFixSSTCSHRAmount { get; set; }
-        
+
         public string CommissionBasis { get; set; }
         public int MarginIntYearDays { get; set; }
         public int MarginIntLoanOutDays { get; set; }
@@ -78,15 +79,15 @@ namespace EM.BusinessLogic.Brokers
         public Dictionary<bool, string> LimitPriceChange { get; set; }
         public List<CompanyBrokerFees> BrokerFees { get; set; }
         public List<CompanyBrokerTierSchedule> CompanyBrokerTierSchedules { get; set; }
+        public int? StcBufferAmount { get; set; }
 
-
-        public CompanyBrokerSettings(int brokerId, int companyId, string brokerName, bool chargeForSameDaySale, bool chargeForNonSameDaySale, bool nonSection16BrokerNonSDS, bool section16DefaultBroker, bool section16DedicatedFixBroker, bool section16FAFacilitatesSDS, 
+        public CompanyBrokerSettings(int brokerId, int companyId, string brokerName, bool chargeForSameDaySale, bool chargeForNonSameDaySale, bool nonSection16BrokerNonSDS, bool section16DefaultBroker, bool section16DedicatedFixBroker, bool section16FAFacilitatesSDS,
                                      bool section16FAFacilitatesNonSDS, bool section16BrokerSDS, bool section16BrokerNonSDS, bool supportFixSellAll,
-                                     bool supportFixSellRemaining, bool supportFixSellToCover, decimal maxValueFixTransaction, decimal dWACRequestTiming, 
-                                     bool dWACEligible, decimal dWACNumber, int xCommissionCostPerShare, decimal minimumCommissionAmount, decimal maximumCommissionAmount, 
-                                     bool chgMarginInterestSale, bool chgMarginInterestNonSale, bool gTCLimitOrderSupported, bool dayLimitOrdersSupported, 
-                                     int gTCMonthsToExpire, int gTCDaysToExpire, bool calculateSECSection31Fee, int sTCPaddingsHRAmount, int maxFixSSTCSHRAmount, 
-                                     string commissionBasis, int marginIntYearDays, int marginIntLoanOutDays, bool marginInterestBasisGrantPrice, bool marginInterestBasisTaxes, 
+                                     bool supportFixSellRemaining, bool supportFixSellToCover, decimal maxValueFixTransaction, decimal dWACRequestTiming,
+                                     bool dWACEligible, decimal dWACNumber, int xCommissionCostPerShare, decimal minimumCommissionAmount, decimal maximumCommissionAmount,
+                                     bool chgMarginInterestSale, bool chgMarginInterestNonSale, bool gTCLimitOrderSupported, bool dayLimitOrdersSupported,
+                                     int gTCMonthsToExpire, int gTCDaysToExpire, bool calculateSECSection31Fee, int sTCPaddingsHRAmount, int maxFixSSTCSHRAmount,
+                                     string commissionBasis, int marginIntYearDays, int marginIntLoanOutDays, bool marginInterestBasisGrantPrice, bool marginInterestBasisTaxes,
                                      bool marginInterestBasisFees, bool stopFixExpireLimitCancelOrdMsg, string shareordollaramountcode, bool supportMinPriceIncrementFlag,decimal? minPriceIncrement,
                                      string minPriceIncrementErrorMsg, byte[] facilitationAccountNbr)
         {
@@ -142,8 +143,8 @@ namespace EM.BusinessLogic.Brokers
             MinPriceIncrement = minPriceIncrement;
             MinPriceIncrementErrorMsg = minPriceIncrementErrorMsg;
             FacilitationAccountNbr = facilitationAccountNbr;
-
         }
+
         public ValidationResult Validate()
         {
             throw new NotImplementedException();

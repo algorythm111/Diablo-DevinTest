@@ -269,14 +269,15 @@
         ];
 
         $scope.$watch("selectedRows.rows", function () {
-            vm.actionList.forEach(function (item) {
-                item.disabled = $scope.selectedRows.rows.length < 1;
-            });
+            var addSelectedItem = _.find(vm.actionList, { displayName: "ADD SELECTED" });
+            if (addSelectedItem) {
+                addSelectedItem.disabled = $scope.selectedRows.rows.length < 1;
+            }
         });
 
         vm.actionList = [
             {
-                displayName: "Add Selected",
+                displayName: "ADD SELECTED",
                 action: vm.addSelected,
                 disabled: true
             }

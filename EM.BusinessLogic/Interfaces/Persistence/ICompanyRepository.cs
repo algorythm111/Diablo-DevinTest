@@ -35,7 +35,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup);
         bool IsAuditUIEnabled(int companyId);
         bool IsPIUEnabled(int companyId);
-
+        bool IsForeignExchangeRateEnable(int companyId);
+        bool IsPreClearanceEnabled(int companyId);
+        bool IsExerciseAgreementTypeChanged(int companyId, string exerciseAgreementType);
         string GetTickerSymbol(int companyId);
         IDictionary<decimal, string> GetTickerSymbols(params decimal[] companyId);
         int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity);

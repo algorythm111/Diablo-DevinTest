@@ -80,10 +80,6 @@
                 action: vm.showParticipantId,
                 hide: vm.eqhCodeVisible,
                 disabled: true
-            },
-            {
-                displayName: "EXPORT ALL",
-                action: exportAll,
             }
         ];
 
@@ -128,24 +124,7 @@
             return deferredValue.promise;
         }
         
-        //export All Enrollment data
-        function exportAll() {
-            var promise = adminEsppOfferingPeriodsService.ExportAllEnrollments(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
-            promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = "downloadAll.csv";
-                    var contentType = headers["content-type"];
-
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
-
-                    return;
-                }
-            });
-		}
-
-			function newEnrollment(rowEntity) {
+		function newEnrollment(rowEntity) {
             uiAlertsService.clearAlerts();
             var isCreatingNew = !angular.isDefined(rowEntity);
 

@@ -4,11 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Documents.Queries
+namespace EM.BusinessLogic.Plans.Queries
 {
     public class PlanQuery
     {
-        public int LinkId { get; set; }
         public string PlanName { get; set; }
         public int Id { get; set; }
         public DateTime? EffectiveDate { get; set; }

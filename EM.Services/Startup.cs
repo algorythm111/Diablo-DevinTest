@@ -1,4 +1,5 @@
 ﻿using Certent.EM.DocumentManagement.Abstractions;
+using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
@@ -29,6 +30,7 @@ using EM.Entities.Repositories.Validation;
 using EM.Identity;
 using EM.Services.Mappings;
 using EM.Services.Providers;
+using EM.Services.Providers.CurrencyRates;
 using EM.Services.Security;
 using EM.Services.Services;
 using EM.Utilities.Extensions;
@@ -316,6 +318,7 @@ namespace EM.Services
             collection.AddScoped<IFeatureService, FeatureService>();
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
+            collection.AddScoped<IFeature, InvestorViewFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
@@ -323,14 +326,18 @@ namespace EM.Services
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
+            collection.AddScoped<IDistributionPackageUpdateValidator, DistributionPackageUpdateValidator>();
             collection.AddScoped<IEnvelopeEventValidator, EnvelopeEventValidator>();
             collection.AddScoped<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
+            collection.AddScoped<IExerciseAcceptancePackageUpdateValidator, ExerciseAcceptancePackageUpdateValidator>();
             collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
             collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
             collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
             collection.AddScoped<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
+            collection.AddScoped<ISecurityCertificatePackageUpdateValidator, SecurityCertificatePackageUpdateValidator>();
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
+            collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddSingleton<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddScoped<PhoneValidator>();
             // Register Partner API client and factory
@@ -338,6 +345,7 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
@@ -350,21 +358,21 @@ namespace EM.Services
             //Document Management Library (for vendor interaction)
             collection.AddScoped(isp =>
             {
-                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("ESignGenieClientOptions").Get<ESignGenieClientOptions>());
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtProviderClientOptions").Get<DocMgmtProviderClientOptions>());
             });
             collection.AddScoped(isp =>
             {
-                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("EnvelopeServiceOptions").Get<EnvelopeServiceOptions>());
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
             collection.AddMemoryCache();
-            collection.AddHttpClient<IESignGenieClient, ESignGenieClient>()
+            collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
                 {
                     TimeSpan.FromSeconds(2),
                     TimeSpan.FromSeconds(4),
                     TimeSpan.FromSeconds(8)
                 }));
-            collection.AddScoped<IEnvelopeService, EnvelopeService>();
+            collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
@@ -392,6 +400,8 @@ namespace EM.Services
             //register logger with container
             collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
+
+            collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
 
             return collection.BuildServiceProvider(true);
         }

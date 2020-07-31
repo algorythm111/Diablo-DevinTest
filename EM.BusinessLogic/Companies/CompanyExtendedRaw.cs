@@ -61,6 +61,11 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PAGRANTDATE { get; set; }
         public string PPT_PC_PAGRANTED { get; set; }
         public string PPT_PC_PAGRANTNUM { get; set; }
+        public string PPT_PC_PAACTION { get; set; }
+        public string PPT_PC_PAEARNABLESHARES { get; set; }
+        public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
+        public string PPT_PC_PACURRENTMARKETPRICE { get; set; }
+        public string PPT_PC_PATOTAL { get; set; }
         public string PPT_PC_PAGRANTTYPE { get; set; }
         public string PPT_PC_PAPLAN { get; set; }
         public string PPT_PC_PARELEASABLE { get; set; }
@@ -73,26 +78,32 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PANETSHARES { get; set; }
         public string PPT_PC_PANETSHAREVALUES { get; set; }
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
-        public string PPT_PC_PONETSHARES { get; set; }
-        public string PPT_PC_PONETSHAREVALUES { get; set; }
-        public string PPT_PC_RACANCELLED { get; set; }
-        public string PPT_PC_RACURRMKTSHARE { get; set; }
-        public string PPT_PC_RADEFERREDVESTED { get; set; }
-        public string PPT_PC_RAGRANTDATE { get; set; }
-        public string PPT_PC_RAGRANTED { get; set; }
-        public string PPT_PC_RAGRANTNUM { get; set; }
-        public string PPT_PC_RAGRANTTYPE { get; set; }
-        public string PPT_PC_RAPLAN { get; set; }
-        public string PPT_PC_RARELEASABLE { get; set; }
-        public string PPT_PC_RARELEASED { get; set; }
-        public string PPT_PC_RAUNVESTED { get; set; }
-        public string PPT_PC_RAUNVESTEDVAL { get; set; }
-        public string PPT_PC_RAVALATGRANT { get; set; }
-        public string PPT_PC_RAVESTED { get; set; }
-        public string PPT_PC_RAVESTEDVAL { get; set; }
-        public string PPT_PC_RANETSHARES { get; set; }
-        public string PPT_PC_RANETSHAREVALUES { get; set; }
-        public string PPT_PC_RASHARESWTHELDFTAXES { get; set; }
+        public string PPT_PC_PO_NETSHARES { get; set; }
+        public string PPT_PC_PO_NETSHARESVALUE { get; set; }
+
+        public string PPT_PC_RA_ACTION { get; set; }
+        public string PPT_PC_RA_GRANTNUM { get; set; }
+        public string PPT_PC_RA_GRANTDATE { get; set; }
+        public string PPT_PC_RA_GRANTTYPE { get; set; }
+        public string PPT_PC_RA_MKPRICEGRANT { get; set; }
+        public string PPT_PC_RA_PLAN { get; set; }
+        public string PPT_PC_RA_GRANTED { get; set; }
+        public string PPT_PC_RA_VESTED { get; set; }
+        public string PPT_PC_RA_RELEASED { get; set; }
+        public string PPT_PC_RA_CANCELLED { get; set; }
+        public string PPT_PC_RA_UNVESTED { get; set; }
+        public string PPT_PC_RA_RELEASABLE { get; set; }
+        public string PPT_PC_RA_DEFERREDVESTED { get; set; }
+        public string PPT_PC_RA_CURMKPRICE { get; set; }
+        public string PPT_PC_RA_VESTEDVAL { get; set; }
+        public string PPT_PC_RA_UNVESTEDVAL { get; set; }
+        public string PPT_PC_RA_NETSHARES { get; set; }
+        public string PPT_PC_RA_NETSHAREVALUES { get; set; }
+        public string PPT_PC_RA_SHARESWTHELDFTAXES { get; set; }
+        public string PPT_PC_RA_TOTAL { get; set; }
+
+
+        public string PPT_PC_SOACTION { get; set; }
         public string PPT_PC_SOCANCELLED { get; set; }
         public string PPT_PC_SOCURRMKTSHARE { get; set; }
         public string PPT_PC_SOEXERCISABLE { get; set; }
@@ -113,6 +124,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_SONETSHAREVALUES { get; set; }
         public string PPT_PC_SOSHARESWTHELDFTAXES { get; set; }
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
+        public string PPT_PC_SOTOTAL { get; set; }
         public string PPT_PRT_ESPP { get; set; }
         public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
         public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }
@@ -157,5 +169,7 @@ namespace EM.BusinessLogic.Companies
         public string ZEROMARKETPRICE { get; set; }
         public string SIGNATUREAGREEMENTTEXT { get; set; }
         public string PPT_DECIMALIZATION { get; set; }
+        public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; }
+        public string EXERCISEAGREEMENTTYPE { get; set; }
     }
 }

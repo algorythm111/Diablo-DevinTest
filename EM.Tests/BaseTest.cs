@@ -1,4 +1,7 @@
-﻿using EM.BusinessLogic.BackgroundJobs;
+﻿using Certent.EM.DocumentManagement.Abstractions;
+using Certent.EM.DocumentManagement.Abstractions.Models;
+using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
@@ -26,9 +29,14 @@ using EM.Entities.Repositories.Validation;
 using EM.Services;
 using EM.Services.Providers;
 using EM.Tests.Helpers;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Polly;
 using System;
+using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 
 namespace EM.Tests
 {
@@ -135,6 +143,7 @@ namespace EM.Tests
         public ISecurityCertificatePackageCreateValidator SecurityCertificatePackageCreateValidator => _scope.ServiceProvider.GetService<ISecurityCertificatePackageCreateValidator>();
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _scope.ServiceProvider.GetService<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _scope.ServiceProvider.GetService<ISignaturePackageCreateValidator>();
+        public IPersistenceHelper PersistenceHelper => _scope.ServiceProvider.GetService<IPersistenceHelper>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -259,22 +268,53 @@ namespace EM.Tests
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
+            collection.AddScoped<IDistributionPackageUpdateValidator, DistributionPackageUpdateValidator>();
             collection.AddScoped<IEnvelopeEventValidator, EnvelopeEventValidator>();
             collection.AddScoped<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
+            collection.AddScoped<IExerciseAcceptancePackageUpdateValidator, ExerciseAcceptancePackageUpdateValidator>();
             collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
             collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
             collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
             collection.AddScoped<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
+            collection.AddScoped<ISecurityCertificatePackageUpdateValidator, SecurityCertificatePackageUpdateValidator>();
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
+            collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
+            collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
+
+            //Add .Net Core Style Configuration
+            collection.AddScoped(isp =>
+            {
+                var sectionHashtable = ConfigurationManager.GetSection("coreStyleConfiguration") as System.Collections.Hashtable;
+                var keyValues = sectionHashtable.Cast<System.Collections.DictionaryEntry>().Select(x => new KeyValuePair<string, string>(x.Key.ToString(), x.Value.ToString()));
+                return new Microsoft.Extensions.Configuration.ConfigurationBuilder().AddInMemoryCollection(keyValues).Build();
+            });
+
+            collection.AddScoped(isp =>
+            {
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtProviderClientOptions").Get<DocMgmtProviderClientOptions>());
+            });
+            collection.AddScoped(isp =>
+            {
+                return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
+            });
+            collection.AddMemoryCache();
+            collection.AddHttpClient<IProviderClient, ProviderClient>()
+                .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
+                {
+                    TimeSpan.FromSeconds(2),
+                    TimeSpan.FromSeconds(4),
+                    TimeSpan.FromSeconds(8)
+                }));
+            collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
 
             // non-db dependency injection
             collection.AddTransient<IPathProvider>(isp => new TestPathProvider(""));

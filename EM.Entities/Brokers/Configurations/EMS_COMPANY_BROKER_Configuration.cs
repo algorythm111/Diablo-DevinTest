@@ -6,143 +6,118 @@ namespace EM.Entities.Brokers.Configurations
     {
         public EMS_COMPANY_BROKER_Configuration()
         {
-            
-                Property(e => e.COMPANYBROKERID)
+
+            Property(e => e.COMPANYBROKERID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.BROKERID)
+            Property(e => e.BROKERID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.COMPANYID)
+            Property(e => e.COMPANYID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.SUPPORTFIXSELLALLFLAG)
+            Property(e => e.SUPPORTFIXSELLALLFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.SUPPORTFIXSELLREMAININGFLAG)
+            Property(e => e.SUPPORTFIXSELLREMAININGFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.SUPPORTFIXSELLTOCOVERFLAG)
+            Property(e => e.SUPPORTFIXSELLTOCOVERFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.MAXVALUEFIXTRANSACTION)
+            Property(e => e.MAXVALUEFIXTRANSACTION)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.DWACREQUESTTIMING)
+            Property(e => e.DWACREQUESTTIMING)
                 .IsUnicode(false);
 
-            
-                Property(e => e.DWACELIGIBLEFLAG)
+            Property(e => e.DWACELIGIBLEFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.DWACNUMBER)
+            Property(e => e.DWACNUMBER)
                 .IsUnicode(false);
 
-            
-                Property(e => e.XCOMMISSIONCOSTPERSHARE)
+
+            Property(e => e.XCOMMISSIONCOSTPERSHARE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.MINIMUMCOMMISSIONAMOUNT)
+
+            Property(e => e.MINIMUMCOMMISSIONAMOUNT)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.CHGMARGININTERESTSALEFLAG)
+            Property(e => e.CHGMARGININTERESTSALEFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.CHGMARGININTERESTNONSALEFLAG)
+            Property(e => e.CHGMARGININTERESTNONSALEFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.LASTMODUSERID)
+            Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.GTCLIMITORDERSUPPORTEDFLAG)
+            Property(e => e.GTCLIMITORDERSUPPORTEDFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.DAYLIMITORDERSUPPORTEDFLAG)
+            Property(e => e.DAYLIMITORDERSUPPORTEDFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.GTCMONTHSUNTILEXPIRE)
+            Property(e => e.GTCMONTHSUNTILEXPIRE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.GTCDAYSUNTILEXPIRE)
+            Property(e => e.GTCDAYSUNTILEXPIRE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.SECFEEFLAG)
+            Property(e => e.SECFEEFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.STCPADDINGSHRAMOUNT)
+            Property(e => e.STCPADDINGSHRAMOUNT)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.MAXFIXSTCSHRAMOUNT)
+            Property(e => e.MAXFIXSTCSHRAMOUNT)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.MAXIMUMCOMMISSIONAMOUNT)
+            Property(e => e.MAXIMUMCOMMISSIONAMOUNT)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.COMMISSIONBASIS)
+            Property(e => e.COMMISSIONBASIS)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.MARGININTYEARDAYS)
+            Property(e => e.MARGININTYEARDAYS)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.MARGININTLOANOUTDAYS)
+            Property(e => e.MARGININTLOANOUTDAYS)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.MARGININTERESTBASISGRANTPRICE)
+            Property(e => e.MARGININTERESTBASISGRANTPRICE)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.MARGININTERESTBASISTAXES)
+            Property(e => e.MARGININTERESTBASISTAXES)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.MARGININTERESTBASISFEES)
+            Property(e => e.MARGININTERESTBASISFEES)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.STOPFIXEXPIRELIMITCANCELORDMSG)
+            Property(e => e.STOPFIXEXPIRELIMITCANCELORDMSG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-                Property(e => e.SHAREORDOLLARAMOUNTCODE)
+            Property(e => e.SHAREORDOLLARAMOUNTCODE)
                 .IsFixedLength()
                 .IsUnicode(false);
+
+            Property(e => e.STCBUFFERAMOUNT).IsOptional();
 
             HasMany(e => e.EMS_COMP_BROKER_REL_SETTING)
                 .WithOptional(e => e.EMS_COMPANY_BROKER)

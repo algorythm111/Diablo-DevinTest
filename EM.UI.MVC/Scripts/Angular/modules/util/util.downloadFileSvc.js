@@ -7,6 +7,9 @@
         return {
             downloadFile: function (data, fileName, contentType, isMergeTypeFromGrantPage) {
                 var success = false;
+                if (fileName && typeof(fileName) === 'string') {
+                    fileName = fileName.replace(/"/g, '');
+                }
                 if (isMergeTypeFromGrantPage) {
                     // if it is a merge type, open it in a new tab as pdf. isMergeTypeFromGrantPage is only possibly true in view grant package in a grant detail
                     try {

@@ -1,11 +1,15 @@
 ﻿(function () {
     "use strict";
-    angular.module("admin.transactions").controller("adminTransactionsLongSharesController", ctrlFn);
 
-    ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "downloadFileSvc"];
-    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal, downloadFileSvc) {
+    angular.module("admin.transactions").controller("adminTransactionsLongSharesController", ctrlFn);
+    ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "downloadFileSvc", "$localStorage", "roleEnum"];
+
+    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal, downloadFileSvc, $localStorage, roleEnum) {
 
         var vm = this;
+
+        var _isNewAdvisorRole = $localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
+
         vm.pageName = "Long Shares";
         vm.transactionSvc = transactionSvc;
         vm.downloadFileSvc = downloadFileSvc;
@@ -15,7 +19,7 @@
         vm.transactionSvc.isInitialized.initialized = false;
 
         vm.columnDefs = [
-            { field: "id",                      displayName: "LOT ID",                 visible: false },
+            { field: "id",                      displayName: "LOT ID",               visible: false },
             { field: "equityholdercode",        displayName: "PARTICIPANT ID",       visible: true },
             { field: "name",                    displayName: "NAME",                 visible: true },
             { field: "numberofshares",          displayName: "SHARES HELD",          visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
@@ -29,7 +33,7 @@
             { field: "granttype",               displayName: "GRANT TYPE",           visible: true, filter: { type: 'select' } },
             { field: "taxpaymentmethod",        displayName: "TAX PAYMENT METHOD",   visible: true, filter: { type: 'select' } },
             { field: "grantpricepaymentmethod", displayName: "GRANT PAYMENT METHOD", visible: true, filter: { type: 'select' } },
-            { field: "securityname",            displayName: "UNDERLYING SECURITY",  visible: false }            
+            { field: "securityname",            displayName: "UNDERLYING SECURITY",  visible: false }
         ];
 
         vm.deleteSelected = function () {
@@ -73,6 +77,10 @@
                         vm.callingDataPagerDirFn();
                     });
                 });
+        };
+
+        this.isNewAdvisorRole = function() {
+            return _isNewAdvisorRole;
         };
 
         vm.pushSelectedToBroker = function () {
@@ -129,22 +137,12 @@
                 });
         };
 
-        vm.exportAll = function () {
-            var promise = vm.transactionSvc.ExportAllLongShares();
-            promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = "downloadAll.csv";
-                    var contentType = headers["content-type"];
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
-                    return;
-                }
-            });
-        }
-
         vm.setRefreshAfterDelFn = function (directiveFn) {
             vm.callingDataPagerDirFn = directiveFn;
+        };
+
+        this.newManualLongShareOrder = function() {
+            $state.go("Transactions.LongShares.NewTransaction");
         };
 
         vm.actionList = [
@@ -164,13 +162,17 @@
                 action: vm.deleteSelected,
                 disabled: true,
                 safeForReadOnly: false
-            },
-            {
-                displayName: "Export All",
-                action: vm.exportAll,
-                safeForReadOnly: false
             }
         ];
+
+        if (this.isNewAdvisorRole()) {
+            this.actionList.push({
+                action: this.newManualLongShareOrder,
+                disabled: !this.isNewAdvisorRole,
+                displayName: "New Long Share Sale",
+                safeForReadOnly: this.isNewAdvisorRole
+            });
+        }
 
         vm.onclickfunc = function (rowEntity) {
             $state.go("Transactions.LongShares.Details", { id: rowEntity.id });
@@ -194,7 +196,7 @@
                 }
                 else {
                     vm.allLotIdsWithCreatedStatus.push(item.lotid);
-                }                
+                }
             });
             vm.transactionSvc.isInitialized.initialized = true;
         });

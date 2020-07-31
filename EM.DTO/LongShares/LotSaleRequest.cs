@@ -1,6 +1,7 @@
 ﻿using EM.DTO.Orders;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using System;
 using System.Collections.Generic;
 
 namespace EM.DTO.LongShares
@@ -11,6 +12,9 @@ namespace EM.DTO.LongShares
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public SaleOrderType orderType { get; set; }
         public IEnumerable<LotSaleRequest> lotShareSales { get; set; }
+        public int? equityHolderId { get; set; }
+        public DateTime? saleDateOverride { get; set; }
+        public decimal? salePriceOverride { get; set; }
     }
 
     public class LotSaleRequest

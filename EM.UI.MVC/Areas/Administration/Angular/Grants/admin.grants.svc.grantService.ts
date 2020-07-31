@@ -4,11 +4,25 @@
 
         svcFn.$inject = ["grantGateway", "gatewaySvc", "$q", "$localStorage"];
 
-        function svcFn(grantGateway, gatewaySvc, $q, $localStorage) {
-            var vm = this;
+        function svcFn(grantGateway, gatewaySvc, $q: ng.IQService, $localStorage) {
+            var vm: IGrantService = this;
             vm.grant = {};
             vm.grantId = 0;
-            vm.isInitialized = { intialized: false };
+            vm.isInitialized = {
+                /**
+                 * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
+                 */
+                get intialized(): boolean {
+                    return vm.isInitialized.initialized;
+                },
+                /**
+                 * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
+                 */
+                set intialized(value: boolean) {
+                    vm.isInitialized.initialized = value;
+                },
+                initialized: false
+            };
             vm.isAward = false;
             vm.isPerformanceAward = false;
             vm.isOption = false;
@@ -306,6 +320,7 @@
                     dataPromises.taxableEvents = grantGateway.getTaxableEvents(vm.grantId);
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
+                    dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
 
                 } else if (vm.isAward) {
 
@@ -313,6 +328,7 @@
                     dataPromises.taxableEvents = grantGateway.getTaxableEvents(vm.grantId);
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
+                    dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
 
                 } else if (vm.isPerformanceOption) {
 
@@ -552,6 +568,11 @@
                     // store dividend 
                     if (results.dividendEquivalents) {
                         vm.grant.dividendEquivalents = results.dividendEquivalents.data;
+                    }
+
+                    // PIU repurchase events
+                    if (results.piuRepurchaseEvents) {
+                        vm.grant.piuRepurchaseEvents = results.piuRepurchaseEvents.data;
                     }
 
                     // store exercise
@@ -1171,8 +1192,8 @@
             }
 
 
-            vm.getRecordsForPiuRepurchase = (eventFilters, pageSize, pageNum, filters, sort)  => {
-                const getPromise = grantGateway.getRecordsForPiuRepurchase(eventFilters, pageSize, pageNum, filters, sort);
+            vm.getRecordsForPiuRepurchase = (eventFilters) => {
+                const getPromise = grantGateway.getRecordsForPiuRepurchase(eventFilters);
                 return getPromise;
             }
 
@@ -1191,6 +1212,10 @@
                 var deletePromise = grantGateway.deleteExercise(exerciseId);
                 return deletePromise;
             };
+
+            vm.deletePiuRepurchase = (repurchaseEventId: number): ng.IPromise<any> => {
+                return grantGateway.deletePiuRepurchase(repurchaseEventId);
+            }
 
             // update grant status 
             vm.updateGrantActionStatusForRs = function(awardId, specialInstructionsCode, statusCode) {

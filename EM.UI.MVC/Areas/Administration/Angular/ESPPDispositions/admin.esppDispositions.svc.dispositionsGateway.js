@@ -52,13 +52,6 @@
             return createEsppDisposition.set(disposition).$promise;
         }
 
-        me.ExportAllDispositions = function (responseAsByteArray) {
-            var resource = gatewaySvc
-                .createResourceWithParams("/em/api/espp/dispositions/exportalldispositions",
-                { }, null, false, responseAsByteArray);
-            return resource.set().$promise;
-        }
-
         me.updateDisposition = function (disposition, dispositionId) {
             var updateEsppDispositionResource =
                 gatewaySvc.createResourceWithParams('/em/api/espp/dispositions/:dispositionId', { dispositionId: dispositionId }, false);

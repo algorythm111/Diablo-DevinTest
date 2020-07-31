@@ -777,6 +777,11 @@
 
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
+
+                    if (!result.successful) {
+                        return;
+                    }
+
                     $scope.selectedRecords.rows = [];
 
                     // set up variables for modal

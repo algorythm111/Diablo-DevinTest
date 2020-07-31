@@ -75,10 +75,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantDate">GRANT DATE</label>
-                                    <!--<date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true"
-                   is-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'CSAR' ||
-                   ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR'"></date-picker-input>-->
-                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true"></date-picker-input>
+                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true" is-disabled="ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0"></date-picker-input>
                                 </div>
                             </div>
 
@@ -158,7 +155,7 @@
                                     <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                                     <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" ng-change="ctrl.settingPerformanceCycleForMultiplier()"
                                             ng-model="ctrl.grantService.grant.vestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates"
-                                            ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased > 0"></select>
+                                            ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased > 0"></select>
                                 </div>
                             </div>
 
@@ -166,7 +163,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestingStartDate">VESTING START DATE</label>
-                                    <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" is-required="true"></date-picker-input>
+                                    <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" is-required="true" is-disabled="ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0"></date-picker-input>
                                 </div>
                             </div>
 
