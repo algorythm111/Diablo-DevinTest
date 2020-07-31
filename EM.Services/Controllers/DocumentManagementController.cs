@@ -1,19 +1,24 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using Swashbuckle.Swagger;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
@@ -170,10 +175,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedAwards")]
-        [ResponseType(typeof(MetaData<List<LinkedAwardDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedAwardEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            (List<LinkedAwardDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -192,7 +197,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releasegrants")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseGrantEnvelopes(int id, List<LinkedAwardDTO> linkedAwards)
+        public async Task<HttpResponseMessage> ReleaseGrantEnvelopes(int id, List<LinkedGrantEnvelopeDTO> linkedAwards)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
             return Request.CreateResponse(saveResult);
@@ -210,10 +215,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedPlans")]
-        [ResponseType(typeof(MetaData<List<LinkedPlanDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedPlanEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            (List<LinkedPlanDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
+            (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -232,7 +237,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseplans")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleasePlanEnvelopes(int id, List<LinkedPlanDTO> linkedPlans)
+        public async Task<HttpResponseMessage> ReleasePlanEnvelopes(int id, List<LinkedPlanEnvelopeDTO> linkedPlans)
         {
             ISaveResult saveResult = await _documentManagementService.ReleasePlanEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedPlans);
             return Request.CreateResponse(saveResult);
@@ -250,10 +255,10 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{id:int}/linkedGrantPackageCodes")]
-        [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -272,7 +277,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releasegrantPackageCodes")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeDTO> linkedGrantPackageCodeDTOs)
+        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeEnvelopeDTO> linkedGrantPackageCodeDTOs)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedGrantPackageCodeDTOs);
             return Request.CreateResponse(saveResult);
@@ -439,33 +444,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get list of envelope events for an envelope
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="pageSize"></param>
-        /// <param name="page"></param>
-        /// <param name="filters"></param>
-        /// <param name="sort"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("envelopes/{id:int}/events")]
-        [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
-        public HttpResponseMessage GetEnvelopeEvents(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
-        {
-            (List<EnvelopeEvent> pageData, int totalCount) = _documentManagementService.GetEnvelopeEvents(
-                SessionVars.CompanyID,
-                id,
-                pageSize,
-                page,
-                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
-                JsonConvert.DeserializeObject<SortDTO>(sort));
-
-            var dto = Mapper.Map<List<EnvelopeEventDTO>>(pageData);
-
-            return Request.CreateResponseMessage(dto, totalRecords: totalCount);
-        }
-
-        /// <summary>
         /// Create an envelope event for an envelope
         /// </summary>
         /// <param name="id"></param>
@@ -500,6 +478,92 @@ namespace EM.Services.Controllers
             }
             _log.Warn($"Unauthorized {nameof(Request.RequestUri)}: {Request.RequestUri?.AbsoluteUri ?? "null"}");
             return Request.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
+        }
+
+        /// <summary>
+        /// Get details for a given envelope
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("envelopes/{envelopeId:int}/details")]
+        [ResponseType(typeof(MetaData<EnvelopeDetailDTO>))]
+        public HttpResponseMessage GetEnvelopeDetail(int envelopeId)
+        {
+            EnvelopeDetailDTO envelopeDetailDTO = _documentManagementService.GetEnvelopeDetail(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(envelopeDetailDTO);
+        }
+
+        /// <summary>
+        /// Get document information for a given envelope
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("envelopes/{envelopeId:int}/documents")]
+        [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
+        public HttpResponseMessage GetEnvelopeDocuments(int envelopeId)
+        {
+            List<EnvelopeDocumentDTO> data = _documentManagementService.GetEnvelopeDocuments(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(data);
+        }
+
+        /// <summary>
+        /// Get content of given envelope document. Specifically gets the signing document (post merge tags)
+        /// </summary>
+        /// <param name="documentId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("envelopes/documents/{documentId:int}/file")]
+        public HttpResponseMessage GetEnvelopeDocument(int documentId)
+        {
+            (byte[] data, string fileName, string contentType) = _documentManagementService.GetEnvelopeDocument(this.SessionVars.CompanyID, documentId);
+
+            if (data == null)
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+
+            fileName = !string.IsNullOrEmpty(fileName) ? fileName.Replace(" ", "_") : "";
+            contentType = !string.IsNullOrEmpty(contentType) ? contentType : "application/octet-stream";
+
+            if (!string.IsNullOrEmpty(fileName))
+                contentType = $"{contentType}";
+
+            response.Content = new ByteArrayContent(data);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            response.Content.Headers.ContentDisposition.FileName = fileName;
+
+            return response;
+        }
+
+        /// <summary>
+        /// Get recipients for the provided envelope.
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("envelopes/{envelopeId:int}/recipients")]
+        [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
+        public HttpResponseMessage GetEnvelopeRecipients(int envelopeId)
+        {
+            List<EnvelopeRecipientDTO> data = _documentManagementService.GetEnvelopeRecipients(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(data);
+        }
+
+        /// <summary>
+        /// Get events for the provided envelope
+        /// </summary>
+        /// <param name="envelopeId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("envelopes/{envelopeId:int}/events")]
+        [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
+        public HttpResponseMessage GetEnvelopeEvents(int envelopeId)
+        {
+            List<EnvelopeEventDTO> data = _documentManagementService.GetEnvelopeEvents(SessionVars.CompanyID, envelopeId);
+            return Request.CreateResponseMessage(data);
         }
     }
 }

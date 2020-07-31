@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedGrantPackageCodeRecipientQuery : LinkedAwardRecipientQuery
+
+    public class PackageEnvelopeRecipientLinkQuery
     {
+        public Enums.RecipientLinkType LinkType { get; set; }
     }
 }
