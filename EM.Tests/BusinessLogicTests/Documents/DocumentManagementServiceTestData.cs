@@ -315,7 +315,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             // All properties map
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.EmailTwoFactor, EnvelopeStatus.Completed, RecipientAuth.EmailTwoFactor, RecipientRole.Approver, nowOffset.AddDays(-1), false);
-            yield return data(PackageType.ExerciseAcceptance, null, true, true, RecipientAuth.None, EnvelopeStatus.Declined, RecipientAuth.None, RecipientRole.CarbonCopy, nowOffset.AddDays(-1), false);
+            yield return data(PackageType.ExerciseAgreement, null, true, true, RecipientAuth.None, EnvelopeStatus.Declined, RecipientAuth.None, RecipientRole.CarbonCopy, nowOffset.AddDays(-1), false);
             yield return data(PackageType.GrantAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Error, RecipientAuth.Portal, RecipientRole.Reviewer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.SecurityCertificate, null, true, true, RecipientAuth.EmailTwoFactor, EnvelopeStatus.Pending, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), false);
             yield return data(PackageType.SeedCapitalAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Processing, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
@@ -450,7 +450,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalVoided = 60,
                 });
             }
-            public static IEnumerable<object[]> ExerciseAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.ExerciseAcceptance);
+            public static IEnumerable<object[]> ExerciseAgreementSelectorData() => GetDocumentPackageSelectorData(PackageType.ExerciseAgreement);
             public static IEnumerable<object[]> GrantAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.GrantAcceptance);
             public static IEnumerable<object[]> SecurityIssueSelectorData() => GetDocumentPackageSelectorData(PackageType.SecurityCertificate);
             public static IEnumerable<object[]> SeedCapitalSelectorData() => GetDocumentPackageSelectorData(PackageType.SeedCapitalAcceptance);
@@ -868,7 +868,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -887,12 +887,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         TestName = "Package Type 2",
                         Filter = new Dictionary<string, List<string>>()
                         {
-                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.ExerciseAcceptance.ToString() }}
+                            {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.ExerciseAgreement.ToString() }}
                         },
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -900,7 +900,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                         }
                     }
                 };
@@ -916,7 +916,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -940,7 +940,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -964,7 +964,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -988,7 +988,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -1015,7 +1015,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -1037,14 +1037,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){
-                            PackageType.ExerciseAcceptance.ToString(),
+                            PackageType.ExerciseAgreement.ToString(),
                             PackageType.SecurityCertificate.ToString(),
                             PackageType.Signature.ToString()
                         }}},
                         Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
                             new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
@@ -1052,7 +1052,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                             new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                             new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         }

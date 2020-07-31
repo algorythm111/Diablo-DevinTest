@@ -35,7 +35,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         void AttachPackageFiles(IList<Document> documents, HttpFileCollection files);
         ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId);
-        ISaveResult CreatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
@@ -50,7 +50,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId);
         DTO.Lookup.LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId);
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
-        ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId);
         PackageDTO GetPackageSummary(int companyId, int packageId);

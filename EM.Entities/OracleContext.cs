@@ -1314,7 +1314,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PKG_RCPT_LINK_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
-            modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageExerciseAgreement_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageGrantAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientDynamic_Configuration());

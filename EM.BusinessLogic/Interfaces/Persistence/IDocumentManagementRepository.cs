@@ -36,13 +36,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsForExerciseAgreementPkg(int companyId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
-        decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
+        decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
         decimal AddNewPackage(SecurityCertificatePackage package, decimal userId);
         decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal AddNewPackage(SignaturePackage package, decimal userId);
         decimal UpdatePackage(DistributionPackage package, decimal userId);
-        decimal UpdatePackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
+        decimal UpdatePackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal UpdatePackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
         decimal UpdatePackage(SecurityCertificatePackage package, decimal userId);
         decimal UpdatePackage(SignaturePackage package, decimal userId);

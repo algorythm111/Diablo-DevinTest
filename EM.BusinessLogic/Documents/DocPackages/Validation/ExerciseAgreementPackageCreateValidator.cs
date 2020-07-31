@@ -11,24 +11,24 @@ using System.Linq;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
-    public class ExerciseAcceptancePackageUpdateValidator : PackageBaseValidator<ExerciseAcceptancePackage>, IExerciseAcceptancePackageUpdateValidator
+    public class ExerciseAgreementPackageCreateValidator : PackageBaseValidator<ExerciseAgreementPackage>, IExerciseAgreementPackageCreateValidator
     {
-        public ExerciseAcceptancePackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
+        public ExerciseAgreementPackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
         {
-            RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
+            RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Documents).NotEmpty().Must(x => x.Any(y => y.UseMergeTags == true))
                 .WithMessage("Package must have at least one document that uses merge tags");
             RuleFor(x => x.Recipients).NotEmpty().Must(x => x.OfType<DynamicRecipient>().Count(y => y.DynamicType == RecipientDynamicType.LinkedPlans) == 1)
                 .WithMessage($"Package must have a dynamic recipient that links to plans");
             RuleFor(x => x.Name)
-                .Must((x, name) => !documentManagementRepository.GetPackageNames(x.CompanyId, x.Id.Value).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
+                .Must((x, name) => !documentManagementRepository.GetPackageNames(x.CompanyId).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
                 .WithMessage("Package name must be unique.");
             RuleFor(x => x)
                .Must(x => ValidateGrantPackCodes((int)x.CompanyId, x.Recipients, documentManagementRepository))
-               .WithMessage("Grant Package Code(s) are attached to another Exercise Acceptance Package");
+               .WithMessage("Grant Package Code(s) are attached to another Exercise Agreement Package");
             RuleFor(x => x)
                .Must(x => ValidatePlans((int)x.CompanyId, x.Recipients, documentManagementRepository))
-               .WithMessage("Plan(s) are attached to another Exercise Acceptance Package");
+               .WithMessage("Plan(s) are attached to another Exercise Agreement Package");
         }
 
         private bool ValidateGrantPackCodes(int companyId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)

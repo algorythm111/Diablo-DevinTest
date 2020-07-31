@@ -366,7 +366,7 @@
                     this.vm.hasSigners = true;
                 }
 
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance && this.vm.package.recipients.length > 0) {
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                 }
 
@@ -478,7 +478,7 @@
                         this.vm.documentLinkingCardTitle = "GRANTS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
                         this.vm.hasDocumentAttachments = true;

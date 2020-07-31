@@ -71,9 +71,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.ExerciseAcceptanceSelectorData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.ExerciseAgreementSelectorData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_SelectExerciseAcceptancePackages(DocumentPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
+            internal void Should_SelectExerciseAgreementPackages(DocumentPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
             {
                 // Arrange
                 int companyId = 0;
@@ -325,7 +325,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery(){Id = 20, Name = "A11"},
 
                     new DocumentManagementService.PackageDtoQuery(){Id = 21, PackageType = PackageType.Distribution },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 22, PackageType = PackageType.ExerciseAcceptance },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 22, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 23, PackageType = PackageType.GrantAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 24, PackageType = PackageType.SecurityCertificate },
                     new DocumentManagementService.PackageDtoQuery(){Id = 25, PackageType = PackageType.SeedCapitalAcceptance },
@@ -334,7 +334,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery(){Id = 28, PackageType = PackageType.SeedCapitalAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 29, PackageType = PackageType.SecurityCertificate },
                     new DocumentManagementService.PackageDtoQuery(){Id = 30, PackageType = PackageType.GrantAcceptance },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 31, PackageType = PackageType.ExerciseAcceptance },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 31, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 32, PackageType = PackageType.Distribution },
 
                     new DocumentManagementService.PackageDtoQuery(){Id = 33, Status = PackageStatus.PendingRelease },
@@ -8184,8 +8184,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IDistributionPackageCreateValidator distributionCreateValidator = null,
             IDistributionPackageUpdateValidator distributionUpdateValidator = null,
             IEnvelopeEventValidator envelopeEventValidator = null,
-            IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator = null,
-            IExerciseAcceptancePackageUpdateValidator exerciseAcceptanceUpdateValidator = null,
+            IExerciseAgreementPackageCreateValidator ExerciseAgreementCreateValidator = null,
+            IExerciseAgreementPackageUpdateValidator ExerciseAgreementUpdateValidator = null,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
             ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator = null,
@@ -8205,8 +8205,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 distributionCreateValidator,
                 distributionUpdateValidator,
                 envelopeEventValidator,
-                exerciseAcceptanceCreateValidator,
-                exerciseAcceptanceUpdateValidator,
+                ExerciseAgreementCreateValidator,
+                ExerciseAgreementUpdateValidator,
                 grantAcceptanceCreateValidator,
                 grantAcceptanceUpdateValidator,
                 securityCertificatePackageCreateValidator,

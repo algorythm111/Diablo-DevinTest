@@ -46,8 +46,8 @@ namespace EM.BusinessLogic.Services
         private readonly IDistributionPackageCreateValidator _distributionCreateValidator;
         private readonly IDistributionPackageUpdateValidator _distributionUpgradeValidator;
         private readonly IEnvelopeEventValidator _envelopeEventValidator;
-        private readonly IExerciseAcceptancePackageCreateValidator _exerciseAcceptanceCreateValidator;
-        private readonly IExerciseAcceptancePackageUpdateValidator _exerciseAcceptanceUpdateValidator;
+        private readonly IExerciseAgreementPackageCreateValidator _ExerciseAgreementCreateValidator;
+        private readonly IExerciseAgreementPackageUpdateValidator _ExerciseAgreementUpdateValidator;
         private readonly IGrantAcceptancePackageCreateValidator _grantAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageUpdateValidator _grantAcceptanceUpdateValidator;
         private readonly ISecurityCertificatePackageCreateValidator _securityCertificatePackageCreateValidator;
@@ -84,8 +84,8 @@ namespace EM.BusinessLogic.Services
             IDistributionPackageCreateValidator distributionCreateValidator,
             IDistributionPackageUpdateValidator distributionUpdateValidator,
             IEnvelopeEventValidator envelopeEventValidator,
-            IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator,
-            IExerciseAcceptancePackageUpdateValidator exerciseAcceptanceUpdateValidator,
+            IExerciseAgreementPackageCreateValidator ExerciseAgreementCreateValidator,
+            IExerciseAgreementPackageUpdateValidator ExerciseAgreementUpdateValidator,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator,
             ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator,
@@ -104,8 +104,8 @@ namespace EM.BusinessLogic.Services
             _distributionCreateValidator = distributionCreateValidator;
             _distributionUpgradeValidator = distributionUpdateValidator;
             _envelopeEventValidator = envelopeEventValidator;
-            _exerciseAcceptanceCreateValidator = exerciseAcceptanceCreateValidator;
-            _exerciseAcceptanceUpdateValidator = exerciseAcceptanceUpdateValidator;
+            _ExerciseAgreementCreateValidator = ExerciseAgreementCreateValidator;
+            _ExerciseAgreementUpdateValidator = ExerciseAgreementUpdateValidator;
             _grantAcceptanceCreateValidator = grantAcceptanceCreateValidator;
             _grantAcceptanceUpdateValidator = grantAcceptanceUpdateValidator;
             _securityCertificatePackageCreateValidator = securityCertificatePackageCreateValidator;
@@ -117,7 +117,7 @@ namespace EM.BusinessLogic.Services
             _getPackageQueryContainer = new PackageQueryContainer()
             {
                 DistSelector = this.GetDistributionQuery(),
-                ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAcceptance),
+                ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAgreement),
                 GrantSelector = this.GetDocumentPackagesQuery(PackageType.GrantAcceptance),
                 SecurityCertificateSelector = this.GetDocumentPackagesQuery(PackageType.SecurityCertificate),
                 SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
@@ -294,9 +294,9 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult CreatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
         {
-            return ValidateWrapper(package, userId, companyId, _exerciseAcceptanceCreateValidator.Validate, CreatePackage, () =>
+            return ValidateWrapper(package, userId, companyId, _ExerciseAgreementCreateValidator.Validate, CreatePackage, () =>
             {
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
                 return _documentManagementRepository.SaveTransaction(() =>
@@ -750,9 +750,9 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
         {
-            return ValidateWrapper(package, userId, companyId, _exerciseAcceptanceUpdateValidator.Validate, UpdatePackage, () =>
+            return ValidateWrapper(package, userId, companyId, _ExerciseAgreementUpdateValidator.Validate, UpdatePackage, () =>
             {
                 var UpdatedIds = new List<decimal>();
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);

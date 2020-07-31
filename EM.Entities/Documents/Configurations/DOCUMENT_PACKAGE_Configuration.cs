@@ -23,10 +23,10 @@ namespace EM.Entities.Documents.Configurations
                 x.ToTable("DOCUMENT_PACKAGE");
                 x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.Distribution).HasColumnType("int");
             });
-            Map<DocumentPackageExerciseAcceptance>(x =>
+            Map<DocumentPackageExerciseAgreement>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE");
-                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.ExerciseAcceptance).HasColumnType("int");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.ExerciseAgreement).HasColumnType("int");
             });
             Map<DocumentPackageGrantAcceptance>(x =>
             {

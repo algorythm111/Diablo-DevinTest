@@ -502,7 +502,7 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedPlans.bind(this),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAcceptance,
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
                         }
                     ],
@@ -629,7 +629,7 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedGrantPackageCodes.bind(this),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAcceptance,
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
                         }
                     ],
