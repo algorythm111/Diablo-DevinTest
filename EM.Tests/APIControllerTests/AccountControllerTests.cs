@@ -36,7 +36,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.GetAccount();
@@ -58,7 +58,7 @@ namespace EM.Tests.APIControllerTests
             // pick a role first
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             controller.ChooseRole(roleId);
@@ -66,7 +66,7 @@ namespace EM.Tests.APIControllerTests
             // regenerate our context
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.GetAccount();
@@ -92,7 +92,7 @@ namespace EM.Tests.APIControllerTests
             // setup context
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.GetAccount();
@@ -116,7 +116,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.GetRoles();
@@ -145,7 +145,7 @@ namespace EM.Tests.APIControllerTests
             // pick a role first
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             controller.ChooseRole(testRole.ToInt());
@@ -153,7 +153,7 @@ namespace EM.Tests.APIControllerTests
             // regenerate our context
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.GetCompanies();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -174,7 +174,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.GetCompanies();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -197,7 +197,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.GetProxyCompanies();
@@ -219,7 +219,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.GetProxyCompanies();
@@ -245,7 +245,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.GetProxyCompanies();
@@ -266,7 +266,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.ChooseRole(testRole.ToInt());
@@ -299,7 +299,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.ChooseRole(roleId);
@@ -333,7 +333,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.ChooseRole(roleThatBradCantAccess);
@@ -353,14 +353,14 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             controller.ChooseRole(testRole);
 
             // regenerate our context 
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.ChooseCompany(testCompany.ToInt());
 
@@ -397,7 +397,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.ChooseCompany(companyThatBradCantAccess);
             setup.CleanupSession(suid);
@@ -418,7 +418,7 @@ namespace EM.Tests.APIControllerTests
             // regenerate our context 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.ChooseCompany(testCompany.ToInt());
             setup.CleanupSession(suid);
@@ -437,7 +437,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
 
@@ -464,7 +464,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.RefreshOldSite();
@@ -491,7 +491,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.ChooseProxyCompany(152507); // Air BnB
 
@@ -523,7 +523,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.ChooseProxyCompany(companyId); // Air BnB
 
@@ -558,7 +558,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.ChooseProxyCompany(152507); // Air BnB
@@ -580,7 +580,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.ChooseProxyCompany(companyId); // Air BnB
 
@@ -617,7 +617,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             controller.ChooseProxyCompany(companyId); // Air BnB
@@ -625,7 +625,7 @@ namespace EM.Tests.APIControllerTests
             // regenerate our context & pick a proxy equityholder
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
 
@@ -661,14 +661,14 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             controller.ChooseProxyCompany(companyId); // Air BnB
 
             // regenerate our context & pick a proxy equityholder
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             var response = controller.ChooseProxyEquityHolder(equityHolderId);
@@ -700,7 +700,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             controller.ChooseProxyCompany(companyId); // Air BnB
@@ -709,7 +709,7 @@ namespace EM.Tests.APIControllerTests
             string searchTerm = "j";
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.GetProxyEquityHolders(searchTerm);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
@@ -733,7 +733,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             controller.ChooseProxyCompany(companyId); // Air BnB
@@ -742,7 +742,7 @@ namespace EM.Tests.APIControllerTests
             string searchTerm = "j";
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.GetProxyEquityHolders(searchTerm, 5);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
@@ -766,7 +766,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             controller.ChooseProxyCompany(companyId); // Air BnB
@@ -775,7 +775,7 @@ namespace EM.Tests.APIControllerTests
             string searchTerm = "&420-09%-31-94320jfmojcfj2rcvwwefwfwfwfwfwfwfwfwfwfwf";
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.GetProxyEquityHolders(searchTerm);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
@@ -798,7 +798,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             controller.ChooseProxyCompany(companyId); // Air BnB
@@ -807,7 +807,7 @@ namespace EM.Tests.APIControllerTests
             string searchTerm = "j";
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var response = controller.GetProxyEquityHolders(searchTerm);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
@@ -867,7 +867,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             string result = controller.ResetPassword("HAARON");
@@ -893,7 +893,7 @@ namespace EM.Tests.APIControllerTests
         {
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             string result = controller.ResetPassword("Idontexisthahahahaha");
@@ -913,7 +913,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             string result = controller.ResetPassword("IMUNNS");
@@ -930,7 +930,7 @@ namespace EM.Tests.APIControllerTests
         {
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
             string result = controller.ResetPassword("KEVANS79");
@@ -955,7 +955,7 @@ namespace EM.Tests.APIControllerTests
 
                 var context = new ContextGenerator().GenerateEmptyControllerContext();
                 var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                    FeatureService)
+                    FeatureService, GetLogger<AccountController>())
                 { ControllerContext = context };
 
                 string result = controller.ResetPassword("HAARON");
@@ -1002,7 +1002,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = currentPassword, NewPassword = expectedNewPassword, ConfirmPassword = expectedNewPassword };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
@@ -1029,7 +1029,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = "hahadontexist", NewPassword = "123", ConfirmPassword = "123" };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
@@ -1047,7 +1047,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = currentPassword, NewPassword = expectedNewPassword, ConfirmPassword = expectedNewPassword };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
@@ -1066,7 +1066,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = currentPassword, NewPassword = expectedNewPassword, ConfirmPassword = "wrong" };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
@@ -1084,7 +1084,7 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, testRole.ToInt(), testCompany.ToInt());
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
 
@@ -1109,7 +1109,7 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, testRole.ToInt(), testCompany.ToInt());
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
 
@@ -1213,7 +1213,7 @@ namespace EM.Tests.APIControllerTests
             // no scaffolding this ime!
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
 
@@ -1267,7 +1267,7 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, roleId, companyId);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService)
+                FeatureService, GetLogger<AccountController>())
             { ControllerContext = context };
 
 
@@ -1310,7 +1310,7 @@ namespace EM.Tests.APIControllerTests
 
                 var context = new ContextGenerator().GenerateControllerContext(suid);
                 var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                    FeatureService)
+                    FeatureService, GetLogger<AccountController>())
                 { ControllerContext = context };
 
                 var response = controller.CheckForUXFlag();
@@ -1354,7 +1354,7 @@ namespace EM.Tests.APIControllerTests
 
                 var context = new ContextGenerator().GenerateControllerContext(suid);
                 var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                    FeatureService)
+                    FeatureService, GetLogger<AccountController>())
                 { ControllerContext = context };
 
                 var response = controller.CheckForUXFlag();
