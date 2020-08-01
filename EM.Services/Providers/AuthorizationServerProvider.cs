@@ -29,7 +29,7 @@ namespace EM.Services.Providers
     /// </summary>
     public class AuthorizationServerProvider : OAuthAuthorizationServerProvider
     {
-        //private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly string _publicClientId;
 
         /// <summary>
