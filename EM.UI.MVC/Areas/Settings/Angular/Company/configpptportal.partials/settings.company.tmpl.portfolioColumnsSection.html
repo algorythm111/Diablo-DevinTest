@@ -908,6 +908,13 @@
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="hdAvailableSaleDate2" id="hdAvailableSaleDate2" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.hdAvailableSaleDate" />
+                            <label class="control-label" for="hdAvailableSaleDate2">Available for Sale Date</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="hdSource" id="hdSource" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.hdSource" />
                             <label class="control-label" for="hdSource">Source</label>

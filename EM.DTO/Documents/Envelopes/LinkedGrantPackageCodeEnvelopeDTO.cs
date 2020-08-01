@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class LinkedGrantPackageCodeDTO : LinkedAwardDTO
+    public class LinkedGrantPackageCodeEnvelopeDTO : LinkedGrantEnvelopeDTO
     {
     }
 }

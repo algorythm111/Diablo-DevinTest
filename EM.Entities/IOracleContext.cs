@@ -35,6 +35,7 @@ using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
 using EM.Entities.CompanyContacts;
+using System.Collections.Generic;
 
 namespace EM.Entities
 {
@@ -490,7 +491,7 @@ namespace EM.Entities
         DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
         DbSet<DOCUMENT_PACKAGE_RELEASE> DOCUMENT_PACKAGE_RELEASES { get; set; }
         DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
-
+        DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
 
         // Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
@@ -504,6 +505,7 @@ namespace EM.Entities
         //OracleDbContext Database { get; }
         Database Database { get; }
         DbChangeTracker ChangeTracker { get; }
+
         void Dispose();
 
         // Get an abstraction for a sequence

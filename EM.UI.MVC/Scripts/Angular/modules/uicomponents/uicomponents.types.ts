@@ -15,17 +15,30 @@
         sortColumn: string;
     }
 
-    export interface IListPageViewModel<TRESULT> {
+    export interface IListPageViewModel<T> {
         name: string;
-        datapager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) => ng.IHttpPromise<TRESULT>;
+        datapager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) => ng.IHttpPromise<T>;
         actionlist: ICallbackAction[];
         columndefs: IListPageColumnDefinition[];
         detailrelativeurl: string;
-        selectedrows: TRESULT[];
+        selectedrows: T[];
         spinnerstatus: { active: boolean; };
         serverfilterpromise: ng.IPromise<IListPageServerFilter[]>;
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
+        onclickfunc: (entity: T) => void;
+        datasourcepromise: ng.IPromise<T[]>;
+        enablecheckboxremoved: boolean;
+        hideheader: boolean;
+    }
+
+    export interface IListPageGridViewModel<TData, TGridData> extends IListPageViewModel<TData> {
+        appscopeprovider: TGridData;
+    }
+
+    export interface ISimpleListPageVIewModel<T> {
+        data: T[];
+        columnDefs: IListPageColumnDefinition[];
     }
 
     export interface IListPageColumnDefinition {
@@ -33,7 +46,7 @@
         displayName?: string;
         visible?: boolean;
         filter?: {
-            type: string
+            type: "select" | "date"
         };
         // "text" may not be valid value for ui.grid, but I am adding it here for backwards compatibility with already written code
         type?: "string" | "boolean" | "number" | "date" | "object" | "numberStr" | "text";
@@ -42,11 +55,14 @@
         cellClass?: string;
         headerCellClass?: string;
         minWidth?: number;
+        width?: number;
         sort?: {
             direction: string;
         };
         enableCellEdit?: boolean;
         enableColumnMenu?: boolean;
+        cellTemplate?: string;
+        filteringDisabled?: boolean;
     }
 
     export interface IListPageServerFilter {

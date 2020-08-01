@@ -4,7 +4,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedAwardRecipientQuery : LinkedEquityHolderRecipientQuery
+    public class LinkedAwardRecipientEnvelopeQuery : LinkedEquityHolderRecipientEnvelopeQuery
     {
         public GrantQuery GrantQuery { get; set; }
     }
