@@ -37,6 +37,8 @@ using EM.Entities.Results;
 using EM.DTO.Brokers;
 using EM.BusinessLogic.Features.Interface;
 using Microsoft.Extensions.Logging;
+using Certent.EM.Logging;
+using RazorEngine.Compilation.ImpromptuInterface.InvokeExt;
 
 namespace EM.Services.Controllers
 {
@@ -46,7 +48,6 @@ namespace EM.Services.Controllers
     [RoutePrefix("account")]
     public class AccountController : BaseController
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IUserRepository _userRepo;
         private readonly ICompanyRepository _companyRepo;
         private readonly ILegacyRepository _legacyRepository;
@@ -66,7 +67,7 @@ namespace EM.Services.Controllers
             ISiteRepository siteRepository,
             ISchemaPropertiesRepository schemaPropertiesRepository,
             IFeatureService featureService,
-            ILogger<AccountController> logger) // TODO(DJ): make this required and fix unit tests
+            ILogger<AccountController> logger)
         {
             _userRepo = userRepository;
             _companyRepo = companyRepository;
@@ -94,68 +95,74 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SSOSignInResultDTO))]
         public HttpResponseMessage SSOSAMLLogin([FromBody]string xml, string clientIp, int ssoLogId)
         {
-            log.Debug("SAML SSO attempt starting with xml of " + xml);
-
-            if (string.IsNullOrEmpty(xml))
-                return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
-                    SSOSignInResult.NO_SAML_RESPONSE.ToString());
-
-            var messageCount = 0;
-            _userRepo.LogSsoTestDiabloMessages("2000 - Enter Diablo", ssoLogId, ref messageCount);
-
-            XmlElement parsedXml;
-            try
+            using (IDisposable loggerRequestContext = _logger.CreateContext(cb => cb.WithRequest(xml, "XML")))
             {
-                var doc = new XmlDocument();
-                doc.PreserveWhitespace = true;
-                doc.LoadXml(xml);
-                parsedXml = doc.DocumentElement;
-            }
-            catch (Exception ex)
-            {
-                log.Error("Unable to parse XML", ex);
-                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
-            }
+                _logger.LogDebug("SAML SSO attempt starting with xml of {xml}", xml);
 
-            _userRepo.LogSsoTestDiabloMessages("2001 - After XML Load", ssoLogId, ref messageCount);
+                if (string.IsNullOrEmpty(xml))
+                    return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
+                        SSOSignInResult.NO_SAML_RESPONSE.ToString());
 
-            var packagedResult = new SSOSignInResultDTO();
-            var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
+                var messageCount = 0;
+                _userRepo.LogSsoTestDiabloMessages("2000 - Enter Diablo", ssoLogId, ref messageCount);
 
-            ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
-            var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
-            _userRepo.LogSsoTestDiabloMessages("2002 - After SSO Signin", ssoLogId, ref messageCount);
-            if (result != SSOSignInResult.SUCCESS)
-            {
-                _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: false);
-                _userRepo.LogSsoTestDiabloMessages("2003 - Not a successful signin", ssoLogId, ref messageCount);
-                packagedResult.UnauthorizedURL = ssoSession.UnauthorizedURL;
+                XmlElement parsedXml;
+                try
+                {
+                    var doc = new XmlDocument();
+                    doc.PreserveWhitespace = true;
+                    doc.LoadXml(xml);
+                    parsedXml = doc.DocumentElement;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Unable to parse XML");
+                    return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
+                }
+
+                _userRepo.LogSsoTestDiabloMessages("2001 - After XML Load", ssoLogId, ref messageCount);
+
+                var packagedResult = new SSOSignInResultDTO();
+                var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
+
+                ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
+                var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
+                _userRepo.LogSsoTestDiabloMessages("2002 - After SSO Signin", ssoLogId, ref messageCount);
+                if (result != SSOSignInResult.SUCCESS)
+                {
+                    _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: false);
+                    _userRepo.LogSsoTestDiabloMessages("2003 - Not a successful signin", ssoLogId, ref messageCount);
+                    packagedResult.UnauthorizedURL = ssoSession.UnauthorizedURL;
+                    packagedResult.Message = result.ToString();
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, packagedResult);
+                }
+
+                // generate a token response + cookies
+                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
+                _userRepo.LogSsoTestDiabloMessages("2004 - After creating tokens", ssoLogId, ref messageCount);
+
+                var legacySession = new LegacySession();
+                var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
+                var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
+                {
+                    HttpOnly = true
+                };
+
+
                 packagedResult.Message = result.ToString();
-                return Request.CreateResponse(HttpStatusCode.BadRequest, packagedResult);
+                packagedResult.TokenResponse = tokenResponse;
+
+                var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
+
+                response.Headers.AddCookies(new[] { oldCookieHeader });
+                using (_logger.CreateContext(cb => cb.WithRequest(xml, "XML").WithResponse(packagedResult.Message, "")))
+                {
+                    _logger.LogDebug("SAML attempt complete with {message}", packagedResult.Message);
+                }
+                _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
+                _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
+                return response;
             }
-
-            // generate a token response + cookies
-            var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
-            _userRepo.LogSsoTestDiabloMessages("2004 - After creating tokens", ssoLogId, ref messageCount);
-
-            var legacySession = new LegacySession();
-            var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
-            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
-            {
-                HttpOnly = true
-            };
-
-
-            packagedResult.Message = result.ToString();
-            packagedResult.TokenResponse = tokenResponse;
-
-            var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
-
-            response.Headers.AddCookies(new[] { oldCookieHeader });
-            log.Debug("SAML attempt complete with " + packagedResult.Message);
-            _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
-            _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
-            return response;
         }
 
 
@@ -171,55 +178,58 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(CommunityResponseDTO))]
         public HttpResponseMessage SSOCommunityLogin()
         {
-            var communityResponse = new CommunityResponseDTO();
-            communityResponse.ReturnURL = "";
-            communityResponse.Reason = SSOCommunityResponseReason.NotLoggedIn;
-            string p = _legacyRepository.ReadSessionVar(SessionVars.SUID, "RETURNURL");
-            log.Debug("Community login starting with RETURNURL of " + p);
-            if (string.IsNullOrEmpty(p)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
-
-            try
+            using (_logger.CreateContext(cb => cb.WithPii()))
             {
-                if (string.IsNullOrEmpty(SessionVars.SUID)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
-                var userSession = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
-                if (string.IsNullOrEmpty(userSession.SUID)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+                var communityResponse = new CommunityResponseDTO();
+                communityResponse.ReturnURL = "";
+                communityResponse.Reason = SSOCommunityResponseReason.NotLoggedIn;
+                string p = _legacyRepository.ReadSessionVar(SessionVars.SUID, "RETURNURL");
+                _logger.LogDebug("Community login starting with RETURNURL of {returnUrl}", p);
+                if (string.IsNullOrEmpty(p)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
 
-                // filter allowable roles
-                if (userSession.Role.Id != (int)RoleEnum.Stock_Option_Admin && userSession.ParentRole.Id != (int)RoleEnum.Stock_Option_Admin
-                    && userSession.ParentRole.Id != (int)RoleEnum.ESPP_Plan_Admin
-                    && userSession.ParentRole.Id != (int)RoleEnum.Accounting_Anonymous
-                    && userSession.ParentRole.Id != (int)RoleEnum.Batch_Reporting_Only
-                    && userSession.ParentRole.Id != (int)RoleEnum.FAS_123_Setup
-                    && userSession.ParentRole.Id != (int)RoleEnum.HR_Admin
-                    && userSession.ParentRole.Id != (int)RoleEnum.HR_with_Exercises
-                    && userSession.ParentRole.Id != (int)RoleEnum.Implementation_Admin
-                    && userSession.ParentRole.Id != (int)RoleEnum.Reports_Only)
+                try
                 {
-                    communityResponse.Reason = SSOCommunityResponseReason.OnlySOALoggedIn;
+                    if (string.IsNullOrEmpty(SessionVars.SUID)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+                    var userSession = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+                    if (string.IsNullOrEmpty(userSession.SUID)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+
+                    // filter allowable roles
+                    if (userSession.Role.Id != (int)RoleEnum.Stock_Option_Admin && userSession.ParentRole.Id != (int)RoleEnum.Stock_Option_Admin
+                        && userSession.ParentRole.Id != (int)RoleEnum.ESPP_Plan_Admin
+                        && userSession.ParentRole.Id != (int)RoleEnum.Accounting_Anonymous
+                        && userSession.ParentRole.Id != (int)RoleEnum.Batch_Reporting_Only
+                        && userSession.ParentRole.Id != (int)RoleEnum.FAS_123_Setup
+                        && userSession.ParentRole.Id != (int)RoleEnum.HR_Admin
+                        && userSession.ParentRole.Id != (int)RoleEnum.HR_with_Exercises
+                        && userSession.ParentRole.Id != (int)RoleEnum.Implementation_Admin
+                        && userSession.ParentRole.Id != (int)RoleEnum.Reports_Only)
+                    {
+                        communityResponse.Reason = SSOCommunityResponseReason.OnlySOALoggedIn;
+                        return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+                    }
+
+                    var community = new CommunitySession(_userRepo, _legacyRepository, userSession);
+                    var inputUrl = community.InputReturnURL(p);
+                    if (inputUrl == "") return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+
+                    _logger.LogDebug("Return URL received from Socious: {inputIrl}", inputUrl);
+                    community.Register();
+                    var returnUrl = community.ModifiedReturnURL(inputUrl);
+                    _logger.LogDebug("Modified return URL: {returnUrl}", returnUrl);
+
+                    communityResponse.Reason = SSOCommunityResponseReason.Success;
+                    communityResponse.ReturnURL = returnUrl;
+
+                    var response = Request.CreateResponse(HttpStatusCode.OK, communityResponse);
+                    _logger.LogDebug("Community login done with return url of {communityUrl}", communityResponse.ReturnURL);
+                    return response;
+                }
+                catch (Exception ex)
+                {
+                    _legacyRepository.RemoveSessionVar(SessionVars.SUID, "RETURNURL");
+                    _logger.LogWarning(ex, "Login request from community with no existing session");
                     return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
                 }
-
-                var community = new CommunitySession(_userRepo, _legacyRepository, userSession);
-                var inputUrl = community.InputReturnURL(p);
-                if (inputUrl == "") return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
-
-                log.Debug("Return URL receiverd from Socious: " + inputUrl);
-                community.Register();
-                var returnUrl = community.ModifiedReturnURL(inputUrl);
-                log.Debug("Modified return URL: " + returnUrl);
-
-                communityResponse.Reason = SSOCommunityResponseReason.Success;
-                communityResponse.ReturnURL = returnUrl;
-
-                var response = Request.CreateResponse(HttpStatusCode.OK, communityResponse);
-                log.Debug("Community login done with return url of " + communityResponse.ReturnURL);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                _legacyRepository.RemoveSessionVar(SessionVars.SUID, "RETURNURL");
-                log.Warn("Login request from community with no existing session", ex);
-                return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
             }
         }
 
@@ -255,30 +265,33 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SSOSignInResult))]
         public HttpResponseMessage SSOStockCrossLogin([FromBody] string hash, string clientIp)
         {
-            log.Debug("StockCross SSO login started with hash of " + hash);
-            var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
-            var result = ssoSession.StockCrossSignIn(hash, Request.GetClientIpAddress());
-            if (result != SSOSignInResult.SUCCESS) return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());
-
-            // generate a token response + cookies
-            var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
-
-            var legacySession = new LegacySession();
-            var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
-            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
+            using (_logger.CreateContext(cb => cb.WithPii()))
             {
-                HttpOnly = true
-            };
+                _logger.LogDebug("StockCross SSO login started with hash of {hash}", hash);
+                var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
+                var result = ssoSession.StockCrossSignIn(hash, Request.GetClientIpAddress());
+                if (result != SSOSignInResult.SUCCESS) return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());
 
-            var packagedResult = new SSOSignInResultDTO();
-            packagedResult.Message = result.ToString();
-            packagedResult.TokenResponse = tokenResponse;
+                // generate a token response + cookies
+                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
 
-            var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
+                var legacySession = new LegacySession();
+                var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
+                var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
+                {
+                    HttpOnly = true
+                };
 
-            response.Headers.AddCookies(new CookieHeaderValue[] { oldCookieHeader });
-            log.Debug("StockCross SSO login completed with result of " + packagedResult.Message);
-            return response;
+                var packagedResult = new SSOSignInResultDTO();
+                packagedResult.Message = result.ToString();
+                packagedResult.TokenResponse = tokenResponse;
+
+                var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
+
+                response.Headers.AddCookies(new CookieHeaderValue[] { oldCookieHeader });
+                _logger.LogDebug("StockCross SSO login completed with result of {message}", packagedResult.Message);
+                return response;
+            }
         }
 
         /// <summary>
@@ -293,26 +306,29 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<string>))]
         public HttpResponseMessage Logout()
         {
-            log.Debug("Logout request received from SUID " + SessionVars.SUID + " for user ID " + SessionVars.UserID);
-
-            var ssoProvider = _userRepo.GetSSOProvider(SessionVars.SUID) ?? new SSOProvider();
-
-            _userRepo.ClearSessionEntries(SessionVars.SUID);
-            // the Bearer token is STILL VALID until it expires, but the website session table entries are torched
-            // so whenever SessionVars are loaded it will fail.
-            try
+            using (_logger.CreateContext(cb => cb.WithPii()))
             {
-                Authentication.SignOut(OAuthDefaults.AuthenticationType);
-            }
-            catch (Exception ex)
-            {
-                log.Error("Error during logout call from SUID of " + SessionVars.SUID, ex);
-                return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
-                    $"Error during logout call from SUID of {SessionVars.SUID}");
-            }
+                _logger.LogDebug("Logout request received from SUID {suid} for user ID {userId}", SessionVars.SUID, SessionVars.UserID);
 
-            var response = Request.CreateResponseMessage(!ssoProvider.IsSSOEnabled ? "regular logoff" : ssoProvider.SessionEndUrl);
-            return response;
+                var ssoProvider = _userRepo.GetSSOProvider(SessionVars.SUID) ?? new SSOProvider();
+
+                _userRepo.ClearSessionEntries(SessionVars.SUID);
+                // the Bearer token is STILL VALID until it expires, but the website session table entries are torched
+                // so whenever SessionVars are loaded it will fail.
+                try
+                {
+                    Authentication.SignOut(OAuthDefaults.AuthenticationType);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error during logout call from SUID of {suid}", SessionVars.SUID);
+                    return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
+                        $"Error during logout call from SUID of {SessionVars.SUID}");
+                }
+
+                var response = Request.CreateResponseMessage(!ssoProvider.IsSSOEnabled ? "regular logoff" : ssoProvider.SessionEndUrl);
+                return response;
+            }
         }
 
         /// <summary>
@@ -326,7 +342,7 @@ namespace EM.Services.Controllers
         [AllowAnonymous]
         public string ResetPassword([FromBody] string loginId)
         {
-            log.Debug("Password reset request received from " + loginId);
+            _logger.LogDebug("Password reset request received from {loginId}", loginId);
             var host = Request.RequestUri.DnsSafeHost;
             if (host.Contains("easiadmin"))
             {
@@ -336,7 +352,7 @@ namespace EM.Services.Controllers
             string message = _userRepo.ResetPassword(loginId, url);
 
 
-            log.Debug("Result from password reset DB call: " + message);
+            _logger.LogDebug("Result from password reset DB call: {message}", message);
             return message;
         }
 
@@ -401,7 +417,6 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage ChooseRole([FromBody] int roleID)
         {
-            //log.Debug("Role assignment of " + roleID + " from user ID of " + SessionVars.UserID);
             _logger.LogDebug("Role assignment of {roleID} from user ID of {userId}", roleID, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
@@ -439,7 +454,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Failed to retrieve available companies for role ID of " + roleID, ex);
+                _logger.LogError(ex, "Failed to retrieve available companies for role ID of {roleId}", roleID);
                 return Request.CreateResponseMessage(new Dictionary<decimal, string>());
             }
 
@@ -474,7 +489,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Failed to retrieve available companies for role ID of " + roleID, ex);
+                _logger.LogError(ex, "Failed to retrieve available companies for role ID of {roleId}", roleID);
                 return Request.CreateResponseMessage(new Dictionary<decimal, string>());
             }
 
@@ -508,7 +523,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Failed to retrieve available companies for role ID of " + roleID, ex);
+                _logger.LogError(ex, "Failed to retrieve available companies for role ID of {roleId}", roleID);
                 return Request.CreateResponseMessage(new List<CompanyQualifierDTO>());
             }
         }
@@ -526,7 +541,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage ChooseCompany([FromBody]int companyId)
         {
-            log.Debug("Company assignment of " + companyId + " from user ID of " + SessionVars.UserID);
+            _logger.LogDebug("Company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user session");
@@ -540,7 +555,7 @@ namespace EM.Services.Controllers
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Unable to map NetSuite SSO", ex);
+                    _logger.LogError(ex, "Unable to map NetSuite SSO");
                 }
 
                 try
@@ -550,7 +565,10 @@ namespace EM.Services.Controllers
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Unable to synchronize company files. SessionVars = " + SessionVars, ex);
+                    using (_logger.CreateContext(cb => cb.WithPii()))
+                    {
+                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {sessionVars}", SessionVars);
+                    }
                 }
 
 
@@ -681,7 +699,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage ChooseProxyCompany([FromBody]int companyId)
         {
-            log.Debug("Proxy company assignment of " + companyId + " from user ID of " + SessionVars.UserID);
+            _logger.LogDebug("Proxy company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
@@ -697,7 +715,10 @@ namespace EM.Services.Controllers
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Unable to synchronize company files. SessionVars = " + SessionVars, ex);
+                    using (_logger.CreateContext(cb => cb.WithPii()))
+                    {
+                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {sessionVars}", SessionVars);
+                    }
                 }
 
             }
@@ -722,7 +743,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage ChooseProxyEquityHolder([FromBody] int equityHolderId)
         {
-            log.Debug("Proxy equityholder assignment of " + equityHolderId + " from user ID of " + SessionVars.UserID);
+            _logger.LogDebug("Proxy equityholder assignment of {equityHolderId} from user ID of {userId}", equityHolderId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
@@ -756,7 +777,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex);
+                _logger.LogError(ex, "Unable to retrieve proxy equityholders");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Unable to retrieve proxy equityholders");
             }
         }
@@ -789,11 +810,14 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage GetAccount()
         {
-            log.Debug("Getting current session info");
+            _logger.LogDebug("Getting current session info");
             var user = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
             var dto = Mapper.Map<UserSessionDTO>(user);
-            log.Debug("Session info is " + dto);
+            using (_logger.CreateContext(cb => cb.WithPii()))
+            {
+                _logger.LogDebug("Session info is {dto}", dto);
+            }
             return Request.CreateResponseMessage(dto);
         }
 
@@ -825,7 +849,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage GetAccountUI()
         {
-            log.Debug("Checking UI settings");
+            _logger.LogDebug("Checking UI settings");
             var user = _userRepo.FindUserSessionFullDetailBySUID(SessionVars.SUID);
             if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
             var dto = Mapper.Map<UserSessionUIDetailDTO>(user);
@@ -837,7 +861,7 @@ namespace EM.Services.Controllers
             dto.HasMultipleRoles = roleCount > 1;
             var companies = _userRepo.GetCompanies(SessionVars.UserID);
             dto.HasMultipleCompanies = companies.Count > 1;
-            log.Debug("Returning UI results");
+            _logger.LogDebug("Returning UI results");
             return Request.CreateResponseMessage(dto);
         }
 
@@ -851,7 +875,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage LogLogin(LogRequestDTO request)
         {
-            log.Debug("Saving into ems_website");
+            _logger.LogDebug("Saving into ems_website");
             var response = _userRepo.LogLogin(SessionVars, request.Url, request.UserAgent, request.ReportCode);
             return Request.CreateResponse(response);
         }
