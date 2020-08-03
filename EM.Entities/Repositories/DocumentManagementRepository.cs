@@ -1658,12 +1658,12 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        public List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        public List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             return this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
-                .Where(d => documentId.Contains((int)d.SIGNEDDOCID))
+                .Where(d => documentIds.Contains((int)d.SIGNEDDOCID))
                 .Select(this.GetPackageEnvelopeDocumentSelector())
                 .AsExpandable()
                 .Select(selector)

@@ -9,8 +9,9 @@
                 "$q",
                 "downloadFileSvc",
                 "$window",
-                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window) =>
-                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window)
+                "$scope",
+                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window, $scope) =>
+                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window, $scope)
             ]);
 
         interface IEnvelopeStateParams {
@@ -45,7 +46,8 @@
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService,
                 downloadFileSvc: util.interfaces.IDownloadService,
-                $window: ng.IWindowService) {
+                $window: ng.IWindowService,
+                $scope: ng.IScope) {
 
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
@@ -67,6 +69,7 @@
                         this.vm.documents = r.data;
                         return r.data;
                     });
+
 
                 let recPromise = documentEnvelopeService.getEnvelopeRecipients(params.envelopeId)
                     .then(r => {
@@ -130,6 +133,17 @@
                         return r.data;
                     });
 
+                let docDownloadAction: uic.types.ICallbackAction = {
+                    action: () => documentEnvelopeService.getDocumentsContent(params.envelopeId, this.vm.documentsListView.selectedrows.map(r => r.id))
+                        .then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
+                    disabled: true,
+                    displayName: "DOWNLOAD SELECTED"
+                }
+
+                $scope.$watch(() => this.vm.documentsListView.selectedrows, n => {
+                    docDownloadAction.disabled = n.length === 0;
+                });
+
                 this.vm = {
                     envelopeDetails: null,
                     envelopeEvents: null,
@@ -141,14 +155,7 @@
                     recipientListIsOpen: true,
                     loading: true,
                     documentsListView: {
-                        actionlist: [
-                            {
-                                action: () => documentEnvelopeService.getDocumentsContent(params.envelopeId, this.vm.documentsListView.selectedrows.map(r => r.id))
-                                    .then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
-                                disabled: false,
-                                displayName: "DOWNLOAD SELECTED"
-                            }
-                        ],
+                        actionlist: [docDownloadAction],
                         selectedrows: [],
                         columndefs: [
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "NAME", type: "string" },
