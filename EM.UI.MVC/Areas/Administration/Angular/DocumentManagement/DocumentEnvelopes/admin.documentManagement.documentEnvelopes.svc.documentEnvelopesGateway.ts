@@ -120,9 +120,10 @@
                     .$promise;
             }
 
-            showDocument(documentId: number): angular.IHttpPromise<any> {
-                var showDocument = this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/envelopes/documents/:documentId/file", { documentId: documentId }, false, false, true);
-                return showDocument.query().$promise;
+            getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string> {
+                var contentPromise = this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/envelopes/:envelopeId/documents/file", { envelopeId: envelopeId }, false, false, true)
+                    .set(documentIds);
+                return contentPromise.$promise;
             };
         }
     })();

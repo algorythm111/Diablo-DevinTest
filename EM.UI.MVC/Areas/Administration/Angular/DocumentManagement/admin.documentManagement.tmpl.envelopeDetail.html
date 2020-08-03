@@ -93,11 +93,10 @@
                     <div class="card-body no-padding">
                         <list-page datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
                                    columndefs="ctrl.vm.documentsListView.columndefs"
-                                   enablecheckboxremoved="ctrl.vm.documentsListView.enablecheckboxremoved"
-                                   hideactionbuttons="'true'"
-                                   hideheader="'true'"
                                    preventrowclick="'true'"
-                                   appscopeprovider="ctrl.vm.documentsListView.appscopeprovider">
+                                   appscopeprovider="ctrl.vm.documentsListView.appscopeprovider"
+                                   selectedrows="ctrl.vm.documentsListView.selectedrows"
+                                   actionlist="ctrl.vm.documentsListView.actionlist">
                         </list-page>
                     </div>
                 </uib-accordion-group>
@@ -113,10 +112,8 @@
                     <div class="card-body no-padding">
                         <list-page datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
                                    columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
-                                   enablecheckboxremoved="ctrl.vm.envelopeRecipientsListView.enablecheckboxremoved"
-                                   hideactionbuttons="'true'"
-                                   hideheader="'true'"
-                                   preventrowclick="'true'">
+                                   preventrowclick="'true'"
+                                   actionlist="ctrl.vm.envelopeRecipientsListView.actionlist">
                         </list-page>
                     </div>
                 </uib-accordion-group>
@@ -132,10 +129,8 @@
                     <div class="card-body no-padding">
                         <list-page datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
                                    columndefs="ctrl.vm.envelopeEventsListView.columndefs"
-                                   enablecheckboxremoved="ctrl.vm.envelopeEventsListView.enablecheckboxremoved"
-                                   hideactionbuttons="'true'"
-                                   hideheader="'true'"
-                                   preventrowclick="'true'">
+                                   preventrowclick="'true'"
+                                   actionlist="ctrl.vm.envelopeEventsListView.actionlist">
                         </list-page>
                     </div>
                 </uib-accordion-group>

@@ -9,8 +9,9 @@
                 "$q",
                 "downloadFileSvc",
                 "$window",
-                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window) =>
-                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window)
+                "$scope",
+                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window, $scope) =>
+                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window, $scope)
             ]);
 
         interface IEnvelopeStateParams {
@@ -26,11 +27,12 @@
             vm: {
                 envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
                 documents: documentEnvelopes.IEnvelopeDocumentDto[];
-                documentsListView: Pick<uic.types.IListPageGridViewModel<documentEnvelopes.IEnvelopeDocumentDto, { download: (e: documentEnvelopes.IEnvelopeDocumentDto) => void, quickView: (e: documentEnvelopes.IEnvelopeDocumentDto) => void }>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved' | 'appscopeprovider'>;
+                documentsListView: Pick<uic.types.IListPageGridViewModel<documentEnvelopes.IEnvelopeDocumentDto, { download: (e: documentEnvelopes.IEnvelopeDocumentDto) => void, quickView: (e: documentEnvelopes.IEnvelopeDocumentDto) => void }>,
+                    'actionlist' | 'columndefs' | 'datasourcepromise' | 'appscopeprovider' | 'selectedrows'>;
                 envelopeRecipients: IEnvelopeRecipientVm[];
-                envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<IEnvelopeRecipientVm>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
+                envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<IEnvelopeRecipientVm>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
                 envelopeEvents: documentEnvelopes.IEnvelopeEventDto[];
-                envelopeEventsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeEventDto>, 'columndefs' | 'datasourcepromise' | 'enablecheckboxremoved'>;
+                envelopeEventsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeEventDto>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
                 package: documentPackages.IPackageDto;
                 documentsListIsOpen: boolean;
                 recipientListIsOpen: boolean;
@@ -44,7 +46,8 @@
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService,
                 downloadFileSvc: util.interfaces.IDownloadService,
-                $window: ng.IWindowService) {
+                $window: ng.IWindowService,
+                $scope: ng.IScope) {
 
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
@@ -66,6 +69,7 @@
                         this.vm.documents = r.data;
                         return r.data;
                     });
+
 
                 let recPromise = documentEnvelopeService.getEnvelopeRecipients(params.envelopeId)
                     .then(r => {
@@ -129,6 +133,17 @@
                         return r.data;
                     });
 
+                let docDownloadAction: uic.types.ICallbackAction = {
+                    action: () => documentEnvelopeService.getDocumentsContent(params.envelopeId, this.vm.documentsListView.selectedrows.map(r => r.id))
+                        .then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
+                    disabled: true,
+                    displayName: "DOWNLOAD SELECTED"
+                }
+
+                $scope.$watch(() => this.vm.documentsListView.selectedrows, n => {
+                    docDownloadAction.disabled = n.length === 0;
+                });
+
                 this.vm = {
                     envelopeDetails: null,
                     envelopeEvents: null,
@@ -140,6 +155,8 @@
                     recipientListIsOpen: true,
                     loading: true,
                     documentsListView: {
+                        actionlist: [docDownloadAction],
+                        selectedrows: [],
                         columndefs: [
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "NAME", type: "string" },
                             { field: nameOfChain(this.vm).prop("documents").prop(0).prop("documentCode").name, displayName: "DOCUMENT CODE", type: "string" },
@@ -154,10 +171,9 @@
                             }
                         ],
                         datasourcepromise: docPromise,
-                        enablecheckboxremoved: true,
                         appscopeprovider: {
-                            download: e => documentEnvelopeService.showDocument(e.id).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
-                            quickView: e => documentEnvelopeService.showDocument(e.id).then(d => {
+                            download: e => documentEnvelopeService.getDocumentsContent(params.envelopeId, [e.id]).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
+                            quickView: e => documentEnvelopeService.getDocumentsContent(params.envelopeId, [e.id]).then(d => {
                                 let file = new Blob([d.data], { type: "application/pdf" });
                                 if ($window.navigator && $window.navigator.msSaveOrOpenBlob) {
                                     $window.navigator.msSaveOrOpenBlob(file);
@@ -170,6 +186,7 @@
                         }
                     },
                     envelopeEventsListView: {
+                        actionlist: [],
                         columndefs: [
                             { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventTypeDetail").chain("description").name, displayName: "EVENT", type: "string", filter: { type: "select" } },
                             { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name, displayName: "DETAILS", type: "string" },
@@ -177,9 +194,9 @@
                             { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("performedBy").name, displayName: "EVENT BY", type: "string" },
                         ],
                         datasourcepromise: eventPromise,
-                        enablecheckboxremoved: true
                     },
                     envelopeRecipientsListView: {
+                        actionlist: [],
                         columndefs: [
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("recipientIndex").name, displayName: "ORDER", type: "number", sort: { direction: uiGridConstants.ASC } },
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("displayName").name, displayName: "NAME", type: "string" },
@@ -190,7 +207,6 @@
                             { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDate").name, displayName: "STATUS DATE", type: "date", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         ],
                         datasourcepromise: recPromise,
-                        enablecheckboxremoved: true
                     }
                 };
 
