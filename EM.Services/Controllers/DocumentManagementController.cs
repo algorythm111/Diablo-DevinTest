@@ -32,13 +32,16 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementService _documentManagementService;
+        private readonly IFileService _fileService;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
-        public DocumentManagementController(IDocumentManagementService documentManagementService)
+        public DocumentManagementController(IDocumentManagementService documentManagementService,
+            IFileService fileService)
         {
             _documentManagementService = documentManagementService;
+            _fileService = fileService;
         }
 
         /// <summary>
@@ -512,24 +515,17 @@ namespace EM.Services.Controllers
         /// <param name="documentIds"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("envelopes/documents/file")]
-        public HttpResponseMessage GetEnvelopeDocumentsContent(List<int> documentIds)
+        [Route("envelopes/{envelopeId:int}/documents/file")]
+        public HttpResponseMessage GetEnvelopeDocumentsContent(int envelopeId, List<int> documentIds)
         {
-            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, documentIds);
+            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, envelopeId, documentIds);
 
             if (!files.Any())
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
 
-            (byte[] data, string fileName, string contentType) = this.GetPackagedFiles(files);
+            (byte[] data, string fileName, string contentType) = _fileService.GetOrCompressContent(files);
 
             var response = new HttpResponseMessage(HttpStatusCode.OK);
-
-            fileName = !string.IsNullOrEmpty(fileName) ? fileName.Replace(" ", "_") : "";
-            contentType = !string.IsNullOrEmpty(contentType) ? contentType : "application/octet-stream";
-
-            if (!string.IsNullOrEmpty(fileName))
-                contentType = $"{contentType}";
-
             response.Content = new ByteArrayContent(data);
             response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
             response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
@@ -564,32 +560,6 @@ namespace EM.Services.Controllers
         {
             List<EnvelopeEventDTO> data = _documentManagementService.GetEnvelopeEvents(SessionVars.CompanyID, envelopeId);
             return Request.CreateResponseMessage(data);
-        }
-
-        // TODO: Move to abstraction
-        private (byte[] data, string fileName, string contentType) GetPackagedFiles(List<(byte[] data, string fileName, string contentType)> files)
-        {
-            if (!files.Skip(1).Any())
-            {
-                return files.FirstOrDefault();
-            }
-
-            using (var ms = new MemoryStream())
-            {
-                using (var za = new ZipArchive(ms, ZipArchiveMode.Create))
-                {
-                    foreach ((byte[] data, string fileName, string contentType) file in files)
-                    {
-                        using (var zeStream = za.CreateEntry(file.fileName).Open())
-                        using (var ms2 = new MemoryStream(file.data))
-                        {
-                            ms2.CopyTo(zeStream);
-                        }
-                    }
-                }
-
-                return (ms.ToArray(), "download.zip", "application/zip");
-            }
         }
     }
 }

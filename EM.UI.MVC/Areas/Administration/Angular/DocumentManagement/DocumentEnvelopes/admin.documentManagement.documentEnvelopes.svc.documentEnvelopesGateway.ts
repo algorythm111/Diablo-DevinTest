@@ -120,8 +120,8 @@
                     .$promise;
             }
 
-            getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {
-                var contentPromise = this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/envelopes/documents/file", null, false, false, true)
+            getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string> {
+                var contentPromise = this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/envelopes/:envelopeId/documents/file", { envelopeId: envelopeId }, false, false, true)
                     .set(documentIds);
                 return contentPromise.$promise;
             };

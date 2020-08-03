@@ -73,7 +73,7 @@
 
         getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
         releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
-        getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
+        getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
     }
 
     export interface IDocumentEnvelopeGateway {
@@ -93,7 +93,7 @@
 
         getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
         releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
-        getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
+        getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
     }
 
     export interface IEnvelopeDetailDto {

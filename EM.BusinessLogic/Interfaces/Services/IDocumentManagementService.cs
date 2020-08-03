@@ -77,6 +77,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId);
         List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
         List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
-        List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, List<int> documentIds);
+        List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, int envelopeId, List<int> documentIds);
     }
 }

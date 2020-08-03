@@ -105,8 +105,8 @@
                 return this.gateway.releaseGrantPackageCodeEnvelopes(packageId, grants);
             }
 
-            getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {
-                return this.gateway.getDocumentsContent(documentIds);
+            getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string> {
+                return this.gateway.getDocumentsContent(envelopeId, documentIds);
             }
         }
     })();

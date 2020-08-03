@@ -1427,7 +1427,7 @@ namespace EM.BusinessLogic.Services
             {
                 PackageId = data.PackageId,
                 EntityId = data.EntityId,
-                EnvelopeCode = $"ENV-{data.SequenceNumber}",
+                EnvelopeCode = $"{envelopeCodePrefix}-{data.SequenceNumber}",
                 EnvelopeStatus = data.EnvelopeStatus.ToString(),
                 StatusDate = data.StatusDate,
                 CreatedDate = data.CreatedDate,
@@ -1437,16 +1437,20 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        public List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyId, List<int> documentIds)
+        public List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyId, int envelopeId, List<int> documentIds)
         {
+            var envelope = this.GetEnvelopeDetail(companyId, envelopeId);
+
             var data = _documentManagementRepository.GetEnvelopeDocuments(companyId, documentIds, d => new
             {
                 d.SignedDoc.Data,
                 d.SignedDoc.Name,
-                d.SignedDoc.ContentType
+                d.SignedDoc.ContentType,
+                d.SignedDoc.Code,
+                d.SignedDoc.Prefix,
             });
 
-            return data.Select(d => (d.Data, d.Name, d.ContentType)).ToList();
+            return data.Select(d => (d.Data, $"{envelope.EnvelopeCode}-{d.Prefix}-{d.Code}-{d.Name}", d.ContentType)).ToList();
         }
 
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
@@ -1850,10 +1854,10 @@ namespace EM.BusinessLogic.Services
                     Email = recipient.Email,
                     EntityId = recipient.EntityId,
                     EnvelopeId = envelope.Id,
-                // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
-                // This value will not be committed as we do not commit unless there is a successful response from vendor
-                // and we update the recipient
-                ExternalId = Guid.NewGuid().ToString("N"),
+                    // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
+                    // This value will not be committed as we do not commit unless there is a successful response from vendor
+                    // and we update the recipient
+                    ExternalId = Guid.NewGuid().ToString("N"),
                     FirstName = recipient.FistName,
                     RecipientAuth = recipient.AuthType,
                     Id = 0,

@@ -143,7 +143,7 @@
                     documentsListView: {
                         actionlist: [
                             {
-                                action: () => documentEnvelopeService.getDocumentsContent(this.vm.documentsListView.selectedrows.map(r => r.id))
+                                action: () => documentEnvelopeService.getDocumentsContent(params.envelopeId, this.vm.documentsListView.selectedrows.map(r => r.id))
                                     .then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
                                 disabled: false,
                                 displayName: "DOWNLOAD SELECTED"
@@ -165,8 +165,8 @@
                         ],
                         datasourcepromise: docPromise,
                         appscopeprovider: {
-                            download: e => documentEnvelopeService.getDocumentsContent([e.id]).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
-                            quickView: e => documentEnvelopeService.getDocumentsContent([e.id]).then(d => {
+                            download: e => documentEnvelopeService.getDocumentsContent(params.envelopeId, [e.id]).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
+                            quickView: e => documentEnvelopeService.getDocumentsContent(params.envelopeId, [e.id]).then(d => {
                                 let file = new Blob([d.data], { type: "application/pdf" });
                                 if ($window.navigator && $window.navigator.msSaveOrOpenBlob) {
                                     $window.navigator.msSaveOrOpenBlob(file);
