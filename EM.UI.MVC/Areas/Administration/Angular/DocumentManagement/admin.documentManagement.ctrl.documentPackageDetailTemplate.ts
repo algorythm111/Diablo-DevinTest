@@ -75,7 +75,7 @@
                 addGrantPackageCodeModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addLinks: () => void,
-                returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
+                returnPlaceHolderSigner: (fName: string, packageLinkType: admin.documentManagement.recipients.RecipientDynamicType) => admin.documentManagement.recipients.ISigner,
                 onHasSignersChanged: () => void,
                 onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
@@ -476,7 +476,7 @@
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
 
                         //set signer defaults
-                        this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner();
+                        this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants);
                         this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                         //set default titles
@@ -1048,9 +1048,9 @@
                 });
             }
 
-            private returnPlaceHolderSigner() {
+            private returnPlaceHolderSigner(fName: string, recipientLinkType: admin.documentManagement.recipients.RecipientDynamicType) {
                 return this.vm.newSigner = {
-                    firstName: "GRANT PARTICIPANT SIGNER",
+                    firstName: fName,
                     lastName: "",
                     role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                     signOrder: 1,
@@ -1062,7 +1062,7 @@
                     email: null,
                     type: admin.documentManagement.recipients.SignerSource.Dynamic,
                     entityId: null,
-                    dynamicType: recipients.RecipientDynamicType.LinkedGrants,
+                    dynamicType: recipientLinkType,
                     links: [],
                     recipientIndex: 0
                 };

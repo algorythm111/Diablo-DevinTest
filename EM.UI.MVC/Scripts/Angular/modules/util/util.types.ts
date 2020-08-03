@@ -26,8 +26,12 @@
 			callback?: (bool) => void) => void;
 	}
 
-    
+
 	export interface IUiMessageProvider {
-        ActiveLotsWarning: string;
-    }
+		ActiveLotsWarning: string;
+	}
+
+	export interface IDownloadService {
+		downloadFile: (data: any, filename: string, contentType: string, isMergeTypeFromGrantPage?: boolean) => void;
+	}
 }

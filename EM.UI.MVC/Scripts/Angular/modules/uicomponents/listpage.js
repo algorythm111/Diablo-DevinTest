@@ -48,6 +48,7 @@
             vm.totalRecords = 0; // what to display for returned results returned
             vm.totalUnfilteredRecords = 0;
             vm.totalAvailableRows = this.totalAvailableRows;
+            vm.hideHeader = this.hideHeader;
             if (angular.isUndefined(vm.totalAvailableRows)) {
                 vm.totalAvailableRows = 0;
             };
@@ -1613,7 +1614,8 @@
                 excludeexport: '@?excludeexport', // optional for excluding the export button
                 enableCheckboxRemoved: '=?enablecheckboxremoved', // optional, if enabled, checkboxes on the rows will be removed by having an additional properity isCheckboxRemoved in row.entity, isCheckboxRemoved has to be added manually
                 onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
-                forceserverfilter: '@?forceserverfilter'  // force grid to use data from data pager and use filters from server.
+                forceserverfilter: '@?forceserverfilter',  // force grid to use data from data pager and use filters from server.
+                hideHeader: '@?hideheader', // hide header row
             },
             controller: ['$scope', '$element', controller],
             controllerAs: 'vm',

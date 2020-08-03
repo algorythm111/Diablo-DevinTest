@@ -41,7 +41,6 @@ namespace EM.Entities.ESPP
         public DateTime? PURCHASEDATE { get; set; }
 
         public DateTime? PPGRANTDATE { get; set; }
-        public DateTime? AVAILABLESALEDATE { get; set; }
 
         public decimal? FMVONBEGINDATE { get; set; }
 
