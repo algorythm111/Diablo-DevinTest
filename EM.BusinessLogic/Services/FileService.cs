@@ -12,7 +12,15 @@ namespace EM.BusinessLogic.Services
         {
             if (!files.Skip(1).Any())
             {
-                return files.FirstOrDefault();
+                var first = files.FirstOrDefault();
+                if (string.IsNullOrEmpty(first.contentType))
+                {
+                    return (first.content, first.fileName, "application/octet-stream");
+                }
+                else
+                {
+                    return first;
+                }
             }
 
             using (var ms = new MemoryStream())
