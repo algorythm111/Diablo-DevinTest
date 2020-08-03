@@ -24,13 +24,13 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .Must((x, name) => !documentManagementRepository.GetPackageNames(x.CompanyId).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
                 .WithMessage("Package name must be unique.");
             RuleFor(x => x)
-                .Must(x => ValidateGrantPackCodes((int)x.CompanyId, x.Recipients, documentManagementRepository))
+                .Must(x => ValidateGrantPackCodes((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
                 .WithMessage("Grant Package Code(s) are attached to another Grant Acceptance Package");
         }
 
-        private bool ValidateGrantPackCodes(int companyId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
+        private bool ValidateGrantPackCodes(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId);
+            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {

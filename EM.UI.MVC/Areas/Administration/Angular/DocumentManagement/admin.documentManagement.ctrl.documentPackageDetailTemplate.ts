@@ -67,7 +67,7 @@
                 saveChanges: () => void,
                 adjustOrdinalsBeforeSave: () => void,
                 cancelChanges: () => void,
-                saveAndExit: () => void,
+                saveAndExit: (isExit: boolean) => void,
                 addSignerModal: () => void,
                 addEquityHolderDocumentLinkModal: () => void,
                 addGrantLinkModal: () => void,
@@ -93,7 +93,7 @@
                 private $uibModal: ng.ui.bootstrap.IModalService,
                 private recipientsEnumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
                 private $window: ng.IWindowService,
-                $localStorage: any,
+                private $localStorage: any,
                 // docpackagesEnumDetailProvider is used by html
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
@@ -201,12 +201,12 @@
                     actionList: [
                         {
                             displayName: "SAVE",
-                            action: this.saveChanges.bind(this),
+                            action: this.saveAndExit.bind(this, false),
                             disabled: false
                         },
                         {
                             displayName: "SAVE & EXIT",
-                            action: this.saveAndExit.bind(this),
+                            action: this.saveAndExit.bind(this, true),
                             disabled: false
                         },
                         {
@@ -339,18 +339,23 @@
                 if (this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released) {
                     this.vm.isPackageReleased = true;
                 }
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
-                    this.vm.hasSigners = true;
+                
+                if (this.vm.package.recipients.length > 0) {
                     this.vm.package.setSigningOrder = false;
                     angular.forEach(this.vm.package.recipients, (value, key) => {
-                        value.isDistributionGroupSigner = false;
-                        value.isParticipantContact = false;
-                        value.isPlaceHolderSigner = false;
+                        if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {
+                            value.isDistributionGroupSigner = false;
+                            value.isParticipantContact = false;
+                            value.isPlaceHolderSigner = false;
+                        }
                         if (value.signOrder !== 1) {
                             this.vm.package.setSigningOrder = true;
                         }
                     });
+                }
 
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
+                    this.vm.hasSigners = true;
                     let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                     if (distributionGroupSigner) {
                         distributionGroupSigner.isDistributionGroupSigner = true;
@@ -363,6 +368,10 @@
                 }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
+                    this.vm.hasSigners = true;
+                }
+
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                 }
 
@@ -474,10 +483,23 @@
                         this.vm.documentLinkingCardTitle = "GRANTS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
+                        this.vm.hasDocumentAttachments = true;
+                        let dynamicType = null;
+                        
+                        if (this.$localStorage.userProfileLocal.exerciseAgreementType.replace(/\s/g, '') === admin.documentManagement.recipients.RecipientLinkType.GrantPackageCode) {
+                            this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
+                            this.vm.documentLinkingCardTitle = "GRANTS";
+                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associate participant in each grant.";
+                            dynamicType = recipients.RecipientDynamicType.LinkedGrantPackageCodes;
+                        } else {
+                            this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
+                            this.vm.documentLinkingCardTitle = "PLANS";
+                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
+                            dynamicType = recipients.RecipientDynamicType.LinkedPlans;
+                        }
 
                         this.vm.newPlaceHolderSigner = {
                             firstName: "EXERCISE PARTICIPANT SIGNER",
@@ -492,14 +514,12 @@
                             email: null,
                             type: recipients.SignerSource.Dynamic,
                             entityId: null,
-                            dynamicType: recipients.RecipientDynamicType.LinkedPlans,
+                            dynamicType: dynamicType,
                             links: [],
                             recipientIndex: 0
                         };
                         this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
-                        this.vm.documentLinkingCardTitle = "PLANS";
-                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
@@ -1240,10 +1260,14 @@
                 }
             }
 
-            private saveAndExit() {
+            private saveAndExit(isExit: boolean) {
                 this.saveChanges().then((result) => {
                     if (result.successful) {
-                        this.exit();
+                        if (isExit) {
+                            this.exit();
+                        } else if (this.existingPackage == null && result.createdIds.length > 0) {
+                            this.redirect(result.createdIds[0]);
+                        }
                     }
                 });
             }
@@ -1251,6 +1275,11 @@
             private exit() {
                 //go back to list page
                 this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+            }
+
+            private redirect(packageId: number) {
+                //go to package details page
+                this.$window.location.pathname = 'em/Administration/DocumentManagement/DocumentPackageDetails/' + packageId; 
             }
         }
     })();

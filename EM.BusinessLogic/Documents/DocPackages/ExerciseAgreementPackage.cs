@@ -5,7 +5,7 @@ using System.Web;
 
 namespace EM.BusinessLogic.Documents.DocPackages
 {
-    public class ExerciseAcceptancePackage : PackageBase
+    public class ExerciseAgreementPackage : PackageBase
     {
         public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {

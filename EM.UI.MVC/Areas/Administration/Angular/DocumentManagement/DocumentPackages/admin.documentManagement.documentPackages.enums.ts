@@ -1,7 +1,7 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     const enum PackageType {
         Distribution = "Distribution",
-        ExerciseAcceptance = "ExerciseAcceptance",
+        ExerciseAgreement = "ExerciseAgreement",
         GrantAcceptance = "GrantAcceptance",
         SecurityCertificate = "SecurityCertificate",
         SeedCapitalAcceptance = "SeedCapitalAcceptance",

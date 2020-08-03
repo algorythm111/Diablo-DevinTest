@@ -40,5 +40,6 @@ namespace EM.DTO.Users
         public bool ForeignExchangeRateEnabled { get; set; }
         public bool PreClearanceEnabled { get; set; }
         public bool EsppTradeRestrictionsEnabled { get; set; }
+        public string ExerciseAgreementType { get; set; }
     }
 }

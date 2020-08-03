@@ -32,7 +32,7 @@
             </div>
             <div class="col-sm-2">
                 <div class="pull-right card-body-element-pad">
-                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased">ADD SIGNER</button>
+                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || ctrl.vm.package.packageType === 'ExerciseAgreement'">ADD SIGNER</button>
                 </div>
             </div>
         </div>
@@ -101,7 +101,7 @@
                 </div>
             </li>
         </ul>
-        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.addSignerModal();" ng-if="ctrl.vm.hasSigners">
+        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
             <span class="row text-centerblock documentManagement-addMessage">
                 <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
             </span>

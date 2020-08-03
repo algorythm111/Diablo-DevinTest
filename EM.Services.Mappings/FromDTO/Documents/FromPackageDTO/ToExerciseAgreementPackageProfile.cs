@@ -5,11 +5,11 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
 {
-    public class ToExerciseAcceptancePackageProfile : Profile
+    public class ToExerciseAgreementPackageProfile : Profile
     {        
         protected override void Configure()
         {
-            Mapper.CreateMap<PackageDetailDTO, ExerciseAcceptancePackage>().IgnoreAllNonExisting();
+            Mapper.CreateMap<PackageDetailDTO, ExerciseAgreementPackage>().IgnoreAllNonExisting();
         }
     }
 }
