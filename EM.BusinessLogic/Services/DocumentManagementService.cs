@@ -1437,16 +1437,16 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        public (byte[] data, string fileName, string contentType) GetEnvelopeDocument(int companyId, int documentId)
+        public List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyId, List<int> documentIds)
         {
-            var data = _documentManagementRepository.GetEnvelopeDocument(companyId, documentId, d => new
+            var data = _documentManagementRepository.GetEnvelopeDocuments(companyId, documentIds, d => new
             {
                 d.SignedDoc.Data,
                 d.SignedDoc.Name,
                 d.SignedDoc.ContentType
             });
 
-            return (data.Data, data.Name, data.ContentType);
+            return data.Select(d => (d.Data, d.Name, d.ContentType)).ToList();
         }
 
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
@@ -1845,29 +1845,29 @@ namespace EM.BusinessLogic.Services
 
                     // This collection must materialize so that database entries are created.
                     List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
-                    .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
-                    {
-                        Email = recipient.Email,
-                        EntityId = recipient.EntityId,
-                        EnvelopeId = envelope.Id,
-                        // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
-                        // This value will not be committed as we do not commit unless there is a successful response from vendor
-                        // and we update the recipient
-                        ExternalId = Guid.NewGuid().ToString("N"),
-                        FirstName = recipient.FistName,
-                        RecipientAuth = recipient.AuthType,
-                        Id = 0,
-                        LastName = recipient.LastName,
-                        PackageRecipientId = recipient.PackageRecipientId,
-                        RecipientIndex = recipient.RecipientIndex,
-                        RecipientLinkType = recipient.RecipientLinkType,
-                        RecipientRole = recipient.RecipientRole,
-                        RecipientStatus = RecipientStatus.Pending,
-                        RecipientType = recipient.RecipientType,
-                        SignOrder = recipient.SignOrder,
-                        SmsPhone = recipient.Cell,
-                        VendorUrl = null
-                    })).ToList();
+                .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
+                {
+                    Email = recipient.Email,
+                    EntityId = recipient.EntityId,
+                    EnvelopeId = envelope.Id,
+                // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
+                // This value will not be committed as we do not commit unless there is a successful response from vendor
+                // and we update the recipient
+                ExternalId = Guid.NewGuid().ToString("N"),
+                    FirstName = recipient.FistName,
+                    RecipientAuth = recipient.AuthType,
+                    Id = 0,
+                    LastName = recipient.LastName,
+                    PackageRecipientId = recipient.PackageRecipientId,
+                    RecipientIndex = recipient.RecipientIndex,
+                    RecipientLinkType = recipient.RecipientLinkType,
+                    RecipientRole = recipient.RecipientRole,
+                    RecipientStatus = RecipientStatus.Pending,
+                    RecipientType = recipient.RecipientType,
+                    SignOrder = recipient.SignOrder,
+                    SmsPhone = recipient.Cell,
+                    VendorUrl = null
+                })).ToList();
 
                     recipients.Add(linkRecipient);
 

@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -10,11 +9,10 @@ using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using Swashbuckle.Swagger;
-using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -511,16 +509,18 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Get content of given envelope document. Specifically gets the signing document (post merge tags)
         /// </summary>
-        /// <param name="documentId"></param>
+        /// <param name="documentIds"></param>
         /// <returns></returns>
         [HttpGet]
-        [Route("envelopes/documents/{documentId:int}/file")]
-        public HttpResponseMessage GetEnvelopeDocument(int documentId)
+        [Route("envelopes/documents/file")]
+        public HttpResponseMessage GetEnvelopeDocumentsContent(List<int> documentIds)
         {
-            (byte[] data, string fileName, string contentType) = _documentManagementService.GetEnvelopeDocument(this.SessionVars.CompanyID, documentId);
+            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, documentIds);
 
-            if (data == null)
+            if (!files.Any())
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
+
+            (byte[] data, string fileName, string contentType) = this.GetPackagedFiles(files);
 
             var response = new HttpResponseMessage(HttpStatusCode.OK);
 
@@ -564,6 +564,32 @@ namespace EM.Services.Controllers
         {
             List<EnvelopeEventDTO> data = _documentManagementService.GetEnvelopeEvents(SessionVars.CompanyID, envelopeId);
             return Request.CreateResponseMessage(data);
+        }
+
+        // TODO: Move to abstraction
+        private (byte[] data, string fileName, string contentType) GetPackagedFiles(List<(byte[] data, string fileName, string contentType)> files)
+        {
+            if (!files.Skip(1).Any())
+            {
+                files.FirstOrDefault();
+            }
+
+            using (var ms = new MemoryStream())
+            {
+                using (var za = new ZipArchive(ms))
+                {
+                    foreach ((byte[] data, string fileName, string contentType) file in files)
+                    {
+                        using (var zeStream = za.CreateEntry(file.fileName).Open())
+                        using (var ms2 = new MemoryStream(file.data))
+                        {
+                            ms2.CopyTo(zeStream);
+                        }
+                    }
+                }
+
+                return (ms.ToArray(), "download.zip", "application/zip");
+            }
         }
     }
 }
