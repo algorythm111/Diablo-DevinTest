@@ -511,7 +511,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="documentIds"></param>
         /// <returns></returns>
-        [HttpGet]
+        [HttpPost]
         [Route("envelopes/documents/file")]
         public HttpResponseMessage GetEnvelopeDocumentsContent(List<int> documentIds)
         {
@@ -571,12 +571,12 @@ namespace EM.Services.Controllers
         {
             if (!files.Skip(1).Any())
             {
-                files.FirstOrDefault();
+                return files.FirstOrDefault();
             }
 
             using (var ms = new MemoryStream())
             {
-                using (var za = new ZipArchive(ms))
+                using (var za = new ZipArchive(ms, ZipArchiveMode.Create))
                 {
                     foreach ((byte[] data, string fileName, string contentType) file in files)
                     {
