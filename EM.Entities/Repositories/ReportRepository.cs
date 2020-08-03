@@ -66,6 +66,7 @@ using EM.Utilities.Helpers;
 using EM.NCalc;
 using EM.DTO.Reports;
 using System.Data.Entity;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -165,11 +166,13 @@ namespace EM.Entities.Repositories
         };
 
         private readonly ICommunicationRepository _communicationRepository;
+        private readonly IFeatureRepository _featureRepository;
 
-        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository)
+        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _communicationRepository = communicationRepository;
+            _featureRepository = featureRepository;
         }
 
         #region Batch Report 
@@ -2226,12 +2229,25 @@ namespace EM.Entities.Repositories
                     IsRange2 =
                        context.EMS_REPORT_PARAMETER_GROUP2.Where(y => y.PARAMETERGROUPID == x.PARAMETERGROUPID)
                            .Max(y => y.TXTBOXISRANGE),
+                    FeatureID = context.EMS_REPORT_PARAMETER_GROUP2.Where(y => y.PARAMETERGROUPID == x.PARAMETERGROUPID)
+                        .Max(y => y.FEATUREID),
                 });
 
             var translator = new ReportEnumTranslator();
             var filters = new List<ReportFilter>();
+
             foreach (var entity in entities)
             {
+                //If this filter is depended on a feature, hide if the feature is not enabled 
+                if (entity.FeatureID != null)
+                {
+                    var isFeatureEnabledResult =
+                        _featureRepository.IsFeatureEnabled(entity.FeatureID.ToDecimal(), companyId); // PIU Feature  -- temporary fix
+
+                    if (!isFeatureEnabledResult.Enabled)
+                        continue;
+                }
+
                 var filter = new ReportFilter();
                 filter.Id = entity.ParamGroupId.ToInt();
                 filter.FilterCode = entity.FilterCode;
