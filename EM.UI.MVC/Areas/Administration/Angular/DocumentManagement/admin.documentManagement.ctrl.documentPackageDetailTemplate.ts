@@ -339,18 +339,23 @@
                 if (this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released) {
                     this.vm.isPackageReleased = true;
                 }
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
-                    this.vm.hasSigners = true;
+                
+                if (this.vm.package.recipients.length > 0) {
                     this.vm.package.setSigningOrder = false;
                     angular.forEach(this.vm.package.recipients, (value, key) => {
-                        value.isDistributionGroupSigner = false;
-                        value.isParticipantContact = false;
-                        value.isPlaceHolderSigner = false;
+                        if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {
+                            value.isDistributionGroupSigner = false;
+                            value.isParticipantContact = false;
+                            value.isPlaceHolderSigner = false;
+                        }
                         if (value.signOrder !== 1) {
                             this.vm.package.setSigningOrder = true;
                         }
                     });
+                }
 
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
+                    this.vm.hasSigners = true;
                     let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                     if (distributionGroupSigner) {
                         distributionGroupSigner.isDistributionGroupSigner = true;
