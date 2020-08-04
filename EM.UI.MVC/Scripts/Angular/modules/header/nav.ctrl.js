@@ -27,6 +27,7 @@
             vm.companyName = $localStorage.userProfileLocal.companyName;
             vm.showClassicExperienceSwitcher = $localStorage.userProfileLocal.showClassicExperienceSwitcher;
             vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink;
+            vm.preclearanceEnabled = $localStorage.userProfileLocal.preClearanceEnabled;
         });
 
         // template locator
