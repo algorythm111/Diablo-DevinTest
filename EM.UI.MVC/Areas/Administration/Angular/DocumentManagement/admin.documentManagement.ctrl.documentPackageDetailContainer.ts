@@ -5,24 +5,28 @@
             "getActions",
             "$rootScope",
             "package",
-            ($timeout, getActions, $rootScope, existingPackage) => new DocumentPackageDetailController($timeout, getActions, $rootScope, existingPackage)
+            "$state",
+            ($timeout, getActions, $rootScope, existingPackage, $state) => new DocumentPackageDetailController($timeout, getActions, $rootScope, existingPackage, $state)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
             vm: {
                 title: string;
                 newPackage: boolean;
-                actions: uic.types.ICallbackAction[]
+                actions: uic.types.ICallbackAction[],
+                showPackageSummaryTab: boolean
             }
 
             constructor($timeout: ng.ITimeoutService,
                 getActions: () => uic.types.ICallbackAction[],
                 $rootScope: ng.IRootScopeService,
-                existingPackage: documentPackages.IPackageDto) {
+                existingPackage: documentPackages.IPackageDto,
+                $state: ng.ui.IStateService) {
                 this.vm = {
                     title: "",
                     newPackage: existingPackage === null,
-                    actions: []
+                    actions: [],
+                    showPackageSummaryTab: existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.Distribution
                 };
 
                 $timeout(1).then(() => {
@@ -32,6 +36,10 @@
                     }
                     else {
                         this.vm.title = existingPackage.name;
+                    }
+
+                    if (!this.vm.showPackageSummaryTab) {
+                        $state.go("DocumentPackageDetail.Template");
                     }
                 });
                 $rootScope.$on("$stateChangeSuccess", () => {

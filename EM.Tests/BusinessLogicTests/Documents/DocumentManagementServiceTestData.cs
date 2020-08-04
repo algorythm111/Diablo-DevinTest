@@ -2640,7 +2640,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
             else
             {
-                packageStatus = packageQuery.TotalEnvelopes > packageQuery.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease;
+                packageStatus = PackageStatus.PendingRelease;
             }
             return new object[]
             {
