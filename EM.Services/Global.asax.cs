@@ -1,4 +1,8 @@
-﻿using System;
+﻿using Certent.EM.Logging.Standard.Serilog;
+using Serilog;
+using System;
+using System.Configuration;
+using System.IO;
 
 namespace EM.Services
 {
@@ -7,7 +11,7 @@ namespace EM.Services
     /// </summary>
     public class Global : System.Web.HttpApplication
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private ILogger _logger;
 
         /// <summary>
         /// Fires on appstart before anything else
@@ -16,10 +20,22 @@ namespace EM.Services
         /// <param name="e">args</param>
         protected void Application_Start(object sender, EventArgs e)
         {
-            log.Info("EM.Services is starting.");
+            string executingDirectory = Path.GetDirectoryName(new Uri(typeof(Startup).Assembly.CodeBase).LocalPath);
+            string env = ConfigurationManager.AppSettings["Environment"].ToString();
+
+            EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
+
+            Log.Logger = SerilogLogBuilder.CreateLogger(
+                configBasePath: executingDirectory,
+                environmentType: loggingEnvironmentType,
+                serilogAppConfigurationFileName: "serilog.app.json");
+
+            _logger = Log.Logger.ForContext<Global>();
+
+            _logger.Information("EM.Services is starting.");
         }
 
- 
+
         /// <summary>
         /// Fires everytime a new session is started
         /// </summary>
@@ -37,8 +53,8 @@ namespace EM.Services
         /// <param name="e"></param>
         protected void Application_BeginRequest(object sender, EventArgs e)
         {
-          
-            
+
+
         }
 
         /// <summary>
@@ -62,7 +78,7 @@ namespace EM.Services
             var lastException = Server.GetLastError().GetBaseException();
             if (lastException.Message != "The operation was canceled.")
             {
-                log.Error("Unhandled exception caught by global.asax handler.", lastException);
+                _logger.Error(lastException, "Unhandled exception caught by global.asax handler.");
             }
         }
 
@@ -83,7 +99,7 @@ namespace EM.Services
         /// <param name="e"></param>
         protected void Application_End(object sender, EventArgs e)
         {
-            log.Info("EM.Services is stopping.");
+            _logger.Information("EM.Services is stopping.");
         }
     }
 }
