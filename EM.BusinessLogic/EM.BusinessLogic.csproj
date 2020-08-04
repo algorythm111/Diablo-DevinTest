@@ -319,10 +319,10 @@
     <Compile Include="Documents\DocPackages\SecurityCertificatePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\ExerciseAcceptancePackageCreateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\ExerciseAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageUpdateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAcceptancePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAgreementPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
@@ -334,7 +334,7 @@
     <Compile Include="Documents\DocPackages\Validation\GrantAcceptancePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISeedCapitalAcceptancePackageCreateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAcceptancePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAgreementPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageUpdateValidator.cs" />
@@ -376,7 +376,7 @@
     <Compile Include="Documents\Links\SecurityIssueLink.cs" />
     <Compile Include="Documents\Links\SeedCapitalIssueLink.cs" />
     <Compile Include="Documents\DocPackages\DistributionPackage.cs" />
-    <Compile Include="Documents\DocPackages\ExerciseAcceptancePackage.cs" />
+    <Compile Include="Documents\DocPackages\ExerciseAgreementPackage.cs" />
     <Compile Include="Documents\DocPackages\GrantAcceptancePackage.cs" />
     <Compile Include="Documents\DocPackages\IPackage.cs" />
     <Compile Include="Documents\DocPackages\PackageBase.cs" />
@@ -418,6 +418,7 @@
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
@@ -584,6 +585,7 @@
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
+    <Compile Include="Services\FileService.cs" />
     <Compile Include="Transactions\BaseProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />

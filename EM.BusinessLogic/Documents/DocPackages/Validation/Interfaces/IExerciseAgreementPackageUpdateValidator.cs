@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces
 {
-    public interface IExerciseAcceptancePackageUpdateValidator : IValidator<ExerciseAcceptancePackage>
+    public interface IExerciseAgreementPackageUpdateValidator : IValidator<ExerciseAgreementPackage>
     {
     }
 }
