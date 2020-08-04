@@ -121,6 +121,8 @@ namespace EM.Entities.Repositories
         /// <remarks>Acts and should be used as an "inclusive or" filter i.e. "where Status = 'Active' or Status = 'Pending'"</remarks>
         private static IEnumerable<LotStatus> DefaultParticipantLotStatusFilter { get; } = new[] { LotStatus.Active, LotStatus.Pending };
 
+        private static IEnumerable<TaxPaymentMethod> DefaultPaymentMethodsNeqFilter { get; } = new[] {TaxPaymentMethod.FromSaleProceeds};
+
         #region public methods
         public SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo)
         {
@@ -896,7 +898,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                return this.GetLongSharesRaw(companyId, roleId, null, null, false);
+                return this.GetLongSharesRaw(companyId, roleId, null, null, null, false);
             }
             catch (Exception ex)
             {
@@ -904,8 +906,9 @@ namespace EM.Entities.Repositories
             }
             return new List<LongSharesLot>();
         }
+
         public GetLongSharesForEquityHolderResult GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId,
-            string[] statusFilter = null)
+            string[] statusFilter = null, string[] paymentMethodNeqFilter = null)
         {
             try
             {
@@ -915,15 +918,17 @@ namespace EM.Entities.Repositories
                     return new GetLongSharesForEquityHolderResult();
                 }
 
-                var lotStatusFilter = DefaultParticipantLotStatusFilter;
+                IEnumerable<LotStatus> lotStatusFilter = statusFilter == null
+                    ? DefaultParticipantLotStatusFilter
+                    : statusFilter.Select(s => _lsEnumTranslator.TranslateLotStatus(s));
 
-                if (statusFilter != null)
-                {
-                    var translator = new LongSharesEnumTranslator();
-                    lotStatusFilter = statusFilter.Select(s => translator.TranslateLotStatus(s));
-                }
+                IEnumerable<TaxPaymentMethod> paymentMethodsNeqFilter = paymentMethodNeqFilter == null
+                    ? DefaultPaymentMethodsNeqFilter
+                    : paymentMethodNeqFilter.Select(pm => _taxEnumTranslator.TranslateTaxPaymentMethod(pm));
 
-                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, lotStatusFilter, true);
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, lotStatusFilter,
+                    paymentMethodsNeqFilter, true);
+
                 RecalculateAvailableShares(lots);
 
                 decimal? closePrice = this._securitiesRepository.GetCommonStockLastClosePrice(companyId);
@@ -981,7 +986,7 @@ namespace EM.Entities.Repositories
                 LotStatus.Active,
                 LotStatus.InActive,
             };
-            var lotLkp = this.GetLongSharesRaw(companyId, (int)role, equityHolderId, activeStatusFilter, false)
+            var lotLkp = this.GetLongSharesRaw(companyId, (int)role, equityHolderId, activeStatusFilter, null, false)
                 .ToDictionary(l => l.lotid);
 
             var newLotTransfers = lotLkp.Values
@@ -1061,7 +1066,7 @@ namespace EM.Entities.Repositories
                 var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(activeStatus);
                 var pendingStatusStr = _lsEnumTranslator.TranslateLotStatus(pendingStatus);
                 var statusFilter = new[] { activeStatus, pendingStatus };
-                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter, true);
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter, null, true);
                 RecalculateAvailableShares(lots);
 
                 var lotDDDateLkp = GetLotsDisqualifyingBeforeDatesLookup(lots.Select(l => (decimal)l.lotid).Distinct().ToArray());
@@ -1118,7 +1123,7 @@ namespace EM.Entities.Repositories
                     return null;
                 }
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
-                    DefaultParticipantLotStatusFilter);
+                    DefaultParticipantLotStatusFilter, null);
                 var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                 if (longShareDetail.status != activeLotStatus)
                 {
@@ -1140,7 +1145,7 @@ namespace EM.Entities.Repositories
 
             try
             {
-                longSharesLotDetail = this.GetLotDetailsRaw(companyId, roleId, null, lotId, null);
+                longSharesLotDetail = this.GetLotDetailsRaw(companyId, roleId, null, lotId, null, null);
             }
             catch (Exception ex)
             {
@@ -2605,7 +2610,7 @@ namespace EM.Entities.Repositories
 
         private List<Holding> QueryHoldings(int companyId, int equityHolderId, int roleId)
         {
-            var longShares = this.GetLongSharesRaw(companyId, roleId, equityHolderId, null, false);
+            var longShares = this.GetLongSharesRaw(companyId, roleId, equityHolderId, null, null, false);
 
             var lots = new List<Holding>();
             foreach (var ls in longShares)
@@ -2884,10 +2889,11 @@ namespace EM.Entities.Repositories
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
         public virtual List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
-            IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts)
+            IEnumerable<LotStatus> statusEqualsFilter, IEnumerable<TaxPaymentMethod> paymentMethodsNeqFilter,
+            bool checkForBlackouts)
         {
             string blackoutLsTrxType = _blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares);
-            var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
+            var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter, paymentMethodsNeqFilter)
                 .Select(x => new LongSharesLot
                 {
                     lotid = (int)x.Lot.LOTID,
@@ -2962,8 +2968,11 @@ namespace EM.Entities.Repositories
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
+        /// <param name="paymentMethodsNeqFilter">Collection of one or more <see cref="TaxPaymentMethod"/>
+        /// values representing a "where grant/tax payment method does not equal" filter to apply to any
+        /// exercises associated with the resulting lots. Pass <c>null</c> to disable this filter.</param>
         private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int? equityHolderId, int lotId,
-            IEnumerable<LotStatus> statusEqualsFilter)
+            IEnumerable<LotStatus> statusEqualsFilter, IEnumerable<TaxPaymentMethod> paymentMethodsNeqFilter)
         {
             var brokerIdQry = this.context.EMS_PARTICIPANT_ADVISORS.AsNoTracking()
                 .Join(
@@ -2977,7 +2986,7 @@ namespace EM.Entities.Repositories
                     }
                 );
 
-            var lotDetails = this.GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
+            var lotDetails = this.GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter, paymentMethodsNeqFilter)
                 .Where(qry => qry.Lot.LOTID == lotId)
                 .LeftJoin(
                     brokerIdQry,
@@ -3222,11 +3231,12 @@ namespace EM.Entities.Repositories
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
-            IEnumerable<LotStatus> statusEqualsFilter)
+            IEnumerable<LotStatus> statusEqualsFilter, IEnumerable<TaxPaymentMethod> paymentMethodsNeqFilter)
         {
             var sellAllMethodValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
 
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
+
                 .Include(e => e.BS__EMS_OPTION_GRANT);
 
             var rsEventsAndAwards = this.context.EMS_RS_TAXABLE_EVENTS.AsNoTracking()
@@ -3243,6 +3253,10 @@ namespace EM.Entities.Repositories
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID
                 });
 
+            List<string> paymentMethodNeqValues = (paymentMethodsNeqFilter ?? Enumerable.Empty<TaxPaymentMethod>())
+                .Distinct()
+                .Select(pm => _taxEnumTranslator.TranslateTaxPaymentMethod(pm))
+                .ToList();
             var statusValues = (statusEqualsFilter ?? Enumerable.Empty<LotStatus>())
                 .Distinct()
                 .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
@@ -3298,7 +3312,7 @@ namespace EM.Entities.Repositories
                         GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
                         TaxPayMethod = x.exercise != null
                                       ? x.exercise.TAXPAYMENTMETHOD
-                                      : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
+                                      : r != null ? r.TAXPAYMENTMETHOD : "",
                         OfferingPeriodNum = x.op,
                         PurchasePeriodNum = x.pp,
                         AvailableSaleDate = x.availableSaleDate,
@@ -3314,7 +3328,8 @@ namespace EM.Entities.Repositories
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
                             (x.ShareElectionMethod == null || !x.ShareElectionMethod.Equals(sellAllMethodValue)) &&
-                            (!statusValues.Any() || statusValues.Contains(x.Lot.STATUS.ToUpper())));
+                            (!statusValues.Any() || statusValues.Contains(x.Lot.STATUS.ToUpper())) &&
+                            (!paymentMethodNeqValues.Any() || !paymentMethodNeqValues.Contains(x.GrantPayMethod) || !paymentMethodNeqValues.Contains(x.TaxPayMethod)));
             return lotWithMeta;
         }
 
@@ -3875,7 +3890,7 @@ namespace EM.Entities.Repositories
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
-            var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active }, true)
+            var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active }, null, true)
                 .ToList();
             this.RecalculateAvailableShares(eqHolderLots);
             var lotSales = dto.lotShareSales

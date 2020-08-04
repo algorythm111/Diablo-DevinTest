@@ -17,7 +17,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void QueueLotsForProcessing();
         List<LongSharesLot> GetLongShares(int companyId, int roleId);
         LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
-        GetLongSharesForEquityHolderResult GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId, string[] statusFilter = null);
+        GetLongSharesForEquityHolderResult GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId,
+            string[] statusFilter = null, string[] paymentMethodNewFilter = null);
         LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId);
         bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds);
