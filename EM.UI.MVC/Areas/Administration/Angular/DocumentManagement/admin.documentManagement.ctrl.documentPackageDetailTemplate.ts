@@ -421,15 +421,15 @@
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
                         this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting select document.." })
+                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting select document.." });
                         this.docMgmtSvc.deleteDocument(file.id)
                             .then(result => {
                                 this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "success", message: "Document deleted successfully" })
+                                this.uiAlertsService.addNewAlert({ type: "success", message: "Document deleted successfully" });
                                 this.vm.package.documents.splice(index, 1);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" })
+                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" });
                             });
                     }
                     else {
@@ -443,15 +443,15 @@
                     var index = this.vm.package.recipients.indexOf(signer);
                     if (signer.id > 0) {
                         this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected signer.." })
+                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected signer.." });
                         this.docMgmtSvc.deleteRecipient(signer.id, false)
                             .then(result => {
                                 this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" })
+                                this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
                                 this.vm.package.recipients.splice(index, 1);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" })
+                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
                             });
                     }
                     else {
@@ -1087,7 +1087,7 @@
                             this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                             this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting all signers" })
+                            this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting all signers" });
                             this.docMgmtSvc.deleteRecipient(this.vm.package.id, deleteAll)
                                 .then(result => {
                                     this.uiAlertsService.clearAlerts();
@@ -1132,7 +1132,7 @@
                             changeAccepted = true;
                             var deleteAll = true;
                             this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting all attachments" })
+                            this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting all attachments" });
                             this.docMgmtSvc.deleteLinks([this.vm.package.id], deleteAll)
                                 .then(result => {
                                     this.uiAlertsService.clearAlerts();
