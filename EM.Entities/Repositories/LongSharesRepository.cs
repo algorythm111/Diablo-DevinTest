@@ -121,7 +121,7 @@ namespace EM.Entities.Repositories
         /// <remarks>Acts and should be used as an "inclusive or" filter i.e. "where Status = 'Active' or Status = 'Pending'"</remarks>
         private static IEnumerable<LotStatus> DefaultParticipantLotStatusFilter { get; } = new[] { LotStatus.Active, LotStatus.Pending };
 
-        private static IEnumerable<TaxPaymentMethod> DefaultPaymentMethodsNeqFilter { get; } = new[] {TaxPaymentMethod.FromSaleProceeds};
+        private static IEnumerable<TaxPaymentMethod> DefaultPaymentMethodsNeqFilter { get; } = Enumerable.Empty<TaxPaymentMethod>();
 
         #region public methods
         public SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo)
