@@ -32,7 +32,7 @@
                 addLinkDesriptionMessage: string,
                 package: documentPackages.IPackageDetailDto,
                 documentsSection: any,
-                signatureWorkflowSection: any,
+                signatureWorkflowSection: { open: boolean, show: boolean },
                 documentLinkingSection: any,
                 documentsSortableOptions: any,
                 dropindex: number,
@@ -76,7 +76,6 @@
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addLinks: () => void,
                 returnPlaceHolderSigner: (fName: string, packageLinkType: admin.documentManagement.recipients.RecipientDynamicType) => admin.documentManagement.recipients.ISigner,
-                onHasSignersChanged: () => void,
                 onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
                 clearLinks: () => void,
@@ -129,7 +128,6 @@
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
-                    onHasSignersChanged: this.onHasSignersChanged.bind(this),
                     onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
                     deleteSelectedRows: this.deleteSelectedRows.bind(this),
                     clearLinks: this.clearLinks.bind(this),
@@ -150,7 +148,7 @@
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
                     documentsSection: {},
-                    signatureWorkflowSection: {},
+                    signatureWorkflowSection: { open: false, show: false },
                     documentLinkingSection: {},
                     documentsSortableOptions: {
                         handle: '.documentManagement-myHandle',
@@ -329,7 +327,10 @@
                         .then(r => this.existingPackage = r.data);
 
                     $q.all([packagePromise, packageSummaryPromise])
-                        .finally(() => this.actions.initiateExistingPackage());
+                        .finally(() => {
+                            this.actions.initiateExistingPackage();
+                            this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.Distribution
+                        });
                 }
 
             }
@@ -467,6 +468,8 @@
                     //common actions
                     this.uiAlertsService.clearAlerts();
                     this.actions.clearLinks();
+                    this.vm.signatureWorkflowSection.show = packageTypeSelectedOption !== admin.documentManagement.documentPackages.PackageType.Distribution;
+
                     if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
@@ -518,6 +521,10 @@
                         };
                         this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
+                    }
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
+                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = true;
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
@@ -1064,54 +1071,6 @@
                     links: [],
                     recipientIndex: 0
                 };
-            }
-
-            private onHasSignersChanged() {
-                if (this.vm.hasSigners === true && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
-
-                    this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
-                    this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
-
-                    this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Signature;
-                    this.vm.package.effectiveDate = null;
-                    if (this.vm.newPlaceHolderSigner) {
-                        this.vm.newPlaceHolderSigner.role = admin.documentManagement.recipients.SignerRole.Signer;
-                    }
-                }
-                else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
-                    if (this.vm.package.recipients.length > 0) {
-                        let changeAccepted = false;
-                        var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
-                            changeAccepted = true;
-                            var deleteAll = true;
-                            this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
-                            var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting all signers" });
-                            this.docMgmtSvc.deleteRecipient(this.vm.package.id, deleteAll)
-                                .then(result => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.vm.package.recipients = [];
-                                    this.uiAlertsService.addNewAlert({ type: "success", message: "Signers removed successfully" });
-                                }).catch(err => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.uiAlertsService.addNewAlert({ type: "danger", message: "Error removing signers" });
-                                });
-                            if (placeHolderSigner) {
-                                placeHolderSigner.role = admin.documentManagement.recipients.SignerRole.CarbonCopy;
-                                this.vm.package.recipients.push(placeHolderSigner);
-                            }
-                        })
-                        confirmResult.finally(() => {
-                            if (changeAccepted === false) {
-                                this.vm.hasSigners = true;
-                            }
-                        })
-                    } else {
-                        this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
-                        this.vm.package.recipients = [];
-                    }
-                }
             }
 
             private onHasAttachmentsChanged() {
