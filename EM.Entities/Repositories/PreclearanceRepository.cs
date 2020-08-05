@@ -103,50 +103,44 @@ namespace EM.Entities.Repositories
         public virtual List<PreclearanceLot> GetPreclearanceSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts)
         {
-            List<PreclearanceLot> result = null;
             string blackoutLsTrxType = _blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares);
-            var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
-                .Select(x => new
-                {
-                    lotid = (int)x.Lot.LOTID,
-                    costbasis = x.Lot.COSTBASIS ?? 0,
-                    equityholdercode = x.EquityHoldeCode,
-                    grantpricepaymentmethod = x.GrantPayMethod,
-                    granttype = x.GrantType,
-                    lotdate = x.Lot.LOTDATE,
-                    numberofshares = x.Lot.NUMBEROFSHARES ?? 0,
-                    securityname = x.SecurityName,
-                    securityid = x.Lot.SECURITYID,
-                    sourceevent = x.Lot.ACQUISITIONSOURCE,
-                    status = x.Lot.STATUS,
-                    taxpaymentmethod = x.TaxPayMethod,
-                    purchasePeriodNumber = x.PurchasePeriodNum,
-                    offeringPeriodNumber = x.OfferingPeriodNum,
-                    grantNumber = x.GrantNumber,
-                    awardNumber = x.AwardNumber,
-                    transactions = x.Transactions,
-                    availableSaleDate = x.AvailableSaleDate,
-                })
-                .OrderByDescending(x => x.lotdate)
-                .ToList();
-            result = new List<PreclearanceLot>(lotDtos.Count);
-            // in-memory calculations
-            foreach (var dto in lotDtos)
-            {
-
-                var source = GetLotSourceId(
+            var result = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
+                .ToList()
+                .Select(x => {
+                    var dto = new LongSharesLot
+                    {
+                        lotid = (int)x.Lot.LOTID,
+                        costbasis = x.Lot.COSTBASIS ?? 0,
+                        equityholdercode = x.EquityHoldeCode,
+                        grantpricepaymentmethod = x.GrantPayMethod,
+                        granttype = x.GrantType,
+                        lotdate = x.Lot.LOTDATE,
+                        numberofshares = x.Lot.NUMBEROFSHARES ?? 0,
+                        securityname = x.SecurityName,
+                        securityid = x.Lot.SECURITYID,
+                        sourceevent = x.Lot.ACQUISITIONSOURCE,
+                        status = x.Lot.STATUS,
+                        taxpaymentmethod = x.TaxPayMethod,
+                        purchasePeriodNumber = x.PurchasePeriodNum,
+                        offeringPeriodNumber = x.OfferingPeriodNum,
+                        grantNumber = x.GrantNumber,
+                        awardNumber = x.AwardNumber,
+                        transactions = x.Transactions,
+                        availableSaleDate = x.AvailableSaleDate,
+                    };
+                    var source = GetLotSourceId(
                     dto.sourceevent, dto.purchasePeriodNumber, dto.offeringPeriodNumber, dto.grantNumber, dto.awardNumber);
 
-                var availableshares = dto.sourceevent != "ESPP" ? dto.numberofshares : 0;
-
-                result.Add(new PreclearanceLot()
-                {
-                    LotId = dto.lotid,
-                    CostBasis = dto.costbasis,
-                    DateAcquired = dto.lotdate,
-                    LongShares = availableshares
-                });
-            }
+                    var availableshares = dto.sourceevent != "ESPP" ? dto.numberofshares : 0;
+                    return new PreclearanceLot()
+                    {
+                        LotId = dto.lotid,
+                        CostBasis = dto.costbasis,
+                        DateAcquired = dto.lotdate,
+                        LongShares = availableshares
+                    };
+                })
+                .ToList();
             return result;
         }
 
