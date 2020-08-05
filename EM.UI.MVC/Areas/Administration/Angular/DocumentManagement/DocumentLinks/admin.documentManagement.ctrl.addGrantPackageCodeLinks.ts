@@ -64,9 +64,7 @@
 
             private addSelectedGrantPacakgeCodes() {
                 if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement || this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
-                    // This will convert package type to backend enum value 
-                    let packageTypeInt = this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement ? 2 : 3;
-                    this.docMgmtSvc.validateLinkedGrantPackageCodes(this.packageId, packageTypeInt, this.vm.selectedRows)
+                    this.docMgmtSvc.validateLinkedGrantPackageCodes(this.packageId, this.packageType, this.vm.selectedRows)
                         .then(result => {
                             this.uiAlertsService.clearAlerts();                       
                             if (result.data.length === 0) {

@@ -33,7 +33,7 @@
                     planSelectedRows: [],
                 }
 
-                if(this.packageId == null) {
+                if (this.packageId == null) {
                     this.packageId = 0;
                 }
             }
@@ -44,8 +44,7 @@
 
             private addSelectedPlans() {
                 if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
-                    // The 2 is the package type enum for backend processing
-                    this.docMgmtSvc.validateLinkedPlans(this.packageId, 2, this.vm.planSelectedRows)
+                    this.docMgmtSvc.validateLinkedPlans(this.packageId, this.packageType, this.vm.planSelectedRows)
                         .then(result => {
                             this.uiAlertsService.clearAlerts();                       
                             if (result.data.length === 0) {

@@ -188,14 +188,14 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, int packageType, List<LookupValueDTO> grantPackageCodes)
+        public List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes)
         {
             List<LookupRecipientLinkQuery> usedLinksList = new List<LookupRecipientLinkQuery>();
             List<string> notAllowedLinks = new List<string>();
-            if (packageType == PackageType.GrantAcceptance.GetHashCode())
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.GrantAcceptance)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
-            } else if (packageType == PackageType.ExerciseAgreement.GetHashCode())
+            } else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId, packageId);
             }
@@ -214,11 +214,11 @@ namespace EM.BusinessLogic.Services
             return notAllowedLinks;
         }
 
-        public List<string> ValidatePlanLinks(int companyId, decimal packageId, int packageType, List<LinkedPlanDetailDTO> planCodes)
+        public List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> planCodes)
         {
             List<PackageLinkRecipientQuery<PlanQuery>> usedLinksList = new List<PackageLinkRecipientQuery<PlanQuery>>();
             List<string> notAllowedLinks = new List<string>();
-            if (packageType == PackageType.ExerciseAgreement.GetHashCode())
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedPlanDetailsForExerciseAgreementPkg(companyId, packageId);
             }

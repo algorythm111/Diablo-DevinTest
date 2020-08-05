@@ -79,7 +79,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
         List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
         List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, int envelopeId, List<int> documentIds);
-        List<string> ValidatePlanLinks(int companyId, decimal packageId, int packageType, List<LinkedPlanDetailDTO> plans);
-        List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, int packageType, List<LookupValueDTO> grantPackageCodes);
+        List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
+        List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes);
     }
 }
