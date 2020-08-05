@@ -16,9 +16,9 @@
                     description: "Document Distribution Package",
                     enum: PackageType.Distribution
                 },
-                [PackageType.ExerciseAcceptance]: {
-                    description: "Exercise Acceptance Package",
-                    enum: PackageType.ExerciseAcceptance
+                [PackageType.ExerciseAgreement]: {
+                    description: "Exercise Agreement Package",
+                    enum: PackageType.ExerciseAgreement
                 },
                 [PackageType.GrantAcceptance]: {
                     description: "Grant Acceptance Package",

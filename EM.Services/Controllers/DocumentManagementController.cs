@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -10,11 +9,10 @@ using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using Swashbuckle.Swagger;
-using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -34,13 +32,16 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementService _documentManagementService;
+        private readonly IFileService _fileService;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
-        public DocumentManagementController(IDocumentManagementService documentManagementService)
+        public DocumentManagementController(IDocumentManagementService documentManagementService,
+            IFileService fileService)
         {
             _documentManagementService = documentManagementService;
+            _fileService = fileService;
         }
 
         /// <summary>
@@ -511,25 +512,20 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Get content of given envelope document. Specifically gets the signing document (post merge tags)
         /// </summary>
-        /// <param name="documentId"></param>
+        /// <param name="documentIds"></param>
         /// <returns></returns>
-        [HttpGet]
-        [Route("envelopes/documents/{documentId:int}/file")]
-        public HttpResponseMessage GetEnvelopeDocument(int documentId)
+        [HttpPost]
+        [Route("envelopes/{envelopeId:int}/documents/file")]
+        public HttpResponseMessage GetEnvelopeDocumentsContent(int envelopeId, List<int> documentIds)
         {
-            (byte[] data, string fileName, string contentType) = _documentManagementService.GetEnvelopeDocument(this.SessionVars.CompanyID, documentId);
+            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, envelopeId, documentIds);
 
-            if (data == null)
+            if (!files.Any())
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
 
+            (byte[] data, string fileName, string contentType) = _fileService.GetOrCompressContent(files);
+
             var response = new HttpResponseMessage(HttpStatusCode.OK);
-
-            fileName = !string.IsNullOrEmpty(fileName) ? fileName.Replace(" ", "_") : "";
-            contentType = !string.IsNullOrEmpty(contentType) ? contentType : "application/octet-stream";
-
-            if (!string.IsNullOrEmpty(fileName))
-                contentType = $"{contentType}";
-
             response.Content = new ByteArrayContent(data);
             response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
             response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");

@@ -244,6 +244,7 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 
 # Long shares TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
 
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js

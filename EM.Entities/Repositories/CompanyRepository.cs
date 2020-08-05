@@ -861,6 +861,11 @@ namespace EM.Entities.Repositories
                     } : null).FirstOrDefault();
         }
 
+        public string GetExerciseAgreementType(int companyId)
+        {
+            return context.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == companyId)?.EXERCISEAGREEMENTTYPE;
+        }
+
         /// <summary>
         /// Updates company extended and broker settings for the specified company.
         /// </summary>

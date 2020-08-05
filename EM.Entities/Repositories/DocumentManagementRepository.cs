@@ -283,10 +283,11 @@ namespace EM.Entities.Repositories
 
         }
 
-        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(int companyId)
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(int companyId, decimal? packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                          where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
+                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
                                          select new LookupRecipientLinkQuery
                                          {
                                              Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
@@ -296,6 +297,40 @@ namespace EM.Entities.Repositories
                                          }).ToList();
 
             return grantPackageCodeLinks;
+        }
+
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(int companyId, decimal? packageId)
+        {
+            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement
+                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
+                                         select new LookupRecipientLinkQuery
+                                         {
+                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
+                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                             Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
+                                             Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
+                                         }).ToList();
+
+            return grantPackageCodeLinks;
+        }
+
+        public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsForExerciseAgreementPkg(int companyId, decimal? packageId)
+        {
+            var planQuerySelector = this.GetPlanQuerySelector();
+            var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
+                 .Select(p => new { prl = p, plan = p.BS__EMS_STOCK_OPTION_PLAN })
+                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement && 
+                        p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                 .AsExpandable()
+                 .Select(p => new PackageLinkRecipientQuery<PlanQuery>()
+                 {
+                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                     LinkedItemQuery = planQuerySelector.Invoke(p.plan)
+                 })
+                 .ToList();
+
+            return planLinks;
         }
 
         public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
@@ -320,7 +355,7 @@ namespace EM.Entities.Repositories
 
         public bool PlanLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
                 OfType<DocumentPackageRecipientLinkPlan>()).FirstOrDefault();
 
             return links != null;
@@ -328,7 +363,7 @@ namespace EM.Entities.Repositories
 
         public bool GrantPackageLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
                 OfType<DocumentPackageRecipientLinkGrantPackageCode>()).FirstOrDefault();
 
             return links != null;
@@ -376,12 +411,12 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId)
+        public decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
             package.Id = context.GetSequence("seq_document_package").GetNextVal();
-            context.DOCUMENT_PACKAGES.Add(new DocumentPackageExerciseAcceptance()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageExerciseAgreement()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -395,11 +430,11 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal UpdatePackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId)
+        public decimal UpdatePackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageExerciseAcceptance>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageExerciseAgreement>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -1658,16 +1693,16 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        public T GetEnvelopeDocument<T>(int companyId, int documentId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        public List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             return this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
-                .Where(d => d.SIGNEDDOCID == documentId)
+                .Where(d => documentIds.Contains((int)d.SIGNEDDOCID))
                 .Select(this.GetPackageEnvelopeDocumentSelector())
                 .AsExpandable()
                 .Select(selector)
-                .Single();
+                .ToList();
         }
 
         public List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
@@ -2364,7 +2399,7 @@ namespace EM.Entities.Repositories
                         TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
                         PublicToParticipantPortal = (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
                     }) :
-                        p is DocumentPackageExerciseAcceptance ? exerSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageExerciseAgreement ? exerSelector.Invoke(generalSelector.Invoke(p)) :
                         p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p)) :
                         p is DocumentPackageSecurityCertificate ? secSelector.Invoke(generalSelector.Invoke(p)) :
                         p is DocumentPackageSeedCapitalAcceptance ? seedSelector.Invoke(generalSelector.Invoke(p)) :

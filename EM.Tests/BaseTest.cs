@@ -138,7 +138,7 @@ namespace EM.Tests
         public IDocumentManagementService DocumentManagementService => _scope.ServiceProvider.GetService<IDocumentManagementService>();
         public IDocumentManagementRepository DocumentManagementRepository => _scope.ServiceProvider.GetService<IDocumentManagementRepository>();
         public IDistributionPackageCreateValidator DistributionCreateValidator => _scope.ServiceProvider.GetService<IDistributionPackageCreateValidator>();
-        public IExerciseAcceptancePackageCreateValidator ExerciseAcceptanceCreateValidator => _scope.ServiceProvider.GetService<IExerciseAcceptancePackageCreateValidator>();
+        public IExerciseAgreementPackageCreateValidator ExerciseAgreementCreateValidator => _scope.ServiceProvider.GetService<IExerciseAgreementPackageCreateValidator>();
         public IGrantAcceptancePackageCreateValidator GrantAcceptanceCreateValidator => _scope.ServiceProvider.GetService<IGrantAcceptancePackageCreateValidator>();
         public IGrantAcceptancePackageUpdateValidator GrantAcceptanceUpdateValidator => _scope.ServiceProvider.GetService<IGrantAcceptancePackageUpdateValidator>();
         public IPackageDeleteValidator PackageDeleteValidator => _scope.ServiceProvider.GetService<IPackageDeleteValidator>();
@@ -276,8 +276,8 @@ namespace EM.Tests
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
             collection.AddScoped<IDistributionPackageUpdateValidator, DistributionPackageUpdateValidator>();
             collection.AddScoped<IEnvelopeEventValidator, EnvelopeEventValidator>();
-            collection.AddScoped<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
-            collection.AddScoped<IExerciseAcceptancePackageUpdateValidator, ExerciseAcceptancePackageUpdateValidator>();
+            collection.AddScoped<IExerciseAgreementPackageCreateValidator, ExerciseAgreementPackageCreateValidator>();
+            collection.AddScoped<IExerciseAgreementPackageUpdateValidator, ExerciseAgreementPackageUpdateValidator>();
             collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
             collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
             collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
@@ -287,6 +287,7 @@ namespace EM.Tests
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
+            collection.AddSingleton<IFileService, FileService>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

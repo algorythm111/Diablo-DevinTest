@@ -24,8 +24,8 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
             {
                 case PackageType.Distribution:
                     return Mapper.Map<DistributionPackage>(source);
-                case PackageType.ExerciseAcceptance:
-                    return Mapper.Map<ExerciseAcceptancePackage>(source);
+                case PackageType.ExerciseAgreement:
+                    return Mapper.Map<ExerciseAgreementPackage>(source);
                 case PackageType.GrantAcceptance:
                     return Mapper.Map<GrantAcceptancePackage>(source);
                 case PackageType.SecurityCertificate:

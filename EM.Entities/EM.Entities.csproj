@@ -313,7 +313,7 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkGrantPackageCode_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkExercise_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageGrantAcceptance_Configuration.cs" />
-    <Compile Include="Documents\Configurations\DocumentPackageExerciseAcceptance_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageExerciseAgreement_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkEquityHolder_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientCompanyContact_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientEquityHolder_Configuration.cs" />
@@ -343,7 +343,7 @@
     <Compile Include="Documents\DocumentPackageSignature.cs" />
     <Compile Include="Documents\DocumentPackageSeedCapitalAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageGrantAcceptance.cs" />
-    <Compile Include="Documents\DocumentPackageExerciseAcceptance.cs" />
+    <Compile Include="Documents\DocumentPackageExerciseAgreement.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkEquityHolder.cs" />
     <Compile Include="Documents\DocumentPackageDistribution.cs" />
     <Compile Include="Documents\DocumentPackageRecipientCompanyContact.cs" />

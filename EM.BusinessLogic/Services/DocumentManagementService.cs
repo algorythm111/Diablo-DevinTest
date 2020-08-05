@@ -48,8 +48,8 @@ namespace EM.BusinessLogic.Services
         private readonly IDistributionPackageCreateValidator _distributionCreateValidator;
         private readonly IDistributionPackageUpdateValidator _distributionUpgradeValidator;
         private readonly IEnvelopeEventValidator _envelopeEventValidator;
-        private readonly IExerciseAcceptancePackageCreateValidator _exerciseAcceptanceCreateValidator;
-        private readonly IExerciseAcceptancePackageUpdateValidator _exerciseAcceptanceUpdateValidator;
+        private readonly IExerciseAgreementPackageCreateValidator _exerciseAgreementCreateValidator;
+        private readonly IExerciseAgreementPackageUpdateValidator _exerciseAgreementUpdateValidator;
         private readonly IGrantAcceptancePackageCreateValidator _grantAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageUpdateValidator _grantAcceptanceUpdateValidator;
         private readonly ISecurityCertificatePackageCreateValidator _securityCertificatePackageCreateValidator;
@@ -86,8 +86,8 @@ namespace EM.BusinessLogic.Services
             IDistributionPackageCreateValidator distributionCreateValidator,
             IDistributionPackageUpdateValidator distributionUpdateValidator,
             IEnvelopeEventValidator envelopeEventValidator,
-            IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator,
-            IExerciseAcceptancePackageUpdateValidator exerciseAcceptanceUpdateValidator,
+            IExerciseAgreementPackageCreateValidator exerciseAgreementCreateValidator,
+            IExerciseAgreementPackageUpdateValidator exerciseAgreementUpdateValidator,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator,
             ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator,
@@ -106,8 +106,8 @@ namespace EM.BusinessLogic.Services
             _distributionCreateValidator = distributionCreateValidator;
             _distributionUpgradeValidator = distributionUpdateValidator;
             _envelopeEventValidator = envelopeEventValidator;
-            _exerciseAcceptanceCreateValidator = exerciseAcceptanceCreateValidator;
-            _exerciseAcceptanceUpdateValidator = exerciseAcceptanceUpdateValidator;
+            _exerciseAgreementCreateValidator = exerciseAgreementCreateValidator;
+            _exerciseAgreementUpdateValidator = exerciseAgreementUpdateValidator;
             _grantAcceptanceCreateValidator = grantAcceptanceCreateValidator;
             _grantAcceptanceUpdateValidator = grantAcceptanceUpdateValidator;
             _securityCertificatePackageCreateValidator = securityCertificatePackageCreateValidator;
@@ -116,20 +116,21 @@ namespace EM.BusinessLogic.Services
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
             _signatureUpdateValidator = signatureUpdateValidator;
-            _getPackageQueryContainer = new PackageQueryContainer()
-            {
-                DistSelector = this.GetDistributionQuery(),
-                ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAcceptance),
-                GrantSelector = this.GetDocumentPackagesQuery(PackageType.GrantAcceptance),
-                SecurityCertificateSelector = this.GetDocumentPackagesQuery(PackageType.SecurityCertificate),
-                SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
-                SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
-            };
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
             _grantEnumTranslator = awardEnumTranslator;
             _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
             _persistenceHelper = persistenceHelper;
+
+            _getPackageQueryContainer = new PackageQueryContainer()
+            {
+                DistSelector = this.GetDistributionQuery(),
+                ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAgreement),
+                GrantSelector = this.GetDocumentPackagesQuery(PackageType.GrantAcceptance),
+                SecurityCertificateSelector = this.GetDocumentPackagesQuery(PackageType.SecurityCertificate),
+                SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
+                SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
+            };
         }
 
         #region link
@@ -220,7 +221,10 @@ namespace EM.BusinessLogic.Services
             {
                 foreach (var link in recipient.Links)
                 {
-                    link.AddNew(this, recipient.Id.Value, userId);
+                    if (link.Id == null)
+                    {
+                        link.AddNew(this, recipient.Id.Value, userId);
+                    }
                 }
             }
             return recipientId;
@@ -296,9 +300,9 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult CreatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
         {
-            return ValidateWrapper(package, userId, companyId, _exerciseAcceptanceCreateValidator.Validate, CreatePackage, () =>
+            return ValidateWrapper(package, userId, companyId, _exerciseAgreementCreateValidator.Validate, CreatePackage, () =>
             {
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
                 return _documentManagementRepository.SaveTransaction(() =>
@@ -752,9 +756,41 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
         {
-            throw new NotImplementedException();
+            return ValidateWrapper(package, userId, companyId, _exerciseAgreementUpdateValidator.Validate, UpdatePackage, () =>
+            {
+                var UpdatedIds = new List<decimal>();
+                var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.UpdatePackage(package, exercisePackageCodeId, userId);
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        if (doc.Id > 0)
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                    }
+                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+                    {
+                        if (r.Id > 0)
+                        {
+                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                        }
+                    }
+
+                    return UpdatedIds;
+                });
+            });
         }
 
         public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)
@@ -1427,7 +1463,7 @@ namespace EM.BusinessLogic.Services
             {
                 PackageId = data.PackageId,
                 EntityId = data.EntityId,
-                EnvelopeCode = $"ENV-{data.SequenceNumber}",
+                EnvelopeCode = $"{envelopeCodePrefix}-{data.SequenceNumber}",
                 EnvelopeStatus = data.EnvelopeStatus.ToString(),
                 StatusDate = data.StatusDate,
                 CreatedDate = data.CreatedDate,
@@ -1437,16 +1473,20 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        public (byte[] data, string fileName, string contentType) GetEnvelopeDocument(int companyId, int documentId)
+        public List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyId, int envelopeId, List<int> documentIds)
         {
-            var data = _documentManagementRepository.GetEnvelopeDocument(companyId, documentId, d => new
+            var envelope = this.GetEnvelopeDetail(companyId, envelopeId);
+
+            var data = _documentManagementRepository.GetEnvelopeDocuments(companyId, documentIds, d => new
             {
                 d.SignedDoc.Data,
                 d.SignedDoc.Name,
-                d.SignedDoc.ContentType
+                d.SignedDoc.ContentType,
+                d.SignedDoc.Code,
+                d.SignedDoc.Prefix,
             });
 
-            return (data.Data, data.Name, data.ContentType);
+            return data.Select(d => (d.Data, $"{envelope.EnvelopeCode}-{d.Prefix}-{d.Code}-{d.Name}", d.ContentType)).ToList();
         }
 
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
@@ -1845,29 +1885,29 @@ namespace EM.BusinessLogic.Services
 
                     // This collection must materialize so that database entries are created.
                     List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
-                    .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
-                    {
-                        Email = recipient.Email,
-                        EntityId = recipient.EntityId,
-                        EnvelopeId = envelope.Id,
-                        // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
-                        // This value will not be committed as we do not commit unless there is a successful response from vendor
-                        // and we update the recipient
-                        ExternalId = Guid.NewGuid().ToString("N"),
-                        FirstName = recipient.FistName,
-                        RecipientAuth = recipient.AuthType,
-                        Id = 0,
-                        LastName = recipient.LastName,
-                        PackageRecipientId = recipient.PackageRecipientId,
-                        RecipientIndex = recipient.RecipientIndex,
-                        RecipientLinkType = recipient.RecipientLinkType,
-                        RecipientRole = recipient.RecipientRole,
-                        RecipientStatus = RecipientStatus.Pending,
-                        RecipientType = recipient.RecipientType,
-                        SignOrder = recipient.SignOrder,
-                        SmsPhone = recipient.Cell,
-                        VendorUrl = null
-                    })).ToList();
+                .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
+                {
+                    Email = recipient.Email,
+                    EntityId = recipient.EntityId,
+                    EnvelopeId = envelope.Id,
+                    // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
+                    // This value will not be committed as we do not commit unless there is a successful response from vendor
+                    // and we update the recipient
+                    ExternalId = Guid.NewGuid().ToString("N"),
+                    FirstName = recipient.FistName,
+                    RecipientAuth = recipient.AuthType,
+                    Id = 0,
+                    LastName = recipient.LastName,
+                    PackageRecipientId = recipient.PackageRecipientId,
+                    RecipientIndex = recipient.RecipientIndex,
+                    RecipientLinkType = recipient.RecipientLinkType,
+                    RecipientRole = recipient.RecipientRole,
+                    RecipientStatus = RecipientStatus.Pending,
+                    RecipientType = recipient.RecipientType,
+                    SignOrder = recipient.SignOrder,
+                    SmsPhone = recipient.Cell,
+                    VendorUrl = null
+                })).ToList();
 
                     recipients.Add(linkRecipient);
 
@@ -2034,8 +2074,7 @@ namespace EM.BusinessLogic.Services
                 LinkType = d.LinkedType,
                 Name = d.Name,
                 PackageType = PackageType.Distribution,
-                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) :
-                    (d.TotalEnvelopes > d.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease),
+                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) : PackageStatus.PendingRelease,
                 TotalCompleted = d.TotalCompleted,
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,
