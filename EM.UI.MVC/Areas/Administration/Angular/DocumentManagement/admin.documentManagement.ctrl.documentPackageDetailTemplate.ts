@@ -92,7 +92,7 @@
                 private $uibModal: ng.ui.bootstrap.IModalService,
                 private recipientsEnumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
                 private $window: ng.IWindowService,
-                private $localStorage: any,
+                private $localStorage: LocalStorageService,
                 // docpackagesEnumDetailProvider is used by html
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
@@ -474,14 +474,14 @@
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;     
 
                         //set signer defaults
-                        this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants);
+                        this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
                         this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                         //set default titles
-                        this.vm.documentLinkingCardTitle = "GRANTS";
+                        this.vm.documentLinkingCardTitle = "GRANT ACCEPTANCE CODES";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
@@ -492,7 +492,7 @@
 
                         if (this.$localStorage.userProfileLocal.exerciseAgreementType.replace(/\s/g, '') === admin.documentManagement.recipients.RecipientLinkType.GrantPackageCode) {
                             this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
-                            this.vm.documentLinkingCardTitle = "GRANTS";
+                            this.vm.documentLinkingCardTitle = "GRANT ACCEPTANCE CODES";
                             this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associate participant in each grant.";
                             dynamicType = recipients.RecipientDynamicType.LinkedGrantPackageCodes;
                         } else {
@@ -863,6 +863,12 @@
                     controller: 'adminDocMgmtAddPlanLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
+                    resolve: {
+                        packageId: this.vm.package.id,
+                        packageType: () => {
+                            return this.vm.package.packageType;
+                        }
+                    }
                 });
 
                 modalInstance.result.then((result) => {
@@ -923,6 +929,12 @@
                     controller: 'adminDocMgmtAddGrantPackageCodeLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
+                    resolve: {
+                        packageId: this.vm.package.id,
+                        packageType: () => { 
+                            return this.vm.package.packageType 
+                        }
+                    }
                 });
 
                 modalInstance.result.then((result) => {
