@@ -1,0 +1,23 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>DocumentSuccess</title>
+</head>
+<body onload="myFunction()">
+    <script>
+        function myFunction() {
+            window.top.postMessage('hello', '*');
+        }
+    </script>
+    <div>
+        You have successfully signed your document.
+    </div>
+</body>
+</html>

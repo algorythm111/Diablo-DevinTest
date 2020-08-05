@@ -1999,10 +1999,10 @@ namespace EM.BusinessLogic.Services
                     SmsPhone = r.SmsPhone
                 } as DocLib.IRecipient).ToList(),
                 // These end points do not exist yet
-                UrlDecline = "https://www.esigngenie.com/demo-sign-success/",
-                UrlError = "https://www.esigngenie.com/demo-sign-success/",
-                UrlLater = "https://www.esigngenie.com/demo-sign-success/",
-                UrlSuccess = "https://www.esigngenie.com/demo-sign-success/"
+                UrlDecline = "http://localhost/em/DocumentResult/DocumentDecline?parent=false",
+                UrlError = "http://localhost/em/DocumentResult/DocumentError?parent=false",
+                UrlLater = "http://localhost/em/DocumentResult/DocumentLater?parent=false",
+                UrlSuccess = "http://localhost/em/DocumentResult/DocumentSuccess?parent=false"
             };
         }
         #endregion
