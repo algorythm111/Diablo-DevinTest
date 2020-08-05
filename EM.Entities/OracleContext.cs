@@ -1280,6 +1280,7 @@ namespace EM.Entities
             //long shares
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_LOT_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_TRANSACTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_EVENT_LOG_Configuration());
 
             //schema properties
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME_Configuration());
