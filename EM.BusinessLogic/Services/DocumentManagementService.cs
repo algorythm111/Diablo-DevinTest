@@ -116,6 +116,12 @@ namespace EM.BusinessLogic.Services
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
             _signatureUpdateValidator = signatureUpdateValidator;
+            _equityHolderEnumTranslator = equityHolderEnumTranslator;
+            _grantEnumTranslator = awardEnumTranslator;
+            _userManagementRepository = userManagementRepository;
+            _envelopeSerivce = envelopeService;
+            _persistenceHelper = persistenceHelper;
+
             _getPackageQueryContainer = new PackageQueryContainer()
             {
                 DistSelector = this.GetDistributionQuery(),
@@ -125,11 +131,6 @@ namespace EM.BusinessLogic.Services
                 SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
                 SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
             };
-            _equityHolderEnumTranslator = equityHolderEnumTranslator;
-            _grantEnumTranslator = awardEnumTranslator;
-            _userManagementRepository = userManagementRepository;
-            _envelopeSerivce = envelopeService;
-            _persistenceHelper = persistenceHelper;
         }
 
         #region link
@@ -2073,8 +2074,7 @@ namespace EM.BusinessLogic.Services
                 LinkType = d.LinkedType,
                 Name = d.Name,
                 PackageType = PackageType.Distribution,
-                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) :
-                    (d.TotalEnvelopes > d.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease),
+                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) : PackageStatus.PendingRelease,
                 TotalCompleted = d.TotalCompleted,
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,

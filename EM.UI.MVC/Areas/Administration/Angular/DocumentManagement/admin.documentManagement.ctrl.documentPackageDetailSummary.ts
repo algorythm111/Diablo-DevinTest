@@ -70,42 +70,44 @@
                 preResolved.resolve();
 
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
-                    .then(p => this.vm.package = p.data);
+                    .then(p => {
+                        this.vm.package = p.data;
 
-                let eqhPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
-                    this.documentEnvelopeService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
-                        .then(r => {
-                            if (r.data.length > 0) {
-                                this.addEquityHolderListViewModel();
-                            }
-                        }) : preResolved.promise;
+                        let eqhPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
+                            this.documentEnvelopeService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
+                                .then(r => {
+                                    if (r.data.length > 0) {
+                                        this.addEquityHolderListViewModel();
+                                    }
+                                }) : preResolved.promise;
 
-                let grantPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
-                    this.documentEnvelopeService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
-                        .then(r => {
-                            if (r.data.length > 0) {
-                                this.addGrantListViewModel();
-                            }
-                        }) : preResolved.promise;
+                        let grantPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
+                            this.documentEnvelopeService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
+                                .then(r => {
+                                    if (r.data.length > 0) {
+                                        this.addGrantListViewModel();
+                                    }
+                                }) : preResolved.promise;
 
-                let plansPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
-                    this.documentEnvelopeService.getLinkedPlanSummaries(existingPackage.id, 1, 1, null, null)
-                        .then(r => {
-                            if (r.data.length > 0) {
-                                this.addPlanListViewModel();
-                            }
-                        }) : preResolved.promise;
+                        let plansPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
+                            this.documentEnvelopeService.getLinkedPlanSummaries(existingPackage.id, 1, 1, null, null)
+                                .then(r => {
+                                    if (r.data.length > 0) {
+                                        this.addPlanListViewModel();
+                                    }
+                                }) : preResolved.promise;
 
-                let gpcPromise = existingPackage.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
-                    this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(existingPackage.id, 1, 1, null, null)
-                        .then(r => {
-                            if (r.data.length > 0) {
-                                this.addGrantPackageCodesListViewModel();
-                            }
-                        }) : preResolved.promise;
+                        let gpcPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
+                            this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(existingPackage.id, 1, 1, null, null)
+                                .then(r => {
+                                    if (r.data.length > 0) {
+                                        this.addGrantPackageCodesListViewModel();
+                                    }
+                                }) : preResolved.promise;
 
-                $q.all([summaryPromise, eqhPromise, grantPromise, plansPromise, gpcPromise])
-                    .finally(() => this.vm.loading = false);
+                        $q.all([summaryPromise, eqhPromise, grantPromise, plansPromise, gpcPromise])
+                            .finally(() => this.vm.loading = false);
+                    });
             }
 
             // Equity Holder
