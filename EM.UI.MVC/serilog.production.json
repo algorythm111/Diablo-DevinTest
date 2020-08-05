@@ -1,0 +1,42 @@
+{
+  "Serilog": {
+    "WriteTo": [
+      {
+        "Args": {
+          "configureSink": [
+            {
+              "Args": {
+                "path": "[[LOGROOT]]/[[ENVIRONMENT]]/<<APPNAME>>/<<APPNAME>>-.log",
+                "restrictedToMinimumLevel": "[[FILESYSTEM_LOGLEVEL]]"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Args": {
+          "configureSink": [
+            {
+              "Args": {
+                "connectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
+                "restrictedToMinimumLevel": "[[ORACLE_LOGLEVEL]]"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Args": {
+          "configureSink": [
+            {
+              "Args": {
+                "licenseKey": "[[NEWRELIC_APIKEY]]",
+                "restrictedToMinimumLevel": "[[NEWRELIC_LOGLEVEL]]"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

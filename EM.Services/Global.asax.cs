@@ -1,4 +1,5 @@
 ﻿using Certent.EM.Logging.Standard.Serilog;
+using EM.Utilities.Helpers;
 using Serilog;
 using System;
 using System.Configuration;
@@ -20,9 +21,8 @@ namespace EM.Services
         /// <param name="e">args</param>
         protected void Application_Start(object sender, EventArgs e)
         {
-            string executingDirectory = Path.GetDirectoryName(new Uri(typeof(Startup).Assembly.CodeBase).LocalPath);
+            string executingDirectory = ApplicationHelper.GetCodeBaseDirectory<Startup>();
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
-
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 
             Log.Logger = SerilogLogBuilder.CreateLogger(

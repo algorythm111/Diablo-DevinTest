@@ -17,14 +17,17 @@ using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.Utilities.Extensions;
-using log4net;
+using Serilog;
 using EM.UI.MVC.Models.Common;
+using Certent.EM.Logging;
 
 namespace EM.UI.MVC.Areas.Home.Controllers
 {
     public class HomeController : BaseController
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        public HomeController()
+            : base(Log.Logger.ForContext<HomeController>())
+        { }
 
         [HttpGet]
         public async Task<ActionResult> Index(CancellationToken cancelToken)
@@ -41,7 +44,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
             if (sourceToken.IsCancellationRequested) return RedirectToAction("Login", "Account", new { Area = "" });
 
-            log.Debug("Loading index for home page");
+            _logger.Debug("Loading index for home page");
             var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
             var staleSessionTask = api.PostDataAsync<string>("account");
             var cssHelper = new CustomCSSHelper(api);
@@ -67,7 +70,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             HttpStatusCode code;
             if (UserSession.Role.Id == 22)
             {
-                log.Debug("User is SOA. Checking for plan/security validation");
+                _logger.Debug("User is SOA. Checking for plan/security validation");
                 model.IsSOA = true;
                 StringBuilder alertBuilder = new StringBuilder();
 
@@ -90,7 +93,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 }
                 else
                 {
-                    log.Debug("Registering session var for acknowledging config errors for SOA");
+                    _logger.Debug("Registering session var for acknowledging config errors for SOA");
                     // we are not in fact acknowledging an error, but instead setting a session var which is needed for the legacy site to work
                     api.CallMethod<bool>("account/validation/errorcompanyack", HttpMethod.Post, out code);
                 }
@@ -158,7 +161,10 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             string redirectUrl;
             if (!string.IsNullOrEmpty(ui.Data.SociousReturnURL))
             {
-                log.Debug("Redirecting to Socious after reading this sessionvar: " + ui.Data.SociousReturnURL);
+                using (_logger.CreateContext(cb => cb.WithPii()))
+                {
+                    _logger.Debug("Redirecting to Socious after reading this sessionvar: {sociousReturnURL}", ui.Data.SociousReturnURL);
+                }
                 host = Request.Url.DnsSafeHost;
                 string payload = ui.Data.SociousReturnURL;
                 redirectUrl = @"https://" + host + "/sys/sso/community/acs.aspx?p=" + payload;

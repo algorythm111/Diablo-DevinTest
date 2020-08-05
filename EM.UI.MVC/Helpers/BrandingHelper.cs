@@ -1,6 +1,6 @@
 ﻿using EM.Utilities.Extensions;
-using log4net;
 using Oracle.ManagedDataAccess.Client;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -17,8 +17,9 @@ namespace EM.UI.MVC.Helpers
     {
         private const string TDABrandingUrlsKey = "SOA_TDA_BRANDING_URLS";
 
-        private static readonly ILog _logger = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private static readonly ObjectCache _cache = MemoryCache.Default;
+
+        private static ILogger logger = Log.Logger.ForContext(typeof(BrandingHelper));
 
         public const string TDA_BRAND_CLASS = "tda";
         public const string TDA_BRAND_COMPANY = "TD Ameritrade";
@@ -37,10 +38,10 @@ namespace EM.UI.MVC.Helpers
             try
             {
                 string tdaBrandingUrlsFromAppSettings = ConfigurationManager.AppSettings.Get("DefaultTDABrandingUrls");
-                _logger.Debug($"[BrandingHelper] TDA Branding Urls from AppSettings: {tdaBrandingUrlsFromAppSettings ?? "NULL"}");
+                logger.Debug("[BrandingHelper] TDA Branding Urls from AppSettings: {urls}", tdaBrandingUrlsFromAppSettings ?? "NULL");
 
                 string tdaBrandingUrls = !string.IsNullOrEmpty(tdaBrandingUrlsFromAppSettings) ? tdaBrandingUrlsFromAppSettings : GetTDABrandingUrlsFromDatabase();
-                _logger.Debug($"[BrandingHelper] TDA Branding Urls: {tdaBrandingUrls}");
+                logger.Debug("[BrandingHelper] TDA Branding Urls: {tdaBrandingUrls}", tdaBrandingUrls);
 
                 if (!string.IsNullOrEmpty(tdaBrandingUrls))
                 {
@@ -49,14 +50,14 @@ namespace EM.UI.MVC.Helpers
 
                     if (tdaBrandingUrlsList.Any(url => host.Contains(url)))
                     {
-                        _logger.Debug("[BrandingHelper] Host matched with one of the TDA branding urls");
+                        logger.Debug("[BrandingHelper] Host matched with one of the TDA branding urls");
                         isTdaBrand = true;
                     }
                 }
             }
             catch (Exception e)
             {
-                _logger.Error("[BrandingHelper] Error while request SOA_TDA_BRANDING_URLS Schema property", e);
+                logger.Error(e, "[BrandingHelper] Error while request SOA_TDA_BRANDING_URLS Schema property");
             }
 
             return isTdaBrand;
@@ -73,7 +74,7 @@ namespace EM.UI.MVC.Helpers
 
                     if(string.IsNullOrEmpty(tdaBrandingUrls))
                     {
-                        _logger.Debug("[BrandingHelper] Reading TDA Branding Urls from DB");
+                        logger.Debug("[BrandingHelper] Reading TDA Branding Urls from DB");
                         var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
                         if (connectionString != null)
                         {
@@ -89,28 +90,28 @@ namespace EM.UI.MVC.Helpers
                                         if (res != null)
                                         {
                                             tdaBrandingUrls = res.ToString();
-                                            _logger.Debug($"[BrandingHelper] TDA Branding Urls from DB {tdaBrandingUrls}");
+                                            logger.Debug("[BrandingHelper] TDA Branding Urls from DB {tdaBrandingUrls}", tdaBrandingUrls);
                                         }
                                     }
                                 }
                             }
                             catch (Exception e)
                             {
-                                _logger.Error($"[BrandingHelper] Error while read {TDABrandingUrlsKey} Schema property", e);
+                                logger.Error(e, "[BrandingHelper] Error while read {TDABrandingUrlsKey} Schema property", TDABrandingUrlsKey);
                             }
                         }
 
                         if(!string.IsNullOrEmpty(tdaBrandingUrls))
                             _cache.Set(TDABrandingUrlsKey, tdaBrandingUrls, new CacheItemPolicy());
 
-                        _logger.Debug($"[BrandingHelper] {TDABrandingUrlsKey} from API: {tdaBrandingUrls}");
+                        logger.Debug("[BrandingHelper] {TDABrandingUrlsKey} from API: {tdaBrandingUrls}", TDABrandingUrlsKey, tdaBrandingUrls);
                     }
 
                 }
             }
             catch (Exception e)
             {
-                _logger.Error($"[BrandingHelper] Error while read {TDABrandingUrlsKey} Schema property", e);
+                logger.Error(e, "[BrandingHelper] Error while read {TDABrandingUrlsKey} Schema property", TDABrandingUrlsKey);
             }
 
             return tdaBrandingUrls;

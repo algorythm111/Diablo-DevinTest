@@ -7,22 +7,24 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
 using System.Web;
+using Certent.EM.Logging;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Exceptions;
 using EM.Utilities.Extensions;
-using log4net;
 using Newtonsoft.Json;
+using Serilog;
 
 namespace EM.UI.MVC.Security
 {
     public class TokenGenerator
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly HttpContextBase _httpContext;
+        private readonly ILogger _logger;
 
-        public TokenGenerator(HttpContextBase httpContext)
+        public TokenGenerator(HttpContextBase httpContext, ILogger logger)
         {
             _httpContext = httpContext;
+            _logger = logger.ForContext<TokenGenerator>();
         }
 
         public IList<HttpCookie> RequestNewAccessToken(string userName, string password, string community = "")
@@ -58,7 +60,7 @@ namespace EM.UI.MVC.Security
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                throw TokenRequestExceptionFactory.GetException(response);
+                throw TokenRequestExceptionFactory.GetException(response, _logger);
             }
 
             IList<HttpCookie> returnedCookies = new List<HttpCookie>();
@@ -78,7 +80,7 @@ namespace EM.UI.MVC.Security
             }
             catch (Exception ex)
             {
-                log.Error("Unable to process cookies from API response", ex);
+                _logger.Error(ex, "Unable to process cookies from API response");
             }
 
 
@@ -106,7 +108,10 @@ namespace EM.UI.MVC.Security
             {
                 string reason = response.ReasonPhrase;
                 string msg = response.Content.ReadAsStringAsync().Result;
-                log.Error("Bad refresh token. Reason = " + reason + " Content = " + msg);
+                using (_logger.CreateContext(cb => cb.WithResponse(msg, "string")))
+                {
+                    _logger.Error("Bad refresh token. Reason = {reason} Content = {msg}", reason, msg);
+                }
                 return new List<HttpCookie>();
             }
 

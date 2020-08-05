@@ -2,20 +2,25 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Reflection;
+using Certent.EM.Logging;
 using log4net;
 using Newtonsoft.Json;
+using Serilog;
 
 namespace EM.UI.MVC.Exceptions
 {
     public class TokenRequestExceptionFactory
     {
-        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
-
-        public static TokenRequestException GetException(HttpResponseMessage response)
+        public static TokenRequestException GetException(HttpResponseMessage response, ILogger logger)
         {
+            logger = logger.ForContext<TokenRequestExceptionFactory>();
+
             string msg = "Issue processing your request, please try again later.  If this error continues, please contact your system administrator";
             var result = response.Content.ReadAsStringAsync().Result;
-            Log.Error("Token exception: " + result);
+            using (logger.CreateContext(cb => cb.WithResponse(result, "string")))
+            {
+                logger.Error("Token exception: {result}", result);
+            }
 
             // check for PasswordMustChange
             string errorReason = "";
@@ -26,7 +31,7 @@ namespace EM.UI.MVC.Exceptions
             }
             catch (Exception ex)
             {
-                Log.Error("No reason supplied with token exception", ex);
+                logger.Error(ex, "No reason supplied with token exception");
             }
             if (errorReason == "PasswordMustChange")
             {

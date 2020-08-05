@@ -250,6 +250,5 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
 
 
-# Local Serilog config. Each developer should populate this with custom settings for their local dev environment.
-/EM.Services/serilog.local.json
-
+# Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
+serilog.local.json
