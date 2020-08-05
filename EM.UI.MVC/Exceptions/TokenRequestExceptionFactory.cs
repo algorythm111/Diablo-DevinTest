@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Reflection;
 using Certent.EM.Logging;
-using log4net;
 using Newtonsoft.Json;
 using Serilog;
 
