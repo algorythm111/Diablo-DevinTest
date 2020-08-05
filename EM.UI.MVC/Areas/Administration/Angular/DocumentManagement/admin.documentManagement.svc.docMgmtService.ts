@@ -12,6 +12,8 @@
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
+        validateLinkedGrantPackageCodes: (packageId: number, packageType: number, grantCodes: any[]) => ng.IPromise<any>;
+        validateLinkedPlans: (packageId: number, packageType: number, plans: any[]) => ng.IPromise<any>;
         deleteDocument: (id: number) => ng.IPromise<any>;
         deleteRecipient: (id: number, deleteAll: boolean) => ng.IPromise<any>;
         deleteLinks: (id: number[], deleteAll: boolean) => ng.IPromise<any>;
@@ -61,6 +63,16 @@
     
             public getLinkedDistributionGroup(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedDistributionGroup(packageId);
+                return promise;
+            }
+
+            public validateLinkedGrantPackageCodes(packageId, packageType, grantCodes) {
+                var promise = this.docMgmtGatewaySvc.validateLinkedGrantPackageCodes(packageId, packageType, grantCodes);
+                return promise;
+            }
+
+            public validateLinkedPlans(packageId, packageType, plans) {
+                var promise = this.docMgmtGatewaySvc.validateLinkedPlans(packageId, packageType, plans);
                 return promise;
             }
 

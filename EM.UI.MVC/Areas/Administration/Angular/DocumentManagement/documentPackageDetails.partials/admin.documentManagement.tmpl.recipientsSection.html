@@ -66,7 +66,7 @@
                                 </div>
                             </div>
                             <div class="col-sm-4">
-                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
+                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
                                 <span class="icon icon-med icon-circle-loop pull-right" ng-if="signer.isPlaceHolderSigner"></span>
                             </div>
                         </div>

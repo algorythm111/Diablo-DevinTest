@@ -7,9 +7,11 @@ using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Lookup;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -267,6 +269,36 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Validates the list of grant package codes to verify they are not attached to another package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="type"></param>
+        /// <param name="grantCodes"></param>
+        [HttpPost]
+        [Route("packages/{id:int}/linkedGrantPackageCodes/Validate/{type:int}")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ValidateGrantPackageCodes(int id, int type, List<LookupValueDTO> grantCodes)
+        {
+            List<string> dtos = _documentManagementService.ValidateGrantPackageCodeLinks(SessionVars.CompanyID, id, type, grantCodes);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Validates the list of plans to verify they are not attached to another package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="type"></param>
+        /// <param name="planCodes"></param>
+        [HttpPost]
+        [Route("packages/{id:int}/linkedPlans/Validate/{type:int}")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ValidatePlans(int id, int type, List<LinkedPlanDetailDTO> planCodes)
+        {
+            List<string> dtos = _documentManagementService.ValidatePlanLinks(SessionVars.CompanyID, id, type, planCodes);
+            return Request.CreateResponseMessage(dtos);
         }
 
         /// <summary>
