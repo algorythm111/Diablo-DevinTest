@@ -387,7 +387,7 @@
     <Content Include="serilog.app.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="serilog.local.json">
+    <Content Include="serilog.local.json" Condition="Exists('.\serilog.local.json')" >
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
