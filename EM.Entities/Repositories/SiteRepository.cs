@@ -62,6 +62,14 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
+            var pleclearanceRequeestFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
+
+            if (!pleclearanceRequeestFeature.Enabled)
+            {
+                var itemToRemove = paths.SingleOrDefault(p => p == "ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS");
+                paths.Remove(itemToRemove);
+            }
+
             return paths;
         }
 
