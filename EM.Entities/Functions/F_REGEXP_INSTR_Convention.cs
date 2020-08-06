@@ -20,6 +20,15 @@ namespace EM.Entities.Functions
             var returnValue = FunctionParameter.Create("result", model.GetStorePrimitiveType(PrimitiveTypeKind.Decimal), ParameterMode.ReturnValue);
 
             item.CreateAndAddFunction(nameof(OracleFunctions.F_REGEXP_INSTR), new[] { p1, p2 }, new[] { returnValue });
+
+            item.CreateAndAddFunction(nameof(OracleFunctions.F_CONCAT), new[]
+            {
+                FunctionParameter.Create("first", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.In),
+                FunctionParameter.Create("second", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.In),
+            },
+            new[]{
+                FunctionParameter.Create("result", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.ReturnValue)
+            });
         }
     }
 }

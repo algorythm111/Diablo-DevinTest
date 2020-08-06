@@ -1661,7 +1661,7 @@ namespace EM.Entities.Repositories
                             from rsa in rsaGroup.DefaultIfEmpty()
 
                             where er.RecipientType == RecipientType.Dynamic
-                            select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? cc.EquityHolder.EQUITYHOLDERCODE :
+                            select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(er.LASTNAME, ", "), er.FIRSTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.EquityHolder ? eqh.EQUITYHOLDERCODE :
                              erl.RecipientLinkType == RecipientLinkType.StockOption ? so.GRANTNUMBER :
                              erl.RecipientLinkType == RecipientLinkType.RsAward ? rsa.AWARDNUMBER :
