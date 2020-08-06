@@ -103,7 +103,6 @@
     <Compile Include="Extensions\RecursiveJoinExtensions.cs" />
     <Compile Include="Extensions\StringExtensions.cs" />
     <Compile Include="Extensions\URLExtensions.cs" />
-    <Compile Include="Helpers\ApplicationHelper.cs" />
     <Compile Include="Helpers\ReportHelper.cs" />
     <Compile Include="Helpers\SUIDGenerator.cs" />
     <Compile Include="LazyEnumLookup.cs" />

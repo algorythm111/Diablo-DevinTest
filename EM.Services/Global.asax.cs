@@ -4,6 +4,7 @@ using Serilog;
 using System;
 using System.Configuration;
 using System.IO;
+using System.Web;
 
 namespace EM.Services
 {
@@ -21,7 +22,7 @@ namespace EM.Services
         /// <param name="e">args</param>
         protected void Application_Start(object sender, EventArgs e)
         {
-            string executingDirectory = ApplicationHelper.GetCodeBaseDirectory<Startup>();
+            string executingDirectory = HttpRuntime.BinDirectory;
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 
