@@ -1603,7 +1603,7 @@ namespace EM.Entities.Repositories
                     (p, eqh) => new LinkedDistributionGroupEnvelopeRecipientQuery()
                     {
                         CompanyContactQuery = ccSelector.Invoke(p.cc, eqh),
-                        EquityHolder = eqhSelector.Invoke(eqh),
+                        EquityHolder = eqh == null ? null : eqhSelector.Invoke(eqh),
                         PackageEnvelope = envelopeSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                         PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT, p.perl),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(p.perl),
@@ -2088,137 +2088,141 @@ namespace EM.Entities.Repositories
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
-            if (!ValidateReturnFormatType(returnFormat, extension))
+            if (!this.ValidateReturnFormatType(returnFormat, extension))
             {
                 throw new InvalidOperationException();
             }
-            string type = GetEntityTypeString(entityType);
 
-            using (context.Database.BeginTransaction())
+            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+            Dictionary<string, string> documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+            Dictionary<string, string> dbReplacementTags = this.GetDatabaseMergeTags(entityId, entityType, returnFormat, companyId, documentMergeInfo, documentMergeFields);
+
+            if (extension == "doc" || extension == "docx" || extension == "msword")
             {
-                BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = null;
-                Dictionary<string, string> documentMergeFields = null;
-                var dt = new DataTable();
-
-                if (entityId != null)
+                using (var memStream = new MemoryStream(document.Data))
                 {
-                    var returnFormatString = GetReturnFormatString(returnFormat);
-                    _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
-                    documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
-                    documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+                    var wordDocument = new WordDocument(memStream, FormatType.Docx);
 
-                    //Reading dictionary from database
-                    using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                    foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
                     {
-                        using (var reader = cmd.ExecuteReader())
-                        {
-                            if (reader.HasRows)
-                            {
-                                dt.Load(reader);
-                            }
-                            reader.Close();
-                        }
-                    }
-
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        row[1] = row[1].ToString().Trim();
-                    }
-                }
-
-                if (extension == "doc" || extension == "docx" || extension == "msword")
-                {
-                    using (var memStream = new MemoryStream(document.Data))
-                    {
-                        WordDocument wordDocument = new WordDocument(memStream, FormatType.Docx);
-
-                        if (entityId != null)
-                        {
-                            foreach (DataRow row in dt.Rows)
-                            {
-                                var searchTag = documentMergeInfo.BeginMarker +
-                                                documentMergeFields[row.ItemArray[0].ToString().ToLower()] +
-                                                documentMergeInfo.EndMarker;
-                                wordDocument.Replace(searchTag, row.ItemArray[1].ToString(), false, false);
-                            }
-                        }
-
-                        //replacement tags from library 
-                        foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
-                        {
-                            var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                            wordDocument.Replace(searchTag, tag.Value, false, false);
-
-                            //Make all signature tag types blend with background
-                            TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
-                            if (textSelections != null)
-                            {
-                                foreach (TextSelection textSelection in textSelections)
-                                {
-                                    //Gets the found text as single text range and sets highlight color
-                                    WTextRange textRange = textSelection.GetAsOneRange();
-                                    textRange.CharacterFormat.TextColor = Color.Transparent;
-                                }
-                            }
-                        }
-
-                        var stream = new MemoryStream();
-                        wordDocument.Save(stream, FormatType.Docx);
-
-                        if (returnFormat == DocumentFormat.Word)
-                        {
-                            using (var reader = new StreamReader(stream))
-                            {
-                                reader.BaseStream.CopyTo(stream);
-                                document.Data = stream.ToArray();
-                                return document;
-                            }
-                        }
-                        else if (returnFormat == DocumentFormat.PDF)
-                        {
-                            document.Data = ConvertWordToPdf(wordDocument);
-                            wordDocument.Close();
-                            return document;
-                        }
-                    }
-                }
-                else if (extension == "html")
-                {
-                    // create merged document with HTML 
-                    var MergeDoc = "";
-                    foreach (var x in document.Data)
-                    {
-                        MergeDoc += (char)x;
-                    }
-
-                    if (entityId != null)
-                    {
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
-                            MergeDoc = MergeDoc.Replace(searchTag, row.ItemArray[1].ToString());
-                        }
+                        wordDocument.Replace(dbTag.Key, dbTag.Value, false, false);
                     }
 
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                     {
-                        //Giving the tag a white span so it becomes transparent
-                        var replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
-                        var searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                        MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
+                        string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                        wordDocument.Replace(searchTag, tag.Value, false, false);
+
+                        //Make all signature tag types blend with background
+                        TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
+                        if (textSelections == null)
+                        {
+                            continue;
+                        }
+
+                        foreach (TextSelection textSelection in textSelections)
+                        {
+                            //Gets the found text as single text range and sets highlight color
+                            WTextRange textRange = textSelection.GetAsOneRange();
+                            textRange.CharacterFormat.TextColor = Color.Transparent;
+                        }
                     }
 
-                    if (returnFormat == DocumentFormat.HTML)
+                    if (returnFormat == DocumentFormat.Word)
                     {
-                        document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                        using (var stream = new MemoryStream())
+                        {
+                            wordDocument.Save(stream, FormatType.Docx);
+                            document.Data = stream.ToArray();
+                            return document;
+                        }
                     }
                     else if (returnFormat == DocumentFormat.PDF)
                     {
-                        document.Data = ConvertHtmlToPdf(MergeDoc);
+                        document.Data = this.ConvertWordToPdf(wordDocument);
+                        wordDocument.Close();
+                        return document;
                     }
                 }
-                return document;
+            }
+            else if (extension == "html")
+            {
+                // create merged document with HTML 
+                string MergeDoc = string.Concat(document.Data);
+                foreach (byte x in document.Data)
+                {
+                    MergeDoc += (char)x;
+                }
+
+                foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
+                {
+                    MergeDoc = MergeDoc.Replace(dbTag.Key, dbTag.Value);
+                }
+
+                //replacement tags from library 
+                foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                {
+                    //Giving the tag a white span so it becomes transparent
+                    string replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
+                    string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                    MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
+                }
+
+                if (returnFormat == DocumentFormat.HTML)
+                {
+                    document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                }
+                else if (returnFormat == DocumentFormat.PDF)
+                {
+                    document.Data = ConvertHtmlToPdf(MergeDoc);
+                }
+            }
+
+            return document;
+        }
+
+        private Dictionary<string, string> GetDatabaseMergeTags(int? entityId,
+            RecipientLinkType recipientLinkType,
+            DocumentFormat returnFormat,
+            int companyId,
+            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
+            Dictionary<string, string> documentMergeFields)
+        {
+            string type = this.GetEntityTypeString(recipientLinkType);
+            if (string.IsNullOrEmpty(type))
+            {
+                return new Dictionary<string, string>();
+            }
+
+            if (entityId == null)
+            {
+                return new Dictionary<string, string>();
+            }
+
+            using (context.Database.BeginTransaction())
+            {
+                var dt1 = new DataTable();
+
+                string returnFormatString = this.GetReturnFormatString(returnFormat);
+                _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
+
+                //Reading dictionary from database
+                using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                {
+                    using (OracleDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.HasRows)
+                        {
+                            dt1.Load(reader);
+                        }
+                        reader.Close();
+                    }
+                }
+
+                return dt1.Rows.OfType<DataRow>()
+                    .ToDictionary(k => $"{documentMergeInfo.BeginMarker}{documentMergeFields[k.ItemArray[0].ToString().ToLower()]}{documentMergeInfo.EndMarker}",
+                        v => v[1].ToString().Trim());
             }
         }
 
@@ -2243,15 +2247,6 @@ namespace EM.Entities.Repositories
 
         private string GetEntityTypeString(RecipientLinkType entityType)
         {
-            if (entityType == RecipientLinkType.CompanyContact ||
-                entityType == RecipientLinkType.DistributionGroup ||
-                entityType == RecipientLinkType.GrantPackageCode ||
-                entityType == RecipientLinkType.Plan ||
-                entityType == RecipientLinkType.Security)
-            {
-                throw new InvalidOperationException("Wrong entity type. Cannot generate merge table for this type: " + entityType);
-            }
-
             if (entityType == RecipientLinkType.EquityHolder)
             {
                 return "eq";
@@ -2276,7 +2271,7 @@ namespace EM.Entities.Repositories
             {
                 return "o";
             }
-            return "";
+            return string.Empty;
         }
 
         private string GetReturnFormatString(DocumentFormat documentFormat)
