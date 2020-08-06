@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Configuration;
+using System.IO;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
@@ -18,7 +19,7 @@ namespace EM.UI.MVC
 
         protected void Application_Start()
         {
-            string executingDirectory = HttpRuntime.BinDirectory;
+            string executingDirectory = Path.Combine(HttpRuntime.BinDirectory, "..");
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 

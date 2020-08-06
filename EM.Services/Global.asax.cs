@@ -22,7 +22,7 @@ namespace EM.Services
         /// <param name="e">args</param>
         protected void Application_Start(object sender, EventArgs e)
         {
-            string executingDirectory = HttpRuntime.BinDirectory;
+            string executingDirectory = Path.Combine(HttpRuntime.BinDirectory, "..");
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 
