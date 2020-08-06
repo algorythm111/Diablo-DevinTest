@@ -583,7 +583,7 @@
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
     <Compile Include="Preclearance\PreclearanceLot.cs" />
-    <Compile Include="Preclearance\PreclearanceSharesForSalePptResponse.cs" />
+    <Compile Include="Preclearance\GetPreclearanceSharesForSalePptResponse.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />

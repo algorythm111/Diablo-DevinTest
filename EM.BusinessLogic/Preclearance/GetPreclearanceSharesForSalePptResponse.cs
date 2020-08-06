@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Preclearance
 {
-    public class PreclearanceSharesForSalePptResponse
+    public class GetPreclearanceSharesForSalePptResponse
     {
         public IEnumerable<PreclearanceLot> Shares { get; set; }
         public string ErrorMessage { get; set; }

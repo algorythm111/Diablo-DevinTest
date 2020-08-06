@@ -38,14 +38,14 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("sharesforsale")]
-        [ResponseType(typeof(PreclearanceSharesForSalePptResponse))]
-        public HttpResponseMessage GetLongSharesForSale()
+        [ResponseType(typeof(GetPreclearanceSharesForSalePptResponse))]
+        public HttpResponseMessage GetPreclearanceSharesForSale()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var result = _preclearanceRepository.GetPreclearanceSharesForSale(
                 companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
-            HttpResponseMessage response = Request.CreateResponse(new PreclearanceSharesForSalePptResponse
+            HttpResponseMessage response = Request.CreateResponse(new GetPreclearanceSharesForSalePptResponse
             {
                 Shares = result.Shares,
                 ErrorMessage = result.ErrorMessage
