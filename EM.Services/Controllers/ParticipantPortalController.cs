@@ -337,6 +337,7 @@ namespace EM.Services.Controllers
         }
         #endregion
 
+        #region Preclearance
         /// <summary>
         /// Get Preclearance Shares for sale associated with an equity holder
         /// </summary>
@@ -357,5 +358,6 @@ namespace EM.Services.Controllers
             });
             return response;
         }
+        #endregion
     }
 }
