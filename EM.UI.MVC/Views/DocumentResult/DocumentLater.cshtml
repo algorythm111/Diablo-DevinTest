@@ -10,9 +10,13 @@
     <meta name="viewport" content="width=device-width" />
     <title>DocumentLater</title>
 </head>
-<body>
-    <div> 
-        You have decided to sign your document later. 
+<body onload="myFunction()">
+    <script>
+        function myFunction() {
+            window.top.postMessage('later', '*');
+        }
+    </script>
+    <div>
     </div>
 </body>
 </html>

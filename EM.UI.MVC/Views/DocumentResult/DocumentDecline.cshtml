@@ -10,9 +10,13 @@
     <meta name="viewport" content="width=device-width" />
     <title>DocumentDecline</title>
 </head>
-<body>
+<body onload="myFunction()">
+    <script>
+        function myFunction() {
+            window.top.postMessage('decline', '*');
+        }
+    </script>
     <div>
-        You have declined the document. 
     </div>
 </body>
 </html>
