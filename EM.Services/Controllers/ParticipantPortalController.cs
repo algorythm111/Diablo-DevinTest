@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.Preclearance;
 using EM.DTO.LongShares;
 using System;
 using System.Collections.Generic;
@@ -22,16 +23,19 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ILongSharesRepository _longSharesRepository;
+        private readonly IPreclearanceRepository _preclearanceRepository;
 
         /// <summary>
         /// Default ctor with DI
         /// </summary>
         /// <param name="longSharesRepository"></param>
-        public ParticipantPortalController(ILongSharesRepository longSharesRepository)
+        public ParticipantPortalController(ILongSharesRepository longSharesRepository, IPreclearanceRepository preclearanceRepository)
         {
             _longSharesRepository = longSharesRepository;
+            _preclearanceRepository = preclearanceRepository;
         }
 
+        #region Long Shares
         /// <summary>
         /// Get all long shares associated with an equity holder
         /// </summary>
@@ -260,7 +264,9 @@ namespace EM.Services.Controllers
             var lastPrice = _longSharesRepository.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId).lastPrice;
             return Ok(lastPrice);
         }
+        #endregion
 
+        #region URX Transactions
         /// <summary>
         /// Return a collection of Long Share Transactions for an equity holder
         /// </summary>
@@ -327,6 +333,28 @@ namespace EM.Services.Controllers
             UtxLotTransaction[] result = _longSharesRepository.GetUtxLotTransferInNewLotTransactions(equityHolderId, companyId, transactionId);
             IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
             HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
+        }
+        #endregion
+
+        /// <summary>
+        /// Get Preclearance Shares for sale associated with an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearancesharesforsale")]
+        [ResponseType(typeof(GetPreclearanceSharesForSalePptResponse))]
+        public HttpResponseMessage GetPreclearanceSharesForSale()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var result = _preclearanceRepository.GetPreclearanceSharesForSale(
+                companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
+
+            HttpResponseMessage response = Request.CreateResponse(new GetPreclearanceSharesForSalePptResponse
+            {
+                Shares = result.Shares,
+                ErrorMessage = result.ErrorMessage
+            });
             return response;
         }
     }
