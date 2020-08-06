@@ -19,6 +19,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Web.Mvc;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
@@ -1383,7 +1384,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             public static IEnumerable<object[]> FilterLinkedEquityHolderData()
             {
-                foreach (FilterData<LinkedEquityHolderRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedEquityHolderRecipientEnvelopeQuery>())
+                foreach (FilterData<LinkedEquityHolderRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedEquityHolderRecipientEnvelopeQuery>(i => new LinkedEquityHolderRecipientEnvelopeQuery() { EquityHolder = new EquityHolderQuery() { Id = i } }))
                 {
                     // Need to add default sort for sort function.
                     data.Data.ForEach(d => d.EquityHolder = d.EquityHolder ?? new EquityHolderQuery() { Id = 0 });
@@ -1490,7 +1491,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                foreach (FilterData<LinkedAwardRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedAwardRecipientEnvelopeQuery>())
+                foreach (FilterData<LinkedAwardRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedAwardRecipientEnvelopeQuery>(i => new LinkedAwardRecipientEnvelopeQuery() { GrantQuery = new GrantQuery() { Id = i } }))
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -1984,7 +1985,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                foreach (FilterData<LinkedPlanRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedPlanRecipientEnvelopeQuery>())
+                foreach (FilterData<LinkedPlanRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedPlanRecipientEnvelopeQuery>(i => new LinkedPlanRecipientEnvelopeQuery() { GrantQuery = new GrantQuery() { Id = i } }))
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -2339,7 +2340,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                foreach (FilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery>())
+                foreach (FilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery>(i => new LinkedGrantPackageCodeRecipientEnvelopeQuery() { GrantQuery = new GrantQuery() { Id = i } }))
                 {
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
@@ -2637,7 +2638,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             public static IEnumerable<object[]> FilterLinkedData()
             {
-                foreach (FilterData<LinkedDistributionGroupEnvelopeRecipientQuery> data in GetCommonFilterData<LinkedDistributionGroupEnvelopeRecipientQuery>())
+                foreach (FilterData<LinkedDistributionGroupEnvelopeRecipientQuery> data in GetCommonFilterData<LinkedDistributionGroupEnvelopeRecipientQuery>(i => new LinkedDistributionGroupEnvelopeRecipientQuery() { CompanyContactQuery = new CompanyContactQuery() { Id = i } }))
                 {
                     DateTime now = DateTime.Now;
                     data.Data.ForEach(d => d.CompanyContactQuery = d.CompanyContactQuery ?? new CompanyContactQuery() { EquityHolderQuery = d.EquityHolder });
@@ -3121,11 +3122,42 @@ namespace EM.Tests.BusinessLogicTests.Documents
             };
         }
 
-        private static IEnumerable<FilterData<T>> GetCommonFilterData<T>()
+        private static IEnumerable<FilterData<T>> GetCommonFilterData<T>(Func<int, T> entityIdSetter)
             where T : LinkedPackageRecipientQuery, new()
         {
             int id = 0;
             DateTime now = DateTime.Now;
+
+            // Entity ID
+            {
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>() { "2" } } },
+                    Data = new List<T>()
+                        {
+                            entityIdSetter(1),
+                            entityIdSetter(2),
+                        },
+                    Expected = new List<T>()
+                        {
+                            entityIdSetter(2),
+                        }
+                };
+                yield return new FilterData<T>()
+                {
+                    TestName = nameof(GetCommonFilterData) + " " + ++id,
+                    Filter = new Dictionary<string, List<string>>() { { nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>() { "3" } } },
+                    Data = new List<T>()
+                        {
+                            entityIdSetter(1),
+                            entityIdSetter(2),
+                        },
+                    Expected = new List<T>()
+                    {
+                    }
+                };
+            }
 
             // Envelope Code
             {

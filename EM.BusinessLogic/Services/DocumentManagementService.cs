@@ -1262,7 +1262,7 @@ namespace EM.BusinessLogic.Services
                 CompanyName = e.CompanyName,
                 DisplayName = $"{e.LastName}, {e.FirstName} {e.MiddleName}".Trim(),
                 EntityId = e.CompanyContactId,
-                EnvelopeCode = $"{envelopeCodePrefix}-{e.EnvelopeSequenceNumber}",
+                EnvelopeCode = e.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{e.EnvelopeSequenceNumber}" : null,
                 EnvelopeId = e.EnvelopeId,
                 EquityHolderCode = e.EquityHolderCode,
                 FirstName = e.FirstName,
@@ -2492,7 +2492,7 @@ namespace EM.BusinessLogic.Services
                     yield return e => termStart <= e.EquityHolder.TerminationDate && e.EquityHolder.TerminationDate <= termEnd;
                 }
 
-                foreach (var commonFilter in this.GetGeneralLinkFilters<LinkedEquityHolderRecipientEnvelopeQuery>(filter, statusSelector, statusDateSelector))
+                foreach (var commonFilter in this.GetGeneralLinkFilters<LinkedEquityHolderRecipientEnvelopeQuery>(filter, statusSelector, statusDateSelector, e => e.EquityHolder.Id))
                 {
                     yield return commonFilter;
                 }
@@ -2614,7 +2614,7 @@ namespace EM.BusinessLogic.Services
                     yield return q => types.Contains(statusSelector.Invoke(q.GrantQuery, q.PackageRecipientLink != null ? q.PackageRecipientLink.LinkType : q.PackageEnvelopeRecipientLink.LinkType).Value);
                 }
 
-                foreach (Expression<Func<T, bool>> commonFilter in this.GetGeneralLinkFilters<T>(filter, envelopeStatusSelector, envelopeStatusDateSelector))
+                foreach (Expression<Func<T, bool>> commonFilter in this.GetGeneralLinkFilters<T>(filter, envelopeStatusSelector, envelopeStatusDateSelector, g => g.GrantQuery.Id))
                 {
                     yield return commonFilter;
                 }
@@ -2806,7 +2806,7 @@ namespace EM.BusinessLogic.Services
                         q.CompanyContactQuery.CompanyContactInfoQuery.CompanyName.ToUpper().Contains(companyName);
                 }
 
-                foreach (Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedDistributionGroupEnvelopeRecipientQuery>(filters, envelopeStatusSelector, envelopeStatusDateSelector))
+                foreach (Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedDistributionGroupEnvelopeRecipientQuery>(filters, envelopeStatusSelector, envelopeStatusDateSelector, d => d.CompanyContactQuery.Id))
                 {
                     yield return commonFilter;
                 }
@@ -2851,13 +2851,18 @@ namespace EM.BusinessLogic.Services
 
         private List<Expression<Func<T, bool>>> GetGeneralLinkFilters<T>(Dictionary<string, List<string>> filter,
             Expression<Func<T, EnvelopeStatus>> statusSelector,
-            Expression<Func<T, DateTimeOffset?>> statusDateSelector)
+            Expression<Func<T, DateTimeOffset?>> statusDateSelector,
+            Expression<Func<T, int>> entityIdSelector)
             where T : LinkedPackageRecipientQuery
         {
             return GetFilters().ToList();
 
             IEnumerable<Expression<Func<T, bool>>> GetFilters()
             {
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientEnvelopeDTO.EntityId), out List<string> entityIds) && entityIds.Any() && int.TryParse(entityIds.First(), out int entityId))
+                {
+                    yield return e => entityIdSelector.Invoke(e) == entityId;
+                }
                 if (this.TryGetFilterValue(filter, nameof(LinkedRecipientEnvelopeDTO.EquityHolderCode), out List<string> equityHolderCodes) && equityHolderCodes.Any())
                 {
                     string code = equityHolderCodes.First().ToUpper();
@@ -3087,9 +3092,22 @@ namespace EM.BusinessLogic.Services
             }
 
             Expression<Func<RecipientAuth, string, string, bool>> generalAuth = this.GetRecipientAuth();
-            return (a, e, c) => a == RecipientAuth.Portal && generalAuth.Invoke(RecipientAuth.Portal,
-                e != null ? e.Email : c.CompanyContactInfoQuery.EmailAddress,
-                e != null ? e.HomeCellPhone : c.CompanyContactInfoQuery.CellPhone);
+            Expression<Func<RecipientAuth, EquityHolderQuery, bool>> eqhValidator = (a, e) => a == RecipientAuth.Portal && generalAuth.Invoke(RecipientAuth.Portal, e.Email, e.HomeCellPhone);
+            Expression<Func<RecipientAuth, CompanyContactQuery, bool>> ccValidator = (a, c) => generalAuth.Invoke(RecipientAuth.Portal,
+                c.EquityHolderQuery == null ? c.CompanyContactInfoQuery.EmailAddress : c.EquityHolderQuery.Email,
+                c.EquityHolderQuery == null ? c.CompanyContactInfoQuery.CellPhone : c.EquityHolderQuery.HomeCellPhone);
+
+            return (a, e, c) =>
+                package.LinkType == RecipientDynamicType.LinkedCompanyContacts ? ccValidator.Invoke(a, c) :
+                package.LinkType == RecipientDynamicType.LinkedDistributionGroups ? ccValidator.Invoke(a, c) :
+                package.LinkType == RecipientDynamicType.LinkedEquityHolders ? eqhValidator.Invoke(a, e) :
+                package.LinkType == RecipientDynamicType.LinkedGrantPackageCodes ? eqhValidator.Invoke(a, e) :
+                package.LinkType == RecipientDynamicType.LinkedGrants ? eqhValidator.Invoke(a, e) :
+                package.LinkType == RecipientDynamicType.LinkedPlans ? eqhValidator.Invoke(a, e) :
+                package.LinkType == RecipientDynamicType.LinkedSecurities ? eqhValidator.Invoke(a, e) :
+                package.LinkType == RecipientDynamicType.LinkedSecurityIssues ? eqhValidator.Invoke(a, e) :
+                package.LinkType == RecipientDynamicType.LinkedSeedCapitalIssues ? eqhValidator.Invoke(a, e) :
+                false;
         }
 
         private Expression<Func<EquityHolderRecipientQuery, bool>> GetEquityHolderQueryValidator()

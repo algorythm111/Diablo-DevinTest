@@ -918,6 +918,7 @@ namespace EM.Entities.Repositories
             Func<IQueryable<T>, IQueryable<T>> filterAndSort)
         {
             var ccSelector = this.GetCompanyContactQuerySelector();
+            var eqhDataSelector = this.GetEquityHolderQuerySelector();
 
             IQueryable<DOCUMENT_PACKAGE_RECIPIENT> recipients = this.context.DOCUMENT_PACKAGE_RECIPIENTS
                 .Where(eqh => eqh.DOCUMENT_PACKAGE.COMPANYID == companyId && eqh.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId);
@@ -929,24 +930,7 @@ namespace EM.Entities.Repositories
                         (r, eqh) => new EquityHolderRecipientQuery()
                         {
                             AuthType = (RecipientAuth)r.RecipientAuth,
-                            EquityHolder = new EquityHolderQuery
-                            {
-                                Department = eqh.Department.BS__LOOKUP_VALUE.VALUE,
-                                Email = r.EMS_EQUITYHOLDER.EMAILADDRESS,
-                                EquityHolderCode = r.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                                EquityHolderStatus = eqh.EMS_EQUITYHOLDER_DATA.STATUSCODE,
-                                ExperienceGroup = eqh.ExperienceGroup.BS__LOOKUP_VALUE.VALUE,
-                                FirstName = r.EMS_EQUITYHOLDER.FIRSTNAME,
-                                HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(r.EQUITYHOLDERID, "A", DateTime.Now),
-                                HomeCellPhone = eqh.EMS_EQUITYHOLDER_LOCATION_R.CELLPHONE,
-                                Id = (int)r.EQUITYHOLDERID,
-                                JobTitle = eqh.JobTitle.BS__LOOKUP_VALUE.VALUE,
-                                LastName = r.EMS_EQUITYHOLDER.LASTNAME,
-                                MiddleName = r.EMS_EQUITYHOLDER.MIDDLENAME,
-                                RelationshipToCompany = eqh.EMS_EQUITYHOLDER_DATA.RELATIONSHIPTOCOMPANYCODE,
-                                Subsidiary = eqh.SubsidiaryCode.BS__LOOKUP_VALUE.VALUE,
-                                TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(r.EQUITYHOLDERID, DateTime.Now)
-                            },
+                            EquityHolder = eqhDataSelector.Invoke(eqh),
                             RecipientIndex = (int)r.RECIPIENTINDEX,
                             RecipientRole = (RecipientRole)r.RecipientRole,
                             RecipientType = RecipientType.EquityHolder,
@@ -956,8 +940,8 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Select(eqhSelector);
 
-            IQueryable<T> equityHolderContactRecipientQuery = recipients.OfType<DocumentPackageRecipientCompanyContact>().Where(rep => rep.COMPANY_CONTACT.EquityHolder != null)
-                .Join(_equityHolderQueryFactory.GetEquityHolderDataContainers(companyId),
+            IQueryable<T> equityHolderContactRecipientQuery = recipients.OfType<DocumentPackageRecipientCompanyContact>()
+                .LeftJoin(_equityHolderQueryFactory.GetEquityHolderDataContainers(companyId),
                         r => r.COMPANY_CONTACT.EQUITYHOLDERID,
                         eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                         (r, eqh) => new CompanyContactRecipientQuery()
@@ -971,23 +955,7 @@ namespace EM.Entities.Repositories
                             PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
                         })
                 .AsExpandable()
-                .Select(companyContactEquityHolderSelector);
-
-            IQueryable<T> ccRecipientQuery = recipients
-                .OfType<DocumentPackageRecipientCompanyContact>()
-                .Where(cc => cc.COMPANY_CONTACT.ContactInfo != null)
-                .Select(cc => new CompanyContactRecipientQuery()
-                {
-                    AuthType = (RecipientAuth)cc.RecipientAuth,
-                    CompanyContactQuery = ccSelector.Invoke(cc.COMPANY_CONTACT, null),
-                    RecipientIndex = (int)cc.RECIPIENTINDEX,
-                    RecipientRole = (RecipientRole)cc.RecipientRole,
-                    RecipientType = RecipientType.CompanyContact,
-                    SignOrder = (int)cc.SIGNORDER,
-                    PackageRecipientId = (int)cc.DOCUMENTPACKAGERECIPIENTID,
-                })
-                .AsExpandable()
-                .Select(ciSelector);
+                .Select(cc => cc.CompanyContactQuery.EquityHolderQuery == null ? ciSelector.Invoke(cc) : companyContactEquityHolderSelector.Invoke(cc));
 
             IQueryable<T> dynamicRecipientQuery = recipients
                 .OfType<DocumentPackageRecipientDynamic>()
@@ -1005,7 +973,7 @@ namespace EM.Entities.Repositories
                 .Select(dynSelector);
 
 
-            return filterAndSort(equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(ccRecipientQuery).Union(dynamicRecipientQuery)).ToList();
+            return filterAndSort(equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(dynamicRecipientQuery)).ToList();
         }
         #endregion
 
@@ -1612,12 +1580,12 @@ namespace EM.Entities.Repositories
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
                 .OfType<DocumentPackageRecipientLinkDistributionGroup>()
                 .Join(this.context.COMPANY_CONTACT_DISTGROUP,
-                    prl => prl.DISTRIBUTIONGROUP,
-                    dg => dg.DistGroupLookupValue,
+                    prl => prl.DISTRIBUTIONGROUPLOOKUPID,
+                    dg => dg.DISTGROUPLOOKUPVALUEID,
                     (prl, dg) => new { prl, dg.CompanyContact });
 
             var query = packageRecpientLinks
-                  .Join(packageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
+                  .LeftJoin(packageEnvelopeRecipientLinks.Where(perl => perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
                       prl => prl.CompanyContact.ID,
                       perl => perl.ENTITYLINKID,
                       (prl, perl) => new { prl.prl, perl, EntityId = prl.CompanyContact.ID })
@@ -2609,7 +2577,7 @@ namespace EM.Entities.Repositories
                 Id = (int)eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                 RelationshipToCompany = eqh.EMS_EQUITYHOLDER_DATA.RELATIONSHIPTOCOMPANYCODE,
                 TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now),
-                CompanyName = eqh.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYNAME
+                CompanyName = eqh.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYNAME,
             };
         }
 
