@@ -8,12 +8,13 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>DocumentLater</title>
+    <title>Document Later</title>
 </head>
-<body onload="myFunction()">
+<body onload="postFunction()">
     <script>
-        function myFunction() {
-            window.top.postMessage('later', '*');
+        function postFunction() {
+            var url = '@ViewBag.Url';
+            window.top.postMessage('later', url);
         }
     </script>
     <div>

@@ -25,24 +25,28 @@ namespace EM.UI.MVC.Controllers
         [HttpGet]
         public ActionResult DocumentSuccess()
         {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
             return View("DocumentSuccess");
         }
 
         [HttpGet]
         public ActionResult DocumentDecline()
         {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
             return View("DocumentDecline");
         }
 
         [HttpGet]
         public ActionResult DocumentLater()
         {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
             return View("DocumentLater");
         }
 
         [HttpGet]
         public ActionResult DocumentError()
         {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
             return View("DocumentError");
         }
     }

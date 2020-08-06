@@ -8,12 +8,13 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>DocumentSuccess</title>
+    <title>Document Success</title>
 </head>
-<body onload="myFunction()">
+<body onload="postFunction()">
     <script>
-        function myFunction() {
-            window.top.postMessage('success', '*');
+        function postFunction() {
+            var url = '@ViewBag.Url';
+            window.top.postMessage('success', url);
         }
     </script>
     <div>

@@ -8,12 +8,13 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>DocumentDecline</title>
+    <title>Document Decline</title>
 </head>
-<body onload="myFunction()">
+<body onload="postFunction()">
     <script>
-        function myFunction() {
-            window.top.postMessage('decline', '*');
+        function postFunction() {
+            var url = '@ViewBag.Url';
+            window.top.postMessage('decline', url);
         }
     </script>
     <div>

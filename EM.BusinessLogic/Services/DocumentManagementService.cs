@@ -2020,6 +2020,7 @@ namespace EM.BusinessLogic.Services
 
         private DocLib.IEnvelope CreateVendorEnvelope(List<Document> documents, List<EnvelopeRecipient> recipients)
         {
+            var baseUrl = HttpContext.Current.Request.Url.GetLeftPart(UriPartial.Authority);
             return new DocLib.Models.Envelope()
             {
                 Documents = documents.Select(d => new DocLib.Models.Document()
@@ -2048,11 +2049,10 @@ namespace EM.BusinessLogic.Services
                     SignOrder = r.SignOrder,
                     SmsPhone = r.SmsPhone
                 } as DocLib.IRecipient).ToList(),
-                // These end points do not exist yet
-                UrlDecline = "http://localhost/em/DocumentResult/DocumentDecline?parent=false",
-                UrlError = "http://localhost/em/DocumentResult/DocumentError?parent=false",
-                UrlLater = "http://localhost/em/DocumentResult/DocumentLater?parent=false",
-                UrlSuccess = "http://localhost/em/DocumentResult/DocumentSuccess?parent=false"
+                UrlDecline = baseUrl+ "/em/DocumentResult/DocumentDecline?parent=false",
+                UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
+                UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
+                UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false"
             };
         }
         #endregion
