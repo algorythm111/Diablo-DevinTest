@@ -300,6 +300,8 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
+    <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />

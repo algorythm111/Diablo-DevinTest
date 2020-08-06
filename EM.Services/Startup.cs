@@ -341,6 +341,7 @@ namespace EM.Services
             collection.AddSingleton<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddScoped<PhoneValidator>();
             collection.AddSingleton<IFileService, FileService>();
+            collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

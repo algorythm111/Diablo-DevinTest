@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -10,6 +11,7 @@ using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Helpers;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
@@ -2626,6 +2628,352 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 Id = er.id,
                                 GrantType = er.awardType.ToString(),
                             },
+                        }).ToList());
+                }
+            }
+        }
+
+        public static class GetLinkedDistributionGroupEnvelopes
+        {
+            public static IEnumerable<object[]> FilterLinkedData()
+            {
+                foreach (FilterData<LinkedDistributionGroupEnvelopeRecipientQuery> data in GetCommonFilterData<LinkedDistributionGroupEnvelopeRecipientQuery>())
+                {
+                    DateTime now = DateTime.Now;
+                    data.Data.ForEach(d => d.CompanyContactQuery = d.CompanyContactQuery ?? new CompanyContactQuery() { EquityHolderQuery = d.EquityHolder });
+                    data.Expected.ForEach(d => d.CompanyContactQuery = d.CompanyContactQuery ?? new CompanyContactQuery() { EquityHolderQuery = d.EquityHolder });
+                    yield return new object[] { data };
+                }
+
+                int id = 0;
+                {
+                    // Title
+                    yield return new object[] {
+                        StringEnumFilter<LinkedDistributionGroupEnvelopeRecipientQuery>(nameof(FilterLinkedData) + (++id).ToString(), nameof(LinkedDistributionGroupEnvelopeDTO.Title),
+                        s => new LinkedDistributionGroupEnvelopeRecipientQuery() { CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery() { Title = s } } })
+                    };
+                    yield return new object[] {
+                        StringEnumFilter<LinkedDistributionGroupEnvelopeRecipientQuery>(nameof(FilterLinkedData) + (++id).ToString(), nameof(LinkedDistributionGroupEnvelopeDTO.Title),
+                        s => new LinkedDistributionGroupEnvelopeRecipientQuery() { CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery() { JobTitle = s } }, EquityHolder = new EquityHolderQuery(){ JobTitle = s } })
+                    };
+                }
+
+                {
+                    // Company Name
+                    yield return new object[] {
+                        SimpleFilter_String<LinkedDistributionGroupEnvelopeRecipientQuery>(nameof(FilterLinkedData) + (++id).ToString(), nameof(LinkedDistributionGroupEnvelopeDTO.CompanyName),
+                        s => new LinkedDistributionGroupEnvelopeRecipientQuery() { CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery() { CompanyName = s } } })
+                    };
+                    yield return new object[] {
+                        SimpleFilter_String<LinkedDistributionGroupEnvelopeRecipientQuery>(nameof(FilterLinkedData) + (++id).ToString(), nameof(LinkedDistributionGroupEnvelopeDTO.CompanyName),
+                        s => new LinkedDistributionGroupEnvelopeRecipientQuery() { CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery() { CompanyName = s } }, EquityHolder = new EquityHolderQuery(){ CompanyName = s } })
+                    };
+                }
+            }
+
+            public static IEnumerable<object[]> SortLinkedData()
+            {
+                foreach ((SortDTO, List<LinkedDistributionGroupEnvelopeRecipientQuery>, List<LinkedDistributionGroupEnvelopeRecipientQuery>) data in GetCommonSortData<LinkedDistributionGroupEnvelopeRecipientQuery>())
+                {
+                    data.Item2.ForEach(d => d.CompanyContactQuery = d.CompanyContactQuery ?? new CompanyContactQuery() { EquityHolderQuery = d.EquityHolder });
+                    data.Item3.ForEach(d => d.CompanyContactQuery = d.CompanyContactQuery ?? new CompanyContactQuery() { EquityHolderQuery = d.EquityHolder });
+                    yield return new object[] { data.Item1, data.Item2, data.Item3 };
+                }
+
+                yield return new object[]
+                {
+                   new SortDTO() { SortColumn = nameof(LinkedDistributionGroupEnvelopeDTO.Title).FormatCamelCase(), SortDescending = true },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "E" } } },
+
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" } },
+                   },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "E" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                   }
+                };
+
+                yield return new object[]
+                {
+                   new SortDTO() { SortColumn = nameof(LinkedDistributionGroupEnvelopeDTO.Title).FormatCamelCase(), SortDescending = false },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "E" } } },
+
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                   },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ Title = "E" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ JobTitle = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                   }
+                };
+
+                yield return new object[]
+                {
+                   new SortDTO() { SortColumn = nameof(LinkedDistributionGroupEnvelopeDTO.CompanyName).FormatCamelCase(), SortDescending = true },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "E" } } },
+
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                   },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "E" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                   }
+                };
+
+                yield return new object[]
+                {
+                   new SortDTO() { SortColumn = nameof(LinkedDistributionGroupEnvelopeDTO.CompanyName).FormatCamelCase(), SortDescending = false },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "E" } } },
+
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                   },
+                   new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                   {
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "A" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "B" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "C" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "D" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery(){ CompanyName = "E" } } },
+                        new LinkedDistributionGroupEnvelopeRecipientQuery(){CompanyContactQuery = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery(){ CompanyName = "F" } }, EquityHolder = new EquityHolderQuery(){ JobTitle = "F" }  },
+                   }
+                };
+            }
+
+            public static IEnumerable<object[]> MapQueryToDTOData()
+            {
+                yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedDistributionGroupDtoQuery()
+                {
+                    EquityHolderCode = "the code",
+                    FirstName = "the first name",
+                    LastName = "the last name",
+                    MiddleName = "the middle name",
+                    Status = EnvelopeStatus.Completed,
+                    StatusDate = DateTime.Now.AddDays(-10),
+                    EnvelopeSequenceNumber = 15,
+                    EnvelopeId = 98,
+                    LinkType = RecipientLinkType.CompanyContact,
+                    CompanyContactId = 789,
+                    CompanyName = "comp name",
+                    Title = "the title"
+                });
+
+                object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedDistributionGroupDtoQuery LinkedGrantPackageCodeDtoQuery)
+                {
+                    return new object[] {
+                        new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>(){ LinkedGrantPackageCodeDtoQuery },
+                        new List<LinkedDistributionGroupEnvelopeDTO>()
+                        {
+                            new LinkedDistributionGroupEnvelopeDTO()
+                            {
+                                DisplayName = $"{LinkedGrantPackageCodeDtoQuery.LastName}, {LinkedGrantPackageCodeDtoQuery.FirstName} {LinkedGrantPackageCodeDtoQuery.MiddleName}",
+                                EquityHolderCode  = LinkedGrantPackageCodeDtoQuery.EquityHolderCode,
+                                FirstName = LinkedGrantPackageCodeDtoQuery.FirstName,
+                                LastName = LinkedGrantPackageCodeDtoQuery.LastName,
+                                MiddleName = LinkedGrantPackageCodeDtoQuery.MiddleName,
+                                Status =  LinkedGrantPackageCodeDtoQuery.Status.ToString(),
+                                StatusDate = LinkedGrantPackageCodeDtoQuery.StatusDate,
+                                EnvelopeCode =LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber}" : null,
+                                EnvelopeId = LinkedGrantPackageCodeDtoQuery.EnvelopeId,
+                                LinkType  =LinkedGrantPackageCodeDtoQuery.LinkType.ToString(),
+                                CompanyName = LinkedGrantPackageCodeDtoQuery.CompanyName,
+                                EntityId = LinkedGrantPackageCodeDtoQuery.CompanyContactId,
+                                Title = LinkedGrantPackageCodeDtoQuery.Title
+                            }
+                        }
+                    };
+                }
+            }
+        }
+
+        public static class ReleaseDistributionGroupEnvelopes
+        {
+            public static IEnumerable<object[]> FilterReleaseLinkedRecipientData()
+            {
+                DateTime now = DateTime.Now;
+                var grantEnumTranslator = new AwardEnumTranslator();
+                return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
+
+                IEnumerable<(List<LinkedDistributionGroupEnvelopeDTO>, List<LinkedDistributionGroupEnvelopeRecipientQuery>, List<LinkedDistributionGroupEnvelopeRecipientQuery>)> GetDataCollection()
+                {
+                    var eqh = new EquityHolderQuery()
+                    {
+                        FirstName = "eqh fname",
+                        Email = "eqh email",
+                        HomeCellPhone = "eqh phone",
+                        LastName = "eqh lname",
+                    };
+                    var contactInfo = new CompanyContactInfoQuery()
+                    {
+                        CellPhone = "ci phone",
+                        EmailAddress = "ci email",
+                        FirstName = "ci fname",
+                        LastName = "ci lname"
+                    };
+
+                    yield return GetData(
+                        new List<int>() { (1) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, null, eqh, null) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, null, eqh, null) });
+
+                    yield return GetData(
+                        new List<int>() { (1) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, EnvelopeStatus.Voided, eqh, null), (1, null, eqh, null) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, null, eqh, null) });
+
+                    yield return GetData(
+                        new List<int>() { (1) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, null, null, contactInfo) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, null, null, contactInfo) });
+
+                    yield return GetData(
+                        new List<int>() { (1) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, EnvelopeStatus.Voided, null, contactInfo), (1, null, null, contactInfo) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)>() { (1, null, null, contactInfo) });
+                }
+
+                (List<LinkedDistributionGroupEnvelopeDTO>, List<LinkedDistributionGroupEnvelopeRecipientQuery>, List<LinkedDistributionGroupEnvelopeRecipientQuery>)
+                    GetData(List<int> dtos,
+                        List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)> data,
+                        List<(int id, EnvelopeStatus? envelopeStatus, EquityHolderQuery equityHolder, CompanyContactInfoQuery contactInfo)> expectedResults)
+                {
+                    return (
+                        dtos.Select(dto => new LinkedDistributionGroupEnvelopeDTO()
+                        {
+                            EntityId = dto,
+                            DisplayName = "display name",
+                            EquityHolderCode = "eqh code",
+                            FirstName = "first name",
+                            LastName = "last name",
+                            MiddleName = "middle name",
+                            Status = null,
+                            StatusDate = null,
+                            EnvelopeCode = null,
+                            EnvelopeId = null,
+                            CompanyName = null,
+                            LinkType = null,
+                            Title = null
+                        }).ToList(),
+                        data.Select(d => new LinkedDistributionGroupEnvelopeRecipientQuery()
+                        {
+                            CompanyContactQuery = new CompanyContactQuery()
+                            {
+                                Id = d.id,
+                                EquityHolderQuery = d.equityHolder,
+                                CompanyContactInfoQuery = d.contactInfo
+                            },
+                            PackageEnvelope = d.envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                            {
+                                EnvelopeStatus = d.envelopeStatus.Value,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                SequenceNumber = 5643
+                            } : null,
+                            PackageEnvelopeRecipient = d.envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.Portal,
+                                RecipientIndex = 1,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = 1,
+                            } : null,
+                            PackageEnvelopeRecipientLink = d.envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.StockOption,
+                            } : null,
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                PackageRecipientId = 9,
+                                AuthType = RecipientAuth.Portal,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientIndex = 1,
+                                SignOrder = 1,
+                                RecipientType = RecipientType.Dynamic,
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.StockOption,
+                                PackageRecipientLinkId = 789
+                            },
+                            EquityHolder = d.equityHolder
+                        }).ToList(),
+                        expectedResults.Select(er => new LinkedDistributionGroupEnvelopeRecipientQuery()
+                        {
+                            CompanyContactQuery = new CompanyContactQuery()
+                            {
+                                Id = er.id,
+                                EquityHolderQuery = er.equityHolder,
+                                CompanyContactInfoQuery = er.contactInfo
+                            },
+                            PackageEnvelope = er.envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                            {
+                                EnvelopeStatus = er.envelopeStatus.Value,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                SequenceNumber = 5643
+                            } : null,
+                            PackageEnvelopeRecipient = er.envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.Portal,
+                                RecipientIndex = 1,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = 1,
+                            } : null,
+                            PackageEnvelopeRecipientLink = er.envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.StockOption,
+                            } : null,
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                PackageRecipientId = 9,
+                                AuthType = RecipientAuth.Portal,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientIndex = 1,
+                                SignOrder = 1,
+                                RecipientType = RecipientType.Dynamic,
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.StockOption,
+                                PackageRecipientLinkId = 789
+                            },
+                            EquityHolder = er.equityHolder
                         }).ToList());
                 }
             }
