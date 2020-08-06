@@ -247,3 +247,4 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Globals/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js

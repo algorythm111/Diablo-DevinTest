@@ -116,6 +116,12 @@ namespace EM.BusinessLogic.Services
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
             _signatureUpdateValidator = signatureUpdateValidator;
+            _equityHolderEnumTranslator = equityHolderEnumTranslator;
+            _grantEnumTranslator = awardEnumTranslator;
+            _userManagementRepository = userManagementRepository;
+            _envelopeSerivce = envelopeService;
+            _persistenceHelper = persistenceHelper;
+
             _getPackageQueryContainer = new PackageQueryContainer()
             {
                 DistSelector = this.GetDistributionQuery(),
@@ -125,11 +131,6 @@ namespace EM.BusinessLogic.Services
                 SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
                 SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
             };
-            _equityHolderEnumTranslator = equityHolderEnumTranslator;
-            _grantEnumTranslator = awardEnumTranslator;
-            _userManagementRepository = userManagementRepository;
-            _envelopeSerivce = envelopeService;
-            _persistenceHelper = persistenceHelper;
         }
 
         #region link
@@ -186,6 +187,55 @@ namespace EM.BusinessLogic.Services
         public decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes)
+        {
+            List<LookupRecipientLinkQuery> usedLinksList = new List<LookupRecipientLinkQuery>();
+            List<string> notAllowedLinks = new List<string>();
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.GrantAcceptance)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
+            } else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId, packageId);
+            }
+
+            foreach (var link in usedLinksList)
+            {
+                foreach (var newLink in grantPackageCodes)
+                {
+                    if (link.Value == newLink.Value)
+                    {
+                        notAllowedLinks.Add(link.Value);
+                    }
+                }
+            }
+
+            return notAllowedLinks;
+        }
+
+        public List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> planCodes)
+        {
+            List<PackageLinkRecipientQuery<PlanQuery>> usedLinksList = new List<PackageLinkRecipientQuery<PlanQuery>>();
+            List<string> notAllowedLinks = new List<string>();
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedPlanDetailsForExerciseAgreementPkg(companyId, packageId);
+            }
+
+            foreach (var link in usedLinksList)
+            {
+                foreach (var newLink in planCodes)
+                {
+                    if (link.LinkedItemQuery.PlanName == newLink.PlanName)
+                    {
+                        notAllowedLinks.Add(link.LinkedItemQuery.PlanName);
+                    }
+                }
+            }
+
+            return notAllowedLinks;
         }
         #endregion
 
@@ -2073,8 +2123,7 @@ namespace EM.BusinessLogic.Services
                 LinkType = d.LinkedType,
                 Name = d.Name,
                 PackageType = PackageType.Distribution,
-                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) :
-                    (d.TotalEnvelopes > d.TotalVoided ? PackageStatus.Released : PackageStatus.PendingRelease),
+                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) : PackageStatus.PendingRelease,
                 TotalCompleted = d.TotalCompleted,
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,

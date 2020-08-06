@@ -7,9 +7,11 @@ using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Lookup;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -87,7 +89,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
-        public HttpResponseMessage GetPackages(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetPackages(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
             SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
@@ -137,7 +139,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        public HttpResponseMessage GetLinkedEquityHolderEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetLinkedEquityHolderEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopes(this.SessionVars.CompanyID,
                 id,
@@ -177,7 +179,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedAwards")]
         [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
-        public HttpResponseMessage GetLinkedAwardEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetLinkedAwardEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
                 id,
@@ -217,7 +219,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedPlans")]
         [ResponseType(typeof(MetaData<List<LinkedPlanEnvelopeDTO>>))]
-        public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
                 id,
@@ -257,7 +259,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedGrantPackageCodes")]
         [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeEnvelopeDTO>>))]
-        public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
                 id,
@@ -267,6 +269,36 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Validates the list of grant package codes to verify they are not attached to another package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="type"></param>
+        /// <param name="grantCodes"></param>
+        [HttpPost]
+        [Route("packages/{id:int}/linkedGrantPackageCodes/Validate")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ValidateGrantPackageCodes(int id, [FromUri] string type, List<LookupValueDTO> grantCodes)
+        {
+            List<string> dtos = _documentManagementService.ValidateGrantPackageCodeLinks(SessionVars.CompanyID, id, type, grantCodes);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Validates the list of plans to verify they are not attached to another package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="type"></param>
+        /// <param name="planCodes"></param>
+        [HttpPost]
+        [Route("packages/{id:int}/linkedPlans/Validate")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ValidatePlans(int id, [FromUri] string type, List<LinkedPlanDetailDTO> planCodes)
+        {
+            List<string> dtos = _documentManagementService.ValidatePlanLinks(SessionVars.CompanyID, id, type, planCodes);
+            return Request.CreateResponseMessage(dtos);
         }
 
         /// <summary>
