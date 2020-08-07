@@ -112,6 +112,8 @@ namespace EM.Entities.Reports
         [StringLength(2000)]
         public string FILTERVISIBLESP { get; set; }
 
+        public decimal? FEATUREID { get; set; }
+
         public virtual EMS_REPORT_PARAMETER_GROUP1 EMS_REPORT_PARAMETER_GROUP1 { get; set; }
     }
 }

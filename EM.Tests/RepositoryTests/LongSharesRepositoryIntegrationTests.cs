@@ -85,5 +85,12 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(lotsToLookup.Length, lkp.Keys.Count);
             Assert.True(lkp.Values.All(v => v.Year > 0));
         }
+
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void CreateLotFromExercise()
+        {
+            ((LongSharesRepository)LongSharesRepository).CreateLotForOptionExercise(153966, 4018161, 5642053);
+        }
     }
 }

@@ -44,7 +44,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-12" ng-if="!ctrl.isBaml">
+            <div class="col-sm-12" ng-if="!ctrl.isBamlAndCompanyNameNotABCESPP">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox" id="emailOnComplete" ng-model="ctrl.reportService.handsFree.emailOnComplete">
@@ -52,7 +52,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-12" ng-if="!ctrl.isBaml">
+            <div class="col-sm-12" ng-if="!ctrl.isBamlAndCompanyNameNotABCESPP">
                 <div class="form form-group">
                     <label class="control-label" for="emailAddress">EMAIL ADDRESS</label>
                     <input type="text" id="emailAddress" name="emailAddress" ng-model="ctrl.reportService.handsFree.emailAddress" class="form-control input-sm" />
