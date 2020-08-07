@@ -38,6 +38,96 @@
                     description: "Waiting For Others",
                     enum: EnvelopeStatus.WaitingForOthers
                 },
+            },
+            envelopeRecipientStatus: {
+                [EnvelopeRecipientStatus.Completed]: {
+                    description: "Completed",
+                    enum: EnvelopeRecipientStatus.Completed
+                },
+                [EnvelopeRecipientStatus.Declined]: {
+                    description: "Declined",
+                    enum: EnvelopeRecipientStatus.Declined
+                },
+                [EnvelopeRecipientStatus.Error]: {
+                    description: "Error",
+                    enum: EnvelopeRecipientStatus.Error
+                },
+                [EnvelopeRecipientStatus.Pending]: {
+                    description: "Pending",
+                    enum: EnvelopeRecipientStatus.Pending
+                },
+                [EnvelopeRecipientStatus.Released]: {
+                    description: "Released",
+                    enum: EnvelopeRecipientStatus.Released
+                },
+                [EnvelopeRecipientStatus.Viewed]: {
+                    description: "Viewed",
+                    enum: EnvelopeRecipientStatus.Viewed
+                },
+            },
+            eventType: {
+                [EnvelopeEventType.Completed]: {
+                    description: "Completed",
+                    enum: EnvelopeEventType.Completed
+                },
+                [EnvelopeEventType.Created]: {
+                    description: "Created",
+                    enum: EnvelopeEventType.Created
+                },
+                [EnvelopeEventType.DeletedAtVendor]: {
+                    description: "Deleted At Vendor",
+                    enum: EnvelopeEventType.DeletedAtVendor
+                },
+                [EnvelopeEventType.Error]: {
+                    description: "Error",
+                    enum: EnvelopeEventType.Error
+                },
+                [EnvelopeEventType.NotificationQueueIdCreated]: {
+                    description: "Notification Queued",
+                    enum: EnvelopeEventType.NotificationQueueIdCreated
+                },
+                [EnvelopeEventType.Queued]: {
+                    description: "Queued",
+                    enum: EnvelopeEventType.Queued
+                },
+                [EnvelopeEventType.RecipientApproved]: {
+                    description: "Recipient Approved",
+                    enum: EnvelopeEventType.RecipientApproved
+                },
+                [EnvelopeEventType.RecipientDeclined]: {
+                    description: "Recipient Declined",
+                    enum: EnvelopeEventType.RecipientDeclined
+                },
+                [EnvelopeEventType.RecipientError]: {
+                    description: "Recipient Error",
+                    enum: EnvelopeEventType.RecipientError
+                },
+                [EnvelopeEventType.RecipientSigned]: {
+                    description: "Recipient Signed",
+                    enum: EnvelopeEventType.RecipientSigned
+                },
+                [EnvelopeEventType.RecipientValidationError]: {
+                    description: "Recipient Validation Error",
+                    enum: EnvelopeEventType.RecipientValidationError
+                },
+                [EnvelopeEventType.RecipientViewed]: {
+                    description: "Recipient Viewed",
+                    enum: EnvelopeEventType.RecipientViewed
+                },
+                [EnvelopeEventType.Released]: {
+                    description: "Released",
+                    enum: EnvelopeEventType.Released
+                },
+                [EnvelopeEventType.Voided]: {
+                    description: "Voided",
+                    enum: EnvelopeEventType.Voided
+                },
+            },
+            messageType: {
+                [EnvelopeMessageType.UnknownError]: {
+                    description: "Unknown Error",
+                    enum: EnvelopeMessageType.UnknownError
+                }
             }
         };
 

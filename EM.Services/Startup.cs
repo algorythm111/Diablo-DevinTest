@@ -297,6 +297,7 @@ namespace EM.Services
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
             collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
             collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
+            collection.AddScoped<IPreclearanceRepository, PreclearanceRepository>();
             collection.AddSingleton<AwardEnumTranslator>();
             collection.AddSingleton<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ESPPEnumTranslator>();
@@ -311,6 +312,7 @@ namespace EM.Services
             collection.AddScoped<FeatureFilterKeyEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();
             collection.AddScoped<LookUpCategoryTranslator>();
+            collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IFIXService, FIXService>();
             collection.AddScoped<IOrderRepository, OrderRepository>();
             collection.AddScoped<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>();
@@ -328,8 +330,8 @@ namespace EM.Services
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
             collection.AddScoped<IDistributionPackageUpdateValidator, DistributionPackageUpdateValidator>();
             collection.AddScoped<IEnvelopeEventValidator, EnvelopeEventValidator>();
-            collection.AddScoped<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>();
-            collection.AddScoped<IExerciseAcceptancePackageUpdateValidator, ExerciseAcceptancePackageUpdateValidator>();
+            collection.AddScoped<IExerciseAgreementPackageCreateValidator, ExerciseAgreementPackageCreateValidator>();
+            collection.AddScoped<IExerciseAgreementPackageUpdateValidator, ExerciseAgreementPackageUpdateValidator>();
             collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
             collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
             collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
@@ -340,6 +342,7 @@ namespace EM.Services
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddSingleton<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddScoped<PhoneValidator>();
+            collection.AddSingleton<IFileService, FileService>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

@@ -12,6 +12,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Documents;
@@ -21,6 +22,7 @@ using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
 using EM.Entities.Results;
+using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
@@ -281,10 +283,11 @@ namespace EM.Entities.Repositories
 
         }
 
-        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(int companyId)
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(int companyId, decimal? packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                          where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
+                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
                                          select new LookupRecipientLinkQuery
                                          {
                                              Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
@@ -294,6 +297,40 @@ namespace EM.Entities.Repositories
                                          }).ToList();
 
             return grantPackageCodeLinks;
+        }
+
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(int companyId, decimal? packageId)
+        {
+            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement
+                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
+                                         select new LookupRecipientLinkQuery
+                                         {
+                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
+                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                             Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
+                                             Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
+                                         }).ToList();
+
+            return grantPackageCodeLinks;
+        }
+
+        public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsForExerciseAgreementPkg(int companyId, decimal? packageId)
+        {
+            var planQuerySelector = this.GetPlanQuerySelector();
+            var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
+                 .Select(p => new { prl = p, plan = p.BS__EMS_STOCK_OPTION_PLAN })
+                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement && 
+                        p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                 .AsExpandable()
+                 .Select(p => new PackageLinkRecipientQuery<PlanQuery>()
+                 {
+                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                     LinkedItemQuery = planQuerySelector.Invoke(p.plan)
+                 })
+                 .ToList();
+
+            return planLinks;
         }
 
         public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
@@ -318,7 +355,7 @@ namespace EM.Entities.Repositories
 
         public bool PlanLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
                 OfType<DocumentPackageRecipientLinkPlan>()).FirstOrDefault();
 
             return links != null;
@@ -326,7 +363,7 @@ namespace EM.Entities.Repositories
 
         public bool GrantPackageLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAcceptance>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
+            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
                 OfType<DocumentPackageRecipientLinkGrantPackageCode>()).FirstOrDefault();
 
             return links != null;
@@ -374,12 +411,12 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId)
+        public decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
             package.Id = context.GetSequence("seq_document_package").GetNextVal();
-            context.DOCUMENT_PACKAGES.Add(new DocumentPackageExerciseAcceptance()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageExerciseAgreement()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -393,11 +430,11 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal UpdatePackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId)
+        public decimal UpdatePackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageExerciseAcceptance>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageExerciseAgreement>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -1122,6 +1159,26 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public List<T> GetEnvelopeRecipients<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeRecipientQuery, string, IQueryable<PackageEnvelopeEventQuery>, T>> selector)
+        {
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> recipientSelector = this.GetEnvelopeRecipientSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> eventSelector = this.GetEnvelopeEventQuerySelector();
+            Expression<Func<EnvelopeRecipientDataContainer, EMS_EQUITYHOLDER>> linkEquityHolderSelector = this.GetLinkEquityHolderSelector();
+
+            return this.GetEnvelopeRecipientDataContainers()
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID == envelopeId)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .AsExpandable()
+                .Select(e => selector.Invoke(recipientSelector.Invoke(e.DOCUMENT_ENVELOPE_RECIPIENT, e.DOCUMENT_ENVELOPE_RCPT_LINK),
+                    linkEquityHolderSelector.Invoke(e).EQUITYHOLDERCODE,
+                    (from ee in this.context.DOCUMENT_ENVELOPE_EVENTS
+                     join m in this.context.DOCUMENT_ENVELOPE_MESSAGES on ee.EnvelopeMessageType equals m.EnvelopeMessageType into mGroup
+                     from m in mGroup.DefaultIfEmpty()
+                     where ee.DOCUMENTENVELOPERECIPIENTID == e.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPERECIPIENTID
+                     select eventSelector.Invoke(ee, m)).AsQueryable()))
+                .ToList();
+        }
+
         public IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId)
         {
             var entities = context.DOCUMENT_ENVELOPE_DOCUMENTS
@@ -1180,20 +1237,34 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
-        public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolders<T>(int companyId,
+        public List<T> GetEnvelopeEvents<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeEventQuery, T>> selector)
+        {
+            return this.context.DOCUMENT_ENVELOPE_EVENTS
+                .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID == envelopeId)
+                .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .LeftJoin(this.context.DOCUMENT_ENVELOPE_MESSAGES,
+                    ee => ee.EnvelopeMessageType,
+                    m => m.EnvelopeMessageType,
+                    this.GetEnvelopeEventQuerySelector())
+                .AsExpandable()
+                .Select(selector)
+                .ToList();
+        }
+
+        public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopes<T>(int companyId,
             int packageId,
-            Expression<Func<LinkedEquityHolderRecipientQuery, T>> equityHolderSelector,
-            Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, T>> equityHolderSelector,
+            Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> eqhSelector = this.GetEquityHolderQuerySelector();
             Expression<Func<COMPANY_CONTACT, CompanyContactQuery>> companyContactSelector = this.GetCompanyContactQuerySelector();
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, PackageRecipientQuery>> recipientSelector = this.GetPackageRecipientSelector();
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> recipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.EquityHolder);
-            Expression<Func<DOCUMENT_ENVELOPE, LinkedPackageRecipientQuery.PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> recipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.EquityHolder);
+            Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
 
 
             IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
@@ -1219,10 +1290,10 @@ namespace EM.Entities.Repositories
                 .Join(this.GetEquityHolderDataContainers(companyId),
                     r => r.EntityId,
                     eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                    (r, eqh) => new LinkedEquityHolderRecipientQuery()
+                    (r, eqh) => new LinkedEquityHolderRecipientEnvelopeQuery()
                     {
                         PackageEnvelope = envelopeSelector.Invoke(r.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(r.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT),
+                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(r.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT, r.DOCUMENT_ENVELOPE_RCPT_LINK),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(r.DOCUMENT_ENVELOPE_RCPT_LINK),
                         PackageRecipient = recipientSelector.Invoke(r.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic),
                         PackageRecipientLink = recipientLinkSelector.Invoke(r.DOCUMENT_PKG_RCPT_LINK),
@@ -1236,10 +1307,10 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
-        public (int filterCount, List<T> envelopes) GetPackageLinkedAwards<T>(int companyId,
+        public (int filterCount, List<T> envelopes) GetPackageLinkedAwardEnvelopes<T>(int companyId,
             int packageId,
-            Expression<Func<LinkedAwardRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedAwardRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1248,11 +1319,11 @@ namespace EM.Entities.Repositories
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
             Expression<Func<COMPANY_CONTACT, CompanyContactQuery>> companyContactQuerySelector = this.GetCompanyContactQuerySelector();
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, PackageRecipientQuery>> recipientSelector = this.GetPackageRecipientSelector();
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> soRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.StockOption);
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsAward);
-            Expression<Func<DOCUMENT_ENVELOPE, LinkedPackageRecipientQuery.PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> soRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.StockOption);
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsAward);
+            Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
 
             IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
@@ -1287,7 +1358,7 @@ namespace EM.Entities.Repositories
                         PackageRecipient = recipientSelector.Invoke(p.prl.DocumentPackageRecipentDynamic),
                         PackageRecipientLink = rsRecipientLinkSelector.Invoke(p.prl),
                         PackageEnvelope = envelopeSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT),
+                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT, p.perl),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(p.perl),
                         AwardQuery = rsGrantQuerySelector.Invoke(rs),
                         EMS_EQUITYHOLDER = rs.EMS_EQUITYHOLDER,
@@ -1315,17 +1386,17 @@ namespace EM.Entities.Repositories
                         PackageRecipient = recipientSelector.Invoke(p.prl.DocumentPackageRecipentDynamic),
                         PackageRecipientLink = soRecipientLinkSelector.Invoke(p.prl),
                         PackageEnvelope = envelopeSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT),
+                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT, p.perl),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(p.perl),
                         AwardQuery = soGrantQuerySelector.Invoke(so),
                         EMS_EQUITYHOLDER = so.EMS_EQUITYHOLDER,
                     });
 
-            IQueryable<LinkedAwardRecipientQuery> query = rsLinks.Concat(soLinks)
+            IQueryable<LinkedAwardRecipientEnvelopeQuery> query = rsLinks.Concat(soLinks)
                 .Join(this.GetEquityHolderDataContainers(companyId),
                      r => r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                     (e, eqh) => new LinkedAwardRecipientQuery()
+                     (e, eqh) => new LinkedAwardRecipientEnvelopeQuery()
                      {
                          GrantQuery = e.AwardQuery,
                          PackageEnvelope = e.PackageEnvelope,
@@ -1342,8 +1413,8 @@ namespace EM.Entities.Repositories
         }
 
         public (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId, int packageId,
-            Expression<Func<LinkedPlanRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedPlanRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1353,11 +1424,11 @@ namespace EM.Entities.Repositories
             Expression<Func<COMPANY_CONTACT, CompanyContactQuery>> companyContactQuerySelector = this.GetCompanyContactQuerySelector();
             Expression<Func<BS__EMS_STOCK_OPTION_PLAN, PlanQuery>> planQuerySelector = this.GetPlanQuerySelector();
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, PackageRecipientQuery>> recipientSelector = this.GetPackageRecipientSelector();
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> soRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.StockOption);
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsAward);
-            Expression<Func<DOCUMENT_ENVELOPE, LinkedPackageRecipientQuery.PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> soRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.StockOption);
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsAward);
+            Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
 
             IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
@@ -1392,7 +1463,7 @@ namespace EM.Entities.Repositories
                         PackageRecipient = recipientSelector.Invoke(p.prl.DocumentPackageRecipentDynamic),
                         PackageRecipientLink = rsRecipientLinkSelector.Invoke(p.prl),
                         PackageEnvelope = envelopeSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT),
+                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT, p.perl),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(p.perl),
                         AwardQuery = rsGrantQuerySelector.Invoke(rs),
                         EMS_EQUITYHOLDER = rs.EMS_EQUITYHOLDER,
@@ -1421,18 +1492,18 @@ namespace EM.Entities.Repositories
                         PackageRecipient = recipientSelector.Invoke(p.prl.DocumentPackageRecipentDynamic),
                         PackageRecipientLink = soRecipientLinkSelector.Invoke(p.prl),
                         PackageEnvelope = envelopeSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT),
+                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT, p.perl),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(p.perl),
                         AwardQuery = soGrantQuerySelector.Invoke(so),
                         EMS_EQUITYHOLDER = so.EMS_EQUITYHOLDER,
                         PlanQuery = planQuerySelector.Invoke(so.BS__EMS_STOCK_OPTION_PLAN)
                     });
 
-            IQueryable<LinkedPlanRecipientQuery> query = rsLinks.Concat(soLinks)
+            IQueryable<LinkedPlanRecipientEnvelopeQuery> query = rsLinks.Concat(soLinks)
                 .Join(this.GetEquityHolderDataContainers(companyId),
                      r => r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                     (e, eqh) => new LinkedPlanRecipientQuery()
+                     (e, eqh) => new LinkedPlanRecipientEnvelopeQuery()
                      {
                          GrantQuery = e.AwardQuery,
                          PackageEnvelope = e.PackageEnvelope,
@@ -1449,9 +1520,9 @@ namespace EM.Entities.Repositories
             return this.Materialize(query.Select(selector), page, pageSize);
         }
 
-        public (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodes<T>(int companyId, int packageId,
-            Expression<Func<LinkedGrantPackageCodeRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> sortAndFilter,
+        public (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodeEnvelopes<T>(int companyId, int packageId,
+            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize)
         {
@@ -1460,11 +1531,11 @@ namespace EM.Entities.Repositories
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
             Expression<Func<COMPANY_CONTACT, CompanyContactQuery>> companyContactQuerySelector = this.GetCompanyContactQuerySelector();
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, PackageRecipientQuery>> recipientSelector = this.GetPackageRecipientSelector();
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> soRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.StockOption);
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsAward);
-            Expression<Func<DOCUMENT_ENVELOPE, LinkedPackageRecipientQuery.PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
-            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> soRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.StockOption);
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsAward);
+            Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeSelector = this.GetEnvelopeSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
 
             IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
@@ -1509,7 +1580,7 @@ namespace EM.Entities.Repositories
                         PackageRecipient = recipientSelector.Invoke(p.prl.DocumentPackageRecipentDynamic),
                         PackageRecipientLink = rsRecipientLinkSelector.Invoke(p.prl),
                         PackageEnvelope = envelopeSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT),
+                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT, p.perl),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(p.perl),
                         AwardQuery = rsGrantQuerySelector.Invoke(rs),
                         EMS_EQUITYHOLDER = rs.EMS_EQUITYHOLDER,
@@ -1537,17 +1608,17 @@ namespace EM.Entities.Repositories
                         PackageRecipient = recipientSelector.Invoke(p.prl.DocumentPackageRecipentDynamic),
                         PackageRecipientLink = soRecipientLinkSelector.Invoke(p.prl),
                         PackageEnvelope = envelopeSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT),
+                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(p.perl.DOCUMENT_ENVELOPE_RECIPIENT, p.perl),
                         PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(p.perl),
                         AwardQuery = soGrantQuerySelector.Invoke(so),
                         EMS_EQUITYHOLDER = so.EMS_EQUITYHOLDER,
                     });
 
-            IQueryable<LinkedGrantPackageCodeRecipientQuery> query = rsLinks.Concat(soLinks)
+            IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery> query = rsLinks.Concat(soLinks)
                 .Join(this.GetEquityHolderDataContainers(companyId),
                      r => r.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                      eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                     (e, eqh) => new LinkedGrantPackageCodeRecipientQuery()
+                     (e, eqh) => new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                      {
                          GrantQuery = e.AwardQuery,
                          PackageEnvelope = e.PackageEnvelope,
@@ -1560,6 +1631,91 @@ namespace EM.Entities.Repositories
                      });
 
             return this.Materialize(sortAndFilter(query).Select(selector), page, pageSize);
+        }
+
+        public T GetEnvelopeDetails<T>(int companyId, int envelopeId,
+            Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector)
+        {
+            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
+            Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetEnvelopeSelector();
+            Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> envelopeEventQuerySelector = this.GetEnvelopeEventQuerySelector();
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
+
+            T data = this.context.DOCUMENT_ENVELOPES
+                .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
+                .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .AsExpandable()
+                .Select(e => new
+                {
+                    Package = packageQuerySelector.Invoke(e.DOCUMENT_PACKAGE),
+                    Envelope = envelopeQuerySelector.Invoke(e),
+                    Events = (from ee in this.context.DOCUMENT_ENVELOPE_EVENTS
+                              join m in this.context.DOCUMENT_ENVELOPE_MESSAGES on ee.EnvelopeMessageType equals m.EnvelopeMessageType into mGroup
+                              from m in mGroup.DefaultIfEmpty()
+                              where ee.DOCUMENTENVELOPEID == e.DOCUMENTENVELOPEID
+                              select new { ee, m })
+                             .AsQueryable()
+                             .Select(ee => envelopeEventQuerySelector.Invoke(ee.ee, ee.m)),
+                    Recipients = e.DOCUMENT_ENVELOPE_RECIPIENTS.AsQueryable()
+                        .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS,
+                            er => er.DOCUMENTENVELOPERECIPIENTID,
+                            erl => erl.DOCUMENTENVELOPERECIPIENTID,
+                            envelopeRecipientSelector),
+                    // Need to find a better pattern here. Don't want to expose all the linked objects as that breaks the separation of concerns,
+                    // but this is business logic in repo layer.
+                    Code = (from er in e.DOCUMENT_ENVELOPE_RECIPIENTS
+                            join erl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS on er.DOCUMENTENVELOPERECIPIENTID equals erl.DOCUMENTENVELOPERECIPIENTID
+
+                            join cc in this.context.COMPANY_CONTACT on erl.ENTITYLINKID equals cc.ID into ccGroup
+                            from cc in ccGroup.DefaultIfEmpty()
+
+                            join eqh in this.context.EMS_EQUITYHOLDERS on erl.ENTITYLINKID equals eqh.EQUITYHOLDERID into eqhGroup
+                            from eqh in eqhGroup.DefaultIfEmpty()
+
+                            join so in this.context.BS__EMS_OPTION_GRANTS on erl.ENTITYLINKID equals so.GRANTID into soGroup
+                            from so in soGroup.DefaultIfEmpty()
+
+                            join rsa in this.context.EMS_RS_AWARDS on erl.ENTITYLINKID equals rsa.RSAWARDID into rsaGroup
+                            from rsa in rsaGroup.DefaultIfEmpty()
+
+                            where er.RecipientType == RecipientType.Dynamic
+                            select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? cc.EquityHolder.EQUITYHOLDERCODE :
+                             erl.RecipientLinkType == RecipientLinkType.EquityHolder ? eqh.EQUITYHOLDERCODE :
+                             erl.RecipientLinkType == RecipientLinkType.StockOption ? so.GRANTNUMBER :
+                             erl.RecipientLinkType == RecipientLinkType.RsAward ? rsa.AWARDNUMBER :
+                             null
+                            ).FirstOrDefault(),
+                    Id = (int)e.DOCUMENTENVELOPEID
+                })
+                .Select(e => selector.Invoke(e.Package, e.Envelope, e.Events, e.Recipients, e.Code, e.Id))
+                .Single();
+
+            return data;
+        }
+
+        public List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        {
+            return this.context.DOCUMENT_ENVELOPES
+                .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
+                .Where(d => documentIds.Contains((int)d.SIGNEDDOCID))
+                .Select(this.GetPackageEnvelopeDocumentSelector())
+                .AsExpandable()
+                .Select(selector)
+                .ToList();
+        }
+
+        public List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        {
+            return this.context.DOCUMENT_ENVELOPES
+                .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
+                .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
+                .OrderBy(e => e.DOCUMENTINDEX)
+                .Select(this.GetPackageEnvelopeDocumentSelector())
+                .AsExpandable()
+                .Select(selector)
+                .ToList();
         }
 
         public Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate)
@@ -2203,7 +2359,6 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region private
-
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
             IDocumentPackageQueryContainer<T> queryContainer,
             decimal? id = null)
@@ -2221,21 +2376,7 @@ namespace EM.Entities.Repositories
             Expression<Func<DocumentPackageQuery, T>> signSelector = queryContainer.SignatureSelector;
 
             // General query to get shared properties
-            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> generalSelector = p => new DocumentPackageQuery()
-            {
-                CompanyId = p.COMPANYID,
-                Description = p.DESCRIPTION,
-                Id = p.DOCUMENTPACKAGEID,
-                LastModDateTime = p.LASTMODDATETIME,
-                LastModUserId = (int)p.LASTMODUSERID,
-                Name = p.NAME,
-                LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
-                TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
-                TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
-                TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
-                TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
-                TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
-            };
+            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> generalSelector = this.GetDocumentPackageQuerySelector();
 
             // Query to get distribution packages
             IQueryable<T> query = companyPackages
@@ -2243,10 +2384,10 @@ namespace EM.Entities.Repositories
                 .Select(p =>
                     p is DocumentPackageDistribution ? distSelector.Invoke(new DistributionPackageQuery()
                     {
-                        CompanyId = p.COMPANYID,
+                        CompanyId = (int)p.COMPANYID,
                         Description = p.DESCRIPTION,
                         EffectiveDate = (p as DocumentPackageDistribution).EFFECTIVEDATE,
-                        Id = p.DOCUMENTPACKAGEID,
+                        Id = (int)p.DOCUMENTPACKAGEID,
                         LastModDateTime = p.LASTMODDATETIME,
                         LastModUserId = (int)p.LASTMODUSERID,
                         Name = p.NAME,
@@ -2258,7 +2399,7 @@ namespace EM.Entities.Repositories
                         TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
                         PublicToParticipantPortal = (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
                     }) :
-                        p is DocumentPackageExerciseAcceptance ? exerSelector.Invoke(generalSelector.Invoke(p)) :
+                        p is DocumentPackageExerciseAgreement ? exerSelector.Invoke(generalSelector.Invoke(p)) :
                         p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p)) :
                         p is DocumentPackageSecurityCertificate ? secSelector.Invoke(generalSelector.Invoke(p)) :
                         p is DocumentPackageSeedCapitalAcceptance ? seedSelector.Invoke(generalSelector.Invoke(p)) :
@@ -2266,6 +2407,25 @@ namespace EM.Entities.Repositories
                     );
 
             return query;
+        }
+
+        private Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> GetDocumentPackageQuerySelector()
+        {
+            return p => new DocumentPackageQuery()
+            {
+                CompanyId = (int)p.COMPANYID,
+                Description = p.DESCRIPTION,
+                Id = (int)p.DOCUMENTPACKAGEID,
+                LastModDateTime = p.LASTMODDATETIME,
+                LastModUserId = (int)p.LASTMODUSERID,
+                Name = p.NAME,
+                LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
+            };
         }
 
         private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)
@@ -2359,39 +2519,117 @@ namespace EM.Entities.Repositories
                     .Max(ed3 => ed3.ASOFDATE));
         }
 
-        private Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery>> GetEnvelopeRecipientLinkSelector()
+        private IQueryable<EnvelopeRecipientDataContainer> GetEnvelopeRecipientDataContainers()
         {
-            return erl => erl == null ? null : new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+            return this.context.DOCUMENT_ENVELOPE_RECIPIENTS
+                .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS,
+                    er => er.DOCUMENTENVELOPERECIPIENTID,
+                    erl => erl.DOCUMENTENVELOPERECIPIENTID,
+                    (er, erl) => new { er, erl })
+                .LeftJoin(this.context.COMPANY_CONTACT,
+                    e => e.erl.ENTITYLINKID,
+                    cc => cc.ID,
+                    (e, cc) => new { e.er, e.erl, cc })
+                .LeftJoin(this.context.BS__EMS_OPTION_GRANTS,
+                    e => e.erl.ENTITYLINKID,
+                    g => g.GRANTID,
+                    (e, g) => new { e.er, e.erl, e.cc, so = g })
+                .LeftJoin(this.context.EMS_RS_AWARDS,
+                    e => e.erl.ENTITYLINKID,
+                    g => g.RSAWARDID,
+                    (e, g) => new { e.er, e.erl, e.cc, e.so, rs = g })
+                .LeftJoin(this.context.BS__EMS_SECURITY_ISSUES,
+                    e => e.erl.ENTITYLINKID,
+                    s => s.SECURITYISSUEID,
+                    (e, s) => new { e.er, e.erl, e.cc, e.so, e.rs, sec = s })
+                .LeftJoin(this.context.EMS_SEEDCAPITAL_SEC_ISSUE,
+                    e => e.erl.ENTITYLINKID,
+                    sc => sc.ID,
+                    (e, sc) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, sc })
+                .LeftJoin(this.context.EMS_EQUITYHOLDERS,
+                    e => e.erl.ENTITYLINKID,
+                    eqh => eqh.EQUITYHOLDERID,
+                    (e, eqh) => new EnvelopeRecipientDataContainer()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = e.er,
+                        DOCUMENT_ENVELOPE_RCPT_LINK = e.erl,
+                        COMPANY_CONTACT = e.cc,
+                        BS__EMS_OPTION_GRANT = e.so,
+                        EMS_RS_AWARD = e.rs,
+                        BS__EMS_SECURITY_ISSUE = e.sec,
+                        EMS_SEEDCAPITAL_SECURITY_ISSUE = e.sc,
+                        EMS_EQUITYHOLDER = eqh
+                    });
+        }
+
+        private Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> GetPackageEnvelopeDocumentSelector()
+        {
+            return d => new PackageEnvelopeDocumentQuery()
+            {
+                SignedDoc = new DocumentQuery()
+                {
+                    Id = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCID,
+                    Name = d.EMS_PARTICIPANT_DOCUMENT_Signed.FILENAME,
+                    Category = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                    Prefix = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
+                    Code = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER,
+                    ContentType = d.EMS_PARTICIPANT_DOCUMENT_Signed.CONTENTTYPE,
+                    Data = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT
+                }
+            };
+        }
+
+        private Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> GetEnvelopeRecipientLinkSelector()
+        {
+            return erl => erl == null ? null : new PackageEnvelopeRecipientLinkQuery()
             {
                 LinkType = erl.RecipientLinkType
             };
         }
 
-        private Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery>> GetEnvelopeRecipientSelector()
+        private Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> GetEnvelopeEventQuerySelector()
         {
-            return er => er == null ? null : new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+            return (e, m) => new PackageEnvelopeEventQuery()
+            {
+                EnvelopeEventType = e.EnvelopeEventType,
+                TimeStamp = e.TIMESTAMP,
+                Message = m.MESSAGE,
+                PerformedBy = e.PERFORMEDBY
+            };
+        }
+
+        private Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> GetEnvelopeRecipientSelector()
+        {
+            return (er, erl) => er == null ? null : new PackageEnvelopeRecipientQuery()
             {
                 AuthType = er.RecipientAuth,
                 RecipientIndex = (int)er.RECIPIENTINDEX,
                 RecipientRole = er.RecipientRole,
                 RecipientType = er.RecipientType,
                 SignOrder = (int)er.SIGNORDER,
+                EntityId = (int)erl.ENTITYLINKID,
+                RecipientLinkType = erl.RecipientLinkType,
+                FirstName = er.FIRSTNAME,
+                LastName = er.LASTNAME,
+                Email = er.EMAIL,
+                Status = er.RecipientStatus,
             };
         }
 
-        private Expression<Func<DOCUMENT_ENVELOPE, LinkedPackageRecipientQuery.PackageEnvelopeQuery>> GetEnvelopeSelector()
+        private Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> GetEnvelopeSelector()
         {
-            return e => e == null ? null : new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+            return e => e == null ? null : new PackageEnvelopeQuery()
             {
                 EnvelopeStatus = e.EnvelopeStatus,
                 EnvelopeStatusLastModDateTime = e.DOCUMENT_ENVELOPE_EVENTS.Max(ee => ee.TIMESTAMP),
                 SequenceNumber = (int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER,
+                Id = (int)e.DOCUMENTENVELOPEID
             };
         }
 
-        private Expression<Func<DOCUMENT_PKG_RCPT_LINK, LinkedPackageRecipientQuery.PackageRecipientLinkQuery>> GetPackageRecipientLinkSelector(RecipientLinkType recipientLinkType)
+        private Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> GetPackageRecipientLinkSelector(RecipientLinkType recipientLinkType)
         {
-            return prl => prl == null ? null : new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+            return prl => prl == null ? null : new PackageRecipientLinkQuery()
             {
                 LinkType = recipientLinkType,
                 PackageRecipientLinkId = (int)prl.DOCUMENTPKGRCPTLINKID
@@ -2486,6 +2724,16 @@ namespace EM.Entities.Repositories
             };
         }
 
+        private Expression<Func<EnvelopeRecipientDataContainer, EMS_EQUITYHOLDER>> GetLinkEquityHolderSelector()
+        {
+            return e => e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.CompanyContact ? e.COMPANY_CONTACT.EquityHolder :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.EquityHolder ? e.EMS_EQUITYHOLDER :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.RsAward ? e.EMS_RS_AWARD.EMS_EQUITYHOLDER :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? e.EMS_SEEDCAPITAL_SECURITY_ISSUE.EMS_EQUITYHOLDER :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SecurityIssue ? e.BS__EMS_SECURITY_ISSUE.EMS_EQUITYHOLDER :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.StockOption ? e.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
+                        null;
+        }
         #endregion
 
         private class EquityHolderDataContainer
@@ -2498,6 +2746,18 @@ namespace EM.Entities.Repositories
             public EMS_EQUITYHOLDER_LOOKUP_CATEG ExperienceGroup { get; set; }
             public EMS_EQUITYHOLDER_LOOKUP_CATEG SubsidiaryCode { get; set; }
             public COMPANY_CONTACT COMPANY_CONTACT { get; set; }
+        }
+
+        private class EnvelopeRecipientDataContainer
+        {
+            public EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
+            public EMS_SEEDCAPITAL_SECURITY_ISSUE EMS_SEEDCAPITAL_SECURITY_ISSUE { get; set; }
+            public BS__EMS_SECURITY_ISSUE BS__EMS_SECURITY_ISSUE { get; set; }
+            public EMS_RS_AWARD EMS_RS_AWARD { get; set; }
+            public BS__EMS_OPTION_GRANT BS__EMS_OPTION_GRANT { get; set; }
+            public COMPANY_CONTACT COMPANY_CONTACT { get; set; }
+            public DOCUMENT_ENVELOPE_RCPT_LINK DOCUMENT_ENVELOPE_RCPT_LINK { get; set; }
+            public DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }
         }
     }
 }

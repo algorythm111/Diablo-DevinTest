@@ -44,5 +44,13 @@
         RecepientDynamicTypeLookup: {
             [key: string]: IEnumDetail<RecipientDynamicType>
         }
+
+        RecipientLinkType: {
+            [key: string]: IEnumDetail<RecipientLinkType>
+        }
+
+        RecipientLinkTypeNumericValue: {
+            [key: string]: number;
+        }
     }
 }
