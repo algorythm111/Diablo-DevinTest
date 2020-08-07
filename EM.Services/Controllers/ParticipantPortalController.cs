@@ -398,10 +398,6 @@ namespace EM.Services.Controllers
             });
             return response;
         }
-        #endregion
-    }
-}
-
         /// <summary>
         /// Update Preclearance Request status
         /// </summary>
@@ -422,3 +418,4 @@ namespace EM.Services.Controllers
         #endregion
     }
 }
+
