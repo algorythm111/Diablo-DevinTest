@@ -43,11 +43,6 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                if (!PreclearanceFeatureEnabledForParticipant(companyId))
-                {
-                    Log.Warn($"{nameof(GetPreclearanceSharesForSale)} PC feature disabled for eqid {equityHolderId}");
-                    return new GetPreclearanceSharesForSaleResult();
-                }
 
                 var activeStatus = LotStatus.Active;
                 var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(activeStatus);
@@ -68,35 +63,6 @@ namespace EM.Entities.Repositories
                 };
             }
         }
-
-        public bool PreclearanceFeatureEnabledForParticipant(decimal companyId)
-        {
-            bool enabled = context.EMS_COMPANY_EXTENDED
-                .AsNoTracking()
-                .Where(ce => ce.COMPANYID == companyId && ce.PPT_PRT_SHOWLONGSHARES.ToUpper() == "Y")
-                .Join(
-                    context.EMS_FEATURE_PARTNER_ISSUERS.AsNoTracking().Where(fpi => fpi.ENABLED.ToUpper() == "Y"),
-                    ce => ce.COMPANYID,
-                    fpi => fpi.COMPANYID,
-                    (ce, fpi) => fpi
-                )
-                .Join(
-                    context.EMS_FEATURE_PARTNERS.AsNoTracking().Where(fp => fp.ENABLED.ToUpper() == "Y"),
-                    fpi => new { fpi.FEATUREID, fpi.PARTNERID },
-                    fp => new { fp.FEATUREID, fp.PARTNERID },
-                    (fpi, fp) => fp.FEATUREID
-                )
-                .Join(
-                    context.EMS_FEATURES.AsNoTracking().Where(f => f.FEATURECODE.ToUpper() == FeatureCode.EnablePreClearance.ToString().ToUpper()),
-                    fp => fp,
-                    f => f.FEATUREID,
-                    (fp, f) => true
-                )
-                .FirstOrDefault();
-
-            return enabled;
-        }
-
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>

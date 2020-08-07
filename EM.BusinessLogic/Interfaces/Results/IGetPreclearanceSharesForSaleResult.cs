@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Interfaces.Results
 {
     public interface IGetPreclearanceSharesForSaleResult
     {
-        public IEnumerable<PreclearanceLot> Shares { get; set; }
-        public string ErrorMessage { get; set; }
+        IEnumerable<PreclearanceLot> Shares { get; set; }
+        string ErrorMessage { get; set; }
     }
 }
