@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Lookup;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -78,5 +79,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
         List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
         List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, int envelopeId, List<int> documentIds);
+        List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
+        List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes);
     }
 }

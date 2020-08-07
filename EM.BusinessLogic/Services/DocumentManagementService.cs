@@ -188,6 +188,55 @@ namespace EM.BusinessLogic.Services
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
+
+        public List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes)
+        {
+            List<LookupRecipientLinkQuery> usedLinksList = new List<LookupRecipientLinkQuery>();
+            List<string> notAllowedLinks = new List<string>();
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.GrantAcceptance)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
+            } else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId, packageId);
+            }
+
+            foreach (var link in usedLinksList)
+            {
+                foreach (var newLink in grantPackageCodes)
+                {
+                    if (link.Value == newLink.Value)
+                    {
+                        notAllowedLinks.Add(link.Value);
+                    }
+                }
+            }
+
+            return notAllowedLinks;
+        }
+
+        public List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> planCodes)
+        {
+            List<PackageLinkRecipientQuery<PlanQuery>> usedLinksList = new List<PackageLinkRecipientQuery<PlanQuery>>();
+            List<string> notAllowedLinks = new List<string>();
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedPlanDetailsForExerciseAgreementPkg(companyId, packageId);
+            }
+
+            foreach (var link in usedLinksList)
+            {
+                foreach (var newLink in planCodes)
+                {
+                    if (link.LinkedItemQuery.PlanName == newLink.PlanName)
+                    {
+                        notAllowedLinks.Add(link.LinkedItemQuery.PlanName);
+                    }
+                }
+            }
+
+            return notAllowedLinks;
+        }
         #endregion
 
         #region recipient
