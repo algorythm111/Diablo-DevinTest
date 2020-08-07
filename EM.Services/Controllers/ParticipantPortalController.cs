@@ -42,9 +42,8 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetLongShares()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-
-            var equityHolderlongshares = _longSharesRepository.GetLongSharesForEquityHolder(companyId,
-                SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
+            var equityHolderlongshares = _longSharesRepository.GetLongSharesForEquityHolder(
+                companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
             var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares.LongShareLots);
             HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse {
