@@ -24,6 +24,7 @@
                 linkedGrants: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedGrantSummaryDto>, listViewProps>;
                 linkedPlans: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedPlanSummaryDto>, listViewProps>;
                 linkedGrantPackageCodes: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>, listViewProps>;
+                linkedDistributionGroups: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedDistributionGroupSummaryDto>, listViewProps>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -32,6 +33,7 @@
                 callingLinkedGrantDataPagerCallback: () => void;
                 callingLinkedPlansDataPagerCallback: () => void;
                 callingLinkedGrantPackageCodesDataPagerCallback: () => void;
+                callingLinkedDistributionGroupDataPagerCallback: () => void;
             };
 
             constructor(
@@ -63,7 +65,9 @@
                     linkedPlans: null,
                     callingLinkedPlansDataPagerCallback: null,
                     linkedGrantPackageCodes: null,
-                    callingLinkedGrantPackageCodesDataPagerCallback: null
+                    callingLinkedGrantPackageCodesDataPagerCallback: null,
+                    linkedDistributionGroups: null,
+                    callingLinkedDistributionGroupDataPagerCallback: null,
                 };
 
                 var preResolved = $q.defer<void>();
@@ -105,7 +109,15 @@
                                     }
                                 }) : preResolved.promise;
 
-                        $q.all([summaryPromise, eqhPromise, grantPromise, plansPromise, gpcPromise])
+                        let distGroupPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups ?
+                            this.documentEnvelopeService.getLinkedDistributionGroupSummaries(existingPackage.id, 1, 1, null, null)
+                                .then(r => {
+                                    if (r.data.length > 0) {
+                                        this.addDistributionGroupListViewModel();
+                                    }
+                                }) : preResolved.promise;
+
+                        $q.all([summaryPromise, eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise])
                             .finally(() => this.vm.loading = false);
                     });
             }
@@ -200,7 +212,7 @@
                         department: undefined,
                         displayName: undefined,
                         envelopeCode: undefined,
-                        equityHolderCode: [e.equityHolderCode],
+                        equityHolderCode: undefined,
                         equityHolderStatus: undefined,
                         experienceGroup: undefined,
                         hireDate: undefined,
@@ -209,7 +221,8 @@
                         status: undefined,
                         statusDate: undefined,
                         subsidiary: undefined,
-                        terminationDate: undefined
+                        terminationDate: undefined,
+                        entityId: [e.entityId],
                     }, null))
                 }
             }
@@ -256,7 +269,8 @@
                     statusDate: filters['statusDate'],
                     subsidiary: filters['subsidiary'],
                     terminationDate: filters['terminationDate'],
-                    envelopeCode: filters['envelopeCode']
+                    envelopeCode: filters['envelopeCode'],
+                    entityId: undefined
                 };
             }
 
@@ -399,13 +413,14 @@
                         envelopeCode: undefined,
                         equityHolderCode: undefined,
                         grantDate: undefined,
-                        grantNumber: [e.grantNumber],
+                        grantNumber: undefined,
                         grantPackageCode: undefined,
                         grantStatus: undefined,
                         grantType: [e.grantType],
                         planName: undefined,
                         status: undefined,
-                        statusDate: undefined
+                        statusDate: undefined,
+                        entityId: [e.entityId]
                     }, null))
                 }
             }
@@ -444,7 +459,8 @@
                     grantType: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantType')],
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('envelopeCode')],
-                    grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode')]
+                    grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode')],
+                    entityId: undefined
                 };
             }
 
@@ -573,14 +589,15 @@
                         envelopeCode: undefined,
                         equityHolderCode: undefined,
                         grantDate: undefined,
-                        grantNumber: [e.grantNumber],
+                        grantNumber: undefined,
                         grantPackageCode: undefined,
                         grantStatus: undefined,
                         grantType: [e.grantType],
                         planName: undefined,
                         status: undefined,
                         statusDate: undefined,
-                        sequenceNumber: undefined
+                        sequenceNumber: undefined,
+                        entityId: [e.entityId],
                     }, null))
                 }
             }
@@ -620,7 +637,8 @@
                     planName: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('planName')],
                     sequenceNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('sequenceNumber')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('envelopeCode')],
-                    grantPackageCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantPackageCode')]
+                    grantPackageCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantPackageCode')],
+                    entityId: undefined
                 };
             }
 
@@ -669,7 +687,7 @@
                 this.vm.callingLinkedPlansDataPagerCallback = fn;
             }
 
-            // Grants
+            // Grant Package Codes
             private addGrantPackageCodesListViewModel() {
                 let gpcPromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
 
@@ -753,13 +771,14 @@
                         envelopeCode: undefined,
                         equityHolderCode: undefined,
                         grantDate: undefined,
-                        grantNumber: [e.grantNumber],
+                        grantNumber: undefined,
                         grantPackageCode: undefined,
                         grantStatus: undefined,
                         grantType: [e.grantType],
                         planName: undefined,
                         status: undefined,
-                        statusDate: undefined
+                        statusDate: undefined,
+                        entityId: [e.entityId],
                     }, null))
                 }
             }
@@ -798,7 +817,8 @@
                     grantType: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantType')],
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('envelopeCode')],
-                    grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')]
+                    grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')],
+                    entityId: undefined
                 };
             }
 
@@ -845,6 +865,142 @@
 
             private callingLinkedGrantPackageCodesDataPager(fn: () => void) {
                 this.vm.callingLinkedGrantPackageCodesDataPagerCallback = fn;
+            }
+
+            // Distribution Groups
+            private addDistributionGroupListViewModel() {
+                this.vm.jobTitles = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle);
+
+                this.vm.linkedDistributionGroups = {
+                    actionlist: [
+                        {
+                            action: this.releaseSelectedDistributionGroups.bind(this),
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            displayName: "RELEASE SELECTED"
+                        }
+                    ],
+                    selectedrows: [],
+                    columndefs: [
+                        { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
+                        { displayName: "NAME", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('displayName').name, visible: true },
+                        { displayName: "COMPANY", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('companyName').name, visible: true },
+                        { displayName: "TITLE", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('title').name, visible: true, type: 'string', filter: { type: 'select' } },
+                        {
+                            displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusEnumDetail').chain('description').name,
+                            visible: true, filter: { type: "select" }
+                        },
+                        {
+                            displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusDate').name,
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
+                    ],
+                    serverfilterpromise: this.$q.all([this.vm.jobTitles])
+                        .then(r => {
+                            return [
+                                {
+                                    id: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusEnumDetail').chain('description').name,
+                                    value: _.values(this.envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                                },
+                                {
+                                    id: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('title').name,
+                                    value: r[0].data.lookupValues.map(lv => lv.value)
+                                },
+                            ]
+                        }),
+                    spinnerstatus: { active: false },
+                    datapager: this.distributionGroupsDatapager.bind(this),
+                    name: "Signature Documents",
+                    callingDataPager: this.callingLinkedDistributionGroupsDataPager.bind(this),
+                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
+                        displayName: undefined,
+                        envelopeCode: undefined,
+                        equityHolderCode: undefined,
+                        status: undefined,
+                        statusDate: undefined,
+                        companyName: undefined,
+                        title: undefined,
+                        entityId: [e.entityId]
+                    }, null))
+                }
+            }
+
+            private distributionGroupsDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedDistributionGroupSummaryDto[]> {
+                this.vm.linkedDistributionGroups.spinnerstatus.active = true;
+                let promise = this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, pageSize, pageNum,
+                    this.getLinkedDistributionGroupsFilter(filters),
+                    this.getLinkedDistributionGroupsSort(sort));
+                promise.then(r => r.data.forEach(d => {
+                    d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                }));
+                promise.finally(() => {
+                    this.vm.linkedDistributionGroups.spinnerstatus.active = false;
+                });
+
+                return promise;
+            }
+
+            private getLinkedDistributionGroupsFilter(filters: any): documentEnvelopes.ILinkedDistributionGroupSummaryFilter {
+                if (filters === undefined || filters == null) {
+                    return null;
+                }
+                return {
+                    displayName: filters[nameof<documentEnvelopes.ILinkedDistributionGroupSummaryDto>('displayName')],
+                    status: _.values(this.envelopeEnumProvider.envelopeStatus).filter(s => {
+                        let f = filters[nameOfChain<documentEnvelopes.ILinkedDistributionGroupSummaryDto>().prop('statusEnumDetail').chain('description').name];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    statusDate: filters[nameof<documentEnvelopes.ILinkedDistributionGroupSummaryDto>('statusDate')],
+                    envelopeCode: filters[nameof<documentEnvelopes.ILinkedDistributionGroupSummaryDto>('envelopeCode')],
+                    companyName: filters[nameof<documentEnvelopes.ILinkedDistributionGroupSummaryDto>('companyName')],
+                    entityId: undefined,
+                    equityHolderCode: undefined,
+                    title: filters[nameof<documentEnvelopes.ILinkedDistributionGroupSummaryDto>('title')],
+                };
+            }
+
+            private getLinkedDistributionGroupsSort(sort: uic.types.ISort): uic.types.ISort {
+                if (sort === undefined || sort === null) {
+                    return null;
+                }
+
+                if (sort.sortColumn === nameOfChain<documentEnvelopes.ILinkedDistributionGroupSummaryDto>().prop('statusEnumDetail').chain('description').name) {
+                    return {
+                        sortColumn: nameOfChain<documentEnvelopes.ILinkedDistributionGroupSummaryDto>().prop('status').name,
+                        sortDescending: sort.sortDescending
+                    };
+                }
+
+                return {
+                    sortDescending: sort.sortDescending,
+                    sortColumn: sort.sortColumn
+                }
+            }
+
+            private releaseSelectedDistributionGroups() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedDistributionGroups.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+
+                this.vm.linkedDistributionGroups.spinnerstatus.active = true;
+                this.documentEnvelopeService.releaseDistributionGroupEnvelopes(this.vm.package.id, this.vm.linkedDistributionGroups.selectedrows)
+                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedDistributionGroupDataPagerCallback))
+                    .catch(() => {
+                        this.vm.linkedDistributionGroups.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
+            }
+
+            private callingLinkedDistributionGroupsDataPager(fn: () => void) {
+                this.vm.callingLinkedDistributionGroupDataPagerCallback = fn;
             }
 
             // Common
