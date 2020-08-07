@@ -17,6 +17,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -24,20 +25,31 @@ namespace EM.Entities.Repositories
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
+        private readonly IOracleContext _dbContext;
+        private readonly IFeatureRepository _featureRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly BlackoutPeriodElectionTranslator _blackoutElectionTranslator;
         private readonly AwardEnumTranslator _awardEnumTranslator;
+        private readonly PreclearanceEnumTranslator _preclearanceEnumTranslator;
+
+        public const string PRECLEARANCE_FEATURE_DISABLED = "PreclearanceFeatureDisabled";
+        public const string PRECLEARANCE_INVALID_REQUEST = "PreclearanceInvalidRequest";
 
         public PreclearanceRepository(
             IOracleContext dbContext,
+            IFeatureRepository featureRepository,
             LongSharesEnumTranslator longSharesEnumTranslator,
             BlackoutPeriodElectionTranslator blackoutElectionTranslator,
-            AwardEnumTranslator awardEnumTranslator
+            AwardEnumTranslator awardEnumTranslator,
+            PreclearanceEnumTranslator preclearanceEnumTranslator
         ) : base(dbContext)
         {
+            _dbContext = dbContext;
+            _featureRepository = featureRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _blackoutElectionTranslator = blackoutElectionTranslator;
             _awardEnumTranslator = awardEnumTranslator;
+            _preclearanceEnumTranslator = preclearanceEnumTranslator;
         }
 
         public IGetPreclearanceSharesForSaleResult GetPreclearanceSharesForSale(int companyId, int roleId, int equityHolderId)
@@ -85,6 +97,12 @@ namespace EM.Entities.Repositories
                     ErrorMessage = ex.Message
                 };
             }
+        }
+
+
+        public bool PreclearanceFeatureEnabledForParticipant(decimal companyId)
+        {
+            return _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, (int)companyId).Enabled;
         }
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
@@ -335,6 +353,43 @@ namespace EM.Entities.Repositories
                 grantsToExercise.Add(grantToExercise);
             }
             return grantsToExercise;
+        }
+
+        public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
+        {
+            if (model == null)
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return errorResult;
+            }
+
+            // check for feature flag
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return errorResult;
+            }
+            
+            var result = new SaveResult();
+
+            var entity = await _dbContext.PRECLEARANCE_REQUESTS.FindAsync(model.PreclearanceRequestId);
+            if (entity == null)
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance not found for EquityholderId {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return errorResult;
+            }
+
+            entity.STATUS = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(model.Status);
+
+            result.RecordsChanged += await _dbContext.SaveChangesAsync();
+
+            return result;
         }
 
         private class LotWithMeta

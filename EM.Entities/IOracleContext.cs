@@ -36,6 +36,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using EM.Entities.CompanyContacts;
 using System.Collections.Generic;
+using EM.Entities.Preclearance;
 
 namespace EM.Entities
 {
@@ -498,6 +499,11 @@ namespace EM.Entities
         DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
 
         // brought over from IdentityDbContext
+
+        // Preclearance
+        DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
+
+
         int SaveChanges();
         Task<int> SaveChangesAsync();
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);

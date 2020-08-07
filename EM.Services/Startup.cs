@@ -312,6 +312,7 @@ namespace EM.Services
             collection.AddScoped<FeatureFilterKeyEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();
             collection.AddScoped<LookUpCategoryTranslator>();
+            collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IFIXService, FIXService>();
             collection.AddScoped<IOrderRepository, OrderRepository>();
             collection.AddScoped<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>();
