@@ -96,6 +96,19 @@
                     .$promise;
             }
 
+            getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedDistributionGroups", {
+                        id: id,
+                        pageSize: pageSize,
+                        page: page,
+                        filters: filter,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseequityholders")
                     .set(equityHolders)
@@ -117,6 +130,12 @@
             releaseGrantPackageCodeEnvelopes(packageId: number, linkedAwards: ILinkedGrantPackageCodeSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releasegrantPackageCodes")
                     .set(linkedAwards)
+                    .$promise;
+            }
+
+            releaseDistributionGroupEnvelopes(packageId: number, linkedDistributionGroupSummaries: ILinkedDistributionGroupSummaryDto[]): angular.IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseDistributionGroups")
+                    .set(linkedDistributionGroupSummaries)
                     .$promise;
             }
 
