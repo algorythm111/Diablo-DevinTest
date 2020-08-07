@@ -305,6 +305,7 @@ namespace EM.Services
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
             collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
             collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
+            collection.AddScoped<IPreclearanceRepository, PreclearanceRepository>();
             collection.AddSingleton<AwardEnumTranslator>();
             collection.AddSingleton<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ESPPEnumTranslator>();
@@ -319,6 +320,7 @@ namespace EM.Services
             collection.AddScoped<FeatureFilterKeyEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();
             collection.AddScoped<LookUpCategoryTranslator>();
+            collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IFIXService, FIXService>();
             collection.AddScoped<IOrderRepository, OrderRepository>();
             collection.AddScoped<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>();

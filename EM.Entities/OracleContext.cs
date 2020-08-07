@@ -72,6 +72,8 @@ using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
+using EM.Entities.Preclearance;
+using EM.Entities.Preclearance.Configurations;
 
 namespace EM.Entities
 {
@@ -710,6 +712,9 @@ namespace EM.Entities
         public DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
 
+        // Preclearance
+        public DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1281,6 +1286,7 @@ namespace EM.Entities
             //long shares
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_LOT_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_TRANSACTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_EVENT_LOG_Configuration());
 
             //schema properties
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME_Configuration());
@@ -1335,6 +1341,9 @@ namespace EM.Entities
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
+
+            // Preclearance
+            modelBuilder.Configurations.Add(new PRECLEARANCE_REQUEST_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)

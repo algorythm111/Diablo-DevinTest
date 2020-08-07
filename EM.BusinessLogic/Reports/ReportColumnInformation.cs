@@ -41,5 +41,6 @@ namespace EM.BusinessLogic.Reports
         public string CreateSubTotalOnChange { get; set; }
         public int DecimalPrecision { get; set; }
         public bool IsSelected { get; set; }
+        public decimal? FeatureId { get; set; }
     }
 }
