@@ -1558,7 +1558,7 @@ namespace EM.BusinessLogic.Services
                 {
                     Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
 
-                    //Select information for award
+                    //Select information for company contact
                     ReleaseCompanyContactRecipientQuery link = _documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId, l => new ReleaseCompanyContactRecipientQuery()
                     {
                         AuthType = l.PackageRecipient != null ? l.PackageRecipient.AuthType : l.PackageEnvelopeRecipient.AuthType,
@@ -3135,21 +3135,26 @@ namespace EM.BusinessLogic.Services
 
             Expression<Func<RecipientAuth, string, string, bool>> generalAuth = this.GetRecipientAuth();
             Expression<Func<RecipientAuth, EquityHolderQuery, bool>> eqhValidator = (a, e) => a == RecipientAuth.Portal && generalAuth.Invoke(RecipientAuth.Portal, e.Email, e.HomeCellPhone);
-            Expression<Func<RecipientAuth, CompanyContactQuery, bool>> ccValidator = (a, c) => generalAuth.Invoke(RecipientAuth.Portal,
+            Expression<Func<RecipientAuth, CompanyContactQuery, bool>> ccValidator = (a, c) => generalAuth.Invoke(a,
                 c.EquityHolderQuery == null ? c.CompanyContactInfoQuery.EmailAddress : c.EquityHolderQuery.Email,
                 c.EquityHolderQuery == null ? c.CompanyContactInfoQuery.CellPhone : c.EquityHolderQuery.HomeCellPhone);
 
-            return (a, e, c) =>
-                package.LinkType == RecipientDynamicType.LinkedCompanyContacts ? ccValidator.Invoke(a, c) :
-                package.LinkType == RecipientDynamicType.LinkedDistributionGroups ? ccValidator.Invoke(a, c) :
-                package.LinkType == RecipientDynamicType.LinkedEquityHolders ? eqhValidator.Invoke(a, e) :
-                package.LinkType == RecipientDynamicType.LinkedGrantPackageCodes ? eqhValidator.Invoke(a, e) :
-                package.LinkType == RecipientDynamicType.LinkedGrants ? eqhValidator.Invoke(a, e) :
-                package.LinkType == RecipientDynamicType.LinkedPlans ? eqhValidator.Invoke(a, e) :
-                package.LinkType == RecipientDynamicType.LinkedSecurities ? eqhValidator.Invoke(a, e) :
-                package.LinkType == RecipientDynamicType.LinkedSecurityIssues ? eqhValidator.Invoke(a, e) :
-                package.LinkType == RecipientDynamicType.LinkedSeedCapitalIssues ? eqhValidator.Invoke(a, e) :
-                false;
+            switch (package.LinkType)
+            {
+                case RecipientDynamicType.LinkedCompanyContacts:
+                case RecipientDynamicType.LinkedDistributionGroups:
+                    return (a, e, c) => ccValidator.Invoke(a, c);
+                case RecipientDynamicType.LinkedEquityHolders:
+                case RecipientDynamicType.LinkedGrantPackageCodes:
+                case RecipientDynamicType.LinkedGrants:
+                case RecipientDynamicType.LinkedPlans:
+                case RecipientDynamicType.LinkedSecurities:
+                case RecipientDynamicType.LinkedSecurityIssues:
+                case RecipientDynamicType.LinkedSeedCapitalIssues:
+                    return (a, e, c) => eqhValidator.Invoke(a, e);
+                default:
+                    throw new NotImplementedException();
+            }
         }
 
         private Expression<Func<EquityHolderRecipientQuery, bool>> GetEquityHolderQueryValidator()
