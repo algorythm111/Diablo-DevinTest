@@ -6,6 +6,7 @@ using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Preclearance;
 using EM.BusinessLogic.Securities.Enums;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.LongShares;
 using EM.Entities.Results;
@@ -63,10 +64,33 @@ namespace EM.Entities.Repositories
                 };
             }
         }
+
+        public IGetPreclearanceStockOptionsForSaleResult GetPreclearanceStockOptionsForSale(int companyId, int equityHolderId)
+        {
+            try
+            {
+
+                var grants = GetGrants(DateTime.Now.Date, companyId, equityHolderId);
+
+                return new GetPreclearanceStockOptionsForSaleResult()
+                {
+                    StockOptions = grants
+                };
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get precleareance stock options list for sale.", ex);
+                return new GetPreclearanceStockOptionsForSaleResult()
+                {
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
-        public virtual List<PreclearanceLot> GetPreclearanceSharesRaw(int companyId, int roleId, int? equityHolderId,
+        private List<PreclearanceLot> GetPreclearanceSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts)
         {
             string blackoutLsTrxType = _blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares);
@@ -188,7 +212,7 @@ namespace EM.Entities.Repositories
             return lotWithMeta;
         }
 
-        public string GetLotSourceId(string source, decimal? pp, string op, string grantNum, string awardNum)
+        private string GetLotSourceId(string source, decimal? pp, string op, string grantNum, string awardNum)
         {
             switch (source)
             {
@@ -205,6 +229,112 @@ namespace EM.Entities.Repositories
                 default:
                     return null;
             }
+        }
+
+        private IEnumerable<PreclearanceGrant> GetGrants(DateTime exerciseDate, int companyId, int equityHolderId)
+        {
+            var compQry = context.EMS_COMPANY_EXTENDED
+                .Select(ce => new { ce.COMPANYID });
+            var grantsQry = context.BS__EMS_OPTION_GRANTS
+                .Join(
+                    compQry,
+                    g => g.COMPANYID,
+                    ce => ce.COMPANYID,
+                    (g, ce) => g)
+                .Join(
+                    context.BS__EMS_STOCK_OPTION_PLANS,
+                    g => g.STOCKOPTIONPLANID,
+                    p => p.STOCKOPTIONPLANID,
+                    (grant, plan) => new
+                    {
+                        grant,
+                        ExerciseableShares = OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(
+                            grant.GRANTID,
+                            exerciseDate),
+                        GrantPriceSplitFactor = OracleFunctions.F_EMS_GET_SPLIT_FACTOR(
+                            plan.SECURITYID,
+                            grant.GRANTDATE,
+                        exerciseDate),
+                        IsoExerciseTaxedAsNqsoFlag = grant.ISOEXERCISETAXEDASNQSOFLAG.ToLower() == "y",
+                        RequireExerciseApproval = grant.REQUIREEXERCISEAPPROVAL.ToLower() == "y",
+                        AllowEarlyExercise = grant.ALLOWEARLYEXERCISE == "y" && grant.OPTIONTYPECODE.ToLower() != "pnq",
+                        BlockedFromExercise = grant.GRANTACTIONSETUPCODE == 4 && grant.GRANTACTIONSTATUSCODE != 2,
+                        LastKnownGoodPrice = OracleFunctions.F_WRAP_GET_MARKET_PRICE(exerciseDate, grant.STOCKOPTIONPLANID ?? 0, "LASTKNOWNGOOD", 0)
+                    })
+                .Where(g =>
+                    g.grant.STATUS.ToLower() == "a" &&
+                    g.grant.EQUITYHOLDERID == equityHolderId &&
+                    g.grant.COMPANYID == companyId);
+
+            var awardsQry = this.context.V_EMS_ALL_AWARDS
+                .Where(aw => aw.EQUITYHOLDERID == equityHolderId && aw.AWARDTYPE.ToLower() == "o")
+                .LeftJoin(
+                    context.V_EMS_ALL_AWARDS_CALCS.Where(calc => calc.EQUITYHOLDERID == equityHolderId),
+                    aw => new { aw.GRANTID, aw.COMPANYID },
+                    calc => new { calc.GRANTID, calc.COMPANYID },
+                    (aw, calc) => new
+                    {
+                        EQUITYHOLDERID = aw.EQUITYHOLDERID.Value,
+                        aw.COMPANYID,
+                        aw.GRANTID,
+                        aw.AWARDTYPE,
+                        GRANTACCEPTED = aw.GRANTACCEPTED.ToLower() == "true",
+                        ACCEPTANCEREQUIRED = aw.ACCEPTANCEREQUIRED.ToLower() == "true",
+                        EXERCISED = calc != null ? calc.EXERCISED : null,
+                        VESTED = calc != null ? calc.VESTED : null,
+                        UNVESTED = calc != null ? calc.UNVESTED : null,
+                    }
+                );
+
+            var rawGrants = grantsQry
+                .Join(
+                    awardsQry,
+                    g => new { EQUITYHOLDERID = g.grant.EQUITYHOLDERID.Value, COMPANYID = g.grant.COMPANYID.Value, g.grant.GRANTID },
+                    aw => new { aw.EQUITYHOLDERID, aw.COMPANYID, aw.GRANTID },
+                    (grant, award) => new { award, grant })
+                .Select(x => new
+                {
+                    x.grant.grant.GRANTID,
+                    x.grant.grant.GRANTNUMBER,
+                    x.grant.grant.STOCKOPTIONPLANID,
+                    x.grant.grant.OPTIONTYPECODE,
+                    x.grant.grant.STATUS,
+                    x.grant.grant.GRANTDATE,
+                    x.grant.grant.GRANTPRICE,
+                    x.grant.grant.SHARESGRANTED,
+                    x.grant.AllowEarlyExercise,
+                    x.grant.IsoExerciseTaxedAsNqsoFlag,
+                    x.grant.RequireExerciseApproval,
+                    x.grant.BlockedFromExercise,
+                    x.grant.ExerciseableShares,
+                    x.grant.GrantPriceSplitFactor,
+                    x.award.AWARDTYPE,
+                    x.award.EXERCISED,
+                    x.award.VESTED,
+                    x.award.GRANTACCEPTED,
+                    x.award.ACCEPTANCEREQUIRED,
+                    x.award.UNVESTED,
+                    x.grant.LastKnownGoodPrice
+                })
+                .ToArray();
+
+            List<PreclearanceGrant> grantsToExercise = new List<PreclearanceGrant>(rawGrants.Length);
+            foreach (var grant in rawGrants)
+            {
+
+                var grantToExercise = new PreclearanceGrant
+                {
+                    GrantId = decimal.ToInt32(grant.GRANTID),
+                    GrantPrice = decimal.ToDouble(Math.Round(grant.GRANTPRICE.GetValueOrDefault() / grant.GrantPriceSplitFactor.GetValueOrDefault(), 6)),
+                    ExerciseableShares = decimal.ToInt32(grant.ExerciseableShares.GetValueOrDefault()),
+                    GrantDate = grant.GRANTDATE.GetValueOrDefault(),
+                    GrantNumber = grant.GRANTNUMBER,
+                    OptionCode = grant.OPTIONTYPECODE,
+                    SharesGranted = grant.SHARESGRANTED
+                };
+                grantsToExercise.Add(grantToExercise);
+            }
+            return grantsToExercise;
         }
 
         private class LotWithMeta
