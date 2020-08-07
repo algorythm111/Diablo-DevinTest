@@ -42,10 +42,9 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetLongShares()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            var equityHolderlongshares = _longSharesRepository.GetLongSharesForEquityHolder(
-                companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID, null,
-                // TODO put in action method [FromUri] argument?
-                new [] {"PROCEEDS"});
+
+            var equityHolderlongshares = _longSharesRepository.GetLongSharesForEquityHolder(companyId,
+                SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
             var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares.LongShareLots);
             HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse {
@@ -54,7 +53,7 @@ namespace EM.Services.Controllers
                 CurrentMarketPrice = equityHolderlongshares.ClosePrice.HasValue ?
                     decimal.ToDouble(equityHolderlongshares.ClosePrice.Value) :
                     (double?)null
-            });;
+            });
             return response;
         }
 
