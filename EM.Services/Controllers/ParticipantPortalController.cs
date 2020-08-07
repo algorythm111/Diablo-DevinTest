@@ -374,6 +374,31 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get Preclearance StockOptions for sale associated with an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearancestockoptionsforsale")]
+        [ResponseType(typeof(GetPreclearanceStockOptionsForSalePptResponse))]
+        public HttpResponseMessage GetPreclearanceStockOptionsForSale()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+
+            var result = featureEnabled
+                ? _preclearanceRepository.GetPreclearanceStockOptionsForSale(companyId, SessionVars.ProxyEquityHolderID)
+                : new GetPreclearanceStockOptionsForSaleResult() { ErrorMessage = "PreclearanceFeatureNotAvailable" };
+
+            HttpResponseMessage response = Request.CreateResponse(new GetPreclearanceStockOptionsForSalePptResponse
+            {
+                StockOptions = result.StockOptions,
+                ErrorMessage = result.ErrorMessage
+            });
+            return response;
+        }
+        /// <summary>
         /// Update Preclearance Request status
         /// </summary>
         /// <returns></returns>
@@ -393,3 +418,4 @@ namespace EM.Services.Controllers
         #endregion
     }
 }
+

@@ -964,6 +964,7 @@
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
+    <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Sequence.cs" />
     <Compile Include="Repositories\LongSharesLotRepository.cs" />
     <Compile Include="Repositories\NotificationQualifierRepository.cs" />
