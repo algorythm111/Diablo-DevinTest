@@ -325,6 +325,7 @@ namespace EM.Services
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
+            collection.AddScoped<IEnvironmentService, EnvironmentService>();
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();

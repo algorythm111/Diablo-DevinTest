@@ -12,6 +12,7 @@ using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
@@ -2744,6 +2745,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -2887,7 +2891,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService:environmentService);
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedEquityHolderEnvelopeDTO>() {
                         new LinkedEquityHolderEnvelopeDTO(){EntityId = linkedRecipient1.EquityHolderId },
@@ -4084,6 +4089,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -4227,7 +4235,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedGrantEnvelopeDTO>() {
                         new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
@@ -6084,6 +6093,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -6227,7 +6239,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService: environmentService);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedPlanEnvelopeDTO>() {
                         new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
@@ -8066,6 +8079,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -8209,7 +8225,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedGrantPackageCodeEnvelopeDTO>() {
                         new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
@@ -9991,6 +10008,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -10134,7 +10154,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService:environmentService);
                 ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedDistributionGroupEnvelopeDTO>() {
                         new LinkedDistributionGroupEnvelopeDTO(){EntityId = linkedRecipient1.CompanyContactId },
@@ -10369,7 +10390,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IAwardEnumTranslator awardEnumTranslator = null,
             IUserManagementRepository userManagementRepository = null,
             IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
-            IPersistenceHelper persistenceHelper = null)
+            IPersistenceHelper persistenceHelper = null,
+            IEnvironmentService environmentService = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -10390,7 +10412,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 awardEnumTranslator,
                 userManagementRepository,
                 docMgmtEnvelopeService,
-                persistenceHelper);
+                persistenceHelper,
+                environmentService);
         }
     }
 }
