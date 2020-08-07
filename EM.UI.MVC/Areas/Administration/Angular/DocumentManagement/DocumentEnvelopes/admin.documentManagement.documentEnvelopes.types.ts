@@ -73,6 +73,10 @@
 
         getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
         releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]>;
+        releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
+
         getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
     }
 
@@ -93,6 +97,10 @@
 
         getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
         releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
+
+        getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]>;
+        releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
+
         getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
     }
 
@@ -151,6 +159,7 @@
     }
 
     export interface ILinkedRecipientSummaryFilterDto {
+        entityId: number[];
         status: EnvelopeStatus[];
         statusDate: string[];
         displayName: string[];
@@ -209,7 +218,15 @@
     }
 
     export interface ILinkedGrantPackageCodeSummaryDto extends ILinkedGrantSummaryDto { }
-
     export interface ILinkedGrantPackageCodeSummaryFilter extends ILinkedGrantSummaryFilter { }
+
+    export interface ILinkedDistributionGroupSummaryDto extends ILinkedRecipientSummaryDto {
+        title: string;
+        companyName: string;
+    }
+    export interface ILinkedDistributionGroupSummaryFilter extends ILinkedRecipientSummaryFilterDto {
+        title: string[];
+        companyName: string[];
+    }
 
 }
