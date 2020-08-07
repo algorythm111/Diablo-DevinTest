@@ -2803,22 +2803,22 @@ namespace EM.BusinessLogic.Services
 
             if (sortDTO.SortColumn == nameof(LinkedDistributionGroupEnvelopeDTO.CompanyName).FormatCamelCase())
             {
-                return q => sortDTO.SortDescending ? q.OrderByDescending(q => q.CompanyContactQuery.CompanyContactInfoQuery == null ?
-                       q.CompanyContactQuery.EquityHolderQuery.CompanyName :
-                       q.CompanyContactQuery.CompanyContactInfoQuery.CompanyName) :
-                    q.OrderBy(q => q.CompanyContactQuery.CompanyContactInfoQuery == null ?
-                        q.CompanyContactQuery.EquityHolderQuery.CompanyName :
-                        q.CompanyContactQuery.CompanyContactInfoQuery.CompanyName);
+                return q => sortDTO.SortDescending ? q.OrderByDescending(l => l.CompanyContactQuery.CompanyContactInfoQuery == null ?
+                       l.CompanyContactQuery.EquityHolderQuery.CompanyName :
+                       l.CompanyContactQuery.CompanyContactInfoQuery.CompanyName) :
+                    q.OrderBy(l => l.CompanyContactQuery.CompanyContactInfoQuery == null ?
+                        l.CompanyContactQuery.EquityHolderQuery.CompanyName :
+                        l.CompanyContactQuery.CompanyContactInfoQuery.CompanyName);
             }
 
             if (sortDTO.SortColumn == nameof(LinkedDistributionGroupEnvelopeDTO.Title).FormatCamelCase())
             {
-                return q => sortDTO.SortDescending ? q.OrderByDescending(q => q.CompanyContactQuery.CompanyContactInfoQuery == null ?
-                       q.CompanyContactQuery.EquityHolderQuery.JobTitle :
-                       q.CompanyContactQuery.CompanyContactInfoQuery.Title) :
-                    q.OrderBy(q => q.CompanyContactQuery.CompanyContactInfoQuery == null ?
-                        q.CompanyContactQuery.EquityHolderQuery.JobTitle :
-                        q.CompanyContactQuery.CompanyContactInfoQuery.Title);
+                return q => sortDTO.SortDescending ? q.OrderByDescending(l => l.CompanyContactQuery.CompanyContactInfoQuery == null ?
+                       l.CompanyContactQuery.EquityHolderQuery.JobTitle :
+                       l.CompanyContactQuery.CompanyContactInfoQuery.Title) :
+                    q.OrderBy(l => l.CompanyContactQuery.CompanyContactInfoQuery == null ?
+                        l.CompanyContactQuery.EquityHolderQuery.JobTitle :
+                        l.CompanyContactQuery.CompanyContactInfoQuery.Title);
             }
 
             Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> commonSort = this.GetGeneralLinkSort<LinkedDistributionGroupEnvelopeRecipientQuery>(sortDTO, envelopeStatusSelector, envelopeStatusDateSelector);
