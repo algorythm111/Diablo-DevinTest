@@ -9,6 +9,7 @@ using EM.Entities.Results;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -371,6 +372,24 @@ namespace EM.Services.Controllers
             });
             return response;
         }
+
+        /// <summary>
+        /// Update Preclearance Request status
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [Route(nameof(UpdatePreclearanceRequestStatus))]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> UpdatePreclearanceRequestStatus(UpdatePreclearanceRequestStatus model)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+
+            ISaveResult result = await _preclearanceRepository.UpdatePreclearanceRequestStatusAsync(model, equityHolderId, companyId);
+
+            return Request.CreateResponse(result);
+        }
+
         #endregion
     }
 }
