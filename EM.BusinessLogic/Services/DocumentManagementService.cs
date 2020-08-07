@@ -1834,78 +1834,10 @@ namespace EM.BusinessLogic.Services
             int failedRelease = 0;
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            Expression<Func<EquityHolderRecipientQuery, bool>> equityHolderRecipientValidator = this.GetEquityHolderQueryValidator();
-            Expression<Func<CompanyContactRecipientQuery, bool>> companyContactEquityHolderRecipientValidator = this.GetCompanyContactEquityHolderQueryValidator();
-            Expression<Func<CompanyContactRecipientQuery, bool>> companyContactInfoRecipientValidator = this.GetCompanyContactInfoQueryValidator();
 
-            var packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                dyn => new ReleasePackageRecipientQuery()
-                {
-                    AuthType = dyn.AuthType,
-                    RecipientRole = dyn.RecipientRole,
-                    RecipientType = dyn.RecipientType,
-                    RecipientLinkType = null,
-                    Email = (string)null,
-                    Cell = (string)null,
-                    FistName = (string)null,
-                    LastName = (string)null,
-                    RecipientIndex = dyn.RecipientIndex,
-                    SignOrder = dyn.SignOrder,
-                    IsValid = true,
-                    PackageRecipientId = dyn.PackageRecipientId,
-                    EntityId = null
-                },
-                eqh => new ReleasePackageRecipientQuery()
-                {
-                    AuthType = eqh.AuthType,
-                    RecipientRole = eqh.RecipientRole,
-                    RecipientType = eqh.RecipientType,
-                    RecipientLinkType = RecipientLinkType.EquityHolder,
-                    Email = eqh.EquityHolder.Email,
-                    Cell = eqh.EquityHolder.HomeCellPhone,
-                    FistName = eqh.EquityHolder.FirstName,
-                    LastName = eqh.EquityHolder.LastName,
-                    RecipientIndex = eqh.RecipientIndex,
-                    SignOrder = eqh.SignOrder,
-                    IsValid = equityHolderRecipientValidator.Invoke(eqh),
-                    PackageRecipientId = eqh.PackageRecipientId,
-                    EntityId = eqh.EquityHolder.Id
-                },
-                ccEqh => new ReleasePackageRecipientQuery()
-                {
-                    AuthType = ccEqh.AuthType,
-                    RecipientRole = ccEqh.RecipientRole,
-                    RecipientType = ccEqh.RecipientType,
-                    RecipientLinkType = RecipientLinkType.CompanyContact,
-                    Email = ccEqh.CompanyContactQuery.EquityHolderQuery.Email,
-                    Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
-                    FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
-                    LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
-                    RecipientIndex = ccEqh.RecipientIndex,
-                    SignOrder = ccEqh.SignOrder,
-                    IsValid = companyContactEquityHolderRecipientValidator.Invoke(ccEqh),
-                    PackageRecipientId = ccEqh.PackageRecipientId,
-                    EntityId = ccEqh.CompanyContactQuery.Id
-                },
-                ccCi => new ReleasePackageRecipientQuery()
-                {
-                    AuthType = ccCi.AuthType,
-                    RecipientRole = ccCi.RecipientRole,
-                    RecipientType = ccCi.RecipientType,
-                    RecipientLinkType = RecipientLinkType.CompanyContact,
-                    Email = ccCi.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
-                    Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
-                    FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
-                    LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
-                    RecipientIndex = ccCi.RecipientIndex,
-                    SignOrder = ccCi.SignOrder,
-                    IsValid = companyContactInfoRecipientValidator.Invoke(ccCi),
-                    PackageRecipientId = ccCi.PackageRecipientId,
-                    EntityId = ccCi.CompanyContactQuery.Id
-                },
-                q => q.OrderBy(d => d.RecipientIndex));
+            var packageRecipients = this.GetPackageStaticReleaseRecipients(companyId, packageId);
 
-            if (packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic).Any(pr => !pr.IsValid))
+            if (packageRecipients.Any(pr => !pr.IsValid))
             {
                 result.Warnings.Add("At least one package recipient is invalid. Fix them before releasing.");
                 return result;
@@ -3068,20 +3000,81 @@ namespace EM.BusinessLogic.Services
 
         private bool DoesPackageHaveInvalidStaticRecipients(int companyId, int packageId)
         {
+            return this.GetPackageStaticReleaseRecipients(companyId, packageId).Any(r => !r.IsValid);
+        }
+
+        private List<ReleasePackageRecipientQuery> GetPackageStaticReleaseRecipients(int companyId, int packageId)
+        {
             Expression<Func<EquityHolderRecipientQuery, bool>> equityHolderRecipientValidator = this.GetEquityHolderQueryValidator();
             Expression<Func<CompanyContactRecipientQuery, bool>> companyContactEquityHolderRecipientValidator = this.GetCompanyContactEquityHolderQueryValidator();
             Expression<Func<CompanyContactRecipientQuery, bool>> companyContactInfoRecipientValidator = this.GetCompanyContactInfoQueryValidator();
 
-            List<bool> data = _documentManagementRepository.GetPackageRecipients(companyId, packageId,
-                 1,
-                 1,
-                 dyn => true,
-                 equityHolderRecipientValidator,
-                 companyContactEquityHolderRecipientValidator,
-                 companyContactInfoRecipientValidator,
-                 q => q.OrderBy(valid => valid).Where(valid => !valid));
-
-            return data.Any();
+            return _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                 dyn => new ReleasePackageRecipientQuery()
+                 {
+                     AuthType = dyn.AuthType,
+                     RecipientRole = dyn.RecipientRole,
+                     RecipientType = dyn.RecipientType,
+                     RecipientLinkType = null,
+                     Email = (string)null,
+                     Cell = (string)null,
+                     FistName = (string)null,
+                     LastName = (string)null,
+                     RecipientIndex = dyn.RecipientIndex,
+                     SignOrder = dyn.SignOrder,
+                     PackageRecipientId = dyn.PackageRecipientId,
+                     EntityId = null,
+                     IsValid = true
+                 },
+                 eqh => new ReleasePackageRecipientQuery()
+                 {
+                     AuthType = eqh.AuthType,
+                     RecipientRole = eqh.RecipientRole,
+                     RecipientType = eqh.RecipientType,
+                     RecipientLinkType = RecipientLinkType.EquityHolder,
+                     Email = eqh.EquityHolder.Email,
+                     Cell = eqh.EquityHolder.HomeCellPhone,
+                     FistName = eqh.EquityHolder.FirstName,
+                     LastName = eqh.EquityHolder.LastName,
+                     RecipientIndex = eqh.RecipientIndex,
+                     SignOrder = eqh.SignOrder,
+                     PackageRecipientId = eqh.PackageRecipientId,
+                     EntityId = eqh.EquityHolder.Id,
+                     IsValid = equityHolderRecipientValidator.Invoke(eqh)
+                 },
+                 ccEqh => new ReleasePackageRecipientQuery()
+                 {
+                     AuthType = ccEqh.AuthType,
+                     RecipientRole = ccEqh.RecipientRole,
+                     RecipientType = ccEqh.RecipientType,
+                     RecipientLinkType = RecipientLinkType.CompanyContact,
+                     Email = ccEqh.CompanyContactQuery.EquityHolderQuery.Email,
+                     Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
+                     FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
+                     LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
+                     RecipientIndex = ccEqh.RecipientIndex,
+                     SignOrder = ccEqh.SignOrder,
+                     PackageRecipientId = ccEqh.PackageRecipientId,
+                     EntityId = ccEqh.CompanyContactQuery.Id,
+                     IsValid = companyContactEquityHolderRecipientValidator.Invoke(ccEqh)
+                 },
+                 ccCi => new ReleasePackageRecipientQuery()
+                 {
+                     AuthType = ccCi.AuthType,
+                     RecipientRole = ccCi.RecipientRole,
+                     RecipientType = ccCi.RecipientType,
+                     RecipientLinkType = RecipientLinkType.CompanyContact,
+                     Email = ccCi.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
+                     Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
+                     FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
+                     LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
+                     RecipientIndex = ccCi.RecipientIndex,
+                     SignOrder = ccCi.SignOrder,
+                     PackageRecipientId = ccCi.PackageRecipientId,
+                     EntityId = ccCi.CompanyContactQuery.Id,
+                     IsValid = companyContactInfoRecipientValidator.Invoke(ccCi)
+                 },
+                 q => q.Where(d => d.RecipientType != RecipientType.Dynamic).OrderBy(d => d.RecipientIndex));
         }
 
         private Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
