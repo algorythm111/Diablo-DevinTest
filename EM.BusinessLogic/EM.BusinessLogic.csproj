@@ -418,6 +418,8 @@
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
+    <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
@@ -580,6 +582,8 @@
     <Compile Include="Interfaces\Services\IDocumentManagementService.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
+    <Compile Include="Preclearance\PreclearanceLot.cs" />
+    <Compile Include="Preclearance\GetPreclearanceSharesForSalePptResponse.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
@@ -1645,7 +1649,9 @@
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="Preclearance\Enums\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

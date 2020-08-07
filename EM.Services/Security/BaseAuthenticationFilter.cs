@@ -76,13 +76,13 @@ namespace EM.Services.Security
             string currentIp = actionContext.Request.GetClientIpAddress();
 
             // did the request originate from the same place that the bearer token was issued to?
-            var validator = new IPValidator(userRepo);
+            /*var validator = new IPValidator(userRepo);
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
                 log.Warn("Cross origin request for Bearer token detected. Original IP = " + originalIp + ", Current IP = " + currentIp + ", OriginalClientIP " + originalClientIp + ".");
                 _responseReason = "Invalid Token due to IP";
                 return false;
-            }
+            }*/
 
             // should we skip the route check? Needed for base company/role routes.
             var skip = actionContext.ActionDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any();
