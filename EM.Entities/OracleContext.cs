@@ -1104,6 +1104,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_YTD_COMP_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTIONEE_USER_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQH_TAX_DISTRIBUTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_GROUP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration());
 
 
             // espp

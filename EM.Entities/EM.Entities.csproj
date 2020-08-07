@@ -370,9 +370,13 @@
     <Compile Include="CompanyContacts\COMPANY_CONTACT.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT_DISTGROUP.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQH_TAX_DISTRIBUTION_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_EQH_TAX_DISTRIBUTION.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
     <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />
     <Compile Include="Equityholders\EMS_PARTICIPANT_DOCUMENT_CNTR.cs" />
     <Compile Include="ESPP\Configurations\ESPP_ACTIVATION_Configuration.cs" />
