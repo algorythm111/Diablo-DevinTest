@@ -2402,7 +2402,7 @@ namespace EM.Entities.Repositories
                         awardEnumTranslator.TranslatePerformanceAwardType(performanceCycleParameter.PerformanceAwardType);
                     entity.PERFSCHEDULENUM =
                         context.EMS_PERF_SCHEDULES.Where(x => x.COMPANYID == companyId).Max(x => x.PERFSCHEDULENUM) + 1 ??
-                        0;
+                        1;
                     entity.LASTMODDATETIME = DateTime.Now;
                     entity.LASTMODUSERID = userId;
                     entity.PERFCYCLESTARTDATE = performanceCycleParameter.UseGrantDateForCycleStartFlag == "Y"

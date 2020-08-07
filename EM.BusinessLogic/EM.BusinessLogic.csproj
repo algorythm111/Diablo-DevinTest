@@ -419,6 +419,9 @@
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
+    <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
+    <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
@@ -581,6 +584,12 @@
     <Compile Include="Interfaces\Services\IDocumentManagementService.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
+    <Compile Include="Preclearance\GetPreclearanceStockOptionsForSalePptResponse.cs" />
+    <Compile Include="Preclearance\PreclearanceGrant.cs" />
+    <Compile Include="Preclearance\Enums\PreclearanceRequestStatus.cs" />
+    <Compile Include="Preclearance\PreclearanceLot.cs" />
+    <Compile Include="Preclearance\GetPreclearanceSharesForSalePptResponse.cs" />
+    <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
