@@ -66,7 +66,7 @@ namespace admin.documentManagement {
             }
 
             private addSelectedSecurities() {
-                if (this.packageType !== admin.documentManagement.documentPackages.PackageType.SecurityCertificate) {
+                if (this.packageType === admin.documentManagement.documentPackages.PackageType.SecurityCertificate) {
                     this.docMgmtSvc.validateLinkedSecurities(this.packageId, this.packageType, this.vm.selectedRows)
                         .then(result => {
                             this.uiAlertsService.clearAlerts();                       
