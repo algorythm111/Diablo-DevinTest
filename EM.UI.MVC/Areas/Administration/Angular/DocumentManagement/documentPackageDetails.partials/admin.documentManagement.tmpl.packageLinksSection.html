@@ -80,6 +80,12 @@
                                   noRowClick="'true'"
                                   enablecheckboxremoved="true"></simple-list-page>
             </div>
+            <div ng-if="ctrl.vm.attachmentType === 'Securities'">
+                <simple-list-page options="ctrl.vm.securityListGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
         </div>
     </div>
 </uib-accordion-group>

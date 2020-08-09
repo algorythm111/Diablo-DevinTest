@@ -416,6 +416,7 @@
     <Compile Include="Documents\Queries\PackageRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\SecurityCertificatePackageQuery.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />

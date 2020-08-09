@@ -36,16 +36,19 @@
                         <div class="row">
                             <div class="col-sm-8">
                                 <div class="form form-group">
-                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME:&nbsp;&nbsp; </label>{{signer.firstName}} {{signer.lastName}}
+                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME: &nbsp; &nbsp;</label> 
+                                    <span>{{signer.firstName.trim() + ' ' + signer.lastName.trim()}}</span>
                                     <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
                                 </div>
 
                                 <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label> {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
+                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label> 
+                                    <span>{{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}</span>
                                 </div>
 
                                 <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">PHONE:&nbsp;&nbsp; </label>{{signer.phone | telephone}}
+                                    <label class="control-label">PHONE:&nbsp;&nbsp;</label> 
+                                    <span>{{signer.phone | telephone}}</span>
                                 </div>
 
                                 <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">

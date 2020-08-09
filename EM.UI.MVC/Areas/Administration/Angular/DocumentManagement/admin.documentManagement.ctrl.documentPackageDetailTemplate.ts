@@ -17,8 +17,9 @@
             "package",
             "$q",
             "admin.documentManagement.documentPackages.documentPackageService",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService)
+            "uiGridConstants",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants) =>
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -48,6 +49,7 @@
                 grantListGridOptions: selectorDirectives.IGridOptions,
                 planListGridOptions: selectorDirectives.IGridOptions,
                 grantPackageCodeGridOptions: selectorDirectives.IGridOptions,
+                securityListGridOptions: selectorDirectives.IGridOptions,
 
                 selectedRows: recipients.ILink[],
                 loading: boolean,
@@ -98,7 +100,8 @@
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
-                private documentPackageService: documentPackages.IDocumentPackageService) {
+                private documentPackageService: documentPackages.IDocumentPackageService,
+                uiGridConstants: IUIGridConstants) {
 
                 uiAlertsService.clearAlerts();
 
@@ -247,9 +250,17 @@
                     },
                     grantPackageCodeGridOptions: {
                         columnDefs: [
-                            { field: 'grantPackageCode.value', displayName: 'GRANT PACKAGE CODE', enableColumnMenu: false },
-                            { field: 'grantPackageCode.description', displayName: 'GRANT PACKAGE CODE DESCRIPTION', enableColumnMenu: false }
-                        ],
+                            { field: "grantPackageCode.value", displayName: "GRANT PACKAGE CODE", enableColumnMenu: false },
+                            { field: "grantPackageCode.description", displayName: "GRANT PACKAGE CODE DESCRIPTION", enableColumnMenu: false }
+                        ]
+                    },
+                    securityListGridOptions: {
+                        columnDefs: [
+                            { field: "security.sequenceNumber", displayName: "ID NUMBER", enableColumnMenu: false, defaultSort: { direction: uiGridConstants.ASC, priority: 0 }, type: "number" },
+                            { field: "security.securityName", displayName: "SECURITY NAME", enableColumnMenu: false },
+                            { field: "security.tickerSymbol", displayName: "TICKER SYMBOL", enableColumnMenu: false },
+                            { field: "security.dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
+                        ]
                     },
                     selectedRows: [],
                     loading: true,
@@ -368,10 +379,11 @@
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
-                }
-
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement && this.vm.package.recipients.length > 0) {
+                } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
+                } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.SecurityCertificate) {
+                    this.vm.hasSigners = false;
+                    this.vm.attachmentType = recipients.AttachmentType.Securities;
                 }
 
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
@@ -406,6 +418,13 @@
                                 this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links,
                                 this.vm.hasDocumentAttachments = true,
                                 this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode));
+                    }
+                    else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurities) {
+                        this.docMgmtSvc.getLinkedSecurities(this.vm.package.id) 
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.Securities));
                     }
                 }
 
@@ -532,6 +551,12 @@
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
+                    }
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.SecurityCertificate) {
+                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = false;
+                        this.vm.hasDocumentAttachments = true;
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
                     }
                 });
 
@@ -982,6 +1007,69 @@
 
             }
 
+            private addSecurityLinkModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addSecurityLinks.html',
+                    controller: 'adminDocMgmtAddSecurityLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    resolve: {
+                        packageId: this.vm.package.id,
+                        packageType: () => { 
+                            return this.vm.package.packageType 
+                        }
+                    }
+                });
+
+                modalInstance.result.then((result) => {
+                    if (result && result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Securities) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                signOrder: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                authentication: recipients.AuthenticationType.Portal,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedSecurities,
+                                links: [],
+                                recipientIndex: 0
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        angular.forEach(result, (value: settings.securities.ISecurity, key) => {
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    security: {
+                                        id: value.id,
+                                        sequenceNumber: value.sequenceNumber,
+                                        tickerSymbol: value.tickerSymbol,
+                                        dateCreated: value.dateCreated,
+                                        displaySecurityName: value.displaySecurityName,
+                                        currentAuthorizedShared: value.currentAuthorizedShared,
+                                        totalOutstandingShares: value.totalOutstandingShares,
+                                        securityName: value.securityName
+                                    },
+                                    entityId: value.id,
+                                    id: null,
+                                    type: recipients.RecipientLinkType.Security
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
+                        });
+                        this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    }
+                });
+            }
+
             private addLinks() {
                 this.uiAlertsService.clearAlerts();
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
@@ -995,6 +1083,9 @@
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
                     this.addGrantPackageCodeModal();
+                } 
+                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
+                    this.addSecurityLinkModal();
                 }
             }
 
@@ -1130,6 +1221,7 @@
                     this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 }
                 var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {

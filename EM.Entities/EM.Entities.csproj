@@ -334,6 +334,7 @@
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_RECIPIENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_Configuration.cs" />
+    <Compile Include="Documents\DocumentPackageExtended.cs" />
     <Compile Include="Documents\DocumentPackageRecipientDynamic.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkCompanyContact.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkDistributionGroup.cs" />

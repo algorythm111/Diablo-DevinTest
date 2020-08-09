@@ -140,7 +140,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.SecurityIssueSelectorData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_SelectSecurityCertificatePackages(DocumentPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
+            internal void Should_SelectSecurityCertificatePackages(SecurityCertificatePackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
             {
                 // Arrange
                 int companyId = 0;
@@ -149,7 +149,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDTO = null;
 
-                Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>> selector = null;
+                Expression<Func<SecurityCertificatePackageQuery, DocumentManagementService.PackageDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,

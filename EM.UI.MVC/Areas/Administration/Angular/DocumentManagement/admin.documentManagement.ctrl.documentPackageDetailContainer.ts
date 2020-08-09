@@ -26,7 +26,8 @@
                     title: "",
                     newPackage: existingPackage === null,
                     actions: [],
-                    showPackageSummaryTab: existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.Distribution
+                    showPackageSummaryTab: existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.Distribution &&
+                                           existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.SecurityCertificate
                 };
 
                 $timeout(1).then(() => {

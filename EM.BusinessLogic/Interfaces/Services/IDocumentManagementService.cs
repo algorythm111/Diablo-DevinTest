@@ -9,9 +9,8 @@ using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Lookup;
-using System;
+using EM.DTO.Securities;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading.Tasks;
 using System.Web;
 
@@ -52,6 +51,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId);
         List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId);
         DTO.Lookup.LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId);
+        List<SecurityDetailLinkDTO> GetPackageLinkedSecurities(int companyId, int packageId);
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
@@ -81,5 +81,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, int envelopeId, List<int> documentIds);
         List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
         List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes);
+        List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities);
     }
 }
