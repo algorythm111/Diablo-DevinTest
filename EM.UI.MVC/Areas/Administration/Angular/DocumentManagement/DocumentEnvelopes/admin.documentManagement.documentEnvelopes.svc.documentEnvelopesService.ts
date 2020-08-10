@@ -89,6 +89,15 @@
                 return promise;
             }
 
+            getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]> {
+                let p = this.gateway.getLinkedDistributionGroupSummaries(id, pageSize, page, filter, sort);
+                p.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                    d.linkTypeEnumDetail = this.recipientEnumDetailLookup.RecipientLinkType[d.linkType];
+                }));
+                return p;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gateway.releaseEquityHolderEnvelopes(packageId, equityHolders);
             }
@@ -103,6 +112,10 @@
 
             releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gateway.releaseGrantPackageCodeEnvelopes(packageId, grants);
+            }
+
+            releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): IPromise<ISaveResult> {
+                return this.gateway.releaseDistributionGroupEnvelopes(packageId, grants);
             }
 
             getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string> {

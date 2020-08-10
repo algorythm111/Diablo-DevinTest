@@ -38,6 +38,7 @@
             taxEventTypeCode: string;
             grantTypes: string[];
             repurchaseDate: Date;
+            piuEventDate: Date;
         }
 
         interface IProcessInterimSelectedAward {
@@ -116,7 +117,9 @@
                 private $localStorage: Storage,
                 private $uibModal: ng.ui.bootstrap.IModalService,
                 private $q: ng.IQService) {
-                this.todayDate = new Date();
+
+                const tempDate = new Date();
+                this.todayDate = new Date(tempDate.getFullYear(), tempDate.getMonth(), tempDate.getDate());
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
                 this.isViewClicked = false;
@@ -152,7 +155,8 @@
                     isUnsuspended: false,
                     taxEventTypeCode: null,
                     grantTypes: ['PIU'],
-                    repurchaseDate: this.todayDate
+                    repurchaseDate: this.todayDate,
+                    piuEventDate: this.todayDate
             }
 
                 this.processInterimSelectedAward = {
@@ -296,7 +300,8 @@
 
             settingModelAndFactorFields = () => {
 
-                this.todayDate = new Date();
+                const tempDate = new Date();
+                this.todayDate = new Date(tempDate.getFullYear(), tempDate.getMonth(), tempDate.getDate());
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
                 this.isViewClicked = false;
@@ -327,7 +332,8 @@
                     isUnsuspended: false,
                     taxEventTypeCode: null,
                     grantTypes: ['PIU'],
-                    repurchaseDate: this.processEventsFilters.repurchaseDate !== null ? this.processEventsFilters.repurchaseDate: this.todayDate
+                    repurchaseDate: this.processEventsFilters.repurchaseDate !== null ? this.processEventsFilters.repurchaseDate: this.todayDate,
+                    piuEventDate: this.processEventsFilters.piuEventDate !== null ? this.processEventsFilters.piuEventDate: this.todayDate,
                 }
 
                 this.gridOptions = { data: [], columnDefs: [] }
@@ -359,6 +365,9 @@
                         this.isUnsuspendedCheckboxDisabled = false;
                     }
                 }
+
+                if (this.grantService.processInterimSelectedAward) this.grantService.processInterimSelectedAward.overrideEventDate = null;
+                if (this.grantService.processPerformanceAward) this.grantService.processPerformanceAward.overrideEventDate = null;
 
                 this.useValidLabel = true;
                 this.useValidEventTypeLabel = true;
@@ -417,6 +426,19 @@
                     this.uiAlertsService.addNewAlert(alert);
                     this.$scope.$broadcast("manualValidation", true);
                     return;
+                }
+
+                if ([PiuEventType.PiuDistribution, PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
+                    if (activeForm.piuEventDate.$invalid) {
+                        this.useValidLabel = false;
+                        alert = {
+                            type: 'danger',
+                            message: `Piu Event date is required. See the field indicated below.`
+                        };
+                        this.uiAlertsService.addNewAlert(alert);
+                        this.$scope.$broadcast("manualValidation", true);
+                        return;
+                    }
                 }
 
                 if ([PiuEventType.PiuBanking, PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
@@ -502,7 +524,7 @@
                     this.processEventsFilters.taxEventTypeCode = this.grantService.selectedEventType === PiuEventType.Piu83b ? 'PIU83b' : 'PIU';
                     this.processInterimSelectedAward.eventsFilters = this.processEventsFilters;
                     this.processInterimSelectedAward.eventsFilters.isUnsuspended = this.isUnsuspended;
-                    this.processInterimSelectedAward.overrideEventDate = null;
+                    this.processInterimSelectedAward.overrideEventDate = this.processEventsFilters.piuEventDate;
                     this.processInterimSelectedAward.overrideTaxCompensationFmv = null;
                     this.processInterimSelectedAward.overrideWhtcFmv = null;
                     this.processInterimSelectedAward.overrideAcctEffectiveDateType = "";
@@ -566,7 +588,8 @@
 
                             // remove checkbox
                             this.grantService.processAward.awards.forEach(award => {
-                                award.isCheckboxRemoved = dateLookup[award.marketPriceDate];
+                                const vestDate = new Date(award.vestDate);
+                                award.isCheckboxRemoved = dateLookup[award.marketPriceDate] || this.processEventsFilters.piuEventDate < vestDate;
                             });
 
                             this.gridOptions.data = this.grantService.processAward.awards;
@@ -595,6 +618,11 @@
                         this.isFilterDisabled = this.showRecords;
 
                         this.gridOptions.data = modifiedRecords;
+
+                        this.grantService.processPerformanceAward.overrideEventDate =
+                            [PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0
+                                ? this.processEventsFilters.piuEventDate
+                                : null;
 
                         if (this.grantService.processPerformanceAward.awardsOutsideRangeFlag) {
                             this.grantService.processPerformanceAward.awardsOutsideRange = result.awardsOutsideRange;
@@ -663,6 +691,11 @@
                         this.bankingNotFullyProcessedErrorList.push(record.awardNumber);
                         record.isCheckboxRemoved = true;
                     }
+
+                    const vestDate = new Date(record.vestDate);
+                    if (this.processEventsFilters.piuEventDate < vestDate) {
+                        record.isCheckboxRemoved = true;
+                    }
                 });
 
                 // remove duplicates
@@ -703,9 +736,13 @@
                     columnDefs: []
                 }
                 this.$scope.selectedRecords.rows = [];
-                this.grantService.selectedEventType = -1;
+                this.grantService.selectedEventType = undefined;
                 this.isUnsuspended = false;
                 this.isUnsuspendedCheckboxDisabled = true;
+
+                if (this.grantService.processInterimSelectedAward) this.grantService.processInterimSelectedAward.overrideEventDate = null;
+                if (this.grantService.processPerformanceAward) this.grantService.processPerformanceAward.overrideEventDate = null;
+
                 this.validationService.setFormPristine(this.$scope.piuViewProcessEventForm);
             }
 

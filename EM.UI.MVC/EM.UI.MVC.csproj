@@ -174,6 +174,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentError.cshtml" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
@@ -259,7 +263,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newLongSharesTransaction.html" />
     <Content Include="Areas\Administration\Content\longshares.css" />
     <Content Include="Areas\Reports\JQWidgets\BAMLCSS.css" />
-    <Content Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.tmpl.list.html" />    
+    <Content Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.ctrl.warningForDeleteContact.js" />
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.modal.warningForDeleteContact.html" />
     <Content Include="Content\assets\certent\add-file.png" />
@@ -3158,6 +3162,7 @@
     <Compile Include="Areas\StyleGuide\StyleGuideAreaRegistration.cs" />
     <Compile Include="Attributes\FriendlyHandleErrorAttribute.cs" />
     <Compile Include="Attributes\MultipleButtonAttribute.cs" />
+    <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
     <Compile Include="Helpers\BrandingHelper.cs" />

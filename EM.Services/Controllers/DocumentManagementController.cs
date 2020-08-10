@@ -332,6 +332,45 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        /// <summary>
+        /// Get list of envelopes linked to package by distribution group
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedDistributionGroups")]
+        [ResponseType(typeof(MetaData<List<LinkedDistributionGroupEnvelopeDTO>>))]
+        public HttpResponseMessage GetLinkedDistributionGroupEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedDistributionGroupEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release batch of envelopes linked to package by distribution group
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedDistributionGroupEnvelopes"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releaseDistributionGroups")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleaseDistributionGroupEnvelopes(int id, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseDistributionGroupEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedDistributionGroupEnvelopes);
+            return Request.CreateResponse(saveResult);
+        }
+
         // Package Links
         /// <summary>
         /// Get list of equityholders linked to package
