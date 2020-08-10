@@ -39,7 +39,7 @@
         var passwordTemplate = protocol + "://" + host + "/em/Scripts/Angular/modules/header/nav.modal.changePassword.html";
 
         vm.showPreclearanceNotification = function () {
-            return vm.pendingApprovals > 0 || (vm.preclearanceEnabled && vm.isSOARole);
+            return vm.preclearanceEnabled && vm.isSOARole;
         };
 
         vm.showTour = function () {
