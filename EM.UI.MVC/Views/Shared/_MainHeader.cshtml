@@ -165,16 +165,16 @@
             @* Notifications *@
             <li class="dropdown">
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
-                    <img ng-if="ctrl.pendingApprovals &gt; 0 || ctrl.preclearanceEnabled" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
-                    <img ng-if="ctrl.pendingApprovals === 0 && !ctrl.preclearanceEnabled" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
+                    <img ng-if="ctrl.pendingApprovals &gt; 0 || ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
+                    <img ng-if="ctrl.pendingApprovals === 0 && !ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
                 </a>
-                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0 || ctrl.preclearanceEnabled">
+                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.showPreclearanceNotification()">
                     <li ng-if="ctrl.pendingApprovals > 0">
                         <a href="/em/Administration/Status/Index">
                             <span class="icon">You have exercises requiring approval</span>
                         </a>
                     </li>
-                    <li ng-if="ctrl.preclearanceEnabled">
+                    <li ng-if="ctrl.showPreclearanceNotification()">
                         <a href="/em/Administration/Status/Index#/PreclearanceRequests">
                             <span class="icon">You have preclearance requests pending</span>
                         </a>

@@ -422,6 +422,7 @@
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
@@ -595,6 +596,7 @@
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
+    <Compile Include="Services\EnvironmentService.cs" />
     <Compile Include="Services\FileService.cs" />
     <Compile Include="Transactions\BaseProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />

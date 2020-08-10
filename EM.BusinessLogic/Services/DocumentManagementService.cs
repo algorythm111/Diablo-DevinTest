@@ -74,6 +74,7 @@ namespace EM.BusinessLogic.Services
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
+        private readonly IEnvironmentService _environmentService;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -100,7 +101,8 @@ namespace EM.BusinessLogic.Services
             IAwardEnumTranslator awardEnumTranslator,
             IUserManagementRepository userManagementRepository,
             DocLib.IDocMgmtEnvelopeService envelopeService,
-            IPersistenceHelper persistenceHelper)
+            IPersistenceHelper persistenceHelper,
+            IEnvironmentService environmentService)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -121,6 +123,7 @@ namespace EM.BusinessLogic.Services
             _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
             _persistenceHelper = persistenceHelper;
+            _environmentService = environmentService;
 
             _getPackageQueryContainer = new PackageQueryContainer()
             {
@@ -2064,6 +2067,7 @@ namespace EM.BusinessLogic.Services
 
         private DocLib.IEnvelope CreateVendorEnvelope(List<Document> documents, List<EnvelopeRecipient> recipients)
         {
+            var baseUrl = _environmentService.GetEnvironmentUrl();
             return new DocLib.Models.Envelope()
             {
                 Documents = documents.Select(d => new DocLib.Models.Document()
@@ -2092,11 +2096,10 @@ namespace EM.BusinessLogic.Services
                     SignOrder = r.SignOrder,
                     SmsPhone = r.SmsPhone
                 } as DocLib.IRecipient).ToList(),
-                // These end points do not exist yet
-                UrlDecline = "https://www.esigngenie.com/demo-sign-success/",
-                UrlError = "https://www.esigngenie.com/demo-sign-success/",
-                UrlLater = "https://www.esigngenie.com/demo-sign-success/",
-                UrlSuccess = "https://www.esigngenie.com/demo-sign-success/"
+                UrlDecline = baseUrl+ "/em/DocumentResult/DocumentDecline?parent=false",
+                UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
+                UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
+                UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false"
             };
         }
         #endregion
