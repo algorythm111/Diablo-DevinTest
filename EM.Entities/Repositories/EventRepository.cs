@@ -660,7 +660,7 @@ namespace EM.Entities.Repositories
                 {"NV", "Vest with Release"},
                 {"DV", "Vest with Deferral"},
                 {"DR", "Deferred Release"},
-                {"CRSUPayout", "CRSU Payout with Release"},
+                {"CRSUPayout", "Cash Payout Time Based"},
                 {"83b", "83b"},
                 {"RSUREDate", "RSU/DSU – Retirement Eligibility Date"},
                 {"RSUREVestWRel", "RSU/DSU – Vest with Release after Retirement Eligibility Date"},
