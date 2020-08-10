@@ -541,9 +541,26 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalVoided = 60,
                 });
             }
+            public static IEnumerable<object[]> SecurityIssueSelectorData()
+            {
+                yield return GetDocumentPackageDataSelector(new CertificateRepresentationPackageQuery()
+                {
+                    Description = "The description 2",
+                    Id = 6,
+                    LastModDateTime = DateTime.Now.AddMinutes(-1),
+                    LastModUserId = 21,
+                    Name = "The name 2",
+                    CompanyId = 11,
+                    LinkedType = RecipientDynamicType.LinkedSecurities,
+                    TotalCompleted = 1,
+                    TotalEnvelopes = 55,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 30,
+                }, PackageType.CertificateRepresentation);
+            }
             public static IEnumerable<object[]> ExerciseAgreementSelectorData() => GetDocumentPackageSelectorData(PackageType.ExerciseAgreement);
             public static IEnumerable<object[]> GrantAcceptanceSelectorData() => GetDocumentPackageSelectorData(PackageType.GrantAcceptance);
-            public static IEnumerable<object[]> SecurityIssueSelectorData() => GetDocumentPackageSelectorData(PackageType.CertificateRepresentation);
             public static IEnumerable<object[]> SeedCapitalSelectorData() => GetDocumentPackageSelectorData(PackageType.SeedCapitalAcceptance);
             public static IEnumerable<object[]> SignatureSelectorData() => GetDocumentPackageSelectorData(PackageType.Signature);
             public static IEnumerable<object[]> FilterData()
@@ -1464,6 +1481,22 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalErrors = 0,
                     TotalReleased = 0,
                     TotalVoided = 60,
+                }, packageType);
+
+                yield return GetDocumentPackageDataSelector(new DocumentPackageQuery()
+                {
+                    Description = "The description 2",
+                    Id = 6,
+                    LastModDateTime = DateTime.Now.AddMinutes(-1),
+                    LastModUserId = 21,
+                    Name = "The name 2",
+                    CompanyId = 11,
+                    LinkedType = RecipientDynamicType.LinkedSecurities,
+                    TotalCompleted = 1,
+                    TotalEnvelopes = 55,
+                    TotalErrors = 0,
+                    TotalReleased = 0,
+                    TotalVoided = 30,
                 }, packageType);
             }
         }
