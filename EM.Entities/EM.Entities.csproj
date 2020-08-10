@@ -342,7 +342,7 @@
     <Compile Include="Documents\DocumentPackageRecipientLinkDistributionGroup.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkExercise.cs" />
-    <Compile Include="Documents\DocumentPackageSecurityCertificate.cs" />
+    <Compile Include="Documents\DocumentPackageCertificateRepresentation.cs" />
     <Compile Include="Documents\DocumentPackageSignature.cs" />
     <Compile Include="Documents\DocumentPackageSeedCapitalAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageGrantAcceptance.cs" />
