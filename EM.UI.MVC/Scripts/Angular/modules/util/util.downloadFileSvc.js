@@ -3,6 +3,7 @@
 
     drvFn.$inject = [];
 
+    // Implements IDownloadService 
     function drvFn() {
         return {
             downloadFile: function (data, fileName, contentType, isMergeTypeFromGrantPage) {

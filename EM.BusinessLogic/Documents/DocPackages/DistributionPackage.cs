@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Documents.DocPackages
 {
     public class DistributionPackage : PackageBase
     {
-        public DateTime EffectiveDate { get; set; }
+        public DateTime? EffectiveDate { get; set; }
         public bool PublicToParticipantPortal { get; set; }
 
         public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)

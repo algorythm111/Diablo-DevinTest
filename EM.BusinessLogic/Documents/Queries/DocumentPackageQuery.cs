@@ -9,8 +9,8 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class DocumentPackageQuery
     {
-        public decimal Id { get; set; }
-        public decimal CompanyId { get; set; }
+        public int Id { get; set; }
+        public int CompanyId { get; set; }
         public string Description { get; set; }
         public DateTime LastModDateTime { get; set; }
         public int LastModUserId { get; set; }

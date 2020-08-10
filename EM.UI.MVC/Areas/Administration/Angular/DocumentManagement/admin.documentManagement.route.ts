@@ -75,6 +75,12 @@
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
                 }
             })
+            .state("EnvelopeDetail", {
+                url: "/EnvelopeDetail?envelopeId",
+                onEnter: () => currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.ENVELOPE.DETAIL"),
+                controller: "admin.documentManagement.envelopeDetailController as ctrl",
+                templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.envelopeDetail.html"
+            })
             ;
 
         function getPackage($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.IDocumentPackageService):

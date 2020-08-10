@@ -198,7 +198,7 @@
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToSecurityCertificatePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToSignaturePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToSeedCapitalAcceptancePackageProfile.cs" />
-    <Compile Include="FromDTO\Documents\FromPackageDTO\ToExerciseAcceptancePackageProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromPackageDTO\ToExerciseAgreementPackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToDistributionPackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToGrantAcceptancePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\PackageTypeConverter.cs" />

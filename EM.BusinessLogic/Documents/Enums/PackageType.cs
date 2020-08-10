@@ -3,7 +3,7 @@
     public enum PackageType
     {
         Distribution = 1,
-        ExerciseAcceptance,
+        ExerciseAgreement,
         GrantAcceptance,
         SecurityCertificate,
         SeedCapitalAcceptance,

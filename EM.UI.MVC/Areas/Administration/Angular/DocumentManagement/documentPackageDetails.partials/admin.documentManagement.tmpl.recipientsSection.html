@@ -1,4 +1,4 @@
-﻿<uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.signatureWorkflowSection.open">
+﻿<uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.signatureWorkflowSection.open" ng-if="ctrl.vm.signatureWorkflowSection.show">
     <uib-accordion-heading>
         <span class="card-heading no-border">SIGNATURE WORKFLOW</span>
         <span class="pull-right">
@@ -7,20 +7,7 @@
     </uib-accordion-heading>
     <div class="card-body">
         <div class="row">
-            <div class="col-sm-8">
-                <span class="form form-group card-body-element-pad">
-                    Does this package have signers
-                    <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasSignersTrue" name="hasSignersTrue" ng-model="ctrl.vm.hasSigners" ng-value="true" ng-change='ctrl.actions.onHasSignersChanged()' ng-disabled="ctrl.vm.isPackageReleased">
-                        <label class="control-label" for="hasSignersTrue">Yes</label>
-                    </span>
-                    <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasSignersFalse" name="hasSignersFalse" ng-model="ctrl.vm.hasSigners" ng-value="false" ng-change='ctrl.actions.onHasSignersChanged()' ng-disabled="ctrl.vm.isPackageReleased">
-                        <label class="control-label" for="hasSignersFalse">No</label>
-                    </span>
-                </span>
-            </div>
-            <div class="col-sm-2">
+            <div class="col-sm-2 col-sm-offset-8">
                 <div class="pull-right">
                     <span class="form form-group vertical-align-checkbox">
                         <span class="checkbox checkbox-primary">
@@ -32,7 +19,7 @@
             </div>
             <div class="col-sm-2">
                 <div class="pull-right card-body-element-pad">
-                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased">ADD SIGNER</button>
+                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || ctrl.vm.package.packageType === 'ExerciseAgreement'">ADD SIGNER</button>
                 </div>
             </div>
         </div>
@@ -66,7 +53,7 @@
                                 </div>
                             </div>
                             <div class="col-sm-4">
-                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
+                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
                                 <span class="icon icon-med icon-circle-loop pull-right" ng-if="signer.isPlaceHolderSigner"></span>
                             </div>
                         </div>
@@ -101,7 +88,7 @@
                 </div>
             </li>
         </ul>
-        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.addSignerModal();" ng-if="ctrl.vm.hasSigners">
+        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
             <span class="row text-centerblock documentManagement-addMessage">
                 <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
             </span>

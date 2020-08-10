@@ -1,0 +1,32 @@
+﻿using EM.Entities.CompanyContacts;
+using EM.Entities.Enums;
+using EM.Entities.Equityholders;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.Entities.DataAccess.Interfaces
+{
+    public class EquityHolderDataContainer
+    {
+        public EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
+        public EMS_EQUITYHOLDER_DATA EMS_EQUITYHOLDER_DATA { get; set; }
+        public EMS_EQUITYHOLDER_LOCATION EMS_EQUITYHOLDER_LOCATION_R { get; set; }
+        public EMS_EQUITYHOLDER_LOOKUP_CATEG JobTitle { get; set; }
+        public EMS_EQUITYHOLDER_LOOKUP_CATEG Department { get; set; }
+        public EMS_EQUITYHOLDER_LOOKUP_CATEG ExperienceGroup { get; set; }
+        public EMS_EQUITYHOLDER_LOOKUP_CATEG SubsidiaryCode { get; set; }
+        public COMPANY_CONTACT COMPANY_CONTACT { get; set; }
+    }
+
+
+    public interface IEquityHolderQueryFactory
+    {
+        IQueryable<EquityHolderDataContainer> GetEquityHolderDataContainers(int companyId);
+        IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(int companyId, LookupCategory lookupCategory);
+        IQueryable<EMS_EQUITYHOLDER_LOCATION> GetEquityHolderLocations(int companyId, string locationType);
+        IQueryable<EMS_EQUITYHOLDER_DATA> GetEquityHolderData(int companyId);
+    }
+}

@@ -12,11 +12,13 @@ using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Helpers;
 using EM.Tests.Helpers;
 using EM.Utilities;
@@ -25,6 +27,7 @@ using FluentAssertions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
@@ -71,9 +74,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.ExerciseAcceptanceSelectorData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.ExerciseAgreementSelectorData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_SelectExerciseAcceptancePackages(DocumentPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
+            internal void Should_SelectExerciseAgreementPackages(DocumentPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
             {
                 // Arrange
                 int companyId = 0;
@@ -325,7 +328,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery(){Id = 20, Name = "A11"},
 
                     new DocumentManagementService.PackageDtoQuery(){Id = 21, PackageType = PackageType.Distribution },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 22, PackageType = PackageType.ExerciseAcceptance },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 22, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 23, PackageType = PackageType.GrantAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 24, PackageType = PackageType.SecurityCertificate },
                     new DocumentManagementService.PackageDtoQuery(){Id = 25, PackageType = PackageType.SeedCapitalAcceptance },
@@ -334,7 +337,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery(){Id = 28, PackageType = PackageType.SeedCapitalAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 29, PackageType = PackageType.SecurityCertificate },
                     new DocumentManagementService.PackageDtoQuery(){Id = 30, PackageType = PackageType.GrantAcceptance },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 31, PackageType = PackageType.ExerciseAcceptance },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 31, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 32, PackageType = PackageType.Distribution },
 
                     new DocumentManagementService.PackageDtoQuery(){Id = 33, Status = PackageStatus.PendingRelease },
@@ -448,23 +451,22 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<EquityHolderRecipientQuery, bool>> eqhSelector = null;
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> eqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedEquityHolders });
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                 Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                 Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => eqhSelector = e),
+                 Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                 Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                 Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+              .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, bool>>>(e => eqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
-
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -481,7 +483,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                eqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                eqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -497,23 +499,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ccEqhSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ccEqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedEquityHolders });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ccEqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ccEqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                 .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -530,7 +532,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ccEqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                ccEqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -546,23 +548,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ciSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ciSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedEquityHolders });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ciSelector = e),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ciSelector = e),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -579,12 +581,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ciSelector.Compile()(recipientQuery).Should().Be(expected);
+                ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Fact]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterToInvalidRecipients()
+            internal void Should_FilterDynamicStaticRecipients()
             {
                 // Arrange
                 int companyId = 2;
@@ -625,23 +627,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 };
 
-                Func<IQueryable<bool>, IQueryable<bool>> filterFunc = null;
+                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedEquityHolders });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Func<IQueryable<bool>, IQueryable<bool>>>(f => filterFunc = f))
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -653,7 +655,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                filterFunc(new List<bool>() { true, false, false, true }.AsQueryable()).Should().BeEquivalentTo(new List<bool>() { false, false }.AsQueryable());
+                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable());
             }
 
             [Theory]
@@ -681,7 +695,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 SortDTO sortDto = null;
                 DateTime now = DateTime.Now;
 
-                Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>> selector = null;
+                Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -690,20 +704,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(invalidStaticRecipients ? new List<bool>() { false } : new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>() { new DocumentManagementService.ReleasePackageRecipientQuery() { RecipientType = RecipientType.EquityHolder, IsValid = !invalidStaticRecipients } });
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -719,23 +734,30 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                var data = new LinkedEquityHolderRecipientQuery()
+                var data = new LinkedEquityHolderRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 345678
+                        SequenceNumber = 345678,
+                        Id = 086543
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 8,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.EquityHolder,
-                        SignOrder = 7
+                        SignOrder = 7,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.EquityHolder,
                     } : null,
@@ -748,7 +770,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         SignOrder = 5,
                         PackageRecipientId = 1
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.EquityHolder,
                         PackageRecipientLinkId = 4
@@ -793,7 +815,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     StatusDate = expectedStatusDateTIme,
                     Subsidiary = data.EquityHolder.Subsidiary,
                     TerminationDate = data.EquityHolder.TerminationDate,
-                    EnvelopeSequenceNumber = data.PackageEnvelope?.SequenceNumber
+                    EnvelopeSequenceNumber = data.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = data.PackageEnvelope?.Id,
+                    LinkType = data.PackageRecipientLink.LinkType
                 };
                 selector.Compile()(data).Should().BeEquivalentTo(expected);
             }
@@ -801,7 +825,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedEquityHoldersEnvelopes.FilterLinkedEquityHolderData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedEquityHoldersEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterLinkedEquityHolder(FilterData<LinkedEquityHolderRecipientQuery> linkedEquityHolderFilter)
+            internal void Should_FilterLinkedEquityHolder(FilterData<LinkedEquityHolderRecipientEnvelopeQuery> linkedEquityHolderFilter)
             {
                 // Arrange
                 int companyId = 2;
@@ -810,23 +834,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 SortDTO sortDto = null;
 
-                Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> filterFunc = null;
+                Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedEquityHolders });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(f => filterFunc = f),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(f => filterFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -849,8 +873,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SortLinkedEquityHolder(
                 SortDTO sortDTO,
-                List<LinkedEquityHolderRecipientQuery> data,
-                List<LinkedEquityHolderRecipientQuery> expected)
+                List<LinkedEquityHolderRecipientEnvelopeQuery> data,
+                List<LinkedEquityHolderRecipientEnvelopeQuery> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -859,7 +883,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 Dictionary<string, List<string>> filter = null;
 
-                Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>> filterAndSortFunc = null;
+                Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> filterAndSortFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -867,20 +891,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         PackageType = PackageType.Signature,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(f => filterAndSortFunc = f),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(f => filterAndSortFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -893,7 +918,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Assert
                 var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
-                foreach ((LinkedEquityHolderRecipientQuery o, LinkedEquityHolderRecipientQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
+                foreach ((LinkedEquityHolderRecipientEnvelopeQuery o, LinkedEquityHolderRecipientEnvelopeQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
                 {
                     o.Should().BeEquivalentTo(e);
                 }
@@ -915,19 +940,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedEquityHolders });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((data.Count, data));
@@ -970,23 +995,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<EquityHolderRecipientQuery, bool>> eqhSelector = null;
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> eqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, bool>>>(e => eqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => eqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
@@ -1000,10 +1025,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                eqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                eqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -1019,23 +1044,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ccEqhSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ccEqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ccEqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ccEqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
@@ -1049,10 +1074,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ccEqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                ccEqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -1068,23 +1093,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ciSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ciSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ciSelector = e),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ciSelector = e),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
@@ -1098,15 +1123,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ciSelector.Compile()(recipientQuery).Should().Be(expected);
+                ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Fact]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterToInvalidRecipients()
+            internal void Should_FilterDynamicStaticRecipients()
             {
                 // Arrange
                 int companyId = 2;
@@ -1149,23 +1174,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 };
 
-                Func<IQueryable<bool>, IQueryable<bool>> filterFunc = null;
+                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Func<IQueryable<bool>, IQueryable<bool>>>(f => filterFunc = f))
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -1177,7 +1202,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                filterFunc(new List<bool>() { false, true, true, false }.AsQueryable()).Should().BeEquivalentTo(new List<bool>() { false, false }.AsQueryable());
+                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable());
             }
 
             [Theory]
@@ -1209,7 +1246,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 SortDTO sortDto = null;
                 DateTime now = DateTime.Now;
 
-                Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>> selector = null;
+                Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -1218,20 +1255,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(invalidStaticRecipients ? new List<bool>() { false } : new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>() { new DocumentManagementService.ReleasePackageRecipientQuery() { IsValid = !invalidStaticRecipients, RecipientType = RecipientType.CompanyContact } });
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
@@ -1246,26 +1284,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                var soData = new LinkedAwardRecipientQuery()
+                var soData = new LinkedAwardRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 876543
+                        SequenceNumber = 876543,
+                        Id = 765
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                     } : null,
@@ -1278,10 +1323,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
-                        PackageRecipientLinkId = 654
+                        PackageRecipientLinkId = 654,
                     },
                     CompanyContactQuery = defaultAuth.HasValue ? new CompanyContactQuery() { RecipientAuth = defaultAuth.Value } : null,
                     EquityHolder = new EquityHolderQuery()
@@ -1300,7 +1345,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         MiddleName = "the middleName",
                         RelationshipToCompany = "the relationship",
                         Subsidiary = "the sub",
-                        TerminationDate = now.AddYears(1)
+                        TerminationDate = now.AddYears(1),
                     },
                     GrantQuery = new GrantQuery()
                     {
@@ -1311,25 +1356,34 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 7410963,
+                        PlanId = 123
                     }
                 };
-                var rsData = new LinkedAwardRecipientQuery()
+                var rsData = new LinkedAwardRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 876543
+                        SequenceNumber = 876543,
+                        Id = 852,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.RsAward,
+                        Status = RecipientStatus.Viewed,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                     } : null,
@@ -1342,10 +1396,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
-                        PackageRecipientLinkId = 654
+                        PackageRecipientLinkId = 654,
                     },
                     EquityHolder = new EquityHolderQuery()
                     {
@@ -1374,6 +1428,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 456789,
+                        PlanId = 8920435
                     }
                 };
 
@@ -1392,7 +1448,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     GrantPackageCode = soData.GrantQuery.GrantPackageCode,
                     PlanName = soData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
-                    EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber
+                    EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = soData.PackageEnvelope?.Id,
+                    LinkType = soData.PackageRecipientLink.LinkType,
                 };
                 var rsExpected = new DocumentManagementService.LinkedAwardDtoQuery()
                 {
@@ -1409,7 +1467,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     GrantPackageCode = rsData.GrantQuery.GrantPackageCode,
                     PlanName = rsData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
-                    EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber
+                    EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = rsData.PackageEnvelope?.Id,
+                    LinkType = rsData.PackageRecipientLink.LinkType,
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
@@ -1418,7 +1478,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopes.FilterLinkedData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterLinkedData(FilterData<LinkedAwardRecipientQuery> filterData)
+            internal void Should_FilterLinkedData(FilterData<LinkedAwardRecipientEnvelopeQuery> filterData)
             {
                 // Arrange
                 int companyId = 2;
@@ -1427,23 +1487,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 SortDTO sortDto = null;
 
-                Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> filterFunc = null;
+                Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(f => filterFunc = f),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(f => filterFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
@@ -1456,7 +1516,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
 
                 // Assert
                 filterFunc(filterData.Data.AsQueryable()).Should().BeEquivalentTo(filterData.Expected.AsQueryable());
@@ -1467,8 +1527,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SortLinkedData(
                 SortDTO sortDTO,
-                List<LinkedAwardRecipientQuery> data,
-                List<LinkedAwardRecipientQuery> expected)
+                List<LinkedAwardRecipientEnvelopeQuery> data,
+                List<LinkedAwardRecipientEnvelopeQuery> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -1477,23 +1537,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 Dictionary<string, List<string>> filter = null;
 
-                Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>> filterAndSortFunc = null;
+                Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> filterAndSortFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(f => filterAndSortFunc = f),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(f => filterAndSortFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedAwardDtoQuery>()));
@@ -1504,11 +1564,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
                 var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
-                foreach ((LinkedAwardRecipientQuery o, LinkedAwardRecipientQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
+                foreach ((LinkedAwardRecipientEnvelopeQuery o, LinkedAwardRecipientEnvelopeQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
                 {
                     o.Should().BeEquivalentTo(e);
                 }
@@ -1518,7 +1578,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopes.MapQueryToDTOData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedAwardDtoQuery> data,
-                List<LinkedAwardDTO> expected)
+                List<LinkedGrantEnvelopeDTO> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -1530,19 +1590,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.LinkedAwardDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((data.Count, data));
@@ -1554,7 +1614,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
                     persistenceHelper: persistenceHelper);
-                (List<LinkedAwardDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 pageData.Should().BeEquivalentTo(expected);
@@ -1881,7 +1941,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             [Trait("TestCategory", "UnitTest")]
             internal async Task Should_SelectLinkedData(PackageType packageType,
                 DateTime? effectiveDate,
@@ -1903,7 +1963,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 var dto = new LinkedEquityHolderEnvelopeDTO()
                 {
-                    EquityHolderId = 1,
+                    EntityId = 1,
                     DisplayName = null,
                     EquityHolderCode = null,
                     FirstName = null,
@@ -1921,7 +1981,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TerminationDate = null
                 };
 
-                Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>> selector = null;
+                Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -1930,7 +1990,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -1941,9 +2002,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>()));
@@ -1963,14 +2024,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId, new List<LinkedEquityHolderEnvelopeDTO>() { dto });
 
                 // Assert
-                var soData = new LinkedEquityHolderRecipientQuery()
+                var soData = new LinkedEquityHolderRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
@@ -1978,7 +2039,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                     } : null,
@@ -1991,7 +2052,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                         PackageRecipientLinkId = 654
@@ -2039,8 +2100,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [MemberData(nameof(DocumentManagementServiceTestData.ReleaseEquityHolderEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleaseEquityHolderEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
             internal async Task Should_FilterLinkedData(List<LinkedEquityHolderEnvelopeDTO> dtos,
-                List<LinkedEquityHolderRecipientQuery> data,
-                List<LinkedEquityHolderRecipientQuery> expected)
+                List<LinkedEquityHolderRecipientEnvelopeQuery> data,
+                List<LinkedEquityHolderRecipientEnvelopeQuery> expected)
             {
 
                 // Arrange
@@ -2057,7 +2118,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 saveResult.RecordsChanged.Returns(0);
                 saveResult.Warnings.Returns(new List<string>());
 
-                var filters = new List<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>();
+                var filters = new List<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>();
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -2066,7 +2127,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -2077,9 +2139,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(f => filters.Add(f)),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(f => filters.Add(f)),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>()));
@@ -2143,7 +2205,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -2154,9 +2217,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>()));
@@ -2224,7 +2287,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -2235,9 +2299,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>()
@@ -2316,7 +2380,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -2327,9 +2392,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>()
@@ -2444,7 +2509,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -2455,9 +2521,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(packageRecipients);
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>()
@@ -2519,7 +2585,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId, new List<LinkedEquityHolderEnvelopeDTO>() {
-                    new LinkedEquityHolderEnvelopeDTO(){EquityHolderId = equityHolderId } });
+                    new LinkedEquityHolderEnvelopeDTO(){EntityId = equityHolderId } });
 
                 // Assert
 
@@ -2679,6 +2745,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -2686,7 +2755,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedEquityHolders
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -2697,9 +2767,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(packageRecipients);
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns(
@@ -2821,11 +2891,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService:environmentService);
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedEquityHolderEnvelopeDTO>() {
-                        new LinkedEquityHolderEnvelopeDTO(){EquityHolderId = linkedRecipient1.EquityHolderId },
-                        new LinkedEquityHolderEnvelopeDTO(){EquityHolderId= linkedRecipient2.EquityHolderId },
+                        new LinkedEquityHolderEnvelopeDTO(){EntityId = linkedRecipient1.EquityHolderId },
+                        new LinkedEquityHolderEnvelopeDTO(){EntityId = linkedRecipient2.EquityHolderId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -3031,7 +3102,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>());
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -3069,7 +3140,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>());
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -3107,7 +3178,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>());
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -3115,7 +3186,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             [Trait("TestCategory", "UnitTest")]
             internal async Task Should_SelectLinkedData(PackageType packageType,
                 DateTime? effectiveDate,
@@ -3135,10 +3206,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int roleId = 20;
                 int packageId = 3;
                 DateTime now = DateTime.Now;
-                var dto = new LinkedAwardDTO()
+                var dto = new LinkedGrantEnvelopeDTO()
                 {
                     GrantDate = null,
-                    GrantId = 1,
+                    EntityId = 1,
                     GrantNumber = null,
                     GrantType = AwardType.ISO.ToString(),
                     DisplayName = null,
@@ -3152,7 +3223,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     StatusDate = null
                 };
 
-                Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
+                Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -3161,7 +3232,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -3172,9 +3244,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -3191,17 +3263,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { dto });
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { dto });
 
                 // Assert
-                var soData = new LinkedAwardRecipientQuery()
+                var soData = new LinkedAwardRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
@@ -3209,7 +3281,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                     } : null,
@@ -3222,7 +3294,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                         PackageRecipientLinkId = 654
@@ -3256,14 +3328,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "plan name"
                     }
                 };
-                var rsData = new LinkedAwardRecipientQuery()
+                var rsData = new LinkedAwardRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
@@ -3271,7 +3343,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                     } : null,
@@ -3284,7 +3356,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                         PackageRecipientLinkId = 654
@@ -3362,9 +3434,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.ReleaseAwardEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleaseAwardEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal async Task Should_FilterLinkedData(List<LinkedAwardDTO> dtos,
-                List<LinkedAwardRecipientQuery> data,
-                List<LinkedAwardRecipientQuery> expected)
+            internal async Task Should_FilterLinkedData(List<LinkedGrantEnvelopeDTO> dtos,
+                List<LinkedAwardRecipientEnvelopeQuery> data,
+                List<LinkedAwardRecipientEnvelopeQuery> expected)
             {
 
                 // Arrange
@@ -3381,7 +3453,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 saveResult.RecordsChanged.Returns(0);
                 saveResult.Warnings.Returns(new List<string>());
 
-                var filters = new List<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>();
+                var filters = new List<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>();
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -3390,7 +3462,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -3401,9 +3474,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(f => filters.Add(f)),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(f => filters.Add(f)),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -3467,7 +3540,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -3478,9 +3552,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -3508,7 +3582,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -3548,7 +3622,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -3559,9 +3634,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -3609,7 +3684,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -3644,7 +3719,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -3655,9 +3731,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -3705,7 +3781,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -3774,7 +3850,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -3785,9 +3862,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(packageRecipients);
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -3848,8 +3925,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
-                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedAwardDTO>() { new LinkedAwardDTO()
-                {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
+                ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { new LinkedGrantEnvelopeDTO()
+                {GrantType = AwardType.ISO.ToString(), EntityId = awardId } });
 
                 // Assert
 
@@ -4012,6 +4089,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -4019,7 +4099,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrants
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -4030,9 +4111,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(packageRecipients);
 
-                documentManagementRepository.GetPackageLinkedAwards(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedAwardRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedAwardRecipientQuery>, IQueryable<LinkedAwardRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns(
@@ -4154,11 +4235,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId,
-                    new List<LinkedAwardDTO>() {
-                        new LinkedAwardDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedAwardDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                    new List<LinkedGrantEnvelopeDTO>() {
+                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
+                        new LinkedGrantEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, EntityId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -4293,23 +4375,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<EquityHolderRecipientQuery, bool>> eqhSelector = null;
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> eqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, bool>>>(e => eqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => eqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                 .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
@@ -4323,10 +4405,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                eqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                eqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -4342,23 +4424,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ccEqhSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ccEqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ccEqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ccEqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
@@ -4372,10 +4454,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ccEqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                ccEqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -4391,23 +4473,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ciSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ciSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ciSelector = e),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ciSelector = e),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
@@ -4421,15 +4503,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ciSelector.Compile()(recipientQuery).Should().Be(expected);
+                ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Fact]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterToInvalidRecipients()
+            internal void Should_FilterDynamicStaticRecipients()
             {
                 // Arrange
                 int companyId = 2;
@@ -4472,23 +4554,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 };
 
-                Func<IQueryable<bool>, IQueryable<bool>> filterFunc = null;
+                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Func<IQueryable<bool>, IQueryable<bool>>>(f => filterFunc = f))
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -4500,7 +4582,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                filterFunc(new List<bool>() { false, true, true, false }.AsQueryable()).Should().BeEquivalentTo(new List<bool>() { false, false }.AsQueryable());
+                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable());
             }
 
             [Theory]
@@ -4531,22 +4625,30 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
                 DateTime now = DateTime.Now;
-                var soData = new LinkedPlanRecipientQuery()
+                var soData = new LinkedPlanRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
+                        Id = 567,
+                        SequenceNumber = 0987
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                     } : null,
@@ -4559,7 +4661,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                         PackageRecipientLinkId = 654,
@@ -4592,6 +4694,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 982043894,
+                        PlanId = 829438473
                     },
                     PlanQuery = new PlanQuery()
                     {
@@ -4599,26 +4703,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 46,
                         PlanName = "the plan name",
                         SecurityName = "the security name",
-                        SequenceNumber = 908
+                        SequenceNumber = 908,
                     }
                 };
-                var rsData = new LinkedPlanRecipientQuery()
+                var rsData = new LinkedPlanRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 345
+                        SequenceNumber = 345,
+                        Id = 456
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.RsAward,
+                        Status = RecipientStatus.Viewed
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                     } : null,
@@ -4631,7 +4742,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                         PackageRecipientLinkId = 654
@@ -4664,6 +4775,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = 54,
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
+                        GrantPackageCodeId = 6678,
+                        PlanId = 789
                     },
                     PlanQuery = new PlanQuery()
                     {
@@ -4675,7 +4788,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 };
 
-                Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>> selector = null;
+                Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -4684,20 +4797,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(invalidStaticRecipients ? new List<bool>() { false } : new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>() { new DocumentManagementService.ReleasePackageRecipientQuery() { RecipientType = RecipientType.CompanyContact, IsValid = !invalidStaticRecipients } });
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
@@ -4712,7 +4826,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 var soExpected = new DocumentManagementService.LinkedPlanDtoQuery()
@@ -4732,7 +4846,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanId = soData.PlanQuery.Id,
                     PlanSequenceNumber = soData.PlanQuery.SequenceNumber,
                     EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
-                    GrantPackageCode = soData.GrantQuery.GrantPackageCode
+                    GrantPackageCode = soData.GrantQuery.GrantPackageCode,
+                    EnvelopeId = soData.PackageEnvelope?.Id,
+                    LinkType = soData.PackageRecipientLink.LinkType
                 };
                 var rsExpected = new DocumentManagementService.LinkedPlanDtoQuery()
                 {
@@ -4751,7 +4867,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanId = rsData.PlanQuery.Id,
                     PlanSequenceNumber = rsData.PlanQuery.SequenceNumber,
                     EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber,
-                    GrantPackageCode = rsData.GrantQuery.GrantPackageCode
+                    GrantPackageCode = rsData.GrantQuery.GrantPackageCode,
+                    EnvelopeId = rsData.PackageEnvelope?.Id,
+                    LinkType = rsData.PackageRecipientLink.LinkType
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
@@ -4760,7 +4878,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopes.FilterLinkedData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterLinkedData(FilterData<LinkedPlanRecipientQuery> filterData)
+            internal void Should_FilterLinkedData(FilterData<LinkedPlanRecipientEnvelopeQuery> filterData)
             {
                 // Arrange
                 int companyId = 2;
@@ -4769,23 +4887,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 SortDTO sortDto = null;
 
-                Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> filterFunc = null;
+                Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(f => filterFunc = f),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(f => filterFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
@@ -4799,7 +4917,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
 
                 // Assert
                 filterFunc(filterData.Data.AsQueryable()).Should().BeEquivalentTo(filterData.Expected.AsQueryable());
@@ -4810,8 +4928,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SortLinkedData(
                 SortDTO sortDTO,
-                List<LinkedPlanRecipientQuery> data,
-                List<LinkedPlanRecipientQuery> expected)
+                List<LinkedPlanRecipientEnvelopeQuery> data,
+                List<LinkedPlanRecipientEnvelopeQuery> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -4820,23 +4938,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 Dictionary<string, List<string>> filter = null;
 
-                Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>> filterAndSortFunc = null;
+                Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> filterAndSortFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(f => filterAndSortFunc = f),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(f => filterAndSortFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
@@ -4847,11 +4965,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
                 var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
-                foreach ((LinkedPlanRecipientQuery o, LinkedPlanRecipientQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
+                foreach ((LinkedPlanRecipientEnvelopeQuery o, LinkedPlanRecipientEnvelopeQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
                 {
                     o.Should().BeEquivalentTo(e);
                 }
@@ -4861,7 +4979,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopes.MapQueryToDTOData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedPlanDtoQuery> data,
-                List<LinkedPlanDTO> expected)
+                List<LinkedPlanEnvelopeDTO> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -4873,19 +4991,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((data.Count, data));
@@ -4897,7 +5015,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
                     persistenceHelper: persistenceHelper);
-                (List<LinkedPlanDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 pageData.Should().BeEquivalentTo(expected);
@@ -4990,7 +5108,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>());
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -5028,7 +5146,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>());
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -5066,7 +5184,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>());
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -5074,7 +5192,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             [Trait("TestCategory", "UnitTest")]
             internal async Task Should_SelectLinkedData(PackageType packageType,
                 DateTime? effectiveDate,
@@ -5094,10 +5212,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int roleId = 20;
                 int packageId = 3;
                 DateTime now = DateTime.Now;
-                var dto = new LinkedPlanDTO()
+                var dto = new LinkedPlanEnvelopeDTO()
                 {
                     GrantDate = null,
-                    GrantId = 1,
+                    EntityId = 1,
                     GrantNumber = null,
                     GrantType = AwardType.ISO.ToString(),
                     DisplayName = null,
@@ -5110,7 +5228,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     StatusDate = null
                 };
 
-                Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
+                Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -5119,7 +5237,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -5131,8 +5250,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -5149,17 +5268,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { dto });
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { dto });
 
                 // Assert
-                var soData = new LinkedPlanRecipientQuery()
+                var soData = new LinkedPlanRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
@@ -5167,7 +5286,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                     } : null,
@@ -5180,7 +5299,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                         PackageRecipientLinkId = 654
@@ -5214,14 +5333,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "plan name"
                     }
                 };
-                var rsData = new LinkedPlanRecipientQuery()
+                var rsData = new LinkedPlanRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
@@ -5229,7 +5348,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                     } : null,
@@ -5242,7 +5361,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                         PackageRecipientLinkId = 654
@@ -5320,9 +5439,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.ReleasePlanEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleasePlanEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal async Task Should_FilterLinkedData(List<LinkedPlanDTO> dtos,
-                List<LinkedPlanRecipientQuery> data,
-                List<LinkedPlanRecipientQuery> expected)
+            internal async Task Should_FilterLinkedData(List<LinkedPlanEnvelopeDTO> dtos,
+                List<LinkedPlanRecipientEnvelopeQuery> data,
+                List<LinkedPlanRecipientEnvelopeQuery> expected)
             {
 
                 // Arrange
@@ -5339,7 +5458,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 saveResult.RecordsChanged.Returns(0);
                 saveResult.Warnings.Returns(new List<string>());
 
-                var filters = new List<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>();
+                var filters = new List<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>();
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -5348,7 +5467,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -5360,8 +5480,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(f => filters.Add(f)),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(f => filters.Add(f)),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -5424,7 +5544,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -5436,8 +5557,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -5465,7 +5586,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -5505,7 +5626,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -5517,8 +5639,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -5566,7 +5688,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -5601,7 +5723,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -5613,8 +5736,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -5662,7 +5785,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -5731,7 +5854,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -5743,8 +5867,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ReturnsForAnyArgs(packageRecipients);
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -5805,8 +5929,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
-                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanDTO>() { new LinkedPlanDTO()
-                {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
+                ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO()
+                {GrantType = AwardType.ISO.ToString(), EntityId = awardId } });
 
                 // Assert
 
@@ -5969,6 +6093,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -5976,7 +6103,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedPlans
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -5988,8 +6116,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .ReturnsForAnyArgs(packageRecipients);
 
                 documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedPlanRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedPlanRecipientQuery>, IQueryable<LinkedPlanRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns(
@@ -6111,11 +6239,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService: environmentService);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId,
-                    new List<LinkedPlanDTO>() {
-                        new LinkedPlanDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedPlanDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                    new List<LinkedPlanEnvelopeDTO>() {
+                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
+                        new LinkedPlanEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, EntityId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -6250,23 +6379,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<EquityHolderRecipientQuery, bool>> eqhSelector = null;
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> eqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, bool>>>(e => eqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => eqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
@@ -6280,10 +6409,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                eqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                eqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -6299,23 +6428,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ccEqhSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ccEqhSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ccEqhSelector = e),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ccEqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
@@ -6329,10 +6458,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ccEqhSelector.Compile()(recipientQuery).Should().Be(expected);
+                ccEqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Theory]
@@ -6348,23 +6477,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDto = null;
 
-                Expression<Func<CompanyContactRecipientQuery, bool>> ciSelector = null;
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ciSelector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, bool>>>(e => ciSelector = e),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ciSelector = e),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
@@ -6378,15 +6507,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                ciSelector.Compile()(recipientQuery).Should().Be(expected);
+                ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
             [Fact]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterToInvalidRecipients()
+            internal void Should_FilterDynamicStaticRecipients()
             {
                 // Arrange
                 int companyId = 2;
@@ -6429,23 +6558,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 };
 
-                Func<IQueryable<bool>, IQueryable<bool>> filterFunc = null;
+                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Do<Func<IQueryable<bool>, IQueryable<bool>>>(f => filterFunc = f))
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedEquityHolders(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientQuery>, IQueryable<LinkedEquityHolderRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
@@ -6457,7 +6586,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                filterFunc(new List<bool>() { false, true, true, false }.AsQueryable()).Should().BeEquivalentTo(new List<bool>() { false, false }.AsQueryable());
+                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable());
             }
 
             [Theory]
@@ -6489,7 +6630,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 SortDTO sortDto = null;
                 DateTime now = DateTime.Now;
 
-                Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>> selector = null;
+                Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -6498,20 +6639,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(invalidStaticRecipients ? new List<bool>() { false } : new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>() { new DocumentManagementService.ReleasePackageRecipientQuery() { IsValid = !invalidStaticRecipients, RecipientType = RecipientType.CompanyContact } });
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
@@ -6526,26 +6668,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
-                var soData = new LinkedGrantPackageCodeRecipientQuery()
+                var soData = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
-                        SequenceNumber = 1234
+                        SequenceNumber = 1234,
+                        Id = 12678
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.StockOption,
+                        Status = RecipientStatus.Viewed
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                     } : null,
@@ -6558,10 +6707,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
-                        PackageRecipientLinkId = 654
+                        PackageRecipientLinkId = 654,
                     },
                     CompanyContactQuery = defaultAuth.HasValue ? new CompanyContactQuery() { RecipientAuth = defaultAuth.Value } : null,
                     EquityHolder = new EquityHolderQuery()
@@ -6592,26 +6741,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
                         GrantPackageCodeId = 0989,
-                        PlanId = 12354
+                        PlanId = 12354,
                     }
                 };
-                var rsData = new LinkedGrantPackageCodeRecipientQuery()
+                var rsData = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                         SequenceNumber = 1234,
+                        Id = 098890
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
                         RecipientRole = recipientRole,
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.RsAward,
+                        Status = RecipientStatus.Viewed
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                     } : null,
@@ -6624,7 +6780,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                         PackageRecipientLinkId = 654,
@@ -6658,7 +6814,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "plan name",
                         GrantStatus = grantStatus,
                         GrantPackageCodeId = 0989,
-                        PlanId = 12354
+                        PlanId = 12354,
                     }
                 };
 
@@ -6678,6 +6834,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     PlanName = soData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
                     EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = soData.PackageEnvelope?.Id,
+                    LinkType = soData.PackageRecipientLink.LinkType,
                 };
                 var rsExpected = new DocumentManagementService.LinkedGrantPackageCodeDtoQuery()
                 {
@@ -6694,7 +6852,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     GrantPackageCode = rsData.GrantQuery.GrantPackageCode,
                     PlanName = rsData.GrantQuery.PlanName,
                     GrantStatus = expectedGrantStatus,
-                    EnvelopeSequenceNumber = soData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeSequenceNumber = rsData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = rsData.PackageEnvelope?.Id,
+                    LinkType = rsData.PackageRecipientLink.LinkType,
                 };
                 selector.Compile()(soData).Should().BeEquivalentTo(soExpected);
                 selector.Compile()(rsData).Should().BeEquivalentTo(rsExpected);
@@ -6703,7 +6863,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopes.FilterLinkedData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterLinkedData(FilterData<LinkedGrantPackageCodeRecipientQuery> filterData)
+            internal void Should_FilterLinkedData(FilterData<LinkedGrantPackageCodeRecipientEnvelopeQuery> filterData)
             {
                 // Arrange
                 int companyId = 2;
@@ -6712,23 +6872,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 SortDTO sortDto = null;
 
-                Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> filterFunc = null;
+                Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> filterFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(f => filterFunc = f),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(f => filterFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
@@ -6741,7 +6901,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
 
                 // Assert
                 filterFunc(filterData.Data.AsQueryable()).Should().BeEquivalentTo(filterData.Expected.AsQueryable());
@@ -6752,8 +6912,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Trait("TestCategory", "UnitTest")]
             internal void Should_SortLinkedData(
                 SortDTO sortDTO,
-                List<LinkedGrantPackageCodeRecipientQuery> data,
-                List<LinkedGrantPackageCodeRecipientQuery> expected)
+                List<LinkedGrantPackageCodeRecipientEnvelopeQuery> data,
+                List<LinkedGrantPackageCodeRecipientEnvelopeQuery> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -6762,23 +6922,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int page = 5;
                 Dictionary<string, List<string>> filter = null;
 
-                Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>> filterAndSortFunc = null;
+                Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> filterAndSortFunc = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(f => filterAndSortFunc = f),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(f => filterAndSortFunc = f),
                     page,
                     pageSize)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
@@ -6789,11 +6949,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
 
                 // Assert
                 var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
-                foreach ((LinkedGrantPackageCodeRecipientQuery o, LinkedGrantPackageCodeRecipientQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
+                foreach ((LinkedGrantPackageCodeRecipientEnvelopeQuery o, LinkedGrantPackageCodeRecipientEnvelopeQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
                 {
                     o.Should().BeEquivalentTo(e);
                 }
@@ -6803,7 +6963,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopes.MapQueryToDTOData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery> data,
-                List<LinkedGrantPackageCodeDTO> expected)
+                List<LinkedGrantPackageCodeEnvelopeDTO> expected)
             {
                 // Arrange
                 int companyId = 2;
@@ -6815,19 +6975,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId });
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
 
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, bool>>>(),
-                    Arg.Any<Func<IQueryable<bool>, IQueryable<bool>>>())
-                    .Returns(new List<bool>());
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     page,
                     pageSize)
                     .Returns((data.Count, data));
@@ -6839,7 +6999,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
                     persistenceHelper: persistenceHelper);
-                (List<LinkedGrantPackageCodeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+                (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
 
                 // Assert
                 pageData.Should().BeEquivalentTo(expected);
@@ -6932,7 +7092,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>());
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -6970,7 +7130,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>());
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -7008,7 +7168,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>());
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>());
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -7016,7 +7176,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
-            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             [Trait("TestCategory", "UnitTest")]
             internal async Task Should_SelectLinkedData(PackageType packageType,
                 DateTime? effectiveDate,
@@ -7036,10 +7196,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int roleId = 20;
                 int packageId = 3;
                 DateTime now = DateTime.Now;
-                var dto = new LinkedGrantPackageCodeDTO()
+                var dto = new LinkedGrantPackageCodeEnvelopeDTO()
                 {
                     GrantDate = null,
-                    GrantId = 1,
+                    EntityId = 1,
                     GrantNumber = null,
                     GrantType = AwardType.ISO.ToString(),
                     DisplayName = null,
@@ -7053,7 +7213,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     StatusDate = null
                 };
 
-                Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
+                Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -7062,7 +7222,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = packageType,
                         EffectiveDate = effectiveDate,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -7073,9 +7234,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Do<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(e => selector = e),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -7092,17 +7253,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { dto });
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { dto });
 
                 // Assert
-                var soData = new LinkedGrantPackageCodeRecipientQuery()
+                var soData = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
@@ -7110,7 +7271,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                     } : null,
@@ -7123,7 +7284,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.StockOption,
                         PackageRecipientLinkId = 654
@@ -7157,14 +7318,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PlanName = "plan name"
                     }
                 };
-                var rsData = new LinkedGrantPackageCodeRecipientQuery()
+                var rsData = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
                 {
-                    PackageEnvelope = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeQuery()
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                     {
                         EnvelopeStatus = envelopeStatus.Value,
                         EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
                     } : null,
-                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientQuery()
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
                     {
                         AuthType = linkedAuth,
                         RecipientIndex = 1,
@@ -7172,7 +7333,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     } : null,
-                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new LinkedPackageRecipientQuery.PackageEnvelopeRecipientLinkQuery()
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                     } : null,
@@ -7185,7 +7346,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         RecipientType = RecipientType.Dynamic,
                         SignOrder = 1,
                     },
-                    PackageRecipientLink = new LinkedPackageRecipientQuery.PackageRecipientLinkQuery()
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
                         LinkType = RecipientLinkType.RsAward,
                         PackageRecipientLinkId = 654
@@ -7263,9 +7424,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.ReleaseGrantPackageCodeEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleaseGrantPackageCodeEnvelopes))]
             [Trait("TestCategory", "UnitTest")]
-            internal async Task Should_FilterLinkedData(List<LinkedGrantPackageCodeDTO> dtos,
-                List<LinkedGrantPackageCodeRecipientQuery> data,
-                List<LinkedGrantPackageCodeRecipientQuery> expected)
+            internal async Task Should_FilterLinkedData(List<LinkedGrantPackageCodeEnvelopeDTO> dtos,
+                List<LinkedGrantPackageCodeRecipientEnvelopeQuery> data,
+                List<LinkedGrantPackageCodeRecipientEnvelopeQuery> expected)
             {
 
                 // Arrange
@@ -7282,7 +7443,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 saveResult.RecordsChanged.Returns(0);
                 saveResult.Warnings.Returns(new List<string>());
 
-                var filters = new List<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>();
+                var filters = new List<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>();
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
@@ -7291,7 +7452,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -7302,9 +7464,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(f => filters.Add(f)),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(f => filters.Add(f)),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -7368,7 +7530,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -7379,9 +7542,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()));
@@ -7409,7 +7572,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -7449,7 +7612,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -7460,9 +7624,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -7510,7 +7674,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -7545,7 +7709,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -7556,9 +7721,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -7606,7 +7771,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
                 {GrantType = AwardType.ISO.ToString() } });
 
                 // Assert
@@ -7675,7 +7840,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -7686,9 +7852,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(packageRecipients);
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns((0, new List<DocumentManagementService.ReleaseLinkedAwardRecipientQuery>()
@@ -7749,8 +7915,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService);
-                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeDTO>() { new LinkedGrantPackageCodeDTO()
-                {GrantType = AwardType.ISO.ToString(), GrantId = awardId } });
+                ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
+                {GrantType = AwardType.ISO.ToString(), EntityId = awardId } });
 
                 // Assert
 
@@ -7913,6 +8079,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
                     .Returns(new DocumentManagementService.PackageDtoQuery()
@@ -7920,7 +8089,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageType = PackageType.Signature,
                         EffectiveDate = null,
                         CompanyId = companyId,
-                        Id = packageId
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedGrantPackageCodes
                     });
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -7931,9 +8101,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
                     .ReturnsForAnyArgs(packageRecipients);
 
-                documentManagementRepository.GetPackageLinkedGrantPackageCodes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientQuery>, IQueryable<LinkedGrantPackageCodeRecipientQuery>>>(),
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
                     1,
                     1)
                     .Returns(
@@ -8055,11 +8225,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository);
+                    userManagementRepository: userManagementRepository,
+                    environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId,
-                    new List<LinkedGrantPackageCodeDTO>() {
-                        new LinkedGrantPackageCodeDTO(){GrantType = linkedRecipient1.AwardType, GrantId = linkedRecipient1.AwardId },
-                        new LinkedGrantPackageCodeDTO(){GrantType = linkedRecipient2.AwardType, GrantId = linkedRecipient2.AwardId },
+                    new List<LinkedGrantPackageCodeEnvelopeDTO>() {
+                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient1.AwardType, EntityId = linkedRecipient1.AwardId },
+                        new LinkedGrantPackageCodeEnvelopeDTO(){GrantType = linkedRecipient2.AwardType, EntityId = linkedRecipient2.AwardId },
                     });
                 transactions.Select(async t => await t()).ToList();
 
@@ -8179,13 +8350,2034 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        public class GetLinkedDistributionGroupEnvelopes
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.ValidateEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            public void Should_ValidateEquityHolderRecipients(EquityHolderRecipientQuery recipientQuery, bool expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> eqhSelector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedDistributionGroups });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => eqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
+
+                // Close approximation of PLSQL's regex matching
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                eqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.ValidateCompanyContactEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            public void Should_ValidateCompanyContactEquityHolderRecipients(CompanyContactRecipientQuery recipientQuery, bool expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ccEqhSelector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedDistributionGroups });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ccEqhSelector = e),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
+
+                // Close approximation of PLSQL's regex matching
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                ccEqhSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.ValidateCompanyContactInfoRecipientsData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            public void Should_ValidateCompanyContactInfoRecipients(CompanyContactRecipientQuery recipientQuery, bool expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> ciSelector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedDistributionGroups });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => ciSelector = e),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
+
+                // Close approximation of PLSQL's regex matching
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => Regex.IsMatch(phone, ConstantProvider.SimplePhoneRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => Regex.IsMatch(email, ConstantProvider.SimpleEmailRegexPattern));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
+            }
+
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_FilterDynamicStaticRecipients()
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+                var eqhData = new EquityHolderRecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "the eqh email",
+                        HomeCellPhone = "the eqh phone"
+                    }
+                };
+                var ccEqhData = new EquityHolderRecipientQuery()
+                {
+                    AuthType = RecipientAuth.SmsTwoFactor,
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "the cc eqh email",
+                        HomeCellPhone = "the cc eqh phone"
+                    }
+                };
+                var ciData = new CompanyContactRecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    CompanyContactQuery = new CompanyContactQuery()
+                    {
+                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                        {
+                            EmailAddress = "the ci email",
+                            CellPhone = "the ci phone"
+
+                        }
+                    }
+                };
+
+                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedDistributionGroups });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
+                }.AsQueryable());
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedCompanyContactData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_SelectLinkedData(PackageType packageType,
+                DateTime? effectiveDate,
+                bool invalidStaticRecipients,
+                bool phoneValid,
+                bool emailValid,
+                RecipientAuth linkedAuth,
+                EnvelopeStatus? envelopeStatus,
+                RecipientAuth? defaultAuth,
+                RecipientRole recipientRole,
+                DateTimeOffset? envelopeStatusDateTime,
+                EnvelopeStatus expectedStatus,
+                DateTimeOffset? expectedStatusDateTIme)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+                DateTime now = DateTime.Now;
+
+                Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = packageType,
+                        EffectiveDate = effectiveDate,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                List<DocumentManagementService.ReleasePackageRecipientQuery> recipients = new List<DocumentManagementService.ReleasePackageRecipientQuery>()
+                {
+                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = !invalidStaticRecipients}
+                };
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(recipients);
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => phoneValid);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => emailValid);
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                var eqhData = new EquityHolderQuery()
+                {
+                    Department = "the dep",
+                    Email = "the email",
+                    EquityHolderCode = "the code",
+                    EquityHolderStatus = "the status",
+                    ExperienceGroup = "the group",
+                    FirstName = "the firstName",
+                    HireDate = now.AddYears(-1),
+                    HomeCellPhone = "the phone",
+                    Id = 5,
+                    JobTitle = "the job",
+                    LastName = "the lastName",
+                    MiddleName = "the middleName",
+                    RelationshipToCompany = "the relationship",
+                    Subsidiary = "the sub",
+                    TerminationDate = now.AddYears(1)
+                };
+                var ciData = new LinkedDistributionGroupEnvelopeRecipientQuery()
+                {
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                    {
+                        EnvelopeStatus = envelopeStatus.Value,
+                        EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
+                        SequenceNumber = 345678,
+                        Id = 086543
+                    } : null,
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        RecipientIndex = 8,
+                        RecipientRole = recipientRole,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 7,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.CompanyContact,
+                        Status = RecipientStatus.Viewed
+                    } : null,
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.CompanyContact,
+                    } : null,
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        RecipientIndex = 6,
+                        RecipientRole = recipientRole,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 5,
+                        PackageRecipientId = 1
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.CompanyContact,
+                        PackageRecipientLinkId = 4
+                    },
+                    CompanyContactQuery = new CompanyContactQuery()
+                    {
+                        RecipientAuth = defaultAuth.HasValue ? defaultAuth.Value : default,
+                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                        {
+                            EmailAddress = "ci email",
+                            CellPhone = "ci phone",
+                            CompanyName = "ci company name",
+                            FirstName = "ci fname",
+                            LastName = "ci lname",
+                            Title = "ci title",
+                        },
+                        EquityHolderQuery = null,
+                        Id = 3456
+                    },
+                    EquityHolder = null,
+                };
+                var eqhCompanyContactdata = new LinkedDistributionGroupEnvelopeRecipientQuery()
+                {
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                    {
+                        EnvelopeStatus = envelopeStatus.Value,
+                        EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
+                        SequenceNumber = 345678,
+                        Id = 086543
+                    } : null,
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        RecipientIndex = 8,
+                        RecipientRole = recipientRole,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 7,
+                        Email = "email",
+                        EntityId = 1234567,
+                        FirstName = "fn",
+                        LastName = "ln",
+                        RecipientLinkType = RecipientLinkType.CompanyContact,
+                        Status = RecipientStatus.Viewed
+                    } : null,
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.EquityHolder,
+                    } : null,
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        RecipientIndex = 6,
+                        RecipientRole = recipientRole,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 5,
+                        PackageRecipientId = 1
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.CompanyContact,
+                        PackageRecipientLinkId = 4
+                    },
+                    CompanyContactQuery = new CompanyContactQuery()
+                    {
+                        RecipientAuth = defaultAuth.HasValue ? defaultAuth.Value : default,
+                        CompanyContactInfoQuery = null,
+                        EquityHolderQuery = eqhData,
+                        Id = 3456
+                    },
+                    EquityHolder = eqhData,
+                };
+
+                var ciExpected = new DocumentManagementService.LinkedDistributionGroupDtoQuery()
+                {
+                    EquityHolderCode = null,
+                    FirstName = ciData.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
+                    LastName = ciData.CompanyContactQuery.CompanyContactInfoQuery.LastName,
+                    MiddleName = null,
+                    Status = expectedStatus,
+                    StatusDate = expectedStatusDateTIme,
+                    EnvelopeSequenceNumber = ciData.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = ciData.PackageEnvelope?.Id,
+                    LinkType = ciData.PackageRecipientLink.LinkType,
+                    CompanyContactId = ciData.CompanyContactQuery.Id,
+                    CompanyName = ciData.CompanyContactQuery.CompanyContactInfoQuery.CompanyName,
+                    Title = ciData.CompanyContactQuery.CompanyContactInfoQuery.Title
+                };
+
+                var eqhExpected = new DocumentManagementService.LinkedDistributionGroupDtoQuery()
+                {
+                    EquityHolderCode = eqhCompanyContactdata.CompanyContactQuery.EquityHolderQuery.EquityHolderCode,
+                    FirstName = eqhCompanyContactdata.CompanyContactQuery.EquityHolderQuery.FirstName,
+                    LastName = eqhCompanyContactdata.CompanyContactQuery.EquityHolderQuery.LastName,
+                    MiddleName = eqhCompanyContactdata.CompanyContactQuery.EquityHolderQuery.MiddleName,
+                    Status = expectedStatus,
+                    StatusDate = expectedStatusDateTIme,
+                    EnvelopeSequenceNumber = eqhCompanyContactdata.PackageEnvelope?.SequenceNumber,
+                    EnvelopeId = eqhCompanyContactdata.PackageEnvelope?.Id,
+                    LinkType = eqhCompanyContactdata.PackageRecipientLink.LinkType,
+                    CompanyContactId = eqhCompanyContactdata.CompanyContactQuery.Id,
+                    CompanyName = eqhCompanyContactdata.CompanyContactQuery.EquityHolderQuery.CompanyName,
+                    Title = eqhCompanyContactdata.CompanyContactQuery.EquityHolderQuery.JobTitle
+                };
+
+                selector.Compile()(ciData).Should().BeEquivalentTo(ciExpected);
+                selector.Compile()(eqhCompanyContactdata).Should().BeEquivalentTo(eqhExpected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopes.FilterLinkedData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopes))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_FilterLinkedEntities(FilterData<LinkedDistributionGroupEnvelopeRecipientQuery> linkedEquityHolderFilter)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                SortDTO sortDto = null;
+
+                Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> filterFunc = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedDistributionGroups });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(f => filterFunc = f),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
+
+                // Breaking UUT responsibilities here because of complexity in mapping. Want to ensure this works without mocking.
+                IEquityHolderEnumTranslator equityHolderEnumTranslator = new EquityHolderEnumTranslator();
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, equityHolderEnumTranslator: equityHolderEnumTranslator, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, linkedEquityHolderFilter.Filter, sortDto);
+
+                // Assert
+                filterFunc(linkedEquityHolderFilter.Data.AsQueryable()).Should().BeEquivalentTo(linkedEquityHolderFilter.Expected.AsQueryable());
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopes.SortLinkedData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopes))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_SortLinkedEntities(
+                SortDTO sortDTO,
+                List<LinkedDistributionGroupEnvelopeRecipientQuery> data,
+                List<LinkedDistributionGroupEnvelopeRecipientQuery> expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+
+                Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> filterAndSortFunc = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(f => filterAndSortFunc = f),
+                    page,
+                    pageSize)
+                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
+
+                // Assert
+                var ordered = filterAndSortFunc(data.AsQueryable()).ToList();
+                foreach ((LinkedDistributionGroupEnvelopeRecipientQuery o, LinkedDistributionGroupEnvelopeRecipientQuery e) in ordered.Zip(expected, (o, e) => (o, e)))
+                {
+                    o.Should().BeEquivalentTo(e);
+                }
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopes.MapQueryToDTOData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopes))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_MapQueryToDTO(List<DocumentManagementService.LinkedDistributionGroupDtoQuery> data,
+                List<LinkedDistributionGroupEnvelopeDTO> expected)
+            {
+                // Arrange
+                int companyId = 2;
+                int packageId = 3;
+                int pageSize = 4;
+                int page = 5;
+                Dictionary<string, List<string>> filter = null;
+                SortDTO sortDto = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedDistributionGroups });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    page,
+                    pageSize)
+                    .Returns((data.Count, data));
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
+                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
+
+                // Assert
+                pageData.Should().BeEquivalentTo(expected);
+            }
+        }
+
+        public class ReleaseDistributionGroupEnvelopes
+        {
+            [Theory]
+            [InlineData(RecipientAuth.EmailTwoFactor, RecipientRole.Approver, RecipientType.CompanyContact)]
+            [InlineData(RecipientAuth.SmsTwoFactor, RecipientRole.CarbonCopy, RecipientType.EquityHolder)]
+            [InlineData(RecipientAuth.Portal, RecipientRole.Reviewer, RecipientType.CompanyContact)]
+            [InlineData(RecipientAuth.None, RecipientRole.Signer, RecipientType.EquityHolder)]
+            [Trait("TestCategory", "UnitTest")]
+            public async Task ShouldNot_ReleaseIfInvalidRecipients(RecipientAuth recipientAuth, RecipientRole recipientRole, RecipientType recipientType)
+            {
+                // Arrange
+                int companyId = 5;
+                int packageId = 6;
+                int userId = 8;
+                int roleId = 10;
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimpleEmailRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimplePhoneRegexPattern));
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>()
+                    {
+                        new DocumentManagementService.ReleasePackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            RecipientRole = recipientRole,
+                            RecipientType = recipientType,
+                            Email = "email",
+                            Cell = "phone",
+                            FistName = "first",
+                            LastName = "last",
+                            RecipientIndex = 1,
+                            SignOrder = 1,
+                            IsValid = false,
+                        }
+                    });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, null);
+
+                // Assert
+                result.Successful.Should().BeFalse();
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.ValidateEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            public async Task Should_ValidateEquityHolderRecipient(EquityHolderRecipientQuery equityHolderRecipientQuery, bool expectation)
+            {
+                // Arrange
+                int companyId = 5;
+                int packageId = 6;
+                int userId = 8;
+                int roleId = 10;
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimpleEmailRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimplePhoneRegexPattern));
+
+                Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Do<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => selector = e),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, new List<LinkedDistributionGroupEnvelopeDTO>());
+
+                // Assert
+                selector.Should().NotBeNull();
+                selector.Compile()(equityHolderRecipientQuery).IsValid.Should().Be(expectation);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.ValidateCompanyContactEquityHolderRecipientsData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            public async Task Should_ValidateCompanyContactEquityHolderRecipient(CompanyContactRecipientQuery companyContactRecipientQuery, bool expectation)
+            {
+                // Arrange
+                int companyId = 5;
+                int packageId = 6;
+                int userId = 8;
+                int roleId = 10;
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimpleEmailRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimplePhoneRegexPattern));
+
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => selector = e),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, new List<LinkedDistributionGroupEnvelopeDTO>());
+
+                // Assert
+                selector.Should().NotBeNull();
+                selector.Compile()(companyContactRecipientQuery).IsValid.Should().Be(expectation);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.ValidateCompanyContactInfoRecipientsData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            public async Task Should_ValidateCompanyContactInfoRecipient(CompanyContactRecipientQuery companyContactRecipientQuery, bool expectation)
+            {
+                // Arrange
+                int companyId = 5;
+                int packageId = 6;
+                int userId = 8;
+                int roleId = 10;
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimpleEmailRegexPattern));
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(s => Regex.IsMatch(s, ConstantProvider.SimplePhoneRegexPattern));
+
+                Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Do<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(e => selector = e),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, new List<LinkedDistributionGroupEnvelopeDTO>());
+
+                // Assert
+                selector.Should().NotBeNull();
+                selector.Compile()(companyContactRecipientQuery).IsValid.Should().Be(expectation);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedCompanyContactRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
+            [Trait("TestCategory", "UnitTest")]
+            internal async Task Should_SelectLinkedData(PackageType packageType,
+                DateTime? effectiveDate,
+                bool phoneValid,
+                bool emailValid,
+                RecipientAuth linkedAuth,
+                EnvelopeStatus? envelopeStatus,
+                RecipientAuth? defaultAuth,
+                RecipientRole recipientRole,
+                DateTimeOffset? envelopeStatusDateTime,
+                bool expectedValid)
+            {
+
+                // Arrange
+                int companyId = 2;
+                int userId = 9;
+                int roleId = 20;
+                int packageId = 3;
+                DateTime now = DateTime.Now;
+                var dto = new LinkedDistributionGroupEnvelopeDTO()
+                {
+                    EntityId = 1,
+                    DisplayName = null,
+                    EquityHolderCode = null,
+                    FirstName = null,
+                    LastName = null,
+                    MiddleName = null,
+                    Status = null,
+                    StatusDate = null,
+                    CompanyName = null,
+                    EnvelopeCode = null,
+                    EnvelopeId = null,
+                    LinkType = null,
+                    Title = null
+                };
+
+                Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = packageType,
+                        EffectiveDate = effectiveDate,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Do<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>>>(e => selector = e),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1,
+                    1)
+                    .Returns((0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>()));
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => phoneValid);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => emailValid);
+
+                IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    awardEnumTranslator: awardEnumTranslator);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, new List<LinkedDistributionGroupEnvelopeDTO>() { dto });
+
+                // Assert
+                var eqhData = new EquityHolderQuery()
+                {
+                    Department = "the dep",
+                    Email = "the email",
+                    EquityHolderCode = "the code",
+                    EquityHolderStatus = "the status",
+                    ExperienceGroup = "the group",
+                    FirstName = "the firstName",
+                    HireDate = now.AddYears(-1),
+                    HomeCellPhone = "the phone",
+                    Id = 5,
+                    JobTitle = "the job",
+                    LastName = "the lastName",
+                    MiddleName = "the middleName",
+                    RelationshipToCompany = "the relationship",
+                    Subsidiary = "the sub",
+                    TerminationDate = now.AddYears(1)
+                };
+
+                var ciData = new LinkedDistributionGroupEnvelopeRecipientQuery()
+                {
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                    {
+                        EnvelopeStatus = envelopeStatus.Value,
+                        EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
+                    } : null,
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        RecipientIndex = 1,
+                        RecipientRole = recipientRole,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 1,
+                    } : null,
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                    } : null,
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        PackageRecipientId = 1,
+                        RecipientRole = recipientRole,
+                        RecipientIndex = 1,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 1,
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 654
+                    },
+                    CompanyContactQuery = new CompanyContactQuery()
+                    {
+                        RecipientAuth = defaultAuth.HasValue ? defaultAuth.Value : RecipientAuth.None,
+                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                        {
+                            CellPhone = "ci phone",
+                            EmailAddress = "ci email",
+                            CompanyName = "ci company",
+                            FirstName = "ci fname",
+                            LastName = "ci lname",
+                            Title = "ci title"
+                        },
+                        EquityHolderQuery = null,
+                        Id = 980
+                    },
+                    EquityHolder = null
+                };
+                var eqhCompanyContactData = new LinkedDistributionGroupEnvelopeRecipientQuery()
+                {
+                    PackageEnvelope = envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                    {
+                        EnvelopeStatus = envelopeStatus.Value,
+                        EnvelopeStatusLastModDateTime = envelopeStatusDateTime.Value,
+                    } : null,
+                    PackageEnvelopeRecipient = envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        RecipientIndex = 1,
+                        RecipientRole = recipientRole,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 1,
+                    } : null,
+                    PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                    } : null,
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = linkedAuth,
+                        PackageRecipientId = 1,
+                        RecipientRole = recipientRole,
+                        RecipientIndex = 1,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 1,
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 654
+                    },
+                    CompanyContactQuery = new CompanyContactQuery()
+                    {
+                        RecipientAuth = defaultAuth.HasValue ? defaultAuth.Value : RecipientAuth.None,
+                        CompanyContactInfoQuery = null,
+                        EquityHolderQuery = eqhData,
+                        Id = 980
+                    },
+                    EquityHolder = eqhData
+                };
+                var ciExpected = new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
+                {
+                    CompanyContactId = ciData.CompanyContactQuery.Id,
+                    AuthType = ciData.PackageRecipient.AuthType,
+                    CellPhone = ciData.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
+                    Email = ciData.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
+                    EnvelopeStatus = ciData.PackageEnvelope?.EnvelopeStatus,
+                    FirstName = ciData.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
+                    IsValid = expectedValid,
+                    LastName = ciData.CompanyContactQuery.CompanyContactInfoQuery.LastName,
+                    PackageRecipientId = ciData.PackageRecipient.PackageRecipientId,
+                    RecipientIndex = ciData.PackageRecipient.RecipientIndex,
+                    RecipientRole = ciData.PackageRecipient.RecipientRole,
+                    RecipientType = ciData.PackageRecipient.RecipientType,
+                    SignOrder = ciData.PackageRecipient.SignOrder,
+                };
+                var eqhCompanyContactExpected = new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
+                {
+                    CompanyContactId = eqhCompanyContactData.CompanyContactQuery.Id,
+                    AuthType = eqhCompanyContactData.PackageRecipient.AuthType,
+                    CellPhone = eqhCompanyContactData.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
+                    Email = eqhCompanyContactData.CompanyContactQuery.EquityHolderQuery.Email,
+                    EnvelopeStatus = eqhCompanyContactData.PackageEnvelope?.EnvelopeStatus,
+                    FirstName = eqhCompanyContactData.CompanyContactQuery.EquityHolderQuery.FirstName,
+                    IsValid = expectedValid,
+                    LastName = eqhCompanyContactData.CompanyContactQuery.EquityHolderQuery.LastName,
+                    PackageRecipientId = eqhCompanyContactData.PackageRecipient.PackageRecipientId,
+                    RecipientIndex = eqhCompanyContactData.PackageRecipient.RecipientIndex,
+                    RecipientRole = eqhCompanyContactData.PackageRecipient.RecipientRole,
+                    RecipientType = eqhCompanyContactData.PackageRecipient.RecipientType,
+                    SignOrder = eqhCompanyContactData.PackageRecipient.SignOrder,
+                };
+                selector.Compile()(ciData).Should().BeEquivalentTo(ciExpected);
+                selector.Compile()(eqhCompanyContactData).Should().BeEquivalentTo(eqhCompanyContactExpected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.ReleaseDistributionGroupEnvelopes.FilterReleaseLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.ReleaseDistributionGroupEnvelopes))]
+            [Trait("TestCategory", "UnitTest")]
+            internal async Task Should_FilterLinkedData(List<LinkedDistributionGroupEnvelopeDTO> dtos,
+                List<LinkedDistributionGroupEnvelopeRecipientQuery> data,
+                List<LinkedDistributionGroupEnvelopeRecipientQuery> expected)
+            {
+
+                // Arrange
+                int companyId = 2;
+                int userId = 9;
+                int roleId = 20;
+                int packageId = 3;
+                DateTime now = DateTime.Now;
+
+                ISaveResult saveResult = Substitute.For<ISaveResult>();
+                saveResult.CreatedIds.Returns(new List<int>());
+                saveResult.Errors.Returns(new List<string>());
+                saveResult.Messages.Returns(new List<string>());
+                saveResult.RecordsChanged.Returns(0);
+                saveResult.Warnings.Returns(new List<string>());
+
+                var filters = new List<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>();
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature,
+                        EffectiveDate = null,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(f => filters.Add(f)),
+                    1,
+                    1)
+                    .Returns((0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>()));
+
+                documentManagementRepository.CreateRelease(companyId)
+                    .Returns(new PackageRelease());
+
+                documentManagementRepository.GetDocuments(companyId, packageId)
+                    .Returns(new List<BusinessLogic.Documents.Document>());
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => true);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => true);
+
+                IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                awardEnumTranslator.TranslateAwardType(Arg.Any<AwardType>())
+                    .Returns(ci => ci[0].ToString());
+
+                documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>())
+                    .Returns(saveResult);
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    awardEnumTranslator: awardEnumTranslator);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, dtos);
+
+                // Assert
+                expected.Zip(filters, (e, f) => (e, f))
+                    .ToList()
+                    .ForEach(e => e.f(data.AsQueryable()).First()
+                        .Should()
+                        .BeEquivalentTo(e.e));
+            }
+
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            internal async Task ShouldNot_ReleaseIfNoMatch()
+            {
+
+                // Arrange
+                int companyId = 2;
+                int userId = 9;
+                int roleId = 20;
+                int packageId = 3;
+                DateTime now = DateTime.Now;
+
+                ISaveResult saveResult = Substitute.For<ISaveResult>();
+                saveResult.CreatedIds.Returns(new List<int>());
+                saveResult.Errors.Returns(new List<string>());
+                saveResult.Messages.Returns(new List<string>());
+                saveResult.RecordsChanged.Returns(0);
+                saveResult.Warnings.Returns(new List<string>());
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature,
+                        EffectiveDate = null,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1,
+                    1)
+                    .Returns((0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>()));
+
+                documentManagementRepository.CreateRelease(companyId)
+                    .Returns(new PackageRelease());
+
+                documentManagementRepository.GetDocuments(companyId, packageId)
+                    .Returns(new List<BusinessLogic.Documents.Document>());
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => true);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => true);
+
+                IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                awardEnumTranslator.TranslateAwardType(Arg.Any<AwardType>())
+                    .Returns(ci => ci[0].ToString());
+
+                documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>())
+                    .Returns(saveResult);
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    awardEnumTranslator: awardEnumTranslator);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId,
+                    new List<LinkedDistributionGroupEnvelopeDTO>() { new LinkedDistributionGroupEnvelopeDTO() });
+
+                // Assert
+                result.Successful.Should().BeFalse();
+            }
+
+            [Theory]
+            [InlineData(EnvelopeStatus.Completed)]
+            [InlineData(EnvelopeStatus.Declined)]
+            [InlineData(EnvelopeStatus.Error)]
+            [InlineData(EnvelopeStatus.Processing)]
+            [InlineData(EnvelopeStatus.Released)]
+            [InlineData(EnvelopeStatus.Voided)]
+            [InlineData(EnvelopeStatus.WaitingForOthers)]
+            [Trait("TestCategory", "UnitTest")]
+            internal async Task ShouldNot_ReleaseIfAlreadyReleased(EnvelopeStatus envelopeStatus)
+            {
+
+                // Arrange
+                int companyId = 2;
+                int userId = 9;
+                int roleId = 20;
+                int packageId = 3;
+                DateTime now = DateTime.Now;
+
+                ISaveResult saveResult = Substitute.For<ISaveResult>();
+                saveResult.CreatedIds.Returns(new List<int>());
+                saveResult.Errors.Returns(new List<string>());
+                saveResult.Messages.Returns(new List<string>());
+                saveResult.RecordsChanged.Returns(0);
+                saveResult.Warnings.Returns(new List<string>());
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature,
+                        EffectiveDate = null,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1,
+                    1)
+                    .Returns((0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>()
+                    {
+                        new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.EmailTwoFactor,
+                            CompanyContactId = 1,
+                            CellPhone = "1234567890",
+                            Email = "email@email.com",
+                            EnvelopeStatus = envelopeStatus,
+                            FirstName = "first",
+                            IsValid = true,
+                            LastName = "last",
+                            PackageRecipientId =9,
+                            RecipientIndex = 1,
+                            RecipientRole = RecipientRole.Approver,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 1
+                        }
+                    }));
+
+                documentManagementRepository.CreateRelease(companyId)
+                    .Returns(new PackageRelease());
+
+                documentManagementRepository.GetDocuments(companyId, packageId)
+                    .Returns(new List<BusinessLogic.Documents.Document>());
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => true);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => true);
+
+                IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                awardEnumTranslator.TranslateAwardType(Arg.Any<AwardType>())
+                    .Returns(ci => ci[0].ToString());
+
+                documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>())
+                    .Returns(saveResult);
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    awardEnumTranslator: awardEnumTranslator);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId,
+                    new List<LinkedDistributionGroupEnvelopeDTO>() { new LinkedDistributionGroupEnvelopeDTO() });
+
+                // Assert
+                result.Successful.Should().BeFalse();
+            }
+
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            internal async Task ShouldNot_ReleaseIfInvalid()
+            {
+
+                // Arrange
+                int companyId = 2;
+                int userId = 9;
+                int roleId = 20;
+                int packageId = 3;
+                DateTime now = DateTime.Now;
+
+                ISaveResult saveResult = Substitute.For<ISaveResult>();
+                saveResult.CreatedIds.Returns(new List<int>());
+                saveResult.Errors.Returns(new List<string>());
+                saveResult.Messages.Returns(new List<string>());
+                saveResult.RecordsChanged.Returns(0);
+                saveResult.Warnings.Returns(new List<string>());
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature,
+                        EffectiveDate = null,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1,
+                    1)
+                    .Returns((0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>()
+                    {
+                        new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.EmailTwoFactor,
+                            CompanyContactId = 1,
+                            CellPhone = "1234567890",
+                            Email = "email@email.com",
+                            EnvelopeStatus = EnvelopeStatus.Pending,
+                            FirstName = "first",
+                            IsValid = true,
+                            LastName = "last",
+                            PackageRecipientId =9,
+                            RecipientIndex = 1,
+                            RecipientRole = RecipientRole.Approver,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 1
+                        }
+                    }));
+
+                documentManagementRepository.CreateRelease(companyId)
+                    .Returns(new PackageRelease());
+
+                documentManagementRepository.GetDocuments(companyId, packageId)
+                    .Returns(new List<BusinessLogic.Documents.Document>());
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => true);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => true);
+
+                IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                awardEnumTranslator.TranslateAwardType(Arg.Any<AwardType>())
+                    .Returns(ci => ci[0].ToString());
+
+                documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>())
+                    .Returns(saveResult);
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    awardEnumTranslator: awardEnumTranslator);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId,
+                    new List<LinkedDistributionGroupEnvelopeDTO>() { new LinkedDistributionGroupEnvelopeDTO() });
+
+                // Assert
+                result.Successful.Should().BeFalse();
+            }
+
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            internal async Task Should_MergeDocuments()
+            {
+                // Arrange
+                int companyId = 2;
+                int userId = 9;
+                int roleId = 20;
+                int packageId = 3;
+                int companyContactId = 5;
+                DateTime now = DateTime.Now;
+
+                ISaveResult saveResult = Substitute.For<ISaveResult>();
+                saveResult.CreatedIds.Returns(new List<int>());
+                saveResult.Errors.Returns(new List<string>());
+                saveResult.Messages.Returns(new List<string>());
+                saveResult.RecordsChanged.Returns(0);
+                saveResult.Warnings.Returns(new List<string>());
+                saveResult.Successful.Returns(true);
+                var packageRecipients = new List<DocumentManagementService.ReleasePackageRecipientQuery>()
+                {
+                    // Reverse order to ensure that recipient 1 tags are generated correctly
+                    new DocumentManagementService.ReleasePackageRecipientQuery()
+                    {
+                        RecipientIndex = 2,
+                        IsValid = true
+                    },
+                    new DocumentManagementService.ReleasePackageRecipientQuery()
+                    {
+                        RecipientIndex = 1,
+                        IsValid = true
+                    },
+                };
+                var wordDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 1, UseMergeTags = true, FileName = "file.docx" };
+                var htmlDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 2, UseMergeTags = true, FileName = "file.html" };
+                var pdfDoc = new EM.BusinessLogic.Documents.Document() { DocumentIndex = 3, UseMergeTags = false, FileName = "file.pdf" };
+                var tagReplacements = new Dictionary<string, string>()
+                {
+                    {"SIGNATURE_1", "TagSignature2" },
+                    {"SIGNATURE_DATE_1", "TagDateSigned2" },
+                    {"SIGNATURE_INITIAL_1", "TagSignerInitials2" },
+                    {"SIGNATURE_NAME_1", "TagSignerName2" },
+
+                    {"SIGNATURE_2", "TagSignature1" },
+                    {"SIGNATURE_DATE_2", "TagDateSigned1" },
+                    {"SIGNATURE_INITIAL_2", "TagSignerInitials1" },
+                    {"SIGNATURE_NAME_2", "TagSignerName1" },
+
+                    {"SIGNATURE", "TagSignature2" },
+                    {"SIGNATURE_DATE", "TagDateSigned2" },
+                };
+                var documents = new List<BusinessLogic.Documents.Document>() { wordDoc, htmlDoc, pdfDoc };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature,
+                        EffectiveDate = null,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(packageRecipients);
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1,
+                    1)
+                    .Returns((0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>()
+                    {
+                        new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
+                        {
+                            IsValid = true,
+                            EnvelopeStatus = null,
+                            CompanyContactId = companyContactId,
+                            RecipientType = RecipientType.EquityHolder
+                        }
+                    }));
+
+                documentManagementRepository.CreateRelease(companyId)
+                    .Returns(new PackageRelease());
+
+                documentManagementRepository.GetDocuments(companyId, packageId)
+                    .Returns(documents);
+
+                int c = 1;
+                foreach (DocumentManagementService.ReleasePackageRecipientQuery recipient in packageRecipients)
+                {
+                    var tag = Substitute.For<ITag>();
+                    tag.RecipientIndex.Returns(recipient.RecipientIndex);
+                    tag.TagSignature.Returns("TagSignature" + c);
+                    tag.TagDateSigned.Returns("TagDateSigned" + c);
+                    tag.TagSignerInitials.Returns("TagSignerInitials" + c);
+                    tag.TagSignerName.Returns("TagSignerName" + c);
+                    ++c;
+
+                    docMgmtEnvelopeService.GetRecipientTags(Arg.Is<ITagSpec>(ts => ts.RecipientIndex == recipient.RecipientIndex))
+                        .Returns(tag);
+                }
+
+                // Expect returned docs to be updated
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, wordDoc, RecipientLinkType.CompanyContact, companyContactId, companyId,
+                    Arg.Is<Dictionary<string, string>>(d => tagReplacements.Keys.All(k => d[k] == tagReplacements[k])))
+                    .Returns(wordDoc);
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, htmlDoc, RecipientLinkType.CompanyContact, companyContactId, companyId,
+                    Arg.Is<Dictionary<string, string>>(d => tagReplacements.Keys.All(k => d[k] == tagReplacements[k])))
+                    .Returns(htmlDoc);
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => true);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => true);
+
+                IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                awardEnumTranslator.TranslateAwardType(Arg.Any<AwardType>())
+                    .Returns(ci => ci[0].ToString());
+
+                documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>())
+                    .Returns(saveResult);
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    awardEnumTranslator: awardEnumTranslator,
+                    docMgmtEnvelopeService: docMgmtEnvelopeService);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, new List<LinkedDistributionGroupEnvelopeDTO>() {
+                    new LinkedDistributionGroupEnvelopeDTO(){EntityId = companyContactId } });
+
+                // Assert
+
+                documentManagementRepository.Received(1)
+                    .GetMergedDocument(DocumentFormat.PDF, wordDoc, RecipientLinkType.CompanyContact, companyContactId, companyId,
+                    Arg.Is<Dictionary<string, string>>(d => tagReplacements.Keys.All(k => d[k] == tagReplacements[k])));
+                documentManagementRepository.Received(1)
+                    .GetMergedDocument(DocumentFormat.PDF, htmlDoc, RecipientLinkType.CompanyContact, companyContactId, companyId,
+                    Arg.Is<Dictionary<string, string>>(d => tagReplacements.Keys.All(k => d[k] == tagReplacements[k])));
+                documentManagementRepository.Received(2)
+                    .GetMergedDocument(Arg.Any<DocumentFormat>(),
+                        Arg.Any<EM.BusinessLogic.Documents.Document>(),
+                        Arg.Any<RecipientLinkType>(),
+                        Arg.Any<int?>(),
+                        Arg.Any<int>(),
+                        Arg.Any<Dictionary<string, string>>());
+
+                wordDoc.FileName.Should().Be("file.pdf");
+                htmlDoc.FileName.Should().Be("file.pdf");
+                pdfDoc.FileName.Should().Be("file.pdf");
+            }
+
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            internal async Task Should_PersistEnvelopeData()
+            {
+                // Arrange
+                int companyId = 2;
+                int userId = 9;
+                int roleId = 20;
+                int packageId = 3;
+                int equityHolder1Id = 5;
+                int equityHolder2Id = 15;
+                DateTime now = DateTime.Now;
+
+                ISaveResult saveResult = Substitute.For<ISaveResult>();
+                saveResult.CreatedIds.Returns(new List<int>());
+                saveResult.Errors.Returns(new List<string>());
+                saveResult.Messages.Returns(new List<string>());
+                saveResult.RecordsChanged.Returns(0);
+                saveResult.Warnings.Returns(new List<string>());
+                saveResult.Successful.Returns(true);
+                var packageRecipients = new List<DocumentManagementService.ReleasePackageRecipientQuery>()
+                {
+                    new DocumentManagementService.ReleasePackageRecipientQuery()
+                    {
+                        RecipientIndex = 1,
+                        IsValid = true,
+                        RecipientType = RecipientType.Dynamic
+                    },
+                    new DocumentManagementService.ReleasePackageRecipientQuery()
+                    {
+                        RecipientIndex = 2,
+                        IsValid = true,
+                        RecipientType = RecipientType.CompanyContact
+                    },
+                    new DocumentManagementService.ReleasePackageRecipientQuery()
+                    {
+                        RecipientIndex = 3,
+                        IsValid = true,
+                        RecipientType = RecipientType.EquityHolder
+                    },
+                };
+                var documents = new List<EM.BusinessLogic.Documents.Document>()
+                {
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 1, FileName = "f1", ContentType = "docx", UseMergeTags = true, DocId = 24},
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 3, FileName = "f2", ContentType = "html", UseMergeTags = true, DocId = 26},
+                    new EM.BusinessLogic.Documents.Document(){DocumentIndex = 2, FileName = "f3", ContentType = "pdf", UseMergeTags = true, DocId = 28},
+                };
+                var release1 = new PackageRelease() { Id = 20 };
+                var release2 = new PackageRelease() { Id = 21 };
+                var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
+                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var linkedRecipient1 = new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
+                {
+                    IsValid = true,
+                    EnvelopeStatus = null,
+                    Email = "email1",
+                    RecipientIndex = 1,
+                    RecipientType = RecipientType.Dynamic,
+                    AuthType = RecipientAuth.Portal,
+                    CellPhone = "",
+                    FirstName = "",
+                    LastName = "",
+                    PackageRecipientId = 21,
+                    RecipientRole = RecipientRole.Signer,
+                    SignOrder = 2,
+                    CompanyContactId = equityHolder1Id
+                };
+                var linkedRecipient2 = new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
+                {
+                    IsValid = true,
+                    EnvelopeStatus = null,
+                    Email = "email2",
+                    RecipientIndex = 1,
+                    RecipientType = RecipientType.Dynamic,
+                    AuthType = RecipientAuth.Portal,
+                    CellPhone = "",
+                    FirstName = "",
+                    LastName = "",
+                    PackageRecipientId = 21,
+                    RecipientRole = RecipientRole.Signer,
+                    SignOrder = 2,
+                    CompanyContactId = equityHolder2Id
+                };
+                var envelopeRecipient1 = new EnvelopeRecipient() { Id = 300, Email = linkedRecipient1.Email, RecipientIndex = linkedRecipient1.RecipientIndex };
+                var envelopeRecipient2 = new EnvelopeRecipient() { Id = 301, RecipientIndex = 2 };
+                var envelopeRecipient3 = new EnvelopeRecipient() { Id = 302, RecipientIndex = 3 };
+                var envelopeRecipient4 = new EnvelopeRecipient() { Id = 303, Email = linkedRecipient2.Email, RecipientIndex = linkedRecipient1.RecipientIndex };
+                var envelopeRecipient5 = new EnvelopeRecipient() { Id = 304, RecipientIndex = 2 };
+                var envelopeRecipient6 = new EnvelopeRecipient() { Id = 305, RecipientIndex = 3 };
+                int envelopeDocumentId = 156;
+                var envelopeDocuments = new List<(BusinessLogic.Documents.Document, EnvelopeDocument)>();
+
+                ISendEnvelopeResult sendEnvelopeResult1 = new Certent.EM.DocumentManagement.Abstractions.Models.SendEnvelopeResult()
+                {
+                    Documents = documents.Select(d => new Certent.EM.DocumentManagement.Abstractions.Models.SendDocumentResult()
+                    {
+                        ExternalId = d.DocumentIndex + "ext",
+                        Index = d.DocumentIndex
+                    } as ISendDocumentResult).ToList(),
+                    ExternalId = "external",
+                    Recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
+                        .Select(pr => pr.RecipientIndex)
+                        .Concat(new int[] { linkedRecipient1.RecipientIndex })
+                        .Select(pr => new Certent.EM.DocumentManagement.Abstractions.Models.SendRecipientResult()
+                        {
+                            ExternalId = "ext" + pr,
+                            Index = pr,
+                            VendorUrl = "vend" + pr
+                        } as ISendRecipientResult).ToList()
+                };
+                ISendEnvelopeResult sendEnvelopeResult2 = new Certent.EM.DocumentManagement.Abstractions.Models.SendEnvelopeResult()
+                {
+                    Documents = documents.Select(d => new Certent.EM.DocumentManagement.Abstractions.Models.SendDocumentResult()
+                    {
+                        ExternalId = d.DocumentIndex + "ext",
+                        Index = d.DocumentIndex
+                    } as ISendDocumentResult).ToList(),
+                    ExternalId = "external",
+                    Recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
+                        .Select(pr => pr.RecipientIndex)
+                        .Concat(new int[] { linkedRecipient2.RecipientIndex })
+                        .Select(pr => new Certent.EM.DocumentManagement.Abstractions.Models.SendRecipientResult()
+                        {
+                            ExternalId = "ext" + pr,
+                            Index = pr,
+                            VendorUrl = "vend" + pr
+                        } as ISendRecipientResult).ToList()
+                };
+
+                List<Func<Task<List<decimal>>>> transactions = new List<Func<Task<List<decimal>>>>();
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
+                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
+                IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+
+                environmentService.GetEnvironmentUrl().Returns("www.certent.com");
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature,
+                        EffectiveDate = null,
+                        CompanyId = companyId,
+                        Id = packageId,
+                        LinkType = RecipientDynamicType.LinkedDistributionGroups
+                    });
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                       Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
+                       Arg.Any<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>())
+                    .ReturnsForAnyArgs(packageRecipients);
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.ReleaseCompanyContactRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1,
+                    1)
+                    .Returns(
+                        (0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>() { linkedRecipient1 }),
+                        (0, new List<DocumentManagementService.ReleaseCompanyContactRecipientQuery>() { linkedRecipient2 }));
+
+                documentManagementRepository.CreateRelease(companyId)
+                    .Returns(release1, release2);
+
+                documentManagementRepository.GetDocuments(companyId, packageId)
+                    .Returns(documents);
+
+                docMgmtEnvelopeService.GetRecipientTags(Arg.Any<ITagSpec>())
+                    .Returns(ci =>
+                    {
+                        var spec = ci[0] as ITagSpec;
+                        var tag = Substitute.For<ITag>();
+                        tag.RecipientIndex.Returns(spec.RecipientIndex);
+
+                        return tag;
+                    });
+
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF,
+                    Arg.Any<BusinessLogic.Documents.Document>(),
+                    Arg.Any<RecipientLinkType>(),
+                    Arg.Any<int?>(),
+                    companyId,
+                    Arg.Any<Dictionary<string, string>>())
+                    .Returns(ci => ci[1]);
+
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern)
+                    .Returns(phone => true);
+                persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern)
+                    .Returns(email => true);
+
+                awardEnumTranslator.TranslateAwardType(Arg.Any<AwardType>())
+                    .Returns(ci => ci[0].ToString());
+
+                documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(t => transactions.Add(t)))
+                    .Returns(saveResult);
+
+                documentManagementRepository.CreateEnvelope(
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    userId)
+                    .Returns(envelope1);
+                documentManagementRepository.CreateEnvelope(
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    userId)
+                    .Returns(envelope2);
+
+                userManagementRepository.GetUser(userId).Returns(user);
+
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient1.CompanyContactId && er.RecipientType == RecipientType.Dynamic))
+                    .Returns(envelopeRecipient1);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact))
+                    .Returns(envelopeRecipient2);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder))
+                    .Returns(envelopeRecipient3);
+
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient2.CompanyContactId && er.RecipientType == RecipientType.Dynamic))
+                    .Returns(envelopeRecipient4);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact))
+                    .Returns(envelopeRecipient5);
+                documentManagementRepository.CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder))
+                    .Returns(envelopeRecipient6);
+
+                foreach (BusinessLogic.Documents.Document document in documents)
+                {
+                    var envDoc1 = new EnvelopeDocument()
+                    {
+                        DocumentIndex = document.DocumentIndex,
+                        EnvelopeId = envelope1.Id,
+                        ExternalId = null,
+                        Id = ++envelopeDocumentId,
+                        SignedDocId = 32000 + envelopeDocumentId,
+                        DocId = (int)document.DocId.Value
+                    };
+                    var envDoc2 = new EnvelopeDocument()
+                    {
+                        DocumentIndex = document.DocumentIndex,
+                        EnvelopeId = envelope2.Id,
+                        ExternalId = null,
+                        Id = ++envelopeDocumentId,
+                        SignedDocId = 33000 + envelopeDocumentId,
+                        DocId = (int)document.DocId.Value
+                    };
+
+                    envelopeDocuments.Add((document, envDoc1));
+                    envelopeDocuments.Add((document, envDoc2));
+                    documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope1.Id,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex && ed.DocId == document.DocId), document)
+                        .Returns(envDoc1);
+                    documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope2.Id,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == document.DocumentIndex && ed.DocId == document.DocId), document)
+                        .Returns(envDoc2);
+                }
+
+                docMgmtEnvelopeService.SendEnvelopeAsync(Arg.Is<IEnvelope>(e => e.Recipients.Any(r => r.Email == linkedRecipient1.Email)))
+                    .Returns(Task.FromResult(sendEnvelopeResult1));
+                docMgmtEnvelopeService.SendEnvelopeAsync(Arg.Is<IEnvelope>(e => e.Recipients.Any(r => r.Email == linkedRecipient2.Email)))
+                    .Returns(Task.FromResult(sendEnvelopeResult2));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    awardEnumTranslator: awardEnumTranslator,
+                    docMgmtEnvelopeService: docMgmtEnvelopeService,
+                    userManagementRepository: userManagementRepository,
+                    environmentService:environmentService);
+                ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId,
+                    new List<LinkedDistributionGroupEnvelopeDTO>() {
+                        new LinkedDistributionGroupEnvelopeDTO(){EntityId = linkedRecipient1.CompanyContactId },
+                        new LinkedDistributionGroupEnvelopeDTO(){EntityId = linkedRecipient2.CompanyContactId },
+                    });
+                transactions.Select(async t => await t()).ToList();
+
+                // Assert
+                documentManagementRepository.Received(1).CreateEnvelope(
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    userId);
+                documentManagementRepository.Received(1).CreateEnvelope(
+                    packageId,
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    userId);
+                documentManagementRepository.Received(2).CreateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>(), userId);
+
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(
+                    Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
+                        ee.EnvelopeId == envelope1.Id &&
+                        ee.EnvelopeRecipientId == null &&
+                        ee.EventType == EnvelopeEventType.Created &&
+                        ee.IsValid == true),
+                    userId, roleId);
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(
+                    Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
+                        ee.EnvelopeId == envelope2.Id &&
+                        ee.EnvelopeRecipientId == null &&
+                        ee.EventType == EnvelopeEventType.Created &&
+                        ee.IsValid == true),
+                    userId, roleId);
+
+                foreach ((BusinessLogic.Documents.Document doc, EnvelopeDocument envelopeDoc) in envelopeDocuments)
+                {
+                    documentManagementRepository.Received(1).CreateEnvelopeDocument(companyId, userId, envelopeDoc.EnvelopeId,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex && ed.DocId == envelopeDoc.DocId), doc);
+                    documentManagementRepository.Received(1).CreateEnvelopeDocument(companyId, userId, envelope2.Id,
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex && ed.DocId == envelopeDoc.DocId), doc);
+
+                    documentManagementRepository.Received(2).CreateEnvelopeDocument(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(),
+                        Arg.Is<EnvelopeDocument>(ed => ed.DocumentIndex == envelopeDoc.DocumentIndex), Arg.Any<BusinessLogic.Documents.Document>());
+                }
+                // X documents created for each linked recipient.
+                documentManagementRepository.Received(envelopeDocuments.Count).CreateEnvelopeDocument(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(),
+                        Arg.Any<EnvelopeDocument>(),
+                        Arg.Any<BusinessLogic.Documents.Document>());
+
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient1.CompanyContactId && er.RecipientType == RecipientType.Dynamic));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope1.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder));
+
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == linkedRecipient2.CompanyContactId && er.RecipientType == RecipientType.Dynamic));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.CompanyContact));
+                documentManagementRepository.Received(1).CreateEnvelopeRecipient(
+                    envelope2.Id,
+                    Arg.Is<EnvelopeRecipient>(er => er.EntityId == null && er.RecipientType == RecipientType.EquityHolder));
+
+                documentManagementRepository.Received(6).CreateEnvelopeRecipient(Arg.Any<int>(), Arg.Any<EnvelopeRecipient>());
+
+                await docMgmtEnvelopeService.Received(2).SendEnvelopeAsync(Arg.Any<IEnvelope>());
+                documentManagementRepository.Received(1).UpdateEnvelope(envelope1.Id, envelope1);
+                envelope1.ExternalId.Should().Be(sendEnvelopeResult1.ExternalId);
+                documentManagementRepository.Received(1).UpdateEnvelope(envelope2.Id, envelope2);
+                envelope2.ExternalId.Should().Be(sendEnvelopeResult2.ExternalId);
+                documentManagementRepository.Received(2).UpdateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>());
+
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient1.Id, envelopeRecipient1);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient2.Id, envelopeRecipient2);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient3.Id, envelopeRecipient3);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient4.Id, envelopeRecipient4);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient5.Id, envelopeRecipient5);
+                documentManagementRepository.Received(1).UpdateEnvelopeRecipient(envelopeRecipient6.Id, envelopeRecipient6);
+                documentManagementRepository.Received(6).UpdateEnvelopeRecipient(Arg.Any<int>(), Arg.Any<EnvelopeRecipient>());
+                envelopeRecipient1.ExternalId.Should().Be("ext" + envelopeRecipient1.RecipientIndex);
+                envelopeRecipient2.ExternalId.Should().Be("ext" + envelopeRecipient2.RecipientIndex);
+                envelopeRecipient3.ExternalId.Should().Be("ext" + envelopeRecipient3.RecipientIndex);
+                envelopeRecipient4.ExternalId.Should().Be("ext" + envelopeRecipient4.RecipientIndex);
+                envelopeRecipient5.ExternalId.Should().Be("ext" + envelopeRecipient5.RecipientIndex);
+                envelopeRecipient6.ExternalId.Should().Be("ext" + envelopeRecipient6.RecipientIndex);
+
+                envelopeRecipient1.VendorUrl.Should().Be("vend" + envelopeRecipient1.RecipientIndex);
+                envelopeRecipient2.VendorUrl.Should().Be("vend" + envelopeRecipient2.RecipientIndex);
+                envelopeRecipient3.VendorUrl.Should().Be("vend" + envelopeRecipient3.RecipientIndex);
+                envelopeRecipient4.VendorUrl.Should().Be("vend" + envelopeRecipient4.RecipientIndex);
+                envelopeRecipient5.VendorUrl.Should().Be("vend" + envelopeRecipient5.RecipientIndex);
+                envelopeRecipient6.VendorUrl.Should().Be("vend" + envelopeRecipient6.RecipientIndex);
+
+                foreach ((BusinessLogic.Documents.Document doc, EnvelopeDocument envelopeDoc) in envelopeDocuments)
+                {
+                    documentManagementRepository.Received(1).UpdateEnvelopeDocument(envelopeDoc.Id, envelopeDoc, companyId);
+                    envelopeDoc.ExternalId.Should().Be(envelopeDoc.DocumentIndex + "ext");
+                }
+                // X documents created for each linked recipient.
+                documentManagementRepository.Received(envelopeDocuments.Count).UpdateEnvelopeDocument(Arg.Any<int>(), Arg.Any<EnvelopeDocument>(), companyId);
+
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(
+                    Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
+                        ee.EnvelopeId == envelope1.Id &&
+                        ee.EnvelopeRecipientId == null &&
+                        ee.EventType == EnvelopeEventType.Released &&
+                        ee.IsValid == true),
+                    userId, roleId);
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(
+                    Arg.Is<EnvelopeEvent>(ee => ee.CompanyId == companyId &&
+                        ee.EnvelopeId == envelope2.Id &&
+                        ee.EnvelopeRecipientId == null &&
+                        ee.EventType == EnvelopeEventType.Released &&
+                        ee.IsValid == true),
+                    userId, roleId);
+            }
+        }
+
+
+        public class GetEnvelopeDetails
+        {
+            [Fact]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_SelectData()
+            {
+                // Arrange
+                int companyId = 203;
+                int envelopeId = 76;
+                var createdDate = DateTimeOffset.Now.AddDays(-2);
+                var releasedDate = DateTimeOffset.Now.AddDays(-1);
+                var statusDate = DateTimeOffset.Now.AddDays(1);
+                int entityId = 234567;
+                RecipientLinkType recipientLinkType = RecipientLinkType.RsAward;
+                var packageData = new DocumentPackageQuery()
+                {
+                    Id = 8790,
+                };
+                var envelopeData = new PackageEnvelopeQuery()
+                {
+                    EnvelopeStatus = EnvelopeStatus.WaitingForOthers,
+                    SequenceNumber = 951
+                };
+                var events = new List<PackageEnvelopeEventQuery>()
+                {
+                    new PackageEnvelopeEventQuery()
+                    {
+                        EnvelopeEventType = EnvelopeEventType.Created,
+                        Message = "bleh",
+                        PerformedBy = "you know who",
+                        TimeStamp = createdDate,
+                    },
+                    new PackageEnvelopeEventQuery()
+                    {
+                        EnvelopeEventType = EnvelopeEventType.Released,
+                        Message = null,
+                        PerformedBy = null,
+                        TimeStamp = releasedDate
+                    },
+                    new PackageEnvelopeEventQuery()
+                    {
+                        EnvelopeEventType = EnvelopeEventType.RecipientSigned,
+                        Message = null,
+                        PerformedBy = null,
+                         TimeStamp = statusDate
+                    }
+                }.AsQueryable();
+                var recipients = new List<PackageEnvelopeRecipientQuery>()
+                {
+                    new PackageEnvelopeRecipientQuery()
+                    {
+                        RecipientType = RecipientType.CompanyContact,
+                        EntityId = 987
+                    },
+                    new PackageEnvelopeRecipientQuery()
+                    {
+                        RecipientType = RecipientType.Dynamic,
+                        EntityId = entityId,
+                        RecipientLinkType  = recipientLinkType,
+                    }
+                }.AsQueryable();
+                string code = "some code";
+
+                Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, DocumentManagementService.EnvelopeDetailDtoQuery>> selector = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                    Arg.Do<Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, DocumentManagementService.EnvelopeDetailDtoQuery>>>(e => selector = e))
+                    .Returns(ci => selector.Compile()(packageData, envelopeData, events, recipients, code, -1));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository);
+                EnvelopeDetailDTO result = uut.GetEnvelopeDetail(companyId, envelopeId);
+
+                // Assert
+                result.Should()
+                    .BeEquivalentTo(new EnvelopeDetailDTO()
+                    {
+                        CreatedDate = createdDate,
+                        EntityId = entityId,
+                        EnvelopeCode = $"ENV-{envelopeData.SequenceNumber}",
+                        EnvelopeStatus = envelopeData.EnvelopeStatus.ToString(),
+                        LinkToCode = code,
+                        LinkType = recipientLinkType.ToString(),
+                        PackageId = packageData.Id,
+                        ReleaseDate = releasedDate,
+                        StatusDate = statusDate
+                    });
+            }
+        }
+
         private static DocumentManagementService CreateUUT(
             IDocumentManagementRepository documentManagementRepository = null,
             IDistributionPackageCreateValidator distributionCreateValidator = null,
             IDistributionPackageUpdateValidator distributionUpdateValidator = null,
             IEnvelopeEventValidator envelopeEventValidator = null,
-            IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator = null,
-            IExerciseAcceptancePackageUpdateValidator exerciseAcceptanceUpdateValidator = null,
+            IExerciseAgreementPackageCreateValidator ExerciseAgreementCreateValidator = null,
+            IExerciseAgreementPackageUpdateValidator ExerciseAgreementUpdateValidator = null,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
             ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator = null,
@@ -8198,15 +10390,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IAwardEnumTranslator awardEnumTranslator = null,
             IUserManagementRepository userManagementRepository = null,
             IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
-            IPersistenceHelper persistenceHelper = null)
+            IPersistenceHelper persistenceHelper = null,
+            IEnvironmentService environmentService = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
                 distributionCreateValidator,
                 distributionUpdateValidator,
                 envelopeEventValidator,
-                exerciseAcceptanceCreateValidator,
-                exerciseAcceptanceUpdateValidator,
+                ExerciseAgreementCreateValidator,
+                ExerciseAgreementUpdateValidator,
                 grantAcceptanceCreateValidator,
                 grantAcceptanceUpdateValidator,
                 securityCertificatePackageCreateValidator,
@@ -8219,7 +10412,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 awardEnumTranslator,
                 userManagementRepository,
                 docMgmtEnvelopeService,
-                persistenceHelper);
+                persistenceHelper,
+                environmentService);
         }
     }
 }

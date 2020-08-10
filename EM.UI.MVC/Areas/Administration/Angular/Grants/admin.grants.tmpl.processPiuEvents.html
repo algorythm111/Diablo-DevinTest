@@ -17,7 +17,7 @@
                         <div class="form form-group">
                             <label class="control-label" for="eventType" ng-class="{'label-disabled': ctrl.useValidEventTypeLabel}">EVENT TYPE</label>
                             <select class="form-control input-sm" ng-model="ctrl.grantService.selectedEventType" id="eventType" name="eventType" ng-change="ctrl.settingModelAndFactorFields()"
-                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.piuEventTypes" ng-disabled="ctrl.isFilterDisabled" required element-modifier="inputValModifier"></select>
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.piuEventTypes" required ng-disabled="ctrl.isFilterDisabled" required element-modifier="inputValModifier"></select>
                         </div>
                     </div>
                     <!-- Unsuspended -->
@@ -74,8 +74,15 @@
                     <!-- Repurchase Date -->
                     <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType === ctrl.piuEventType.PiuRepurchase">
                         <div class="form form-group">
-                            <label class="control-label"  ng-class="{'label-disabled': ctrl.useValidLabel}" for="repurchaseDate">REPURCHASE DATE</label>
-                            <date-picker-input input-id="repurchaseDate" input-name="repurchaseDate" date-model="ctrl.processEventsFilters.repurchaseDate" is-required="true" focus-out="ctrl.resettingRepurchaseDateLabel()" is-disabled="ctrl.isFilterDisabled" ></date-picker-input>
+                            <label class="control-label" ng-class="{'label-disabled': ctrl.useValidLabel}" for="repurchaseDate">REPURCHASE DATE</label>
+                            <date-picker-input input-id="repurchaseDate" input-name="repurchaseDate" date-model="ctrl.processEventsFilters.repurchaseDate" is-required="true" focus-out="ctrl.resettingRepurchaseDateLabel()" is-disabled="ctrl.isFilterDisabled"></date-picker-input>
+                        </div>
+                    </div>
+                    <!-- Piu (override) Event Date -->
+                    <div class="col-sm-3" ng-if="[ctrl.piuEventType.PiuDistribution, ctrl.piuEventType.PiuPerformanceCash, ctrl.piuEventType.PiuPerformanceStock, ctrl.piuEventType.Piu83b].indexOf(ctrl.grantService.selectedEventType) >= 0">
+                        <div class="form form-group">
+                            <label class="control-label"  ng-class="{'label-disabled': ctrl.useValidLabel}" for="piuEventDate">PIU EVENT DATE</label>
+                            <date-picker-input input-id="piuEventDate" input-name="piuEventDate" date-model="ctrl.processEventsFilters.piuEventDate" is-required="true" is-disabled="ctrl.isFilterDisabled"></date-picker-input>
                         </div>
                     </div>
                     <!-- Banking or multiplier Type -->
@@ -135,17 +142,10 @@
                             <div class="card-heading no-border">Override Items</div>
                         </div>
                         <div class="col-sm-12" ng-if="[ctrl.piuEventType.PiuDistribution, ctrl.piuEventType.Piu83b].indexOf(ctrl.grantService.selectedEventType) >= 0">
-                            <!-- Override Event Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
-                                    <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processInterimSelectedAward.overrideEventDate"></date-picker-input>
-                                </div>
-                            </div>
                             <!-- Override Tax Comp FMV -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
+                                    <label class="control-label" for="overrideTaxCompensationFmv">PIU TAX COMP FMV</label>
                                     <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
                                            ng-model="ctrl.grantService.processInterimSelectedAward.overrideTaxCompensationFmv" />
                                 </div>
@@ -153,7 +153,7 @@
                             <!-- Override WHTC FMV -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
+                                    <label class="control-label" for="overrideWhtcFmv">PIU WHTC FMV</label>
                                     <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
                                            ng-model="ctrl.grantService.processInterimSelectedAward.overrideWhtcFmv" />
                                 </div>
@@ -162,24 +162,17 @@
                         <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === ctrl.piuEventType.PiuRepurchase">
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="overrideRepurchasePrice">OVERRIDE REPURCHASE PRICE</label>
+                                    <label class="control-label" for="overrideRepurchasePrice">PIU REPURCHASE PRICE</label>
                                     <input type="number" class="form-control input-sm" id="overrideRepurchasePrice" name="overrideRepurchasePrice"
                                            ng-model="ctrl.grantService.processInterimSelectedAward.overrideRepurchasePrice" />
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-12" ng-if="[ctrl.piuEventType.PiuPerformanceCash, ctrl.piuEventType.PiuPerformanceStock].indexOf(ctrl.grantService.selectedEventType) >= 0">
-                            <!-- Override Event Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
-                                    <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processPerformanceAward.overrideEventDate"></date-picker-input>
-                                </div>
-                            </div>
                             <!-- Override Tax Comp FMV -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
+                                    <label class="control-label" for="overrideTaxCompensationFmv">PIU TAX COMP FMV</label>
                                     <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
                                            ng-model="ctrl.grantService.processPerformanceAward.overrideTaxCompensationFmv" />
                                 </div>
@@ -187,28 +180,26 @@
                             <!-- Override WHTC FMV -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
+                                    <label class="control-label" for="overrideWhtcFmv">PIU WHTC FMV</label>
                                     <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
                                            ng-model="ctrl.grantService.processPerformanceAward.overrideWhtcFmv" />
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-12" ng-if="[ctrl.piuEventType.PiuPerformanceCash, ctrl.piuEventType.PiuPerformanceStock].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
-                        <!-- Override Accounting Effective Date -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="overrideAcctEffectiveDateType">OVERRIDE ACCOUNTING EFFECTIVE DATE</label>
-                                <select name="overrideAcctEffectiveDateType" id="overrideAcctEffectiveDateType" class="input-sm form-control"
-                                        element-modifier="inputValModifier"
-                                        ng-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType"
-                                        ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
+                            <!-- Override Accounting Effective Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideAcctEffectiveDateType">PIU ACCOUNTING EFFECTIVE DATE</label>
+                                    <select name="overrideAcctEffectiveDateType" id="overrideAcctEffectiveDateType" class="input-sm form-control"
+                                            element-modifier="inputValModifier"
+                                            ng-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType"
+                                            ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-sm-2 bottom-buffer" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
-                            <div class="form form-group">
-                                <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
-                                <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDate"></date-picker-input>
+                            <div class="col-sm-3" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
+                                    <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDate"></date-picker-input>
+                                </div>
                             </div>
                         </div>
                     </div>
