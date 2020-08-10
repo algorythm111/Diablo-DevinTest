@@ -300,6 +300,8 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
+    <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />
@@ -438,6 +440,7 @@
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
+    <Compile Include="Functions\F_CONCAT_Convention.cs" />
     <Compile Include="Functions\F_REGEXP_INSTR_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />

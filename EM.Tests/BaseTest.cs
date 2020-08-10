@@ -136,6 +136,7 @@ namespace EM.Tests
         public LookUpCategoryTranslator LookUpCategoryTranslator => _scope.ServiceProvider.GetService<LookUpCategoryTranslator>();
         public ICompanyContactRepository CompanyContactRepository => _scope.ServiceProvider.GetService<ICompanyContactRepository>();
         public IDocumentManagementService DocumentManagementService => _scope.ServiceProvider.GetService<IDocumentManagementService>();
+        public IEnvironmentService EnvironmentService => _scope.ServiceProvider.GetService<IEnvironmentService>();
         public IDocumentManagementRepository DocumentManagementRepository => _scope.ServiceProvider.GetService<IDocumentManagementRepository>();
         public IDistributionPackageCreateValidator DistributionCreateValidator => _scope.ServiceProvider.GetService<IDistributionPackageCreateValidator>();
         public IExerciseAgreementPackageCreateValidator ExerciseAgreementCreateValidator => _scope.ServiceProvider.GetService<IExerciseAgreementPackageCreateValidator>();
@@ -271,6 +272,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
+            collection.AddScoped<IEnvironmentService, EnvironmentService>();
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
