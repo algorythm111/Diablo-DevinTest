@@ -42,7 +42,9 @@
                                     ng-model="ctrl.vm.attachmentType"
                                     ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "
                                     element-modifier="inputValModifier"
-                                    ng-disabled="ctrl.vm.newPlaceHolderSigner.links.length > 0 || (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution') || ctrl.existingPackage"
+                                    ng-disabled="ctrl.vm.newPlaceHolderSigner.links.length > 0 ||
+                                        (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution') ||
+                                        (ctrl.vm.isPackageReleased && ctrl.vm.package.packageType === 'Distribution')"
                                     ng-change=""></select>
                         </div>
                         <div class="card-body-element-pad documentManagement-display-inline-block">
