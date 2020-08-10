@@ -28,6 +28,7 @@
             vm.showClassicExperienceSwitcher = $localStorage.userProfileLocal.showClassicExperienceSwitcher;
             vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink;
             vm.preclearanceEnabled = $localStorage.userProfileLocal.preClearanceEnabled;
+            vm.isSOARole = $localStorage.userProfileLocal.roleId === 22;
         });
 
         // template locator
@@ -36,6 +37,10 @@
         var modalTemplate = protocol + "://" + host + "/em/Scripts/Angular/modules/tour/tour.modal.html";
         var helpModal = protocol + "://" + host + "/em/Scripts/Angular/modules/header/nav.modal.help.html";
         var passwordTemplate = protocol + "://" + host + "/em/Scripts/Angular/modules/header/nav.modal.changePassword.html";
+
+        vm.showPreclearanceNotification = function () {
+            return vm.pendingApprovals > 0 || (vm.preclearanceEnabled && vm.isSOARole);
+        };
 
         vm.showTour = function () {
             $uibModal.open({
