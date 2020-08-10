@@ -1,5 +1,4 @@
-﻿using ComponentSpace.SAML2.Metadata;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -199,7 +198,8 @@ namespace EM.BusinessLogic.Services
             if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.GrantAcceptance)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
-            } else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
+            }
+            else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId, packageId);
             }
@@ -266,12 +266,29 @@ namespace EM.BusinessLogic.Services
             return recipientId;
         }
 
-        public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
+        public decimal UpdateRecipient(DynamicRecipient recipient, decimal companyId, decimal packageId, decimal userId)
         {
+            PackageDtoQuery summary = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+
+            RecipientDynamicType? existingLinkType = _documentManagementRepository.GetPackageRecipients((int)companyId,
+                (int)packageId, 1, 1,
+                    r => new { LinkType = r.LinkedType },
+                    r => new { LinkType = (RecipientDynamicType?)null },
+                    r => new { LinkType = (RecipientDynamicType?)null },
+                    r => new { LinkType = (RecipientDynamicType?)null },
+                    q => q.Where(r => r.LinkType != null).OrderBy(r => r.LinkType))
+                .FirstOrDefault()
+                ?.LinkType;
+
+            if (summary.Status == PackageStatus.Released && summary.LinkType != existingLinkType)
+            {
+                throw new NotSupportedException("Cannot change recipient link type if package is released.");
+            }
+
             var recipientId = _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
             if (recipient.Links != null)
             {
-                foreach (var link in recipient.Links)
+                foreach (ILink link in recipient.Links)
                 {
                     if (link.Id == null)
                     {
@@ -795,7 +812,7 @@ namespace EM.BusinessLogic.Services
                     {
                         if (r.Id > 0)
                         {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                            UpdatedIds.Add(r.Update(this, companyId, package.Id.Value, userId));
                         }
                         else
                         {
@@ -832,7 +849,7 @@ namespace EM.BusinessLogic.Services
                     {
                         if (r.Id > 0)
                         {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                            UpdatedIds.Add(r.Update(this, companyId, package.Id.Value, userId));
                         }
                         else
                         {
@@ -869,7 +886,7 @@ namespace EM.BusinessLogic.Services
                     {
                         if (r.Id > 0)
                         {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                            UpdatedIds.Add(r.Update(this, companyId, package.Id.Value, userId));
                         }
                         else
                         {
@@ -910,7 +927,7 @@ namespace EM.BusinessLogic.Services
                     {
                         if (r.Id > 0)
                         {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                            UpdatedIds.Add(r.Update(this, companyId, package.Id.Value, userId));
                         }
                         else
                         {
@@ -2096,7 +2113,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = r.SignOrder,
                     SmsPhone = r.SmsPhone
                 } as DocLib.IRecipient).ToList(),
-                UrlDecline = baseUrl+ "/em/DocumentResult/DocumentDecline?parent=false",
+                UrlDecline = baseUrl + "/em/DocumentResult/DocumentDecline?parent=false",
                 UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
                 UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
                 UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false"
