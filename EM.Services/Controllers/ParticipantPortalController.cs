@@ -65,7 +65,7 @@ namespace EM.Services.Controllers
                 CurrentMarketPrice = equityHolderlongshares.ClosePrice.HasValue ?
                     decimal.ToDouble(equityHolderlongshares.ClosePrice.Value) :
                     (double?)null
-            });;
+            });
             return response;
         }
 
