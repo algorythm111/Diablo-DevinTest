@@ -6,7 +6,7 @@ using System.Web;
 
 namespace EM.BusinessLogic.Documents.DocPackages
 {
-    public class SecurityCertificatePackage : PackageBase
+    public class CertificateRepresentationPackage : PackageBase
     {
         public DateTime? EffectiveDate { get; set; }
 

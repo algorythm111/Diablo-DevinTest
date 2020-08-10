@@ -3,8 +3,8 @@ using System;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageSecurityCertificate : DocumentPackageExtended
+    public class DocumentPackageCertificateRepresentation : DocumentPackageExtended
     {
-        public override PackageType PackageType { get { return PackageType.SecurityCertificate; } }
+        public override PackageType PackageType { get { return PackageType.CertificateRepresentation; } }
     }
 }

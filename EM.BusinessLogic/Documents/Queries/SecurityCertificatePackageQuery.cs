@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class SecurityCertificatePackageQuery : DocumentPackageQuery
+    public class CertificateRepresentationPackageQuery : DocumentPackageQuery
     {
         public DateTime? EffectiveDate { get; set; }
     }

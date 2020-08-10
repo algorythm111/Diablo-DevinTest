@@ -381,7 +381,7 @@
                     this.vm.hasSigners = true;
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
-                } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.SecurityCertificate) {
+                } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
                     this.vm.hasSigners = false;
                     this.vm.attachmentType = recipients.AttachmentType.Securities;
                 }
@@ -552,7 +552,7 @@
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.SecurityCertificate) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
                         this.vm.hasDocumentAttachments = true;

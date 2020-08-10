@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
-        ISaveResult CreatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);
@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
-        ISaveResult UpdatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId);
         PackageDTO GetPackageSummary(int companyId, int packageId);
         PackageDetailDTO GetPackageTemplate(int companyId, int packageId);
         ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);

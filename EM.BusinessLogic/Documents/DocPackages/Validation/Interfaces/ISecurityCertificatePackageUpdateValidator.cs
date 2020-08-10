@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces
 {
-    public interface ISecurityCertificatePackageUpdateValidator : IValidator<SecurityCertificatePackage>
+    public interface ICertificateRepresentationPackageUpdateValidator : IValidator<CertificateRepresentationPackage>
     {
     }
 }

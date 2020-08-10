@@ -10,9 +10,9 @@ using System.Linq;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
-    public class SecurityCertificatePackageUpdateValidator : PackageBaseValidator<SecurityCertificatePackage>, ISecurityCertificatePackageUpdateValidator
+    public class CertificateRepresentationPackageUpdateValidator : PackageBaseValidator<CertificateRepresentationPackage>, ICertificateRepresentationPackageUpdateValidator
     {
-        public SecurityCertificatePackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
+        public CertificateRepresentationPackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
         {
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
             RuleFor(x => x.Documents).NotEmpty();
@@ -21,12 +21,12 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .WithMessage("Package name must be unique.");
             RuleFor(x => x)
                 .Must(x => ValidateSecurity((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
-                .WithMessage("Security Link(s) are attached to another Security Certificate Package");
+                .WithMessage("Security Link(s) are attached to another Certificate Representation Package");
         }
 
         private bool ValidateSecurity(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<PackageLinkRecipientQuery<Security>> securities = repo.GetLinkedSecurityDetailsNotInPackageSecurityCertificate(companyId, packageId);
+            List<PackageLinkRecipientQuery<Security>> securities = repo.GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {

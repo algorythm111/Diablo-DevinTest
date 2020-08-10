@@ -367,11 +367,11 @@ namespace EM.Entities.Repositories
             return planLinks;
         }
 
-        public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageSecurityCertificate(int companyId, decimal? packageId) 
+        public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId) 
         {
             var securityLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
                  .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
-                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageSecurityCertificate &&
+                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation &&
                         p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
                  .AsExpandable()
                  .Select(p => new PackageLinkRecipientQuery<Security>()
@@ -540,12 +540,12 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(SecurityCertificatePackage package, decimal userId)
+        public decimal AddNewPackage(CertificateRepresentationPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
             package.Id = context.GetSequence("seq_document_package").GetNextVal();
-            context.DOCUMENT_PACKAGES.Add(new DocumentPackageSecurityCertificate()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageCertificateRepresentation()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -559,11 +559,11 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal UpdatePackage(SecurityCertificatePackage package, decimal userId)
+        public decimal UpdatePackage(CertificateRepresentationPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSecurityCertificate>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageCertificateRepresentation>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -2398,7 +2398,7 @@ namespace EM.Entities.Repositories
             Expression<Func<DistributionPackageQuery, T>> distSelector = queryContainer.DistSelector;
             Expression<Func<DocumentPackageQuery, T>> exerSelector = queryContainer.ExerciseSelector;
             Expression<Func<DocumentPackageQuery, T>> grantSelector = queryContainer.GrantSelector;
-            Expression<Func<SecurityCertificatePackageQuery, T>> secSelector = queryContainer.SecurityCertificateSelector;
+            Expression<Func<CertificateRepresentationPackageQuery, T>> secSelector = queryContainer.CertificateRepresentationSelector;
             Expression<Func<DocumentPackageQuery, T>> seedSelector = queryContainer.SeedCapitalSelector;
             Expression<Func<DocumentPackageQuery, T>> signSelector = queryContainer.SignatureSelector;
 
@@ -2428,11 +2428,11 @@ namespace EM.Entities.Repositories
                     }) :
                     p is DocumentPackageExerciseAgreement ? exerSelector.Invoke(generalSelector.Invoke(p)) :
                     p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p)) :
-                    p is DocumentPackageSecurityCertificate ? secSelector.Invoke(new SecurityCertificatePackageQuery()
+                    p is DocumentPackageCertificateRepresentation ? secSelector.Invoke(new CertificateRepresentationPackageQuery()
                     {
                         CompanyId = (int)p.COMPANYID,
                         Description = p.DESCRIPTION,
-                        EffectiveDate = (p as DocumentPackageSecurityCertificate).EFFECTIVEDATE,
+                        EffectiveDate = (p as DocumentPackageCertificateRepresentation).EFFECTIVEDATE,
                         Id = (int)p.DOCUMENTPACKAGEID,
                         LastModDateTime = p.LASTMODDATETIME,
                         LastModUserId = (int)p.LASTMODUSERID,
