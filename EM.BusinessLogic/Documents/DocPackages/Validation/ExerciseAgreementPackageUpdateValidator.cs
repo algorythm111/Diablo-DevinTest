@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleFor(x => x.Recipients).NotEmpty().Must(x => x.OfType<DynamicRecipient>().Count(y => y.DynamicType == RecipientDynamicType.LinkedPlans || y.DynamicType == RecipientDynamicType.LinkedGrantPackageCodes) == 1)
                 .WithMessage($"Package must have a dynamic recipient that links to plan or grant package code");
             RuleFor(x => x.Name)
-                .Must((x, name) => !documentManagementRepository.GetPackageNames(x.CompanyId, x.Id.Value).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
+                .Must((x, name) => !documentManagementRepository.GetOtherPackageNames(x.CompanyId, x.Id.Value).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
                 .WithMessage("Package name must be unique.");
             RuleFor(x => x)
                .Must(x => ValidateGrantPackCodes((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
