@@ -55,13 +55,14 @@ namespace EM.Tests.RepositoryTests
 
             var longSharesRepository = CreateLongSharesRepoMock();
 
+            IList<string> lotStatusFilter = Enumerable.Empty<string>().ToList();
             Expression<Func<LotWithMeta, bool>> filterPredicate = null;
             IQueryable<LotWithMeta> filteredLots = null;
             IQueryable<LotWithMeta> unFilteredLots = GetLotDataForQueryFilterTesting(companyId, equityHolderId);
             
             // Act
             filterPredicate = longSharesRepository.GetLotDataWithMetaQueryFilterPredicate(companyId,
-                equityHolderId, null);
+                equityHolderId, lotStatusFilter);
             filteredLots = unFilteredLots.Where(filterPredicate);
 
             // Assert
