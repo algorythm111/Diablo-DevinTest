@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
-        decimal UpdateRecipient(DynamicRecipient recipient, decimal companyId, decimal packageId, decimal userId);
+        decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         void AttachPackageFiles(IList<Document> documents, HttpFileCollection files);

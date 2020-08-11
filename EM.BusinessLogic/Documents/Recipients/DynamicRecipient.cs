@@ -15,9 +15,9 @@ namespace EM.BusinessLogic.Documents.Recipients
             return documentManagementService.AddNewRecipient(this, packageId, userId);
         }
 
-        public override decimal Update(IDocumentManagementService documentManagementService, decimal companyId, decimal packageId, decimal userId)
+        public override decimal Update(IDocumentManagementService documentManagementService, decimal packageId, decimal userId)
         {
-            return documentManagementService.UpdateRecipient(this, companyId, packageId, userId);
+            return documentManagementService.UpdateRecipient(this, packageId, userId);
         }
     }
 }

@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Documents.Recipients
         public RecipientRole Role { get; set; }
 
         public abstract decimal AddNew(IDocumentManagementService documentManagementService, decimal packageId, decimal userId);
-        public abstract decimal Update(IDocumentManagementService documentManagementService, decimal companyId, decimal packageId, decimal userId);
+        public abstract decimal Update(IDocumentManagementService documentManagementService, decimal packageId, decimal userId);
 
     }
 }
