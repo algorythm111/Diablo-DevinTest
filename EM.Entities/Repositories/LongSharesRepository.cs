@@ -1166,20 +1166,35 @@ namespace EM.Entities.Repositories
             return Enumerable.Empty<LotTransactionDetails>();
         }
 
-        public UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderId)
+        public UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderOrTransactionId, bool isHistoric)
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
                 Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
+            var saleTransaction = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+
+            var predicate = PredicateBuilder.True<EMS_LONG_SHARES_TRANSACTION>()
+                .And(t => t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId)
+                .And(t => t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+                .And(t => t.TRANSACTIONTYPE == saleTransaction);
+            if (isHistoric)
+            {
+                predicate
+                    .And(t => t.ORDERID == orderOrTransactionId);
+            }
+            else
+            {
+                predicate
+                    .And(t => t.ORDERID == null)
+                    .And(t => t.TRANSACTIONID == orderOrTransactionId);
+            }
 
             // get all transactions
             var sales = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
-                .Where(t =>
-                    t.ORDERID == orderId &&
-                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
-                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+                .AsExpandable()
+                .Where(predicate)
                 .Select(t => new UtxLotTransaction
                 {
                     LotId = t.LOTID,
@@ -1188,47 +1203,6 @@ namespace EM.Entities.Repositories
                     Status = t.STATUS,
                     OrderStatus = t.EMS_ORDER != null && t.EMS_ORDER.STATUS != null ?
                         t.EMS_ORDER.STATUS.ToUpper() : null,
-
-                    SharesRequested = t.SHARESREQUESTED,
-                    SharesSold = t.SHARESFILLED,
-                    SalePrice = t.SALEPRICE,
-                    SellDate = t.FULFILLDATETIME,
-                    TransactionDate = t.DATETIMECREATED,
-
-                    PurchaseDate = t.EMS_LONG_SHARES_LOT.LOTDATE,
-                    CostBasis = t.EMS_LONG_SHARES_LOT.COSTBASIS
-                })
-                .ToArray();
-
-            SetDDBeforeDate(sales);
-            return sales;
-        }
-
-        public UtxLotTransaction[] GetUtxHistoricLotSaleTransactions(int equityHolderId, int companyId, int transactionId)
-        {
-            if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
-            {
-                Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
-                return new UtxLotTransaction[0];
-            }
-
-            var completedTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
-
-            // get all transactions
-            var sales = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
-                .Where(t =>
-                    t.ORDERID == null &&
-                    t.TRANSACTIONID == transactionId &&
-                    t.STATUS == completedTrxStatus &&
-                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
-                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
-                .Select(t => new UtxLotTransaction
-                {
-                    LotId = t.LOTID,
-                    TransactionId = t.TRANSACTIONID,
-                    Type = t.TRANSACTIONTYPE,
-                    Status = t.STATUS,
-                    OrderStatus = null,
 
                     SharesRequested = t.SHARESREQUESTED,
                     SharesSold = t.SHARESFILLED,

@@ -2276,7 +2276,7 @@ namespace EM.Tests.RepositoryTests
             uut.GetToday().Returns(new DateTime(2020, 1, 1));
             uut.GetLotsDisqualifyingBeforeDatesLookup(new[] { 1000m }).Returns(new Dictionary<decimal, DateTime>());
 
-            var actual = uut.GetUtxLotSaleTransactions(eqHolderId, companyId, orderId);
+            var actual = uut.GetUtxLotSaleTransactions(eqHolderId, companyId, orderId, false);
 
             Assert.NotNull(actual);
             Assert.Single(actual);
