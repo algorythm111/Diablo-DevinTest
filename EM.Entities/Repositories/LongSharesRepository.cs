@@ -1228,8 +1228,7 @@ namespace EM.Entities.Repositories
                     TransactionId = t.TRANSACTIONID,
                     Type = t.TRANSACTIONTYPE,
                     Status = t.STATUS,
-                    OrderStatus = t.EMS_ORDER != null && t.EMS_ORDER.STATUS != null ?
-                        t.EMS_ORDER.STATUS.ToUpper() : null,
+                    OrderStatus = null,
 
                     SharesRequested = t.SHARESREQUESTED,
                     SharesSold = t.SHARESFILLED,
@@ -1865,15 +1864,15 @@ namespace EM.Entities.Repositories
                 {
                     LOTID = ls.lotid,
                     ORDERID = null,
-                    DATETIMECREATED = saleDate,
+                    DATETIMECREATED = DateTime.Now,
                     STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Created),
                     SHARESREQUESTED = ls.sharesToSell,
                     SHARESFILLED = isHistoricalRecord ? ls.sharesToSell : (decimal?)null,
                     SALEPRICE = isHistoricalRecord && dto.salePriceOverride.HasValue
                         ? dto.salePriceOverride.Value
                         : (decimal?)null,
-                    FULFILLDATETIME = null,
-                    LASTMODDATETIME = saleDate,
+                    FULFILLDATETIME = isHistoricalRecord ? saleDate : (DateTime?)null,
+                    LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = userId,
                 };
                 CreateLongShareTransaction(saleTrx, LSTransactionType.Sale);
