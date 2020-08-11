@@ -1988,23 +1988,18 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault()?.LOOKUPID;
         }
 
-        public IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId)
+        public IEnumerable<string> GetOtherPackageNames(decimal companyId, decimal id)
         {
-            return context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.DOCUMENTPACKAGEID != id).Select(x => x.NAME).AsEnumerable();
+            return context.DOCUMENT_PACKAGES
+               .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y" && x.DOCUMENTPACKAGEID != id)
+               .Select(x => x.NAME)
+               .AsEnumerable();
         }
 
         public IEnumerable<string> GetPackageNames(decimal companyId)
         {
             return context.DOCUMENT_PACKAGES
                 .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y")
-                .Select(x => x.NAME)
-                .AsEnumerable();
-        }
-
-        public IEnumerable<string> GetPackageNames(decimal companyId, decimal id)
-        {
-            return context.DOCUMENT_PACKAGES
-                .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y" && x.DOCUMENTPACKAGEID != id)
                 .Select(x => x.NAME)
                 .AsEnumerable();
         }

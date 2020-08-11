@@ -60,9 +60,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
-        IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
+        IEnumerable<string> GetOtherPackageNames(decimal companyId, decimal id);
         IEnumerable<string> GetPackageNames(decimal companyId);
-        IEnumerable<string> GetPackageNames(decimal companyId, decimal id);
         (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
