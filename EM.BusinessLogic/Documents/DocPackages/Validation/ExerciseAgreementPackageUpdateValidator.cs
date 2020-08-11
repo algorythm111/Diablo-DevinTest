@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 
         private bool ValidateGrantPackCodes(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId, packageId);
+            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {
@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 
         private bool ValidatePlans(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<PackageLinkRecipientQuery<PlanQuery>> linkedPlans = repo.GetLinkedPlanDetailsForExerciseAgreementPkg(companyId, packageId);
+            List<PackageLinkRecipientQuery<PlanQuery>> linkedPlans = repo.GetLinkedPlanDetailsNotInPackageExerciseAgreement(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {

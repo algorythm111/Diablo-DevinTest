@@ -14,6 +14,7 @@
         data?: any[]
     }
 
+
     export interface ISimplePageColumnDef {
         cellEditableCondition?: boolean,
         displayName: string,
@@ -24,6 +25,9 @@
         field: string,
         name?: string,
         type?: string,
-        cellFilter?: string
+        cellFilter?: string,
+        defaultSort?: uic.types.IDefaultSort,
+        cellClass?: string,
+        headerCellClass?: string
     }
 }

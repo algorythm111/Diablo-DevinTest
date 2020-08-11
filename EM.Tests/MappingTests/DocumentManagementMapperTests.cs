@@ -20,8 +20,8 @@ namespace EM.Tests.MappingTests
                 typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(CompanyContactLink) };
             yield return new object[] { PackageType.GrantAcceptance, RecipientDynamicType.LinkedEquityHolders, RecipientLinkType.EquityHolder, RecipientType.EquityHolder,
                 typeof(GrantAcceptancePackage), typeof(EquityHolderRecipient), typeof(EquityHolderLink) };
-            yield return new object[] { PackageType.SecurityCertificate, RecipientDynamicType.LinkedGrantPackageCodes, RecipientLinkType.Exercise, RecipientType.CompanyContact,
-                typeof(SecurityCertificatePackage), typeof(CompanyContactRecipient), typeof(ExerciseLink) };
+            yield return new object[] { PackageType.CertificateRepresentation, RecipientDynamicType.LinkedGrantPackageCodes, RecipientLinkType.Exercise, RecipientType.CompanyContact,
+                typeof(CertificateRepresentationPackage), typeof(CompanyContactRecipient), typeof(ExerciseLink) };
             yield return new object[] { PackageType.SeedCapitalAcceptance, RecipientDynamicType.LinkedGrants, RecipientLinkType.GrantPackageCode, RecipientType.CompanyContact,
                 typeof(SeedCapitalAcceptancePackage), typeof(CompanyContactRecipient), typeof(GrantPackageCodeLink) };
             yield return new object[] { PackageType.Signature, RecipientDynamicType.LinkedPlans, RecipientLinkType.Plan, RecipientType.CompanyContact,
