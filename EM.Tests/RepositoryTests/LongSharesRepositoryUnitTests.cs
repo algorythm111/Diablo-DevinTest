@@ -2231,7 +2231,7 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
-        public void GetUtxLotSaleTransactions()
+        public void GetUtxLotSaleTransactions_NonHistoric()
         {
             int companyId = 1;
             int eqHolderId = 10;
@@ -2242,7 +2242,26 @@ namespace EM.Tests.RepositoryTests
                 // non-matching
                 new EMS_LONG_SHARES_TRANSACTION()
                 {
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT(),
+                    TRANSACTIONTYPE = "Sale"
+                },
+                new EMS_LONG_SHARES_TRANSACTION()
+                {
+                    ORDERID = orderId,
+                    LOTID = -1,
+                    TRANSACTIONID = -1,
                     EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT()
+                    {
+                        LOTID = -1,
+                        EQUITYHOLDERID = -1,
+                        COMPANYID = -1
+                    },
+                    EMS_ORDER = new EMS_ORDER()
+                    {
+                        ORDERID = orderId,
+                        STATUS = "Completed"
+                    },
+                    TRANSACTIONTYPE = "Sale"
                 },
                 // matching
                 new EMS_LONG_SHARES_TRANSACTION()
@@ -2260,7 +2279,8 @@ namespace EM.Tests.RepositoryTests
                     {
                         ORDERID = orderId,
                         STATUS = "Completed"
-                    }
+                    },
+                    TRANSACTIONTYPE = "Sale"
                 },
             };
 
@@ -2282,6 +2302,89 @@ namespace EM.Tests.RepositoryTests
             Assert.Single(actual);
             Assert.Equal(1000, actual[0].LotId);
             Assert.Equal(999, actual[0].TransactionId);
+            uut.Received(1).LongSharesAndUtxEnabledForParticipant(companyId);
+            uut.Received(1).GetLotsDisqualifyingBeforeDatesLookup(new[] { 1000m });
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void GetUtxLotSaleTransactions_Historic()
+        {
+            int companyId = 1;
+            int eqHolderId = 10;
+            int orderId = 100;
+            int trxId = 100;
+
+            var trx = new List<EMS_LONG_SHARES_TRANSACTION>()
+            {
+                // non-matching
+                new EMS_LONG_SHARES_TRANSACTION()
+                {
+                    ORDERID = orderId,
+                    LOTID = 1,
+                    TRANSACTIONID = 123,
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT()
+                    {
+                        LOTID = 1,
+                        EQUITYHOLDERID = eqHolderId,
+                        COMPANYID = companyId
+                    },
+                    EMS_ORDER = new EMS_ORDER()
+                    {
+                        ORDERID = orderId,
+                        STATUS = "Completed"
+                    },
+                    TRANSACTIONTYPE = "Sale"
+                },
+                new EMS_LONG_SHARES_TRANSACTION()
+                {
+                    ORDERID = null,
+                    LOTID = -1,
+                    TRANSACTIONID = -1,
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT()
+                    {
+                        LOTID = -1,
+                        EQUITYHOLDERID = eqHolderId,
+                        COMPANYID = companyId
+                    },
+                    EMS_ORDER = null,
+                    TRANSACTIONTYPE = "Sale"
+                },
+                // matching
+                new EMS_LONG_SHARES_TRANSACTION()
+                {
+                    ORDERID = null,
+                    LOTID = 1000,
+                    TRANSACTIONID = trxId,
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT()
+                    {
+                        LOTID = 1000,
+                        EQUITYHOLDERID = eqHolderId,
+                        COMPANYID = companyId
+                    },
+                    EMS_ORDER = null,
+                    TRANSACTIONTYPE = "Sale"
+                },
+            };
+
+            var ctxSub = Substitute.For<IOracleContext>();
+            ctxSub.WithMockData(x => x.EMS_LONG_SHARES_TRANSACTIONS, trx);
+
+            var uut = CreateLongSharesRepoPartialMock(dbCtx: ctxSub);
+            uut.WhenForAnyArgs(x => x.LongSharesAndUtxEnabledForParticipant(Arg.Any<int>())).DoNotCallBase();
+            uut.WhenForAnyArgs(x => x.GetLotsDisqualifyingBeforeDatesLookup(Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.WhenForAnyArgs(x => x.GetToday()).DoNotCallBase();
+
+            uut.LongSharesAndUtxEnabledForParticipant(companyId).Returns(true);
+            uut.GetToday().Returns(new DateTime(2020, 1, 1));
+            uut.GetLotsDisqualifyingBeforeDatesLookup(new[] { 1000m }).Returns(new Dictionary<decimal, DateTime>());
+
+            var actual = uut.GetUtxLotSaleTransactions(eqHolderId, companyId, trxId, true);
+
+            Assert.NotNull(actual);
+            Assert.Single(actual);
+            Assert.Equal(1000, actual[0].LotId);
+            Assert.Equal(trxId, actual[0].TransactionId);
             uut.Received(1).LongSharesAndUtxEnabledForParticipant(companyId);
             uut.Received(1).GetLotsDisqualifyingBeforeDatesLookup(new[] { 1000m });
         }

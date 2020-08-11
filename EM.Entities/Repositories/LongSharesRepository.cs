@@ -1175,26 +1175,23 @@ namespace EM.Entities.Repositories
             }
             var saleTransaction = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
 
-            var predicate = PredicateBuilder.True<EMS_LONG_SHARES_TRANSACTION>()
-                .And(t => t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId)
-                .And(t => t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
-                .And(t => t.TRANSACTIONTYPE == saleTransaction);
+            var baseQry = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
+                .Where(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId &&
+                    t.TRANSACTIONTYPE == saleTransaction);
+
             if (isHistoric)
             {
-                predicate
-                    .And(t => t.ORDERID == orderOrTransactionId);
+                baseQry = baseQry.Where(t => t.ORDERID == null && t.TRANSACTIONID == orderOrTransactionId);
             }
             else
             {
-                predicate
-                    .And(t => t.ORDERID == null)
-                    .And(t => t.TRANSACTIONID == orderOrTransactionId);
+                baseQry = baseQry.Where(t => t.ORDERID == orderOrTransactionId);
             }
 
             // get all transactions
-            var sales = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
-                .AsExpandable()
-                .Where(predicate)
+            var sales = baseQry
                 .Select(t => new UtxLotTransaction
                 {
                     LotId = t.LOTID,
