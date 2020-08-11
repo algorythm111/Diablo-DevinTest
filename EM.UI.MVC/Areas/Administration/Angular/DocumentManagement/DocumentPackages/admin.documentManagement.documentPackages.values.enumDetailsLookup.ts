@@ -24,9 +24,9 @@
                     description: "Grant Acceptance Package",
                     enum: PackageType.GrantAcceptance
                 },
-                [PackageType.SecurityCertificate]: {
-                    description: "Security Certificate Package",
-                    enum: PackageType.SecurityCertificate
+                [PackageType.CertificateRepresentation]: {
+                    description: "Certificate Representation Package",
+                    enum: PackageType.CertificateRepresentation
                 },
                 [PackageType.SeedCapitalAcceptance]: {
                     description: "Seed Capital Acceptance Package",

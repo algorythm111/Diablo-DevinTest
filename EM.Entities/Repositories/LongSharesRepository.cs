@@ -3339,8 +3339,7 @@ namespace EM.Entities.Repositories
                     .And(meta => meta.ShareElectionMethod == null || !meta.ShareElectionMethod.Equals(sellAllMethodValue))
                     .And(meta => meta.GrantPayMethod == null || !meta.GrantPayMethod.Equals(proceedsPaymentMethod))
                     .And(meta => meta.GrantId == null || meta.TaxPayMethod == null || !meta.TaxPayMethod.Equals(proceedsPaymentMethod))
-                    .And(meta => includeLotsWithStatus == null || !includeLotsWithStatus.Any() ||
-                                 includeLotsWithStatus.Contains(meta.Lot.STATUS.ToUpper()));
+                    .And(meta => !includeLotsWithStatus.Any() || includeLotsWithStatus.Contains(meta.Lot.STATUS.ToUpper()));
         }
 
         private Expression<Func<EMS_LONG_SHARES_TRANSACTION, LotTransaction>> GetTrxProjector()
