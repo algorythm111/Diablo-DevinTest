@@ -44,7 +44,7 @@
                                     element-modifier="inputValModifier"
                                     ng-disabled="ctrl.vm.newPlaceHolderSigner.links.length > 0 ||
                                         (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution') ||
-                                        (ctrl.vm.isPackageReleased && ctrl.vm.package.packageType === 'Distribution')"
+                                        ctrl.vm.isPackageReleased"
                                     ng-change=""></select>
                         </div>
                         <div class="card-body-element-pad documentManagement-display-inline-block">
