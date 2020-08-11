@@ -362,9 +362,6 @@
     <Compile Include="Documents\Envelopes\Validation\EnvelopeEventValidator.cs" />
     <Compile Include="Documents\Envelopes\Validation\Interfaces\IEnvelopeEventValidator.cs" />
     <Compile Include="Documents\Envelopes\PackageRelease.cs" />
-    <Compile Include="Documents\Factories\DocumentManagementQueryFactory.cs" />
-    <Compile Include="Documents\Factories\Interfaces\IDocumentManagementQueryFactory.cs" />
-    <Compile Include="Documents\Factories\Models\PackageDtoQuery.cs" />
     <Compile Include="Documents\Links\CompanyContactLink.cs" />
     <Compile Include="Documents\Links\DistributionGroupLink.cs" />
     <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />

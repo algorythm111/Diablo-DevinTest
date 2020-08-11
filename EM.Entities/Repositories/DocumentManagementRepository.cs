@@ -975,72 +975,6 @@ namespace EM.Entities.Repositories
 
             return filterAndSort(equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(dynamicRecipientQuery)).ToList();
         }
-
-
-        public T GetPackageRecipient<T>(decimal companyId,
-            decimal recipientId,
-            Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
-            Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
-            Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
-            Expression<Func<CompanyContactRecipientQuery, T>> ciSelector)
-        {
-            var ccSelector = this.GetCompanyContactQuerySelector();
-            var eqhDataSelector = this.GetEquityHolderQuerySelector();
-
-            IQueryable<DOCUMENT_PACKAGE_RECIPIENT> recipients = this.context.DOCUMENT_PACKAGE_RECIPIENTS
-                .Where(r => r.DOCUMENTPACKAGERECIPIENTID == recipientId);
-
-            IQueryable<T> equityHolderRecipientQuery = recipients.OfType<DocumentPackageRecipientEquityHolder>()
-                    .Join(_equityHolderQueryFactory.GetEquityHolderDataContainers((int)companyId),
-                        r => r.EQUITYHOLDERID,
-                        eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                        (r, eqh) => new EquityHolderRecipientQuery()
-                        {
-                            AuthType = (RecipientAuth)r.RecipientAuth,
-                            EquityHolder = eqhDataSelector.Invoke(eqh),
-                            RecipientIndex = (int)r.RECIPIENTINDEX,
-                            RecipientRole = (RecipientRole)r.RecipientRole,
-                            RecipientType = RecipientType.EquityHolder,
-                            SignOrder = (int)r.SIGNORDER,
-                            PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID
-                        })
-                .AsExpandable()
-                .Select(eqhSelector);
-
-            IQueryable<T> equityHolderContactRecipientQuery = recipients.OfType<DocumentPackageRecipientCompanyContact>()
-                .LeftJoin(_equityHolderQueryFactory.GetEquityHolderDataContainers((int)companyId),
-                        r => r.COMPANY_CONTACT.EQUITYHOLDERID,
-                        eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                        (r, eqh) => new CompanyContactRecipientQuery()
-                        {
-                            AuthType = (RecipientAuth)r.RecipientAuth,
-                            CompanyContactQuery = ccSelector.Invoke(r.COMPANY_CONTACT, eqh),
-                            RecipientIndex = (int)r.RECIPIENTINDEX,
-                            RecipientRole = (RecipientRole)r.RecipientRole,
-                            RecipientType = RecipientType.CompanyContact,
-                            SignOrder = (int)r.SIGNORDER,
-                            PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
-                        })
-                .AsExpandable()
-                .Select(cc => cc.CompanyContactQuery.EquityHolderQuery == null ? ciSelector.Invoke(cc) : companyContactEquityHolder.Invoke(cc));
-
-            IQueryable<T> dynamicRecipientQuery = recipients
-                .OfType<DocumentPackageRecipientDynamic>()
-                .Select(r => new DyanamicPackageRecipientQuery()
-                {
-                    AuthType = (RecipientAuth)r.RecipientAuth,
-                    RecipientIndex = (int)r.RECIPIENTINDEX,
-                    RecipientRole = (RecipientRole)r.RecipientRole,
-                    RecipientType = RecipientType.Dynamic,
-                    SignOrder = (int)r.SIGNORDER,
-                    PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
-                    LinkedType = (RecipientDynamicType?)r.RecipientDynamicType
-                })
-                .AsExpandable()
-                .Select(dynSelector);
-
-            return equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(dynamicRecipientQuery).First();
-        }
         #endregion
 
         #region envelopes
@@ -2716,7 +2650,6 @@ namespace EM.Entities.Repositories
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.StockOption ? e.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
                         null;
         }
-
         #endregion
 
         private class EnvelopeRecipientDataContainer

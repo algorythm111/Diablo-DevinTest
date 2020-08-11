@@ -9,14 +9,12 @@ using EM.Utilities.Extensions;
 using FluentValidation;
 using System.Collections.Generic;
 using System.Linq;
-using EM.BusinessLogic.Documents.Factories.Interfaces;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class ExerciseAgreementPackageUpdateValidator : PackageBaseValidator<ExerciseAgreementPackage>, IExerciseAgreementPackageUpdateValidator
     {
-        public ExerciseAgreementPackageUpdateValidator(IDocumentManagementRepository documentManagementRepository, IDocumentManagementQueryFactory documentManagementQueryFactory)
-            : base(documentManagementRepository, documentManagementQueryFactory)
+        public ExerciseAgreementPackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
         {
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
             RuleFor(x => x.Documents).NotEmpty().Must(x => x.Any(y => y.UseMergeTags == true))

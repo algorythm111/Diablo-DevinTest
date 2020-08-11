@@ -7,7 +7,6 @@ using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
-using EM.BusinessLogic.Documents.Factories.Interfaces;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
@@ -346,7 +345,6 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddSingleton<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
-            collection.AddScoped<IDocumentManagementQueryFactory, DocumentManagementQueryFactory>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
-using EM.BusinessLogic.Documents.Factories.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -10,8 +9,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class SeedCapitalAcceptancePackageCreateValidator : PackageBaseValidator<SeedCapitalAcceptancePackage>, ISeedCapitalAcceptancePackageCreateValidator
     {
-        public SeedCapitalAcceptancePackageCreateValidator(IDocumentManagementRepository documentManagementRepository, IDocumentManagementQueryFactory documentManagementQueryFactory)
-            : base(documentManagementRepository, documentManagementQueryFactory)
+        public SeedCapitalAcceptancePackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Documents).Must(x => x.Any(y => y.UseMergeTags == true))

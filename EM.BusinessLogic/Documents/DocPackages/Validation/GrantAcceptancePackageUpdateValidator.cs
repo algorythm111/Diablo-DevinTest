@@ -7,14 +7,12 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
 using System.Collections.Generic;
 using System.Linq;
-using EM.BusinessLogic.Documents.Factories.Interfaces;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class GrantAcceptancePackageUpdateValidator : PackageBaseValidator<GrantAcceptancePackage>, IGrantAcceptancePackageUpdateValidator
     {
-        public GrantAcceptancePackageUpdateValidator(IDocumentManagementRepository documentManagementRepository, IDocumentManagementQueryFactory documentManagementQueryFactory)
-            : base(documentManagementRepository, documentManagementQueryFactory)
+        public GrantAcceptancePackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
         {
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
             RuleFor(x => x.Documents).NotEmpty().Must(x => x.Any(y => y.UseMergeTags == true))

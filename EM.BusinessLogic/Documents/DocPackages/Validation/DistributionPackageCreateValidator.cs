@@ -2,14 +2,12 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
 using System.Linq;
-using EM.BusinessLogic.Documents.Factories.Interfaces;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class DistributionPackageCreateValidator : PackageBaseValidator<DistributionPackage>, IDistributionPackageCreateValidator
     {
-        public DistributionPackageCreateValidator(IDocumentManagementRepository documentManagementRepository, IDocumentManagementQueryFactory documentManagementQueryFactory)
-            : base(documentManagementRepository, documentManagementQueryFactory)
+        public DistributionPackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Name)

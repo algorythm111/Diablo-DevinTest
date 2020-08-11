@@ -6,8 +6,6 @@ using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
-using EM.BusinessLogic.Documents.Factories.Interfaces;
-using EM.BusinessLogic.Documents.Factories.Models;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
@@ -59,23 +57,23 @@ namespace EM.BusinessLogic.Services
         private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
         private readonly ISignaturePackageUpdateValidator _signatureUpdateValidator;
+        private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
         private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
         private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
         private readonly LazyEnumLookup<EnvelopeStatus> _envelopeStatusLookup = new LazyEnumLookup<EnvelopeStatus>();
-        private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
         private readonly LazyEnumLookup<EquityHolderRelationship> _eqhRelationshipLookup = new LazyEnumLookup<EquityHolderRelationship>();
         private readonly LazyEnumLookup<EquityHolderStatus> _eqhStatusLookup = new LazyEnumLookup<EquityHolderStatus>();
         private readonly LazyEnumLookup<AwardType> _awardTypeLookup = new LazyEnumLookup<AwardType>();
         private readonly LazyEnumLookup<GrantStatus> _grantStatusTypeLookup = new LazyEnumLookup<GrantStatus>();
         private readonly LazyEnumLookup<EnvelopeEventType> _envelopeEventTypeLookup = new LazyEnumLookup<EnvelopeEventType>();
         private readonly LazyEnumLookup<EnvelopeMessageType> _envelopeMessageTypeLookup = new LazyEnumLookup<EnvelopeMessageType>();
+        private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _grantEnumTranslator;
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly IEnvironmentService _environmentService;
-        private readonly IDocumentManagementQueryFactory _documentManagementQueryFactory;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -103,8 +101,7 @@ namespace EM.BusinessLogic.Services
             IUserManagementRepository userManagementRepository,
             DocLib.IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper,
-            IEnvironmentService environmentService,
-            IDocumentManagementQueryFactory documentManagementQueryFactory)
+            IEnvironmentService environmentService)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -126,7 +123,16 @@ namespace EM.BusinessLogic.Services
             _envelopeSerivce = envelopeService;
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
-            _documentManagementQueryFactory = documentManagementQueryFactory;
+
+            _getPackageQueryContainer = new PackageQueryContainer()
+            {
+                DistSelector = this.GetDistributionQuery(),
+                ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAgreement),
+                GrantSelector = this.GetDocumentPackagesQuery(PackageType.GrantAcceptance),
+                SecurityCertificateSelector = this.GetDocumentPackagesQuery(PackageType.SecurityCertificate),
+                SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
+                SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
+            };
         }
 
         #region link
@@ -262,7 +268,7 @@ namespace EM.BusinessLogic.Services
 
         public decimal UpdateRecipient(DynamicRecipient recipient, decimal companyId, decimal packageId, decimal userId)
         {
-            PackageDtoQuery summary = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery summary = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             RecipientDynamicType? existingLinkType = _documentManagementRepository.GetPackageRecipients((int)companyId,
                 (int)packageId, 1, 1,
@@ -442,7 +448,7 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
-            PackageDtoQuery query = _documentManagementRepository.GetPackage(companyId, id, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery query = _documentManagementRepository.GetPackage(companyId, id, _getPackageQueryContainer);
             ValidationResult validationResult = _packageDeleteValidator.Validate(this.CreateDto(query));
             if (!validationResult.IsValid)
             {
@@ -542,7 +548,7 @@ namespace EM.BusinessLogic.Services
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
             (int totalData, List<PackageDtoQuery> packageQuery) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
-                _documentManagementQueryFactory.GetPackageSummaryQueries(),
+                _getPackageQueryContainer,
                 this.GetFilters(filter),
                 this.GetSort(sortDto));
 
@@ -553,13 +559,13 @@ namespace EM.BusinessLogic.Services
 
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             return this.CreateDto(package);
         }
 
         public PackageDetailDTO GetPackageTemplate(int companyId, int packageId)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             List<Document> documents = _documentManagementRepository.GetDocuments(companyId, packageId);
             List<RecipientQuery> packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
                  dyn => new RecipientQuery()
@@ -1010,7 +1016,7 @@ namespace EM.BusinessLogic.Services
             Dictionary<string, List<string>> filter,
             SortDTO sortDto)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             if (package == null)
             {
                 return (null, 0);
@@ -1082,7 +1088,7 @@ namespace EM.BusinessLogic.Services
             Dictionary<string, List<string>> filters,
             SortDTO sortDTO)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             if (package == null)
             {
                 return (null, 0);
@@ -1149,7 +1155,7 @@ namespace EM.BusinessLogic.Services
             Dictionary<string, List<string>> filters,
             SortDTO sortDTO)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             if (package == null)
             {
                 return (null, 0);
@@ -1219,7 +1225,7 @@ namespace EM.BusinessLogic.Services
             Dictionary<string, List<string>> filters,
             SortDTO sortDTO)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             if (package == null)
             {
                 return (null, 0);
@@ -1286,7 +1292,7 @@ namespace EM.BusinessLogic.Services
             Dictionary<string, List<string>> filters,
             SortDTO sortDTO)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyID, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyID, packageId, _getPackageQueryContainer);
             if (package == null)
             {
                 return (null, 0);
@@ -1896,7 +1902,7 @@ namespace EM.BusinessLogic.Services
             int released = 0;
             int failedRelease = 0;
 
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _documentManagementQueryFactory.GetPackageSummaryQueries());
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
             var packageRecipients = this.GetPackageStaticReleaseRecipients(companyId, packageId);
 
@@ -2168,68 +2174,47 @@ namespace EM.BusinessLogic.Services
             return result.IsValid ? createPackage(package, userId, companyId) : new ResultErrorFactory().GetErrorResult(result);
         }
 
-        private Func<IQueryable<PackageDtoQuery>, IQueryable<PackageDtoQuery>> GetSort(SortDTO sortDto)
+        private Expression<Func<DistributionPackageQuery, PackageDtoQuery>> GetDistributionQuery()
         {
-            if (sortDto == null)
+            return d => new PackageDtoQuery()
             {
-                return q => q.OrderBy(d => d.Id);
-            }
-
-            if (sortDto.SortColumn == nameof(PackageDTO.Name).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.Name) : q.OrderBy(p => p.Name);
-            }
-            if (sortDto.SortColumn == nameof(PackageDTO.LinkedType).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.LinkType) : q.OrderBy(p => p.LinkType);
-            }
-            if (sortDto.SortColumn == nameof(PackageDTO.PackageType).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.PackageType) : q.OrderBy(p => p.PackageType);
-            }
-            if (sortDto.SortColumn == nameof(PackageDTO.Status).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.Status) : q.OrderBy(p => p.Status);
-            }
-            if (sortDto.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalCompleted) : q.OrderBy(p => p.TotalCompleted);
-            }
-            if (sortDto.SortColumn == nameof(PackageDTO.TotalReleased).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalReleased) : q.OrderBy(p => p.TotalReleased);
-            }
-            if (sortDto.SortColumn == nameof(PackageDTO.TotalErrors).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalErrors) : q.OrderBy(p => p.TotalErrors);
-            }
-            if (sortDto.SortColumn == nameof(PackageDTO.EffectiveDate).FormatCamelCase())
-            {
-                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.EffectiveDate) : q.OrderBy(p => p.EffectiveDate);
-            }
-
-            return q => q.OrderBy(d => d.Id);
+                CompanyId = (int)d.CompanyId,
+                Description = d.Description,
+                EffectiveDate = d.EffectiveDate,
+                Id = d.Id,
+                LastModDateTime = d.LastModDateTime,
+                LastModUserId = d.LastModUserId,
+                LinkType = d.LinkedType,
+                Name = d.Name,
+                PackageType = PackageType.Distribution,
+                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) : PackageStatus.PendingRelease,
+                TotalCompleted = d.TotalCompleted,
+                TotalErrors = d.TotalErrors,
+                TotalReleased = d.TotalReleased,
+                TotalEnvelopeCount = d.TotalEnvelopes,
+                PublicToParticipantPortal = d.PublicToParticipantPortal
+            };
         }
 
-        private PackageDTO CreateDto(PackageDtoQuery package)
+        private Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GetDocumentPackagesQuery(PackageType packageType)
         {
-            return new PackageDTO()
+            return d => new PackageDtoQuery()
             {
-                Description = package.Description,
-                Id = package.Id,
-                CompanyId = package.CompanyId,
-                LastModDateTime = package.LastModDateTime,
-                LastModUserId = package.LastModUserId,
-                LinkedType = package.LinkType.HasValue ? package.LinkType.Value.ToString() : null,
-                Name = package.Name,
-                PackageType = package.PackageType.ToString(),
-                Status = package.Status.ToString(),
-                TotalCompleted = package.TotalCompleted,
-                TotalErrors = package.TotalErrors,
-                TotalReleased = package.TotalReleased,
-                EffectiveDate = package.EffectiveDate,
-                TotalEnvelopeCount = package.TotalEnvelopeCount,
-                PublicToParticipantPortal = package.PublicToParticipantPortal
+                CompanyId = (int)d.CompanyId,
+                Description = d.Description,
+                EffectiveDate = null,
+                Id = d.Id,
+                LastModDateTime = d.LastModDateTime,
+                LastModUserId = d.LastModUserId,
+                LinkType = d.LinkedType,
+                Name = d.Name,
+                PackageType = packageType,
+                Status = d.TotalReleased > 0 ? PackageStatus.Released : PackageStatus.PendingRelease,
+                TotalCompleted = d.TotalCompleted,
+                TotalErrors = d.TotalErrors,
+                TotalReleased = d.TotalReleased,
+                TotalEnvelopeCount = d.TotalEnvelopes,
+                PublicToParticipantPortal = null
             };
         }
 
@@ -2302,6 +2287,71 @@ namespace EM.BusinessLogic.Services
                     yield return dto => start <= dto.EffectiveDate && dto.EffectiveDate <= end;
                 }
             }
+        }
+
+        private Func<IQueryable<PackageDtoQuery>, IQueryable<PackageDtoQuery>> GetSort(SortDTO sortDto)
+        {
+            if (sortDto == null)
+            {
+                return q => q.OrderBy(d => d.Id);
+            }
+
+            if (sortDto.SortColumn == nameof(PackageDTO.Name).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.Name) : q.OrderBy(p => p.Name);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.LinkedType).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.LinkType) : q.OrderBy(p => p.LinkType);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.PackageType).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.PackageType) : q.OrderBy(p => p.PackageType);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.Status).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.Status) : q.OrderBy(p => p.Status);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalCompleted) : q.OrderBy(p => p.TotalCompleted);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.TotalReleased).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalReleased) : q.OrderBy(p => p.TotalReleased);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.TotalErrors).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalErrors) : q.OrderBy(p => p.TotalErrors);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.EffectiveDate).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.EffectiveDate) : q.OrderBy(p => p.EffectiveDate);
+            }
+
+            return q => q.OrderBy(d => d.Id);
+        }
+
+        private PackageDTO CreateDto(PackageDtoQuery package)
+        {
+            return new PackageDTO()
+            {
+                Description = package.Description,
+                Id = package.Id,
+                CompanyId = package.CompanyId,
+                LastModDateTime = package.LastModDateTime,
+                LastModUserId = package.LastModUserId,
+                LinkedType = package.LinkType.HasValue ? package.LinkType.Value.ToString() : null,
+                Name = package.Name,
+                PackageType = package.PackageType.ToString(),
+                Status = package.Status.ToString(),
+                TotalCompleted = package.TotalCompleted,
+                TotalErrors = package.TotalErrors,
+                TotalReleased = package.TotalReleased,
+                EffectiveDate = package.EffectiveDate,
+                TotalEnvelopeCount = package.TotalEnvelopeCount,
+                PublicToParticipantPortal = package.PublicToParticipantPortal
+            };
         }
 
         private PackageDetailDTO CreatePackageDetailDto(PackageDtoQuery package, List<Document> documents, List<RecipientQuery> packageRecipients)
@@ -3401,7 +3451,36 @@ namespace EM.BusinessLogic.Services
             public int RecordsChanged { get; set; }
             public List<int> CreatedIds { get; set; }
         }
-        
+
+        private class PackageQueryContainer : IDocumentPackageQueryContainer<PackageDtoQuery>
+        {
+            public Expression<Func<DistributionPackageQuery, PackageDtoQuery>> DistSelector { get; set; }
+            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> ExerciseSelector { get; set; }
+            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GrantSelector { get; set; }
+            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SecurityCertificateSelector { get; set; }
+            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SeedCapitalSelector { get; set; }
+            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SignatureSelector { get; set; }
+        }
+
+        internal class PackageDtoQuery
+        {
+            public int CompanyId { get; set; }
+            public string Description { get; set; }
+            public DateTime LastModDateTime { get; set; }
+            public int LastModUserId { get; set; }
+            public string Name { get; set; }
+            public PackageType PackageType { get; set; }
+            public PackageStatus Status { get; set; }
+            public int TotalCompleted { get; set; }
+            public int TotalErrors { get; set; }
+            public int TotalReleased { get; set; }
+            public RecipientDynamicType? LinkType { get; set; }
+            public DateTime? EffectiveDate { get; set; }
+            public int TotalEnvelopeCount { get; set; }
+            public bool? PublicToParticipantPortal { get; set; }
+            public decimal Id { get; set; }
+        }
+
         internal class RecipientQuery
         {
             public RecipientAuth AuthType { get; set; }

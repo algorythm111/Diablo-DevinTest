@@ -4,7 +4,6 @@ using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
-using EM.BusinessLogic.Documents.Factories.Models;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
@@ -552,263 +551,263 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 DateTime now = DateTime.Now;
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 1",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.EffectiveDate).FormatCamelCase(),  new List<string>(){SerializeDateTime( now.AddDays(-1)), ""}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
-                            new PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
-                            new PackageDtoQuery(){Id= 3, EffectiveDate = now},
-                            new PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
-                            new PackageDtoQuery(){Id= 5, EffectiveDate = null},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 3, EffectiveDate = now},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 5, EffectiveDate = null},
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
-                            new PackageDtoQuery(){Id= 3, EffectiveDate = now},
-                            new PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 3, EffectiveDate = now},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 2",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.EffectiveDate).FormatCamelCase(), new List<string>(){"", SerializeDateTime( now.AddDays(1))}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
-                            new PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
-                            new PackageDtoQuery(){Id= 3, EffectiveDate = now},
-                            new PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
-                            new PackageDtoQuery(){Id= 5, EffectiveDate = null},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 3, EffectiveDate = now},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 5, EffectiveDate = null},
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
-                            new PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
-                            new PackageDtoQuery(){Id= 3, EffectiveDate = now},
-                            new PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 3, EffectiveDate = now},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Effective Date 3",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.EffectiveDate).FormatCamelCase(), new List<string>(){ SerializeDateTime(now.AddDays(-1)), SerializeDateTime(now.AddDays(1))}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
-                            new PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
-                            new PackageDtoQuery(){Id= 3, EffectiveDate = now},
-                            new PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
-                            new PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
-                            new PackageDtoQuery(){Id= 5, EffectiveDate = null},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(-2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 3, EffectiveDate = now},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 1, EffectiveDate = now.AddDays(2)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 5, EffectiveDate = null},
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
-                            new PackageDtoQuery(){Id= 3, EffectiveDate = now},
-                            new PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 2, EffectiveDate = now.AddDays(-1)},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 3, EffectiveDate = now},
+                            new DocumentManagementService.PackageDtoQuery(){Id= 4, EffectiveDate = now.AddDays(1)},
                         }
                     }
                 };
 
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 1",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedEquityHolders.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 2",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrantPackageCodes.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 3",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrants.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 4",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedPlans.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 5",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedSecurities.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 6",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedSecurityIssues.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 7",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedSeedCapitalIssues.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 8",
                         Filter = new Dictionary<string, List<string>>()
@@ -819,28 +818,28 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             RecipientDynamicType.LinkedSecurities.ToString(),
                             RecipientDynamicType.LinkedSeedCapitalIssues.ToString()
                         }}},
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Linked Type 9",
                         Filter = new Dictionary<string, List<string>>()
@@ -850,251 +849,251 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             RecipientDynamicType.LinkedPlans.ToString(),
                             RecipientDynamicType.LinkedSecurityIssues.ToString(),
                         }}},
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
-                            new PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, LinkType = RecipientDynamicType.LinkedEquityHolders},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, LinkType = RecipientDynamicType.LinkedGrants},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, LinkType = RecipientDynamicType.LinkedSecurities},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 7, LinkType = RecipientDynamicType.LinkedSeedCapitalIssues}
                         },
-                        Expected = new List<PackageDtoQuery>()
+                        Expected = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
-                            new PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
-                            new PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, LinkType = RecipientDynamicType.LinkedGrantPackageCodes},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, LinkType = RecipientDynamicType.LinkedPlans},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, LinkType = RecipientDynamicType.LinkedSecurityIssues},
                         }
                     }
                 };
 
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 1",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.Name).FormatCamelCase(), new List<string>(){"aname" }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Name = "ANAME" },
-                            new PackageDtoQuery(){Id = 2, Name = "aname" },
-                            new PackageDtoQuery(){Id = 3, Name = "ANAE" },
-                            new PackageDtoQuery(){Id = 4, Name = "AnamE" },
-                            new PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Name = "aname" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, Name = "ANAE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, Name = "AnamE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Name = "ANAME" },
-                            new PackageDtoQuery(){Id = 2, Name = "aname" },
-                            new PackageDtoQuery(){Id = 4, Name = "AnamE" },
-                            new PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Name = "aname" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, Name = "AnamE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 2",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.Name).FormatCamelCase(), new List<string>(){"ANAME" }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Name = "ANAME" },
-                            new PackageDtoQuery(){Id = 2, Name = "aname" },
-                            new PackageDtoQuery(){Id = 3, Name = "ANAE" },
-                            new PackageDtoQuery(){Id = 4, Name = "AnamE" },
-                            new PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Name = "aname" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, Name = "ANAE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, Name = "AnamE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Name = "ANAME" },
-                            new PackageDtoQuery(){Id = 2, Name = "aname" },
-                            new PackageDtoQuery(){Id = 4, Name = "AnamE" },
-                            new PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Name = "aname" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, Name = "AnamE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Name 3",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.Name).FormatCamelCase(), new List<string>(){"AnamE" }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Name = "ANAME" },
-                            new PackageDtoQuery(){Id = 2, Name = "aname" },
-                            new PackageDtoQuery(){Id = 3, Name = "ANAE" },
-                            new PackageDtoQuery(){Id = 4, Name = "AnamE" },
-                            new PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Name = "aname" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, Name = "ANAE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, Name = "AnamE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Name = "ANAME" },
-                            new PackageDtoQuery(){Id = 2, Name = "aname" },
-                            new PackageDtoQuery(){Id = 4, Name = "AnamE" },
-                            new PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Name = "ANAME" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Name = "aname" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, Name = "AnamE" },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, Name = "ANAME with extra" },
                         }
                     }
                 };
 
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 1",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.Distribution.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 2",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.ExerciseAgreement.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 3",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.GrantAcceptance.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 4",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.SecurityCertificate.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 5",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.SeedCapitalAcceptance.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 6",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.PackageType).FormatCamelCase(), new List<string>(){PackageType.Signature.ToString() }}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 7",
                         Filter = new Dictionary<string, List<string>>()
@@ -1104,26 +1103,26 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             PackageType.GrantAcceptance.ToString(),
                             PackageType.SeedCapitalAcceptance.ToString()
                         }}},
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Package Type 8",
                         Filter = new Dictionary<string, List<string>>()
@@ -1133,27 +1132,27 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             PackageType.SecurityCertificate.ToString(),
                             PackageType.Signature.ToString()
                         }}},
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, PackageType = PackageType.Distribution },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, PackageType = PackageType.GrantAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 5, PackageType = PackageType.SeedCapitalAcceptance },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
-                            new PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
-                            new PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, PackageType = PackageType.ExerciseAgreement },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 4, PackageType = PackageType.SecurityCertificate },
+                            new DocumentManagementService.PackageDtoQuery(){Id = 6, PackageType = PackageType.Signature },
                         }
                     }
                 };
 
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 1",
                         Filter = new Dictionary<string, List<string>>()
@@ -1161,20 +1160,20 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {nameof(PackageDTO.Status).FormatCamelCase(), new List<string>(){
                             PackageStatus.PendingRelease.ToString()
                         }}                        },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
-                            new PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 2",
                         Filter = new Dictionary<string, List<string>>()
@@ -1182,121 +1181,121 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {nameof(PackageDTO.Status).FormatCamelCase(),  new List<string>(){
                             PackageStatus.Released.ToString()
                         }}},
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
-                            new PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "Status 3",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.Status).FormatCamelCase(), new List<string>(){PackageStatus.PendingRelease.ToString(),PackageStatus.Released.ToString()}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
-                            new PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
-                            new PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, Status = PackageStatus.PendingRelease},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, Status = PackageStatus.Released},
                         }
                     }
                 };
 
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 1",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.TotalCompleted).FormatCamelCase(), new List<string>(){"2"}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalCompleted = 0},
-                            new PackageDtoQuery(){Id = 2, TotalCompleted = 2},
-                            new PackageDtoQuery(){Id = 3, TotalCompleted = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalCompleted = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalCompleted = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalCompleted = 4},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, TotalCompleted = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalCompleted = 2},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalCompleted 3",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.TotalCompleted).FormatCamelCase(), new List<string>(){"a"}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalCompleted = 0},
-                            new PackageDtoQuery(){Id = 2, TotalCompleted = 2},
-                            new PackageDtoQuery(){Id = 3, TotalCompleted = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalCompleted = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalCompleted = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalCompleted = 4},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalCompleted = 0},
-                            new PackageDtoQuery(){Id = 2, TotalCompleted = 2},
-                            new PackageDtoQuery(){Id = 3, TotalCompleted = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalCompleted = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalCompleted = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalCompleted = 4},
                         }
                     }
                 };
 
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 1",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.TotalErrors).FormatCamelCase(), new List<string>(){"2"}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalErrors = 0},
-                            new PackageDtoQuery(){Id = 2, TotalErrors = 2},
-                            new PackageDtoQuery(){Id = 3, TotalErrors = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalErrors = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalErrors = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalErrors = 4},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, TotalErrors = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalErrors = 2},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalErrors 2",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.TotalErrors).FormatCamelCase(), new List<string>(){"3"}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalErrors = 0},
-                            new PackageDtoQuery(){Id = 2, TotalErrors = 2},
-                            new PackageDtoQuery(){Id = 3, TotalErrors = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalErrors = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalErrors = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalErrors = 4},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
                         }
                     }
@@ -1304,65 +1303,65 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 1",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.TotalReleased).FormatCamelCase(),  new List<string>(){"2"}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalReleased = 0},
-                            new PackageDtoQuery(){Id = 2, TotalReleased = 2},
-                            new PackageDtoQuery(){Id = 3, TotalReleased = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalReleased = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalReleased = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalReleased = 4},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 2, TotalReleased = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalReleased = 2},
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TotalReleased 2",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.TotalReleased).FormatCamelCase(), new List<string>(){"3"}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalReleased = 0},
-                            new PackageDtoQuery(){Id = 2, TotalReleased = 2},
-                            new PackageDtoQuery(){Id = 3, TotalReleased = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalReleased = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalReleased = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalReleased = 4},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
                         }
                     }
                 };
                 yield return new object[]
                 {
-                    new FilterData<PackageDtoQuery>()
+                    new FilterData<DocumentManagementService.PackageDtoQuery>()
                     {
                         TestName = "TemplateDocumentCounts 3",
                         Filter = new Dictionary<string, List<string>>()
                         {
                             {nameof(PackageDTO.TotalReleased).FormatCamelCase(),  new List<string>(){"a"}}
                         },
-                        Data = new List<PackageDtoQuery>()
+                        Data = new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalReleased = 0},
-                            new PackageDtoQuery(){Id = 2, TotalReleased = 2},
-                            new PackageDtoQuery(){Id = 3, TotalReleased = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalReleased = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalReleased = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalReleased = 4},
                         },
-                        Expected =  new List<PackageDtoQuery>()
+                        Expected =  new List<DocumentManagementService.PackageDtoQuery>()
                         {
-                            new PackageDtoQuery(){Id = 1, TotalReleased = 0},
-                            new PackageDtoQuery(){Id = 2, TotalReleased = 2},
-                            new PackageDtoQuery(){Id = 3, TotalReleased = 4},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 1, TotalReleased = 0},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 2, TotalReleased = 2},
+                            new DocumentManagementService.PackageDtoQuery(){Id = 3, TotalReleased = 4},
                         }
                     }
                 };
@@ -3083,7 +3082,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return new object[]
             {
                 packageQuery,
-                new PackageDtoQuery()
+                new DocumentManagementService.PackageDtoQuery()
                 {
                     Description = packageQuery.Description,
                     EffectiveDate = packageQuery.EffectiveDate,
@@ -3109,7 +3108,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return new object[]
             {
                 packageQuery,
-                new PackageDtoQuery()
+                new DocumentManagementService.PackageDtoQuery()
                 {
                     Description = packageQuery.Description,
                     EffectiveDate = null,
