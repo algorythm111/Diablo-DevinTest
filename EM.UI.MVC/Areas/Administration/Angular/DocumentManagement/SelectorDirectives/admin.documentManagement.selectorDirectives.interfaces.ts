@@ -14,10 +14,6 @@
         data?: any[]
     }
 
-    export interface IDefaultSort {
-        direction: string,
-        priority: number
-    }
 
     export interface ISimplePageColumnDef {
         cellEditableCondition?: boolean,
@@ -30,7 +26,7 @@
         name?: string,
         type?: string,
         cellFilter?: string,
-        defaultSort?: IDefaultSort,
+        defaultSort?: uic.types.IDefaultSort,
         cellClass?: string,
         headerCellClass?: string
     }
