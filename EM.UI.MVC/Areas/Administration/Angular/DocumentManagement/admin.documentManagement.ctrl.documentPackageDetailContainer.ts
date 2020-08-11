@@ -2,11 +2,10 @@
     (function () {
         angular.module("admin.documentManagement").controller("adminDocumentPackageDetailContainerController", [
             "$timeout",
-            "getActions",
-            "$rootScope",
+            "detailActions",
             "package",
             "$state",
-            ($timeout, getActions, $rootScope, existingPackage, $state) => new DocumentPackageDetailController($timeout, getActions, $rootScope, existingPackage, $state)
+            ($timeout, detailActions, existingPackage, $state) => new DocumentPackageDetailController($timeout, detailActions, existingPackage, $state)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
@@ -18,8 +17,7 @@
             }
 
             constructor($timeout: ng.ITimeoutService,
-                getActions: () => uic.types.ICallbackAction[],
-                $rootScope: ng.IRootScopeService,
+                detailActions: uic.types.ICallbackAction[],
                 existingPackage: documentPackages.IPackageDto,
                 $state: ng.ui.IStateService) {
                 this.vm = {
@@ -30,8 +28,9 @@
                                            existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.CertificateRepresentation
                 };
 
+                this.vm.actions = detailActions;
+
                 $timeout(1).then(() => {
-                    this.vm.actions = getActions();
                     if (this.vm.newPackage) {
                         this.vm.title = "New Document Package";
                     }
@@ -42,9 +41,6 @@
                     if (!this.vm.showPackageSummaryTab) {
                         $state.go("DocumentPackageDetail.Template");
                     }
-                });
-                $rootScope.$on("$stateChangeSuccess", () => {
-                    this.vm.actions = getActions();
                 });
             }
         }
