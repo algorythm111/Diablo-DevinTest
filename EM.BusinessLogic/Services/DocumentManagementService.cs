@@ -201,7 +201,8 @@ namespace EM.BusinessLogic.Services
             if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.GrantAcceptance)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(companyId, packageId);
-            } else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
+            }
+            else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId);
             }
@@ -1966,9 +1967,9 @@ namespace EM.BusinessLogic.Services
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
-            var packageRecipients = this.GetPackageStaticReleaseRecipients(companyId, packageId);
+            List<ReleasePackageRecipientQuery> packageRecipients = this.GetPackageStaticReleaseRecipients(companyId, packageId);
 
-            if (packageRecipients.Any(pr => !pr.IsValid))
+            if (packageRecipients.Any(pr => pr.RecipientType != RecipientType.Dynamic && !pr.IsValid))
             {
                 result.Warnings.Add("At least one package recipient is invalid. Fix them before releasing.");
                 return result;
@@ -2175,7 +2176,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = r.SignOrder,
                     SmsPhone = r.SmsPhone
                 } as DocLib.IRecipient).ToList(),
-                UrlDecline = baseUrl+ "/em/DocumentResult/DocumentDecline?parent=false",
+                UrlDecline = baseUrl + "/em/DocumentResult/DocumentDecline?parent=false",
                 UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
                 UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
                 UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false"
@@ -3153,7 +3154,7 @@ namespace EM.BusinessLogic.Services
 
         private bool DoesPackageHaveInvalidStaticRecipients(int companyId, int packageId)
         {
-            return this.GetPackageStaticReleaseRecipients(companyId, packageId).Any(r => !r.IsValid);
+            return this.GetPackageStaticReleaseRecipients(companyId, packageId).Any(r => r.RecipientType != RecipientType.Dynamic && !r.IsValid);
         }
 
         private List<ReleasePackageRecipientQuery> GetPackageStaticReleaseRecipients(int companyId, int packageId)
@@ -3227,7 +3228,7 @@ namespace EM.BusinessLogic.Services
                      EntityId = ccCi.CompanyContactQuery.Id,
                      IsValid = companyContactInfoRecipientValidator.Invoke(ccCi)
                  },
-                 q => q.Where(d => d.RecipientType != RecipientType.Dynamic).OrderBy(d => d.RecipientIndex));
+                 q => q.OrderBy(d => d.RecipientIndex));
         }
 
         private Expression<Func<RecipientAuth, EquityHolderQuery, CompanyContactQuery, bool>> GetLinkedRecipientValidator(PackageDtoQuery package)
