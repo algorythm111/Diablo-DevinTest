@@ -18,10 +18,12 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
+using EM.BusinessLogic.Securities;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Lookup;
+using EM.DTO.Securities;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
@@ -52,8 +54,8 @@ namespace EM.BusinessLogic.Services
         private readonly IExerciseAgreementPackageUpdateValidator _exerciseAgreementUpdateValidator;
         private readonly IGrantAcceptancePackageCreateValidator _grantAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageUpdateValidator _grantAcceptanceUpdateValidator;
-        private readonly ISecurityCertificatePackageCreateValidator _securityCertificatePackageCreateValidator;
-        private readonly ISecurityCertificatePackageUpdateValidator _securityCertificatePackageUpdateValidator;
+        private readonly ICertificateRepresentationPackageCreateValidator _certificateRepresentationPackageCreateValidator;
+        private readonly ICertificateRepresentationPackageUpdateValidator _certificateRepresentationPackageUpdateValidator;
         private readonly IPackageDeleteValidator _packageDeleteValidator;
         private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
@@ -91,8 +93,8 @@ namespace EM.BusinessLogic.Services
             IExerciseAgreementPackageUpdateValidator exerciseAgreementUpdateValidator,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator,
-            ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator,
-            ISecurityCertificatePackageUpdateValidator securityCertificatePackageUpdateValidator,
+            ICertificateRepresentationPackageCreateValidator certificateRepresentationPackageCreateValidator,
+            ICertificateRepresentationPackageUpdateValidator certificateRepresentationPackageUpdateValidator,
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator,
@@ -112,8 +114,8 @@ namespace EM.BusinessLogic.Services
             _exerciseAgreementUpdateValidator = exerciseAgreementUpdateValidator;
             _grantAcceptanceCreateValidator = grantAcceptanceCreateValidator;
             _grantAcceptanceUpdateValidator = grantAcceptanceUpdateValidator;
-            _securityCertificatePackageCreateValidator = securityCertificatePackageCreateValidator;
-            _securityCertificatePackageUpdateValidator = securityCertificatePackageUpdateValidator;
+            _certificateRepresentationPackageCreateValidator = certificateRepresentationPackageCreateValidator;
+            _certificateRepresentationPackageUpdateValidator = certificateRepresentationPackageUpdateValidator;
             _packageDeleteValidator = packageDeleteValidator;
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
@@ -130,7 +132,7 @@ namespace EM.BusinessLogic.Services
                 DistSelector = this.GetDistributionQuery(),
                 ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAgreement),
                 GrantSelector = this.GetDocumentPackagesQuery(PackageType.GrantAcceptance),
-                SecurityCertificateSelector = this.GetDocumentPackagesQuery(PackageType.SecurityCertificate),
+                CertificateRepresentationSelector = this.GetCertificateRepresentationQuery(),
                 SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
                 SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
             };
@@ -198,11 +200,11 @@ namespace EM.BusinessLogic.Services
             List<string> notAllowedLinks = new List<string>();
             if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.GrantAcceptance)
             {
-                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(companyId, packageId);
             }
             else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
-                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(companyId, packageId);
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId);
             }
 
             foreach (var link in usedLinksList)
@@ -219,22 +221,45 @@ namespace EM.BusinessLogic.Services
             return notAllowedLinks;
         }
 
-        public List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> planCodes)
+        public List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans)
         {
             List<PackageLinkRecipientQuery<PlanQuery>> usedLinksList = new List<PackageLinkRecipientQuery<PlanQuery>>();
             List<string> notAllowedLinks = new List<string>();
             if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
-                usedLinksList = _documentManagementRepository.GetLinkedPlanDetailsForExerciseAgreementPkg(companyId, packageId);
+                usedLinksList = _documentManagementRepository.GetLinkedPlanDetailsNotInPackageExerciseAgreement(companyId, packageId);
             }
 
             foreach (var link in usedLinksList)
             {
-                foreach (var newLink in planCodes)
+                foreach (var newLink in plans)
                 {
                     if (link.LinkedItemQuery.PlanName == newLink.PlanName)
                     {
                         notAllowedLinks.Add(link.LinkedItemQuery.PlanName);
+                    }
+                }
+            }
+
+            return notAllowedLinks;
+        }
+
+        public List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities)
+        {
+            List<PackageLinkRecipientQuery<Security>> usedLinksList = new List<PackageLinkRecipientQuery<Security>>();
+            List<string> notAllowedLinks = new List<string>();
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.CertificateRepresentation)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(companyId, packageId);
+            }
+
+            foreach (var link in usedLinksList)
+            {
+                foreach (var newLink in securities)
+                {
+                    if (link.LinkedItemQuery.Id == newLink.Id)
+                    {
+                        notAllowedLinks.Add(link.LinkedItemQuery.SecurityName);
                     }
                 }
             }
@@ -385,9 +410,9 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult CreatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId)
         {
-            return ValidateWrapper(package, userId, companyId, _securityCertificatePackageCreateValidator.Validate, CreatePackage, () =>
+            return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageCreateValidator.Validate, CreatePackage, () =>
             {
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
@@ -739,6 +764,29 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
+        public List<SecurityDetailLinkDTO> GetPackageLinkedSecurities(int companyId, int packageId)
+        {
+            List<PackageLinkRecipientQuery<Security>> linkedPlans = _documentManagementRepository.GetLinkedSecurityDetails(companyId, packageId);
+
+            List<SecurityDetailLinkDTO> dtos =
+                linkedPlans.Select(l => new SecurityDetailLinkDTO
+                {
+                    EntityId = l.LinkedItemQuery.Id,
+                    Id = l.Id,
+                    Type = RecipientLinkType.Security.ToString(),
+                    Security = new SecurityDTO
+                    {
+                        Id = l.LinkedItemQuery.Id,
+                        SecurityName = l.LinkedItemQuery.SecurityName,
+                        TickerSymbol = l.LinkedItemQuery.TickerSymbol,
+                        DateCreated = l.LinkedItemQuery.DateCreated,
+                        SequenceNumber = l.LinkedItemQuery.SequenceNumber
+                    }
+                }).ToList();
+
+            return dtos;
+        }
+
         public List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
         {
             List<LookupRecipientLinkQuery> grantPackageCodes = _documentManagementRepository.GetLinkedGrantPackageCodeDetails(companyId, packageId);
@@ -817,7 +865,7 @@ namespace EM.BusinessLogic.Services
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
-                    var packageId = _documentManagementRepository.UpdatePackage(package, exercisePackageCodeId, userId);
+                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, exercisePackageCodeId, userId));
                     foreach (Document doc in package.Documents ?? new Document[0])
                     {
                         if (doc.Id > 0)
@@ -854,7 +902,7 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
-                    var packageId = _documentManagementRepository.UpdatePackage(package, grantPackageCodeId, userId);
+                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, grantPackageCodeId, userId));
                     foreach (Document doc in package.Documents ?? new Document[0])
                     {
                         if (doc.Id > 0)
@@ -883,9 +931,40 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult UpdatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId)
         {
-            throw new NotImplementedException();
+            return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageUpdateValidator.Validate, UpdatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var UpdatedIds = new List<decimal>();
+                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        if (doc.Id > 0)
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                    }
+                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+                    {
+                        if (r.Id > 0)
+                        {
+                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                        }
+                    }
+
+                    return UpdatedIds;
+                });
+            });
         }
 
         public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId)
@@ -2180,6 +2259,28 @@ namespace EM.BusinessLogic.Services
             };
         }
 
+        private Expression<Func<CertificateRepresentationPackageQuery, PackageDtoQuery>> GetCertificateRepresentationQuery()
+        {
+            return d => new PackageDtoQuery()
+            {
+                CompanyId = (int)d.CompanyId,
+                Description = d.Description,
+                EffectiveDate = d.EffectiveDate,
+                Id = d.Id,
+                LastModDateTime = d.LastModDateTime,
+                LastModUserId = d.LastModUserId,
+                LinkType = d.LinkedType,
+                Name = d.Name,
+                PackageType = PackageType.CertificateRepresentation,
+                Status = d.TotalReleased > 0 ? PackageStatus.Released : PackageStatus.PendingRelease,
+                TotalCompleted = d.TotalCompleted,
+                TotalErrors = d.TotalErrors,
+                TotalReleased = d.TotalReleased,
+                TotalEnvelopeCount = d.TotalEnvelopes,
+                PublicToParticipantPortal = null
+            };
+        }
+
         private Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GetDocumentPackagesQuery(PackageType packageType)
         {
             return d => new PackageDtoQuery()
@@ -3441,7 +3542,7 @@ namespace EM.BusinessLogic.Services
             public Expression<Func<DistributionPackageQuery, PackageDtoQuery>> DistSelector { get; set; }
             public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> ExerciseSelector { get; set; }
             public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GrantSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SecurityCertificateSelector { get; set; }
+            public Expression<Func<CertificateRepresentationPackageQuery, PackageDtoQuery>> CertificateRepresentationSelector { get; set; }
             public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SeedCapitalSelector { get; set; }
             public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SignatureSelector { get; set; }
         }

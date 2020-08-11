@@ -316,17 +316,17 @@
     <Compile Include="Dividends\DividendAndDeu.cs" />
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
-    <Compile Include="Documents\DocPackages\SecurityCertificatePackage.cs" />
+    <Compile Include="Documents\DocPackages\CertificateRepresentationPackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAgreementPackageUpdateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageUpdateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ICertificateRepresentationPackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ICertificateRepresentationPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\SecurityCertificatePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageBaseValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageDeleteValidator.cs" />
@@ -338,7 +338,7 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageUpdateValidator.cs" />
-    <Compile Include="Documents\DocPackages\Validation\SecurityCertificatePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
@@ -417,6 +417,7 @@
     <Compile Include="Documents\Queries\PackageRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\CertificateRepresentationPackageQuery.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
@@ -585,6 +586,7 @@
     <Compile Include="Interfaces\Services\IDocumentManagementService.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
+    <Compile Include="Preclearance\CreatePreclearanceRequest.cs" />
     <Compile Include="Preclearance\GetPreclearanceStockOptionsForSalePptResponse.cs" />
     <Compile Include="Preclearance\PreclearanceGrant.cs" />
     <Compile Include="Preclearance\Enums\PreclearanceRequestStatus.cs" />

@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Transactions.Enums
         VestWithRelease,
         [Description("Vest With Deferral")]
         VestWithDeferral,
-        [Description("CPSU Payout With Release")]
+        [Description("Cash Payout Performance Based")]
         CpsuPayoutWithRelease,
         [Description("Deferred Release")]
         DeferredRelease

@@ -9,7 +9,12 @@ namespace EM.BusinessLogic.Preclearance
 {
     public class UpdatePreclearanceRequestStatus
     {
-        public decimal PreclearanceRequestId { get; set; }
+        public UpdatePreclearanceRequestStatus()
+        {
+            PreclearanceRequestIds = new decimal[0];
+        }
+
         public PreclearanceRequestStatus Status { get; set; }
+        public decimal[] PreclearanceRequestIds { get; set; }
     }
 }

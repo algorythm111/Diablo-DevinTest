@@ -142,7 +142,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.SecurityIssueSelectorData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_SelectSecurityCertificatePackages(DocumentPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
+            internal void Should_SelectCertificateRepresentationPackages(CertificateRepresentationPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
             {
                 // Arrange
                 int companyId = 0;
@@ -151,11 +151,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDTO = null;
 
-                Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>> selector = null;
+                Expression<Func<CertificateRepresentationPackageQuery, DocumentManagementService.PackageDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SecurityCertificateSelector),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.CertificateRepresentationSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -330,12 +330,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery(){Id = 21, PackageType = PackageType.Distribution },
                     new DocumentManagementService.PackageDtoQuery(){Id = 22, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 23, PackageType = PackageType.GrantAcceptance },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 24, PackageType = PackageType.SecurityCertificate },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 24, PackageType = PackageType.CertificateRepresentation },
                     new DocumentManagementService.PackageDtoQuery(){Id = 25, PackageType = PackageType.SeedCapitalAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 26, PackageType = PackageType.Signature },
                     new DocumentManagementService.PackageDtoQuery(){Id = 27, PackageType = PackageType.Signature },
                     new DocumentManagementService.PackageDtoQuery(){Id = 28, PackageType = PackageType.SeedCapitalAcceptance },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 29, PackageType = PackageType.SecurityCertificate },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 29, PackageType = PackageType.CertificateRepresentation },
                     new DocumentManagementService.PackageDtoQuery(){Id = 30, PackageType = PackageType.GrantAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 31, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 32, PackageType = PackageType.Distribution },
@@ -9944,8 +9944,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IExerciseAgreementPackageUpdateValidator ExerciseAgreementUpdateValidator = null,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
-            ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator = null,
-            ISecurityCertificatePackageUpdateValidator securityCertificatePackageUpdateValidator = null,
+            ICertificateRepresentationPackageCreateValidator CertificateRepresentationPackageCreateValidator = null,
+            ICertificateRepresentationPackageUpdateValidator CertificateRepresentationPackageUpdateValidator = null,
             IPackageDeleteValidator packageDeleteValidator = null,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
@@ -9966,8 +9966,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ExerciseAgreementUpdateValidator,
                 grantAcceptanceCreateValidator,
                 grantAcceptanceUpdateValidator,
-                securityCertificatePackageCreateValidator,
-                securityCertificatePackageUpdateValidator,
+                CertificateRepresentationPackageCreateValidator,
+                CertificateRepresentationPackageUpdateValidator,
                 packageDeleteValidator,
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,
