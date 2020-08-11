@@ -2,12 +2,14 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
 using System.Linq;
+using EM.BusinessLogic.Documents.Factories.Interfaces;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class SecurityCertificatePackageUpdateValidator : PackageBaseValidator<SecurityCertificatePackage>, ISecurityCertificatePackageUpdateValidator
     {
-        public SecurityCertificatePackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
+        public SecurityCertificatePackageUpdateValidator(IDocumentManagementRepository documentManagementRepository, IDocumentManagementQueryFactory documentManagementQueryFactory)
+            : base(documentManagementRepository, documentManagementQueryFactory)
         {
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
             RuleFor(x => x.Documents).NotEmpty();

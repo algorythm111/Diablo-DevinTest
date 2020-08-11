@@ -4,11 +4,13 @@ using FluentValidation.Validators;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Common.Validation
 {
     //Taken from GitHub FluentValidation issue #111: https://github.com/FluentValidation/FluentValidation/issues/111
-    public class PolymorphicValidator<TBaseClass> : NoopPropertyValidator
+    public class PolymorphicValidator<TBaseClass> : AbstractValidator<TBaseClass>
     {
         Dictionary<Type, IValidator> derivedValidators = new Dictionary<Type, IValidator>();
 
@@ -18,7 +20,41 @@ namespace EM.BusinessLogic.Common.Validation
             return this;
         }
 
-        public override IEnumerable<ValidationFailure> Validate(PropertyValidatorContext context)
+        // For validating individual objects in a property that is a collection
+        public override ValidationResult Validate(TBaseClass instance)
+        {
+            if (derivedValidators.TryGetValue(instance.GetType(), out IValidator validator))
+            {
+                return validator.Validate(instance);
+            }
+
+            return null;
+        }
+
+        public override ValidationResult Validate(ValidationContext<TBaseClass> context)
+        {
+            if (derivedValidators.TryGetValue(context.InstanceToValidate.GetType(), out IValidator derivedValidator))
+            {
+                // Execute child validator. 
+                return derivedValidator.Validate(context);
+            }
+
+            return null;
+        }
+
+        public override Task<ValidationResult> ValidateAsync(ValidationContext<TBaseClass> context, CancellationToken cancellation = default)
+        {
+            if (derivedValidators.TryGetValue(context.InstanceToValidate.GetType(), out IValidator derivedValidator))
+            {
+                // Execute child validator. 
+                return Task.FromResult(derivedValidator.Validate(context));
+            }
+
+            return Task.FromResult<ValidationResult>(null);
+        }
+
+        // For validating a property that is a collection
+        public IEnumerable<ValidationFailure> Validate(PropertyValidatorContext context)
         {
             // bail out if the property is null 
             if (context.PropertyValue == null) return Enumerable.Empty<ValidationFailure>();

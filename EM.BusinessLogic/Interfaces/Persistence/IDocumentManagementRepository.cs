@@ -125,6 +125,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> sortAndFilter,
             int page,
             int pageSize);
+
+        T GetPackageRecipient<T>(decimal companyId,
+            decimal recipientId,
+            Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
+            Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
+            Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
+            Expression<Func<CompanyContactRecipientQuery, T>> ciSelector);
+
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,
