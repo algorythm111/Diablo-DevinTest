@@ -312,6 +312,23 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Return a collection of UTX Long Share Sale Transactions for an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("getutxhistoriclotsaletransactions/{transactionId}")]
+        [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
+        public HttpResponseMessage GetUtxHistoricLotSaleTransactions(int transactionId)
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            UtxLotTransaction[] result = _longSharesRepository.GetUtxHistoricLotSaleTransactions(equityHolderId, companyId, transactionId);
+            IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
+            HttpResponseMessage response = Request.CreateResponse(transactionDtos);
+            return response;
+        }
+
+        /// <summary>
         /// Return a collection of UTX Long Share Tranfser In/Out Transactions for an equity holder
         /// </summary>
         /// <returns></returns>
