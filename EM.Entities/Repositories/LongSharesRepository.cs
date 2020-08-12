@@ -1166,20 +1166,32 @@ namespace EM.Entities.Repositories
             return Enumerable.Empty<LotTransactionDetails>();
         }
 
-        public UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderId)
+        public UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderOrTransactionId, bool isHistoric)
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
                 Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
+            var saleTransaction = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+
+            var baseQry = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
+                .Where(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId &&
+                    t.TRANSACTIONTYPE == saleTransaction);
+
+            if (isHistoric)
+            {
+                baseQry = baseQry.Where(t => t.ORDERID == null && t.TRANSACTIONID == orderOrTransactionId);
+            }
+            else
+            {
+                baseQry = baseQry.Where(t => t.ORDERID == orderOrTransactionId);
+            }
 
             // get all transactions
-            var sales = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
-                .Where(t =>
-                    t.ORDERID == orderId &&
-                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
-                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+            var sales = baseQry
                 .Select(t => new UtxLotTransaction
                 {
                     LotId = t.LOTID,
@@ -1823,15 +1835,15 @@ namespace EM.Entities.Repositories
                 {
                     LOTID = ls.lotid,
                     ORDERID = null,
-                    DATETIMECREATED = saleDate,
+                    DATETIMECREATED = DateTime.Now,
                     STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Created),
                     SHARESREQUESTED = ls.sharesToSell,
                     SHARESFILLED = isHistoricalRecord ? ls.sharesToSell : (decimal?)null,
                     SALEPRICE = isHistoricalRecord && dto.salePriceOverride.HasValue
                         ? dto.salePriceOverride.Value
                         : (decimal?)null,
-                    FULFILLDATETIME = null,
-                    LASTMODDATETIME = saleDate,
+                    FULFILLDATETIME = isHistoricalRecord ? saleDate : (DateTime?)null,
+                    LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = userId,
                 };
                 CreateLongShareTransaction(saleTrx, LSTransactionType.Sale);

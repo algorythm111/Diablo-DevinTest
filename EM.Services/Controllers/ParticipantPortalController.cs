@@ -299,13 +299,13 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("getutxlotsaletransactions/{orderId}")]
+        [Route("getutxlotsaletransactions/{orderOrTransactionId}")]
         [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
-        public HttpResponseMessage GetUtxLotSaleTransactions(int orderId)
+        public HttpResponseMessage GetUtxLotSaleTransactions(int orderOrTransactionId, bool isHistoric)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
-            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotSaleTransactions(equityHolderId, companyId, orderId);
+            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotSaleTransactions(equityHolderId, companyId, orderOrTransactionId, isHistoric);
             IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
             HttpResponseMessage response = Request.CreateResponse(transactionDtos);
             return response;
