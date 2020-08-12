@@ -145,7 +145,10 @@ namespace EM.Entities.Repositories
                         LotId = dto.lotid,
                         CostBasis = dto.costbasis,
                         DateAcquired = dto.lotdate,
-                        LongShares = availableshares
+                        LongShares = availableshares,
+                        Source = dto.sourceevent,
+                        Status = dto.status
+
                     };
                 })
                 .ToList();
