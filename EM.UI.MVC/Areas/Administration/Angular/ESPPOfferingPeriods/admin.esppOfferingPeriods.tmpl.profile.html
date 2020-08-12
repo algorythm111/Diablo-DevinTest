@@ -473,7 +473,7 @@
 
                 </uib-accordion-group>
                 <!-- Post Purchase Sale Restrictions -->
-                <uib-accordion-group ng-if="ctrl.esppTradeRestrictionsEnabled" class="card card-default" is-open="ctrl.limitSection.open">
+                <uib-accordion-group ng-if="ctrl.esppTradeRestrictionsEnabled" class="card card-default" is-open="ctrl.postPurchaseSaleRestrictionsSection.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Post Purchase Sale Restrictions</span>
                         <i class="pull-right glyphicon"
@@ -503,7 +503,6 @@
                                         ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.days"
                                         class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-options="item for item in ctrl.esppSaleRestrictionDaysCollection" id="esppSaleRestrictionDays">
-                                        <option></option>
                                     </select>
                                 </div>
                             </div>
@@ -515,7 +514,6 @@
                                         ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.months"
                                         class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-options="item as item for item in ctrl.esppSaleRestrictionMonthsCollection" id="esppSaleRestrictionMonths">
-                                        <option></option>
                                     </select>
                                 </div>
                             </div>
@@ -527,7 +525,6 @@
                                         ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.years"
                                         class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-options="item as item for item in ctrl.esppSaleRestrictionYearsCollection" id="esppSaleRestrictionYear">
-                                        <option></option>
                                     </select>
                                 </div>
                             </div>
