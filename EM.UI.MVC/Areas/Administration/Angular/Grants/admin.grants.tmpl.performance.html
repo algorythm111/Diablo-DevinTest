@@ -31,7 +31,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="performanceScheduleName">PERFORMANCE SCHEDULE NAME</label>
-                                    <input type="text" class="form-control input-sm" id="performanceScheduleName" name="performanceScheduleName" ng-model="ctrl.grantService.grant.performanceSchedule" readonly/>
+                                    <input type="text" class="form-control input-sm" id="performanceScheduleName" name="performanceScheduleName" ng-model="ctrl.grantService.grant.performanceSchedule" readonly />
                                 </div>
                             </div>
 
@@ -40,7 +40,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="minPerfFactor">MINIMUM PERFORMANCE FACTOR</label>
                                     <input type="number" class="form-control input-sm" id="minPerfFactor" name="minPerfFactor"
-                                           element-modifier="inputValModifier" ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.maximumPerformanceFactor > 0" ng-model="ctrl.grantService.grant.minimumPerformanceFactor" ng-readonly="ctrl.grantService.grant.awardType === 'PNQ'"/>
+                                           element-modifier="inputValModifier" ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.maximumPerformanceFactor > 0" ng-model="ctrl.grantService.grant.minimumPerformanceFactor" ng-readonly="ctrl.grantService.grant.awardType === 'PNQ'" />
                                 </div>
                             </div>
 
@@ -49,7 +49,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="maxPerfFactor">MAXIMUM PERFORMANCE FACTOR</label>
                                     <input type="number" class="form-control input-sm" id="maxPerfFactor" name="maxPerfFactor"
-                                           element-modifier="inputValModifier" ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.minimumPerformanceFactor > 0" ng-model="ctrl.grantService.grant.maximumPerformanceFactor" ng-readonly="ctrl.grantService.grant.awardType === 'PNQ'"/>
+                                           element-modifier="inputValModifier" ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.minimumPerformanceFactor > 0" ng-model="ctrl.grantService.grant.maximumPerformanceFactor" ng-readonly="ctrl.grantService.grant.awardType === 'PNQ'" />
                                 </div>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="targetSharesGranted">TARGET SHARES GRANTED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="targetSharesGranted" name="targetSharesGranted" ng-model="ctrl.grantService.grant.targetSharesGranted" valuetype="shares" readonly format-numbers/>
+                                    <input type="text" class="form-control input-sm text-right" id="targetSharesGranted" name="targetSharesGranted" ng-model="ctrl.grantService.grant.targetSharesGranted" valuetype="shares" readonly format-numbers />
                                 </div>
                             </div>
 
@@ -66,7 +66,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="cancelledPerfSharesEarningless">CANCELLED SHARES</label>
-                                    <input type="text" class="form-control input-sm text-right" id="cancelledPerfSharesEarningless" name="cancelledPerfSharesEarningless" ng-model="ctrl.grantService.grant.sharesCancelledDueToPerformance" valuetype="shares" format-numbers readonly/>
+                                    <input type="text" class="form-control input-sm text-right" id="cancelledPerfSharesEarningless" name="cancelledPerfSharesEarningless" ng-model="ctrl.grantService.grant.sharesCancelledDueToPerformance" valuetype="shares" format-numbers readonly />
                                 </div>
                             </div>
 
@@ -74,7 +74,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="incrementalSharesBanked">INCREMENTAL SHARES</label>
-                                    <input type="text" class="form-control input-sm text-right" id="incrementalSharesBanked" name="incrementalSharesBanked" ng-model="ctrl.grantService.grant.incrementalShares" valuetype="shares" readonly format-numbers/>
+                                    <input type="text" class="form-control input-sm text-right" id="incrementalSharesBanked" name="incrementalSharesBanked" ng-model="ctrl.grantService.grant.incrementalShares" valuetype="shares" readonly format-numbers />
                                 </div>
                             </div>
 
@@ -82,7 +82,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="actualSharesEarned">ACTUAL SHARES EARNED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="actualSharesEarned" name="actualSharesEarned" ng-model="ctrl.grantService.grant.actualSharesEarned" valuetype="shares" readonly format-numbers/>
+                                    <input type="text" class="form-control input-sm text-right" id="actualSharesEarned" name="actualSharesEarned" ng-model="ctrl.grantService.grant.actualSharesEarned" valuetype="shares" readonly format-numbers />
                                 </div>
                             </div>
                         </div>
@@ -95,7 +95,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="targetSharesDEU">DEUS GRANTED</label>
                                     <input type="text" class="form-control input-sm text-right" id="targetSharesDEU" name="targetSharesDEU"
-                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.targetDEUSharesGranted" readonly/>
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.targetDEUSharesGranted" readonly />
                                 </div>
                             </div>
 
@@ -104,7 +104,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="cancelledSharesDEU">CANCELLED DEUS</label>
                                     <input type="text" class="form-control input-sm text-right" id="cancelledSharesDEU" name="cancelledSharesDEU"
-                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.deuSharesCancelledDueToPerformance" readonly/>
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.deuSharesCancelledDueToPerformance" readonly />
                                 </div>
                             </div>
 
@@ -113,7 +113,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="incrementalSharesDEU">INCREMENTAL DEUS</label>
                                     <input type="text" class="form-control input-sm text-right" id="incrementalSharesDEU" name="incrementalSharesDEU"
-                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.deuIncrementalShares" readonly/>
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.deuIncrementalShares" readonly />
                                 </div>
                             </div>
 
@@ -122,13 +122,13 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="actualSharesDEU">ACTUAL DEUS EARNED</label>
                                     <input type="text" class="form-control input-sm text-right" id="actualSharesDEU" name="actualSharesDEU"
-                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.actualDEUSharesEarned" readonly/>
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.actualDEUSharesEarned" readonly />
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <hr/>
+                    <hr />
 
                     <div class="row">
                         <p class="left-buffer">Performance Cycle Segments</p>
@@ -140,7 +140,7 @@
                         </div>
                     </div>
 
-                    <hr/>
+                    <hr />
 
                     <div class="row">
                         <p class="left-buffer">Performance Metric Segments</p>
@@ -155,9 +155,14 @@
 
                     </div>
 
+                    <hr />
+
+                    <div class="row">
+                        <p class="left-buffer">Dividend Equivalent - Cash Accrued</p>
+                        <grant-list options="ctrl.devidentEquivalentCashAccruedGrid" customclass="grant-detail-column-wrap"></grant-list>
+                    </div>
+
                 </uib-accordion-group>
-
-
             </uib-accordion>
         </div>
     </div>
