@@ -711,7 +711,7 @@ namespace EM.Entities.Repositories
                 cancel.Comment = entity.CANCELLATIONCOMMENT ?? "";
                 cancel.EffectiveDate = entity.ENTRYDATE;
                 cancel.SharesCancelled = entity.SHARESTRANSACTED ?? 0;
-                cancel.SystemEntryDate = entity.SYSENTRYDATE.Value;
+                cancel.SystemEntryDate = entity.SYSENTRYDATE;
                 cancel.TransanctionNumber = entity.CANCTRANSACTIONNUMBER ?? 0;
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
