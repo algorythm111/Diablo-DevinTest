@@ -39,7 +39,6 @@
                     }
 
                     if (!this.vm.showPackageSummaryTab) {
-                        //$state.go("DocumentPackageDetail.Template");
                         $state.go("DocumentPackageDetail.Template", null, { location: "replace" });
                     }
                 });
