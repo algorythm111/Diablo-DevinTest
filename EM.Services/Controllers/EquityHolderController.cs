@@ -461,9 +461,9 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{withholdingId:int}/taxwithholding")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeleteTaxWithholding(int withholdingId)
+        public HttpResponseMessage DeleteTaxWithholding(int withholdingId, int equityHolderId, int taxYear, decimal ytdAmount)
         {
-            ISaveResult result = _taxRepository.DeleteTaxWithholding(withholdingId, SessionVars.CompanyID);
+            ISaveResult result = _taxRepository.DeleteTaxWithholding(withholdingId, SessionVars.CompanyID, equityHolderId, taxYear, ytdAmount);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }
