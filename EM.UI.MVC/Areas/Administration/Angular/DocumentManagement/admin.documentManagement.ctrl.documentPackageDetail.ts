@@ -23,14 +23,14 @@
                     let index = sections.lastIndexOf("DocumentPackageDetails");
 
                     if (index == sections.length - 1) {
-                        $state.go("DocumentPackageDetail.Template");
+                        $state.go("DocumentPackageDetail.Template", null, { location: "replace" });
                         return;
                     }
 
                     if (isNaN(parseInt(sections[index + 1]))) {
-                        $state.go("DocumentPackageDetail.Template");
+                        $state.go("DocumentPackageDetail.Template", null, { location: "replace" });
                     } else {
-                        $state.go("DocumentPackageDetail.Summary");
+                        $state.go("DocumentPackageDetail.Summary", null, { location: "replace" });
                     }
 
                 });
