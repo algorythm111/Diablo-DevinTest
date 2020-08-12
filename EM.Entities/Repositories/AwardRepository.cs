@@ -711,7 +711,7 @@ namespace EM.Entities.Repositories
                 cancel.Comment = entity.CANCELLATIONCOMMENT ?? "";
                 cancel.EffectiveDate = entity.ENTRYDATE;
                 cancel.SharesCancelled = entity.SHARESTRANSACTED ?? 0;
-                cancel.SystemEntryDate = entity.SYSENTRYDATE.Value;
+                cancel.SystemEntryDate = entity.SYSENTRYDATE;
                 cancel.TransanctionNumber = entity.CANCTRANSACTIONNUMBER ?? 0;
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
@@ -2178,6 +2178,56 @@ namespace EM.Entities.Repositories
             return divequivs;
         }
 
+        public IEnumerable<DividentEquivalentCashAccrued> GetDividentEquivalentsCashAccrued(int companyId, int awardId)
+        {
+            var entities = (
+                from vestingSegments in context.BS__EMS_VESTING_SCHED_SEGMENTS
+                from divEquivalents in context.EMS_DIV_EQUIVALENTS
+                where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
+                   && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
+                   && divEquivalents.RSAWARDID == awardId
+                select new
+                {
+                    Id = divEquivalents.DIVEQUIVALENTSID,
+                    RecordDate = divEquivalents.DIVDATE,
+                    PaymentDate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.PAYMENTDATE,
+                    PayType = divEquivalents.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
+                    CashPayRate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.CASHPAYMENTRATE,
+                    SharePayRate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.SHAREPAYMENTRATE,
+                    VestDate = vestingSegments.VESTDATE,
+                    TargetCash = vestingSegments.CASHDEU,
+                    ActualPerfomanceFactor = vestingSegments.PERFORMANCEFACTOR
+                }).OrderBy(_ => _.Id).ThenBy(_ => _.VestDate);
+
+            var segments = new List<DividentEquivalentCashAccrued>();
+
+            foreach (var entity in entities)
+            {
+                var cashAmount = entity.ActualPerfomanceFactor == 100
+                                        ? entity.TargetCash
+                                        : entity.TargetCash * Math.Abs(entity.ActualPerfomanceFactor - 100) * .01m;
+
+                var item = new DividentEquivalentCashAccrued()
+                {
+                    Id = entity.Id.ToInt(),
+                    RecordDate = entity.RecordDate,
+                    PaymentDate = entity.PaymentDate,
+                    VestDate = entity.VestDate,
+                    TargetCash = entity.TargetCash,
+                    ActualPerfomanceFactor = entity.ActualPerfomanceFactor,
+                    CancelledCash = Math.Round(entity.ActualPerfomanceFactor < 100 ? cashAmount : 0, 2),
+                    IncrementalCash = Math.Round(entity.ActualPerfomanceFactor > 100 ? cashAmount : 0, 2),
+                };
+
+                item.EarnedCash = item.TargetCash + item.IncrementalCash - item.CancelledCash;
+
+                segments.Add(item);
+            }
+
+            return segments;
+        }
+
+
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";
@@ -2402,7 +2452,7 @@ namespace EM.Entities.Repositories
                         awardEnumTranslator.TranslatePerformanceAwardType(performanceCycleParameter.PerformanceAwardType);
                     entity.PERFSCHEDULENUM =
                         context.EMS_PERF_SCHEDULES.Where(x => x.COMPANYID == companyId).Max(x => x.PERFSCHEDULENUM) + 1 ??
-                        0;
+                        1;
                     entity.LASTMODDATETIME = DateTime.Now;
                     entity.LASTMODUSERID = userId;
                     entity.PERFCYCLESTARTDATE = performanceCycleParameter.UseGrantDateForCycleStartFlag == "Y"

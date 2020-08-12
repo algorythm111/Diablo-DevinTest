@@ -16,17 +16,17 @@
                     description: "Document Distribution Package",
                     enum: PackageType.Distribution
                 },
-                [PackageType.ExerciseAcceptance]: {
-                    description: "Exercise Acceptance Package",
-                    enum: PackageType.ExerciseAcceptance
+                [PackageType.ExerciseAgreement]: {
+                    description: "Exercise Agreement Package",
+                    enum: PackageType.ExerciseAgreement
                 },
                 [PackageType.GrantAcceptance]: {
                     description: "Grant Acceptance Package",
                     enum: PackageType.GrantAcceptance
                 },
-                [PackageType.SecurityCertificate]: {
-                    description: "Security Certificate Package",
-                    enum: PackageType.SecurityCertificate
+                [PackageType.CertificateRepresentation]: {
+                    description: "Certificate Representation Package",
+                    enum: PackageType.CertificateRepresentation
                 },
                 [PackageType.SeedCapitalAcceptance]: {
                     description: "Seed Capital Acceptance Package",

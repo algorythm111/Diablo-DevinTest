@@ -23,6 +23,7 @@
         plan?: settings.plans.IPlan,
         grant?: admin.grants.IGrant,
         grantPackageCode?: settings.utilities.lookups.services.ILookupValueDto,
+        security?: settings.securities.ISecurity,
         entityId: number,
         id?: number,
         type: recipients.RecipientLinkType
@@ -43,6 +44,14 @@
 
         RecepientDynamicTypeLookup: {
             [key: string]: IEnumDetail<RecipientDynamicType>
+        }
+
+        RecipientLinkType: {
+            [key: string]: IEnumDetail<RecipientLinkType>
+        }
+
+        RecipientLinkTypeNumericValue: {
+            [key: string]: number;
         }
     }
 }

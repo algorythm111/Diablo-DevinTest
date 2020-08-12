@@ -2,40 +2,45 @@
     (function () {
         angular.module("admin.documentManagement").controller("adminDocumentPackageDetailContainerController", [
             "$timeout",
-            "getActions",
-            "$rootScope",
+            "detailActions",
             "package",
-            ($timeout, getActions, $rootScope, existingPackage) => new DocumentPackageDetailController($timeout, getActions, $rootScope, existingPackage)
+            "$state",
+            ($timeout, detailActions, existingPackage, $state) => new DocumentPackageDetailController($timeout, detailActions, existingPackage, $state)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
             vm: {
                 title: string;
                 newPackage: boolean;
-                actions: uic.types.ICallbackAction[]
+                actions: uic.types.ICallbackAction[],
+                showPackageSummaryTab: boolean
             }
 
             constructor($timeout: ng.ITimeoutService,
-                getActions: () => uic.types.ICallbackAction[],
-                $rootScope: ng.IRootScopeService,
-                existingPackage: documentPackages.IPackageDto) {
+                detailActions: uic.types.ICallbackAction[],
+                existingPackage: documentPackages.IPackageDto,
+                $state: ng.ui.IStateService) {
                 this.vm = {
                     title: "",
                     newPackage: existingPackage === null,
-                    actions: []
+                    actions: [],
+                    showPackageSummaryTab: existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.Distribution &&
+                                           existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.CertificateRepresentation
                 };
 
+                this.vm.actions = detailActions;
+
                 $timeout(1).then(() => {
-                    this.vm.actions = getActions();
                     if (this.vm.newPackage) {
                         this.vm.title = "New Document Package";
                     }
                     else {
                         this.vm.title = existingPackage.name;
                     }
-                });
-                $rootScope.$on("$stateChangeSuccess", () => {
-                    this.vm.actions = getActions();
+
+                    if (!this.vm.showPackageSummaryTab) {
+                        $state.go("DocumentPackageDetail.Template");
+                    }
                 });
             }
         }

@@ -12,6 +12,7 @@
         var configCompanyName = userProfile.configCompanyName;
         me.isBaml = /BAML/i.test(configCompanyName);
 
+
         me.run = function () {
             me.reportService.runHandsFree();
             $uibModalInstance.dismiss("close");

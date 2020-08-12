@@ -1247,6 +1247,23 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets the DEU cash accrued for a restricted award
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs/{id}/deuCashAccrued")]
+        [ResponseType(typeof(MetaData<List<DividentEquivalentCashAccrued>>))]
+        public HttpResponseMessage GetDevidentEquivalentsCashAccrued(int id)
+        {
+            var deus = _awardRepository.GetDividentEquivalentsCashAccrued(SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(deus);
+        }
+
+
+        /// <summary>
         /// Gets security transactions for a given award
         /// </summary>
         /// <param name="id"></param>

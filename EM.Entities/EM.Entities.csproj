@@ -300,6 +300,8 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
+    <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />
@@ -313,7 +315,7 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkGrantPackageCode_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkExercise_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageGrantAcceptance_Configuration.cs" />
-    <Compile Include="Documents\Configurations\DocumentPackageExerciseAcceptance_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageExerciseAgreement_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkEquityHolder_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientCompanyContact_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientEquityHolder_Configuration.cs" />
@@ -334,16 +336,17 @@
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_RECIPIENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_Configuration.cs" />
+    <Compile Include="Documents\DocumentPackageExtended.cs" />
     <Compile Include="Documents\DocumentPackageRecipientDynamic.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkCompanyContact.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkDistributionGroup.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkExercise.cs" />
-    <Compile Include="Documents\DocumentPackageSecurityCertificate.cs" />
+    <Compile Include="Documents\DocumentPackageCertificateRepresentation.cs" />
     <Compile Include="Documents\DocumentPackageSignature.cs" />
     <Compile Include="Documents\DocumentPackageSeedCapitalAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageGrantAcceptance.cs" />
-    <Compile Include="Documents\DocumentPackageExerciseAcceptance.cs" />
+    <Compile Include="Documents\DocumentPackageExerciseAgreement.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkEquityHolder.cs" />
     <Compile Include="Documents\DocumentPackageDistribution.cs" />
     <Compile Include="Documents\DocumentPackageRecipientCompanyContact.cs" />
@@ -438,6 +441,7 @@
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
+    <Compile Include="Functions\F_CONCAT_Convention.cs" />
     <Compile Include="Functions\F_REGEXP_INSTR_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />
@@ -470,6 +474,7 @@
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
     <Compile Include="Helpers\FeatureFilterKeyEnumTranslator.cs" />
     <Compile Include="Helpers\LongSharesEnumTranslator.cs" />
+    <Compile Include="Helpers\PreclearanceEnumTranslator.cs" />
     <Compile Include="Helpers\ReflectionHelper.cs" />
     <Compile Include="Helpers\FeatureCodeEnumTranslator.cs" />
     <Compile Include="Helpers\DividendEnumTranslator.cs" />
@@ -941,6 +946,8 @@
     <Compile Include="Plans\EMS_ROUNDING.cs" />
     <Compile Include="Plans\EMS_ROUNDING_PURPOSE.cs" />
     <Compile Include="Plans\EMS_TRANCHE_ACCELERATION.cs" />
+    <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
+    <Compile Include="Preclearance\PRECLEARANCE_REQUEST.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_TO_ROLE_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EVENT_PERFORMANCE_MONITOR_Configuration.cs" />
@@ -959,6 +966,9 @@
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
+    <Compile Include="Repositories\PreclearanceRepository.cs" />
+    <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
+    <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Sequence.cs" />
     <Compile Include="Repositories\LongSharesLotRepository.cs" />
     <Compile Include="Repositories\NotificationQualifierRepository.cs" />

@@ -384,14 +384,14 @@ namespace EM.Entities.Repositories
         }
 
 
-        public ISaveResult DeleteTaxWithholding(int withholdingId, int companyId)
+        public ISaveResult DeleteTaxWithholding(int withholdingId, int companyId, int equityHolderId, int taxYear, decimal ytdAmount)
         {
             var result = new SaveResult();
 
             try
             {
 
-            var entity = context.EMS_TAX_ITEM_WITHHOLDINGS.First( x => x.TAXITEMID == withholdingId && x.COMPANYID == companyId);
+            var entity = context.EMS_TAX_ITEM_WITHHOLDINGS.First( x => x.TAXITEMID == withholdingId && x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == taxYear && x.AMOUNT == ytdAmount);
 
                 context.EMS_TAX_ITEM_WITHHOLDINGS.Remove(entity);
                 result.RecordsChanged = context.SaveChanges();

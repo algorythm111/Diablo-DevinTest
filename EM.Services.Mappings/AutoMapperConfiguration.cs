@@ -974,9 +974,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToStockOptionLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToDistributionPackageProfile());
-                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToExerciseAcceptancePackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToExerciseAgreementPackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToGrantAcceptancePackageProfile());
-                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSecurityCertificatePackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToCertificateRepresentationPackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSeedCapitalAcceptancePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignaturePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.Profile());
