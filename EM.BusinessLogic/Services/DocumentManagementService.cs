@@ -1778,6 +1778,64 @@ namespace EM.BusinessLogic.Services
                 .ToList();
         }
 
+        public ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userId)
+        {
+            var saveResult = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = 0,
+                Warnings = new List<string>()
+            };
+
+            userMessage = string.IsNullOrWhiteSpace(userMessage) ? null : userMessage;
+
+            foreach (int envelopeId in envelopeIds)
+            {
+                ISaveResult voidResult = _documentManagementRepository.SaveTransaction(() =>
+                {
+                    ISaveResult eventResult = this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
+                    {
+
+                    }, companyId, userId);
+
+                    if (!eventResult.Successful)
+                    {
+                        return null;
+                    }
+
+                    PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                          (p, pe, events, recipients, _s, _i) => pe);
+
+                    if (envelope == null)
+                    {
+                        return null;
+                    }
+
+                    _documentManagementRepository.UpdateEnvelope(envelopeId, new Envelope()
+                    {
+                        ExternalId = envelope.ExternalId,
+                        Id = envelope.Id,
+                        PackageId = envelope.PackageId,
+                        ReleaseId = envelope.ReleaseId,
+                        Status = EnvelopeStatus.Voided,
+                        VendorUrl = envelope.VendorUrl
+                    });
+
+                    return new List<decimal>() { envelope.Id };
+                });
+
+                if (voidResult.Successful)
+                {
+                    saveResult.RecordsChanged += voidResult.RecordsChanged;
+                    saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
+                }
+            }
+
+            return saveResult;
+        }
+
         public bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body)
         {
             var result = _envelopeSerivce.AuthorizeRequest(digests, body);
@@ -1950,7 +2008,6 @@ namespace EM.BusinessLogic.Services
             Func<T2, EnvelopeStatus?> statusSelector,
             Func<T2, bool> validSelector,
             Func<T2, EnvelopeRecipient> envelopeRecipientSelector)
-            where T1 : LinkedRecipientEnvelopeDTO
         {
             var result = new DocumentManagementSaveResult()
             {

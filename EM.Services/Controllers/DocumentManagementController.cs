@@ -662,5 +662,21 @@ namespace EM.Services.Controllers
             List<EnvelopeEventDTO> data = _documentManagementService.GetEnvelopeEvents(SessionVars.CompanyID, envelopeId);
             return Request.CreateResponseMessage(data);
         }
+
+        /// <summary>
+        /// Void list of envelopes for a package.
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="envelopeIds"></param>
+        /// <param name="userMessage"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{packageId:int}/envelopes/void")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage)
+        {
+            ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, envelopeIds, userMessage, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponseMessage(saveResult);
+        }
     }
 }

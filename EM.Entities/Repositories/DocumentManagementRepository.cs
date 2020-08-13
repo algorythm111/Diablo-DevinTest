@@ -367,7 +367,7 @@ namespace EM.Entities.Repositories
             return planLinks;
         }
 
-        public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId) 
+        public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId)
         {
             var securityLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
                  .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
@@ -2070,9 +2070,18 @@ namespace EM.Entities.Repositories
                 try
                 {
                     List<decimal> ids = work();
-                    result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
-                    result.CreatedIds.AddRange(ids.Select(id => (int)id));
+                    // This signals that the work function was not successful and to not save changes
+                    if (ids == null)
+                    {
+                        result.Errors.Add("Action failed.");
+                        trans.Rollback();
+                    }
+                    else
+                    {
+                        result.RecordsChanged += context.SaveChanges();
+                        trans.Commit();
+                        result.CreatedIds.AddRange(ids.Select(id => (int)id));
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -2589,7 +2598,11 @@ namespace EM.Entities.Repositories
                 EnvelopeStatus = e.EnvelopeStatus,
                 EnvelopeStatusLastModDateTime = e.DOCUMENT_ENVELOPE_EVENTS.Max(ee => ee.TIMESTAMP),
                 SequenceNumber = (int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER,
-                Id = (int)e.DOCUMENTENVELOPEID
+                Id = (int)e.DOCUMENTENVELOPEID,
+                ExternalId = e.EXTERNALID,
+                PackageId = (int)e.DOCUMENTPACKAGEID,
+                ReleaseId = (int)e.DOCUMENTPACKAGERELEASEID,
+                VendorUrl = e.VENDORURL,
             };
         }
 
