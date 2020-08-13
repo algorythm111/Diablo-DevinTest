@@ -14,7 +14,7 @@ namespace EM.Entities.Companies
 
         public decimal TYPEID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string DESCR { get; set; }
 
         [StringLength(300)]

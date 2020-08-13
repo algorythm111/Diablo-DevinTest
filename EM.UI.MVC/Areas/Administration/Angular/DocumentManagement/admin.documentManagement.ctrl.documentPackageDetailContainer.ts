@@ -25,7 +25,7 @@
                     newPackage: existingPackage === null,
                     actions: [],
                     showPackageSummaryTab: existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.Distribution &&
-                                           existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.CertificateRepresentation
+                        existingPackage?.packageTypeDetails.enum !== admin.documentManagement.documentPackages.PackageType.CertificateRepresentation
                 };
 
                 this.vm.actions = detailActions;
@@ -39,7 +39,7 @@
                     }
 
                     if (!this.vm.showPackageSummaryTab) {
-                        $state.go("DocumentPackageDetail.Template");
+                        $state.go("DocumentPackageDetail.Template", null, { location: "replace" });
                     }
                 });
             }
