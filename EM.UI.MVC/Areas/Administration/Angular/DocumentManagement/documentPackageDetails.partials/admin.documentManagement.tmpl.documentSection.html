@@ -73,7 +73,7 @@
                     <span class="icon icon-lg icon-add-file"></span>
                 </span>
             </label>
-            <input id="documentUpload" name="documentUpload" type="file" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'certificateRepresentation' && ctrl.vm.package.documents.length > 0)" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+            <input id="documentUpload" name="documentUpload" type="file" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0)" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
         </div>
 
     </div>
