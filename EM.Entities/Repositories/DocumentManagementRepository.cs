@@ -1052,7 +1052,8 @@ namespace EM.Entities.Repositories
                         PERFORMEDBY = envelopeEvent.PerformedBy,
                         TIMESTAMP = envelopeEvent.TimeStamp ?? DateTimeOffset.Now,
                         ROLEID = roleId,
-                        USERID = userId
+                        USERID = userId,
+                        USER_MESSAGE = envelopeEvent.UserMessage
                     });
                     context.SaveChanges();
                     result.CreatedIds.Add(id.ToInt());
@@ -1200,7 +1201,8 @@ namespace EM.Entities.Repositories
                     NotificationQueueId = x.NOTIFICATIONQUEUEID,
                     PerformedBy = x.PERFORMEDBY,
                     EnvelopeRecipientId = x.DOCUMENTENVELOPERECIPIENTID,
-                    TimeStamp = x.TIMESTAMP
+                    TimeStamp = x.TIMESTAMP,
+                    UserMessage = x.USER_MESSAGE
                 });
             query = sortAndFilter(query);
             return this.Materialize(query, page, pageSize);
