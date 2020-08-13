@@ -17,7 +17,7 @@ namespace EM.Entities.Users
 
         public decimal? ROLEID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string URL { get; set; }
 
         [Key]
@@ -63,7 +63,7 @@ namespace EM.Entities.Users
         [StringLength(200)]
         public string CODE { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string KEYWORDS { get; set; }
 
         [StringLength(200)]
@@ -77,7 +77,7 @@ namespace EM.Entities.Users
 
         public string DATA { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string DESCRIPTION { get; set; }
     }
 }
