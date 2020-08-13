@@ -145,6 +145,8 @@ namespace EM.Tests
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _scope.ServiceProvider.GetService<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _scope.ServiceProvider.GetService<ISignaturePackageCreateValidator>();
         public IPersistenceHelper PersistenceHelper => _scope.ServiceProvider.GetService<IPersistenceHelper>();
+        public IEquityHolderGroupQueryFactory EquityHolderGroupQueryFactory => _scope.ServiceProvider.GetService<IEquityHolderGroupQueryFactory>();
+        public IEquityHolderGroupRepository EquityHolderGroupRepository => _scope.ServiceProvider.GetService<IEquityHolderGroupRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -290,6 +292,8 @@ namespace EM.Tests
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
+            collection.AddScoped<IEquityHolderGroupQueryFactory, EquityHolderGroupQueryFactory>();
+            collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 

@@ -1,7 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Equityholders
 {
+    [Table("EMS_EQUITYHOLDER_GROUP_MEMBER")]
     public class EMS_EQUITYHOLDER_GROUP_MEMBER
     {
         [Key]

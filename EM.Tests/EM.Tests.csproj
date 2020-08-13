@@ -504,6 +504,7 @@
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="OracleContextTestingExtensions.cs" />
+    <Compile Include="RepositoryTests\EquityHolderGroupQueryFactoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\PersistenceHelperTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FeatureFilterRepositoryTests.cs" />

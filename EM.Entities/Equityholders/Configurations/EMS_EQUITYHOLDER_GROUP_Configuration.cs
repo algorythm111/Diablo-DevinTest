@@ -30,10 +30,6 @@ namespace EM.Entities.Equityholders.Configurations
 
             this.Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
-
-            this.HasRequired(e => e.HEADEQUITYHOLDER)
-                .WithOptional(e => e.EMS_EQUITYHOLDER_GROUP)
-                .WillCascadeOnDelete();
         }
     }
 }

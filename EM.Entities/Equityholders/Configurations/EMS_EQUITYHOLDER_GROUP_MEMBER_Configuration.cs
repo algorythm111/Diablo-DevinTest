@@ -29,7 +29,7 @@ namespace EM.Entities.Equityholders.Configurations
                 .WillCascadeOnDelete();
 
             this.HasRequired(e => e.EMS_EQUITYHOLDER)
-                .WithMany(eqh => eqh.EMS_EQUITYHOLDER_GROUP_MEMBER)
+                .WithMany(eqh => eqh.EMS_EQUITYHOLDER_GROUP_MEMBERSHIPS)
                 .HasForeignKey(e => e.EQUITYHOLDERID)
                 .WillCascadeOnDelete();
         }

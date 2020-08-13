@@ -2,9 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Equityholders
 {
+    [Table("EMS_EQUITYHOLDER_GROUP")]
     public class EMS_EQUITYHOLDER_GROUP
     {
         public EMS_EQUITYHOLDER_GROUP()
