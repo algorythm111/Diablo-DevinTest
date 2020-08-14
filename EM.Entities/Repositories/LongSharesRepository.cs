@@ -4076,7 +4076,8 @@ namespace EM.Entities.Repositories
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Busted, useOracleCode: true),
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Cancelled, useOracleCode: true),
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.ErroredOut, useOracleCode: true),
-                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true)};
+                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true),
+                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.ErroredOut, useOracleCode: true)};
             var orderTransactionTypeCodeLongShareSale = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
             var transactionStatusCancelled = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
             var transactionStatusCancelPending = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.CancelPending);
@@ -4099,7 +4100,8 @@ namespace EM.Entities.Repositories
                     t.EMS_ORDER.TRANSACTIONTYPECODE == orderTransactionTypeCodeLongShareSale &&
                     t.EMS_ORDER.ORDEREXPIRATIONDATE >= DateTime.Today &&
                     orderStatus.Contains(t.EMS_ORDER.STATUS))
-                .Select(x => x.ORDERID.Value).Distinct()
+                .Select(x => x.ORDERID.Value)
+                .Distinct()
                 .ToList();
 
             if (!pendingOrderIds.Any()) return;
@@ -4122,10 +4124,14 @@ namespace EM.Entities.Repositories
                         }
                     }
 
-                    if (currentOrderStatus == OrderStatus.Cancelled && lotSaleInfo.SaleRecords != null)
+                    if ((currentOrderStatus == OrderStatus.Cancelled || currentOrderStatus == OrderStatus.ErroredOut) && lotSaleInfo.SaleRecords != null)
                     {
-                        foreach (var sale in lotSaleInfo.SaleRecords.Where(x => transactionStatusCancelPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase) ||
-                            transactionStatusPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
+                        var pendingSales = lotSaleInfo.SaleRecords
+                            .Where(x =>
+                                transactionStatusCancelPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase) ||
+                                transactionStatusPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase))
+                            .ToArray();
+                        foreach (var sale in pendingSales)
                         {
                             sale.LASTMODDATETIME = DateTime.Now;
                             sale.LASTMODUSERID = null;
@@ -4330,9 +4336,13 @@ namespace EM.Entities.Repositories
             if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
             {
                 //Iterate over the sale records that are not finished (ordered by lot ID, FIFO)
-                foreach (var sale in saleInfo.SaleRecords.Where(x => pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)
-                        || cancelPendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase))
-                    .OrderBy(x => x.EMS_LONG_SHARES_LOT.LOTDATE))
+                var pendingOrCancelPendingSales = saleInfo.SaleRecords
+                    .Where(x =>
+                        pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase) ||
+                        cancelPendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase))
+                    .OrderBy(x => x.EMS_LONG_SHARES_LOT.LOTDATE)
+                    .ToArray();
+                foreach (var sale in pendingOrCancelPendingSales)
                 {
                     if (saleInfo.UnreconciledShares <= 0) break; //No shares left to process
 
@@ -4376,11 +4386,13 @@ namespace EM.Entities.Repositories
             var saleInfo = new LotSaleInfo();
             var saleType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale).ToUpper();
 
-            saleInfo.SaleRecords = context.EMS_LONG_SHARES_TRANSACTIONS.Where(x => x.ORDERID != null
+            saleInfo.SaleRecords = context.EMS_LONG_SHARES_TRANSACTIONS
+                .Include(o => o.EMS_ORDER.EMS_FIX_ORDER)
+                .Include(l => l.EMS_LONG_SHARES_LOT)
+                .Where(x => x.ORDERID != null
                     && x.ORDERID == orderId
                     && x.TRANSACTIONTYPE.ToUpper() == saleType)
-               .Include(o => o.EMS_ORDER.EMS_FIX_ORDER)
-               .Include(l => l.EMS_LONG_SHARES_LOT).ToList();
+               .ToList();
 
             if (saleInfo.SaleRecords.Any())
             {
