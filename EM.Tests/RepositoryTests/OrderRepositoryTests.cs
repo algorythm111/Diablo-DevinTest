@@ -15,6 +15,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Orders;
 using EM.Entities.Helpers;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.FIXServiceReference;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -1005,6 +1006,65 @@ namespace EM.Tests.RepositoryTests
 
             // assert
             Assert.Null(result);
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(OrderActionType.Market, false)]
+        [InlineData(OrderActionType.DayLimit, false)]
+        [InlineData(OrderActionType.GoodTillCancelled, true)]
+        public void CreateOrder_ExpDateCalc(OrderActionType orderActionType, bool expectDifferentExpDate)
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal? limitPrice = orderActionType == OrderActionType.Market ? (decimal?)null : 123;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true,
+                DaysUntilOrderExpire = 10
+            };
+
+            var fixSvcSub = Substitute.For<IFIXService>();
+
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, null, fixSvcSub);
+            DateTime expDate = new DateTime(2000, 1, 1);
+            fixSvcSub.CreateFIXOrder(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
+                Arg.Any<decimal>(), Arg.Any<decimal>(),
+                Arg.Do<DateTime>(d => expDate = d),
+                Arg.Any<FixOrderType>(), Arg.Any<FixTimeInForce>(), Arg.Any<FixTransactionType>(), Arg.Any<string>()).Returns((-1, null));
+
+            // act
+            uut.CreateOrder("host", 123, 123, limitPrice, orderActionType, DateTime.Today, "suid", 123, 123, 123, "ticker", "123", 123, 123, 123, 123);
+
+            fixSvcSub.Received(1).CreateFIXOrder(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
+                Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<DateTime>(), Arg.Any<FixOrderType>(), Arg.Any<FixTimeInForce>(),
+                Arg.Any<FixTransactionType>(), Arg.Any<string>());
+
+            Assert.Equal(expectDifferentExpDate, Math.Truncate((expDate - DateTime.Today).TotalDays) > 0);
         }
 
         private static OrderRepository GetMockedOrderRepository(
