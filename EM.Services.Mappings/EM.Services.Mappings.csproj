@@ -195,7 +195,7 @@
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToPlanLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToStockOptionLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\Profile.cs" />
-    <Compile Include="FromDTO\Documents\FromPackageDTO\ToSecurityCertificatePackageProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromPackageDTO\ToCertificateRepresentationPackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToSignaturePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToSeedCapitalAcceptancePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToExerciseAgreementPackageProfile.cs" />
@@ -841,6 +841,7 @@
     <Compile Include="ToDTO\Workflow\ToWorkflowEmailDTOProfile.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="app.config" />
     <None Include="EM.Services.Mappings.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

@@ -8,6 +8,7 @@ using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Lookup;
+using EM.DTO.Securities;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
@@ -291,13 +292,28 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <param name="type"></param>
-        /// <param name="planCodes"></param>
+        /// <param name="plans"></param>
         [HttpPost]
         [Route("packages/{id:int}/linkedPlans/Validate")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public HttpResponseMessage ValidatePlans(int id, [FromUri] string type, List<LinkedPlanDetailDTO> planCodes)
+        public HttpResponseMessage ValidatePlans(int id, [FromUri] string type, List<LinkedPlanDetailDTO> plans)
         {
-            List<string> dtos = _documentManagementService.ValidatePlanLinks(SessionVars.CompanyID, id, type, planCodes);
+            List<string> dtos = _documentManagementService.ValidatePlanLinks(SessionVars.CompanyID, id, type, plans);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Validates the list of securities to verify they are not attached to another package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="type"></param>
+        /// <param name="securities"></param>
+        [HttpPost]
+        [Route("packages/{id:int}/linkedSecurities/Validate")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ValidateSecurities(int id, [FromUri] string type, List<SecurityDTO> securities)
+        {
+            List<string> dtos = _documentManagementService.ValidateSecurityLinks(SessionVars.CompanyID, id, type, securities);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -423,6 +439,20 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetPackageLinkedGrants(int id)
         {
             List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get list of securities linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedSecurities")]
+        [ResponseType(typeof(MetaData<List<SecurityDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedSecurities(int id)
+        {
+            List<SecurityDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedSecurities(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
         }
 

@@ -141,7 +141,7 @@ namespace EM.Tests
         public IGrantAcceptancePackageUpdateValidator GrantAcceptanceUpdateValidator => _scope.ServiceProvider.GetService<IGrantAcceptancePackageUpdateValidator>();
         public IPackageDeleteValidator PackageDeleteValidator => _scope.ServiceProvider.GetService<IPackageDeleteValidator>();
         public ILongSharesBackgroundJobs LongSharesBackgroundJobs => _scope.ServiceProvider.GetService<ILongSharesBackgroundJobs>();
-        public ISecurityCertificatePackageCreateValidator SecurityCertificatePackageCreateValidator => _scope.ServiceProvider.GetService<ISecurityCertificatePackageCreateValidator>();
+        public ICertificateRepresentationPackageCreateValidator CertificateRepresentationPackageCreateValidator => _scope.ServiceProvider.GetService<ICertificateRepresentationPackageCreateValidator>();
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _scope.ServiceProvider.GetService<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _scope.ServiceProvider.GetService<ISignaturePackageCreateValidator>();
         public IPersistenceHelper PersistenceHelper => _scope.ServiceProvider.GetService<IPersistenceHelper>();
@@ -278,8 +278,8 @@ namespace EM.Tests
             collection.AddScoped<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>();
             collection.AddScoped<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>();
             collection.AddScoped<IPackageDeleteValidator, PackageDeleteValidator>();
-            collection.AddScoped<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>();
-            collection.AddScoped<ISecurityCertificatePackageUpdateValidator, SecurityCertificatePackageUpdateValidator>();
+            collection.AddScoped<ICertificateRepresentationPackageCreateValidator, CertificateRepresentationPackageCreateValidator>();
+            collection.AddScoped<ICertificateRepresentationPackageUpdateValidator, CertificateRepresentationPackageUpdateValidator>();
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();

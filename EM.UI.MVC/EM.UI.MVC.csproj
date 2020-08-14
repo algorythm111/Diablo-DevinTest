@@ -101,11 +101,11 @@
     <Reference Include="OctoPack.Tasks">
       <HintPath>$(SolutionDir)\packages\OctoPack.3.0.71\tools\OctoPack.Tasks.dll</HintPath>
     </Reference>
-    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.12.2.1100\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.19.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.19.6.0\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
     </Reference>
-    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.12.2.1100\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
+    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.19.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.19.6.0\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
@@ -174,6 +174,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityLinks.html" />
     <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
@@ -256,6 +257,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.envelopeDetail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.svc.documentEnvelopesGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.svc.documentEnvelopesService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
@@ -1420,6 +1422,7 @@
     <Content Include="Scripts\Angular\modules\util\util.roleEnum.js" />
     <Content Include="Scripts\Angular\modules\util\util.routeManager.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.removeHTMLTags.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />

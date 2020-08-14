@@ -12,6 +12,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
+using EM.BusinessLogic.Securities;
 using EM.DTO.Documents.Envelopes;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
@@ -274,6 +275,31 @@ namespace EM.Entities.Repositories
             return planLinks;
         }
 
+        public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetails(int companyId, int packageId)
+        {
+            var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+                 .OfType<DocumentPackageRecipientLinkSecurity>()
+                 .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
+                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                 .AsExpandable()
+                 .Select(p => new PackageLinkRecipientQuery<Security>()
+                 {
+                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                     LinkedItemQuery = new Security
+                     {
+                         SecurityName = p.security.SECURITYNAME,
+                         Id = (int)p.security.SECURITYID,
+                         TickerSymbol = p.security.TICKERSYMBOL,
+                         DateCreated = p.security.DATECREATED,
+                         SequenceNumber = (int)p.security.SEQUENCENUM
+                     }
+                 })
+                 .ToList();
+
+            return planLinks;
+        }
+
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
@@ -290,7 +316,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(int companyId, decimal? packageId)
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(int companyId, decimal? packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                          where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
@@ -306,7 +332,7 @@ namespace EM.Entities.Repositories
             return grantPackageCodeLinks;
         }
 
-        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsForExerciseAgreementPkg(int companyId, decimal? packageId)
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                                          where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement
@@ -322,7 +348,8 @@ namespace EM.Entities.Repositories
             return grantPackageCodeLinks;
         }
 
-        public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsForExerciseAgreementPkg(int companyId, decimal? packageId)
+
+        public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
             var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
@@ -338,6 +365,27 @@ namespace EM.Entities.Repositories
                  .ToList();
 
             return planLinks;
+        }
+
+        public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId) 
+        {
+            var securityLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
+                 .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
+                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation &&
+                        p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                 .AsExpandable()
+                 .Select(p => new PackageLinkRecipientQuery<Security>()
+                 {
+                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                     LinkedItemQuery = new Security
+                     {
+                         SecurityName = p.security.SECURITYNAME,
+                         Id = (int)p.security.SECURITYID,
+                     }
+                 })
+                 .ToList();
+
+            return securityLinks;
         }
 
         public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
@@ -492,16 +540,17 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(SecurityCertificatePackage package, decimal userId)
+        public decimal AddNewPackage(CertificateRepresentationPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
             package.Id = context.GetSequence("seq_document_package").GetNextVal();
-            context.DOCUMENT_PACKAGES.Add(new DocumentPackageSecurityCertificate()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageCertificateRepresentation()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
                 DOCUMENTPACKAGEID = package.Id.Value,
+                EFFECTIVEDATE = package.EffectiveDate,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 NAME = package.Name,
@@ -510,15 +559,16 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal UpdatePackage(SecurityCertificatePackage package, decimal userId)
+        public decimal UpdatePackage(CertificateRepresentationPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSecurityCertificate>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageCertificateRepresentation>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
                 entity.DESCRIPTION = package.Description;
+                entity.EFFECTIVEDATE = package.EffectiveDate;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = (int)userId;
                 entity.NAME = package.Name;
@@ -1988,23 +2038,18 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault()?.LOOKUPID;
         }
 
-        public IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId)
+        public IEnumerable<string> GetOtherPackageNames(decimal companyId, decimal id)
         {
-            return context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.DOCUMENTPACKAGEID != id).Select(x => x.NAME).AsEnumerable();
+            return context.DOCUMENT_PACKAGES
+               .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y" && x.DOCUMENTPACKAGEID != id)
+               .Select(x => x.NAME)
+               .AsEnumerable();
         }
 
         public IEnumerable<string> GetPackageNames(decimal companyId)
         {
             return context.DOCUMENT_PACKAGES
                 .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y")
-                .Select(x => x.NAME)
-                .AsEnumerable();
-        }
-
-        public IEnumerable<string> GetPackageNames(decimal companyId, decimal id)
-        {
-            return context.DOCUMENT_PACKAGES
-                .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y" && x.DOCUMENTPACKAGEID != id)
                 .Select(x => x.NAME)
                 .AsEnumerable();
         }
@@ -2348,7 +2393,7 @@ namespace EM.Entities.Repositories
             Expression<Func<DistributionPackageQuery, T>> distSelector = queryContainer.DistSelector;
             Expression<Func<DocumentPackageQuery, T>> exerSelector = queryContainer.ExerciseSelector;
             Expression<Func<DocumentPackageQuery, T>> grantSelector = queryContainer.GrantSelector;
-            Expression<Func<DocumentPackageQuery, T>> secSelector = queryContainer.SecurityCertificateSelector;
+            Expression<Func<CertificateRepresentationPackageQuery, T>> secSelector = queryContainer.CertificateRepresentationSelector;
             Expression<Func<DocumentPackageQuery, T>> seedSelector = queryContainer.SeedCapitalSelector;
             Expression<Func<DocumentPackageQuery, T>> signSelector = queryContainer.SignatureSelector;
 
@@ -2376,12 +2421,27 @@ namespace EM.Entities.Repositories
                         TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
                         PublicToParticipantPortal = (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
                     }) :
-                        p is DocumentPackageExerciseAgreement ? exerSelector.Invoke(generalSelector.Invoke(p)) :
-                        p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p)) :
-                        p is DocumentPackageSecurityCertificate ? secSelector.Invoke(generalSelector.Invoke(p)) :
-                        p is DocumentPackageSeedCapitalAcceptance ? seedSelector.Invoke(generalSelector.Invoke(p)) :
-                        signSelector.Invoke(generalSelector.Invoke(p))
-                    );
+                    p is DocumentPackageExerciseAgreement ? exerSelector.Invoke(generalSelector.Invoke(p)) :
+                    p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p)) :
+                    p is DocumentPackageCertificateRepresentation ? secSelector.Invoke(new CertificateRepresentationPackageQuery()
+                    {
+                        CompanyId = (int)p.COMPANYID,
+                        Description = p.DESCRIPTION,
+                        EffectiveDate = (p as DocumentPackageCertificateRepresentation).EFFECTIVEDATE,
+                        Id = (int)p.DOCUMENTPACKAGEID,
+                        LastModDateTime = p.LASTMODDATETIME,
+                        LastModUserId = (int)p.LASTMODUSERID,
+                        Name = p.NAME,
+                        LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                        TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                        TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                        TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                        TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
+                        TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                    }) :
+                    p is DocumentPackageSeedCapitalAcceptance ? seedSelector.Invoke(generalSelector.Invoke(p)) :
+                    signSelector.Invoke(generalSelector.Invoke(p))
+                );
 
             return query;
         }

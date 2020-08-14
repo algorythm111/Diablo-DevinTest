@@ -65,7 +65,7 @@ namespace EM.Services.Controllers
                 CurrentMarketPrice = equityHolderlongshares.ClosePrice.HasValue ?
                     decimal.ToDouble(equityHolderlongshares.ClosePrice.Value) :
                     (double?)null
-            });;
+            });
             return response;
         }
 
@@ -299,13 +299,13 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("getutxlotsaletransactions/{orderId}")]
+        [Route("getutxlotsaletransactions/{orderOrTransactionId}")]
         [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
-        public HttpResponseMessage GetUtxLotSaleTransactions(int orderId)
+        public HttpResponseMessage GetUtxLotSaleTransactions(int orderOrTransactionId, bool isHistoric)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
-            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotSaleTransactions(equityHolderId, companyId, orderId);
+            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotSaleTransactions(equityHolderId, companyId, orderOrTransactionId, isHistoric);
             IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
             HttpResponseMessage response = Request.CreateResponse(transactionDtos);
             return response;
@@ -398,6 +398,7 @@ namespace EM.Services.Controllers
             });
             return response;
         }
+
         /// <summary>
         /// Update Preclearance Request status
         /// </summary>
@@ -411,6 +412,23 @@ namespace EM.Services.Controllers
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
 
             ISaveResult result = await _preclearanceRepository.UpdatePreclearanceRequestStatusAsync(model, equityHolderId, companyId);
+
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Create Preclearance Requests
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [Route(nameof(CreatePreclearanceRequests))]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> CreatePreclearanceRequests(IEnumerable<CreatePreclearanceRequest> models)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+
+            ISaveResult result = await _preclearanceRepository.CreatePreclearanceRequestsAsync(models, equityHolderId, companyId);
 
             return Request.CreateResponse(result);
         }

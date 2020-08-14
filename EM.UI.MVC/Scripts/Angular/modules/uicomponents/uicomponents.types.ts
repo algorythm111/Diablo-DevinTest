@@ -14,6 +14,11 @@
         sortDescending: boolean;
         sortColumn: string;
     }
+    
+    export interface IDefaultSort {
+        direction: string,
+        priority: number
+    }
 
     export interface IListPageViewModel<T> {
         name: string;

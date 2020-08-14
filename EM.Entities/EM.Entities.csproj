@@ -62,11 +62,11 @@
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
-    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.12.2.1100\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.19.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.19.6.0\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
     </Reference>
-    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.12.2.1100\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
+    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.19.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.19.6.0\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
@@ -336,12 +336,13 @@
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_RECIPIENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_Configuration.cs" />
+    <Compile Include="Documents\DocumentPackageExtended.cs" />
     <Compile Include="Documents\DocumentPackageRecipientDynamic.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkCompanyContact.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkDistributionGroup.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkExercise.cs" />
-    <Compile Include="Documents\DocumentPackageSecurityCertificate.cs" />
+    <Compile Include="Documents\DocumentPackageCertificateRepresentation.cs" />
     <Compile Include="Documents\DocumentPackageSignature.cs" />
     <Compile Include="Documents\DocumentPackageSeedCapitalAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageGrantAcceptance.cs" />

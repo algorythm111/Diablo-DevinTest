@@ -33,7 +33,7 @@
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
                 },
                 resolve: {
-                    getActions: [() => (): uic.types.ICallbackAction[] => detailActions],
+                    detailActions: [() => detailActions],
                     package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
                 }
             })

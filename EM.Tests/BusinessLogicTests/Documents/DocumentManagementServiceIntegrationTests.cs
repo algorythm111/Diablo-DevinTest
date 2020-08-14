@@ -235,10 +235,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [InlineData("Distribution")]
         [InlineData("ExerciseAgreement")]
         [InlineData("GrantAcceptance")]
-        [InlineData("SecurityCertificate")]
+        [InlineData("CertificateRepresentation")]
         [InlineData("SeedCapitalAcceptance")]
         [InlineData("Signature")]
-        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "SecurityCertificate", "SeedCapitalAcceptance", "Signature")]
+        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "CertificateRepresentation", "SeedCapitalAcceptance", "Signature")]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesPackageTypeFilterNoOrder(params string[] filters)
         {
@@ -263,10 +263,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [InlineData("Distribution")]
         [InlineData("ExerciseAgreement")]
         [InlineData("GrantAcceptance")]
-        [InlineData("SecurityCertificate")]
+        [InlineData("CertificateRepresentation")]
         [InlineData("SeedCapitalAcceptance")]
         [InlineData("Signature")]
-        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "SecurityCertificate", "SeedCapitalAcceptance", "Signature")]
+        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "CertificateRepresentation", "SeedCapitalAcceptance", "Signature")]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesPackageTypeFilterNoOrderWithPaging(params string[] filters)
         {
