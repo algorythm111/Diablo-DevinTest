@@ -98,6 +98,15 @@
             }
         });
 
+        $stateProvider.state('PreclearanceRequests', {
+            url: '/PreclearanceRequests',
+            templateUrl: '/EM/Areas/Administration/Angular/Status/admin.status.tmpl.preclearancerequests.html',
+            controller: 'statusPreclearanceController as ctrl',
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS');
+            }
+        });
+
 
 
     }

@@ -3867,8 +3867,13 @@ namespace EM.Entities.Repositories
                                 SortOrder = x.SORTORDER ?? "",
                                 SqlColumnName = x.SQLCOLUMNNAME,
                                 SubTotalFlag = x.SUBTOTALFLAG,
-                                UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION
+                                UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION,
+                                FeatureId = x.FEATUREID
                             }).OrderBy(x => x.ColumnOrder).ToList();
+
+                var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x=>x.FEATUREID).ToList();
+
+                result.ColumnInformation = result.ColumnInformation.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
 
                 var sqlColumn =
                     context.EMS_REPORT_COLUMNS.Where(
@@ -3879,8 +3884,7 @@ namespace EM.Entities.Repositories
                 {
                     result.Report.ReportOrderBy += " order by ";
                     var orderByList =
-                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER.IndexOf("D") >= 0 ? " desc" : " asc"))
-                            //                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
+                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER.IndexOf("D") >= 0 ? " desc" : " asc"))                            
                             .ToList();
                     result.Report.ReportOrderBy += string.Join(", ", orderByList);
                 }

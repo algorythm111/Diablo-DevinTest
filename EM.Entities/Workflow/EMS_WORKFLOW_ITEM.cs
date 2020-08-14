@@ -25,7 +25,7 @@ namespace EM.Entities.Workflow
 
         public decimal ITEMCODEID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string ITEMHANDLER { get; set; }
 
         [StringLength(255)]
@@ -35,7 +35,7 @@ namespace EM.Entities.Workflow
 
         public decimal? LASTMODUSERID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string SYSTEMMESSAGEHANDLER { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }

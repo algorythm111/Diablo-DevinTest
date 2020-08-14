@@ -67,7 +67,7 @@
                     vm.spinnerStatus.active = true;
 
                     vm.selectedTaxWithholding.forEach(function(taxWithholdings) {
-                        promises.push(vm.participantService.deleteTaxWithholding(taxWithholdings.taxItem.id));
+                        promises.push(vm.participantService.deleteTaxWithholding(taxWithholdings.taxItem.id, vm.participantService.equityHolderId, taxWithholdings.taxYear, taxWithholdings.ytdAmount));
                         vm.gridOptions.data.splice(vm.gridOptions.data.indexOf(taxWithholdings), 1);
                     });
 

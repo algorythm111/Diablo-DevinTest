@@ -2409,7 +2409,7 @@ namespace EM.Entities.Repositories
             return result;
         }
         public Tuple<int, List<ESPPPurchase>> PreviewPurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice,
-            int userId, int isTrial, DateTime? settlementDate, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+            int userId, int isTrial, DateTime? settlementDate, DateTime? availableForSaleDate, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             if (purchasePrice == null || purchasePrice == 0)
             {
@@ -2441,18 +2441,20 @@ namespace EM.Entities.Repositories
                 var p5 = new OracleParameter("inlastmoduserid", userId);
                 var p6 = new OracleParameter("inistrial", isTrial);
                 var p7 = new OracleParameter("insettlementDate", settlementDate);
-                var p8 = new OracleParameter("inselectiveprocess", inselectiveprocess);
-                var p9 = new OracleParameter("inequityholderids", OracleDbType.Clob);
-                var p10 = new OracleParameter("outtrialresults", OracleDbType.Clob);
-                var p11 = new OracleParameter("outpricecnt", OracleDbType.Int32);
-                var p12 = new OracleParameter("outsingleprice", OracleDbType.Int32);
-                var p13 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
-                p13.Size = 1000;
+                var p8 = new OracleParameter("inavailableforsaleDate", availableForSaleDate);
+                var p9 = new OracleParameter("inselectiveprocess", inselectiveprocess);
+                var p10 = new OracleParameter("inequityholderids", OracleDbType.Clob);
+                var p11 = new OracleParameter("outtrialresults", OracleDbType.Clob);
+                var p12 = new OracleParameter("outpricecnt", OracleDbType.Int32);
+                var p13 = new OracleParameter("outsingleprice", OracleDbType.Int32);
+                var p14 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
+                p14.Size = 1000;
 
 
 
-                var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,p11,p12,p13 };
-                var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
+                var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
+                var sql = @"begin sp_ems_espp_gen_purchase(
+                        inplanid => :inplanid,
                         inshareprice => :inshareprice,
                         inofferingperiodid => :inofferingperiodid,
                         inpurchaseperiodid => :inpurchaseperiodid,
@@ -2460,6 +2462,7 @@ namespace EM.Entities.Repositories
                         inlastmoduserid => :inlastmoduserid,
                         inistrial => :inistrial,
                         insettlementdate => :insettlementDate,
+                        inavailableforsaleDate => :inavailableforsaleDate,
                         inselectiveprocess => :inselectiveprocess,
                         inequityholderids => :inequityholderids,
                         outtrialresults => :outtrialresults,
@@ -2476,7 +2479,7 @@ namespace EM.Entities.Repositories
 
                 var sort = ParsePurchasesSortColumn(sortColumn);
                 purchases = GetPurchasesUsingProc(companyId, purchasePeriodId, page, pageSize, sort, sortDescending, 1);
-                string s = ((Oracle.ManagedDataAccess.Types.OracleClob)p10.Value).Value;
+                string s = ((Oracle.ManagedDataAccess.Types.OracleClob)p11.Value).Value;
                 var totalcontribs = context.Database.SqlQuery<decimal?>("SELECT sum(p.netcontrib) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
                 var adjcontrib = context.Database.SqlQuery<decimal?>("SELECT sum(p.adjcontrib) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
                 var adjshares = context.Database.SqlQuery<decimal?>("SELECT sum(p.adjshares) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
@@ -3519,7 +3522,12 @@ namespace EM.Entities.Repositories
                 ResetDate = x.RESETDATE,
                 RollforwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
-                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS
+                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS,
+                ESPPSaleRestrictionEnabled = x.ESPP_SALE_RESTRICTION_ENABLED,
+                ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
+                ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
+                ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
+
             });
             var translator = new ESPPEnumTranslator();
             foreach (var entity in entities)
@@ -3574,6 +3582,13 @@ namespace EM.Entities.Repositories
                     IncSuspendAsDecrease = entity.IncludeSuspendAsDecrease == "Y",
                     LockoutPortalInstructions = entity.LockoutPeriodInstructions,
                     ApplyMidcycleChangeTo = entity.ApplyMidcycleChangeTo
+                };
+                offeringPeriod.ESPPSaleRestriction = new ESPPSaleRestriction()
+                {
+                    Enabled = entity.ESPPSaleRestrictionEnabled.ToBoolean(),
+                    Days = entity.ESPPSaleRestrictionDays,
+                    Months = entity.ESPPSaleRestrictionMonths,
+                    Years = entity.ESPPSaleRestrictionYears
                 };
 
                 if (entity.AllowMidCycleIncreases != null && (entity.AllowMidCycleIncreases == "Y" || entity.AllowMidCycleIncreases == "N"))
@@ -5156,6 +5171,21 @@ namespace EM.Entities.Repositories
                 entity.SEL_GROUP4_WITHDRAW_DAYS = null;
             }
             entity.APPLYMIDCYCLECHANGETO = offeringPeriod.ElectionSettings.ApplyMidcycleChangeTo;
+
+            var esppSaleRestrictionEnabled = offeringPeriod.ESPPSaleRestriction != null && offeringPeriod.ESPPSaleRestriction.Enabled;
+            entity.ESPP_SALE_RESTRICTION_ENABLED = esppSaleRestrictionEnabled ? "Y" : "N";
+            if (esppSaleRestrictionEnabled)
+            {
+                entity.ESPP_SALE_RESTRICTION_DAYS = offeringPeriod.ESPPSaleRestriction.Days;
+                entity.ESPP_SALE_RESTRICTION_MONTHS = offeringPeriod.ESPPSaleRestriction.Months;
+                entity.ESPP_SALE_RESTRICTION_YEARS = offeringPeriod.ESPPSaleRestriction.Years;
+            }
+            else
+            {
+                entity.ESPP_SALE_RESTRICTION_DAYS = 0;
+                entity.ESPP_SALE_RESTRICTION_MONTHS = 0;
+                entity.ESPP_SALE_RESTRICTION_YEARS = 0;
+            }
 
             try
             {

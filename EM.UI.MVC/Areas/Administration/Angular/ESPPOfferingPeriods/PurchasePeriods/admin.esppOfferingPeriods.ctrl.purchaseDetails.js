@@ -16,6 +16,8 @@
         }
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
+        var esppTradeRestrictionsEnabled = profileStorage["esppTradeRestrictionsEnabled"];
+        vm.esppTradeRestrictionsEnabled = esppTradeRestrictionsEnabled;
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
 
@@ -24,8 +26,11 @@
         vm.isPriceChanged = false;
         vm.isCreatingNew = isCreatingNew;
 
+        vm.availableForSaleDateVisible = vm.esppTradeRestrictionsEnabled && vm.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled
+
         // options
         vm.purchase = {};
+        vm.purchase.availableForSaleDate = calcAvailableForSaleDate();
         if (isCreatingNew) {
             initPurchase();
         } else {
@@ -34,6 +39,7 @@
                 vm.purchase.purchaseDate = new Date(vm.purchase.purchaseDate);
             }
         }
+
 
         vm.validateSettlementDate = function () {
             vm.invalidFields = false;
@@ -48,6 +54,30 @@
                     validationService.setFormDirty($scope.purchaseForm);
                     vm.invalidFields = true;
                     return;
+                }
+            }
+        }
+
+        vm.validateAvailableForSaleDate = function() {
+            if (!vm.availableForSaleDateVisible) {
+                return;
+            }
+            vm.invalidFields = false;
+            var alert = { type: "danger", message: "" };
+            modalAlertService.clearAlerts();
+            var availableForSaleDateField = $scope.purchaseForm.availableForSaleDate;
+            if (availableForSaleDateField.$modelValue !== "" && availableForSaleDateField.$modelValue !== null) {
+                var curDate = new Date();
+                curDate.setHours(0);
+                curDate.setMinutes(0);
+                curDate.setSeconds(0);
+                curDate.setMilliseconds(0);
+                if (availableForSaleDateField.$modelValue < curDate) {
+                    alert.message = "Available for Sale Date should be greater than current date.";
+                    modalAlertService.clearAlerts();
+                    modalAlertService.addNewAlert(alert);
+                    validationService.setFormDirty($scope.purchaseForm);
+                    vm.invalidFields = true;
                 }
             }
         }
@@ -67,6 +97,7 @@
             }
 
             vm.validateSettlementDate();
+            vm.validateAvailableForSaleDate();
 
             if (alert.message.length > 0) {
                 modalAlertService.clearAlerts();
@@ -90,6 +121,7 @@
             else
                 vm.offeringPeriodsSvc.purchasePrice = 0;
             vm.offeringPeriodsSvc.settlementDate = vm.purchase.settlementDate;
+            vm.offeringPeriodsSvc.availableForSaleDate = vm.purchase.availableForSaleDate;
            
 
            var sharesPromise = vm.offeringPeriodsSvc.getSharesAvailable(
@@ -155,6 +187,7 @@
                 vm.offeringPeriodsSvc.purchasePrice,
                 1,
                 vm.offeringPeriodsSvc.settlementDate,
+                vm.offeringPeriodsSvc.availableForSaleDate,
                 100, 1);
             modalAlertService.createSavingAlert();
             promise.then(function (result) {
@@ -225,6 +258,18 @@
             });
 
 
+        }
+
+        function calcAvailableForSaleDate() {
+            var esppSaleRestriction = vm.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction || {};
+            if (esppSaleRestriction.enabled) {
+                var date = new Date();
+                date.setFullYear(date.getFullYear() + esppSaleRestriction.years || 0);
+                date.setMonth(date.getMonth() + esppSaleRestriction.months || 0);
+                date.setDate(date.getDate() + esppSaleRestriction.days || 0);
+                return date;
+            }
+            return null;
         }
 
     }

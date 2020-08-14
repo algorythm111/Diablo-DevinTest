@@ -18,8 +18,9 @@ namespace EM.BusinessLogic.LongShares
         public int? grantId { get; set; }
         public int? awardId { get; set; }
         public int? exerciseId { get; set; }
+        public DateTime? availableSaleDate { get; set; }
 
-        public decimal sharesBlockedFromSale { get; set; }
+        public decimal sharesBlocked { get; set; }
         public decimal estimatedGain { get; set; }
         public decimal estimatedProceeds { get; set; }
         public string status { get; set; }

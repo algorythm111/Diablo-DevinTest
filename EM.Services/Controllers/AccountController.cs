@@ -877,6 +877,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage GetCurrentProfile()
         {
+            var companyId = SessionVars.CompanyID;
             var dto = new UserProfileDTO();
             dto.UserId = SessionVars.UserID;
             dto.RoleId = SessionVars.RoleID;
@@ -886,15 +887,15 @@ namespace EM.Services.Controllers
             dto.UserName = SessionVars.LoginID;
             dto.BrokerId = SessionVars.BrokerID;
             dto.RootDirectory = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
-            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));
+            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(companyId));
             dto.ConfigCompanyName = ConfigurationManager.AppSettings["CompanyName"];
             dto.CompanyCount = _companyRepo.GetAccessCount(SessionVars.UserID);
             dto.RoleCount = _userRepo.GetRoleCount(dto.UserId);
             dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);
             dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
             dto.SecurityLevel = SessionVars.SecurityLevel;
-            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID));
-            dto.ShowClassicExperienceSwitcher = _siteRepo.ShowClassicExperienceSwitcher(SessionVars.CompanyID, SessionVars.RoleID);
+            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID));
+            dto.ShowClassicExperienceSwitcher = _siteRepo.ShowClassicExperienceSwitcher(companyId, SessionVars.RoleID);
             dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
             dto.ReadonlyMenusForRole = _siteRepo.GetReadonlyMenusForRole(SessionVars.RoleID);
             dto.DefaultSchema = ConfigurationManager.AppSettings["DefaultSchema"];
@@ -906,16 +907,18 @@ namespace EM.Services.Controllers
             dto.EnableTotango = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_TOTANGO", "OFF")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            dto.EnableAuditUI = _companyRepo.IsAuditUIEnabled(SessionVars.CompanyID);
-            dto.SharePrecision = _companyRepo.GetMaxPlanSharePrecision(SessionVars.CompanyID);
+            dto.EnableAuditUI = _companyRepo.IsAuditUIEnabled(companyId);
+            dto.SharePrecision = _companyRepo.GetMaxPlanSharePrecision(companyId);
             var role = _userRepo.GetRoleById(SessionVars.RoleID);
             dto.RoleName = role.Name;
-            dto.BrokerPartner = Mapper.Map<BrokerPartnerDTO>(_companyRepo.GetBrokerPartnerByCompanyId(SessionVars.CompanyID));
+            dto.BrokerPartner = Mapper.Map<BrokerPartnerDTO>(_companyRepo.GetBrokerPartnerByCompanyId(companyId));
             dto.CertentSupport = _userRepo.IsUserSA(SessionVars.UserID);
-            dto.ShowPIU = _companyRepo.IsPIUEnabled(SessionVars.CompanyID);
-            dto.PreClearanceEnabled = _companyRepo.IsPreClearanceEnabled(SessionVars.CompanyID);
-            dto.ForeignExchangeRateEnabled = _companyRepo.IsForeignExchangeRateEnable(SessionVars.CompanyID);
-            dto.EnableStatisticalVolatality = _companyRepo.EnabledStatisticalVolatality(SessionVars.CompanyID);
+            dto.ShowPIU = _companyRepo.IsPIUEnabled(companyId);
+            dto.PreClearanceEnabled = _companyRepo.IsPreClearanceEnabled(companyId);
+            dto.ForeignExchangeRateEnabled = _companyRepo.IsForeignExchangeRateEnable(companyId);
+            dto.EsppTradeRestrictionsEnabled = _companyRepo.IsEsppTradeRestrictionsEnabled(companyId);
+            dto.EnableStatisticalVolatality = _companyRepo.EnabledStatisticalVolatality(companyId);
+            dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
 

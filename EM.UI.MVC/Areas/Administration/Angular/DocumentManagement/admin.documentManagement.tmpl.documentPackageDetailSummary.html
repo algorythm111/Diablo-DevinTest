@@ -84,8 +84,8 @@
                        spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"
                        enableserverfiltering="'true'"
                        serverfilterpromise="ctrl.vm.linkedEquityHolder.serverfilterpromise"
-                       callingdatapager="ctrl.vm.linkedEquityHolder.callingDataPager(theDirFn)"
-                       preventRowClick="'true'">
+                       onclickfunc="ctrl.vm.linkedEquityHolder.onclickfunc"
+                       callingdatapager="ctrl.vm.linkedEquityHolder.callingDataPager(theDirFn)">
             </list-page>
         </div>
 
@@ -98,7 +98,7 @@
                        spinnerstatus="ctrl.vm.linkedGrants.spinnerstatus"
                        enableserverfiltering="'true'"
                        serverfilterpromise="ctrl.vm.linkedGrants.serverfilterpromise"
-                       preventRowClick="'true'"
+                       onclickfunc="ctrl.vm.linkedGrants.onclickfunc"
                        callingdatapager="ctrl.vm.linkedGrants.callingDataPager(theDirFn)">
             </list-page>
         </div>
@@ -112,7 +112,7 @@
                        spinnerstatus="ctrl.vm.linkedPlans.spinnerstatus"
                        enableserverfiltering="'true'"
                        serverfilterpromise="ctrl.vm.linkedPlans.serverfilterpromise"
-                       preventRowClick="'true'"
+                       onclickfunc="ctrl.vm.linkedPlans.onclickfunc"
                        callingdatapager="ctrl.vm.linkedPlans.callingDataPager(theDirFn)">
             </list-page>
         </div>
@@ -126,8 +126,22 @@
                        spinnerstatus="ctrl.vm.linkedGrantPackageCodes.spinnerstatus"
                        enableserverfiltering="'true'"
                        serverfilterpromise="ctrl.vm.linkedGrantPackageCodes.serverfilterpromise"
-                       preventRowClick="'true'"
+                       onclickfunc="ctrl.vm.linkedGrantPackageCodes.onclickfunc"
                        callingdatapager="ctrl.vm.linkedGrantPackageCodes.callingDataPager(theDirFn)">
+            </list-page>
+        </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedDistributionGroups">
+            <list-page name="{{ctrl.vm.linkedDistributionGroups.name}}"
+                       actionlist="ctrl.vm.linkedDistributionGroups.actionlist"
+                       selectedrows="ctrl.vm.linkedDistributionGroups.selectedrows"
+                       datapager="ctrl.vm.linkedDistributionGroups.datapager"
+                       columndefs="ctrl.vm.linkedDistributionGroups.columndefs"
+                       spinnerstatus="ctrl.vm.linkedDistributionGroups.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedDistributionGroups.serverfilterpromise"
+                       onclickfunc="ctrl.vm.linkedDistributionGroups.onclickfunc"
+                       callingdatapager="ctrl.vm.linkedDistributionGroups.callingDataPager(theDirFn)">
             </list-page>
         </div>
     </div>

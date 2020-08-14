@@ -835,6 +835,12 @@ namespace EM.Entities.Repositories
             return foreignExchangeRateFeature.Enabled;
         }
 
+        public bool IsEsppTradeRestrictionsEnabled(int companyId)
+        {
+            var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableEsppTradeRestrictions, companyId);
+            return feature.Enabled;
+        }
+
         public bool IsPreClearanceEnabled(int companyId)
         {
             var preClearanceFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
@@ -853,6 +859,11 @@ namespace EM.Entities.Repositories
                         CompanyId = o.PARTINT_PARTNER.COMPANYID,
                         CompanyName = o.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
                     } : null).FirstOrDefault();
+        }
+
+        public string GetExerciseAgreementType(int companyId)
+        {
+            return context.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == companyId)?.EXERCISEAGREEMENTTYPE;
         }
 
         /// <summary>
@@ -2376,6 +2387,7 @@ namespace EM.Entities.Repositories
 
             // holdings
             entity.PPT_PC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
+            entity.PPT_PC_HDAVAILABLESALEDATE = pc.HDAvailableSaleDate ? "Y" : "N";
             entity.PPT_PC_HDSOURCE = pc.HDSource ? "Y" : "N";
             entity.PPT_PC_HDCOSTBASIS = pc.HDCostBasis ? "Y" : "N";
             entity.PPT_PC_HDQUANTITY = pc.HDQuantity ? "Y" : "N";
@@ -2430,15 +2442,16 @@ namespace EM.Entities.Repositories
             entity.PPT_EC_PHTOTAL = ec.PHTotal ? "Y" : "N";
 
             //Holdings
-            entity.PPT_EC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
-            entity.PPT_EC_HDSOURCE = pc.HDSource ? "Y" : "N";
-            entity.PPT_EC_HDCOSTBASIS = pc.HDCostBasis ? "Y" : "N";
-            entity.PPT_EC_HDQUANTITY = pc.HDQuantity ? "Y" : "N";
-            entity.PPT_EC_HDTRANSFERRED = pc.HDTransferred ? "Y" : "N";
-            entity.PPT_EC_HDPENDINGSALE = pc.HDPendingSale ? "Y" : "N";
-            entity.PPT_EC_HDAVAILABLE = pc.HDAvailable ? "Y" : "N";
-            entity.PPT_EC_HDESTGAIN = pc.HDEstimatedGain ? "Y" : "N";
-            entity.PPT_EC_HDESTPROCEED = pc.HDEstimatedProceed ? "Y" : "N";
+            entity.PPT_EC_HDACQUIREDDATE = ec.HDAcquiredDate ? "Y" : "N";
+            entity.PPT_EC_HDAVAILABLESALEDATE = ec.HDAvailableSaleDate ? "Y" : "N";
+            entity.PPT_EC_HDSOURCE = ec.HDSource ? "Y" : "N";
+            entity.PPT_EC_HDCOSTBASIS = ec.HDCostBasis ? "Y" : "N";
+            entity.PPT_EC_HDQUANTITY = ec.HDQuantity ? "Y" : "N";
+            entity.PPT_EC_HDTRANSFERRED = ec.HDTransferred ? "Y" : "N";
+            entity.PPT_EC_HDPENDINGSALE = ec.HDPendingSale ? "Y" : "N";
+            entity.PPT_EC_HDAVAILABLE = ec.HDAvailable ? "Y" : "N";
+            entity.PPT_EC_HDESTGAIN = ec.HDEstimatedGain ? "Y" : "N";
+            entity.PPT_EC_HDESTPROCEED = ec.HDEstimatedProceed ? "Y" : "N";
 
             if (EntityAddedOrHasChanges(entity))
             {
@@ -2731,6 +2744,8 @@ namespace EM.Entities.Repositories
                 HDAvailable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDAVAILABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDEstimatedGain = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDESTGAIN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDEstimatedProceed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDESTPROCEED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                HDAvailableSaleDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDAVAILABLESALEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                
                 // Cash Dividends
                 DIDivId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DIDIVID, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DITransactionId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DITRANSACTIONID, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2810,7 +2825,8 @@ namespace EM.Entities.Repositories
                 HDPendingSale = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDPENDINGSALE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDAvailable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDAVAILABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDEstimatedGain = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDESTGAIN, "Y", StringComparison.InvariantCultureIgnoreCase),
-                HDEstimatedProceed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDESTPROCEED, "Y", StringComparison.InvariantCultureIgnoreCase)
+                HDEstimatedProceed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDESTPROCEED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                HDAvailableSaleDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDAVAILABLESALEDATE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 
