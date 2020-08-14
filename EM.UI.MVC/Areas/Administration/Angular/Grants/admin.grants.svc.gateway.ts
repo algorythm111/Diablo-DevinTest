@@ -129,12 +129,6 @@
                 return dividendEquivalentsPromise;
             }
 
-            vm.getDividentEquivalentsCashAccrued = function (awardId) {
-                var dividendEquivalentsCashAccruedResource = gatewaySvc.createResourceWithParams('/em/api/award/rs/:id/deuCashAccrued', { id: awardId });
-                var dividendEquivalentsCashAccruedPromise = dividendEquivalentsCashAccruedResource.query().$promise;
-                return dividendEquivalentsCashAccruedPromise;
-            }
-
             vm.getPiuRepurchaseEvents = function(awardId): ng.IHttpPromise<IPiuRepurchaseEventDTO[]> {
                 var piuRepurchaseEventsResource = gatewaySvc.createResourceWithParams('/em/api/award/rs/:id/piuRepurchaseEvents', { id: awardId });
                 return piuRepurchaseEventsResource.query().$promise

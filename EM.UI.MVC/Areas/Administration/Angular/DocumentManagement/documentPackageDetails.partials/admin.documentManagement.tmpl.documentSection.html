@@ -10,11 +10,11 @@
             <div class="col-sm-8"> </div>
             <div class="col-sm-4">
                 <div class="pull-right card-body-element-pad">
-                    <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'SecurityCertificate' && ctrl.vm.package.documents.length > 0)">
+                    <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0)">
                         ADD DOCUMENT(S)
                     </label>
                     <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
-                    <input id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'SecurityCertificate' && ctrl.vm.package.documents.length > 0)" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+                    <input id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0)" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
                 </div>
             </div>
         </div>
@@ -73,7 +73,7 @@
                     <span class="icon icon-lg icon-add-file"></span>
                 </span>
             </label>
-            <input id="documentUpload" name="documentUpload" type="file" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'SecurityCertificate' && ctrl.vm.package.documents.length > 0)" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+            <input id="documentUpload" name="documentUpload" type="file" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType == 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0)" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
         </div>
 
     </div>
