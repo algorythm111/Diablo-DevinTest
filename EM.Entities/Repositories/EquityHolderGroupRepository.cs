@@ -1,4 +1,6 @@
 ﻿using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
@@ -34,13 +36,13 @@ namespace EM.Entities.Repositories
 
         public EquityHolderGroup GetEquityHolderGroup(int companyId, int equityHolderGroupId)
         {
-            var where = PredicateBuilder
+            Expression<Func<EMS_EQUITYHOLDER_GROUP, bool>> where = PredicateBuilder
                 .True<EMS_EQUITYHOLDER_GROUP>()
                 .And(g => g.ID == equityHolderGroupId)
                 .And(g => g.HEADEQUITYHOLDER.COMPANYID == companyId);
 
             EquityHolderGroup group = this.QueryGroups(where, includeGroupMembers: true).FirstOrDefault();
-            
+
             if (group == null)
             {
                 // TODO(DJ): log error with serilog
@@ -127,6 +129,7 @@ namespace EM.Entities.Repositories
                     try
                     {
                         result.RecordsChanged += this.context.SaveChanges();
+                        group.Id = dbGroup.ID.ToInt();
                         result.CreatedIds.Add(group.Id);
                     }
                     catch (Exception ex)
@@ -177,36 +180,44 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             // Figure out records to add and remove
-            IEnumerable<EMS_EQUITYHOLDER_GROUP_MEMBER> toAdd = groupMembers
+            var toAdd = groupMembers
                 .GroupJoin(dbMembers, m => m.EquityHolderId, dbm => dbm.EQUITYHOLDERID, (m, dbm) => (m, dbm))
-                .Where(x => x.dbm == null)
-                .Select(x => new EMS_EQUITYHOLDER_GROUP_MEMBER()
+                .Where(x => !x.dbm.Any())
+                .Select(x => new
                 {
-                    ID = seqEqhGroupMem.GetNextVal(),
-                    EQUITYHOLDERGROUPID = eqhGroupId,
-                    EQUITYHOLDERID = x.m.EquityHolderId
+                    Entity = new EMS_EQUITYHOLDER_GROUP_MEMBER()
+                    {
+                        ID = seqEqhGroupMem.GetNextVal(),
+                        EQUITYHOLDERGROUPID = eqhGroupId,
+                        EQUITYHOLDERID = x.m.EquityHolderId
+                    },
+                    Model = x.m
+                })
+                .ToList();
+
+            var toRemove = dbMembers
+                .GroupJoin(groupMembers, dbm => dbm.EQUITYHOLDERID, m => m.EquityHolderId, (dbm, m) => (dbm, m))
+                .Where(x => !x.m.Any())
+                .Select(x => new
+                {
+                    Entity = x.dbm,
+                    Model = x.m
                 });
 
-            IEnumerable<EMS_EQUITYHOLDER_GROUP_MEMBER> toRemove = dbMembers
-                .GroupJoin(groupMembers, dbm => dbm.EQUITYHOLDERID, m => m.EquityHolderId, (dbm, m) => (dbm, m))
-                .Where(x => x.m == null)
-                .Select(x => x.dbm);
 
-
-            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.AddRange(toAdd);
-            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.RemoveRange(toRemove);
+            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.AddRange(toAdd.Select(x => x.Entity));
+            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.RemoveRange(toRemove.Select(x => x.Entity));
 
             try
             {
-                this.context.SaveChanges();
+                saveResult.RecordsChanged += this.context.SaveChanges();
+                toAdd.ForEach(x => x.Model.Id = x.Entity.ID.ToInt());
             }
             catch (Exception ex)
             {
                 // TODO(DJ): log error with serilog
                 saveResult.Errors.Add($"Error saving group members group with ID {eqhGroupId}");
             }
-
-            saveResult.RecordsChanged += this.context.SaveChanges();
         }
 
         public List<EquityHolderGroup> QueryGroups(Expression<Func<EMS_EQUITYHOLDER_GROUP, bool>> predicate, bool includeGroupMembers)
@@ -242,30 +253,31 @@ namespace EM.Entities.Repositories
                     CreatedBy = this.MapUser(g.CREATEDBY, g.CREATEDBY?.BS__EMS_CONTACT_INFO),
                     LastModifiedBy = this.MapUser(g.LASTMODIFIEDBY, g.LASTMODIFIEDBY?.BS__EMS_CONTACT_INFO),
                     HeadEquityHolder = this.MapEquityHolder(g.HEADEQUITYHOLDER),
-                    GroupMembers = includeGroupMembers ? g.GROUP_MEMBERS?.Select(m => this.MapGroupMember(m, m.EMS_EQUITYHOLDER)).ToList() : null
+                    GroupMembers = includeGroupMembers ?
+                        g.GROUP_MEMBERS.Select(m => this.MapGroupMember(m, m.EMS_EQUITYHOLDER)).ToList() : null
                 }) // Map to business objects
                 .ToList();
 
             return groups;
         }
 
-        private EquityHolderGroupMember MapGroupMember(EMS_EQUITYHOLDER_GROUP_MEMBER m, EMS_EQUITYHOLDER e)
+        private EquityHolderGroupMember MapGroupMember(EMS_EQUITYHOLDER_GROUP_MEMBER mem, EMS_EQUITYHOLDER eqh)
         {
-            if (m == null)
+            if (mem == null)
             {
                 return null;
             }
 
             var groupMember = new EquityHolderGroupMember()
             {
-                Id = m.ID.ToInt(),
-                EquityHolderGroupId = m.EQUITYHOLDERGROUPID.ToInt(),
-                EquityHolderId = m.EQUITYHOLDERID.ToInt(),
+                Id = mem.ID.ToInt(),
+                EquityHolderGroupId = mem.EQUITYHOLDERGROUPID.ToInt(),
+                EquityHolderId = mem.EQUITYHOLDERID.ToInt(),
             };
 
-            if (e != null)
+            if (eqh != null)
             {
-                groupMember.EquityHolder = this.MapEquityHolder(e);
+                groupMember.EquityHolder = this.MapEquityHolder(eqh);
             }
 
             return groupMember;
@@ -289,22 +301,51 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private EquityHolder MapEquityHolder(EMS_EQUITYHOLDER e)
+        private EquityHolder MapEquityHolder(EMS_EQUITYHOLDER eqh)
         {
-            if (e == null)
+            if (eqh == null)
             {
                 return null;
             }
 
             return new EquityHolder()
             {
-                EquityHolderId = e.EQUITYHOLDERID.ToInt(),
-                OwnerName = e.OWNERNAME,
-                FirstName = e.FIRSTNAME,
-                MiddleName = e.MIDDLENAME,
-                LastName = e.LASTNAME,
-                EquityHolderCode = e.EQUITYHOLDERCODE
+                EquityHolderId = eqh.EQUITYHOLDERID.ToInt(),
+                OwnerName = eqh.OWNERNAME,
+                FirstName = eqh.FIRSTNAME,
+                MiddleName = eqh.MIDDLENAME,
+                LastName = eqh.LASTNAME,
+                EquityHolderCode = eqh.EQUITYHOLDERCODE
             };
+        }
+
+        public ISaveResult DeleteGroup(int companyId, int equityHolderGroupId)
+        {
+            SaveResult result = new SaveResult();
+
+            using (DbContextTransaction tx = this.context.Database.BeginTransaction())
+            {
+                IQueryable<EMS_EQUITYHOLDER_GROUP> qGroupToDelete = this.context.EMS_EQUITYHOLDER_GROUPS
+                    .Where(g => g.ID == equityHolderGroupId)
+                    .Where(g => g.HEADEQUITYHOLDER.COMPANYID == companyId);
+
+                this.context.EMS_EQUITYHOLDER_GROUPS.RemoveRange(qGroupToDelete);
+
+                try
+                {
+                    result.RecordsChanged += this.context.SaveChanges();
+                    tx.Commit();
+                }
+                catch (Exception ex)
+                {
+                    // TODO(DJ): log exception with serilog
+                    string errMsg = "Error deleting equityholder group with ID {id}";
+                    //_logger.LogError(ex, errMsg, equityHolderGroupId);
+                    result.Errors.Add(string.Format(errMsg, equityHolderGroupId));
+                }
+            }
+
+            return result;
         }
     }
 }

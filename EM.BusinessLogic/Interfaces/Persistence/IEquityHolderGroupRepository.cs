@@ -14,5 +14,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EquityHolderGroup GetEquityHolderGroup(int companyId, int equityHolderGroupId);
         ISaveResult CreateGroup(EquityHolderGroup equityHolderGroup, int userId);
         ISaveResult UpdateGroup(EquityHolderGroup equityHolderGroup, int userId);
+        ISaveResult DeleteGroup(int companyId, int equityHolderGroupId);
     }
 }
