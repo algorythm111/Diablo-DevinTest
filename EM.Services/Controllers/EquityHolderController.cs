@@ -21,6 +21,7 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
+using Microsoft.AspNetCore.Routing;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -45,6 +46,9 @@ namespace EM.Services.Controllers
         private readonly IEquityHolderValidationRepository _eqhValidationRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IEquityHolderGroupRepository _equityHolderGroupRepository;
+        private readonly IFeatureRepository _featureRepository;
+
 
         /// <summary>
         /// Default ctor with DI 
@@ -55,8 +59,11 @@ namespace EM.Services.Controllers
         /// <param name="eqhValidationRepository"></param>
         /// <param name="partnerIntegrationRepository"></param>
         /// <param name="userRepository">Workflow repository</param>
+        /// <param name="equityHolderGroupRepository"></param>
+        /// <param name="featureRepository"></param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
-            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository)
+            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
+            IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -64,6 +71,8 @@ namespace EM.Services.Controllers
             _eqhValidationRepository = eqhValidationRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _userRepository = userRepository;
+            _equityHolderGroupRepository = equityHolderGroupRepository;
+            _featureRepository = featureRepository;
         }
 
 
@@ -2206,6 +2215,45 @@ namespace EM.Services.Controllers
             }
             var result = participantAdvisor.SaveAdvisor(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
             return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Get a list of all the equity holder groups in a company.
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("groups")]
+        [ResponseType(typeof(MetaData<List<EquityHolderGroupDTO>>))]
+        public HttpResponseMessage GetEquityHolderGroups()
+        {
+            //if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            //{
+            //    return Request.CreateResponse(403);
+            //}
+
+            List<EquityHolderGroup> groups = _equityHolderGroupRepository.GetEquityHolderGroups(this.SessionVars.CompanyID);
+            List<EquityHolderGroupDTO> dtos = Mapper.Map<List<EquityHolderGroupDTO>>(groups);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="equityHolderGroupId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("groups/{equityHolderGroupId:int}")]
+        [ResponseType(typeof(EquityHolderGroupDTO))]
+        public HttpResponseMessage GetEquityHolderGroup(int equityHolderGroupId)
+        {
+            //if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            //{
+            //    return Request.CreateResponse(403);
+            //}
+
+            EquityHolderGroup group = _equityHolderGroupRepository.GetEquityHolderGroup(this.SessionVars.CompanyID, equityHolderGroupId);
+            EquityHolderGroupDTO groupDto = Mapper.Map<EquityHolderGroupDTO>(group);
+            return Request.CreateResponse(groupDto);
         }
     }
 }

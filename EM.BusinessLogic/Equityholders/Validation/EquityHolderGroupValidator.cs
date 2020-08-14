@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
     {
         public EquityHolderGroupValidator()
         {
-            // No rules yet!
+            this.RuleFor(g => g.GroupMembers).NotEmpty().WithMessage("Group must contain at least one member");
         }
     }
 }
