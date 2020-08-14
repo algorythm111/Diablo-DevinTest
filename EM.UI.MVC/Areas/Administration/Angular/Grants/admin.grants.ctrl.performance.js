@@ -27,7 +27,6 @@
         vm.cycleGridOptionsWithoutDEU = {};
         vm.metricGridOptionsWithDEU = {};
         vm.metricGridOptionsWithoutDEU = {};
-        vm.devidentEquivalentCashAccruedGrid = {};
 
         // for cycle
         vm.cycleGridOptionsWithDEU.columnDefs = [
@@ -196,87 +195,6 @@
             }
         ];
 
-
-        vm.devidentEquivalentCashAccruedGrid.columnDefs = [
-            {
-                field: "id",
-                displayName: "Dividend Equivalent ID​",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "number",
-                cellClass: 'grid-align-center',
-                minWidth: 100
-            },
-            {
-                field: "recordDate",
-                displayName: "Record Date",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "date",
-                cellFilter: "date: MM/dd/yyyy",
-                minWidth: 100
-            },
-            {
-                field: "paymentDate",
-                displayName: "Payment Date",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "date",
-                cellFilter: "date: MM/dd/yyyy",
-                minWidth: 100
-            },
-            {
-                field: "vestDate",
-                displayName: "Vest Date​",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "date",
-                cellFilter: "date: MM/dd/yyyy",
-                minWidth: 100
-            },
-            {
-                field: "targetCash",
-                displayName: "Target Cash​",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "number",
-                minWidth: 100
-            },
-            {
-                field: "actualPerfomanceFactor",
-                displayName: "Actual Perf Factor  ​",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "number",
-                minWidth: 100
-            },
-            {
-                field: "cancelledCash",
-                displayName: "Cancelled Cash",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "number",
-                minWidth: 100
-            },
-            {
-                field: "incrementalCash",
-                displayName: "Incremental Cash",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "number",
-                minWidth: 100
-            },
-            {
-                field: "earnedCash",
-                displayName: "Earned Cash",
-                enableColumnMenu: false,
-                enableCellEdit: false,
-                type: "number",
-                minWidth: 100
-            }
-        ];
-
-
         vm.expandBody = function () {
             if (vm.performanceSection.open) {
                 vm.toggleAllText = "Collapse All";
@@ -337,12 +255,7 @@
                 }
             }
 
-            vm.devidentEquivalentCashAccruedGrid.data = vm.grantService.grant.dividentEquivalentsCashAccrued
-                ? vm.grantService.grant.dividentEquivalentsCashAccrued
-                : [];
-
         }
-
 
         // calling this function for the case we switch to Performance tab
         adjustDataForProfile();
