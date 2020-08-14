@@ -1863,13 +1863,17 @@ namespace EM.Entities.Repositories
 
                 OrderActionType orderType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
 
+                var exchange = this.GetExchangeOpenCloseRange();
+                DateTime mktOrderExpirationDate = exchange == null || exchange.UntilOpenSec < 1 ?
+                    saleDate : saleDate.Add(TimeSpan.FromSeconds(exchange.UntilOpenSec));
+
                 (orderId, errors) = _orderRepository.CreateOrder(
                     webserviceHost,
                     securityId,
                     totalSharesToSell,
                     dto.limitPrice,
                     orderType,
-                    saleDate,
+                    mktOrderExpirationDate,
                     suid,
                     brokerId,
                     fixBrokerId,
@@ -2509,6 +2513,17 @@ namespace EM.Entities.Repositories
                 }
                 return basisAmount * tierRate;
             }
+        }
+
+        public virtual ExchangeOpenCloseRange GetExchangeOpenCloseRange(string exchangeId = "NYSE")
+        {
+            const string exchangeSql = @"
+                SELECT
+                  pkg_ems_stock_exchange.SECONDS_UNTIL_NEXT_OPEN_DATE(:exchangeId) as UntilOpenSec,
+                  pkg_ems_stock_exchange.SECONDS_UNTIL_EXCHANGE_CLOSES(:exchangeId) as UntilCloseSec
+                FROM dual ";
+
+            return this.context.Database.SqlQuery<ExchangeOpenCloseRange>(exchangeSql, exchangeId).FirstOrDefault();
         }
         #endregion
 
@@ -4961,5 +4976,11 @@ namespace EM.Entities.Repositories
         public string GrantPaymentMethod { get; set; }
         public string TaxPaymentMethod { get; set; }
         public decimal? GrantPrice { get; set; }
+    }
+
+    public class ExchangeOpenCloseRange
+    {
+        public int UntilOpenSec { get; set; }
+        public int UntilCloseSec { get; set; }
     }
 }

@@ -259,6 +259,83 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
+        [InlineData(300, 0, 0)]               // market closes in 5 minutes, use today's date as mkt expiration
+        [InlineData(0, 259200, 3)]            // market opens in 3 days, use today + 3 days as mkt expiration
+        public void SubmitLotSale_MarketHours(int untilClose, int untilOpen, int dayDifference)
+        {
+            // Arrange
+            const string accountNumber = "this_is_a_test";
+            const decimal advisorId = 86420;
+            const int companyId = 12345;
+            const int brokerId = 67890;
+            const int equityHolderId = 1234;
+            const decimal orderId = 98765;
+            const int userId = 12345;
+            const string webserviceHost = "tcp://gopher.company.org:70";
+
+            ILotSaleSubmittedResult result = null;
+
+            var orderActionType = new LongSharesEnumTranslator().TranslateSaleOrderTypeToOrderAction(SaleOrderType.MKT);
+            var rawLots = GetRawLotsForLongSharesSaleTransactionTesting(new[] { LotStatus.Active });
+            var targetLot = rawLots.First(l => l.lotid == 1);
+            var suid = Guid.NewGuid().ToString();
+            var saleRequest = new LotSaleRequestDto
+            {
+                limitPrice = null,
+                lotShareSales = new[] {
+                    new LotSaleRequest { lotId = 1, numOfShares = 10 }
+                },
+                orderType = SaleOrderType.MKT
+            };
+
+            var brokerRepository = Substitute.For<IBrokerRepository>();
+            var oracleDbContext = Substitute.For<IOracleContext>();
+            var orderRepository = Substitute.For<IOrderRepository>();
+            var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
+                null, brokerRepository);
+
+            brokerRepository.GetBrokerId(companyId).Returns(brokerId);
+            brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
+                .Returns(new EquityHolderAccountAndAdvisorId
+                {
+                    AccountNumber = accountNumber,
+                    AdvisorId = advisorId
+                });
+
+            longSharesRepository.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
+            longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
+                Arg.Any<LotStatus[]>(), true)
+                .Returns(rawLots);
+            longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), 10)
+               .Returns(true);
+
+            oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
+                Enumerable.Empty<EMS_COMPANY_BROKER>().ToList());
+
+            longSharesRepository.GetExchangeOpenCloseRange()
+                .Returns(new ExchangeOpenCloseRange() { UntilCloseSec = untilClose, UntilOpenSec = untilOpen });
+
+            DateTime calculatedExpDate = new DateTime(2000, 1, 1);
+            orderRepository.CreateOrder(webserviceHost, Arg.Any<decimal>(), 10m, null, orderActionType,
+                Arg.Do<DateTime>(d => calculatedExpDate = d),
+                suid, brokerId, Arg.Any<decimal>(), advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
+                Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
+                .Returns((orderId, Enumerable.Empty<string>()));
+
+            // Act
+            result = longSharesRepository.SubmitLotSale(saleRequest, suid, companyId, equityHolderId,
+                userId, webserviceHost, false);
+
+            // Assert
+            Assert.NotNull(result);
+            orderRepository.Received(1).CreateOrder(webserviceHost, Arg.Any<decimal>(), 10m, null, orderActionType,
+                Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(), advisorId, Arg.Any<string>(), accountNumber,
+                Convert.ToDecimal(companyId), Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>());
+            Assert.Equal(dayDifference, Math.Truncate((calculatedExpDate - DateTime.Today).TotalDays));
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 0, 0, 0, 0, 10)]
         [InlineData(10, 10, 0, 0, 0, 20)]
         [InlineData(10, 10, 0, 0, 10, 10)]
