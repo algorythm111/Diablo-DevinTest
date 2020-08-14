@@ -1,11 +1,23 @@
-﻿using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Equityholders.Validation;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
+using FluentValidation.Results;
 using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Equityholders
 {
     public class EquityHolderGroup : BaseEntity
     {
+        private Lazy<EquityHolderGroupValidator> _validator =
+            new Lazy<EquityHolderGroupValidator>(() => new EquityHolderGroupValidator());
+
+        private Lazy<ResultErrorFactory> _errFactory =
+            new Lazy<ResultErrorFactory>(() => new ResultErrorFactory());
+
         public int HeadEquityHolderId { get; set; }
         public DateTime CreationDateTime { get; set; }
         public int? CreatedByUserId { get; set; }
@@ -14,5 +26,34 @@ namespace EM.BusinessLogic.Equityholders
         public EquityHolder HeadEquityHolder { get; set; }
         public User CreatedBy { get; set; }
         public User LastModifiedBy { get; set; }
+        public List<EquityHolderGroupMember> GroupMembers { get; set; }
+
+        public ISaveResult Save(IEquityHolderGroupRepository equityHolderGroupRepository, int userId)
+        {
+            if (this.IsValid)
+            {
+                if (this.Id == 0)
+                {
+                    return equityHolderGroupRepository.CreateGroup(this, userId);
+                }
+
+                return equityHolderGroupRepository.UpdateGroup(this, userId);
+            }
+
+            ValidationResult validationResult = this.Validate();
+            if (validationResult.IsValid)
+            {
+                return this.Save(equityHolderGroupRepository, userId);
+            }
+
+            return _errFactory.Value.GetErrorResult(validationResult);
+        }
+
+        public ValidationResult Validate()
+        {
+            ValidationResult result = _validator.Value.Validate(this);
+            this.IsValid = result.IsValid;
+            return result;
+        }
     }
 }

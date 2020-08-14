@@ -7,6 +7,5 @@ namespace EM.BusinessLogic.Equityholders
         public int EquityHolderGroupId { get; set; }
         public int EquityHolderId { get; set; }
         public EquityHolder EquityHolder { get; set; }
-        public EquityHolderGroup EquityHolderGroup { get; set; }
     }
 }

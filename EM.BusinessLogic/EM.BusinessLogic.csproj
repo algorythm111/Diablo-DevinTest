@@ -419,6 +419,7 @@
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="Equityholders\EquityHolderGroup.cs" />
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
+    <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />

@@ -301,8 +301,6 @@
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
-    <Compile Include="DataAccess\EquityHolderGroupQueryFactory.cs" />
-    <Compile Include="DataAccess\Interfaces\IEquityHolderGroupQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
