@@ -21,8 +21,6 @@ namespace EM.BusinessLogic.Dividends
         public decimal SharesFixed { get; set; }
         public bool IsShareEditable { get; set; }
         public DateTime AsOfDate { get; set; }
-        public decimal IncrementalCash { get; set; }
-        public decimal CancelledCash { get; set; }
 
         public bool IsValid { get; set; }
 
