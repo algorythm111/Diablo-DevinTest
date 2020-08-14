@@ -204,15 +204,8 @@
 
         if ($state.is("Transactions.SecurityTransactions")) {
             vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) {
-                var listPromise = $q.defer();
                 var promise = vm.transactionSvc.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
-                promise.then(function (results) {
-                    results.data.forEach(function (result) {
-                        if (result.deleteFlag) { result.isCheckboxRemoved = true; }
-                    });
-                    listPromise.resolve(results);
-                });
-                return listPromise.promise;
+                return promise;
             };
         } else {
             vm.dataPager = function() {
