@@ -144,6 +144,13 @@
                     .set(documentIds);
                 return contentPromise.$promise;
             };
+
+            voidEnvelopes(packageId: number, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
+                let userMessage: string = null;
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/:packageId/envelopes/void", { packageId: packageId })
+                    .set({ envelopeIds: envelopeIds, userMessage: userMessage })
+                    .$promise;
+            }
         }
     })();
 }

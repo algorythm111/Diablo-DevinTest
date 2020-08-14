@@ -132,8 +132,13 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedEquityHolders.bind(this),
-                            disabled: false,
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows).finally(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
                     selectedrows: [],
@@ -337,8 +342,13 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedGrants.bind(this),
-                            disabled: false,
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows).finally(() => this.vm.callingLinkedGrantDataPagerCallback()),
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
                     selectedrows: [],
@@ -554,6 +564,11 @@
                             action: this.releaseSelectedPlans.bind(this),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows).finally(() => this.vm.callingLinkedPlansDataPagerCallback()),
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
                     selectedrows: [],
@@ -697,6 +712,11 @@
                             action: this.releaseSelectedGrantPackageCodes.bind(this),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows).finally(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
                     selectedrows: [],
@@ -877,6 +897,11 @@
                             action: this.releaseSelectedDistributionGroups.bind(this),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows).finally(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
+                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
                     selectedrows: [],
@@ -1035,6 +1060,33 @@
                         }
                     })
                     .finally(() => { this.vm.loading = false });
+            }
+
+            private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
+                let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== null && e.envelopeId !== undefined).map(e => e.envelopeId);
+                this.vm.loading = true;
+                return this.documentEnvelopeService.voidEnvelopes(this.existingPackage.id, envelopeIds)
+                    .then(r => {
+                        this.alertService.clearAlerts();
+                        if (r.data.successful) {
+                            this.alertService.addNewAlert({
+                                message: r.data.createdIds.length + " envelopes voided",
+                                type: "success"
+                            });
+                        } else {
+                            this.alertService.addNewAlert({
+                                message: r.data.errors[0],
+                                type: "danger"
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        this.alertService.clearAlerts();
+                        this.alertService.addNewAlert({ message: "Error voiding envelopes", type: "danger" })
+                    })
+                    .finally(() => {
+                        this.vm.loading = false;
+                    });
             }
         }
     })();

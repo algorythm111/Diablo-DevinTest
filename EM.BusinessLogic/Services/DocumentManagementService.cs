@@ -1786,7 +1786,8 @@ namespace EM.BusinessLogic.Services
                 Errors = new List<string>(),
                 Messages = new List<string>(),
                 RecordsChanged = 0,
-                Warnings = new List<string>()
+                Warnings = new List<string>(),
+                Successful = true
             };
 
             userMessage = string.IsNullOrWhiteSpace(userMessage) ? null : userMessage;
@@ -1797,7 +1798,17 @@ namespace EM.BusinessLogic.Services
                 {
                     ISaveResult eventResult = this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
                     {
-
+                        CompanyId = companyId,
+                        EnvelopeId = envelopeId,
+                        EnvelopeRecipientId = null,
+                        EventType = EnvelopeEventType.Voided,
+                        IsValid = false,
+                        Message = null,
+                        MessageType = null,
+                        NotificationQueueId = null,
+                        PerformedBy = null, // will be updated by CreateEnvelopeEvent method
+                        TimeStamp = DateTimeOffset.Now,
+                        UserMessage = userMessage
                     }, companyId, userId);
 
                     if (!eventResult.Successful)
@@ -1808,7 +1819,7 @@ namespace EM.BusinessLogic.Services
                     PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
                           (p, pe, events, recipients, _s, _i) => pe);
 
-                    if (envelope == null)
+                    if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
                     {
                         return null;
                     }
@@ -1826,11 +1837,12 @@ namespace EM.BusinessLogic.Services
                     return new List<decimal>() { envelope.Id };
                 });
 
-                if (voidResult.Successful)
-                {
-                    saveResult.RecordsChanged += voidResult.RecordsChanged;
-                    saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
-                }
+                saveResult.RecordsChanged += voidResult.RecordsChanged;
+                saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
+                saveResult.Errors.AddRange(voidResult.Errors);
+                saveResult.Messages.AddRange(voidResult.Messages);
+                saveResult.Warnings.AddRange(voidResult.Warnings);
+                saveResult.Successful &= voidResult.Successful;
             }
 
             return saveResult;
@@ -3586,7 +3598,7 @@ namespace EM.BusinessLogic.Services
 
         private class DocumentManagementSaveResult : ISaveResult
         {
-            public bool Successful { get; }
+            public bool Successful { get; set; }
             public IList<string> Errors { get; set; }
             public IList<string> Messages { get; set; }
             public IList<string> Warnings { get; set; }

@@ -2073,7 +2073,6 @@ namespace EM.Entities.Repositories
                     // This signals that the work function was not successful and to not save changes
                     if (ids == null)
                     {
-                        result.Errors.Add("Action failed.");
                         trans.Rollback();
                     }
                     else

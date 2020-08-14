@@ -667,16 +667,21 @@ namespace EM.Services.Controllers
         /// Void list of envelopes for a package.
         /// </summary>
         /// <param name="packageId"></param>
-        /// <param name="envelopeIds"></param>
-        /// <param name="userMessage"></param>
+        /// <param name="voidDto"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages/{packageId:int}/envelopes/void")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public HttpResponseMessage VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage)
+        public HttpResponseMessage VoidEnvelopes(int packageId, [FromBody] VoidDto voidDto)
         {
-            ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, envelopeIds, userMessage, SessionVars.CompanyID, SessionVars.UserID);
+            ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponseMessage(saveResult);
+        }
+
+        public class VoidDto
+        {
+            public List<int> EnvelopeIds { get; set; }
+            public string UserMessage { get; set; }
         }
     }
 }
