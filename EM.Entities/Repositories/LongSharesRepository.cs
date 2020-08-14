@@ -4072,12 +4072,12 @@ namespace EM.Entities.Repositories
 
         private void ProcessFinishedLotSaleOrders(ILongSharesLotUpdateManager lotUpdateManager)
         {
+            var cancelledOrderStatuses = new HashSet<OrderStatus>() { OrderStatus.ErroredOut, OrderStatus.Cancelled, OrderStatus.Busted };
             var orderStatus = new[] {
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Busted, useOracleCode: true),
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Cancelled, useOracleCode: true),
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.ErroredOut, useOracleCode: true),
-                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true),
-                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.ErroredOut, useOracleCode: true)};
+                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true)};
             var orderTransactionTypeCodeLongShareSale = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
             var transactionStatusCancelled = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
             var transactionStatusCancelPending = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.CancelPending);
@@ -4123,8 +4123,7 @@ namespace EM.Entities.Repositories
                             lotUpdateManager.Add(lot.CompanyId, lot.LotId);
                         }
                     }
-
-                    if ((currentOrderStatus == OrderStatus.Cancelled || currentOrderStatus == OrderStatus.ErroredOut) && lotSaleInfo.SaleRecords != null)
+                    if (cancelledOrderStatuses.Contains(currentOrderStatus) && lotSaleInfo.SaleRecords != null)
                     {
                         var pendingSales = lotSaleInfo.SaleRecords
                             .Where(x =>
