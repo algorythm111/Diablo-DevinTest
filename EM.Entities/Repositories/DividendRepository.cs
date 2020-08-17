@@ -716,10 +716,7 @@ namespace EM.Entities.Repositories
 
             deuVestingScheduleDetails.DEVestingSegments = GetDEVestingSegments(divEquivId,
                 deuVestingScheduleDetails.VestingScheduleAsOfDates[0]);
-
-            deuVestingScheduleDetails.IncrementalCash = deuVestingScheduleDetails.DEVestingSegments.Sum(_ => _.IncrementalCash);
-            deuVestingScheduleDetails.CancelledCashPlusInterest += deuVestingScheduleDetails.DEVestingSegments.Sum(_ => _.CancelledCash);
-
+            
             deuVestingScheduleDetails.IsScheduleEditable =
                 deuVestingScheduleDetails.DEVestingSegments.Any(x => x.IsShareEditable);
 
@@ -738,8 +735,7 @@ namespace EM.Entities.Repositories
                              vss.CASHDEU,
                              vss.CASHDEUINTEREST,
                              vss.VESTDATE,
-                             de.RSAWARDID,
-                             vss.PERFORMANCEFACTOR
+                             de.RSAWARDID
                          };
 
             var entities = (from schedule in segmentGrp
@@ -755,19 +751,13 @@ namespace EM.Entities.Repositories
                             schedule.CASHDEUINTEREST,
                             schedule.VESTDATE,
                             schedule.RSAWARDID,
-                            se.EVENTDATE,
-                            schedule.PERFORMANCEFACTOR
+                            se.EVENTDATE
                         }).OrderBy(schedule => schedule.VESTDATE).ToList();
 
             var devestingSegments = new List<DEVestingSegment>();
 
             foreach (var entity in entities)
             {
-
-                var cashAmount = entity.PERFORMANCEFACTOR == 100
-                                        ? entity.CASHDEU
-                                        : entity.CASHDEU * Math.Abs(entity.PERFORMANCEFACTOR - 100) * .01m;
-
                 var devestingSegment = new DEVestingSegment
                 {
                     Seg = entity.SEGMENTID,
@@ -776,9 +766,7 @@ namespace EM.Entities.Repositories
                     CashDeuInterest = entity.CASHDEUINTEREST,
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
-                    IsShareEditable = entity.EVENTDATE == null,
-                    CancelledCash = entity.PERFORMANCEFACTOR < 100 ? cashAmount : 0,
-                    IncrementalCash = entity.PERFORMANCEFACTOR > 100 ? cashAmount : 0,
+                    IsShareEditable = entity.EVENTDATE == null
                 };
                 devestingSegments.Add(devestingSegment);
             }

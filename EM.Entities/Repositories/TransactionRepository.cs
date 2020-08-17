@@ -2990,19 +2990,16 @@ namespace EM.Entities.Repositories
                     Security = new
                     {
                         SecurityId = x.SECURITYID,
-                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME, 
                         SecuritySeries = x.BS__EMS_SECURITIES.SERIES,
                         Ticker = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
                         CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
-                    },
-                    restrictedStockTypeCodeList = (from rs in context.EMS_RS_AWARDS
-                                                   where rs.RSAWARDID == x.RSAWARDID
-                                                   select rs.RESTRICTEDSTOCKTYPECODE).ToList()
+                    }
                 }).Sort(sortColumn, sortDescending);
 
             var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
-        
+
             var translator = new SecurityEnumTranslator();
             var issuances = new List<SecurityTransaction>();
             foreach (var entity in materializedEntities)
@@ -3043,7 +3040,6 @@ namespace EM.Entities.Repositories
                 issue.SharesFromTreasury = entity.TREASURYSHARES ?? 0;
                 issue.SharesIssued = entity.SharesIssued ?? 0;
                 issue.TreasuryStockCostBasis = entity.COSTBASIS ?? 0;
-                issue.DeleteFlag = (entity.restrictedStockTypeCodeList.Count() > 0 && (new [] { "A", "P", "PSS" }).Contains(entity.restrictedStockTypeCodeList[0]));
                 issuances.Add(issue);
 
                 if (pageSize == 1)
