@@ -47,6 +47,7 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepository;
         private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
+        private readonly PreclearanceEnumTranslator _preclearanceEnumTranslator;
         private readonly ExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly FeatureCodeEnumTranslator _featureCodeEnumTranslator;
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
@@ -77,7 +78,7 @@ namespace EM.Entities.Repositories
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             ITransactionRepository transactionRepository, LongSharesEnumTranslator longSharesEnumTranslator,
-            AwardEnumTranslator awardEnumTranslator,
+            PreclearanceEnumTranslator preclearanceEnumTranslator, AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
             IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
@@ -97,6 +98,7 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository;
             _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
+            _preclearanceEnumTranslator = preclearanceEnumTranslator;
             _exerciseEnumTranslator = exerciseEnumTranslator;
             _featureCodeEnumTranslator = featureCodeEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
@@ -2937,6 +2939,8 @@ namespace EM.Entities.Repositories
                             x.Lot.EQUITYHOLDERID ?? 0, x.Lot.SECURITYID ?? 0, "s", DateTime.Now, null, blackoutLsTrxType, null, null).ToLower() == "y" :
                             (bool?)null,
                     availableSaleDate = x.AvailableSaleDate,
+                    sharesApproved = x.SharesApproved,
+                    approvedEndDate = x.ApprovedEndDate,    
 
                     // calculated in memory
                     availableshares = 0,
@@ -3265,6 +3269,17 @@ namespace EM.Entities.Repositories
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID
                 });
 
+            var preclearanceRequestApprevedStatusStr = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(BusinessLogic.Preclearance.Enums.PreclearanceRequestStatus.Approved);
+            var preclearanceRequestQry = context.PRECLEARANCE_REQUESTS.AsNoTracking()
+                .Where(r => DbFunctions.TruncateTime(r.APPROVEDENDDATE) >= DbFunctions.TruncateTime(DateTime.Now)
+                            && r.STATUS == preclearanceRequestApprevedStatusStr
+                            && r.EQUITYHOLDERID == equityHolderId)
+                .Select(r => new {
+                    r.LOTID,
+                    r.APPROVEDENDDATE,
+                    r.SHARESAPPROVED
+                });
+
             var statusValues = (statusEqualsFilter ?? Enumerable.Empty<LotStatus>())
                 .Distinct()
                 .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
@@ -3306,6 +3321,25 @@ namespace EM.Entities.Repositories
                                  }
                 )
                 .LeftJoin(
+                    preclearanceRequestQry,
+                    x => x.lot.LOTID,
+                    r => r.LOTID,
+                    (x, r) => new
+                    {
+                        x.lot,
+                        x.EQUITYHOLDERCODE,
+                        x.SECURITYNAME,
+                        x.exercise,
+                        x.grant,
+                        x.op,
+                        x.pp,
+                        x.availableSaleDate,
+                        x.offeringPeriodId,
+                        sharesApproved = r.SHARESAPPROVED,
+                        approvedEndDate = r.APPROVEDENDDATE
+                    }
+                )
+                .LeftJoin(
                     rsEventsAndAwards,
                     x => x.lot.RSTAXABLEEVENTID,
                     r => r.RSTAXABLEEVENTID,
@@ -3334,6 +3368,8 @@ namespace EM.Entities.Repositories
                                   AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
                                   AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
                                   ShareElectionMethod = x.grant == null ? null : x.exercise.SHAREELECTION ?? null,
+                                  SharesApproved = x.sharesApproved,
+                                  ApprovedEndDate = x.approvedEndDate,
                                   Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
                                       .Select(t => transactionProjector.Invoke(t))
                               }
@@ -4927,6 +4963,8 @@ namespace EM.Entities.Repositories
             public decimal? AwardId { get; set; }
             public string ShareElectionMethod { get; set; }
             public DateTime? AvailableSaleDate { get; set; }
+            public DateTime? ApprovedEndDate { get; set; }
+            public decimal? SharesApproved { get; set; }
             public IEnumerable<LotTransaction> Transactions { get; set; }
         }
 
