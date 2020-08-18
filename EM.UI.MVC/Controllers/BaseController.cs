@@ -8,13 +8,18 @@ using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Security;
 using EM.Utilities.Extensions;
-using log4net;
+using Serilog;
 
 namespace EM.UI.MVC.Controllers
 {
     public abstract class BaseController : Controller
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        protected readonly ILogger _logger;
+
+        public BaseController(ILogger logger = null)
+        {
+            _logger = logger ?? Log.Logger.ForContext<BaseController>();
+        }
 
         private UserSessionDTO _session;
         public UserSessionDTO UserSession
@@ -41,7 +46,7 @@ namespace EM.UI.MVC.Controllers
                         var sessionResponse = api.GetData<MetaData<UserSessionDTO>>("account",null, out code);
                         if (code != HttpStatusCode.OK) return new UserSessionDTO();
                         var session = sessionResponse.Data;
-                        log.Debug("Retrieving user session data");
+                        _logger.Debug("Retrieving user session data");
                         if (session != null)
                         {
                             _session = session;
@@ -51,7 +56,7 @@ namespace EM.UI.MVC.Controllers
                     }
                     catch (Exception ex)
                     {
-                        log.Warn("Unable to retrieve session",ex);
+                        _logger.Warning(ex, "Unable to retrieve session");
                     }
                     
                     // default if we can't pull a session
@@ -59,7 +64,7 @@ namespace EM.UI.MVC.Controllers
                 }
                 catch (Exception ex)
                 {
-                    log.Warn("Unable to retreive user session from MVC side.",ex);
+                    _logger.Warning(ex, "Unable to retreive user session from MVC side.");
                     throw;
                 } 
 
@@ -76,7 +81,7 @@ namespace EM.UI.MVC.Controllers
         public bool RequestNewAccessToken(string userName, string password)
         {
             Response.ClearCookies(Request);
-            var generator = new TokenGenerator(Request.RequestContext.HttpContext);
+            var generator = new TokenGenerator(Request.RequestContext.HttpContext, _logger);
             var cookies = generator.RequestNewAccessToken(userName, password);
 
             if (cookies.Count == 0) return false;
@@ -100,7 +105,7 @@ namespace EM.UI.MVC.Controllers
         public bool RequestNewAccessToken(string userName, string password, string community)
         {
             Response.ClearCookies(Request);
-            var generator = new TokenGenerator(Request.RequestContext.HttpContext);
+            var generator = new TokenGenerator(Request.RequestContext.HttpContext, _logger);
             var cookies = generator.RequestNewAccessToken(userName, password, community);
 
             if (cookies.Count == 0) return false;
@@ -121,7 +126,7 @@ namespace EM.UI.MVC.Controllers
         public bool RequestNewAccessToken(string refreshToken)
         {
             Response.ClearCookies(Request);
-            var generator = new TokenGenerator(Request.RequestContext.HttpContext);
+            var generator = new TokenGenerator(Request.RequestContext.HttpContext, _logger);
             var cookies = generator.RequestNewAccessToken(refreshToken);
 
             if (cookies.Count == 0) return false;

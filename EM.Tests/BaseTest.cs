@@ -27,10 +27,12 @@ using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
 using EM.Services;
+using EM.Services.Controllers;
 using EM.Services.Providers;
 using EM.Tests.Helpers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
 using System;
@@ -46,6 +48,7 @@ namespace EM.Tests
         private readonly IServiceScope _scope;
 
         public string DefaultUser => ConfigurationManager.AppSettings["username"];
+        public ILogger<T> GetLogger<T>() => _scope.ServiceProvider.GetService<ILogger<T>>();
         public IUserRepository UserRepository => _scope.ServiceProvider.GetService<IUserRepository>();
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
@@ -159,13 +162,16 @@ namespace EM.Tests
 
             var tokenGenerator = new TokenGenerator(Database);
             SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository,
-                FeatureService);
+                FeatureService, GetLogger<AccountController>());
         }
 
         private ServiceProvider RegisterIOC()
         {
             // register IOC
             var collection = new ServiceCollection();
+
+            // logger
+            collection.AddLogging(o => o.ClearProviders());
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();

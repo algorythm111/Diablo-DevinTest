@@ -15,7 +15,6 @@ using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Login;
 using EM.UI.MVC.Models.Session;
 using EM.Utilities.Extensions;
-using log4net;
 using Newtonsoft.Json;
 namespace EM.UI.MVC.Controllers
 {
