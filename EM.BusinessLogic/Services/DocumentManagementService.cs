@@ -77,6 +77,7 @@ namespace EM.BusinessLogic.Services
         private readonly IPersistenceHelper _persistenceHelper;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly IEnvironmentService _environmentService;
+        private readonly ICompanyRepository _companyRepository;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -104,7 +105,8 @@ namespace EM.BusinessLogic.Services
             IUserManagementRepository userManagementRepository,
             DocLib.IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper,
-            IEnvironmentService environmentService)
+            IEnvironmentService environmentService,
+            ICompanyRepository companyRepository)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -126,6 +128,7 @@ namespace EM.BusinessLogic.Services
             _envelopeSerivce = envelopeService;
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
+            _companyRepository = companyRepository;
 
             _getPackageQueryContainer = new PackageQueryContainer()
             {
@@ -1687,6 +1690,89 @@ namespace EM.BusinessLogic.Services
                 });
         }
 
+        public Task<ISaveResult> ReleaseEnvelopeForExercise(int companyId, int userId, int roleId, int exerciseId)
+        {
+            var saveResult = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = 0,
+                Warnings = new List<string>()
+            };
+
+            string exerciseAgreementType = _companyRepository.GetExerciseAgreementType(companyId);
+            //Select information for award
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, ReleaseLinkedExerciseRecipientQuery>> selector = arq => new ReleaseLinkedExerciseRecipientQuery()
+            {
+                AuthType = arq.PackageRecipient != null ? arq.PackageRecipient.AuthType : arq.PackageEnvelopeRecipient.AuthType,
+                EnvelopeStatus = arq.PackageEnvelope == null ? null : (EnvelopeStatus?)arq.PackageEnvelope.EnvelopeStatus,
+                RecipientRole = arq.PackageRecipient != null ? arq.PackageRecipient.RecipientRole : arq.PackageEnvelopeRecipient.RecipientRole,
+                RecipientType = arq.PackageRecipient != null ? arq.PackageRecipient.RecipientType : arq.PackageEnvelopeRecipient.RecipientType,
+                Email = arq.EquityHolder.Email,
+                CellPhone = arq.EquityHolder.HomeCellPhone,
+                FirstName = arq.EquityHolder.FirstName,
+                LastName = arq.EquityHolder.LastName,
+                RecipientIndex = arq.PackageRecipient != null ? arq.PackageRecipient.RecipientIndex : arq.PackageEnvelopeRecipient.RecipientIndex,
+                SignOrder = arq.PackageRecipient != null ? arq.PackageRecipient.SignOrder : arq.PackageEnvelopeRecipient.SignOrder,
+                PackageRecipientId = arq.PackageRecipient != null ? (int?)arq.PackageRecipient.PackageRecipientId : null,
+                LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType,
+                AwardId = arq.GrantQuery.Id,
+                AwardType = arq.GrantQuery.GrantType,
+                ExerciseId = arq.StockOptionExerciseQuery.Id,
+                IsValid = true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
+                PackageId = arq.PackageId,
+            };
+            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter = q => q.Where(l => l.StockOptionExerciseQuery.Id == exerciseId)
+                  .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2); // priortize non-released, then released but not voided, then voided);
+
+            List<ReleaseLinkedExerciseRecipientQuery> links = exerciseAgreementType == "Plan" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter) :
+                exerciseAgreementType == "Grant Package Code" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter) :
+                throw new NotImplementedException($"Exercise agreement type ({exerciseAgreementType}) is not implemented.");
+
+            if (!links.Any())
+            {
+                saveResult.Errors.Add("No packages reference this exercise. Cannot release envelope");
+                return Task.FromResult(saveResult as ISaveResult);
+            }
+            else if (links.GroupBy(l => l.PackageId).Skip(1).Any())
+            {
+                saveResult.Errors.Add("Multiple packages reference this exercise. Cannot release envelope");
+                return Task.FromResult(saveResult as ISaveResult);
+            }
+            else if (links.Skip(1).Any(l => l.EnvelopeStatus != EnvelopeStatus.Voided))
+            {
+                saveResult.Errors.Add("Exercise contains existing envelope and cannot be re-released.");
+                return Task.FromResult(saveResult as ISaveResult);
+            }
+
+            ReleaseLinkedExerciseRecipientQuery link = links.First();
+
+            return this.ReleaseEnvelope(companyId, userId, roleId, links.First().PackageId, new List<int>() { exerciseId },
+                (p, i) => links.First(),
+                l => l.EnvelopeStatus,
+                l => true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
+                al => new EnvelopeRecipient()
+                {
+                    Email = al.Email,
+                    EntityId = al.AwardId,
+                    EnvelopeId = 0,
+                    ExternalId = null,
+                    FirstName = al.FirstName,
+                    RecipientAuth = al.AuthType,
+                    Id = 0,
+                    LastName = al.LastName,
+                    PackageRecipientId = al.PackageRecipientId,
+                    RecipientIndex = al.RecipientIndex,
+                    RecipientLinkType = al.LinkType,
+                    RecipientRole = al.RecipientRole,
+                    RecipientStatus = RecipientStatus.Pending,
+                    RecipientType = al.RecipientType,
+                    SignOrder = al.SignOrder,
+                    SmsPhone = al.CellPhone
+                });
+        }
+
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
         {
             var data = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
@@ -1950,7 +2036,6 @@ namespace EM.BusinessLogic.Services
             Func<T2, EnvelopeStatus?> statusSelector,
             Func<T2, bool> validSelector,
             Func<T2, EnvelopeRecipient> envelopeRecipientSelector)
-            where T1 : LinkedRecipientEnvelopeDTO
         {
             var result = new DocumentManagementSaveResult()
             {
@@ -3678,6 +3763,12 @@ namespace EM.BusinessLogic.Services
             public int AwardId { get; set; }
             public string AwardType { get; set; }
             public RecipientLinkType LinkType { get; set; }
+        }
+
+        internal class ReleaseLinkedExerciseRecipientQuery : ReleaseLinkedAwardRecipientQuery
+        {
+            public int ExerciseId { get; set; }
+            public int PackageId { get; set; }
         }
 
         internal class ReleaseCompanyContactRecipientQuery : ReleaseLinkedRecipientQuery

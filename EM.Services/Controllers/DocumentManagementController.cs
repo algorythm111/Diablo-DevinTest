@@ -10,6 +10,7 @@ using EM.DTO.Documents.Envelopes;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.Entities.Results;
+using EM.Identity;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using System;
@@ -368,6 +369,19 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> ReleaseDistributionGroupEnvelopes(int id, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseDistributionGroupEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedDistributionGroupEnvelopes);
+            return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        /// Release envelope from excercise agreement package for the provided exercise id
+        /// </summary>
+        /// <param name="exerciseId"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/releaseEnvelopeForExercise/{exerciseId:int}")]
+        public async Task<HttpResponseMessage> ReleaseEnvelopeForExercise(int exerciseId)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseEnvelopeForExercise(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, exerciseId);
             return Request.CreateResponse(saveResult);
         }
 

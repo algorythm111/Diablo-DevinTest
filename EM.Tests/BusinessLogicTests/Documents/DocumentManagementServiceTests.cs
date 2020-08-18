@@ -9955,7 +9955,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IUserManagementRepository userManagementRepository = null,
             IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
             IPersistenceHelper persistenceHelper = null,
-            IEnvironmentService environmentService = null)
+            IEnvironmentService environmentService = null,
+            ICompanyRepository companyRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -9977,7 +9978,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 userManagementRepository,
                 docMgmtEnvelopeService,
                 persistenceHelper,
-                environmentService);
+                environmentService,
+                companyRepository);
         }
     }
 }
