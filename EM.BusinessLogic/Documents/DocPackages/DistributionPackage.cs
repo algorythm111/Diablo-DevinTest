@@ -8,13 +8,19 @@ namespace EM.BusinessLogic.Documents.DocPackages
 {
     public class DistributionPackage : PackageBase
     {
-        public DateTime EffectiveDate { get; set; }
+        public DateTime? EffectiveDate { get; set; }
         public bool PublicToParticipantPortal { get; set; }
 
         public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {
             documentManagementService.AttachPackageFiles(Documents, files);
             return documentManagementService.CreatePackage(this, userId, companyId);
+        }
+
+        public override ISaveResult Update(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
+        {
+            documentManagementService.AttachPackageFiles(Documents, files);
+            return documentManagementService.UpdatePackage(this, userId, companyId);
         }
     }
 }

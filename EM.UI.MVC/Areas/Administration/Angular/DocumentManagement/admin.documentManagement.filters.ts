@@ -33,8 +33,7 @@
                 return (values: {
                     [key: string]: IEnumDetail<admin.documentManagement.documentPackages.PackageType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }) => {
-                    return _.values(values).filter(v => v.enum !== admin.documentManagement.documentPackages.PackageType.Signature &&
-                        v.enum !== admin.documentManagement.documentPackages.PackageType.SecurityCertificate &&
+                    return _.values(values).filter(v =>
                         v.enum !== admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance);
                 };
             })

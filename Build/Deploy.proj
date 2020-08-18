@@ -4,72 +4,17 @@
   <UsingTask TaskName="TransformXml" AssemblyFile="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v14.0\Web\Microsoft.Web.Publishing.Tasks.dll"/>
   <Import Project="$(MSBuildExtensionsPath32)\MSBuildCommunityTasks\MSBuild.Community.Tasks.Targets"/>
 
-  <!-- Default settings if none are passed in -->
-  <PropertyGroup>
-    <CustomErrors Condition=" '$(CustomErrors)' == '' ">On</CustomErrors>
-    <DeploymentContext Condition=" '$(DeploymentContext)' == '' ">EASI</DeploymentContext>
-    <!-- System.DefaultWorkingDirectory and Build.DefinitionName passed by Release definition -->
-    <ArtifactRootDir>$(SYSTEM_DEFAULTWORKINGDIRECTORY)\$(BUILD_DEFINITIONNAME)</ArtifactRootDir>
-    <HelpRootDir>$(SYSTEM_DEFAULTWORKINGDIRECTORY)\Help-System\Help</HelpRootDir>
-    <TransformsDir>$(ArtifactRootDir)\Build\Transforms</TransformsDir>
-  </PropertyGroup>
-
   <PropertyGroup>
     <!-- Extract build version from build number which is of the form build-definition_version -->
     <BuildVersionStartPos>$([MSBuild]::Add(1, $(BUILD_BUILDNUMBER.IndexOf('_'))))</BuildVersionStartPos>
     <BuildVersion>$(BUILD_BUILDNUMBER.Substring($(BuildVersionStartPos)))</BuildVersion>
+    
     <!-- MyDeploymentDir passed by Release definition -->
     <DeploymentServer>$(MyDeploymentDir.Split('\')[2])</DeploymentServer>
-  </PropertyGroup>  
-  
-  <Target Name="PrepGlobalConfigs">    
-    <Message Text="%0a[EM.Deploy] Updating CustomErrorsOn attribute to $(CustomErrors) in the transform config%0a" />
-    <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
-    <FileUpdate Files="$(TransformsDir)\Global\web.config"
-                Regex="{CustomErrorsOn}"
-                ReplacementText="$(CustomErrors)" />
-
-    <Message Text="%0a[EM.Deploy] Updating requireSSL attribute to true in the transform config%0a" />
-    <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
-    <FileUpdate Files="$(TransformsDir)\Global\web.config"
-                Regex="{requireSSL}"
-                ReplacementText="true" />
+    <!-- System.DefaultWorkingDirectory and Build.DefinitionName passed by Release definition -->
+    <ArtifactRootDir>$(SYSTEM_DEFAULTWORKINGDIRECTORY)\$(BUILD_DEFINITIONNAME)</ArtifactRootDir>
+  </PropertyGroup>
     
-    <Message Text="%0a[EM.Deploy] Updating AssemblyVersion attribute to $(BuildVersion) in the transform config%0a" />
-    <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
-    <FileUpdate Files="$(TransformsDir)\Global\web.config"
-                Regex="{AssemblyVersion}"
-                ReplacementText="$(BuildVersion)" />
-
-    <Message Text="%0a[EM.Deploy] Updating DeploymentContext attribute to $(DeploymentContext) in the transform config%0a" />
-    <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
-    <FileUpdate Files="$(TransformsDir)\Global\web.config"
-                Regex="{DeploymentContext}"
-                ReplacementText="$(DeploymentContext)" />    
-  </Target>  
-
-  <Target Name="PrepEMConfigs" />  
-
-  <Target Name="TransformEMConfigs" DependsOnTargets="PrepGlobalConfigs; PrepEMConfigs">
-    <ItemGroup>      
-      <EMConfigsToTransform Include="$(ArtifactRootDir)\EM\**\web.config" />
-    </ItemGroup>   
-
-    <Message Text="%0a[EM.DEPLOY] Applying global transforms on EM web configs%0a" />
-    <TransformXml Source="%(EMConfigsToTransform.Identity)"
-                  Transform="$(TransformsDir)\Global\web.config"
-                  Destination="%(EMConfigsToTransform.Identity)"
-                  StackTrace="true"
-                  Condition=" '@(EMConfigsToTransform)' != '' " />
-    
-    <Message Text="%0a[EM.DEPLOY] Applying application specific transforms on EM web configs%0a" Condition=" Exists('$(TransformsDir)\EM\web.config') " />
-    <TransformXml Source="%(EMConfigsToTransform.Identity)"
-                  Transform="$(TransformsDir)\EM\web.config"
-                  Destination="%(EMConfigsToTransform.Identity)"
-                  StackTrace="true"
-                  Condition=" Exists('$(TransformsDir)\EM\web.config') And ('@(EMConfigsToTransform)' != '')" />
-  </Target>  
-
   <Target Name="DeployEM">    
     <MakeDir Directories="$(MyDeploymentDir)" Condition=" !Exists('$(MyDeploymentDir)') " />
     <MakeDir Directories="$(MyDeploymentDir)\EM" Condition=" !Exists('$(MyDeploymentDir)\EM') " />

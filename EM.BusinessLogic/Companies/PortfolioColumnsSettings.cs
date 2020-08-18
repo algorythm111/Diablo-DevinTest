@@ -3,6 +3,7 @@
     public class PortfolioColumnsSettings
     {
         // Stock Option columns
+        public bool SOAction { get; set; }
         public bool SOGrantNumber { get; set; }
         public bool SOGrantDate { get; set; }
         public bool SOGrantType { get; set; }
@@ -23,6 +24,7 @@
         public bool SONetShareValues { get; set; }
         public bool SOSharesWithheldForTaxes { get; set; }
         public bool SOGrantExpiration { get; set; }
+        public bool SOTotal { get; set; }
 
         //Restricted Awards Columns
         public bool RAAction { get; set; }
@@ -54,6 +56,7 @@
         public bool PAValueAtGrantPerShare { get; set; }
         public bool PAPlan { get; set; }
         public bool PAGranted { get; set; }
+        public bool PAEarnableShares { get; set; }
         public bool PAVested { get; set; }
         public bool PAReleased { get; set; }
         public bool PACancelled { get; set; }
@@ -146,6 +149,7 @@
         public bool HDAvailable { get; set; }
         public bool HDEstimatedGain { get; set; }
         public bool HDEstimatedProceed { get; set; }
+        public bool HDAvailableSaleDate { get; set; }
 
         // Profit Interest
         public bool PIGrantAgreementAction { get; set; }

@@ -228,6 +228,9 @@ namespace EM.Entities.Companies
         public string PPT_SHOWESPP { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SOACTION { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -281,6 +284,8 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
 
+        [StringLength(1)]
+        public string PPT_PC_SOTOTAL { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_RA_ACTION { get; set; }
@@ -402,6 +407,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAGRANTED { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PAEARNABLESHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PAVESTED { get; set; }
 
         [StringLength(1)]
@@ -518,6 +526,10 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }
+
+
+        [StringLength(1)]
+        public string PPT_PC_HDAVAILABLESALEDATE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_HDSOURCE { get; set; }
@@ -859,6 +871,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_EC_HDACQUIREDDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDAVAILABLESALEDATE { get; set; }
 
         [StringLength(1)]
         public string PPT_EC_HDSOURCE { get; set; }

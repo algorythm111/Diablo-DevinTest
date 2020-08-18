@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
-using EM.BusinessLogic.LongShares;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Awards;
-using EM.DTO.LongShares;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.LongShares;
+using EM.DTO.LongShares;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void QueueLotsForProcessing();
         List<LongSharesLot> GetLongShares(int companyId, int roleId);
         LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
-        GetLongSharesForEquityHolderResult GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId);
+        GetLongSharesForEquityHolderResult GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId, string[] statusFilter = null);
         LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId);
         bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds);
@@ -27,8 +27,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent);
         ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto lotSalesRequest, int companyId, int equityHolderId);
         ISaveResult DeleteLot(int companyId, int lotId);
-        ILotSaleSubmittedResult SubmitLotSale(
-            LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
+
+        /// <param name="isHistoricRecord">A <see cref="bool"/> value indicating whether or not the sale request
+        /// was for historical purposes; i.e. manually enterred by the New Advisor role.</param>
+        /// <returns></returns>
+        /// <remarks>If <paramref name="isHistoricRecord"/> is <c>true</c> then an order will not be created and
+        /// the transaction will not go through FIX.</remarks>
+        ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto lotSalesRequest, string suid, int companyId,
+            int equityHolderId, int userId, string webserviceHost, bool isHistoricRecord);
+
         CoverResponse GetCoverResponse(int userId, string depositIds);
         bool HasCashBalance(int companyId, int equityHolderId, params decimal[] exerciseId);
         ISaveResult CancelLongShareSaleOrderByParticipant(
@@ -44,7 +51,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum roleId, int equityHolderId);
         void CreateLongSharesEventError(int lotId, int eventId, int errorCode);
         List<decimal> CreateBeginProcessingEvents(decimal[] lotIds);
-        UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderId);
+        UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderOrTransactionId, bool isHistoric);
         UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId);
         UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId);
     }

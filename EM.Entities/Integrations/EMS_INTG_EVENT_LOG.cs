@@ -26,7 +26,7 @@ namespace EM.Entities.Integrations
         [StringLength(50)]
         public string STATUS { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string MESSAGE { get; set; }
 
         public string DETAILS { get; set; }

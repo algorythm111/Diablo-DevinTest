@@ -24,12 +24,12 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
             {
                 case PackageType.Distribution:
                     return Mapper.Map<DistributionPackage>(source);
-                case PackageType.ExerciseAcceptance:
-                    return Mapper.Map<ExerciseAcceptancePackage>(source);
+                case PackageType.ExerciseAgreement:
+                    return Mapper.Map<ExerciseAgreementPackage>(source);
                 case PackageType.GrantAcceptance:
                     return Mapper.Map<GrantAcceptancePackage>(source);
-                case PackageType.SecurityCertificate:
-                    return Mapper.Map<SecurityCertificatePackage>(source);
+                case PackageType.CertificateRepresentation:
+                    return Mapper.Map<CertificateRepresentationPackage>(source);
                 case PackageType.SeedCapitalAcceptance:
                     return Mapper.Map<SeedCapitalAcceptancePackage>(source);
                 case PackageType.Signature:

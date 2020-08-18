@@ -40,6 +40,7 @@ namespace EM.BusinessLogic.Equityholders
         public string TaxID { get; set; }
         public string EmailAddress { get; set; }
         public string ReferenceField { get; set; }
+        public bool PreClearanceRequired { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
         public string TransferAgentAccountNumber { get; set; }

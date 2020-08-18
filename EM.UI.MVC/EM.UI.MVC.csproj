@@ -101,11 +101,11 @@
     <Reference Include="OctoPack.Tasks">
       <HintPath>$(SolutionDir)\packages\OctoPack.3.0.71\tools\OctoPack.Tasks.dll</HintPath>
     </Reference>
-    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.12.2.1100\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.19.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.19.6.0\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
     </Reference>
-    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.12.2.1100\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
+    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.19.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.19.6.0\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
@@ -174,6 +174,11 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityLinks.html" />
+    <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentError.cshtml" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
@@ -238,6 +243,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetailSummary.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetailTemplate.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.envelopeDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addGrantLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addEquityHolderDocumentLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addGrantPackageCodeLinks.html" />
@@ -248,7 +254,20 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.envelopeDetail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.svc.documentEnvelopesGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentEnvelopes\admin.documentManagement.documentEnvelopes.svc.documentEnvelopesService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.piuRepurchaseEventDetails.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newLongSharesTransaction.html" />
+    <Content Include="Areas\Administration\Content\longshares.css" />
     <Content Include="Areas\Reports\JQWidgets\BAMLCSS.css" />
+    <Content Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.ctrl.warningForDeleteContact.js" />
+    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.modal.warningForDeleteContact.html" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />
@@ -370,7 +389,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.profile.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.securityTransactions.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.taxableEvents.ts" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.transactions.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.transactions.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.viewGrantPackage.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.dir.listpage.js" />
@@ -391,7 +410,6 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.viewGrantPackage.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.module.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.route.js" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPIUEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.ts" />
@@ -525,7 +543,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newSecurityTransactionBase.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newtransaction.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.details.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.header.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.list.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.module.js" />
@@ -554,8 +572,8 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.securitytransactions.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.transactionsbase.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.transferShares.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsGateway.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsService.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.transactionsService.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.transfershares.js" />
     <Content Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.ctrl.bankingCycleMain.js" />
     <Content Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.tmpl.bankingCycleMain.html" />
@@ -1001,6 +1019,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
@@ -1403,6 +1422,12 @@
     <Content Include="Scripts\Angular\modules\util\util.roleEnum.js" />
     <Content Include="Scripts\Angular\modules\util\util.routeManager.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.removeHTMLTags.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
     <Content Include="Scripts\contivio.js" />
     <Content Include="Scripts\csh.js" />
@@ -3140,6 +3165,7 @@
     <Compile Include="Areas\StyleGuide\StyleGuideAreaRegistration.cs" />
     <Compile Include="Attributes\FriendlyHandleErrorAttribute.cs" />
     <Compile Include="Attributes\MultipleButtonAttribute.cs" />
+    <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
     <Compile Include="Helpers\BrandingHelper.cs" />

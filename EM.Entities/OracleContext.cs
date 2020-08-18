@@ -72,6 +72,8 @@ using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
+using EM.Entities.Preclearance;
+using EM.Entities.Preclearance.Configurations;
 
 namespace EM.Entities
 {
@@ -711,6 +713,10 @@ namespace EM.Entities
         public DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
         public DbSet<DOCUMENT_PACKAGE_RELEASE> DOCUMENT_PACKAGE_RELEASES { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
+        public DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
+
+        // Preclearance
+        public DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -723,6 +729,7 @@ namespace EM.Entities
 
             // Wrapper functions
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
+            modelBuilder.Conventions.Add(new F_CONCAT_Convention());
 
             // load function conventions
             modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());
@@ -1286,6 +1293,7 @@ namespace EM.Entities
             //long shares
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_LOT_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_TRANSACTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_EVENT_LOG_Configuration());
 
             //schema properties
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME_Configuration());
@@ -1320,7 +1328,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RELEASE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PKG_RCPT_LINK_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
-            modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageExerciseAgreement_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageGrantAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientDynamic_Configuration());
@@ -1340,6 +1348,9 @@ namespace EM.Entities
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
+
+            // Preclearance
+            modelBuilder.Configurations.Add(new PRECLEARANCE_REQUEST_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)

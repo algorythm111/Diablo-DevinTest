@@ -62,6 +62,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PAGRANTED { get; set; }
         public string PPT_PC_PAGRANTNUM { get; set; }
         public string PPT_PC_PAACTION { get; set; }
+        public string PPT_PC_PAEARNABLESHARES { get; set; }
         public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
         public string PPT_PC_PACURRENTMARKETPRICE { get; set; }
         public string PPT_PC_PATOTAL { get; set; }
@@ -102,6 +103,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_RA_TOTAL { get; set; }
 
 
+        public string PPT_PC_SOACTION { get; set; }
         public string PPT_PC_SOCANCELLED { get; set; }
         public string PPT_PC_SOCURRMKTSHARE { get; set; }
         public string PPT_PC_SOEXERCISABLE { get; set; }
@@ -122,6 +124,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_SONETSHAREVALUES { get; set; }
         public string PPT_PC_SOSHARESWTHELDFTAXES { get; set; }
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
+        public string PPT_PC_SOTOTAL { get; set; }
         public string PPT_PRT_ESPP { get; set; }
         public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
         public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }

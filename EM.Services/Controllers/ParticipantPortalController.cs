@@ -1,11 +1,15 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.Preclearance;
 using EM.DTO.LongShares;
+using EM.Entities.Results;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -22,16 +26,25 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ILongSharesRepository _longSharesRepository;
+        private readonly IPreclearanceRepository _preclearanceRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         /// <summary>
-        /// Default ctor with DI 
+        /// Default ctor with DI
         /// </summary>
         /// <param name="longSharesRepository"></param>
-        public ParticipantPortalController(ILongSharesRepository longSharesRepository)
+        public ParticipantPortalController(
+            ILongSharesRepository longSharesRepository,
+            IPreclearanceRepository preclearanceRepository,
+            IFeatureRepository featureRepository
+        )
         {
             _longSharesRepository = longSharesRepository;
+            _preclearanceRepository = preclearanceRepository;
+            _featureRepository = featureRepository;
         }
 
+        #region Long Shares
         /// <summary>
         /// Get all long shares associated with an equity holder
         /// </summary>
@@ -52,7 +65,7 @@ namespace EM.Services.Controllers
                 CurrentMarketPrice = equityHolderlongshares.ClosePrice.HasValue ?
                     decimal.ToDouble(equityHolderlongshares.ClosePrice.Value) :
                     (double?)null
-            });;
+            });
             return response;
         }
 
@@ -167,7 +180,8 @@ namespace EM.Services.Controllers
                 companyId,
                 SessionVars.ProxyEquityHolderID,
                 userID,
-                host);
+                host,
+                false);
             return Request.CreateResponse(result);
         }
 
@@ -259,7 +273,9 @@ namespace EM.Services.Controllers
             var lastPrice = _longSharesRepository.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId).lastPrice;
             return Ok(lastPrice);
         }
+        #endregion
 
+        #region URX Transactions
         /// <summary>
         /// Return a collection of Long Share Transactions for an equity holder
         /// </summary>
@@ -283,13 +299,13 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("getutxlotsaletransactions/{orderId}")]
+        [Route("getutxlotsaletransactions/{orderOrTransactionId}")]
         [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
-        public HttpResponseMessage GetUtxLotSaleTransactions(int orderId)
+        public HttpResponseMessage GetUtxLotSaleTransactions(int orderOrTransactionId, bool isHistoric)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
-            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotSaleTransactions(equityHolderId, companyId, orderId);
+            UtxLotTransaction[] result = _longSharesRepository.GetUtxLotSaleTransactions(equityHolderId, companyId, orderOrTransactionId, isHistoric);
             IEnumerable<UtxLotTransactionDto> transactionDtos = Mapper.Map<IEnumerable<UtxLotTransactionDto>>(result);
             HttpResponseMessage response = Request.CreateResponse(transactionDtos);
             return response;
@@ -328,5 +344,96 @@ namespace EM.Services.Controllers
             HttpResponseMessage response = Request.CreateResponse(transactionDtos);
             return response;
         }
+        #endregion
+
+        #region Preclearance
+        /// <summary>
+        /// Get Preclearance Shares for sale associated with an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearancesharesforsale")]
+        [ResponseType(typeof(GetPreclearanceSharesForSalePptResponse))]
+        public HttpResponseMessage GetPreclearanceSharesForSale()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+
+            var result = featureEnabled
+                ? _preclearanceRepository.GetPreclearanceSharesForSale(companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID)
+                : new GetPreclearanceSharesForSaleResult() { ErrorMessage = "PreclearanceFeatureNotAvailable" };
+
+            HttpResponseMessage response = Request.CreateResponse(new GetPreclearanceSharesForSalePptResponse
+            {
+                Shares = result.Shares,
+                ErrorMessage = result.ErrorMessage
+            });
+            return response;
+        }
+
+        /// <summary>
+        /// Get Preclearance StockOptions for sale associated with an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearancestockoptionsforsale")]
+        [ResponseType(typeof(GetPreclearanceStockOptionsForSalePptResponse))]
+        public HttpResponseMessage GetPreclearanceStockOptionsForSale()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+
+            var result = featureEnabled
+                ? _preclearanceRepository.GetPreclearanceStockOptionsForSale(companyId, SessionVars.ProxyEquityHolderID)
+                : new GetPreclearanceStockOptionsForSaleResult() { ErrorMessage = "PreclearanceFeatureNotAvailable" };
+
+            HttpResponseMessage response = Request.CreateResponse(new GetPreclearanceStockOptionsForSalePptResponse
+            {
+                StockOptions = result.StockOptions,
+                ErrorMessage = result.ErrorMessage
+            });
+            return response;
+        }
+
+        /// <summary>
+        /// Update Preclearance Request status
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [Route(nameof(UpdatePreclearanceRequestStatus))]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> UpdatePreclearanceRequestStatus(UpdatePreclearanceRequestStatus model)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+
+            ISaveResult result = await _preclearanceRepository.UpdatePreclearanceRequestStatusAsync(model, equityHolderId, companyId);
+
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Create Preclearance Requests
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [Route(nameof(CreatePreclearanceRequests))]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> CreatePreclearanceRequests(IEnumerable<CreatePreclearanceRequest> models)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+
+            ISaveResult result = await _preclearanceRepository.CreatePreclearanceRequestsAsync(models, equityHolderId, companyId);
+
+            return Request.CreateResponse(result);
+        }
+
+        #endregion
     }
 }
+

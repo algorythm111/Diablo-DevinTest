@@ -520,8 +520,8 @@
             return saveResrouce.set(withholding).$promise;
         }
 
-        me.deleteTaxWithholding = function (withholdingId) {
-            var deleteTaxWithholdingResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:withholdingId/taxwithholding', { withholdingId: withholdingId }, false);
+        me.deleteTaxWithholding = function (withholdingId, equityHolderId, taxYear, ytdAmount) {
+            var deleteTaxWithholdingResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:withholdingId/taxwithholding', { withholdingId: withholdingId, equityHolderId: equityHolderId, taxYear: taxYear, ytdAmount: ytdAmount }, false);
             return deleteTaxWithholdingResource.delete().$promise;
         }
 

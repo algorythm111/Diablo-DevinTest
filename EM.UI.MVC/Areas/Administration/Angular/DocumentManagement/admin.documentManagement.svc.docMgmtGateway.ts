@@ -8,10 +8,18 @@
         getLinkedGrants: (packageId: number) => ng.IPromise<any>;
         getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
         getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
+        getLinkedSecurities: (packageId: number) => ng.IPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
+        getSecurityList: () => ng.IPromise<any>;
+        validateLinkedGrantPackageCodes: (packageId: number, packageType: string, grantCodes: any[]) => ng.IPromise<any>;
+        validateLinkedPlans: (packageId: number, packageType: string, plans: any[]) => ng.IPromise<any>;
+        validateLinkedSecurities: (packageId: number, packageType: string, securities: any[]) => ng.IPromise<any>;
+        deleteDocument: (id: number) => ng.IPromise<any>;
+        deleteRecipient: (id: number, deleteAll: boolean) => ng.IPromise<any>;
+        deleteLinks: (id: number[], deleteAll: boolean) => ng.IPromise<any>;
     }
 
     (function () {
@@ -53,6 +61,11 @@
                 return getLinkedGrantsResource.query().$promise;
             }
 
+            public getLinkedSecurities(packageId) {
+                var getLinkedSecuritiesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedSecurities");
+                return getLinkedSecuritiesResource.query().$promise;
+            }
+
             public getLinkedGrantPackageCodes(packageId) {
                 var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrantPackageCodes");
                 return getLinkedGrantPackageCodesResource.query().$promise;
@@ -73,6 +86,18 @@
                 });
                 return deferredValue.promise;
             };
+            
+            public validateLinkedGrantPackageCodes(packageId, packageType, grantCodes){
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/:id/linkedGrantPackageCodes/Validate', {id: packageId, type: packageType}).set(grantCodes).$promise;
+            }
+
+            public validateLinkedPlans(packageId, packageType, plans) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/:id/linkedPlans/Validate', {id: packageId, type: packageType}).set(plans).$promise;
+            }
+            
+            public validateLinkedSecurities(packageId, packageType, securities) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/:id/linkedSecurities/Validate', {id: packageId, type: packageType}).set(securities).$promise;
+            }
 
             public getPptOptions() {
                 var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
@@ -88,6 +113,23 @@
                 var parsedDate = asOfDate.toJSON().slice(0, 10);
                 var getParticipantAddressPromise = this.gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/address', { id: equityHolderId, asOfDate: parsedDate, addressType: addressType });
                 return getParticipantAddressPromise.query().$promise;
+            }
+            
+            public getSecurityList() {
+                var securityListResource = this.gatewaySvc.createResource('/EM/api/securities');
+                return securityListResource.query().$promise;
+            };
+            
+            public deleteDocument(id: number) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/document/' + id).delete().$promise;
+            }
+            
+            public deleteRecipient(id: number, deleteAll: boolean) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/recipient/' + id, { removeAll: deleteAll}).delete().$promise;
+            }
+
+            public deleteLinks(ids: number[], deleteAll: boolean) {
+                return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/link', { removeAll: deleteAll }).set(ids).$promise;
             }
         }
 

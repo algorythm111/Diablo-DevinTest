@@ -233,12 +233,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Theory(Skip = "Dev Test")]
         //[Theory]
         [InlineData("Distribution")]
-        [InlineData("ExerciseAcceptance")]
+        [InlineData("ExerciseAgreement")]
         [InlineData("GrantAcceptance")]
-        [InlineData("SecurityCertificate")]
+        [InlineData("CertificateRepresentation")]
         [InlineData("SeedCapitalAcceptance")]
         [InlineData("Signature")]
-        [InlineData("Distribution", "ExerciseAcceptance", "GrantAcceptance", "SecurityCertificate", "SeedCapitalAcceptance", "Signature")]
+        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "CertificateRepresentation", "SeedCapitalAcceptance", "Signature")]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesPackageTypeFilterNoOrder(params string[] filters)
         {
@@ -261,12 +261,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Theory(Skip = "Dev Test")]
         //[Theory]
         [InlineData("Distribution")]
-        [InlineData("ExerciseAcceptance")]
+        [InlineData("ExerciseAgreement")]
         [InlineData("GrantAcceptance")]
-        [InlineData("SecurityCertificate")]
+        [InlineData("CertificateRepresentation")]
         [InlineData("SeedCapitalAcceptance")]
         [InlineData("Signature")]
-        [InlineData("Distribution", "ExerciseAcceptance", "GrantAcceptance", "SecurityCertificate", "SeedCapitalAcceptance", "Signature")]
+        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "CertificateRepresentation", "SeedCapitalAcceptance", "Signature")]
         [Trait("TestCategory", "DevTest")]
         public void GetPackagesPackageTypeFilterNoOrderWithPaging(params string[] filters)
         {
@@ -526,7 +526,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         private List<PackageDTO> CreatePackages()
         {
             return this.CreateDistributionPackages()
-                .Concat(this.CreateExerciseAcceptancePackages())
+                .Concat(this.CreateExerciseAgreementPackages())
                 .Concat(this.CreateGrantAcceptancePackages())
                 .Concat(this.CreateSignaturePackages())
                 .ToList();
@@ -577,12 +577,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
-        private IEnumerable<PackageDTO> CreateExerciseAcceptancePackages()
+        private IEnumerable<PackageDTO> CreateExerciseAgreementPackages()
         {
             foreach (List<IRecipient> recipients in this.GetParticipantCombinations()
                 .Where(r => r.OfType<DynamicRecipient>().Any(d => d.DynamicType == RecipientDynamicType.LinkedPlans)))
             {
-                ExerciseAcceptancePackage package = this.CreateExerciseAcceptancePackage(2, recipients);
+                ExerciseAgreementPackage package = this.CreateExerciseAgreementPackage(2, recipients);
                 ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
 
@@ -592,7 +592,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Id = created.CreatedIds[0],
                     LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
                     Name = package.Name,
-                    PackageType = "ExerciseAcceptance",
+                    PackageType = "ExerciseAgreement",
                     Status = "PendingRelease",
                     TotalCompleted = 0,
                     TotalReleased = 0
@@ -608,7 +608,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Id = created.CreatedIds[0],
                     LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
                     Name = package.Name,
-                    PackageType = "ExerciseAcceptance",
+                    PackageType = "ExerciseAgreement",
                     Status = "Released",
                     TotalCompleted = 1,
                     TotalReleased = 8,
@@ -720,12 +720,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
             };
         }
 
-        private ExerciseAcceptancePackage CreateExerciseAcceptancePackage(int docNumber, List<IRecipient> recipients)
+        private ExerciseAgreementPackage CreateExerciseAgreementPackage(int docNumber, List<IRecipient> recipients)
         {
-            return new ExerciseAcceptancePackage()
+            return new ExerciseAgreementPackage()
             {
-                Description = "Exercise Acceptance Package",
-                Name = $"Exercise Acceptance Package {Guid.NewGuid()}",
+                Description = "Exercise Agreement Package",
+                Name = $"Exercise Agreement Package {Guid.NewGuid()}",
                 Documents = Enumerable.Range(1, docNumber).Select(i => this.CreateDummyDoc((ushort)i, true)).ToList(),
                 Recipients = recipients
             };

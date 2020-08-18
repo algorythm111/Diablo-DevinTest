@@ -54,6 +54,22 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
+            var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);
+
+            if (!foreignExchangeRateFeature.Enabled)
+            {
+                var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
+                paths.Remove(itemToRemove);
+            }
+
+            var pleclearanceRequeestFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
+
+            if (!pleclearanceRequeestFeature.Enabled)
+            {
+                var itemToRemove = paths.SingleOrDefault(p => p == "ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS");
+                paths.Remove(itemToRemove);
+            }
+
             return paths;
         }
 

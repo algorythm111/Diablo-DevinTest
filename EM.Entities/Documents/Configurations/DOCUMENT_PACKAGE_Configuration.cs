@@ -23,20 +23,20 @@ namespace EM.Entities.Documents.Configurations
                 x.ToTable("DOCUMENT_PACKAGE");
                 x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.Distribution).HasColumnType("int");
             });
-            Map<DocumentPackageExerciseAcceptance>(x =>
+            Map<DocumentPackageExerciseAgreement>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE");
-                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.ExerciseAcceptance).HasColumnType("int");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.ExerciseAgreement).HasColumnType("int");
             });
             Map<DocumentPackageGrantAcceptance>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE");
                 x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.GrantAcceptance).HasColumnType("int");
             });
-            Map<DocumentPackageSecurityCertificate>(x =>
+            Map<DocumentPackageCertificateRepresentation>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE");
-                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.SecurityCertificate).HasColumnType("int");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.CertificateRepresentation).HasColumnType("int");
             });
             Map<DocumentPackageSeedCapitalAcceptance>(x =>
             {

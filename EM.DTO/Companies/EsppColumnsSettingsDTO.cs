@@ -43,5 +43,6 @@ namespace EM.DTO.Companies
         public bool HDAvailable { get; set; }
         public bool HDEstimatedGain { get; set; }
         public bool HDEstimatedProceed { get; set; }
+        public bool HDAvailableSaleDate { get; set; }
     }
 }
