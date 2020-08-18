@@ -2398,6 +2398,7 @@ namespace EM.Entities.Repositories
                 }
 
                 return dt1.Rows.OfType<DataRow>()
+                    .Where(r => documentMergeFields.ContainsKey(r.ItemArray[0].ToString().ToLower()))
                     .ToDictionary(k => $"{documentMergeInfo.BeginMarker}{documentMergeFields[k.ItemArray[0].ToString().ToLower()]}{documentMergeInfo.EndMarker}",
                         v => v[1].ToString().Trim());
             }
