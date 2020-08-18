@@ -1,23 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.IO;
-using System.Linq;
-using System.Linq.Expressions;
-using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.Communications.Enums;
+﻿using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.Entities.Awards;
 using EM.Entities.Enums;
-using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Notifications;
 using EM.Entities.Results;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
@@ -27,8 +18,13 @@ using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
 using Syncfusion.Pdf;
+using System;
+using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
-using EM.BusinessLogic.Features.Enums;
+using System.IO;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
@@ -38,17 +34,15 @@ namespace EM.Entities.Repositories
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly IDocumentRepository _documentRepository;
-        private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepository;
         /// <summary>
         /// default constructor
         /// </summary>
         /// <param name="databaseContext"></param>
         /// <param name="documentRepository"></param>
-        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IBrokerRepository brokerRepository, IFeatureRepository featureRepository) : base(databaseContext)
+        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IFeatureRepository featureRepository) : base(databaseContext)
         {
             _documentRepository = documentRepository;
-            _brokerRepository = brokerRepository;
             _featureRepository = featureRepository;
         }
 
@@ -1654,6 +1648,7 @@ namespace EM.Entities.Repositories
 
             return recipientsList;
         }
+
         public virtual decimal? GetCompanyDedicatedFixBroker(decimal companyId)
         {
             return context.BS__EMS_COMPANIES

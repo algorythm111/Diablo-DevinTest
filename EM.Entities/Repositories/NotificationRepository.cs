@@ -8,30 +8,28 @@ using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
+using EM.Entities.Awards;
+using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Documents;
+using EM.Entities.Equityholders;
+using EM.Entities.Exercises;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
 using EM.Entities.Results;
+using EM.Entities.Securities;
 using EM.Utilities.Extensions;
+using LinqKit;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using LinqKit;
-using EM.Entities.Equityholders;
-using EM.BusinessLogic.Documents.Enums;
-using System.Collections.Specialized;
-using EM.Entities.Documents;
-using EM.Entities.CompanyContacts;
-using System.Linq.Expressions;
-using EM.Entities.Exercises;
-using EM.Entities.Awards;
-using EM.Entities.Securities;
-using Newtonsoft.Json;
 
 namespace EM.Entities.Repositories
 {
@@ -147,14 +145,14 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private EmailTemplate MapEmailTemplate(string body, string subject)
-        {
-            return new EmailTemplate()
-            {
-                BodyTemplate = body,
-                SubjectTemplate = subject
-            };
-        }
+        //private EmailTemplate MapEmailTemplate(string body, string subject)
+        //{
+        //    return new EmailTemplate()
+        //    {
+        //        BodyTemplate = body,
+        //        SubjectTemplate = subject
+        //    };
+        //}
 
         #region Render Email Templates
         private RenderedEmail RenderEmailTemplate(EmailTemplate emailTemplate, Dictionary<string, string> replacementDictionary)
@@ -1133,19 +1131,19 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode)
-        {
-            var translator = new NotificationEnumTranslator();
-            var code = translator.TranslateNotificationGroupCode(notificationGroupCode).Trim();
-            var entity = context.NOTIFICATION_GROUPS.FirstOrDefault(x => (x.NOTIFICATIONGROUPCODE != null)
-                && x.NOTIFICATIONGROUPCODE.Trim().Equals(code, StringComparison.InvariantCultureIgnoreCase)
-                && x.NotificationGroupType == NotificationGroupType.Feature);
-            if (entity != null)
-            {
-                return entity.ENTITYID.ToInt();
-            }
-            return null;
-        }
+        //public int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode)
+        //{
+        //    var translator = new NotificationEnumTranslator();
+        //    var code = translator.TranslateNotificationGroupCode(notificationGroupCode).Trim();
+        //    var entity = context.NOTIFICATION_GROUPS.FirstOrDefault(x => (x.NOTIFICATIONGROUPCODE != null)
+        //        && x.NOTIFICATIONGROUPCODE.Trim().Equals(code, StringComparison.InvariantCultureIgnoreCase)
+        //        && x.NotificationGroupType == NotificationGroupType.Feature);
+        //    if (entity != null)
+        //    {
+        //        return entity.ENTITYID.ToInt();
+        //    }
+        //    return null;
+        //}
 
         public IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode)
         {

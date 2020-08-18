@@ -27,7 +27,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId);
         NotificationTokenAttemptResult AttemptNotificationToken(NotificationToken notificationToken);
         void IncrementNotificationTokenAttempts(NotificationToken notificationToken);
-        int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode);
+        //int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode);
         IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode);
         decimal? GetNotificationTypeTemplate(NotificationTypeCode notificationTypeCode, decimal companyId, decimal? partnerId);
         List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
