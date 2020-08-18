@@ -41,18 +41,19 @@ using log4net;
 using log4net.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
 using Owin;
 using Polly;
+using Serilog;
 using Snork.FluentNHibernateTools;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
-using System.Reflection;
 using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
@@ -66,7 +67,7 @@ namespace EM.Services
     /// </summary>
     public partial class Startup
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly Serilog.ILogger _logger = Log.Logger.ForContext<Startup>();
 
         /// <summary>
         /// Hard coded value for EM. Will need to be better used to support DM one day.
@@ -100,14 +101,14 @@ namespace EM.Services
             //app.UseCors(CorsOptions.AllowAll);
 
 
-            log.Info("OWIN is starting");
+            _logger.Information("OWIN is starting");
 
             string sendgridSandboxMode = "";
             // pre-heat EF
             using (var context = new OracleContext())
             {
                 context.Database.Initialize(false);
-                log.Info("Entity Framework initialized from OWIN");
+                _logger.Information("Entity Framework initialized from OWIN");
 
                 sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
             }
@@ -126,7 +127,7 @@ namespace EM.Services
 
             try
             {
-                log.Info("Setting up hangfire");
+                _logger.Information("Setting up hangfire");
                 var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
                 Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
@@ -142,7 +143,7 @@ namespace EM.Services
 
                 if (hangfireProcessing != null && hangfireProcessing.ToBoolean() == true)
                 {
-                    log.Info("Setting up hangfire server mode for this instance");
+                    _logger.Information("Setting up hangfire server mode for this instance");
                     app.UseHangfireDashboard();
                     app.UseHangfireServer();
 
@@ -175,12 +176,12 @@ namespace EM.Services
                 }
                 else
                 {
-                    log.Info("Hangfire server mode is turned off for this instance");
+                    _logger.Information("Hangfire server mode is turned off for this instance");
                 }
             }
             catch (Exception e)
             {
-                log.Error("This is a hangfire startup execption", e);
+                _logger.Error(e, "This is a hangfire startup execption");
             }
 
             // Configure the db context, user manager and signin manager to use a single instance per request
@@ -214,9 +215,16 @@ namespace EM.Services
 
         private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
         {
-            log.Debug("Registering IOC");
+            _logger.Debug("Registering IOC");
 
             var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+
+            // logging
+            collection.AddLogging(options =>
+            {
+                options.ClearProviders();
+                options.AddSerilog(Log.Logger);
+            });
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
@@ -382,7 +390,7 @@ namespace EM.Services
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
             {
-                log.Info("Sendgrid sandboxmode registered");
+                _logger.Information("Sendgrid sandboxmode registered");
                 collection.AddScoped<ISendgrid, SendgridSandbox>();
             }
             else
