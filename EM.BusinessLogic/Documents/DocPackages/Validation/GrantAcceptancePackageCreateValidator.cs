@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 
         private bool ValidateGrantPackCodes(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
+            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {

@@ -8,12 +8,15 @@
         getLinkedGrants: (packageId: number) => ng.IPromise<any>;
         getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
         getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
+        getLinkedSecurities: (packageId: number) => ng.IPromise<any>;
         searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
         getDocumentOptionDefaults: () => ng.IPromise<any>;
+        getSecurityList: () => ng.IPromise<any>;
         validateLinkedGrantPackageCodes: (packageId: number, packageType: string, grantCodes: any[]) => ng.IPromise<any>;
         validateLinkedPlans: (packageId: number, packageType: string, plans: any[]) => ng.IPromise<any>;
+        validateLinkedSecurities: (packageId: number, packageType: string, securities: any[]) => ng.IPromise<any>;
         deleteDocument: (id: number) => ng.IPromise<any>;
         deleteRecipient: (id: number, deleteAll: boolean) => ng.IPromise<any>;
         deleteLinks: (id: number[], deleteAll: boolean) => ng.IPromise<any>;
@@ -66,6 +69,11 @@
                 return promise;
             }
 
+            public getLinkedSecurities(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedSecurities(packageId);
+                return promise;
+            }
+            
             public validateLinkedGrantPackageCodes(packageId, packageType, grantCodes) {
                 var promise = this.docMgmtGatewaySvc.validateLinkedGrantPackageCodes(packageId, packageType, grantCodes);
                 return promise;
@@ -73,6 +81,11 @@
 
             public validateLinkedPlans(packageId, packageType, plans) {
                 var promise = this.docMgmtGatewaySvc.validateLinkedPlans(packageId, packageType, plans);
+                return promise;
+            }
+
+            public validateLinkedSecurities(packageId, packageType, securities) {
+                var promise = this.docMgmtGatewaySvc.validateLinkedSecurities(packageId, packageType, securities);
                 return promise;
             }
 
@@ -93,6 +106,11 @@
 
             public getParticipantAddress(equityHolderId, asOfDate, addressType) {
                 var promise = this.docMgmtGatewaySvc.getParticipantAddress(equityHolderId, asOfDate, addressType);
+                return promise;
+            }
+
+            public getSecurityList() {
+                var promise = this.docMgmtGatewaySvc.getSecurityList();
                 return promise;
             }
 

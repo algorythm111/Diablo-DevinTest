@@ -48,7 +48,7 @@
                                        ng-model="ctrl.vm.package.description" />
                             </div>
                         </div>
-                        <div class="col-sm-6" ng-if="ctrl.vm.package.packageType == 'Distribution'">
+                        <div class="col-sm-6" ng-if="ctrl.vm.package.packageType == 'Distribution' || ctrl.vm.package.packageType == 'CertificateRepresentation'">
                             <div class="form form-group">
                                 <label class="control-label" for="packageEffectiveDate">EFFECTIVE DATE</label>
                                 <date-picker-input input-id="packageEffectiveDate"

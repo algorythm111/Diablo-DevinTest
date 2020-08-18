@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .WithMessage($"Package must have a dynamic recipient that links to grant acceptance code");
             RuleFor(x => x).Must(x => documentManagementRepository.PackageExists(x.Id.Value, x.CompanyId)).When(x => x.Id.HasValue);
             RuleFor(x => x.Name)
-                .Must((x, name) => !documentManagementRepository.GetOtherPackageNames(x.Id.Value, x.CompanyId).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
+                .Must((x, name) => !documentManagementRepository.GetOtherPackageNames(x.CompanyId, x.Id.Value).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
                 .WithMessage("Package name must be unique.");
             RuleFor(x => x)
                 .Must(x => ValidateGrantPackCodes((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 
         private bool ValidateGrantPackCodes(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
-            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsForGrantAcceptancePkg(companyId, packageId);
+            List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(companyId, packageId);
 
             foreach (var r in recipentsNew.OfType<DynamicRecipient>())
             {

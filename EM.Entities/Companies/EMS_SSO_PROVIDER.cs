@@ -27,13 +27,13 @@ namespace EM.Entities.Companies
         [StringLength(30)]
         public string IMPLEMENTATION { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string IDENTITYPROVIDERURL { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string SESSIONENDURL { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string AUTHFAILURL { get; set; }
 
         [StringLength(10)]

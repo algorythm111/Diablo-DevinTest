@@ -15,9 +15,9 @@
         vm.postPurchaseSaleRestrictionsSection = { open: true };
         vm.toggleAllText = "Collapse All";
         vm.loadingFMVatGrant = false;
-        vm.esppSaleRestrictionDaysCollection = Array.from({ length: 31 }, function (e, i) { return i + 1 });
-        vm.esppSaleRestrictionMonthsCollection = Array.from({ length: 12 }, function (e, i) { return i + 1 });
-        vm.esppSaleRestrictionYearsCollection = Array.from({ length: 10 }, function (e, i) { return i + 1 });
+        vm.esppSaleRestrictionDaysCollection = Array.from({ length: 32 }, function (e, i) { return i });
+        vm.esppSaleRestrictionMonthsCollection = Array.from({ length: 13 }, function (e, i) { return i });
+        vm.esppSaleRestrictionYearsCollection = Array.from({ length: 11 }, function (e, i) { return i });
 
         var userProfile = $localStorage["userProfileLocal"] || {};
         var esppTradeRestrictionsEnabled = userProfile["esppTradeRestrictionsEnabled"];

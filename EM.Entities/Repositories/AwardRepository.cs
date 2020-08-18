@@ -711,7 +711,7 @@ namespace EM.Entities.Repositories
                 cancel.Comment = entity.CANCELLATIONCOMMENT ?? "";
                 cancel.EffectiveDate = entity.ENTRYDATE;
                 cancel.SharesCancelled = entity.SHARESTRANSACTED ?? 0;
-                cancel.SystemEntryDate = entity.SYSENTRYDATE.Value;
+                cancel.SystemEntryDate = entity.SYSENTRYDATE;
                 cancel.TransanctionNumber = entity.CANCTRANSACTIONNUMBER ?? 0;
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
@@ -7238,14 +7238,14 @@ namespace EM.Entities.Repositories
 
                 if (vestGrantType == VestGrantType.RestrictedAwards)
                 {
-                    schedule.VestingSegments = list;                    
+                    schedule.VestingSegments = list.OrderBy(a=>a.SegmentNumber).ToList();                    
                 }
                 else
                 {
                     if (scheduleItem.BS__EMS_VESTING_SCHED_SEGMENT != null &&
                         scheduleItem.BS__EMS_VESTING_SCHED_SEGMENT.Any())
                     {
-                        scheduleItem.BS__EMS_VESTING_SCHED_SEGMENT.ToList().ForEach(a =>
+                        scheduleItem.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(a=>a.SEGMENTID).ToList().ForEach(a =>
                         {
                             var segment = new VestingScheduleSegment
                             {

@@ -136,8 +136,8 @@
             return savePromise;
         }
 
-        me.deleteTaxWithholding = function (withholdingId) {
-            var deletePromise = me.participantGateway.deleteTaxWithholding(withholdingId);
+        me.deleteTaxWithholding = function (withholdingId, equityHolderId, taxYear, ytdAmount) {
+            var deletePromise = me.participantGateway.deleteTaxWithholding(withholdingId, equityHolderId, taxYear, ytdAmount);
             return deletePromise;
         }
 

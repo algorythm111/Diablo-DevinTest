@@ -35,7 +35,7 @@ namespace EM.Entities.Users
 
         public decimal? ROLEID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string URL { get; set; }
 
         public DateTime TIMESTAMP { get; set; }

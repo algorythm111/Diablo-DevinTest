@@ -224,6 +224,7 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.types.js
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js

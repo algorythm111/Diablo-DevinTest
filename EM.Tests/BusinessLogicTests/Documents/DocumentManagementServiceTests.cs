@@ -142,7 +142,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.SecurityIssueSelectorData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
             [Trait("TestCategory", "UnitTest")]
-            internal void Should_SelectSecurityCertificatePackages(DocumentPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
+            internal void Should_SelectCertificateRepresentationPackages(CertificateRepresentationPackageQuery packageQuery, DocumentManagementService.PackageDtoQuery expected)
             {
                 // Arrange
                 int companyId = 0;
@@ -151,11 +151,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Dictionary<string, List<string>> filter = null;
                 SortDTO sortDTO = null;
 
-                Expression<Func<DocumentPackageQuery, DocumentManagementService.PackageDtoQuery>> selector = null;
+                Expression<Func<CertificateRepresentationPackageQuery, DocumentManagementService.PackageDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetPackages(companyId, pageSize, page,
-                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.SecurityCertificateSelector),
+                    Arg.Do<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>(q => selector = q.CertificateRepresentationSelector),
                     Arg.Any<List<Expression<Func<DocumentManagementService.PackageDtoQuery, bool>>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.PackageDtoQuery>, IQueryable<DocumentManagementService.PackageDtoQuery>>>())
                 .Returns((0, new List<DocumentManagementService.PackageDtoQuery>()));
@@ -330,12 +330,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.PackageDtoQuery(){Id = 21, PackageType = PackageType.Distribution },
                     new DocumentManagementService.PackageDtoQuery(){Id = 22, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 23, PackageType = PackageType.GrantAcceptance },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 24, PackageType = PackageType.SecurityCertificate },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 24, PackageType = PackageType.CertificateRepresentation },
                     new DocumentManagementService.PackageDtoQuery(){Id = 25, PackageType = PackageType.SeedCapitalAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 26, PackageType = PackageType.Signature },
                     new DocumentManagementService.PackageDtoQuery(){Id = 27, PackageType = PackageType.Signature },
                     new DocumentManagementService.PackageDtoQuery(){Id = 28, PackageType = PackageType.SeedCapitalAcceptance },
-                    new DocumentManagementService.PackageDtoQuery(){Id = 29, PackageType = PackageType.SecurityCertificate },
+                    new DocumentManagementService.PackageDtoQuery(){Id = 29, PackageType = PackageType.CertificateRepresentation },
                     new DocumentManagementService.PackageDtoQuery(){Id = 30, PackageType = PackageType.GrantAcceptance },
                     new DocumentManagementService.PackageDtoQuery(){Id = 31, PackageType = PackageType.ExerciseAgreement },
                     new DocumentManagementService.PackageDtoQuery(){Id = 32, PackageType = PackageType.Distribution },
@@ -582,92 +582,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Assert
                 ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
-            }
-
-            [Fact]
-            [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterDynamicStaticRecipients()
-            {
-                // Arrange
-                int companyId = 2;
-                int packageId = 3;
-                int pageSize = 4;
-                int page = 5;
-                Dictionary<string, List<string>> filter = null;
-                SortDTO sortDto = null;
-                var eqhData = new EquityHolderRecipientQuery()
-                {
-                    AuthType = RecipientAuth.EmailTwoFactor,
-                    EquityHolder = new EquityHolderQuery()
-                    {
-                        Email = "the eqh email",
-                        HomeCellPhone = "the eqh phone"
-                    }
-                };
-                var ccEqhData = new EquityHolderRecipientQuery()
-                {
-                    AuthType = RecipientAuth.SmsTwoFactor,
-                    EquityHolder = new EquityHolderQuery()
-                    {
-                        Email = "the cc eqh email",
-                        HomeCellPhone = "the cc eqh phone"
-                    }
-                };
-                var ciData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.Portal,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
-                        {
-                            EmailAddress = "the ci email",
-                            CellPhone = "the ci phone"
-
-                        }
-                    }
-                };
-
-                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
-
-                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
-                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedEquityHolders });
-
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
-                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
-
-                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
-                    page,
-                    pageSize)
-                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
-
-                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
-
-                // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
-
-                // Assert
-                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable());
             }
 
             [Theory]
@@ -1127,94 +1041,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Assert
                 ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
-            }
-
-            [Fact]
-            [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterDynamicStaticRecipients()
-            {
-                // Arrange
-                int companyId = 2;
-                int packageId = 3;
-                int pageSize = 4;
-                int page = 5;
-                Dictionary<string, List<string>> filter = null;
-                SortDTO sortDto = null;
-                var eqhData = new EquityHolderRecipientQuery()
-                {
-                    AuthType = RecipientAuth.EmailTwoFactor,
-                    EquityHolder = new EquityHolderQuery()
-                    {
-                        Email = "the eqh email",
-                        HomeCellPhone = "the eqh phone"
-                    }
-                };
-                var ccEqhData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.SmsTwoFactor,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        EquityHolderQuery = new EquityHolderQuery()
-                        {
-                            Email = "the cc eqh email",
-                            HomeCellPhone = "the cc eqh phone"
-                        }
-                    }
-                };
-                var ciData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.Portal,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
-                        {
-                            EmailAddress = "the ci email",
-                            CellPhone = "the ci phone"
-                        }
-                    }
-                };
-
-                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
-
-                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
-                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrants });
-
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
-                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
-
-                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
-                    page,
-                    pageSize)
-                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
-
-                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
-
-                // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
-
-                // Assert
-                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable());
             }
 
             [Theory]
@@ -4509,94 +4335,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
-            [Fact]
-            [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterDynamicStaticRecipients()
-            {
-                // Arrange
-                int companyId = 2;
-                int packageId = 3;
-                int pageSize = 4;
-                int page = 5;
-                Dictionary<string, List<string>> filter = null;
-                SortDTO sortDto = null;
-                var eqhData = new EquityHolderRecipientQuery()
-                {
-                    AuthType = RecipientAuth.EmailTwoFactor,
-                    EquityHolder = new EquityHolderQuery()
-                    {
-                        Email = "the eqh email",
-                        HomeCellPhone = "the eqh phone"
-                    }
-                };
-                var ccEqhData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.SmsTwoFactor,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        EquityHolderQuery = new EquityHolderQuery()
-                        {
-                            Email = "the cc eqh email",
-                            HomeCellPhone = "the cc eqh phone"
-                        }
-                    }
-                };
-                var ciData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.Portal,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
-                        {
-                            EmailAddress = "the ci email",
-                            CellPhone = "the ci phone"
-                        }
-                    }
-                };
-
-                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
-
-                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
-                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedPlans });
-
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
-                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
-
-                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
-                    page,
-                    pageSize)
-                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
-
-                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
-
-                // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
-
-                // Assert
-                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable());
-            }
-
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             [Trait("TestCategory", "UnitTest")]
@@ -6513,94 +6251,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
-            [Fact]
-            [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterDynamicStaticRecipients()
-            {
-                // Arrange
-                int companyId = 2;
-                int packageId = 3;
-                int pageSize = 4;
-                int page = 5;
-                Dictionary<string, List<string>> filter = null;
-                SortDTO sortDto = null;
-                var eqhData = new EquityHolderRecipientQuery()
-                {
-                    AuthType = RecipientAuth.EmailTwoFactor,
-                    EquityHolder = new EquityHolderQuery()
-                    {
-                        Email = "the eqh email",
-                        HomeCellPhone = "the eqh phone"
-                    }
-                };
-                var ccEqhData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.SmsTwoFactor,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        EquityHolderQuery = new EquityHolderQuery()
-                        {
-                            Email = "the cc eqh email",
-                            HomeCellPhone = "the cc eqh phone"
-                        }
-                    }
-                };
-                var ciData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.Portal,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
-                        {
-                            EmailAddress = "the ci email",
-                            CellPhone = "the ci phone"
-                        }
-                    }
-                };
-
-                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
-
-                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
-                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedGrantPackageCodes });
-
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
-                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
-
-                documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, DocumentManagementService.LinkedEquityHolderDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>>>(),
-                    page,
-                    pageSize)
-                    .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
-
-                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
-
-                // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
-
-                // Assert
-                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable());
-            }
-
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             [Trait("TestCategory", "UnitTest")]
@@ -8499,92 +8149,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
-            [Fact]
-            [Trait("TestCategory", "UnitTest")]
-            internal void Should_FilterDynamicStaticRecipients()
-            {
-                // Arrange
-                int companyId = 2;
-                int packageId = 3;
-                int pageSize = 4;
-                int page = 5;
-                Dictionary<string, List<string>> filter = null;
-                SortDTO sortDto = null;
-                var eqhData = new EquityHolderRecipientQuery()
-                {
-                    AuthType = RecipientAuth.EmailTwoFactor,
-                    EquityHolder = new EquityHolderQuery()
-                    {
-                        Email = "the eqh email",
-                        HomeCellPhone = "the eqh phone"
-                    }
-                };
-                var ccEqhData = new EquityHolderRecipientQuery()
-                {
-                    AuthType = RecipientAuth.SmsTwoFactor,
-                    EquityHolder = new EquityHolderQuery()
-                    {
-                        Email = "the cc eqh email",
-                        HomeCellPhone = "the cc eqh phone"
-                    }
-                };
-                var ciData = new CompanyContactRecipientQuery()
-                {
-                    AuthType = RecipientAuth.Portal,
-                    CompanyContactQuery = new CompanyContactQuery()
-                    {
-                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
-                        {
-                            EmailAddress = "the ci email",
-                            CellPhone = "the ci phone"
-
-                        }
-                    }
-                };
-
-                Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>> filterFunc = null;
-
-                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
-                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
-                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, LinkType = RecipientDynamicType.LinkedDistributionGroups });
-
-                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.ReleasePackageRecipientQuery>>>(),
-                    Arg.Do<Func<IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>, IQueryable<DocumentManagementService.ReleasePackageRecipientQuery>>>(f => filterFunc = f))
-                    .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
-
-                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
-                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, DocumentManagementService.LinkedDistributionGroupDtoQuery>>>(),
-                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
-                    page,
-                    pageSize)
-                    .Returns((0, new List<DocumentManagementService.LinkedDistributionGroupDtoQuery>()));
-
-                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
-
-                // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
-                (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDto);
-
-                // Assert
-                filterFunc(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.Dynamic, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable()).Should().BeEquivalentTo(new List<DocumentManagementService.ReleasePackageRecipientQuery>() {
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = true },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.EquityHolder, IsValid = false },
-                    new DocumentManagementService.ReleasePackageRecipientQuery(){RecipientType = RecipientType.CompanyContact, IsValid = false },
-                }.AsQueryable());
-            }
-
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedCompanyContactData), MemberType = typeof(DocumentManagementServiceTestData))]
             [Trait("TestCategory", "UnitTest")]
@@ -10380,8 +9944,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IExerciseAgreementPackageUpdateValidator ExerciseAgreementUpdateValidator = null,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
-            ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator = null,
-            ISecurityCertificatePackageUpdateValidator securityCertificatePackageUpdateValidator = null,
+            ICertificateRepresentationPackageCreateValidator CertificateRepresentationPackageCreateValidator = null,
+            ICertificateRepresentationPackageUpdateValidator CertificateRepresentationPackageUpdateValidator = null,
             IPackageDeleteValidator packageDeleteValidator = null,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
@@ -10402,8 +9966,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ExerciseAgreementUpdateValidator,
                 grantAcceptanceCreateValidator,
                 grantAcceptanceUpdateValidator,
-                securityCertificatePackageCreateValidator,
-                securityCertificatePackageUpdateValidator,
+                CertificateRepresentationPackageCreateValidator,
+                CertificateRepresentationPackageUpdateValidator,
                 packageDeleteValidator,
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,

@@ -3,7 +3,7 @@
         Distribution = "Distribution",
         ExerciseAgreement = "ExerciseAgreement",
         GrantAcceptance = "GrantAcceptance",
-        SecurityCertificate = "SecurityCertificate",
+        CertificateRepresentation = "CertificateRepresentation",
         SeedCapitalAcceptance = "SeedCapitalAcceptance",
         Signature = "Signature"
     }
