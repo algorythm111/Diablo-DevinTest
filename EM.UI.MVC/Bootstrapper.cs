@@ -5,8 +5,6 @@
     /// </summary>
     public static class Bootstrapper
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
         /// <summary>
         /// Loads common data into the server's cache. It must be anonymous accessible, as we aren't authenticated.
         /// </summary>

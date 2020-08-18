@@ -30,7 +30,6 @@
         exercises: Promise<any>;
         isodds: Promise<any>;
         piuRepurchaseEvents: ng.IHttpPromise<IPiuRepurchaseEventDTO[]>;
-        dividentEquivalentsCashAccrued: Promise<any>;
     }
 
     export interface IVestingSchedule {

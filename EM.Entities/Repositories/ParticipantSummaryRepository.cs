@@ -163,7 +163,7 @@ namespace EM.Entities.Repositories
              return @"select x.*, 
                              least(x.totalSharesVested,x.exerciseShares-greatest(least(x.sharesExercised,(x.exerciseSharesToDate-x.totalSharesVested-x.SharesForfeited)),0)) exerciseSharesVested,
                              greatest(least(x.sharesExercised,(x.exerciseSharesToDate-x.totalSharesVested-x.SharesForfeited)),0) exerciseSharesUnvested, null convertibledebtid, null issuedate,
-                             null principalinvested, null interestaccrued, null estimatedconversionprice, null estimatedconversionshares, null discountpercentage, null converted
+                             null principalinvested, null interestaccrued, null estimatedconversionprice, null estimatedconversionshares, null discountpercentage, null converted,null piusharesrepurchased
                         from
                            (select
                                  upper(f_bs__ems_fmt_grant_number(g.grantid)) sortBy,
@@ -240,7 +240,7 @@ namespace EM.Entities.Repositories
                                  awardDate,
                                  decode(restrictedstocktypecode, 'A', 'RSA', 'P', 'RSP', 'U', 'RSU', restrictedstocktypecode) as awardType,
                                  (sharesorunitsissued + DeuTotalShares) sharesAwarded,
-                                 (sharesvested + DeuVestedShares) sharesVested,
+                                 greatest(sharesvested + DeuVestedShares - piusharesrepurchased,0) sharesVested,
                                  SharesForfeited,
                                  awardComment,
                                  null grantPrice,
@@ -268,7 +268,8 @@ namespace EM.Entities.Repositories
                                  null estimatedconversionprice,
                                  null estimatedconversionshares,
                                  null discountpercentage,
-                                 null converted
+                                 null converted 
+                                , piusharesrepurchased
                             from (select r.rsAwardId awardId,
                                          r.awardnumber,
                                          r.awarddate,
@@ -285,6 +286,7 @@ namespace EM.Entities.Repositories
                                            where eq.rsawardid = r.rsawardid) as SharesForfeited,
                                          nvl(pkg_ems_deu.F_EMS_DEU_TOTAL_SHARES_VESTED(r.rsawardid, :todate), 0) DeuVestedShares,
                                          nvl(pkg_ems_deu.F_EMS_DEU_TOTAL_SHARES_AWARDED(r.rsawardid, :todate), 0) DeuTotalShares
+                                         , pkg_ems_security_transactions.f_ems_get_repurchased_shares(r.rsawardid, :todate)piusharesrepurchased
                                     from ems_rs_award r
                                    inner join bs__ems_stock_option_plan p
                                       on r.stockoptionplanid = p.stockoptionplanid
@@ -338,7 +340,7 @@ namespace EM.Entities.Repositories
                                  , scic.discountpercentage
                                  , CASE WHEN scic.conversiondate is null THEN 'N'
                                         ELSE 'Y'
-                                   END as converted
+                                   END as converted ,null piusharesrepurchased
                             from   ems_seedcapital_sec_issue scic
                             where  scic.equityholderid = :equityHolderId
                                    and scic.issuetypecode = 'C'
@@ -385,7 +387,7 @@ namespace EM.Entities.Repositories
                                  , scis.discountpercentage
                                  , CASE WHEN scis.conversiondate is null THEN 'N'
                                        ELSE 'Y'
-                                   END as converted
+                                   END as converted ,null piusharesrepurchased
                           from   ems_seedcapital_sec_issue scis
                           where  scis.equityholderid = :equityHolderId
                                  and scis.issuetypecode = 'F'

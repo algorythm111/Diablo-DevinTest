@@ -41,21 +41,19 @@
                            ng-model="ctrl.deuVestingScheduleDetails.deSequenceNumber" readonly />
                 </div>
             </div>
-        </div>
-        <div class="row">
+
             <!-- Dividend Equivalent Units -->
-            <div class="col-sm-4 col-sm-offset-8">
+            <div class="col-sm-4">
                 <div class="form form-group">
                     <label class="control-label" for="deus">DIVIDEND EQUIVALENT UNITS</label>
                     <input type="number" class="form-control input-sm" name="deus" id="deus"
                            ng-model="ctrl.deuVestingScheduleDetails.dividendEquivalentUnits" readonly />
                 </div>
             </div>
-        </div>
-        <div class="row">
+
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
-                    <label class="control-label" for="deuCashTotal">TARGET DE CASH AND INTEREST</label>
+                    <label class="control-label" for="deuCashTotal">DIVIDEND EQUIVALENT CASH AND INTEREST</label>
                     <input type="text" class="form-control input-sm text-right" name="deuCashTl" id="deuCashTl"
                            ng-model="ctrl.totalCashPlusInterest" readonly />
                 </div>
@@ -63,7 +61,7 @@
 
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
-                    <label class="control-label" for="deuEarned">TARGET DE CASH EARNED</label>
+                    <label class="control-label" for="deuEarned">DIVIDEND EQUIVALENT CASH EARNED</label>
                     <input type="text" class="form-control input-sm text-right" name="deuEarned" id="deuEarned"
                            ng-model="ctrl.totalCashDeuEarned" readonly />
                 </div>
@@ -71,13 +69,12 @@
 
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
-                    <label class="control-label" for="deuUnEarned">TARGET DE CASH UNEARNED</label>
+                    <label class="control-label" for="deuUnEarned">DIVIDEND EQUIVALENT CASH UNEARNED</label>
                     <input type="text" class="form-control input-sm text-right" name="deuUnEarned" id="deuUnEarned"
                            ng-model="ctrl.totalCashDeuUnEarned" readonly />
                 </div>
             </div>
-        </div>
-        <div class="row">
+
             <!-- Vested -->
             <div class="col-sm-4" ng-hide="ctrl.showCashColumn">
                 <div class="form form-group">
@@ -104,23 +101,15 @@
                            ng-model="ctrl.deuVestingScheduleDetails.cancelledShares" readonly />
                 </div>
             </div>
-        </div>
-        <div class="row">
             <!-- Cancelled Cash -->
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
-                    <label class="control-label" for="cancelledCash">DE CANCELLED CASH</label>
+                    <label class="control-label" for="cancelled">CANCELLED CASH</label>
                     <input type="text" class="form-control input-sm text-right" name="cancelledCash" id="cancelledCash"
-                           ng-model="ctrl.totalCancelledCashPlusInterest" step="0.01" readonly />
+                           ng-model="ctrl.totalCancelledCashPlusInterest" readonly />
                 </div>
             </div>
-            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
-                <div class="form form-group">
-                    <label class="control-label" for="incrementalCash">DE INCREMENTAL CASH</label>
-                    <input type="text" class="form-control input-sm text-right" name="incrementalCash" id="incrementalCash"
-                           ng-model="ctrl.totalIncrementalCash" step="0.01" readonly />
-                </div>
-            </div>
+
         </div>
 
         <hr />
@@ -176,8 +165,8 @@
             </div>
 
             <!--<div class="col-sm-2">
-            <label class="form-label">Shares</label>
-        </div>-->
+        <label class="form-label">Shares</label>
+    </div>-->
         </div>
 
 
@@ -213,10 +202,10 @@
                 </div>
             </div>
             <!--<div class="col-sm-2">
-            <div class="form-group">
-                <input type="text" id="sharesFixed-{{::$index}}" name="sharesFixed-{{::$index}}" class="form-control input-sm" readonly ng-value=""/>
-            </div>
-        </div>-->
+        <div class="form-group">
+            <input type="text" id="sharesFixed-{{::$index}}" name="sharesFixed-{{::$index}}" class="form-control input-sm" readonly ng-value=""/>
+        </div>
+    </div>-->
         </div>
 
         <div class="row">
@@ -234,13 +223,13 @@
 
             <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
                 <div class="form-group">
-                    <input type="text" id="cashdeutotal" name="cashdeutotal" ng-value="ctrl.totalCashDeu" ng-model="ctrl.totalCashDeu" class="form-control input-sm text-right" readonly />
+                    <input type="text" id="cashdeutotal" name="cashdeutotal" ng-value="ctrl.totalCashDeu" ng-model="ctrl.totalCashDeu" class="form-control input-sm text-right" readonly  />
                 </div>
             </div>
 
             <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
                 <div class="form-group">
-                    <input type="text" id="cashdeuinterest" name="cashdeuinterest" ng-value="ctrl.totalCashDeuInterest" ng-model="ctrl.totalCashDeuInterest" class="form-control input-sm text-right" readonly />
+                    <input type="text" id="cashdeuinterest" name="cashdeuinterest" ng-value="ctrl.totalCashDeuInterest" ng-model="ctrl.totalCashDeuInterest" class="form-control input-sm text-right" readonly  />
                 </div>
             </div>
         </div>

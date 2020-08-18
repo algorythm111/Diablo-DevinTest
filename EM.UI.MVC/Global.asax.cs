@@ -1,21 +1,38 @@
 ﻿using System;
+using System.Configuration;
+using System.IO;
 using System.Net;
+using System.Web;
 using System.Web.Mvc;
 using System.Web.Optimization;
 using System.Web.Routing;
+using Certent.EM.Logging.Standard.Serilog;
 using EM.UI.MVC.Mappings;
+using EM.Utilities.Helpers;
+using Serilog;
 
 namespace EM.UI.MVC
 {
     public class MvcApplication : System.Web.HttpApplication
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private ILogger _logger;
 
         protected void Application_Start()
         {
-            log.Info("EM.UI.MVC is starting");
+            string executingDirectory = Path.Combine(HttpRuntime.BinDirectory, "..");
+            string env = ConfigurationManager.AppSettings["Environment"].ToString();
+            EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
+
+            Log.Logger = SerilogLogBuilder.CreateLogger(
+                configBasePath: executingDirectory,
+                environmentType: loggingEnvironmentType,
+                serilogAppConfigurationFileName: "serilog.app.json");
+
+            _logger = Log.Logger.ForContext<MvcApplication>();
+
+            _logger.Information("EM.UI.MVC is starting");
             AreaRegistration.RegisterAllAreas();
-            FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
+            FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters, _logger);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
 
@@ -25,12 +42,15 @@ namespace EM.UI.MVC
             ServicePointManager.ServerCertificateValidationCallback +=
                 (sender, certificate, chain, sslPolicyErrors) =>
                 {
-                    log.Debug("SSL policy errors: " + sslPolicyErrors + " | Certificate subject: " + certificate.Subject + " | Certificate issuer: " + certificate.Issuer);
+                    _logger.Debug("SSL policy errors: {sslPolicyErrors} | Certificate subject: {certSubject} | Certificate issuer: {certIssuer}",
+                        sslPolicyErrors,
+                        certificate.Subject,
+                        certificate.Issuer);
                     return true;
                 };
 
             // wire up automapper 
-            AutoMapperConfiguration.Configure();
+            AutoMapperConfiguration.Configure(_logger);
 
             // bootstrap data
             Bootstrapper.Initialize();
@@ -57,7 +77,7 @@ namespace EM.UI.MVC
         /// <param name="e"></param>
         protected void Application_End(object sender, EventArgs e)
         {
-            log.Info("EM.UI.MVC is stopping.");
+            _logger.Information("EM.UI.MVC is stopping.");
         }
     }
 }

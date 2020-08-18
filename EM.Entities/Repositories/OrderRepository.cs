@@ -217,7 +217,7 @@ namespace EM.Entities.Repositories
                 fixTime = FixTimeInForce.GoodTillCancel;
                 if (brokerSetup != null)
                 {
-                    orderExpirationDate = orderExpirationDate
+                    orderExpirationDate = DateTime.Now
                         .AddMonths(brokerSetup.MonthsUntilOrderExpire)
                         .AddDays(brokerSetup.DaysUntilOrderExpire);
                 }

@@ -716,10 +716,7 @@ namespace EM.Entities.Repositories
 
             deuVestingScheduleDetails.DEVestingSegments = GetDEVestingSegments(divEquivId,
                 deuVestingScheduleDetails.VestingScheduleAsOfDates[0]);
-
-            deuVestingScheduleDetails.IncrementalCash = deuVestingScheduleDetails.DEVestingSegments.Sum(_ => _.IncrementalCash);
-            deuVestingScheduleDetails.CancelledCashPlusInterest += deuVestingScheduleDetails.DEVestingSegments.Sum(_ => _.CancelledCash);
-
+            
             deuVestingScheduleDetails.IsScheduleEditable =
                 deuVestingScheduleDetails.DEVestingSegments.Any(x => x.IsShareEditable);
 
@@ -738,8 +735,7 @@ namespace EM.Entities.Repositories
                              vss.CASHDEU,
                              vss.CASHDEUINTEREST,
                              vss.VESTDATE,
-                             de.RSAWARDID,
-                             vss.PERFORMANCEFACTOR
+                             de.RSAWARDID
                          };
 
             var entities = (from schedule in segmentGrp
@@ -755,19 +751,13 @@ namespace EM.Entities.Repositories
                             schedule.CASHDEUINTEREST,
                             schedule.VESTDATE,
                             schedule.RSAWARDID,
-                            se.EVENTDATE,
-                            schedule.PERFORMANCEFACTOR
+                            se.EVENTDATE
                         }).OrderBy(schedule => schedule.VESTDATE).ToList();
 
             var devestingSegments = new List<DEVestingSegment>();
 
             foreach (var entity in entities)
             {
-
-                var cashAmount = entity.PERFORMANCEFACTOR == 100
-                                        ? entity.CASHDEU
-                                        : entity.CASHDEU * Math.Abs(entity.PERFORMANCEFACTOR - 100) * .01m;
-
                 var devestingSegment = new DEVestingSegment
                 {
                     Seg = entity.SEGMENTID,
@@ -776,9 +766,7 @@ namespace EM.Entities.Repositories
                     CashDeuInterest = entity.CASHDEUINTEREST,
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
-                    IsShareEditable = entity.EVENTDATE == null,
-                    CancelledCash = entity.PERFORMANCEFACTOR < 100 ? cashAmount : 0,
-                    IncrementalCash = entity.PERFORMANCEFACTOR > 100 ? cashAmount : 0,
+                    IsShareEditable = entity.EVENTDATE == null
                 };
                 devestingSegments.Add(devestingSegment);
             }
@@ -2180,12 +2168,12 @@ namespace EM.Entities.Repositories
                 nrshares = x.NRSHARES,
                 vestedUnits = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && y.VESTDATE <= DateTime.Now
                                 && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID && z.ASOFDATE <= DateTime.Now)
-                                .Max(z => z.ASOFDATE)).Sum( y=> y.SHARESVESTED),
+                                .Max(z => z.ASOFDATE)).Sum(y => y.SHARESVESTED),
                 unvestedUnits = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && y.VESTDATE > DateTime.Now
                                 && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID && z.ASOFDATE <= DateTime.Now)
                                 .Max(z => z.ASOFDATE)).Sum(y => y.SHARESVESTED),
 
-                cancelledUnitsWithCanpReason = context.EMS_DEU_CANCELLATIONS.Join(context.EMS_RS_AWARD_CANCELLATIONS, deu1 => deu1.RSCANCELLATIONID, rs => rs.RSCANCELLATIONID, (deu1, rs) => new {deu1, rs})
+                cancelledUnitsWithCanpReason = context.EMS_DEU_CANCELLATIONS.Join(context.EMS_RS_AWARD_CANCELLATIONS, deu1 => deu1.RSCANCELLATIONID, rs => rs.RSCANCELLATIONID, (deu1, rs) => new { deu1, rs })
                     .Where(t => t.deu1.DIVEQUIVALENTSID == x.DIVEQUIVALENTSID &&
                                  t.deu1.CANCELLATIONDATE <= DateTime.Now && t.deu1.CANCELLATIONREASON == "CANP" &&
                                  t.deu1.VESTASOFDATE == context.EMS_DEU_CANCELLATIONS
@@ -2193,7 +2181,7 @@ namespace EM.Entities.Repositories
                                                  z.VESTASOFDATE <= DateTime.Now)
                                      .Max(z => z.VESTASOFDATE))
                     .Select(t => (decimal?)t.deu1.SHARESCANCELLED).Sum(),
-                cancelledUnitsWithCantReason = context.EMS_DEU_CANCELLATIONS.Join(context.EMS_RS_AWARD_CANCELLATIONS, deu1 => deu1.RSCANCELLATIONID, rs => rs.RSCANCELLATIONID, (deu1, rs) => new {deu1, rs})
+                cancelledUnitsWithCantReason = context.EMS_DEU_CANCELLATIONS.Join(context.EMS_RS_AWARD_CANCELLATIONS, deu1 => deu1.RSCANCELLATIONID, rs => rs.RSCANCELLATIONID, (deu1, rs) => new { deu1, rs })
                     .Where(t => t.deu1.DIVEQUIVALENTSID == x.DIVEQUIVALENTSID &&
                                  t.deu1.CANCELLATIONDATE <= DateTime.Now && t.deu1.CANCELLATIONREASON == "T" &&
                                  t.deu1.VESTASOFDATE == context.EMS_DEU_CANCELLATIONS
@@ -2201,7 +2189,7 @@ namespace EM.Entities.Repositories
                                                  z.VESTASOFDATE <= DateTime.Now)
                                      .Max(z => z.VESTASOFDATE))
                     .Select(t => (decimal?)t.deu1.SHARESCANCELLED).Sum(),
-                cancelledUnits = context.EMS_DEU_CANCELLATIONS.Join(context.EMS_RS_AWARD_CANCELLATIONS, deu1 => deu1.RSCANCELLATIONID, rs => rs.RSCANCELLATIONID, (deu1, rs) => new {deu1, rs})
+                cancelledUnits = context.EMS_DEU_CANCELLATIONS.Join(context.EMS_RS_AWARD_CANCELLATIONS, deu1 => deu1.RSCANCELLATIONID, rs => rs.RSCANCELLATIONID, (deu1, rs) => new { deu1, rs })
                     .Where(t => t.deu1.DIVEQUIVALENTSID == x.DIVEQUIVALENTSID &&
                                  t.deu1.CANCELLATIONDATE <= DateTime.Now &&
                                  t.deu1.VESTASOFDATE == context.EMS_DEU_CANCELLATIONS
@@ -2210,34 +2198,34 @@ namespace EM.Entities.Repositories
                                      .Max(z => z.VESTASOFDATE))
                     .Select(t => (decimal?)t.deu1.SHARESCANCELLED).Sum(),
 
-                 sharesIncrementalUnit = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && DateTime.Now <= y.VESTDATE 
-                                            && y.VESTDATE <= dateInFarFuture
-                                            && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID
-                                                                && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?) y.INCREMENTALSHARES)
+                sharesIncrementalUnit = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && DateTime.Now <= y.VESTDATE
+                                           && y.VESTDATE <= dateInFarFuture
+                                           && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID
+                                                               && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?)y.INCREMENTALSHARES)
 
-            }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page - 1)).Take(pageSize);
-            foreach (var entity in entities.ToList())
-            {
-                var transaction = new DividendTransaction();
-                transaction.EquityHolderId = entity.equityHolderId.ToInt();
-                transaction.EquityHolderCode = entity.equityHolderCode;
-                transaction.AwardDate = entity.awardDate;
-                transaction.AwardNumber = entity.awardNumber;
-                transaction.SequenceNumber = entity.seqNumber;
-                var equityHolderIdParam = new OracleParameter("equityholderid", OracleDbType.Int64).Value = entity.equityHolderId;
-                var parameters = new[] { equityHolderIdParam };
-                transaction.Name = context.Database.SqlQuery<string>("SELECT F_EMS_EQUITYHOLDER_NAME(:equityholderid,'F') FROM dual", parameters).FirstOrDefault();
-                transaction.RestrictedStockTypeCode = entity.rsTypeCode == "U"
-                    ? "RSU"
-                    : entity.rsTypeCode;
-                transaction.SharesHeld = entity.sharesHeld;
-                transaction.TotalPayment = entity.payout;
-                transaction.SharesPaid = entity.divEquiv == "C" || entity.divEquiv == "A" ? null : entity.nrshares;
-                transaction.VestedUnits =  (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0);
-                transaction.UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0);
-                transaction.CancelledShares = entity.cancelledUnits ?? 0;
-                transactions.Add(transaction);
-            }
+            })
+                .OrderBy(x => x.equityHolderId)
+                .Skip(pageSize * (page - 1))
+                .Take(pageSize)
+                .Select(entity => new DividendTransaction()
+                {
+                    EquityHolderId = entity.equityHolderId.Value,
+                    EquityHolderCode = entity.equityHolderCode,
+                    AwardDate = entity.awardDate,
+                    AwardNumber = entity.awardNumber,
+                    SequenceNumber = entity.seqNumber,
+                    Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(entity.equityHolderId.Value, "F", null, null),
+                    RestrictedStockTypeCode = entity.rsTypeCode == "U"
+                        ? "RSU"
+                        : entity.rsTypeCode,
+                    SharesHeld = entity.sharesHeld,
+                    TotalPayment = entity.payout,
+                    SharesPaid = entity.divEquiv == "C" || entity.divEquiv == "A" ? null : entity.nrshares,
+                    VestedUnits =  (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
+                    UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
+                    CancelledShares = entity.cancelledUnits ?? 0,
+                });
+            transactions = entities.ToList();
             return transactions;
         }
     }
