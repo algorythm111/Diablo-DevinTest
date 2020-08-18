@@ -36,6 +36,23 @@ namespace EM.Entities.Repositories
 
         public const string PRECLEARANCE_FEATURE_DISABLED = "PreclearanceFeatureDisabled";
         public const string PRECLEARANCE_INVALID_REQUEST = "PreclearanceInvalidRequest";
+        public const string PRECLEARANCE_NOT_FOUND = "PreclearanceNotFound";
+
+        #region Properties: Private
+        private string PreclearanceRequestStatusPendingStr { 
+            get {
+                return _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Pending);
+            }
+        }
+
+        private string PreclearanceRequestStatusApprovedStr
+        {
+            get
+            {
+                return _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Approved);
+            }
+        }
+        #endregion
 
         public PreclearanceRepository(
             IOracleContext dbContext,
@@ -54,6 +71,7 @@ namespace EM.Entities.Repositories
             _preclearanceEnumTranslator = preclearanceEnumTranslator;
         }
 
+        #region Methods: Public
         public IGetPreclearanceSharesForSaleResult GetPreclearanceSharesForSale(int companyId, int roleId, int equityHolderId)
         {
             try
@@ -101,11 +119,156 @@ namespace EM.Entities.Repositories
             }
         }
 
-
         public bool PreclearanceFeatureEnabledForParticipant(decimal companyId)
         {
             return _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, (int)companyId).Enabled;
         }
+
+        public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
+        {
+            var result = new SaveResult();
+
+            if (model == null)
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
+                result.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return result;
+            }
+
+            // check for feature flag
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
+                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return result;
+            }
+
+            var entities = await _dbContext.PRECLEARANCE_REQUESTS.Where(o =>
+                model.PreclearanceRequestIds.Contains(o.PRECLEARANCEID)).ToListAsync();
+
+            if (entities == null)
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearances not found for EquityholderId {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return errorResult;
+            }
+
+            foreach (var entity in entities)
+            {
+                entity.STATUS = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(model.Status);
+            }
+
+            result.RecordsChanged += await _dbContext.SaveChangesAsync();
+
+            return result;
+        }
+
+        public async Task<ISaveResult> CreatePreclearanceRequestsAsync(IEnumerable<CreatePreclearanceRequest> models, decimal equityHolderId, decimal companyId)
+        {
+            var result = new SaveResult();
+
+            if (models == null || !models.Any() || models.Any(model => !model.LotId.HasValue && !model.GrantId.HasValue))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
+                result.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return result;
+            }
+
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
+                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return result;
+            }
+
+            var entities = models.Select(model => new PRECLEARANCE_REQUEST
+            {
+                PRECLEARANCEID = _dbContext.Database.SqlQuery<decimal>("SELECT SEQ_EMS_PRECLEARANCE_REQUEST.NEXTVAL FROM DUAL").FirstOrDefault(),
+                GRANTID = model.GrantId,
+                LOTID = model.LotId,
+                STATUS = PreclearanceRequestStatusPendingStr,
+                CREATEDATE = DateTime.Now,
+                EQUITYHOLDERID = equityHolderId,
+                SHARESREQUESTED = model.SharesRequested,
+            }).ToList();
+
+            _dbContext.PRECLEARANCE_REQUESTS.AddRange(entities);
+
+            result.RecordsChanged += await _dbContext.SaveChangesAsync();
+
+            result.CreatedIds = entities.Select(o => (int)o.PRECLEARANCEID).ToList();
+
+            return result;
+        }
+
+        public List<PreclearanceRequest> GetCompanyPreclearanceRequests(int companyId)
+        {
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for CompanyId {companyId}");
+                throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
+            }
+
+            var equityHoldersQry = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId).Select(x => x.EQUITYHOLDERID);
+
+            var query = context.PRECLEARANCE_REQUESTS.AsNoTracking()
+                .Where(x => equityHoldersQry.Any(e => e == x.EQUITYHOLDERID));
+
+            var result = query
+                .ToList()
+                .Select(x => ConvertEntityToModel(x))
+                .ToList();
+
+            return result;
+        }
+
+        public async Task<ISaveResult> ProcessPreclearanceRequestAsync(ProcessPreclearanceRequest model, int companyId)
+        {
+            var result = new SaveResult();
+
+            if (model == null || model.PreclearanceRequestId <= 0 )
+            {
+                Log.Warn($"{nameof(ProcessPreclearanceRequest)} invalid request for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return result;
+            }
+
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(ProcessPreclearanceRequest)} Preclearance feature disabled for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return result;
+            }
+
+            var entity = context.PRECLEARANCE_REQUESTS.FirstOrDefault(x => x.PRECLEARANCEID == model.PreclearanceRequestId);
+
+            if (entity == null)
+            {
+                Log.Warn($"{nameof(ProcessPreclearanceRequest)} PreclearanceRequest not found for ID {model.PreclearanceRequestId}");
+                result.AddError(PRECLEARANCE_NOT_FOUND);
+                return result;
+            }
+
+            if (!ValidateProcessPreclearanceRequest(model, entity, result))
+            {
+                return result;
+            }
+
+            entity.SHARESAPPROVED = model.SharesApproved;
+            entity.APPROVEDENDDATE = model.ApprovedEndDate.Date;
+            entity.APPROVERCOMMENTS = model.ApproverComment;
+            entity.STATUS = PreclearanceRequestStatusApprovedStr;
+
+            result.RecordsChanged += await _dbContext.SaveChangesAsync();
+
+            return result;
+
+        }
+
+        #endregion
+
+        #region Methods: Private
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
@@ -360,84 +523,60 @@ namespace EM.Entities.Repositories
             return grantsToExercise;
         }
 
-        public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
+        private PreclearanceRequest ConvertEntityToModel(PRECLEARANCE_REQUEST entity)
         {
-            var result = new SaveResult();
-
-            if (model == null)
+            var model = new PreclearanceRequest()
             {
-                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
-                result.AddError(PRECLEARANCE_INVALID_REQUEST);
-                return result;
-            }
-
-            // check for feature flag
-            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
-            {
-                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
-                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
-                return result;
-            }
-            
-            var entities = await _dbContext.PRECLEARANCE_REQUESTS.Where(o => 
-                model.PreclearanceRequestIds.Contains(o.PRECLEARANCEID)).ToListAsync();
-            
-            if (entities == null)
-            {
-                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearances not found for EquityholderId {equityHolderId}");
-                var errorResult = new SaveResult();
-                errorResult.AddError(PRECLEARANCE_INVALID_REQUEST);
-                return errorResult;
-            }
-
-            foreach (var entity in entities)
-            {
-                entity.STATUS = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(model.Status);
-            }
-
-            result.RecordsChanged += await _dbContext.SaveChangesAsync();
-
-            return result;
+                PreclearanceId = (int)entity.PRECLEARANCEID,
+                EquityHolderId = (int?)entity.EQUITYHOLDERID,
+                GrantId = (int?)entity.GRANTID,
+                LotId = (int?)entity.LOTID,
+                CreateDate = entity.CREATEDATE,
+                Status = entity.STATUS,
+                SharesRequested = entity.SHARESREQUESTED,
+                TransactByDate = entity.TRANSACTBYDATE,
+                SharesApproved = entity.SHARESAPPROVED,
+                ApproverComments = entity.APPROVERCOMMENTS,
+                ApprovedEndDate = entity.APPROVEDENDDATE
+            };
+            return model;
         }
 
-        public async Task<ISaveResult> CreatePreclearanceRequestsAsync(IEnumerable<CreatePreclearanceRequest> models, decimal equityHolderId, decimal companyId)
+        private bool ValidateProcessPreclearanceRequest(ProcessPreclearanceRequest request, PRECLEARANCE_REQUEST entity, ISaveResult result)
         {
-            var result = new SaveResult();
+            var valid = true;
 
-            if (models == null || !models.Any() || models.Any(model => !model.LotId.HasValue && !model.GrantId.HasValue))
+            if (entity.STATUS != PreclearanceRequestStatusPendingStr)
             {
-                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
-                result.AddError(PRECLEARANCE_INVALID_REQUEST);
-                return result;
+                result.Errors.Add(" Preclearance Request cannot be processed due status");
+                valid = false;
             }
 
-            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            var preclearanceEndDate = entity.PRECLEARANCEENDDATE.HasValue ? entity.PRECLEARANCEENDDATE.Value : DateTime.Now;
+            if (request.ApprovedEndDate.Date < DateTime.Now.Date || request.ApprovedEndDate.Date > preclearanceEndDate.Date)
             {
-                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
-                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
-                return result;
+                result.Errors.Add("Invalid \"Approved End Date\"");
+                valid = false;
             }
 
-            var entities = models.Select(model => new PRECLEARANCE_REQUEST
+            if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
             {
-                PRECLEARANCEID = _dbContext.Database.SqlQuery<decimal>("SELECT SEQ_EMS_PRECLEARANCE_REQUEST.NEXTVAL FROM DUAL").FirstOrDefault(),
-                GRANTID = model.GrantId,
-                LOTID = model.LotId,
-                STATUS = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Pending),
-                CREATEDATE = DateTime.Now,
-                EQUITYHOLDERID = equityHolderId,
-                SHARESREQUESTED = model.SharesRequested,
-            }).ToList();
+                result.Errors.Add("Invalid \"Shares Approved\"");
+                valid = false;
+            }
 
-            _dbContext.PRECLEARANCE_REQUESTS.AddRange(entities);
-            
-            result.RecordsChanged += await _dbContext.SaveChangesAsync();
+            if (request.ApproverComment.Length > 300)
+            {
+                result.Errors.Add("\"Approved End Date\" must be Greater or Equal Current Date");
+                valid = false;
+            }
 
-            result.CreatedIds = entities.Select(o => (int)o.PRECLEARANCEID).ToList();
-
-            return result;
+            return valid;
         }
 
+        #endregion
+
+        #region : Classes
         private class LotWithMeta
         {
             public EMS_LONG_SHARES_LOT Lot { get; set; }
@@ -457,5 +596,7 @@ namespace EM.Entities.Repositories
             public DateTime? AvailableSaleDate { get; set; }
             public IEnumerable<LotTransaction> Transactions { get; set; }
         }
+
+        #endregion
     }
 }

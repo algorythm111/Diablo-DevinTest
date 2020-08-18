@@ -20,5 +20,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         Task<ISaveResult> CreatePreclearanceRequestsAsync(IEnumerable<CreatePreclearanceRequest> models,
             decimal equityHolderId, decimal companyId);
+
+        List<PreclearanceRequest> GetCompanyPreclearanceRequests(int companyId);
+        Task<ISaveResult> ProcessPreclearanceRequestAsync(ProcessPreclearanceRequest model, int companyId);
     }
 }

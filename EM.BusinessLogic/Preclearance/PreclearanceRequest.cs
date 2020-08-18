@@ -1,0 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Preclearance
+{
+    public class PreclearanceRequest
+    {
+        public int PreclearanceId { get; set; }
+        public int? EquityHolderId { get; set; }
+        public int? GrantId { get; set; }
+        public int? LotId { get; set; }
+        public decimal? SharesRequested { get; set; }
+        public DateTime? TransactByDate { get; set; }
+        public string Status { get; set; }
+        public decimal? SharesApproved { get; set; }
+        public string ApproverComments { get; set; }
+        public DateTime? ApprovedEndDate { get; set; }
+        public DateTime? CreateDate { get; set; }
+    }
+}

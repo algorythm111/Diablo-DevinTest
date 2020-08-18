@@ -274,6 +274,7 @@
     <Compile Include="Notifications\NotificationTokenDTO.cs" />
     <Compile Include="Orders\SaleOrderType.cs" />
     <Compile Include="PartnerIntegration\PartnerDTO.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestDTO.cs" />
     <Compile Include="Reports\BatchReportDTO.cs" />
     <Compile Include="Reports\BatchReportEntryDTO.cs" />
     <Compile Include="Reports\BatchReportQueueEntryDTO.cs" />
