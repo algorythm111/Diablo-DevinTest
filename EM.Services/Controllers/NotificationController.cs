@@ -8,6 +8,7 @@ using EM.BusinessLogic.Notifications.Enums;
 using EM.DTO.Notifications;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -30,17 +31,20 @@ namespace EM.Services.Controllers
         private readonly IFeatureRepository _featureRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly NotificationEnumTranslator _notificationEnumTranslator;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
         public NotificationController(INotificationRepository notificationRepository, IFeatureRepository featureRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, IEquityHolderRepository equityHolderRepository)
+            IPartnerIntegrationRepository partnerIntegrationRepository, IEquityHolderRepository equityHolderRepository,
+            NotificationEnumTranslator notificationEnumTranslator)
         {
             _notificationRepository = notificationRepository;
             _featureRepository = featureRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _equityHolderRepository = equityHolderRepository;
+            _notificationEnumTranslator = notificationEnumTranslator;
         }
 
         /// <summary>
@@ -117,32 +121,33 @@ namespace EM.Services.Controllers
                         errors.AddRange(validationResult.Errors.Select(error => error.ErrorMessage));
                         status = HttpStatusCode.BadRequest;
                     }
-                    if (notificationToken.EquityHolderId.HasValue && !_equityHolderRepository.Exists(notificationToken.EquityHolderId.Value, SessionVars.CompanyID))
-                    {
-                        errors.Add("Invalid equity holder ID");
-                        status = HttpStatusCode.BadRequest;
-                    }
                     var partnerId = _partnerIntegrationRepository.GetPartnerIdByUserId(SessionVars.UserID);
-                    var featureId = _notificationRepository.GetNotificationGroupFeatureId(notificationToken.NotificationGroupCode);
-                    if (featureId.HasValue)
+                    var featureIds = _notificationRepository.GetNotificationTypeFeatureIds(notificationToken.NotificationTypeCode);
+                    if (featureIds != null && featureIds.Any())
                     {
-                        var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value, SessionVars.CompanyID);
-                        if (!isFeatureEnabledResult.Enabled)
+                        foreach (var featureId in featureIds)
                         {
-                            errors.Add("Feature is not enabled");
-                            status = HttpStatusCode.Forbidden;
-                        }
-                        else if (isFeatureEnabledResult.IsPartnerFeature)
-                        {
-                            if (!partnerId.HasValue)
+                            var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId, SessionVars.CompanyID);
+                            if (!isFeatureEnabledResult.Enabled)
                             {
-                                errors.Add("Feature is a partner feature");
+                                errors.Add("Feature is not enabled");
                                 status = HttpStatusCode.Forbidden;
+                                break;
                             }
-                            else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partnerId.Value))
+                            else if (isFeatureEnabledResult.IsPartnerFeature)
                             {
-                                errors.Add("Partner is not associated with the partner feature");
-                                status = HttpStatusCode.Forbidden;
+                                if (!partnerId.HasValue)
+                                {
+                                    errors.Add("Feature is a partner feature");
+                                    status = HttpStatusCode.Forbidden;
+                                    break;
+                                }
+                                else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partnerId.Value))
+                                {
+                                    errors.Add("Partner is not associated with the partner feature");
+                                    status = HttpStatusCode.Forbidden;
+                                    break;
+                                }
                             }
                         }
                     }
@@ -172,7 +177,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("requestTwoFactorNotification")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage RequestTwoFactorNotification(int equityHolderId, [FromBody] string notificationGroupCode)
+        public HttpResponseMessage RequestTwoFactorNotification(int equityHolderId, [FromBody] string notificationTypeCode)
         {
             var result = new SaveResult();
             try
@@ -184,32 +189,37 @@ namespace EM.Services.Controllers
                     status = HttpStatusCode.NotFound;
                 }
                 var partner = _partnerIntegrationRepository.GetPartnerByUserId(SessionVars.UserID);
-                var translator = new NotificationEnumTranslator();
-                var code = translator.TranslateNotificationGroupCode(notificationGroupCode);
-                var featureId = _notificationRepository.GetNotificationGroupFeatureId(code);
-                if (featureId.HasValue)
+                var code = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
+                var featureIds = _notificationRepository.GetNotificationTypeFeatureIds(code);
+                if (featureIds != null && featureIds.Any())
                 {
-                    var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value, SessionVars.CompanyID);
-                    if (!isFeatureEnabledResult.Enabled)
+                    foreach (var featureId in featureIds)
                     {
-                        result.Errors.Add("Feature is not enabled");
-                        status = HttpStatusCode.Forbidden;
-                    }
-                    else if (isFeatureEnabledResult.IsPartnerFeature)
-                    {
-                        if (partner == null)
+                        var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId, SessionVars.CompanyID);
+                        if (!isFeatureEnabledResult.Enabled)
                         {
-                            result.Errors.Add("Feature is a partner feature");
+                            result.Errors.Add("Feature is not enabled");
                             status = HttpStatusCode.Forbidden;
+                            break;
                         }
-                        else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partner.Id))
+                        else if (isFeatureEnabledResult.IsPartnerFeature)
                         {
-                            result.Errors.Add("Partner is not associated with the partner feature");
-                            status = HttpStatusCode.Forbidden;
+                            if (partner == null)
+                            {
+                                result.Errors.Add("Feature is a partner feature");
+                                status = HttpStatusCode.Forbidden;
+                                break;
+                            }
+                            else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partner.Id))
+                            {
+                                result.Errors.Add("Partner is not associated with the partner feature");
+                                status = HttpStatusCode.Forbidden;
+                                break;
+                            }
                         }
                     }
                 }
-                var typeTemplateId = _notificationRepository.GetTwoFactorTypeTemplateId(code, SessionVars.CompanyID, partner?.Id);
+                var typeTemplateId = _notificationRepository.GetNotificationTypeTemplate(code, SessionVars.CompanyID, partner?.Id);
                 if (!typeTemplateId.HasValue)
                 {
                     result.Errors.Add("Notification type template ID not found");
@@ -225,7 +235,7 @@ namespace EM.Services.Controllers
                 {
                     return Request.CreateResponse(status, result);
                 }
-                return Request.CreateResponse(_notificationRepository.QuickSendNotification(equityHolderId, typeTemplateId.Value, false, DateTime.Now));
+                return Request.CreateResponse(_notificationRepository.QuickSendNotification(equityHolderId, typeTemplateId.Value.ToInt(), false, DateTime.Now));
             }
             catch (Exception ex)
             {

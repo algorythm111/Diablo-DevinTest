@@ -1,3 +1,4 @@
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.Entities;
 using EM.Entities.DataAccess.Interfaces;
@@ -26,7 +27,7 @@ namespace EM.Tests.RepositoryTests
             var typeTemplateType = (Code: "OnBoardingIntro", Id: 1M);
 
             var notificationQualifierDal = Substitute.For<INotificationQualifierDal>();
-            notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(Arg.Any<decimal>(), Arg.Any<decimal>()).Returns(x =>
+            notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(Arg.Any<decimal>(), Arg.Any<decimal>(), NotificationQueueType.EquityHolderId).Returns(x =>
             {
                 var id = (decimal)x[1];
                 return queueState.Id == id ? equityHolderIds_WithNotificationQueueRecordsNotInFailed : throw new InvalidOperationException($"Unsupported notification queue state ID: {id}");
@@ -53,7 +54,7 @@ namespace EM.Tests.RepositoryTests
             var expectedSet = new List<decimal>() { 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20 };
             var resultSet = repo.GetQualifiedEquityHolderIds(1, typeTemplateId, DateTime.Today, partner);
 
-            var actual = new HashSet<decimal>(resultSet.Select(x => x.EquityHolderId)).SetEquals(expectedSet);
+            var actual = new HashSet<decimal>(resultSet.Select(x => x.entityId)).SetEquals(expectedSet);
             Assert.Equal(expected, actual);
         }
 

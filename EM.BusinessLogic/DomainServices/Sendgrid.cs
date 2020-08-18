@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class Sendgrid : ISendgrid
     {
-        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress)
+        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string,string> headers = null)
         {
             var toAddress = new EmailAddress(email);
 
@@ -36,8 +36,11 @@ namespace EM.BusinessLogic.DomainServices
 
             msg.AddCustomArgs(certentCustomArgsDictionary);
 
-            //TECHDEBT: Make sure this is controlled per environment and per partner
-            msg.AddHeader("X-GlobalRelay-MsgType", "TDA-CERTENT");
+            //msg.AddHeader("X-GlobalRelay-MsgType", "TDA-CERTENT");
+            if (headers != null && headers.Any())
+            {
+                msg.AddHeaders(headers);
+            }
 
             Response response = client.SendEmailAsync(msg).Result;
 

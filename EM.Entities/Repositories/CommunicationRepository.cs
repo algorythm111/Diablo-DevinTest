@@ -1518,24 +1518,23 @@ namespace EM.Entities.Repositories
         {
             var result = new List<ActivationNoticeType>();
 
-            var notificationTypesQuery = context.NOTIFICATION_TYPES.AsNoTracking()
-                .Include(nt => nt.NOTIFICATION_GROUP)
-                .Where(nt => nt.SYSTEMTYPE == "N" && nt.NOTIFICATION_GROUP != null)
-                .ToList();
+            var notificationTypes = context.NOTIFICATION_TYPES.AsNoTracking()
+                .Where(nt => nt.SYSTEMTYPE == "N")
+                .LeftJoin(context.NOTIFICATION_TYPE_GROUPS.Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature),
+                    x => x.TYPEID,
+                    y => y.NOTIFICATION_TYPE.TYPEID,
+                    (x, y) => new { FeatureId = y.NOTIFICATION_GROUP.ENTITYID, x.NAME, x.TYPECODE, x.TYPEID })
+                .AsEnumerable();
 
-            // which group does this type belong to - is this feature enabled for company or not
-            foreach (var notificationType in notificationTypesQuery) {
-                var featureId = notificationType.NOTIFICATION_GROUP.FEATUREID?.ToInt() ?? 0;
-                var isFeatureEnabled = _featureRepository.IsFeatureEnabled(featureId, companyId).Enabled;
-                if (!isFeatureEnabled) {
-                    continue;
-                }
+            foreach (var notificationType in notificationTypes)
+            {
+                if (notificationType.FeatureId.HasValue && !_featureRepository.IsFeatureEnabled(notificationType.FeatureId.Value, companyId).Enabled) continue;
                 result.Add(new ActivationNoticeType
-                           {
-                               typecode = notificationType.TYPECODE,
-                               typeid = notificationType.TYPEID.ToInt(),
-                               typename = notificationType.NAME
-                           });
+                {
+                    typecode = notificationType.TYPECODE,
+                    typeid = notificationType.TYPEID.ToInt(),
+                    typename = notificationType.NAME
+                });
             }
 
             return result;
@@ -1545,22 +1544,26 @@ namespace EM.Entities.Repositories
         {
             List<int> partnerIds = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).PartnerIds;
 
+            //TODO: Get company template (if they have one configured that should override the partner's)
+
             List<ActivationNoticeTypeTemplate> result = null;
-            //onoarding should not be activated to same company via multiple partners
+            //on-boarding should not be activated to same company via multiple partners
             if (partnerIds != null && partnerIds.Count() == 1)
             {
                 result = context.PARTINT_NOTIFICATIONS
-               .Include(p => p.NOTIFICATION_TYPE_TEMPLATE)
-               .Include(p => p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
-               .Where(p => ((p.PARTNERID == partnerIds.FirstOrDefault()) && (p.NOTIFICATION_TYPE_TEMPLATE.TEMPLATEID.HasValue) && (p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.SYSTEMTYPE != "Y"))).Select(
-                a =>
-                   new ActivationNoticeTypeTemplate
+                   .Include(p => p.NOTIFICATION_TYPE_TEMPLATE)
+                   .Include(p => p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
+                   .Where(p => (p.PARTNERID == partnerIds.FirstOrDefault())
+                        && ((p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.SYSTEMTYPE == null) || (p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.SYSTEMTYPE != "Y")))
+                   .Select(a => new ActivationNoticeTypeTemplate
                    {
                        typetemplateid = (int)a.TYPETEMPLATEID,
                        typeid = (int)a.NOTIFICATION_TYPE_TEMPLATE.TYPEID,
-                       templateid = (int)a.NOTIFICATION_TYPE_TEMPLATE.TEMPLATEID.Value,
+                       templateid = (int)a.NOTIFICATION_TYPE_TEMPLATE.TEMPLATEID,
                        templatecode = a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE
-                   }).OrderBy(a => a.templatecode).ToList();
+                   })
+                   .OrderBy(a => a.templatecode)
+                   .ToList();
             }
 
             return result ?? new List<ActivationNoticeTypeTemplate>();
@@ -1597,10 +1600,10 @@ namespace EM.Entities.Repositories
                         .ToList();
 
                     var sentNotificationList = context.NOTIFICATION_QUEUE
-                        .Where(q => q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId)
+                        .Where(q => q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId && q.NotificationQueueType == NotificationQueueType.EquityHolderId)
                         .Select(q => new
                         {
-                            q.EQUITYHOLDERID,
+                            EQUITYHOLDERID = q.ENTITYID,
                             q.LASTMODDATETIME,
                             q.QUEUETIMESTAMP
                         })

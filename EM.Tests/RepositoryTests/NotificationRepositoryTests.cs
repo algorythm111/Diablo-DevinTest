@@ -67,7 +67,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void ProcessNotificationQueueItemAsyncTest()
         {
-            NotificationRepository.ProcessNotificationQueueItemAsync(1);
+            NotificationRepository.ProcessNotificationQueueItemsAsync(new List<int>() { 1 });
         }
 
         [Fact(Skip = "Ignore")]
@@ -76,8 +76,9 @@ namespace EM.Tests.RepositoryTests
         {
             var invalid = new NotificationToken()
             {
-                EquityHolderId = 3425905,
-                NotificationGroupCode = (NotificationGroupCode)12,
+                EntityId = 3425905,
+                NotificationQueueType = NotificationQueueType.EquityHolderId,
+                NotificationTypeCode = (NotificationTypeCode)12,
                 TokenValue = "  "
             };
             var validationResult = invalid.Validate();
@@ -85,8 +86,9 @@ namespace EM.Tests.RepositoryTests
 
             var notificationToken = new NotificationToken()
             {
-                EquityHolderId = 3425905,
-                NotificationGroupCode = NotificationGroupCode.OnBoarding,
+                EntityId = 3425905,
+                NotificationQueueType = NotificationQueueType.EquityHolderId,
+                NotificationTypeCode = NotificationTypeCode.OnBoardingIntro,
                 TokenValue = "6edc7f9730b22f72250ad6376aed8219221f20eb959e7b4c26f2e569f1bf9618"
             };
             validationResult = notificationToken.Validate();
