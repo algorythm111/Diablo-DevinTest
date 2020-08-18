@@ -321,7 +321,6 @@
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
                     dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
-                    dataPromises.dividentEquivalentsCashAccrued = grantGateway.getDividentEquivalentsCashAccrued(vm.grantId);
 
                 } else if (vm.isAward) {
 
@@ -330,7 +329,6 @@
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
                     dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
-                    dataPromises.dividentEquivalentsCashAccrued = grantGateway.getDividentEquivalentsCashAccrued(vm.grantId);
 
                 } else if (vm.isPerformanceOption) {
 
@@ -570,10 +568,6 @@
                     // store dividend 
                     if (results.dividendEquivalents) {
                         vm.grant.dividendEquivalents = results.dividendEquivalents.data;
-                    }
-
-                    if (results.dividentEquivalentsCashAccrued) {
-                        vm.grant.dividentEquivalentsCashAccrued = results.dividentEquivalentsCashAccrued.data;
                     }
 
                     // PIU repurchase events

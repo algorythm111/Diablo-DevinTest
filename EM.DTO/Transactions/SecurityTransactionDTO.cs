@@ -26,6 +26,5 @@ namespace EM.DTO.Transactions
         public decimal? CertificateLocationLookupId { get; set; }
         public string CertificateLocation { get; set; }
         public List<SecurityTransferDTO> TransferDetails { get; set; }
-        public bool DeleteFlag { get; set; }
     }
 }
