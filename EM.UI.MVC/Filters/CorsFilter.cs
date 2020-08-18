@@ -1,5 +1,5 @@
-﻿using log4net;
-using Oracle.ManagedDataAccess.Client;
+﻿using Oracle.ManagedDataAccess.Client;
+using Serilog;
 using System;
 using System.Configuration;
 using System.Linq;
@@ -14,7 +14,12 @@ namespace EM.UI.MVC.Filters
     /// </summary>
     public class CorsFilter: ActionFilterAttribute
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ILogger _logger;
+
+        public CorsFilter(ILogger logger)
+        {
+            _logger = logger.ForContext<CorsFilter>();
+        }
 
         ///<summary>
         /// This method adds CORS headers to response based on request host
@@ -25,7 +30,7 @@ namespace EM.UI.MVC.Filters
         ///<param name="filterContext"></param>
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
-            var corsAllowed = Helpers.CorsHelper.IsCorsAllowed();
+            var corsAllowed = Helpers.CorsHelper.IsCorsAllowed(_logger);
             var ctx = filterContext.HttpContext;
             if (corsAllowed)
             {
@@ -37,7 +42,7 @@ namespace EM.UI.MVC.Filters
                 var origin = requestReferer != null ? requestReferer.AbsoluteUri.TrimEnd('/') : requestOrigin;
                 var allowOrigin = origin ?? host;
 
-                log.Debug($"[CorsFilter] requestHost is : {host}");
+                _logger.Debug("[CorsFilter] requestHost is : {host}", host);
 
                 if (allowOrigin != null)
                 {

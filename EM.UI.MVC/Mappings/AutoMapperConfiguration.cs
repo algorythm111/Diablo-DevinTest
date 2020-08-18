@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 using AutoMapper;
-using log4net;
+using Serilog;
 
 namespace EM.UI.MVC.Mappings
 {
@@ -9,14 +9,12 @@ namespace EM.UI.MVC.Mappings
     /// </summary>
     public static class AutoMapperConfiguration
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
-
         /// <summary>
         /// Call this on app start
         /// </summary>
-        public static void Configure()
+        public static void Configure(ILogger logger)
         {
-            log.Debug("Automapper is initializing");
+            logger.Debug("Automapper is initializing");
             Mapper.Initialize(config =>
             {
                 // wire up DTO to VM maps
@@ -24,7 +22,7 @@ namespace EM.UI.MVC.Mappings
                 // wire up VM to DTO maps
 
             });
-            log.Debug("Automapper initialization complete");
+            logger.Debug("Automapper initialization complete");
         }
     }
 }
