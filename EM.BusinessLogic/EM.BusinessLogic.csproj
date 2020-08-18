@@ -175,7 +175,7 @@
     <Compile Include="Awards\Cancellation.cs" />
     <Compile Include="Awards\CancellationSegment.cs" />
     <Compile Include="Awards\DeuCancellation.cs" />
-	<Compile Include="Awards\DividentEquivalentCashAccrued.cs" />
+    <Compile Include="Awards\DividentEquivalentCashAccrued.cs" />
     <Compile Include="Awards\Enums\ExpenseTreatment.cs" />
     <Compile Include="Awards\EquityHolderOption.cs" />
     <Compile Include="Awards\EquityHolderRSGrant.cs" />
@@ -415,10 +415,12 @@
     <Compile Include="Documents\Queries\PackageEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\PackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\PackageRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="Documents\Queries\CertificateRepresentationPackageQuery.cs" />
+    <Compile Include="Documents\Queries\PackageTypeQuery.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />

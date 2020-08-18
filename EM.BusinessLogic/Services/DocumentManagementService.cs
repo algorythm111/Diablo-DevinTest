@@ -127,7 +127,7 @@ namespace EM.BusinessLogic.Services
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
 
-            _getPackageQueryContainer = new PackageQueryContainer()
+            _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
                 DistSelector = this.GetDistributionQuery(),
                 ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAgreement),
@@ -3535,16 +3535,6 @@ namespace EM.BusinessLogic.Services
             public IList<string> Warnings { get; set; }
             public int RecordsChanged { get; set; }
             public List<int> CreatedIds { get; set; }
-        }
-
-        private class PackageQueryContainer : IDocumentPackageQueryContainer<PackageDtoQuery>
-        {
-            public Expression<Func<DistributionPackageQuery, PackageDtoQuery>> DistSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> ExerciseSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GrantSelector { get; set; }
-            public Expression<Func<CertificateRepresentationPackageQuery, PackageDtoQuery>> CertificateRepresentationSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SeedCapitalSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SignatureSelector { get; set; }
         }
 
         internal class PackageDtoQuery

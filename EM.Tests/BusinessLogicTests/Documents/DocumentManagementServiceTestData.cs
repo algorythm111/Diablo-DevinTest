@@ -2,9 +2,13 @@
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts.Queries;
+using EM.BusinessLogic.Documents;
+using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Queries;
+using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Plans.Queries;
@@ -18,7 +22,9 @@ using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity.Core;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Web.Mvc;
 
 namespace EM.Tests.BusinessLogicTests.Documents
@@ -426,6 +432,199 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 bool expectedValid)
             {
                 return new object[] { packageType, effectiveDate, phoneValid, emailValid, linkedAuth, envelopeStatus, defaultAuth, recipientRole, envelopeStatusDateTime, expectedValid };
+            }
+        }
+        public static class GetDocumentPackages
+        {
+            public static IEnumerable<object[]> GetDistributionPackageData()
+            {
+                yield return new object[] {
+                    new DistributionPackage()
+                    {
+                        Description = "The description 1",
+                        Documents = new List<Document>(),
+                        CompanyId = 0,
+                        Id = 2,
+                        Name = "Dist Name Invalid",
+                        Recipients = new List<IRecipient> {
+                            new DynamicRecipient
+                            {
+                                Links = new List<ILink> { 
+                                    new EquityHolderLink
+                                    {
+                                        Id = 1
+                                    }
+                                }
+                            }
+                        },
+                        Status = PackageStatus.Released,
+                        EffectiveDate = DateTime.Today.AddDays(7),
+                        PublicToParticipantPortal = false
+                    }
+                };
+            }
+
+            public static IEnumerable<object[]> GetExercisePackageData()
+            {
+                yield return new object[] {
+                    new ExerciseAgreementPackage()
+                    {
+                        Description = "The description 1",
+                        CompanyId = 0,
+                        Id = 2,
+                        Name = "Dist Name Invalid",
+                        Recipients = new List<IRecipient> {
+                            new DynamicRecipient
+                            {
+                                Links = new List<ILink> {
+                                    new GrantPackageCodeLink
+                                    {
+                                        Id = 0,
+                                        GrantPackageCodeId = 1
+                                    }
+                                },
+                                DynamicType = RecipientDynamicType.LinkedGrantPackageCodes
+                            }
+                        },
+                        Documents = new List<Document> {
+                            new Document
+                            {
+                                UseMergeTags = false,
+                                Id = 5,
+                                FileName = "test.docx",
+                                Name = "test",
+                                DocumentIndex = 1
+                            }
+                        },
+                        Status = PackageStatus.Released
+                    }
+                };
+            }
+
+            public static IEnumerable<object[]> GetGrantPackageData()
+            {
+                yield return new object[] {
+                    new GrantAcceptancePackage()
+                    {
+                        Description = "The description 1",
+                        CompanyId = 0,
+                        Id = 2,
+                        Name = "Dist Name Invalid",
+                        Recipients = new List<IRecipient> {
+                            new DynamicRecipient
+                            {
+                                Links = new List<ILink> {
+                                    new GrantPackageCodeLink
+                                    {
+                                        Id = 0,
+                                        GrantPackageCodeId = 1
+                                    }
+                                },
+                                DynamicType = RecipientDynamicType.LinkedGrantPackageCodes
+                            }
+                        },
+                        Documents = new List<Document> {
+                            new Document
+                            {
+                                UseMergeTags = false,
+                                Id = 5,
+                                FileName = "test.docx",
+                                Name = "test",
+                                DocumentIndex = 1
+                            }
+                        },
+                        Status = PackageStatus.Released
+                    }
+                };
+            }
+
+            public static IEnumerable<object[]> GetCertificatePackageData()
+            {
+                yield return new object[] {
+                    new CertificateRepresentationPackage()
+                    {
+                        Description = "The description 1",
+                        CompanyId = 0,
+                        Id = 2,
+                        Name = "Dist Name Invalid",
+                        Recipients = new List<IRecipient> {
+                            new DynamicRecipient
+                            {
+                                Links = new List<ILink> {
+                                    new SecurityLink
+                                    {
+                                        Id = 0,
+                                        SecurityId = 2
+                                    }
+                                }
+                            }
+                        },
+                        Status = PackageStatus.Released,
+                        EffectiveDate = DateTime.Today.AddDays(7),
+                        Documents = new List<Document> {
+                            new Document
+                            {
+                                UseMergeTags = false,
+                                Id = 5,
+                                FileName = "test.docx",
+                                Name = "test",
+                                DocumentIndex = 1
+                            }
+                        }
+                    }
+                };
+            }
+
+            public static IEnumerable<object[]> GetSignaturePackageData()
+            {
+                yield return new object[] {
+                    new SignaturePackage()
+                    {
+                        Description = "The description 1",
+                        Documents = new List<Document>(),
+                        CompanyId = 0,
+                        Id = 2,
+                        Name = "Dist Name Invalid",
+                        Recipients = new List<IRecipient> {
+                            new DynamicRecipient
+                            {
+                                Links = new List<ILink> {
+                                    new EquityHolderLink
+                                    {
+                                        Id = 1
+                                    }
+                                }
+                            }
+                        },
+                        Status = PackageStatus.Released,
+                    }
+                };
+            }
+
+            public static IEnumerable<object[]> GetSeedCaptialPackageData()
+            {
+                yield return new object[] {
+                    new SeedCapitalAcceptancePackage()
+                    {
+                        Description = "The description 1",
+                        Documents = new List<Document>(),
+                        CompanyId = 0,
+                        Id = 2,
+                        Name = "Dist Name Invalid",
+                        Recipients = new List<IRecipient> {
+                            new DynamicRecipient
+                            {
+                                Links = new List<ILink> {
+                                    new EquityHolderLink
+                                    {
+                                        Id = 1
+                                    }
+                                }
+                            }
+                        },
+                        Status = PackageStatus.Released,
+                    }
+                };
             }
         }
 

@@ -8,6 +8,7 @@ using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Queries;
+using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -20,6 +21,7 @@ using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using EM.Entities.Helpers;
+using EM.Entities.Repositories.Validation;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Extensions;
@@ -33,6 +35,11 @@ using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Xunit;
+using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Users;
+using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Securities;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
@@ -271,6 +278,237 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
 
                 filteredData.Should().BeEquivalentTo(filterData.Expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentPackages.GetDistributionPackageData), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentPackages))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_ValidateDistributionPackage(DistributionPackage package)
+            {
+                // Arrange 
+                int companyId = 3;
+                int userId = 1;
+                int packageId = 2;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                IEnumerable<string> result = new List<string> { "Test Name 1", "Dist Name Invalid", "Test Name 2" };
+
+                documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(result);
+                documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
+                documentManagementRepository.PlanLinksExists(companyId, packageId).Returns(true);
+                documentManagementRepository.GrantLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityIssueLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SeedCapitialLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GrantPackageCodeLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, Status = PackageStatus.Released, LinkType = RecipientDynamicType.LinkedEquityHolders, PackageType = PackageType.Distribution });
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageTypeQuery>>())
+                    .Returns(new PackageTypeQuery() { PackageType = PackageType.CertificateRepresentation });
+
+                IDistributionPackageUpdateValidator distributionPackageUpdateValidator = new DistributionPackageUpdateValidator(documentManagementRepository);
+
+                // Act 
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, distributionUpdateValidator: distributionPackageUpdateValidator);
+                var results = uut.UpdatePackage(package, userId, companyId);
+
+                // Assert
+                results.Errors.Count.Should().Be(5);
+                results.Errors.Contains("Package name must be unique.").Should().BeTrue();
+                results.Errors.Contains("Package type change is not allowed after creation.").Should().BeTrue();
+                results.Errors.Contains("Link type can't be changes after package has been released.").Should().BeTrue();
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentPackages.GetExercisePackageData), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentPackages))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_ValidateExercisePackage(ExerciseAgreementPackage package)
+            {
+                // Arrange 
+                int companyId = 3;
+                int userId = 1;
+                int packageId = 2;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                IEnumerable<string> result = new List<string> { "Test Name 1", "Dist Name Invalid", "Test Name 2" };
+
+                documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(result);
+                documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
+                documentManagementRepository.PlanLinksExists(companyId, packageId).Returns(true);
+                documentManagementRepository.GrantLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityIssueLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SeedCapitialLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GrantPackageCodeLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, Status = PackageStatus.Released, LinkType = RecipientDynamicType.LinkedEquityHolders, PackageType = PackageType.Distribution });
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageTypeQuery>>())
+                    .Returns(new PackageTypeQuery() { PackageType = PackageType.CertificateRepresentation });
+                documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId).Returns(new List<LookupRecipientLinkQuery>
+                {
+                    new LookupRecipientLinkQuery
+                    {
+                        Id = 1
+                    }
+                });
+                documentManagementRepository.GetLinkedPlanDetailsNotInPackageExerciseAgreement(companyId, packageId).Returns(new List<PackageLinkRecipientQuery<PlanQuery>>
+                {
+                    new PackageLinkRecipientQuery<PlanQuery>
+                    {
+                        LinkedItemQuery = new PlanQuery()
+                        {
+                            Id = 2
+                        }
+                    }
+                });
+
+                IExerciseAgreementPackageUpdateValidator exerciseAgreementUpdateValidator = new ExerciseAgreementPackageUpdateValidator(documentManagementRepository);
+
+                // Act 
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, exerciseAgreementUpdateValidator: exerciseAgreementUpdateValidator);
+                var results = uut.UpdatePackage(package, userId, companyId);
+
+                // Assert
+                results.Errors.Count.Should().Be(5);
+                results.Errors.Contains("Package name must be unique.").Should().BeTrue();
+                results.Errors.Contains("Package type change is not allowed after creation.").Should().BeTrue();
+                results.Errors.Contains("Link type can't be changes after package has been released.").Should().BeTrue();
+                results.Errors.Contains("Package must have at least one document that uses merge tags").Should().BeTrue();
+                results.Errors.Contains("Grant Package Code(s) are attached to another Exercise Agreement Package").Should().BeTrue();
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentPackages.GetCertificatePackageData), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentPackages))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_ValidateCertificatePackage(CertificateRepresentationPackage package)
+            {
+                // Arrange 
+                int companyId = 3;
+                int userId = 1;
+                int packageId = 2;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                IEnumerable<string> result = new List<string> { "Test Name 1", "Dist Name Invalid", "Test Name 2" };
+
+                documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(result);
+                documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
+                documentManagementRepository.PlanLinksExists(companyId, packageId).Returns(true);
+                documentManagementRepository.GrantLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityIssueLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SeedCapitialLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GrantPackageCodeLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, Status = PackageStatus.Released, LinkType = RecipientDynamicType.LinkedEquityHolders, PackageType = PackageType.Distribution });
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageTypeQuery>>())
+                    .Returns(new PackageTypeQuery() { PackageType = PackageType.Distribution });
+                documentManagementRepository.GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(companyId, packageId).Returns(new List<PackageLinkRecipientQuery<Security>>
+                {
+                    new PackageLinkRecipientQuery<Security>
+                    {
+                        LinkedItemQuery = new Security()
+                        {
+                            Id = 2
+                        }
+                    }
+                });
+
+                ICertificateRepresentationPackageUpdateValidator certificateRepresentationUpdateValidator = new CertificateRepresentationPackageUpdateValidator(documentManagementRepository);
+
+                // Act 
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, certificateRepresentationUpdateValidator: certificateRepresentationUpdateValidator);
+                var results = uut.UpdatePackage(package, userId, companyId);
+
+                // Assert
+                results.Errors.Count.Should().Be(4);
+                results.Errors.Contains("Package name must be unique.").Should().BeTrue();
+                results.Errors.Contains("Package type change is not allowed after creation.").Should().BeTrue();
+                results.Errors.Contains("Link type can't be changes after package has been released.").Should().BeTrue();
+                results.Errors.Contains("Security Link(s) are attached to another Certificate Representation Package").Should().BeTrue();
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentPackages.GetGrantPackageData), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentPackages))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_ValidateGrantPackage(GrantAcceptancePackage package)
+            {
+                // Arrange 
+                int companyId = 3;
+                int userId = 1;
+                int packageId = 2;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                IEnumerable<string> result = new List<string> { "Test Name 1", "Dist Name Invalid", "Test Name 2" };
+
+                documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(result);
+                documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
+                documentManagementRepository.PlanLinksExists(companyId, packageId).Returns(true);
+                documentManagementRepository.GrantLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityIssueLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SeedCapitialLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GrantPackageCodeLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.PackageExists(packageId, companyId).Returns(true);
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, Status = PackageStatus.Released, LinkType = RecipientDynamicType.LinkedEquityHolders, PackageType = PackageType.Distribution });
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageTypeQuery>>())
+                    .Returns(new PackageTypeQuery() { PackageType = PackageType.CertificateRepresentation });
+                documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(companyId, packageId).Returns(new List<LookupRecipientLinkQuery>
+                {
+                    new LookupRecipientLinkQuery
+                    {
+                        Id = 1
+                    }
+                });
+
+                IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = new GrantAcceptancePackageUpdateValidator(documentManagementRepository);
+
+                // Act 
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, grantAcceptanceUpdateValidator: grantAcceptanceUpdateValidator);
+                var results = uut.UpdatePackage(package, userId, companyId);
+
+                // Assert
+                results.Errors.Count.Should().Be(5);
+                results.Errors.Contains("Package name must be unique.").Should().BeTrue();
+                results.Errors.Contains("Package type change is not allowed after creation.").Should().BeTrue();
+                results.Errors.Contains("Link type can't be changes after package has been released.").Should().BeTrue();
+                results.Errors.Contains("Package must have at least one document that uses merge tags").Should().BeTrue();
+                results.Errors.Contains("Grant Package Code(s) are attached to another Grant Acceptance Package").Should().BeTrue();
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentPackages.GetSignaturePackageData), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentPackages))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_ValidateSignaturePackage(SignaturePackage package)
+            {
+                // Arrange 
+                int companyId = 3;
+                int userId = 1;
+                int packageId = 2;
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                IEnumerable<string> result = new List<string> { "Test Name 1", "Dist Name Invalid", "Test Name 2" };
+
+                documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(result);
+                documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
+                documentManagementRepository.PlanLinksExists(companyId, packageId).Returns(true);
+                documentManagementRepository.GrantLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityIssueLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SeedCapitialLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.GrantPackageCodeLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.SecurityLinksExists(companyId, packageId).Returns(false);
+                documentManagementRepository.PackageExists(packageId, companyId).Returns(true);
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<DocumentManagementService.PackageDtoQuery>>())
+                    .Returns(new DocumentManagementService.PackageDtoQuery() { CompanyId = companyId, Id = packageId, Status = PackageStatus.Released, LinkType = RecipientDynamicType.LinkedEquityHolders, PackageType = PackageType.Distribution });
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageTypeQuery>>())
+                    .Returns(new PackageTypeQuery() { PackageType = PackageType.CertificateRepresentation });
+
+                ISignaturePackageUpdateValidator signatureUpdateValidator = new SignaturePackageUpdateValidator(documentManagementRepository);
+
+                // Act 
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, signatureUpdateValidator: signatureUpdateValidator);
+                var results = uut.UpdatePackage(package, userId, companyId);
+
+                // Assert
+                results.Errors.Count.Should().Be(3);
+                results.Errors.Contains("Package name must be unique.").Should().BeTrue();
+                results.Errors.Contains("Package type change is not allowed after creation.").Should().BeTrue();
+                results.Errors.Contains("Link type can't be changes after package has been released.").Should().BeTrue();
             }
 
             [Theory]
@@ -9940,12 +10178,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IDistributionPackageCreateValidator distributionCreateValidator = null,
             IDistributionPackageUpdateValidator distributionUpdateValidator = null,
             IEnvelopeEventValidator envelopeEventValidator = null,
-            IExerciseAgreementPackageCreateValidator ExerciseAgreementCreateValidator = null,
-            IExerciseAgreementPackageUpdateValidator ExerciseAgreementUpdateValidator = null,
+            IExerciseAgreementPackageCreateValidator exerciseAgreementCreateValidator = null,
+            IExerciseAgreementPackageUpdateValidator exerciseAgreementUpdateValidator = null,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator = null,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator = null,
-            ICertificateRepresentationPackageCreateValidator CertificateRepresentationPackageCreateValidator = null,
-            ICertificateRepresentationPackageUpdateValidator CertificateRepresentationPackageUpdateValidator = null,
+            ICertificateRepresentationPackageCreateValidator certificateRepresentationCreateValidator = null,
+            ICertificateRepresentationPackageUpdateValidator certificateRepresentationUpdateValidator = null,
             IPackageDeleteValidator packageDeleteValidator = null,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
@@ -9962,12 +10200,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 distributionCreateValidator,
                 distributionUpdateValidator,
                 envelopeEventValidator,
-                ExerciseAgreementCreateValidator,
-                ExerciseAgreementUpdateValidator,
+                exerciseAgreementCreateValidator,
+                exerciseAgreementUpdateValidator,
                 grantAcceptanceCreateValidator,
                 grantAcceptanceUpdateValidator,
-                CertificateRepresentationPackageCreateValidator,
-                CertificateRepresentationPackageUpdateValidator,
+                certificateRepresentationCreateValidator,
+                certificateRepresentationUpdateValidator,
                 packageDeleteValidator,
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,
