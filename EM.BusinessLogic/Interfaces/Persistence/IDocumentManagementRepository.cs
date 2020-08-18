@@ -127,10 +127,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> sortAndFilter,
             int page,
             int pageSize);
-        public List<T> GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
+        List<T> GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter);
-        public List<T> GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
+        List<T> GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
             int packageId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter);
