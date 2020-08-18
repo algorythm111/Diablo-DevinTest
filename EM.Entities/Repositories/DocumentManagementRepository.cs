@@ -1722,6 +1722,8 @@ namespace EM.Entities.Repositories
                                 EquityHolder = equityHolderQuerySelector.Invoke(eqh),
                                 CompanyContactQuery = companyContactQuerySelector.Invoke(eqh.COMPANY_CONTACT, eqh),
                                 StockOptionExerciseQuery = exerciseSelector.Invoke(e.exercise),
+                                PackageId = e.link == null ? (int)e.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID :
+                                    (int)e.link.DocumentPackageRecipentDynamic.DOCUMENTPACKAGEID,
                             });
 
             query = sortAndFilter(query);
@@ -1787,6 +1789,8 @@ namespace EM.Entities.Repositories
                                 EquityHolder = equityHolderQuerySelector.Invoke(eqh),
                                 CompanyContactQuery = companyContactQuerySelector.Invoke(eqh.COMPANY_CONTACT, eqh),
                                 StockOptionExerciseQuery = exerciseSelector.Invoke(e.exercise),
+                                PackageId = e.link == null ? (int)e.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID :
+                                    (int)e.link.DocumentPackageRecipentDynamic.DOCUMENTPACKAGEID,
                             });
 
             query = sortAndFilter(query);

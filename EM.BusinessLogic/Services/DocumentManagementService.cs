@@ -1755,7 +1755,7 @@ namespace EM.BusinessLogic.Services
                 al => new EnvelopeRecipient()
                 {
                     Email = al.Email,
-                    EntityId = al.AwardId,
+                    EntityId = al.ExerciseId,
                     EnvelopeId = 0,
                     ExternalId = null,
                     FirstName = al.FirstName,
@@ -1764,7 +1764,7 @@ namespace EM.BusinessLogic.Services
                     LastName = al.LastName,
                     PackageRecipientId = al.PackageRecipientId,
                     RecipientIndex = al.RecipientIndex,
-                    RecipientLinkType = al.LinkType,
+                    RecipientLinkType = RecipientLinkType.Exercise,
                     RecipientRole = al.RecipientRole,
                     RecipientStatus = RecipientStatus.Pending,
                     RecipientType = al.RecipientType,
