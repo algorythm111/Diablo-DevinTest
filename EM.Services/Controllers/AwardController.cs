@@ -1255,10 +1255,10 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("rs/{id}/deuCashAccrued")]
-        [ResponseType(typeof(MetaData<List<DividentEquivalentCashAccrued>>))]
-        public HttpResponseMessage GetDevidentEquivalentsCashAccrued(int id)
+        [ResponseType(typeof(MetaData<List<DividendEquivalentCashAccrued>>))]
+        public HttpResponseMessage GetDevidendEquivalentsCashAccrued(int id)
         {
-            var deus = _awardRepository.GetDividentEquivalentsCashAccrued(SessionVars.CompanyID, id);
+            var deus = _awardRepository.GetDividendEquivalentsCashAccrued(SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(deus);
         }
 

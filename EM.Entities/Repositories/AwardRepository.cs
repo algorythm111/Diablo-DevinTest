@@ -2174,7 +2174,7 @@ namespace EM.Entities.Repositories
             return divequivs;
         }
 
-        public IEnumerable<DividentEquivalentCashAccrued> GetDividentEquivalentsCashAccrued(int companyId, int awardId)
+        public IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId)
         {
             var entities = (
                 from vestingSegments in context.BS__EMS_VESTING_SCHED_SEGMENTS
@@ -2192,13 +2192,13 @@ namespace EM.Entities.Repositories
                     ActualPerformanceFactor = vestingSegments.PERFORMANCEFACTOR
                 }).OrderBy(_ => _.Id).ThenBy(_ => _.VestDate);
 
-            var segments = new List<DividentEquivalentCashAccrued>();
+            var segments = new List<DividendEquivalentCashAccrued>();
 
             foreach (var entity in entities)
             {
                 var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash);
 
-                var item = new DividentEquivalentCashAccrued()
+                var item = new DividendEquivalentCashAccrued()
                 {
                     Id = entity.Id.ToInt(),
                     RecordDate = entity.RecordDate,

@@ -4,7 +4,7 @@
         // TODO: finish typing admin.grants.grantService
         grant: {
             piuRepurchaseEvents?: IPiuRepurchaseEventDTO[];
-            dividentEquivalentsCashAccrued?: IDividentEquivalentCashAccruedDTO[]
+            dividendEquivalentsCashAccrued?: IDividendEquivalentCashAccruedDTO[]
 
             // Catch-all property. Remove once this interface is fully implemented
             [prop: string]: any;
@@ -31,7 +31,7 @@
         exercises: Promise<any>;
         isodds: Promise<any>;
         piuRepurchaseEvents: ng.IHttpPromise<IPiuRepurchaseEventDTO[]>;
-        dividentEquivalentsCashAccrued: ng.IHttpPromise<IDividentEquivalentCashAccruedDTO[]>;
+        dividendEquivalentsCashAccrued: ng.IHttpPromise<IDividendEquivalentCashAccruedDTO[]>;
     }
 
     export interface IVestingSchedule {
@@ -180,7 +180,7 @@
         restrictedAward: IRestrictedAwardDto;
     }
 
-    export interface IDividentEquivalentCashAccruedDTO {
+    export interface IDividendEquivalentCashAccruedDTO {
         id: number;
         recordDate: Date,
         paymentDate: Date,

@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Awards
 {
-    public class DividentEquivalentCashAccrued: PerformanceFactorCash
+    public class DividendEquivalentCashAccrued: PerformanceFactorCash
     {
         public int Id { get; set; }
         public DateTime? RecordDate { get; set; }

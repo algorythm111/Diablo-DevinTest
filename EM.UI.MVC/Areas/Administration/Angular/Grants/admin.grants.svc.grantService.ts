@@ -321,7 +321,7 @@
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
                     dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
-                    dataPromises.dividentEquivalentsCashAccrued = grantGateway.getDividentEquivalentsCashAccrued(vm.grantId);
+                    dataPromises.dividendEquivalentsCashAccrued = grantGateway.getDividendEquivalentsCashAccrued(vm.grantId);
 
                 } else if (vm.isAward) {
 
@@ -330,7 +330,7 @@
                     dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
                     dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
                     dataPromises.piuRepurchaseEvents = grantGateway.getPiuRepurchaseEvents(vm.grantId);
-                    dataPromises.dividentEquivalentsCashAccrued = grantGateway.getDividentEquivalentsCashAccrued(vm.grantId);
+                    dataPromises.dividendEquivalentsCashAccrued = grantGateway.getDividendEquivalentsCashAccrued(vm.grantId);
 
                 } else if (vm.isPerformanceOption) {
 
@@ -572,8 +572,8 @@
                         vm.grant.dividendEquivalents = results.dividendEquivalents.data;
                     }
 
-                    if (results.dividentEquivalentsCashAccrued) {
-                        vm.grant.dividentEquivalentsCashAccrued = results.dividentEquivalentsCashAccrued.data;
+                    if (results.dividendEquivalentsCashAccrued) {
+                        vm.grant.dividendEquivalentsCashAccrued = results.dividendEquivalentsCashAccrued.data;
                     }
 
                     // PIU repurchase events

@@ -21,59 +21,59 @@
                 enableColumnMenus: false,
                 columnDefs: [
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("id"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("id"),
                         displayName: "Dividend Equivalent ID​",
                         type: "number",
                         cellClass: 'grid-align-center',
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("recordDate"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("recordDate"),
                         displayName: "Record Date",
                         type: "date",
                         cellFilter: "date: MM/dd/yyyy",
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("paymentDate"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("paymentDate"),
                         displayName: "Payment Date",
                         type: "date",
                         cellFilter: "date: MM/dd/yyyy",
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("vestDate"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("vestDate"),
                         displayName: "Vest Date​",
                         type: "date",
                         cellFilter: "date: MM/dd/yyyy",
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("targetCash"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("targetCash"),
                         displayName: "Target Cash​",
                         type: "number",
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("actualPerformanceFactor"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("actualPerformanceFactor"),
                         displayName: "Actual Perf Factor",
                         type: "number",
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("cancelledCash"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("cancelledCash"),
                         displayName: "Cancelled Cash",
                         type: "number",
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("incrementalCash"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("incrementalCash"),
                         displayName: "Incremental Cash",
                         type: "number",
                         minWidth: 100
                     },
                     {
-                        field: nameof<IDividentEquivalentCashAccruedDTO>("earnedCash"),
+                        field: nameof<IDividendEquivalentCashAccruedDTO>("earnedCash"),
                         displayName: "Earned Cash",
                         type: "number",
                         minWidth: 100
@@ -88,8 +88,8 @@
 
 
         setGridData = (): void => {
-            if (this.grantService.grant.dividentEquivalentsCashAccrued) {
-                this.gridOptions.data = this.grantService.grant.dividentEquivalentsCashAccrued;
+            if (this.grantService.grant.dividendEquivalentsCashAccrued) {
+                this.gridOptions.data = this.grantService.grant.dividendEquivalentsCashAccrued;
             }
         }
     }
