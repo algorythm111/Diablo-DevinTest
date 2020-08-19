@@ -4,11 +4,11 @@
 
         angular.module("admin.grants").controller("adminGrantsPerformanceCashAccrued", [
             "$scope", "grantService", ($scope, grantService) =>
-                new PerfomanceCashAccruedController($scope, grantService)
+                new PerformanceCashAccruedController($scope, grantService)
         ])
     })();
 
-    class PerfomanceCashAccruedController implements ng.IController {
+    class PerformanceCashAccruedController implements ng.IController {
 
         gridOptions: uiGrid.IGridOptions;
 
