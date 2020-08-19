@@ -2187,19 +2187,16 @@ namespace EM.Entities.Repositories
                     Id = divEquivalents.DIVEQUIVALENTSID,
                     RecordDate = divEquivalents.DIVDATE,
                     PaymentDate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.PAYMENTDATE,
-                    PayType = divEquivalents.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
-                    CashPayRate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.CASHPAYMENTRATE,
-                    SharePayRate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.SHAREPAYMENTRATE,
                     VestDate = vestingSegments.VESTDATE,
                     TargetCash = vestingSegments.CASHDEU,
-                    ActualPerfomanceFactor = vestingSegments.PERFORMANCEFACTOR
+                    ActualPerformanceFactor = vestingSegments.PERFORMANCEFACTOR
                 }).OrderBy(_ => _.Id).ThenBy(_ => _.VestDate);
 
             var segments = new List<DividentEquivalentCashAccrued>();
 
             foreach (var entity in entities)
             {
-                var perfomanceFactorInfo = GetPerfomanceFactorInfo(entity.ActualPerfomanceFactor, entity.TargetCash);
+                var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash);
 
                 var item = new DividentEquivalentCashAccrued()
                 {
@@ -2208,10 +2205,10 @@ namespace EM.Entities.Repositories
                     PaymentDate = entity.PaymentDate,
                     VestDate = entity.VestDate,
                     TargetCash = entity.TargetCash,
-                    ActualPerfomanceFactor = perfomanceFactorInfo.PerfomanceFactor,
-                    CancelledCash = perfomanceFactorInfo.CancelledCash,
-                    IncrementalCash = perfomanceFactorInfo.IncrementalCash,
-                    EarnedCash = perfomanceFactorInfo.EarnedCash
+                    ActualPerformanceFactor = entity.ActualPerformanceFactor,
+                    CancelledCash = performanceFactorCash.CancelledCash,
+                    IncrementalCash = performanceFactorCash.IncrementalCash,
+                    EarnedCash = performanceFactorCash.EarnedCash
                 };
 
                 segments.Add(item);
@@ -2220,26 +2217,24 @@ namespace EM.Entities.Repositories
             return segments;
         }
 
-        public PerfomanceFactorInfo GetPerfomanceFactorInfo(decimal perfomanceFactor, decimal targetCash)
+        public PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash)
         {
-            if (perfomanceFactor == 100)
-                return new PerfomanceFactorInfo()
+            if (performanceFactor == 100)
+                return new PerformanceFactorCash()
                 {
-                    PerfomanceFactor = 0,
                     CancelledCash = 0,
                     IncrementalCash = 0,
                     EarnedCash = targetCash
                 };
 
-            var cashAmount = Math.Round(targetCash * Math.Abs(perfomanceFactor - 100) * .01m, 2);
+            var cashAmount = Math.Round(targetCash * Math.Abs(performanceFactor - 100) * .01m, 2);
 
-            var cancelledCash = perfomanceFactor < 100 ? cashAmount : 0;
-            var incrementalCash = perfomanceFactor > 100 ? cashAmount : 0;
+            var cancelledCash = performanceFactor < 100 ? cashAmount : 0;
+            var incrementalCash = performanceFactor > 100 ? cashAmount : 0;
             var earnedCash = targetCash + incrementalCash - cancelledCash;
 
-            return new PerfomanceFactorInfo()
+            return new PerformanceFactorCash()
             {
-                PerfomanceFactor = perfomanceFactor,
                 CancelledCash = cancelledCash,
                 IncrementalCash = incrementalCash,
                 EarnedCash = earnedCash

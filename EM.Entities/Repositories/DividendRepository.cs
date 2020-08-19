@@ -763,7 +763,7 @@ namespace EM.Entities.Repositories
 
             foreach (var entity in entities)
             {
-                var perfomanceFactorInfo = _awardRepository.GetPerfomanceFactorInfo(entity.PERFORMANCEFACTOR, entity.CASHDEU);
+                var performanceFactorCash = _awardRepository.GetPerformanceFactorCash(entity.PERFORMANCEFACTOR, entity.CASHDEU);
 
                 var devestingSegment = new DEVestingSegment
                 {
@@ -774,8 +774,8 @@ namespace EM.Entities.Repositories
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
                     IsShareEditable = entity.EVENTDATE == null,
-                    CancelledCash = perfomanceFactorInfo.CancelledCash,
-                    IncrementalCash = perfomanceFactorInfo.IncrementalCash
+                    CancelledCash = performanceFactorCash.CancelledCash,
+                    IncrementalCash = performanceFactorCash.IncrementalCash
                 };
 
                 devestingSegments.Add(devestingSegment);

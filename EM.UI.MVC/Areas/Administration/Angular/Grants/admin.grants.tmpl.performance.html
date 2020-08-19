@@ -149,7 +149,6 @@
                             <grant-list options="ctrl.metricGridOptionsWithDEU" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
                         <div ng-if="ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB'">
-
                             <grant-list options="ctrl.metricGridOptionsWithoutDEU" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
 
@@ -157,9 +156,9 @@
 
                     <hr />
 
-                    <div class="row">
+                    <div class="row" ng-controller="adminGrantsPerformanceCashAccrued as cashAccruedCtrl">
                         <p class="left-buffer">Dividend Equivalent - Cash Accrued</p>
-                        <grant-list options="ctrl.devidentEquivalentCashAccruedGrid" customclass="grant-detail-column-wrap"></grant-list>
+                        <grant-list options="cashAccruedCtrl.gridOptions" customclass="grant-detail-column-wrap"></grant-list>
                     </div>
 
 

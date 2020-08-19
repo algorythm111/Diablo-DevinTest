@@ -129,7 +129,7 @@
                 return dividendEquivalentsPromise;
             }
 
-            vm.getDividentEquivalentsCashAccrued = function (awardId) {
+            vm.getDividentEquivalentsCashAccrued = function (awardId): ng.IHttpPromise<IDividentEquivalentCashAccruedDTO[]> {
                 var dividendEquivalentsCashAccruedResource = gatewaySvc.createResourceWithParams('/em/api/award/rs/:id/deuCashAccrued', { id: awardId });
                 var dividendEquivalentsCashAccruedPromise = dividendEquivalentsCashAccruedResource.query().$promise;
                 return dividendEquivalentsCashAccruedPromise;
