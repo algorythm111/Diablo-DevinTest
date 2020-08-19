@@ -2568,7 +2568,8 @@ namespace EM.Entities.Repositories
                 EnvelopeEventType = e.EnvelopeEventType,
                 TimeStamp = e.TIMESTAMP,
                 Message = m.MESSAGE,
-                PerformedBy = e.PERFORMEDBY
+                PerformedBy = e.PERFORMEDBY,
+                UserMessage = e.USER_MESSAGE
             };
         }
 

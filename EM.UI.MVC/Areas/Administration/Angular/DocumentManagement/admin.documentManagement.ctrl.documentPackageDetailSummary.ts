@@ -12,8 +12,9 @@
             "$state",
             "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
             "$uibModal",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal)
+            "$scope",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope)
         ]);
 
         type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'onclickfunc';
@@ -48,7 +49,8 @@
                 private alertService: IUiAlertsService,
                 private $state: ng.ui.IStateService,
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                private $uibModal: ng.ui.bootstrap.IModalService
+                private $uibModal: ng.ui.bootstrap.IModalService,
+                private $scope: ng.IScope
             ) {
 
                 setActions([]);
@@ -138,7 +140,7 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows).finally(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
+                            action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows).then(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -229,9 +231,12 @@
                         statusDate: undefined,
                         subsidiary: undefined,
                         terminationDate: undefined,
-                        entityId: [e.entityId],
+                        entityId: undefined,
+                        envelopeId: [e.envelopeId]
                     }, null))
-                }
+                };
+
+                this.configureVmWatch(this.vm.linkedEquityHolder, this.vm.linkedEquityHolder.actionlist);
             }
 
             private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedEquityHolderSummaryDto[]> {
@@ -277,7 +282,8 @@
                     subsidiary: filters['subsidiary'],
                     terminationDate: filters['terminationDate'],
                     envelopeCode: filters['envelopeCode'],
-                    entityId: undefined
+                    entityId: undefined,
+                    envelopeId: undefined
                 };
             }
 
@@ -348,7 +354,7 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows).finally(() => this.vm.callingLinkedGrantDataPagerCallback()),
+                            action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows).then(() => this.vm.callingLinkedGrantDataPagerCallback()),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -432,9 +438,12 @@
                         planName: undefined,
                         status: undefined,
                         statusDate: undefined,
-                        entityId: [e.entityId]
+                        entityId: undefined,
+                        envelopeId: [e.envelopeId]
                     }, null))
-                }
+                };
+
+                this.configureVmWatch(this.vm.linkedGrants, this.vm.linkedGrants.actionlist);
             }
 
             private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantSummaryDto[]> {
@@ -472,7 +481,8 @@
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode')],
-                    entityId: undefined
+                    entityId: undefined,
+                    envelopeId: undefined
                 };
             }
 
@@ -568,7 +578,7 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows).finally(() => this.vm.callingLinkedPlansDataPagerCallback()),
+                            action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows).then(() => this.vm.callingLinkedPlansDataPagerCallback()),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -609,14 +619,17 @@
                         grantNumber: undefined,
                         grantPackageCode: undefined,
                         grantStatus: undefined,
-                        grantType: [e.grantType],
+                        grantType: undefined,
                         planName: undefined,
                         status: undefined,
                         statusDate: undefined,
                         sequenceNumber: undefined,
-                        entityId: [e.entityId],
+                        entityId: undefined,
+                        envelopeId: [e.envelopeId]
                     }, null))
-                }
+                };
+
+                this.configureVmWatch(this.vm.linkedPlans, this.vm.linkedPlans.actionlist);
             }
 
             private planDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedPlanSummaryDto[]> {
@@ -655,7 +668,8 @@
                     sequenceNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('sequenceNumber')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantPackageCode')],
-                    entityId: undefined
+                    entityId: undefined,
+                    envelopeId: undefined
                 };
             }
 
@@ -716,7 +730,7 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows).finally(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
+                            action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -800,9 +814,12 @@
                         planName: undefined,
                         status: undefined,
                         statusDate: undefined,
-                        entityId: [e.entityId],
+                        entityId: undefined,
+                        envelopeId: [e.envelopeId]
                     }, null))
-                }
+                };
+
+                this.configureVmWatch(this.vm.linkedGrantPackageCodes, this.vm.linkedGrantPackageCodes.actionlist);
             }
 
             private grantPackageCodeDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]> {
@@ -840,7 +857,8 @@
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')],
-                    entityId: undefined
+                    entityId: undefined,
+                    envelopeId: undefined
                 };
             }
 
@@ -901,7 +919,7 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows).finally(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
+                            action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows).then(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
                             disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -946,9 +964,12 @@
                         statusDate: undefined,
                         companyName: undefined,
                         title: undefined,
-                        entityId: [e.entityId]
+                        entityId: undefined,
+                        envelopeId: [e.envelopeId]
                     }, null))
-                }
+                };
+
+                this.configureVmWatch(this.vm.linkedDistributionGroups, this.vm.linkedDistributionGroups.actionlist);
             }
 
             private distributionGroupsDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedDistributionGroupSummaryDto[]> {
@@ -982,6 +1003,7 @@
                     entityId: undefined,
                     equityHolderCode: undefined,
                     title: filters[nameof<documentEnvelopes.ILinkedDistributionGroupSummaryDto>('title')],
+                    envelopeId: undefined
                 };
             }
 
@@ -1065,9 +1087,6 @@
             }
 
             private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
-                let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== undefined && e.envelopeId !== null).map(e => e.envelopeId);
-                this.vm.loading = true;
-
                 return this.$uibModal.open({
                     controllerAs: "modalCtrl",
                     controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance)],
@@ -1075,6 +1094,8 @@
                     size: "sm",
                     backdrop: "static"
                 }).result.then(reason => {
+                    let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== undefined && e.envelopeId !== null).map(e => e.envelopeId);
+                    this.vm.loading = true;
                     console.dir(reason);
                     return this.documentEnvelopeService.voidEnvelopes(this.existingPackage.id, reason, envelopeIds)
                         .then(r => {
@@ -1098,6 +1119,12 @@
                         .finally(() => {
                             this.vm.loading = false;
                         });
+                });
+            }
+
+            private configureVmWatch<T>(vm: Pick<uic.types.IListPageViewModel<T>, listViewProps>, actions: uic.types.ICallbackAction[]) {
+                this.$scope.$watch(() => vm.selectedrows, () => {
+                    actions.forEach(a => a.disabled = vm.selectedrows.length === 0);
                 });
             }
         }

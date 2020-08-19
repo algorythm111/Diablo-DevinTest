@@ -1065,7 +1065,7 @@ namespace EM.BusinessLogic.Services
                 .Select(ee => new EnvelopeEventDTO()
                 {
                     EventType = ee.EnvelopeEventType.ToString(),
-                    Message = ee.Message,
+                    Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
                 })
@@ -3014,6 +3014,10 @@ namespace EM.BusinessLogic.Services
 
             IEnumerable<Expression<Func<T, bool>>> GetFilters()
             {
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientEnvelopeDTO.EnvelopeId), out List<string> envelopeIds) && envelopeIds.Any() && int.TryParse(envelopeIds.First(), out int envelopeId))
+                {
+                    yield return e => e.PackageEnvelope.Id == envelopeId;
+                }
                 if (this.TryGetFilterValue(filter, nameof(LinkedRecipientEnvelopeDTO.EntityId), out List<string> entityIds) && entityIds.Any() && int.TryParse(entityIds.First(), out int entityId))
                 {
                     yield return e => entityIdSelector.Invoke(e) == entityId;

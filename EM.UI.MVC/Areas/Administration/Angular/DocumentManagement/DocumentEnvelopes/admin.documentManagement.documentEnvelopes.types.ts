@@ -31,7 +31,7 @@
         RecipientDeclined = "RecipientDeclined",
         Completed = "Completed",
         DeletedAtVendor = "DeletedAtVendor",
-        Voided = "Voided ",
+        Voided = "Voided",
         RecipientValidationError = "RecipientValidationError",
         Error = "Error",
         RecipientError = "RecipientError"
@@ -167,6 +167,7 @@
         displayName: string[];
         equityHolderCode: string[];
         envelopeCode: string[];
+        envelopeId: number[];
     }
 
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {
