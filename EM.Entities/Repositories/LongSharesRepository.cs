@@ -825,10 +825,12 @@ namespace EM.Entities.Repositories
                     Log.Warn($"{nameof(GetLongShareOrdersAndBrokerSettings)} LS feature disabled for eqid {equityHolderId}");
                     return new GetLongShareOrderResult();
                 }
+                var lsTransactionOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
 
                 var query = context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                     .Where(l => l.COMPANYID == companyId && l.EQUITYHOLDERID == equityHolderId)
-                    .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION.Where(t => t.ORDERID.HasValue))
+                    .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION
+                        .Where(t => t.EMS_ORDER != null && t.EMS_ORDER.TRANSACTIONTYPECODE == lsTransactionOrderType))
                     .Include(t => t.EMS_ORDER)
                     .Include(t => t.EMS_ORDER.EMS_FIX_ORDER)
                     .GroupBy(t => t.EMS_ORDER.ORDERID);
@@ -944,10 +946,12 @@ namespace EM.Entities.Repositories
 
         public virtual UtxLotTransactionRaw[] GetEquityHolderLsTransactions(int companyId, int equityHolderId)
         {
+            string lsSaleOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
             return this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
                 .Where(t =>
                     t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
-                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId)
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId &&
+                    (t.EMS_ORDER == null || t.EMS_ORDER.TRANSACTIONTYPECODE == lsSaleOrderType))
                 .Select(t => new UtxLotTransactionRaw
                 {
                     LOTID = t.LOTID,
@@ -982,6 +986,7 @@ namespace EM.Entities.Repositories
             };
             var lotLkp = this.GetLongSharesRaw(companyId, (int)role, equityHolderId, activeStatusFilter, false)
                 .ToDictionary(l => l.lotid);
+            RecalculateAvailableShares(lotLkp.Values);
 
             var newLotTransfers = lotLkp.Values
                 .Where(l => l.sourceevent == transferInSrcEvent)
@@ -1155,7 +1160,7 @@ namespace EM.Entities.Repositories
                     return Enumerable.Empty<LotTransactionDetails>();
                 }
 
-                return this.GetLotTransactionDetailsRaw(lotId, equityHolderId);
+                return this.GetLotSalesDetailsRaw(lotId, equityHolderId);
             }
             catch (Exception ex)
             {
@@ -1169,7 +1174,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                Log.Warn($"{nameof(GetUtxLotSaleTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
             var saleTransaction = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
@@ -1219,7 +1224,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                Log.Warn($"{nameof(GetUtxLotTransferInOutTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
 
@@ -1255,7 +1260,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(GetLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                Log.Warn($"{nameof(GetUtxLotTransferInNewLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
             var transferNewLotTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoNewLot);
@@ -3421,9 +3426,10 @@ namespace EM.Entities.Repositories
             return exp;
         }
 
-        private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
+        private IEnumerable<LotTransactionDetails> GetLotSalesDetailsRaw(int lotId, int equityHolderId)
         {
             string saleTrx = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            string lsSaleOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
             var processedSales = new[]
             {
                 _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
@@ -3433,8 +3439,13 @@ namespace EM.Entities.Repositories
             return context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .SelectMany(lot => lot.EMS_LONG_SHARES_TRANSACTION)
-                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS) &&
-                              trx.SHARESFILLED != null && trx.SHARESFILLED > 0)
+                .Where(trx =>
+                    trx.TRANSACTIONTYPE == saleTrx &&
+                    trx.STATUS != null &&
+                    processedSales.Contains(trx.STATUS) &&
+                    trx.SHARESFILLED != null &&
+                    trx.SHARESFILLED > 0 &&
+                    (trx.EMS_ORDER == null || trx.EMS_ORDER.TRANSACTIONTYPECODE == lsSaleOrderType))
                 .Select(trx => new LotTransactionDetails
                 {
                     SaleId = (int)trx.TRANSACTIONID,
@@ -4621,7 +4632,8 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    var autoSaleShares = lot.transactions
+                    // exclude system generated lot sale records (Sell-All, STC) from final display numbers
+                    var autoSaleShares = (lot.transactions ?? Enumerable.Empty<LotTransaction>())
                         .Where(t =>
                             (t.status == lsSaleCompleted || t.status == lsSaleSold) &&
                             t.type == lsSaleTrxType &&

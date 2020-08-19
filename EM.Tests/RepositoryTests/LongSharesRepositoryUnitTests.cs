@@ -2893,12 +2893,13 @@ namespace EM.Tests.RepositoryTests
         {
             var activeLot = Substitute.For<ILongSharesLot>();
             activeLot.numberofshares = 100;
-            activeLot.availableshares = 40;
+            activeLot.availableshares = 10;
             activeLot.sharesPending = 0;
-            activeLot.sharessold = 30;
-            activeLot.sharesSoldOrTransfered = 60;
+            activeLot.sharessold = 60;
+            activeLot.sharesSoldOrTransfered = 90;
             activeLot.status = "Active";
             activeLot.transactions = new List<LotTransaction>(new[] {
+                // FIX order sale
                 new LotTransaction
                 {
                     status = "Completed",
@@ -2907,6 +2908,16 @@ namespace EM.Tests.RepositoryTests
                     orderType = "LongSharesSale",
                     sharesFilled = 30
                 },
+                // non-FIX/historic sale
+                new LotTransaction
+                {
+                    status = "Completed",
+                    type = "Sale",
+                    orderId = null,
+                    orderType = null,
+                    sharesFilled = 30
+                },
+                // transfer
                 new LotTransaction
                 {
                     status = "Completed",
@@ -2922,10 +2933,10 @@ namespace EM.Tests.RepositoryTests
             uut.RecalculateAvailableShares(lots);
 
             Assert.Equal(100, activeLot.numberofshares);
-            Assert.Equal(40, activeLot.availableshares);
+            Assert.Equal(10, activeLot.availableshares);
             Assert.Equal(0, activeLot.sharesPending);
-            Assert.Equal(30, activeLot.sharessold);
-            Assert.Equal(60, activeLot.sharesSoldOrTransfered);
+            Assert.Equal(60, activeLot.sharessold);
+            Assert.Equal(90, activeLot.sharesSoldOrTransfered);
         }
 
         private LongSharesRepository CreateLongSharesRepoMock(
