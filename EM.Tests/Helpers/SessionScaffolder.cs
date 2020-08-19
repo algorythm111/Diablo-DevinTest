@@ -8,6 +8,7 @@ using EM.Entities.Repositories.Validation;
 using EM.Services.Controllers;
 using EM.Utilities.Extensions;
 using EM.Utilities.Helpers;
+using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Tests.Helpers
@@ -25,10 +26,11 @@ namespace EM.Tests.Helpers
         private readonly ISiteRepository _siteRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureService _featureService;
+        private readonly ILogger<AccountController> _logger;
         private readonly TokenGenerator _generator;
 
         public SessionScaffolder(IOracleContext oracleContext, IUserRepository userRepo, ICompanyRepository companyRepo, ILegacyRepository legacyRepo, IPathProvider pathProvider, TokenGenerator generator, ISiteRepository siteRepo, ISchemaPropertiesRepository schemaPropertiesRepository,
-            IFeatureService featureService)
+            IFeatureService featureService, ILogger<AccountController> logger)
         {
             _oracleContext = oracleContext;
             _userRepo = userRepo;
@@ -39,6 +41,7 @@ namespace EM.Tests.Helpers
             _siteRepository = siteRepo;
             _schemaPropertiesRepository = schemaPropertiesRepository;
             _featureService = featureService;
+            _logger = logger;
         }
 
         public SessionScaffolder()
@@ -170,7 +173,7 @@ namespace EM.Tests.Helpers
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
-                _featureService)
+                _featureService, _logger)
             { ControllerContext = context };
             controller.ChooseRole(roleId);
 
@@ -180,7 +183,7 @@ namespace EM.Tests.Helpers
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
-                _featureService)
+                _featureService, _logger)
             { ControllerContext = context };
             controller.ChooseCompany(companyId);
         }
@@ -189,7 +192,7 @@ namespace EM.Tests.Helpers
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
-                _featureService)
+                _featureService, _logger)
             { ControllerContext = context };
             controller.ChooseProxyCompany(proxyCompanyId);
         }

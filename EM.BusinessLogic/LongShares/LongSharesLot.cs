@@ -31,6 +31,8 @@ namespace EM.BusinessLogic.LongShares
         public string awardNumber { get; set; }
         public IEnumerable<LotTransaction> transactions;
         public DateTime? availableSaleDate { get; set; }
+        public DateTime? approvedEndDate { get; set; }
+        public decimal? sharesApproved { get; set; }
 
         #region calculated values
         public decimal sharesSoldOrTransfered { get; set; }

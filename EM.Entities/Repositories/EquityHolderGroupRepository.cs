@@ -1,15 +1,14 @@
-﻿using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Features.Interface;
+﻿using Certent.EM.Logging;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.Entities.Equityholders;
 using EM.Entities.Results;
 using EM.Entities.Users;
-using EM.NCalc;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -20,9 +19,13 @@ namespace EM.Entities.Repositories
 {
     class EquityHolderGroupRepository : BaseRepository, IEquityHolderGroupRepository
     {
-        public EquityHolderGroupRepository(IOracleContext db)
+        private readonly ILogger<EquityHolderGroupRepository> _logger;
+
+        public EquityHolderGroupRepository(IOracleContext db, ILogger<EquityHolderGroupRepository> logger)
             : base(db)
-        { }
+        {
+            _logger = logger;
+        }
 
         public List<EquityHolderGroup> GetEquityHolderGroups(int companyId)
         {
@@ -45,7 +48,7 @@ namespace EM.Entities.Repositories
 
             if (group == null)
             {
-                // TODO(DJ): log error with serilog
+                _logger.LogError("Unable to find equity holder group in company {companyId} with ID {equityHolderGroupId}", companyId, equityHolderGroupId);
                 return null;
             }
 
@@ -61,9 +64,10 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 SaveResult result = new SaveResult();
-                // TODO(DJ): log error here (wait for serilog merge)
-                // _logger.LogError("Failed to save equity holder group"...
-                // _logger.LogDebug(ex, "Failed to save equity holder group"...
+                using (_logger.CreateContext(cb => cb.WithProperty("group", equityHolderGroup)))
+                {
+                    _logger.LogError(ex, "Failed to save equity holder group");
+                }
                 result.Errors.Add("Database error during save operation.");
                 throw;
             }
@@ -78,9 +82,10 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 SaveResult result = new SaveResult();
-                // TODO(DJ): log error here (wait for serilog merge)
-                // _logger.LogError("Failed to save equity holder group"...
-                // _logger.LogDebug(ex, "Failed to save equity holder group"...
+                using (_logger.CreateContext(cb => cb.WithProperty("group", equityHolderGroup)))
+                {
+                    _logger.LogError(ex, "Failed to save equity holder group");
+                }
                 result.Errors.Add("Database error during save operation.");
                 throw;
             }
@@ -134,7 +139,10 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        // TODO(DJ): log error with serilog
+                        using (_logger.CreateContext(cb => cb.WithProperty("group", group)))
+                        {
+                            _logger.LogError(ex, "Could not create equity holder group");
+                        }
                         result.Errors.Add($"Could not create equity holder group - {group}");
                         return result;
                     }
@@ -147,7 +155,10 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        // TODO(DJ): log error with serilog
+                        using (_logger.CreateContext(cb => cb.WithProperty("group", group)))
+                        {
+                            _logger.LogError(ex, "Could not update equity holder group");
+                        }
                         result.Errors.Add($"Could not update equity holder group - {group}");
                         return result;
                     }
@@ -215,7 +226,6 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                // TODO(DJ): log error with serilog
                 saveResult.Errors.Add($"Error saving group members group with ID {eqhGroupId}");
             }
         }
@@ -338,10 +348,8 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    // TODO(DJ): log exception with serilog
-                    string errMsg = "Error deleting equityholder group with ID {id}";
-                    //_logger.LogError(ex, errMsg, equityHolderGroupId);
-                    result.Errors.Add(string.Format(errMsg, equityHolderGroupId));
+                    _logger.LogError(ex, "Error deleting equityholder group with ID {id}", equityHolderGroupId);
+                    result.Errors.Add("Error deleting equityholder group");
                 }
             }
 

@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Orders;
+using EM.BusinessLogic.PartnerIntegration;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
@@ -2556,6 +2557,262 @@ namespace EM.Tests.RepositoryTests
             uut.Received(0).GetLotsDisqualifyingBeforeDatesLookup(Arg.Any<decimal[]>());
         }
 
+        /// <summary>
+        /// Cases that should create Lot from the completed exercises after daily job has executed
+        /// </summary>
+        /// <param name="pm"></param>
+        /// <param name="sharesExercised"></param>
+        /// <param name="filled"></param>
+        /// <param name="expectedLotShares"></param>
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData("PROCEEDS", 10, 10, 10)]
+        [InlineData("STC", 100, 10, 100)]
+        public void GenerateLotsFromFilledOptionExerciseOrders(string pm, decimal sharesExercised, decimal filledQty, decimal expectedLotShares)
+        {
+            int companyId = 1;
+            int partnerId = 3;
+            decimal eqHolderId = 5;
+            int brokerId = 7;
+            decimal securityId = 9;
+            decimal newLotId = 10;
+            decimal orderId = 15;
+            decimal exerciseId = 20;
+            decimal filledPrice = 123.45m;
+            decimal grantPrice = 50.45m;
+
+            var prtnIntRepoSub = Substitute.For<IPartnerIntegrationRepository>();
+            prtnIntRepoSub.GetAllPartners().Returns(new List<Partner>()
+            {
+                new Partner()
+                {
+                    CompanyId = brokerId,
+                    Id = partnerId,
+                }
+            });
+
+            var featureRepoSub = Substitute.For<IFeatureRepository>();
+            featureRepoSub.IsFeatureEnabled(BusinessLogic.Features.Enums.FeatureCode.LongShares, companyId)
+                .Returns(new BusinessLogic.Features.IsFeatureEnabledResult(new BusinessLogic.Features.Feature(), true, true, new List<int>() { partnerId }));
+
+            var ctxSub = Substitute.For<IOracleContext>();
+            ctxSub.WithMockData(ctx => ctx.EMS_ORDERS, new List<EMS_ORDER>()
+            {
+                new EMS_ORDER()
+                {
+                    EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                    { }
+                },
+                new EMS_ORDER()
+                {
+                    ORDERID = orderId,
+                    EXERCISEID = exerciseId,
+                    STATUS = "F",
+                    STATUSLASTUPDATED = DateTime.Now,
+                    FILLEDQUANTITY = filledQty,
+                    FILLEDPRICE = filledPrice,
+                    BROKERID = brokerId,
+                    EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                    {
+                        TRANSACTIONDATETIME = DateTime.Now
+                    }
+                },
+            });
+            ctxSub.WithMockData(ctx => ctx.EMS_LONG_SHARES_LOTS, new List<EMS_LONG_SHARES_LOT>()
+            {
+                new EMS_LONG_SHARES_LOT()
+                { },
+            });
+            ctxSub.WithMockData(ctx => ctx.BS__EMS_STOCK_OPTION_EXERCISES, new List<BS__EMS_STOCK_OPTION_EXERCISE>()
+            {
+                new BS__EMS_STOCK_OPTION_EXERCISE()
+                {
+                    BS__EMS_OPTION_GRANT = new Entities.Awards.BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new Entities.Equityholders.EMS_EQUITYHOLDER(),
+                        BS__EMS_STOCK_OPTION_PLAN = new Entities.Plans.BS__EMS_STOCK_OPTION_PLAN()
+                        { }
+                    },
+                },
+
+                new BS__EMS_STOCK_OPTION_EXERCISE()
+                {
+                    EXERCISEID = exerciseId,
+                    STATUS = "T",
+                    SHARESEXERCISED = sharesExercised,
+                    GRANTPRICEPAYMENTMETHOD = pm,
+                    TAXPAYMENTMETHOD = pm,
+                    BS__EMS_OPTION_GRANT = new Entities.Awards.BS__EMS_OPTION_GRANT()
+                    {
+                        COMPANYID = companyId,
+                        GRANTPRICE = grantPrice,
+                        EQUITYHOLDERID = eqHolderId,
+                        EMS_EQUITYHOLDER = new Entities.Equityholders.EMS_EQUITYHOLDER()
+                        {
+                            PROHIBITOPTIONLONGSHARES = "N"
+                        },
+                        BS__EMS_STOCK_OPTION_PLAN = new Entities.Plans.BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            SECURITYID = securityId
+                        }
+                    }
+                }
+            });
+            
+            var uut = CreateLongSharesRepoPartialMock(dbCtx: ctxSub, partnerIntegrationRepository: prtnIntRepoSub, featureRepo: featureRepoSub);
+            uut.WhenForAnyArgs(x => x.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>())).DoNotCallBase();
+            uut.WhenForAnyArgs(x => x.CreateLongShareTransaction(Arg.Any<EMS_LONG_SHARES_TRANSACTION>(), Arg.Any<LSTransactionType>())).DoNotCallBase();
+            uut.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>()).Returns(newLotId);
+
+            uut.GenerateLotsFromFilledOptionExerciseOrders();
+
+            ctxSub.Received(1).SaveChanges();
+            featureRepoSub.Received(1).IsFeatureEnabled(BusinessLogic.Features.Enums.FeatureCode.LongShares, companyId);
+
+            uut.Received(1).AddLot(Arg.Is<EMS_LONG_SHARES_LOT>(l =>
+                l.ACQUISITIONSOURCE == "OptionExercise" &&
+                l.COMPANYID == companyId &&
+                l.COSTBASIS == grantPrice &&
+                l.EQUITYHOLDERID == eqHolderId &&
+                l.EXERCISEID == exerciseId &&
+                l.NUMBEROFSHARES == expectedLotShares &&
+                l.SECURITYID == securityId &&
+                l.STATUS == "Created"));
+
+            uut.Received(1).CreateLongShareTransaction(Arg.Is<EMS_LONG_SHARES_TRANSACTION>(t =>
+                t.LOTID == newLotId &&
+                t.ORDERID == orderId &&
+                t.SALEPRICE == filledPrice &&
+                t.SHARESFILLED == filledQty &&
+                t.SHARESREQUESTED == filledQty &&
+                t.STATUS == "Sold"),
+                LSTransactionType.Sale);
+        }
+
+        /// <summary>
+        /// Cases that should NOT create Lot from the completed exercises after daily job has executed
+        /// </summary>
+        /// <param name="brokerAndFeatureEnabled"></param>
+        /// <param name="filled"></param>
+        /// <param name="exerciseStatus"></param>
+        /// <param name="isTrxDateWindowValid"></param>
+        /// <param name="prohibitLs"></param>
+        /// <param name="hasLot"></param>
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(true, 100, "E", true, false, false, "F")]        // exercise not T or S
+        [InlineData(true, 0, "T", true, false, false, "F")]          // no filled shares
+        [InlineData(true, 100, "T", false, false, false, "F")]       // outside of job's window
+        [InlineData(false, 100, "T", true, false, false, "F")]       // ls disabled
+        [InlineData(true, 100, "T", true, true, false, "F")]         // ls prohibited for eq holder
+        [InlineData(true, 100, "T", true, false, true, "F")]         // exercise lot already exists
+        [InlineData(true, 100, "T", true, false, true, "I")]         // order status not filled
+        public void GenerateLotsFromFilledOptionExerciseOrders_NoLot(
+            bool lsFeatureEnabled, decimal filledQty, string exerciseStatus, bool isTrxDateWindowValid, bool prohibitLs, bool hasLot, string orderStatus)
+        {
+            int companyId = 1;
+            int partnerId = 3;
+            decimal eqHolderId = 5;
+            int brokerId = 7;
+            decimal securityId = 9;
+            decimal newLotId = 10;
+            decimal orderId = 15;
+            decimal exerciseId = 20;
+            decimal filledPrice = 123.45m;
+            decimal grantPrice = 50.45m;
+
+            var prtnIntRepoSub = Substitute.For<IPartnerIntegrationRepository>();
+            prtnIntRepoSub.GetAllPartners().Returns(new List<Partner>()
+            {
+                new Partner()
+                {
+                    CompanyId = brokerId,
+                    Id = partnerId,
+                }
+            });
+
+            var featureRepoSub = Substitute.For<IFeatureRepository>();
+            featureRepoSub.IsFeatureEnabled(BusinessLogic.Features.Enums.FeatureCode.LongShares, companyId)
+                .Returns(new BusinessLogic.Features.IsFeatureEnabledResult(new BusinessLogic.Features.Feature(), lsFeatureEnabled, true, new List<int>() { partnerId }));
+
+            var ctxSub = Substitute.For<IOracleContext>();
+            ctxSub.WithMockData(ctx => ctx.EMS_ORDERS, new List<EMS_ORDER>()
+            {
+                new EMS_ORDER()
+                {
+                    EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                    { }
+                },
+                new EMS_ORDER()
+                {
+                    ORDERID = orderId,
+                    EXERCISEID = exerciseId,
+                    STATUS = orderStatus,
+                    STATUSLASTUPDATED = isTrxDateWindowValid ? DateTime.Now : DateTime.Now.AddDays(-7),
+                    FILLEDQUANTITY = filledQty,
+                    FILLEDPRICE = filledPrice,
+                    BROKERID = brokerId,
+                    EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                    {
+                        TRANSACTIONDATETIME = isTrxDateWindowValid ? DateTime.Now : DateTime.Now.AddDays(-7)
+                    }
+                },
+            });
+            ctxSub.WithMockData(ctx => ctx.EMS_LONG_SHARES_LOTS, new List<EMS_LONG_SHARES_LOT>()
+            {
+                new EMS_LONG_SHARES_LOT()
+                { 
+                    LOTID = newLotId,
+                    EXERCISEID = hasLot ? exerciseId : (decimal?)null
+                },
+            });
+            ctxSub.WithMockData(ctx => ctx.BS__EMS_STOCK_OPTION_EXERCISES, new List<BS__EMS_STOCK_OPTION_EXERCISE>()
+            {
+                new BS__EMS_STOCK_OPTION_EXERCISE()
+                {
+                    BS__EMS_OPTION_GRANT = new Entities.Awards.BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new Entities.Equityholders.EMS_EQUITYHOLDER(),
+                        BS__EMS_STOCK_OPTION_PLAN = new Entities.Plans.BS__EMS_STOCK_OPTION_PLAN()
+                        { }
+                    },
+                },
+
+                new BS__EMS_STOCK_OPTION_EXERCISE()
+                {
+                    EXERCISEID = exerciseId,
+                    STATUS = exerciseStatus,
+                    SHARESEXERCISED = 100,
+                    GRANTPRICEPAYMENTMETHOD = "PROCEEDS",
+                    TAXPAYMENTMETHOD = "PROCEEDS",
+                    BS__EMS_OPTION_GRANT = new Entities.Awards.BS__EMS_OPTION_GRANT()
+                    {
+                        COMPANYID = companyId,
+                        GRANTPRICE = grantPrice,
+                        EQUITYHOLDERID = eqHolderId,
+                        EMS_EQUITYHOLDER = new Entities.Equityholders.EMS_EQUITYHOLDER()
+                        {
+                            PROHIBITOPTIONLONGSHARES = prohibitLs ? "Y" : "N"
+                        },
+                        BS__EMS_STOCK_OPTION_PLAN = new Entities.Plans.BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            SECURITYID = securityId
+                        }
+                    }
+                }
+            });
+
+            var uut = CreateLongSharesRepoPartialMock(dbCtx: ctxSub, partnerIntegrationRepository: prtnIntRepoSub, featureRepo: featureRepoSub);
+            uut.WhenForAnyArgs(x => x.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>())).DoNotCallBase();
+            uut.WhenForAnyArgs(x => x.CreateLongShareTransaction(Arg.Any<EMS_LONG_SHARES_TRANSACTION>(), Arg.Any<LSTransactionType>())).DoNotCallBase();
+            uut.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>()).Returns(newLotId);
+
+            uut.GenerateLotsFromFilledOptionExerciseOrders();
+
+            uut.Received(0).AddLot(Arg.Any<EMS_LONG_SHARES_LOT>());
+            uut.Received(0).CreateLongShareTransaction(Arg.Any<EMS_LONG_SHARES_TRANSACTION>(), Arg.Any<LSTransactionType>());
+        }
+
         private LongSharesRepository CreateLongSharesRepoMock(
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
@@ -2567,11 +2824,12 @@ namespace EM.Tests.RepositoryTests
             IPartnerAPIClientFactory partnerAPIClientFactory = null,
             ILongSharesLotRepository longSharesLotRepository = null,
             ICompanyRepository companyRepository = null,
-            ISecuritiesRepository securitiesRepository = null)
+            ISecuritiesRepository securitiesRepository = null,
+            IPartnerIntegrationRepository partnerIntegrationRepository = null)
         {
             var uut = Substitute.For<LongSharesRepository>(
-                dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
-                new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
+                dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
+                new PreclearanceEnumTranslator(),  new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
                 longSharesLotRepository, companyRepository, securitiesRepository);
             return uut;
@@ -2588,11 +2846,12 @@ namespace EM.Tests.RepositoryTests
             IPartnerAPIClientFactory partnerAPIClientFactory = null,
             ILongSharesLotRepository longSharesLotRepository = null,
             ICompanyRepository companyRepository = null,
-            ISecuritiesRepository securitiesRepository = null)
+            ISecuritiesRepository securitiesRepository = null,
+            IPartnerIntegrationRepository partnerIntegrationRepository = null)
         {
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
-                dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
-                new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
+                dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
+                new PreclearanceEnumTranslator(), new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
                 longSharesLotRepository, companyRepository, securitiesRepository);
             return uut;
