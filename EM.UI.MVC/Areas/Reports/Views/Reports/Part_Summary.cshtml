@@ -354,6 +354,7 @@
                                     <th>Shares Forfeited</th>
                                     <th>Unvested</th>
                                     <th>Comment</th>
+                                    <th>PIU Shares Repurchased</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -369,6 +370,7 @@
                                         <td>@(ReportHelper.GetDisplay(rs, "sharesForfeited", ReportHelper.DisplayType.Integer))</td>
                                         <td>@(ReportHelper.GetDisplay(rs, "unvested", ReportHelper.DisplayType.Integer))</td>
                                         <td>@(rs.Field<string>("awardComment"))</td>
+                                        <td>@(ReportHelper.GetDisplay(rs, "piusharesrepurchased", ReportHelper.DisplayType.Integer))</td>
                                     </tr>
                                 }
                             </tbody>

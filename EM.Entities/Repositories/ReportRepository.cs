@@ -7917,6 +7917,7 @@ namespace EM.Entities.Repositories
                 "Estimated Conversion Shares",
                 "Discount Percentage",
                 "Converted"
+                ,"PIU Shares Repurchased"
             };
 
 
@@ -8111,7 +8112,8 @@ namespace EM.Entities.Repositories
                             rsInfoRow.Append(delimiter);
                             rsInfoRow.Append(rs["unvested"]);
                             rsInfoRow.Append(delimiter);
-
+                            rsInfoRow.Append(rs["piusharesrepurchased"]);
+                            rsInfoRow.Append(delimiter);
                             // skip exercise columns, loop 4 times
                             rsInfoRow.Append(CellSkipper(delimiter, 4));
                             rsInfoRow.Append(StringToFileCell(rs.Field<string>("awardcomment"), delimiter));
