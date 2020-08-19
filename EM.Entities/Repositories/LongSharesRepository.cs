@@ -1118,12 +1118,9 @@ namespace EM.Entities.Repositories
                 }
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
                     DefaultParticipantLotStatusFilter);
-                var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
-                if (longShareDetail.status != activeLotStatus)
-                {
-                    longShareDetail.sharesPending = longShareDetail.availableshares;
-                    longShareDetail.availableshares = 0;
-                }
+
+                RecalculateAvailableShares(new[] { longShareDetail });
+
                 return longShareDetail;
             }
             catch (Exception ex)
@@ -3295,30 +3292,30 @@ namespace EM.Entities.Repositories
                     l => l.EXERCISEID,
                     eg => eg.EXERCISEID,
                     (lot, exer) => new
-                                   {
-                                       lot,
-                                       lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                                       lot.BS__EMS_SECURITIES.SECURITYNAME,
-                                       exercise = exer,
-                                       grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
-                                   }
+                    {
+                        lot,
+                        lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        lot.BS__EMS_SECURITIES.SECURITYNAME,
+                        exercise = exer,
+                        grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
+                    }
                 )
                 .LeftJoin(
                     esppAndPeriods,
                     x => x.lot.EMPLOYEETRANSACTIONID,
                     espp => espp.EMPLOYEETRANSACTIONID,
                     (x, espp) => new
-                                 {
-                                     x.lot,
-                                     x.EQUITYHOLDERCODE,
-                                     x.SECURITYNAME,
-                                     x.exercise,
-                                     x.grant,
-                                     op = espp == null ? null : espp.OFFERINGPERIODNUM,
-                                     pp = espp == null ? null : espp.PURCHASEPERIODNUM,
-                                     availableSaleDate = espp == null ? null : espp.AVAILABLESALEDATE,
-                                     offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
-                                 }
+                    {
+                        x.lot,
+                        x.EQUITYHOLDERCODE,
+                        x.SECURITYNAME,
+                        x.exercise,
+                        x.grant,
+                        op = espp == null ? null : espp.OFFERINGPERIODNUM,
+                        pp = espp == null ? null : espp.PURCHASEPERIODNUM,
+                        availableSaleDate = espp == null ? null : espp.AVAILABLESALEDATE,
+                        offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
+                    }
                 )
                 .LeftJoin(
                     preclearanceRequestQry,
@@ -3344,35 +3341,35 @@ namespace EM.Entities.Repositories
                     x => x.lot.RSTAXABLEEVENTID,
                     r => r.RSTAXABLEEVENTID,
                     (x, r) => new LotWithMeta
-                              {
-                                  Lot = x.lot,
-                                  EquityHoldeCode = x.EQUITYHOLDERCODE,
-                                  SecurityName = x.SECURITYNAME,
-                                  GrantType = x.grant != null
-                                      ? x.grant.OPTIONTYPECODE
-                                      : r != null && r.EMS_RS_AWARD != null
-                                          ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE
-                                          : "",
-                                  GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
-                                  TaxPayMethod = x.exercise != null
-                                      ? x.exercise.TAXPAYMENTMETHOD
-                                      : r != null
-                                          ? r.TAXPAYMENTMETHOD
-                                          : "",
-                                  OfferingPeriodNum = x.op,
-                                  PurchasePeriodNum = x.pp,
-                                  AvailableSaleDate = x.availableSaleDate,
-                                  OfferingPeriodId = x.offeringPeriodId,
-                                  GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
-                                  GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
-                                  AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
-                                  AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
-                                  ShareElectionMethod = x.grant == null ? null : x.exercise.SHAREELECTION ?? null,
-                                  SharesApproved = x.sharesApproved,
-                                  ApprovedEndDate = x.approvedEndDate,
-                                  Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
-                                      .Select(t => transactionProjector.Invoke(t))
-                              }
+                    {
+                        Lot = x.lot,
+                        EquityHoldeCode = x.EQUITYHOLDERCODE,
+                        SecurityName = x.SECURITYNAME,
+                        GrantType = x.grant != null
+                            ? x.grant.OPTIONTYPECODE
+                            : r != null && r.EMS_RS_AWARD != null
+                                ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE
+                                : "",
+                        GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
+                        TaxPayMethod = x.exercise != null
+                            ? x.exercise.TAXPAYMENTMETHOD
+                            : r != null
+                                ? r.TAXPAYMENTMETHOD
+                                : "",
+                        OfferingPeriodNum = x.op,
+                        PurchasePeriodNum = x.pp,
+                        AvailableSaleDate = x.availableSaleDate,
+                        OfferingPeriodId = x.offeringPeriodId,
+                        GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
+                        GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
+                        AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
+                        AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
+                        ShareElectionMethod = x.grant == null ? null : x.exercise.SHAREELECTION ?? null,
+                        SharesApproved = x.sharesApproved,
+                        ApprovedEndDate = x.approvedEndDate,
+                        Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
+                            .Select(t => transactionProjector.Invoke(t))
+                    }
                 )
                 .Where(GetLotDataWithMetaQueryFilterPredicate(companyId, equityHolderId, statusValues));
 
@@ -3418,7 +3415,8 @@ namespace EM.Entities.Repositories
                 sharesRequested = trx.SHARESREQUESTED,
                 sharesFilled = trx.SHARESFILLED,
                 dateFulfilled = trx.FULFILLDATETIME,
-                salePrice = trx.SALEPRICE
+                salePrice = trx.SALEPRICE,
+                orderType = trx.EMS_ORDER != null ? trx.EMS_ORDER.TRANSACTIONTYPECODE : null
             };
             return exp;
         }
@@ -4603,19 +4601,38 @@ namespace EM.Entities.Repositories
             return exerciseCosts.Any() ? exerciseCosts.Sum() : null;
         }
 
-        private void RecalculateAvailableShares(IEnumerable<LongSharesLot> lots)
+        public void RecalculateAvailableShares(IEnumerable<ILongSharesLot> lots)
         {
             if (lots == null || !lots.Any())
             {
                 return;
             }
             var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
-            foreach (var dto in lots)
+            var lsSaleCompleted = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+            var lsSaleSold = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
+            var lsSaleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            var lsSaleOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
+            foreach (var lot in lots)
             {
-                if (dto.status != activeLotStatus)
+                if (lot.status != activeLotStatus)
                 {
-                    dto.sharesPending = dto.availableshares;
-                    dto.availableshares = 0;
+                    lot.sharesPending = lot.availableshares;
+                    lot.availableshares = 0;
+                }
+                else
+                {
+                    var autoSaleShares = lot.transactions
+                        .Where(t =>
+                            (t.status == lsSaleCompleted || t.status == lsSaleSold) &&
+                            t.type == lsSaleTrxType &&
+                            t.orderId.HasValue &&
+                            t.orderType != lsSaleOrderType)
+                        .Select(t => t.sharesFilled.GetValueOrDefault())
+                        .Sum();
+
+                    lot.numberofshares -= autoSaleShares;
+                    lot.sharesSoldOrTransfered -= autoSaleShares;
+                    lot.sharessold -= autoSaleShares;
                 }
             }
         }
