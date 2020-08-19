@@ -246,6 +246,9 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 # Long Share stuff that's in Typescript
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
 
+# Settings - Utilities - User Groups
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
+
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
