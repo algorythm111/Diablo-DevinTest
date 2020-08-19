@@ -122,8 +122,8 @@
                 return this.gateway.getDocumentsContent(envelopeId, documentIds);
             }
 
-            voidEnvelopes(packageId: number, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
-                return this.gateway.voidEnvelopes(packageId, envelopeIds);
+            voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
+                return this.gateway.voidEnvelopes(packageId, userMessage, envelopeIds);
             }
         }
     })();

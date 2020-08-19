@@ -78,7 +78,7 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
 
         getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
-        voidEnvelopes(packageId: number, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
+        voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
 
     export interface IDocumentEnvelopeGateway {
@@ -103,7 +103,7 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
 
         getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
-        voidEnvelopes(packageId: number, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
+        voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
 
     export interface IEnvelopeDetailDto {

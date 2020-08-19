@@ -11,8 +11,9 @@
             "uiAlertsService",
             "$state",
             "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService)
+            "$uibModal",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal)
         ]);
 
         type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'onclickfunc';
@@ -46,7 +47,8 @@
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
                 private alertService: IUiAlertsService,
                 private $state: ng.ui.IStateService,
-                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService
+                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                private $uibModal: ng.ui.bootstrap.IModalService
             ) {
 
                 setActions([]);
@@ -1063,30 +1065,62 @@
             }
 
             private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
-                let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== null && e.envelopeId !== undefined).map(e => e.envelopeId);
+                let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== undefined && e.envelopeId !== null).map(e => e.envelopeId);
                 this.vm.loading = true;
-                return this.documentEnvelopeService.voidEnvelopes(this.existingPackage.id, envelopeIds)
-                    .then(r => {
-                        this.alertService.clearAlerts();
-                        if (r.data.successful) {
-                            this.alertService.addNewAlert({
-                                message: r.data.createdIds.length + " envelopes voided",
-                                type: "success"
-                            });
-                        } else {
-                            this.alertService.addNewAlert({
-                                message: r.data.errors[0],
-                                type: "danger"
-                            });
-                        }
-                    })
-                    .catch(() => {
-                        this.alertService.clearAlerts();
-                        this.alertService.addNewAlert({ message: "Error voiding envelopes", type: "danger" })
-                    })
-                    .finally(() => {
-                        this.vm.loading = false;
-                    });
+
+                return this.$uibModal.open({
+                    controllerAs: "modalCtrl",
+                    controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance)],
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.voidReason.html',
+                    size: "sm",
+                    backdrop: "static"
+                }).result.then(reason => {
+                    console.dir(reason);
+                    return this.documentEnvelopeService.voidEnvelopes(this.existingPackage.id, reason, envelopeIds)
+                        .then(r => {
+                            this.alertService.clearAlerts();
+                            if (r.data.successful) {
+                                this.alertService.addNewAlert({
+                                    message: r.data.createdIds.length + " envelopes voided",
+                                    type: "success"
+                                });
+                            } else {
+                                this.alertService.addNewAlert({
+                                    message: r.data.errors[0],
+                                    type: "danger"
+                                });
+                            }
+                        })
+                        .catch(() => {
+                            this.alertService.clearAlerts();
+                            this.alertService.addNewAlert({ message: "Error voiding envelopes", type: "danger" })
+                        })
+                        .finally(() => {
+                            this.vm.loading = false;
+                        });
+                });
+            }
+        }
+
+        class VoidReasonController implements ng.IController {
+            vm: {
+                reason: string;
+                okAction: () => void;
+                cancelAction: () => void;
+            };
+
+            constructor($uibModalInstance: ng.ui.bootstrap.IModalInstanceService) {
+                this.vm = {
+                    reason: "",
+                    okAction: () => {
+                        console.log("ok");
+                        $uibModalInstance.close(this.vm.reason);
+                    },
+                    cancelAction: () => {
+                        console.log("cancel");
+                        $uibModalInstance.dismiss();
+                    }
+                };
             }
         }
     })();

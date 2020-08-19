@@ -1,0 +1,11 @@
+﻿<div class="modal-header">
+    <label for="reasonTextArea">REASON ({{1000 - modalCtrl.vm.reason.length}} characters)</label>
+
+</div>
+<div class="modal-body">
+    <textarea class="full-width" ng-model="modalCtrl.vm.reason" ng-maxlength="1000" ng-trim="true" draggable="false"></textarea>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" ng-click="modalCtrl.vm.okAction()">OK</button>
+    <button class="btn btn-default" ng-click="modalCtrl.vm.cancelAction()">CANCEL</button>
+</div>
