@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateHideFormulasInExcel(int companyId, int roleId, int userId, string reportCode, bool IsHideFormulasInExcel);
         ISaveResult SaveReportCriteria(int companyId, string reportCode, string criteriaName, ReportFilterGraph filterGraph, bool useCamelcase = false);
         ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options);
-        ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleID);
+        ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId);
         ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId);
         ISaveResult DeleteReport(Report report);
 
