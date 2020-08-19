@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class DistributionPackageCreateValidator : PackageBaseValidator<DistributionPackage>, IDistributionPackageCreateValidator
     {
-        public DistributionPackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
+        public DistributionPackageCreateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Name)

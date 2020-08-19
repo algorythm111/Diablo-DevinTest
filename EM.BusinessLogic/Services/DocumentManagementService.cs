@@ -3535,26 +3535,7 @@ namespace EM.BusinessLogic.Services
             public IList<string> Warnings { get; set; }
             public int RecordsChanged { get; set; }
             public List<int> CreatedIds { get; set; }
-        }
-
-        internal class PackageDtoQuery
-        {
-            public int CompanyId { get; set; }
-            public string Description { get; set; }
-            public DateTime LastModDateTime { get; set; }
-            public int LastModUserId { get; set; }
-            public string Name { get; set; }
-            public PackageType PackageType { get; set; }
-            public PackageStatus Status { get; set; }
-            public int TotalCompleted { get; set; }
-            public int TotalErrors { get; set; }
-            public int TotalReleased { get; set; }
-            public RecipientDynamicType? LinkType { get; set; }
-            public DateTime? EffectiveDate { get; set; }
-            public int TotalEnvelopeCount { get; set; }
-            public bool? PublicToParticipantPortal { get; set; }
-            public decimal Id { get; set; }
-        }
+        }   
 
         internal class RecipientQuery
         {

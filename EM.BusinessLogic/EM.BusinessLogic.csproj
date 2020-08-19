@@ -419,7 +419,7 @@
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="Documents\Queries\CertificateRepresentationPackageQuery.cs" />
-    <Compile Include="Documents\Queries\PackageTypeQuery.cs" />
+    <Compile Include="Documents\Queries\PackageDtoQuery.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
