@@ -219,13 +219,13 @@
 
         me.processPreclearanceRequest = function (preclearanceId, preclearance) {
             var brokerResource = gatewaySvc.createResourceWithParams('/em/api/preclearance/preclearancerequest/:id/process', {
-                id: exerciseId
+                id: preclearanceId
             });
             return brokerResource.update({
-                sharesApproved: item.sharesApproved,
-                approvedEndDate: item.approvedEndDate,
-                approverComment: item.approverComment,
-                isApproved: item.shouldApprove
+                sharesApproved: preclearance.sharesApproved,
+                approvedEndDate: preclearance.approvedEndDate,
+                approverComment: preclearance.approverComment,
+                isApproved: preclearance.shouldApprove
             }).$promise;
         };
 

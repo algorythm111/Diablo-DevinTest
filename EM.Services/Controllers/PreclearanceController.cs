@@ -60,7 +60,7 @@ namespace EM.Services.Controllers
         /// Update Preclearance Request status
         /// </summary>
         /// <returns></returns>
-        [HttpPost]
+        [HttpPut]
         [Route("preclearancerequest/{preclearanceId:int}/process")]
         [ResponseType(typeof(ISaveResult))]
         public async Task<HttpResponseMessage> ProcessPreclearanceRequest(int preclearanceId, ProcessPreclearanceRequest model)

@@ -146,7 +146,7 @@
                     '</div>',
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
-            }
+            },
             { field: 'approvedEndDate', displayName: 'APPROVED END DATE', visible: true },
             { field: 'approvedShares', displayName: 'APPROVED SHARES', visible: true },
             { field: 'approverComment', displayName: 'COMMENTS', visible: true },

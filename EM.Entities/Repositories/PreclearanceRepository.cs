@@ -584,7 +584,7 @@ namespace EM.Entities.Repositories
                     valid = false;
                 }
 
-                if (request.ApproverComment.Length > 300)
+                if (request.ApproverComment?.Length > 300)
                 {
                     result.Errors.Add("\"Approved End Date\" must be Greater or Equal Current Date");
                     valid = false;
