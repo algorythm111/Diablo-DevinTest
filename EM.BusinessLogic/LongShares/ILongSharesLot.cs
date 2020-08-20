@@ -10,10 +10,10 @@ namespace EM.BusinessLogic.LongShares
     {
         IEnumerable<LotTransaction> transactions { get; set; }
         string status { get; set; }
-        public decimal availableshares { get; set; }
-        public decimal sharesPending { get; set; }
-        public decimal sharessold { get; set; }
-        public decimal sharesSoldOrTransfered { get; set; }
-        public decimal numberofshares { get; set; }
+        decimal availableshares { get; set; }
+        decimal sharesPending { get; set; }
+        decimal sharessold { get; set; }
+        decimal sharesSoldOrTransfered { get; set; }
+        decimal numberofshares { get; set; }
     }
 }
