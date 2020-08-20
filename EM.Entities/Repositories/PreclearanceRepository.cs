@@ -52,6 +52,14 @@ namespace EM.Entities.Repositories
                 return _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Approved);
             }
         }
+
+        private string PreclearanceRequestStatusDeniedStr
+        {
+            get
+            {
+                return _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Denied);
+            }
+        }
         #endregion
 
         public PreclearanceRepository(
@@ -212,12 +220,28 @@ namespace EM.Entities.Repositories
 
             var equityHoldersQry = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId).Select(x => x.EQUITYHOLDERID);
 
-            var query = context.PRECLEARANCE_REQUESTS.AsNoTracking()
+            var query = context.PRECLEARANCE_REQUESTS
+                .AsNoTracking()
                 .Where(x => equityHoldersQry.Any(e => e == x.EQUITYHOLDERID));
 
             var result = query
-                .ToList()
-                .Select(x => ConvertEntityToModel(x))
+                .Select(x => new PreclearanceRequest()
+                {
+                    PreclearanceId = (int)x.PRECLEARANCEID,
+                    EquityHolderId = (int?)x.EQUITYHOLDERID,
+                    // Participant = context.EMS_EQUITYHOLDERS.Where(e => e.EQUITYHOLDERID == e.EQUITYHOLDERID).Select(e => $"{e.FIRSTNAME} {e.LASTNAME}".Trim()).FirstOrDefault(),
+                    Title = null,
+                    GrantId = (int?)x.GRANTID,
+                    LotId = (int?)x.LOTID,
+                    SecurityType = null,
+                    CreateDate = x.CREATEDATE,
+                    Status = x.STATUS,
+                    SharesRequested = x.SHARESREQUESTED,
+                    PreclearancEndDate = x.PRECLEARANCEENDDATE,
+                    SharesApproved = x.SHARESAPPROVED,
+                    ApproverComments = x.APPROVERCOMMENTS,
+                    ApprovedEndDate = x.APPROVEDENDDATE
+                })
                 .ToList();
 
             return result;
@@ -241,7 +265,8 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var entity = context.PRECLEARANCE_REQUESTS.FirstOrDefault(x => x.PRECLEARANCEID == preclearanceId);
+            var entity = context.PRECLEARANCE_REQUESTS
+                .FirstOrDefault(x => x.PRECLEARANCEID == preclearanceId);
 
             if (entity == null)
             {
@@ -255,10 +280,20 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            entity.SHARESAPPROVED = model.SharesApproved;
-            entity.APPROVEDENDDATE = model.ApprovedEndDate.Date;
-            entity.APPROVERCOMMENTS = model.ApproverComment;
-            entity.STATUS = PreclearanceRequestStatusApprovedStr;
+            if (model.IsApproved)
+            {
+                entity.SHARESAPPROVED = model.SharesApproved;
+                entity.APPROVEDENDDATE = model.ApprovedEndDate.Date;
+                entity.APPROVERCOMMENTS = model.ApproverComment;
+                entity.STATUS = PreclearanceRequestStatusApprovedStr;
+            }
+            else
+            {
+                entity.SHARESAPPROVED = 0;
+                entity.APPROVEDENDDATE = null;
+                entity.APPROVERCOMMENTS = null;
+                entity.STATUS = PreclearanceRequestStatusDeniedStr;
+            }
 
             result.RecordsChanged += await _dbContext.SaveChangesAsync();
 
@@ -523,26 +558,6 @@ namespace EM.Entities.Repositories
             return grantsToExercise;
         }
 
-        private PreclearanceRequest ConvertEntityToModel(PRECLEARANCE_REQUEST entity)
-        {
-            var model = new PreclearanceRequest()
-            {
-                PreclearanceId = (int)entity.PRECLEARANCEID,
-                EquityHolderId = (int?)entity.EQUITYHOLDERID,
-                GrantId = (int?)entity.GRANTID,
-                LotId = (int?)entity.LOTID,
-                CreateDate = entity.CREATEDATE,
-                Status = entity.STATUS,
-                SharesRequested = entity.SHARESREQUESTED,
-                TransactByDate = entity.TRANSACTBYDATE,
-                PreclearancEndDate = entity.PRECLEARANCEENDDATE,
-                SharesApproved = entity.SHARESAPPROVED,
-                ApproverComments = entity.APPROVERCOMMENTS,
-                ApprovedEndDate = entity.APPROVEDENDDATE
-            };
-            return model;
-        }
-
         private bool ValidateProcessPreclearanceRequest(ProcessPreclearanceRequest request, PRECLEARANCE_REQUEST entity, ISaveResult result)
         {
             var valid = true;
@@ -553,23 +568,28 @@ namespace EM.Entities.Repositories
                 valid = false;
             }
 
-            var preclearanceEndDate = entity.PRECLEARANCEENDDATE.HasValue ? entity.PRECLEARANCEENDDATE.Value : DateTime.Now;
-            if (request.ApprovedEndDate.Date < DateTime.Now.Date || request.ApprovedEndDate.Date > preclearanceEndDate.Date)
+            if (request.IsApproved)
             {
-                result.Errors.Add("Invalid \"Approved End Date\"");
-                valid = false;
-            }
 
-            if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
-            {
-                result.Errors.Add("Invalid \"Shares Approved\"");
-                valid = false;
-            }
+                var preclearanceEndDate = entity.PRECLEARANCEENDDATE.HasValue ? entity.PRECLEARANCEENDDATE.Value : DateTime.Now;
+                if (request.ApprovedEndDate.Date < DateTime.Now.Date || request.ApprovedEndDate.Date > preclearanceEndDate.Date)
+                {
+                    result.Errors.Add("Invalid \"Approved End Date\"");
+                    valid = false;
+                }
 
-            if (request.ApproverComment.Length > 300)
-            {
-                result.Errors.Add("\"Approved End Date\" must be Greater or Equal Current Date");
-                valid = false;
+                if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
+                {
+                    result.Errors.Add("Invalid \"Shares Approved\"");
+                    valid = false;
+                }
+
+                if (request.ApproverComment.Length > 300)
+                {
+                    result.Errors.Add("\"Approved End Date\" must be Greater or Equal Current Date");
+                    valid = false;
+                }
+
             }
 
             return valid;

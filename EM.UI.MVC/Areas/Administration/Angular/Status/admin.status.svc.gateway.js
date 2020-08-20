@@ -212,6 +212,23 @@
             return brokerResource.update(isApproved).$promise;
         };
 
+        me.getPreclearanceRequests = function () {
+            var exerRsc = gatewaySvc.createResource('/em/api/preclearance/preclearancerequests');
+            return exerRsc.query().$promise;
+        };
+
+        me.processPreclearanceRequest = function (preclearanceId, preclearance) {
+            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/preclearance/preclearancerequest/:id/process', {
+                id: exerciseId
+            });
+            return brokerResource.update({
+                sharesApproved: item.sharesApproved,
+                approvedEndDate: item.approvedEndDate,
+                approverComment: item.approverComment,
+                isApproved: item.shouldApprove
+            }).$promise;
+        };
+
         me.getConnectorFiles = function(connectorId, fileType) {
             var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/files/:fileType', { connectorId: connectorId, fileType: fileType });
             return connectorResource.query().$promise;

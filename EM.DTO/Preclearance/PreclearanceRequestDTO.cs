@@ -10,10 +10,12 @@ namespace EM.DTO.Preclearance
     {
         public int PreclearanceId { get; set; }
         public int? EquityHolderId { get; set; }
+        public string Participant { get; set; }
+        public string Title { get; set; }
         public int? GrantId { get; set; }
         public int? LotId { get; set; }
+        public string SecurityType { get; set; }
         public decimal? SharesRequested { get; set; }
-        public DateTime? TransactByDate { get; set; }
         public DateTime? PreclearancEndDate { get; set; }
         public string Status { get; set; }
         public decimal? SharesApproved { get; set; }

@@ -3,7 +3,9 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Preclearance;
 using EM.BusinessLogic.Users.Enums;
+using EM.DTO;
 using EM.DTO.Preclearance;
+using EM.Services.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,13 +46,13 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("preclearancerequests")]
-        [ResponseType(typeof(List<PreclearanceRequestDTO>))]
-        public HttpResponseMessage GetEquityHolderPreclearanceRequests()
+        [ResponseType(typeof(MetaData<List<PreclearanceRequestDTO>>))]
+        public HttpResponseMessage GetPreclearanceRequests()
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             List <PreclearanceRequest> preclearanceRequests = _preclearanceRepository.GetCompanyPreclearanceRequests(companyId);
             var dtos = Mapper.Map<List<PreclearanceRequestDTO>>(preclearanceRequests);
-            HttpResponseMessage response = Request.CreateResponse(dtos);
+            HttpResponseMessage response = Request.CreateResponseMessage(dtos);
             return response;
         }
 
