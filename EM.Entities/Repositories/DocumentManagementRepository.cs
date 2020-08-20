@@ -424,6 +424,50 @@ namespace EM.Entities.Repositories
             return links != null;
         }
 
+        public bool EquityholderLinkExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool GrantLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkStockOption>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any()
+                || context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkRsAward>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool PlanLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool SeedCapitialLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSeedCapitalIssue>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool GrantPackageCodeLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool SecurityLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool SecurityIssueLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
         #endregion
 
         #region package

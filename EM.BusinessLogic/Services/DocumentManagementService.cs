@@ -127,7 +127,7 @@ namespace EM.BusinessLogic.Services
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
 
-            _getPackageQueryContainer = new PackageQueryContainer()
+            _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
                 DistSelector = this.GetDistributionQuery(),
                 ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAgreement),
@@ -3608,36 +3608,7 @@ namespace EM.BusinessLogic.Services
             public IList<string> Warnings { get; set; }
             public int RecordsChanged { get; set; }
             public List<int> CreatedIds { get; set; }
-        }
-
-        private class PackageQueryContainer : IDocumentPackageQueryContainer<PackageDtoQuery>
-        {
-            public Expression<Func<DistributionPackageQuery, PackageDtoQuery>> DistSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> ExerciseSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GrantSelector { get; set; }
-            public Expression<Func<CertificateRepresentationPackageQuery, PackageDtoQuery>> CertificateRepresentationSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SeedCapitalSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SignatureSelector { get; set; }
-        }
-
-        internal class PackageDtoQuery
-        {
-            public int CompanyId { get; set; }
-            public string Description { get; set; }
-            public DateTime LastModDateTime { get; set; }
-            public int LastModUserId { get; set; }
-            public string Name { get; set; }
-            public PackageType PackageType { get; set; }
-            public PackageStatus Status { get; set; }
-            public int TotalCompleted { get; set; }
-            public int TotalErrors { get; set; }
-            public int TotalReleased { get; set; }
-            public RecipientDynamicType? LinkType { get; set; }
-            public DateTime? EffectiveDate { get; set; }
-            public int TotalEnvelopeCount { get; set; }
-            public bool? PublicToParticipantPortal { get; set; }
-            public decimal Id { get; set; }
-        }
+        }   
 
         internal class RecipientQuery
         {

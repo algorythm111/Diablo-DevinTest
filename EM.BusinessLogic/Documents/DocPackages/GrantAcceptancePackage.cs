@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.Documents;
 using System.Web;
@@ -7,6 +8,7 @@ namespace EM.BusinessLogic.Documents.DocPackages
 {
     public class GrantAcceptancePackage : PackageBase
     {
+        public override PackageType Type { get { return PackageType.GrantAcceptance; } }
         public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {
             documentManagementService.AttachPackageFiles(Documents, files);
