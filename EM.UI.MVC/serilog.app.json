@@ -1,0 +1,7 @@
+{
+  "Serilog": {
+    "AppSettings": {
+      "AppName": "[[ENVIRONMENT]]-EM.UI.MVC"
+    }
+  }
+}

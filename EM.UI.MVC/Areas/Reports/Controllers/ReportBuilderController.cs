@@ -4,7 +4,6 @@ using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
-using log4net;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
