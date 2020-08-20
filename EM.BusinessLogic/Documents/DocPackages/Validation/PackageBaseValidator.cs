@@ -39,14 +39,14 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .Add(new DynamicRecipientValidator())
                 .Add(new EquityHolderRecipientValidator()));
             RuleFor(x => x)
-               .Must(x => ValidatePackageType((int)x.CompanyId, x.Id, typeof(T), documentManagementRepository))
+               .Must(x => ValidatePackageType((int)x.CompanyId, x.Id, x.Type, documentManagementRepository))
                .WithMessage("Package type change is not allowed after creation.");
             RuleFor(x => x)
-                .Must(x => x.Status == PackageStatus.PendingRelease || ValidateLink((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
+                .Must(x => ValidateLink((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
                 .WithMessage("Link type can't be changes after package has been released.");
         }
 
-        private bool ValidatePackageType(int companyId, decimal? packageId, Type packageType, IDocumentManagementRepository repo)
+        private bool ValidatePackageType(int companyId, decimal? packageId, PackageType type, IDocumentManagementRepository repo)
         {
             // Create Validation should be skipped
             if (packageId == null || packageId == 0)
@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 _packageDetails = repo.GetPackage(companyId, (decimal)packageId, _packageQuery);
             }
 
-            return _packageDetails.PackageType == PackageNameToTypeConvert(packageType.Name);
+            return _packageDetails.PackageType == type;
         }
 
         private bool ValidateLink(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
@@ -195,25 +195,5 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             };
         }
 
-        private PackageType PackageNameToTypeConvert(string packageName)
-        {
-            switch(packageName)
-            {
-                case "CertificateRepresentationPackage":
-                    return PackageType.CertificateRepresentation;
-                case "DistributionPackage":
-                    return PackageType.Distribution;
-                case "ExerciseAgreementPackage":
-                    return PackageType.ExerciseAgreement;
-                case "GrantAcceptancePackage":
-                    return PackageType.GrantAcceptance;
-                case "SeedCapitalAcceptancePackage":
-                    return PackageType.SeedCapitalAcceptance;
-                case "SignaturePackage":
-                    return PackageType.Signature;
-                default:
-                    throw new NotSupportedException(packageName);
-            }
-        }
     }
 }
