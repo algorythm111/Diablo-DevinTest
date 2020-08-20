@@ -223,11 +223,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<ISaveResult> ProcessPreclearanceRequestAsync(ProcessPreclearanceRequest model, int companyId)
+        public async Task<ISaveResult> ProcessPreclearanceRequestAsync(int preclearanceId, ProcessPreclearanceRequest model, int companyId)
         {
             var result = new SaveResult();
 
-            if (model == null || model.PreclearanceRequestId <= 0 )
+            if (model == null || preclearanceId <= 0 )
             {
                 Log.Warn($"{nameof(ProcessPreclearanceRequest)} invalid request for CompanyId {companyId}");
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
@@ -241,11 +241,11 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var entity = context.PRECLEARANCE_REQUESTS.FirstOrDefault(x => x.PRECLEARANCEID == model.PreclearanceRequestId);
+            var entity = context.PRECLEARANCE_REQUESTS.FirstOrDefault(x => x.PRECLEARANCEID == preclearanceId);
 
             if (entity == null)
             {
-                Log.Warn($"{nameof(ProcessPreclearanceRequest)} PreclearanceRequest not found for ID {model.PreclearanceRequestId}");
+                Log.Warn($"{nameof(ProcessPreclearanceRequest)} PreclearanceRequest not found for ID {preclearanceId}");
                 result.AddError(PRECLEARANCE_NOT_FOUND);
                 return result;
             }
@@ -535,6 +535,7 @@ namespace EM.Entities.Repositories
                 Status = entity.STATUS,
                 SharesRequested = entity.SHARESREQUESTED,
                 TransactByDate = entity.TRANSACTBYDATE,
+                PreclearancEndDate = entity.PRECLEARANCEENDDATE,
                 SharesApproved = entity.SHARESAPPROVED,
                 ApproverComments = entity.APPROVERCOMMENTS,
                 ApprovedEndDate = entity.APPROVEDENDDATE

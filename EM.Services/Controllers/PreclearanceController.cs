@@ -59,13 +59,13 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpPost]
-        [Route("preclearancerequest/{preclearanceid:int}/process")]
+        [Route("preclearancerequest/{preclearanceId:int}/process")]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<HttpResponseMessage> ProcessPreclearanceRequest(ProcessPreclearanceRequest model)
+        public async Task<HttpResponseMessage> ProcessPreclearanceRequest(int preclearanceId, ProcessPreclearanceRequest model)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
 
-            ISaveResult result = await _preclearanceRepository.ProcessPreclearanceRequestAsync(model, companyId);
+            ISaveResult result = await _preclearanceRepository.ProcessPreclearanceRequestAsync(preclearanceId, model, companyId);
 
             return Request.CreateResponse(result);
         }

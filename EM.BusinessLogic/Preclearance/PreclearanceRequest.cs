@@ -14,6 +14,8 @@ namespace EM.BusinessLogic.Preclearance
         public int? LotId { get; set; }
         public decimal? SharesRequested { get; set; }
         public DateTime? TransactByDate { get; set; }
+        public DateTime? PreclearancEndDate { get; set; }
+
         public string Status { get; set; }
         public decimal? SharesApproved { get; set; }
         public string ApproverComments { get; set; }
