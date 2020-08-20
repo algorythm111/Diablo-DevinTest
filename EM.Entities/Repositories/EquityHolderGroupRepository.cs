@@ -11,13 +11,14 @@ using LinqKit;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
-    class EquityHolderGroupRepository : BaseRepository, IEquityHolderGroupRepository
+    public class EquityHolderGroupRepository : BaseRepository, IEquityHolderGroupRepository
     {
         private readonly ILogger<EquityHolderGroupRepository> _logger;
 
@@ -33,7 +34,7 @@ namespace EM.Entities.Repositories
                 .True<EMS_EQUITYHOLDER_GROUP>()
                 .And(g => g.HEADEQUITYHOLDER.COMPANYID == companyId);
 
-            List<EquityHolderGroup> groups = this.QueryGroups(where, includeGroupMembers: false);
+            List<EquityHolderGroup> groups = this.QueryGroups(where, companyId, includeGroupMembers: false);
             return groups;
         }
 
@@ -44,7 +45,7 @@ namespace EM.Entities.Repositories
                 .And(g => g.ID == equityHolderGroupId)
                 .And(g => g.HEADEQUITYHOLDER.COMPANYID == companyId);
 
-            EquityHolderGroup group = this.QueryGroups(where, includeGroupMembers: true).FirstOrDefault();
+            EquityHolderGroup group = this.QueryGroups(where, companyId, includeGroupMembers: true).FirstOrDefault();
 
             if (group == null)
             {
@@ -55,11 +56,11 @@ namespace EM.Entities.Repositories
             return group;
         }
 
-        public ISaveResult CreateGroup(EquityHolderGroup equityHolderGroup, int userId)
+        public ISaveResult CreateGroup(int companyId, EquityHolderGroup equityHolderGroup, int userId)
         {
             try
             {
-                return this.PersistEquityHolderGroup(equityHolderGroup, userId, createNew: true);
+                return this.PersistEquityHolderGroup(companyId, equityHolderGroup, userId, createNew: true);
             }
             catch (Exception ex)
             {
@@ -73,11 +74,11 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public ISaveResult UpdateGroup(EquityHolderGroup equityHolderGroup, int userId)
+        public ISaveResult UpdateGroup(int companyId, EquityHolderGroup equityHolderGroup, int userId)
         {
             try
             {
-                return this.PersistEquityHolderGroup(equityHolderGroup, userId, createNew: false);
+                return this.PersistEquityHolderGroup(companyId, equityHolderGroup, userId, createNew: false);
             }
             catch (Exception ex)
             {
@@ -91,43 +92,69 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public SaveResult PersistEquityHolderGroup(EquityHolderGroup group, int userId, bool createNew)
+        public SaveResult PersistEquityHolderGroup(int companyId, EquityHolderGroup group, int userId, bool createNew)
         {
+            bool isEquityHolderInCompany(int equityHolderId)
+            {
+                return this.context.EMS_EQUITYHOLDERS
+                    .Where(e => e.COMPANYID == companyId)
+                    .Where(e => e.EQUITYHOLDERID == equityHolderId)
+                    .Any();
+            }
+
             var result = new SaveResult();
 
-            using (DbContextTransaction tx = this.context.Database.BeginTransaction())
+            using (IDbTransaction tx = this.context.BeginTransaction())
             {
                 EMS_EQUITYHOLDER_GROUP dbGroup;
-                DateTime now = DateTime.Now;
+                Lazy<DateTime> now = new Lazy<DateTime>(() => DateTime.Now);
 
                 if (createNew)
                 {
+                    // The head equity holder must belong to the target company
+                    if (!isEquityHolderInCompany(group.HeadEquityHolderId))
+                    {
+                        _logger.LogError("Cannot create equity holder group with head from another company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
+                        result.Errors.Add("Head equity holder does not belong to this company.");
+                        return result;
+                    }
+
                     ISequence seqEqhGroup = this.context.GetSequence("SEQ_EMS_EQH_GROUP");
 
                     dbGroup = new EMS_EQUITYHOLDER_GROUP()
                     {
                         ID = seqEqhGroup.GetNextVal(),
                         CREATEDBYUSERID = userId,
-                        CREATIONDATETIME = now,
+                        CREATIONDATETIME = now.Value,
                     };
 
                     this.context.EMS_EQUITYHOLDER_GROUPS.Add(dbGroup);
                 }
                 else
                 {
-                    dbGroup = this.context.EMS_EQUITYHOLDER_GROUPS.FirstOrDefault(g => g.ID == group.Id);
+                    dbGroup = this.context.EMS_EQUITYHOLDER_GROUPS
+                        .Where(g => g.HEADEQUITYHOLDER.COMPANYID == companyId)
+                        .Where(g => g.ID == group.Id)
+                        .FirstOrDefault();
 
                     if (dbGroup == null)
                     {
                         result.Errors.Add($"Cannot find an equity holder group with ID {group.Id}");
                         return result;
                     }
+
+                    // If the head equity holder is changing, it must be to someone in this company
+                    if (group.HeadEquityHolderId != dbGroup.HEADEQUITYHOLDERID && !isEquityHolderInCompany(group.HeadEquityHolderId))
+                    {
+                        _logger.LogError("Cannot change head equity holder to someone from another company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
+                        result.Errors.Add("Head equity holder does not belong to this company.");
+                        return result;
+                    }
                 }
 
                 dbGroup.HEADEQUITYHOLDERID = group.HeadEquityHolderId;
                 dbGroup.LASTMODUSERID = userId;
-                dbGroup.LASTMODDATETIME = now;
-
+                dbGroup.LASTMODDATETIME = now.Value;
 
                 if (createNew)
                 {
@@ -166,7 +193,11 @@ namespace EM.Entities.Repositories
 
                 if (group.GroupMembers != null)
                 {
-                    this.PersistGroupMembers(group.Id, group.GroupMembers, result);
+                    this.PersistGroupMembers(companyId, group.Id, group.GroupMembers, result);
+                    if (result.Successful == false)
+                    {
+                        return result;
+                    }
                 }
 
                 tx.Commit();
@@ -175,54 +206,63 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <summary>
-        /// Saves a collection of group members and updates <paramref name="saveResult"/>
-        /// </summary>
-        /// <param name="eqhGroupId"></param>
-        /// <param name="groupMembers"></param>
-        /// <param name="saveResult"></param>
-        public void PersistGroupMembers(int eqhGroupId, List<EquityHolderGroupMember> groupMembers, SaveResult saveResult)
+        public void PersistGroupMembers(int companyId, int eqhGroupId, List<EquityHolderGroupMember> groupMembers, SaveResult saveResult)
         {
             ISequence seqEqhGroupMem = this.context.GetSequence("SEQ_EMS_EQH_GRP_MEMBER");
 
-            // Get the existing group members
-            List<EMS_EQUITYHOLDER_GROUP_MEMBER> dbMembers = this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS
+            // Get the group members who belong to this company
+            List<EMS_EQUITYHOLDER_GROUP_MEMBER> currentMembers = this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS
                 .Where(m => m.EQUITYHOLDERGROUPID == eqhGroupId)
+                .Where(m => m.EMS_EQUITYHOLDER.COMPANYID == companyId)
                 .ToList();
 
-            // Figure out records to add and remove
-            var toAdd = groupMembers
-                .GroupJoin(dbMembers, m => m.EquityHolderId, dbm => dbm.EQUITYHOLDERID, (m, dbm) => (m, dbm))
-                .Where(x => !x.dbm.Any())
-                .Select(x => new
-                {
-                    Entity = new EMS_EQUITYHOLDER_GROUP_MEMBER()
+            // Get the proposed members' equity holder records (only the ones that are in this company)
+            decimal[] proposedEquityHolderIds = groupMembers.Select(x => x.EquityHolderId.ToDecimal()).ToArray();
+
+            var proposedEquityHolders = this.context.EMS_EQUITYHOLDERS
+                .Where(e => proposedEquityHolderIds.Contains(e.EQUITYHOLDERID))
+                .Where(e => e.COMPANYID == companyId)
+                .ToList();
+
+            // Current members with matching proposed member (if applicable)
+            List<EMS_EQUITYHOLDER_GROUP_MEMBER> toRemove = currentMembers
+                .GroupJoin(proposedEquityHolders,
+                    cm => cm.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                    peq => peq.EQUITYHOLDERID,
+                    (cm, peq) => new
                     {
-                        ID = seqEqhGroupMem.GetNextVal(),
-                        EQUITYHOLDERGROUPID = eqhGroupId,
-                        EQUITYHOLDERID = x.m.EquityHolderId
-                    },
-                    Model = x.m
+                        CurrentGroupMember = cm,
+                        ProposedEquityHolder = peq.FirstOrDefault()
+                    })
+                .Where(x => x.ProposedEquityHolder == null)
+                .Select(x => x.CurrentGroupMember)
+                .ToList();
+
+            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.RemoveRange(toRemove);
+
+            var toAdd = proposedEquityHolders
+                .GroupJoin(currentMembers,
+                    peq => peq.EQUITYHOLDERID,
+                    cm => cm.EQUITYHOLDERID,
+                    (peq, cm) => new
+                    {
+                        ProposedEquityHolder = peq,
+                        CurrentGroupMember = cm.FirstOrDefault()
+                    })
+                .Where(x => x.CurrentGroupMember == null)
+                .Select(x => new EMS_EQUITYHOLDER_GROUP_MEMBER()
+                {
+                    ID = seqEqhGroupMem.GetNextVal(),
+                    EQUITYHOLDERGROUPID = eqhGroupId.ToDecimal(),
+                    EQUITYHOLDERID = x.ProposedEquityHolder.EQUITYHOLDERID
                 })
                 .ToList();
 
-            var toRemove = dbMembers
-                .GroupJoin(groupMembers, dbm => dbm.EQUITYHOLDERID, m => m.EquityHolderId, (dbm, m) => (dbm, m))
-                .Where(x => !x.m.Any())
-                .Select(x => new
-                {
-                    Entity = x.dbm,
-                    Model = x.m
-                });
-
-
-            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.AddRange(toAdd.Select(x => x.Entity));
-            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.RemoveRange(toRemove.Select(x => x.Entity));
+            this.context.EMS_EQUITYHOLDER_GROUP_MEMBERS.AddRange(toAdd);
 
             try
             {
                 saveResult.RecordsChanged += this.context.SaveChanges();
-                toAdd.ForEach(x => x.Model.Id = x.Entity.ID.ToInt());
             }
             catch (Exception ex)
             {
@@ -230,7 +270,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public List<EquityHolderGroup> QueryGroups(Expression<Func<EMS_EQUITYHOLDER_GROUP, bool>> predicate, bool includeGroupMembers)
+        public List<EquityHolderGroup> QueryGroups(Expression<Func<EMS_EQUITYHOLDER_GROUP, bool>> predicate, int companyId, bool includeGroupMembers)
         {
             IQueryable<EMS_EQUITYHOLDER_GROUP> qGroups = this.context.EMS_EQUITYHOLDER_GROUPS
                 .AsExpandable()
@@ -264,7 +304,10 @@ namespace EM.Entities.Repositories
                     LastModifiedBy = this.MapUser(g.LASTMODIFIEDBY, g.LASTMODIFIEDBY?.BS__EMS_CONTACT_INFO),
                     HeadEquityHolder = this.MapEquityHolder(g.HEADEQUITYHOLDER),
                     GroupMembers = includeGroupMembers ?
-                        g.GROUP_MEMBERS.Select(m => this.MapGroupMember(m, m.EMS_EQUITYHOLDER)).ToList() : null
+                        g.GROUP_MEMBERS
+                            // Only include group members who belong to the requested company
+                            .Where(m => m.EMS_EQUITYHOLDER.COMPANYID.ToInt() == companyId)
+                            .Select(m => this.MapGroupMember(m, m.EMS_EQUITYHOLDER)).ToList() : null
                 }) // Map to business objects
                 .ToList();
 
@@ -333,7 +376,7 @@ namespace EM.Entities.Repositories
         {
             SaveResult result = new SaveResult();
 
-            using (DbContextTransaction tx = this.context.Database.BeginTransaction())
+            using (IDbTransaction tx = this.context.BeginTransaction())
             {
                 IQueryable<EMS_EQUITYHOLDER_GROUP> qGroupToDelete = this.context.EMS_EQUITYHOLDER_GROUPS
                     .Where(g => g.ID == equityHolderGroupId)

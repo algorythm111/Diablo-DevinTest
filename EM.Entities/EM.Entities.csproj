@@ -990,6 +990,7 @@
     <Compile Include="Notifications\NOTIFICATION_GROUP.cs" />
     <Compile Include="Notifications\NOTIFICATION_TYPE.cs" />
     <Compile Include="Notifications\NOTIFICATION_TYPE_TEMPLATE.cs" />
+    <Compile Include="OracleTransaction.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_DICTIONARY_VALUE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_NOTIFICATION_SCHEDULE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_ISSUER_Configuration.cs" />

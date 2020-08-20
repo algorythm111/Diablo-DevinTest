@@ -22,6 +22,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -39,7 +40,6 @@ namespace EM.Services.Controllers
     [RoutePrefix("equityholder")]
     public class EquityHolderController : BaseController
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IAwardRepository _awardRepository;
         private readonly ITaxRepository _taxRepository;
@@ -48,6 +48,7 @@ namespace EM.Services.Controllers
         private readonly IUserRepository _userRepository;
         private readonly IEquityHolderGroupRepository _equityHolderGroupRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ILogger<EquityHolderController> _logger;
 
 
         /// <summary>
@@ -61,9 +62,10 @@ namespace EM.Services.Controllers
         /// <param name="userRepository">Workflow repository</param>
         /// <param name="equityHolderGroupRepository"></param>
         /// <param name="featureRepository"></param>
+        /// <param name="logger"></param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
             IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
-            IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository)
+            IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -73,6 +75,7 @@ namespace EM.Services.Controllers
             _userRepository = userRepository;
             _equityHolderGroupRepository = equityHolderGroupRepository;
             _featureRepository = featureRepository;
+            _logger = logger;
         }
 
 
@@ -490,7 +493,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveEquityHolderResult))]
         public HttpResponseMessage CreateEquityholder(EquityHolderDTO model)
         {
-            Log.Debug("Creating equityholder " + model);
+            _logger.LogDebug("Creating equityholder {model}", model);
 
             var bo = Mapper.Map<EquityHolder>(model);
 
@@ -2226,10 +2229,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EquityHolderGroupDTO>>))]
         public HttpResponseMessage GetEquityHolderGroups()
         {
-            //if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
-            //{
-            //    return Request.CreateResponse(403);
-            //}
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            {
+                return Request.CreateResponse(403);
+            }
 
             List<EquityHolderGroup> groups = _equityHolderGroupRepository.GetEquityHolderGroups(this.SessionVars.CompanyID);
             List<EquityHolderGroupDTO> dtos = Mapper.Map<List<EquityHolderGroupDTO>>(groups);
@@ -2246,14 +2249,60 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(EquityHolderGroupDTO))]
         public HttpResponseMessage GetEquityHolderGroup(int equityHolderGroupId)
         {
-            //if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
-            //{
-            //    return Request.CreateResponse(403);
-            //}
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            {
+                return Request.CreateResponse(403);
+            }
 
             EquityHolderGroup group = _equityHolderGroupRepository.GetEquityHolderGroup(this.SessionVars.CompanyID, equityHolderGroupId);
             EquityHolderGroupDTO groupDto = Mapper.Map<EquityHolderGroupDTO>(group);
             return Request.CreateResponse(groupDto);
+        }
+
+        /// <summary>
+        /// Create a new equity holder group
+        /// </summary>
+        /// <param name="newGroupDto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("groups")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateEquityHolderGroup(EquityHolderGroupDTO newGroupDto)
+        {
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            {
+                return Request.CreateResponse(403);
+            }
+
+            _logger.LogDebug("Creating equity holder group {group}", newGroupDto);
+
+            EquityHolderGroup newGroupBo = Mapper.Map<EquityHolderGroup>(newGroupDto);
+            ISaveResult saveResult = newGroupBo.Save(_equityHolderGroupRepository, SessionVars.UserID, SessionVars.CompanyID);
+
+            return this.Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        /// Update an existing equity holder group
+        /// </summary>
+        /// <param name="updatedGroupDto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("groups/{equityHolderGroupId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateEquityHolderGroup(EquityHolderGroupDTO updatedGroupDto)
+        {
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            {
+                return Request.CreateResponse(403);
+            }
+
+            _logger.LogDebug("Updating equity holder group {group}", updatedGroupDto);
+
+            EquityHolderGroup updatedGroupBo = Mapper.Map<EquityHolderGroup>(updatedGroupDto);
+            ISaveResult saveResult = updatedGroupBo.Save(_equityHolderGroupRepository, SessionVars.UserID, SessionVars.CompanyID);
+
+            return this.Request.CreateResponse(saveResult);
         }
     }
 }

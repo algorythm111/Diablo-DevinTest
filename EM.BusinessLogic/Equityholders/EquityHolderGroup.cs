@@ -12,10 +12,10 @@ namespace EM.BusinessLogic.Equityholders
 {
     public class EquityHolderGroup : BaseEntity
     {
-        private Lazy<EquityHolderGroupValidator> _validator =
+        private readonly Lazy<EquityHolderGroupValidator> _validator =
             new Lazy<EquityHolderGroupValidator>(() => new EquityHolderGroupValidator());
 
-        private Lazy<ResultErrorFactory> _errFactory =
+        private readonly Lazy<ResultErrorFactory> _errFactory =
             new Lazy<ResultErrorFactory>(() => new ResultErrorFactory());
 
         public int HeadEquityHolderId { get; set; }
@@ -28,22 +28,22 @@ namespace EM.BusinessLogic.Equityholders
         public User LastModifiedBy { get; set; }
         public List<EquityHolderGroupMember> GroupMembers { get; set; }
 
-        public ISaveResult Save(IEquityHolderGroupRepository equityHolderGroupRepository, int userId)
+        public ISaveResult Save(IEquityHolderGroupRepository equityHolderGroupRepository, int userId, int companyId)
         {
             if (this.IsValid)
             {
                 if (this.Id == 0)
                 {
-                    return equityHolderGroupRepository.CreateGroup(this, userId);
+                    return equityHolderGroupRepository.CreateGroup(companyId, this, userId);
                 }
 
-                return equityHolderGroupRepository.UpdateGroup(this, userId);
+                return equityHolderGroupRepository.UpdateGroup(companyId, this, userId);
             }
 
             ValidationResult validationResult = this.Validate();
             if (validationResult.IsValid)
             {
-                return this.Save(equityHolderGroupRepository, userId);
+                return this.Save(equityHolderGroupRepository, userId, companyId);
             }
 
             return _errFactory.Value.GetErrorResult(validationResult);
