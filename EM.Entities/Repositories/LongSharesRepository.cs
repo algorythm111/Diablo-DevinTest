@@ -4625,26 +4625,24 @@ namespace EM.Entities.Repositories
             var lsSaleOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
             foreach (var lot in lots)
             {
+                // exclude system generated lot sale records (Sell-All, STC) from final display numbers
+                var sysGeneratedSaleShares = (lot.transactions ?? Enumerable.Empty<LotTransaction>())
+                    .Where(t =>
+                        (t.status == lsSaleCompleted || t.status == lsSaleSold) &&
+                        t.type == lsSaleTrxType &&
+                        t.orderId.HasValue &&
+                        t.orderType != lsSaleOrderType)
+                    .Select(t => t.sharesFilled.GetValueOrDefault())
+                    .Sum();
+                
+                lot.numberofshares -= sysGeneratedSaleShares;
+                lot.sharesSoldOrTransfered -= sysGeneratedSaleShares;
+                lot.sharessold -= sysGeneratedSaleShares;
+
                 if (lot.status != activeLotStatus)
                 {
                     lot.sharesPending = lot.availableshares;
                     lot.availableshares = 0;
-                }
-                else
-                {
-                    // exclude system generated lot sale records (Sell-All, STC) from final display numbers
-                    var autoSaleShares = (lot.transactions ?? Enumerable.Empty<LotTransaction>())
-                        .Where(t =>
-                            (t.status == lsSaleCompleted || t.status == lsSaleSold) &&
-                            t.type == lsSaleTrxType &&
-                            t.orderId.HasValue &&
-                            t.orderType != lsSaleOrderType)
-                        .Select(t => t.sharesFilled.GetValueOrDefault())
-                        .Sum();
-
-                    lot.numberofshares -= autoSaleShares;
-                    lot.sharesSoldOrTransfered -= autoSaleShares;
-                    lot.sharessold -= autoSaleShares;
                 }
             }
         }

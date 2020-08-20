@@ -2857,7 +2857,7 @@ namespace EM.Tests.RepositoryTests
         [InlineData("Sold")]
         [InlineData("Completed")]
         [Trait("TestCategory", "UnitTest")]
-        public void RecalculateAvailableShares_HandleSystemTransactions(string trxStatus)
+        public void RecalculateAvailableShares_HandleSystemTransactionsActiveLots(string trxStatus)
         {
             var activeLot = Substitute.For<ILongSharesLot>();
             activeLot.numberofshares = 100;
@@ -2885,6 +2885,40 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(30, activeLot.sharesPending);
             Assert.Equal(0, activeLot.sharessold);
             Assert.Equal(0, activeLot.sharesSoldOrTransfered);
+        }
+
+        [Theory]
+        [InlineData("Sold")]
+        [InlineData("Completed")]
+        [Trait("TestCategory", "UnitTest")]
+        public void RecalculateAvailableShares_HandleSystemTransactionsPendingLots(string trxStatus)
+        {
+            var pendingLot = Substitute.For<ILongSharesLot>();
+            pendingLot.numberofshares = 100;
+            pendingLot.availableshares = 40;
+            pendingLot.sharesPending = 30;
+            pendingLot.sharessold = 30;
+            pendingLot.sharesSoldOrTransfered = 30;
+            pendingLot.status = "Pending";
+            pendingLot.transactions = new List<LotTransaction>(new[] {
+                new LotTransaction
+                {
+                    status = trxStatus,
+                    type = "Sale",
+                    orderId = 123,
+                    orderType = "OptionExerciseSDS",
+                    sharesFilled = 30
+                }});
+            var lots = new List<ILongSharesLot>(new[] { pendingLot });
+
+            var uut = this.CreateLongSharesRepoPartialMock();
+            uut.RecalculateAvailableShares(lots);
+
+            Assert.Equal(70, pendingLot.numberofshares);
+            Assert.Equal(0, pendingLot.availableshares);
+            Assert.Equal(40, pendingLot.sharesPending);
+            Assert.Equal(0, pendingLot.sharessold);
+            Assert.Equal(0, pendingLot.sharesSoldOrTransfered);
         }
 
         [Fact]
