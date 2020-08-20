@@ -37,6 +37,7 @@ using System.Threading.Tasks;
 using EM.Entities.CompanyContacts;
 using System.Collections.Generic;
 using EM.Entities.Preclearance;
+using System.Data;
 
 namespace EM.Entities
 {
@@ -518,5 +519,11 @@ namespace EM.Entities
 
         // Get an abstraction for a sequence
         ISequence GetSequence(string sequenceName);
+
+        // Get an abstraction for a database transaction
+        IDbTransaction BeginTransaction();
+
+        // Get an abstraction for a database transaction with a specific isolation level
+        IDbTransaction BeginTransaction(IsolationLevel isolationLevel);
     }
 }

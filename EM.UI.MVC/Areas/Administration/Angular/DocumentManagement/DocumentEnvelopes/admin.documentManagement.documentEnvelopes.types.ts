@@ -31,7 +31,7 @@
         RecipientDeclined = "RecipientDeclined",
         Completed = "Completed",
         DeletedAtVendor = "DeletedAtVendor",
-        Voided = "Voided ",
+        Voided = "Voided",
         RecipientValidationError = "RecipientValidationError",
         Error = "Error",
         RecipientError = "RecipientError"
@@ -78,6 +78,7 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
 
         getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
+        voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
 
     export interface IDocumentEnvelopeGateway {
@@ -102,6 +103,7 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
 
         getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
+        voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
 
     export interface IEnvelopeDetailDto {
@@ -165,6 +167,7 @@
         displayName: string[];
         equityHolderCode: string[];
         envelopeCode: string[];
+        envelopeId: number[];
     }
 
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {

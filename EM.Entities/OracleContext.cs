@@ -74,6 +74,8 @@ using System.Data.Entity;
 using System.Diagnostics;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
+using System.Data;
+using System;
 
 namespace EM.Entities
 {
@@ -1354,6 +1356,16 @@ namespace EM.Entities
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
+        }
+
+        public IDbTransaction BeginTransaction()
+        {
+            return new OracleTransaction(this, () => throw new NotImplementedException());
+        }
+
+        public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
+        {
+            return new OracleTransaction(this, () => isolationLevel);
         }
     }
 }

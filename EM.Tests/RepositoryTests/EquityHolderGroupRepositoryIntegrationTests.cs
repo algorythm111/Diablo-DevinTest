@@ -82,7 +82,7 @@ namespace EM.Tests.RepositoryTests
                 }).ToList()
             };
 
-            ISaveResult result = newGroup.Save(this.EquityHolderGroupRepository, creator.USERID.ToInt());
+            ISaveResult result = newGroup.Save(this.EquityHolderGroupRepository, creator.USERID.ToInt(), company.COMPANYID.ToInt());
 
             result.CreatedIds.Should().ContainSingle();
         }
@@ -93,6 +93,70 @@ namespace EM.Tests.RepositoryTests
         {
             int companyId = 153752;
             this.EquityHolderGroupRepository.DeleteGroup(companyId, 1022);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void CreateGroupWorks()
+        {
+            BS__EMS_COMPANY targetCompany = this.Database.BS__EMS_COMPANIES.Where(c => c.COMPANYNAME.StartsWith("TML")).First();
+            BS__EMS_COMPANY otherCompany = this.Database.BS__EMS_COMPANIES.Where(c => c.COMPANYNAME.StartsWith("QA-Lego")).First();
+
+            List<EMS_EQUITYHOLDER> targetCompanyEquityHolders = this.Database.EMS_EQUITYHOLDERS.Where(e => e.COMPANYID == targetCompany.COMPANYID).Take(3).ToList();
+            List<EMS_EQUITYHOLDER> otherCompanyEquityHolders = this.Database.EMS_EQUITYHOLDERS.Where(e => e.COMPANYID == otherCompany.COMPANYID).Take(2).ToList();
+
+            EMS_EQUITYHOLDER groupHead = targetCompanyEquityHolders.First();
+            IEnumerable<EMS_EQUITYHOLDER> groupMembers = targetCompanyEquityHolders.Skip(1).Union(otherCompanyEquityHolders.Take(1));
+
+            EquityHolderGroup newGroup = new EquityHolderGroup()
+            {
+                HeadEquityHolderId = groupHead.EQUITYHOLDERID.ToInt(),
+                GroupMembers = groupMembers.Select(m => new EquityHolderGroupMember()
+                {
+                    EquityHolderId = m.EQUITYHOLDERID.ToInt()
+                }).ToList()
+            };
+
+            ISaveResult result = this.EquityHolderGroupRepository.CreateGroup(targetCompany.COMPANYID.ToInt(), newGroup, 0);
+
+            result.Successful.Should().BeTrue();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void UpdateGroupWorks()
+        {
+            BS__EMS_COMPANY targetCompany = this.Database.BS__EMS_COMPANIES.Where(c => c.COMPANYNAME.StartsWith("TML")).First();
+            BS__EMS_COMPANY otherCompany = this.Database.BS__EMS_COMPANIES.Where(c => c.COMPANYNAME.StartsWith("QA-Lego")).First();
+
+            List<EMS_EQUITYHOLDER> targetCompanyEquityHolders = this.Database.EMS_EQUITYHOLDERS.Where(e => e.COMPANYID == targetCompany.COMPANYID)
+                .OrderBy(e => e.LASTNAME).Skip(10).Take(3).ToList();
+            List<EMS_EQUITYHOLDER> otherCompanyEquityHolders = this.Database.EMS_EQUITYHOLDERS.Where(e => e.COMPANYID == otherCompany.COMPANYID)
+                .OrderBy(e => e.LASTNAME).Skip(7).Take(2).ToList();
+
+            IEnumerable<EMS_EQUITYHOLDER> groupMembers = targetCompanyEquityHolders.Union(otherCompanyEquityHolders);
+
+            EquityHolderGroup existingGroup = new EquityHolderGroup()
+            {
+                Id = 1001,
+                HeadEquityHolderId = 4409340,
+                GroupMembers = groupMembers.Select(m => new EquityHolderGroupMember()
+                {
+                    EquityHolderId = m.EQUITYHOLDERID.ToInt()
+                })
+                .Union(new[]
+                {
+                    new EquityHolderGroupMember()
+                    {
+                        EquityHolderId = 4000545
+                    }
+                })
+                .ToList()
+            };
+
+            ISaveResult result = this.EquityHolderGroupRepository.UpdateGroup(targetCompany.COMPANYID.ToInt(), existingGroup, 0);
+
+            result.Successful.Should().BeTrue();
         }
     }
 }
