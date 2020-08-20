@@ -2304,5 +2304,26 @@ namespace EM.Services.Controllers
 
             return this.Request.CreateResponse(saveResult);
         }
+
+        /// <summary>
+        /// Delete an equity holder group by ID
+        /// </summary>
+        /// <param name="equityHolderGroupId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("groups/{equityHolderGroupId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEquityHolderGroup(int equityHolderGroupId)
+        {
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            {
+                return Request.CreateResponse(403);
+            }
+
+            _logger.LogDebug("Deleting equity holder group with ID {equityHolderGroupId}", equityHolderGroupId);
+
+            ISaveResult deleteResult = _equityHolderGroupRepository.DeleteGroup(SessionVars.CompanyID, equityHolderGroupId);
+            return this.Request.CreateResponse(deleteResult);
+        }
     }
 }
