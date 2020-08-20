@@ -23,6 +23,7 @@
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
+
             vm: {
                 acceptedTypes: string[],
                 mergeTypes: string[],
