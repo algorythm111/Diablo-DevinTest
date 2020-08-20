@@ -3910,11 +3910,8 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault();
                 if (depositEvent != null)
                 {
-                    // Get Tax Funding Amount
-                    coverData.TaxFundingAmount = GetTaxFundingAmount(depositEvent.lot);
-
-                    // Get Exercise Funding Amount
-                    coverData.ExerciseFundingAmount = GetExerciseFundingAmount(depositEvent.lot);
+                    coverData.TaxFundingAmount = Math.Round(GetTaxFundingAmount(depositEvent.lot), 2);
+                    coverData.ExerciseFundingAmount = Math.Round(GetExerciseFundingAmount(depositEvent.lot), 2);
 
                     // Create an entry in the ems_long_shares_event_log for the Cover Sent.
                     var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
