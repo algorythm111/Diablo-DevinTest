@@ -15,7 +15,7 @@
             return p;
         }
 
-        deleteEquityHolderGroup = (equityHolderGroupId: number): ng.IPromise<ISaveResult> => {
+        deleteEquityHolderGroup = (equityHolderGroupId: number): ng.IHttpPromise<ISaveResult> => {
             const p = this.gatewaySvc.deleteEquityHolderGroup(equityHolderGroupId);
             return p;
         }

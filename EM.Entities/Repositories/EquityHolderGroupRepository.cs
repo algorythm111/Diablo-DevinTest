@@ -17,7 +17,7 @@ using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
-    class EquityHolderGroupRepository : BaseRepository, IEquityHolderGroupRepository
+    public class EquityHolderGroupRepository : BaseRepository, IEquityHolderGroupRepository
     {
         private readonly ILogger<EquityHolderGroupRepository> _logger;
 

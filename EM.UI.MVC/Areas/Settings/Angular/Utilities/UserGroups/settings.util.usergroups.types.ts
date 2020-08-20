@@ -5,13 +5,13 @@
     export interface ISettingsUtilitiesUserGroupsService {
         getEquityHolderGroups(): ng.IHttpPromise<IEquityHolderGroupDto[]>;
         getEquityHolderGroup(equityHolderGroupId: number): ng.IHttpPromise<IEquityHolderGroupDto>;
-        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<ISaveResult>;
+        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IHttpPromise<ISaveResult>;
     }
 
     export interface ISettingsUtilitiesUserGroupsGateway {
         getEquityHolderGroups(): ng.IHttpPromise<IEquityHolderGroupDto[]>;
         getEquityHolderGroup(equityHolderGroupId: number): ng.IHttpPromise<IEquityHolderGroupDto>;
-        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<ISaveResult>;
+        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IHttpPromise<ISaveResult>;
     }
 
     export interface IUserDto {
@@ -37,5 +37,6 @@
         createdByUserId: number;
         headEquityHolder: IEquityHolderDto;
         createdBy: IUserDto;
+        lastModDateTime: string | Date;
     }
 }

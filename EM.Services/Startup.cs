@@ -359,6 +359,7 @@ namespace EM.Services
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
+            collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>

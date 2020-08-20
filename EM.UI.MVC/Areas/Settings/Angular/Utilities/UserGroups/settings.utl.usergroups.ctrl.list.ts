@@ -2,7 +2,7 @@
     import ISaveResult = util.interfaces.ISaveResult;
     import IListPageViewModel = uic.types.IListPageViewModel;
 
-    type ListViewProps = 'datasourcepromise' | 'actionlist' | 'columndefs' | 'selectedrows' |'refreshAfterDelFn' | 'spinnerstatus';
+    type ListViewProps = 'datasourcepromise' | 'actionlist' | 'columndefs' | 'selectedrows' | 'refreshAfterDelFn' | 'onclickfunc';
     export class SettingsUtilitiesUserGroups {
 
         pageName: string;
@@ -10,6 +10,7 @@
         callBackAfterDelete: () => void;
 
         constructor(
+            private mainUtilitiesSvc: IMainUtilitiesService,
             private userGroupSvc: ISettingsUtilitiesUserGroupsService,
             private uiAlertsService: IUiAlertsService,
             private $confirm: IConfirmFactory,
@@ -17,43 +18,72 @@
 
             this.pageName = 'User Groups';
 
-            const promise = this.userGroupSvc.getEquityHolderGroups().then(result => result.data);
+            const userGroupsPromise = this.userGroupSvc.getEquityHolderGroups().then(result => {
+                return result.data;
+            }).finally(() => {
+                console.log('data loaded!!');
+                this.mainUtilitiesSvc.isInitialized.intialized = true;
+            });
+
             this.userGroupListView = {
                 actionlist: [
                     { displayName: 'NEW USER GROUP', action: this.createNewUserGroup, disabled: false, safeForReadOnly: false },
                     { displayName: 'DELETE SELECTED', action: this.deleteSelectedUserGroups, disabled: false, safeForReadOnly: false }
                 ],
-                columndefs: [],
+                columndefs: [
+                    { displayName: 'GROUP HEAD', field: nameOfChain<IEquityHolderGroupDto>().prop('headEquityHolder').chain('displayName').name, visible: true },
+                    { displayName: 'PARTICIPANT ID', field: nameOfChain<IEquityHolderGroupDto>().prop('headEquityHolder').chain('equityHolderCode').name, visible: true },
+                    { displayName: 'GROUP CREATION DATE', field: nameof<IEquityHolderGroupDto>('creationDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: 'CREATED BY (SOA)', field: nameOfChain<IEquityHolderGroupDto>().prop('createdBy').chain('loginId').name, visible: true },
+                    { displayName: 'GRANT LAST MODIFIED', field: nameof<IEquityHolderGroupDto>('lastModDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy hh:mm:ss a'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                ],
                 selectedrows: [],
                 refreshAfterDelFn: this.callRefreshAfterDelFn,
-                spinnerstatus: { active: false },
-                datasourcepromise: promise
+                datasourcepromise: userGroupsPromise,
+                onclickfunc: e => this.goToUserGroupDetail(e.id)
             };
 
             this.callBackAfterDelete = null;
-
+            console.log(nameOfChain<IEquityHolderGroupDto>().prop("headEquityHolder").chain("displayName").name);
         }
 
         createNewUserGroup = (): void => {
-            const s = "";
+            this.$confirm({ text: `Create new use group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)?` }, { size: "sm" });
+        }
+
+        goToUserGroupDetail = (id: number): void => {
+            this.$confirm({ text: `Create new use group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)? - for id - ${id}` }, { size: "sm" });
         }
 
         deleteSelectedUserGroups = (): void => {
             const userGroup = this.userGroupListView.selectedrows.length === 1 ? "User Group" : "User Groups";
             this.uiAlertsService.clearAlerts();
             this.$confirm({ text: `Deleting select ${userGroup}. Continue?` }, { size: "sm" }).then(() => {
-                this.userGroupListView.spinnerstatus.active = true;
+                this.mainUtilitiesSvc.isInitialized.intialized = false;
+
+
+                (async () => {
+                    console.log('before delay');
+                    setTimeout(((() => {
+                            console.log('after 5 seconds timeout');
+                        })) as any,
+                        5000);
+                })();
 
                 const promises =
                     this.userGroupListView.selectedrows.map(
                         row => this.userGroupSvc.deleteEquityHolderGroup(row.id));
-
-                return this.$q.all(promises);
-            }).then(results => this.handleDeletes(results, this.userGroupListView.selectedrows.length, this.callBackAfterDelete)).catch(() => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.clearAndError(`Delete ${userGroup}.`, `Error deleting ${userGroup}`);
-            }).finally(() => {
-                this.userGroupListView.spinnerstatus.active = false;
+                this.$q.all(promises).then(response => {
+                    debugger;
+                    var abc = response;
+                    const results: ISaveResult[] = [];
+                    this.handleDeletes(results, this.userGroupListView.selectedrows.length, this.callBackAfterDelete);
+                }).catch(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.clearAndError(`Delete ${userGroup}.`, `Error deleting ${userGroup}`);
+                }).finally(() => {
+                    this.mainUtilitiesSvc.isInitialized.intialized = true;
+                });
             });
         }
 
@@ -92,6 +122,6 @@
             bindings: {
 
             },
-            controller: ['settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', SettingsUtilitiesUserGroups]
+            controller: ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', SettingsUtilitiesUserGroups]
         });
 }

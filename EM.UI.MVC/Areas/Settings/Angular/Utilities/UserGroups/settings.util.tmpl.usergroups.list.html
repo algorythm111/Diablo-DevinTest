@@ -1,11 +1,11 @@
-﻿    <div ng-if="ctrl.userAccountService.isInitialized.initialized" class="tabbedList">
-        <list-page name="{{ctrl.pageName}}"
-                   datapager="$ctrl.userGroupListView.datasourcepromise"
-                   actionlist="$ctrl.userGroupListView.actionList"
-                   columndefs="$ctrl.userGroupListView.columnDefs"
+﻿    <div class="tabbedList" ui-view="main">
+        <list-page name="{{$ctrl.pageName}}"
+                   datasourcepromise="$ctrl.userGroupListView.datasourcepromise"
+                   actionlist="$ctrl.userGroupListView.actionlist"
+                   columndefs="$ctrl.userGroupListView.columndefs"
                    selectedrows="$ctrl.userGroupListView.selectedrows"
-                   enableserverfiltering="'true'"
-                   spinnerstatus="$ctrl.userGroupListView.spinner">
+                   refreshAfterDelFn="$ctrl.userGroupListView.refreshAfterDelFn"
+                   onclickfunc="$ctrl.userGroupListView.onclickfunc">
         </list-page>
     </div>
 
