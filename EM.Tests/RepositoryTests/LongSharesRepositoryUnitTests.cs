@@ -37,6 +37,7 @@ using LinqKit;
 using Xunit;
 
 using LotWithMeta = EM.Entities.Repositories.LongSharesRepository.LotWithMeta;
+using Microsoft.Extensions.Logging;
 
 #pragma warning disable CS0219  // Variable is assigned but its value is never used
 #pragma warning disable IDE0059 // Unnecessary assignment of a value
@@ -2985,13 +2986,15 @@ namespace EM.Tests.RepositoryTests
             ILongSharesLotRepository longSharesLotRepository = null,
             ICompanyRepository companyRepository = null,
             ISecuritiesRepository securitiesRepository = null,
-            IPartnerIntegrationRepository partnerIntegrationRepository = null)
+            IPartnerIntegrationRepository partnerIntegrationRepository = null,
+            ILogger<LongSharesRepository> logger = null)
         {
+            var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(),  new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
-                longSharesLotRepository, companyRepository, securitiesRepository);
+                longSharesLotRepository, companyRepository, securitiesRepository, subLogger);
             return uut;
         }
 
@@ -3007,13 +3010,15 @@ namespace EM.Tests.RepositoryTests
             ILongSharesLotRepository longSharesLotRepository = null,
             ICompanyRepository companyRepository = null,
             ISecuritiesRepository securitiesRepository = null,
-            IPartnerIntegrationRepository partnerIntegrationRepository = null)
+            IPartnerIntegrationRepository partnerIntegrationRepository = null,
+            ILogger<LongSharesRepository> logger = null)
         {
+            var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(), new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
-                longSharesLotRepository, companyRepository, securitiesRepository);
+                longSharesLotRepository, companyRepository, securitiesRepository, subLogger);
             return uut;
         }
 

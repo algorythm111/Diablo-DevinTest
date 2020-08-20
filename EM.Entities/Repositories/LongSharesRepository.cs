@@ -10,7 +10,6 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
-using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -33,13 +32,13 @@ using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
     public class LongSharesRepository : SessionInfoRepository, ILongSharesRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly TaxEnumTranslator _taxEnumTranslator;
         private readonly IBrokerRepository _brokerRepository;
@@ -62,6 +61,7 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotRepository _longSharesLotRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly ISecuritiesRepository _securitiesRepository;
+        private readonly ILogger<LongSharesRepository> _logger;
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
@@ -89,7 +89,8 @@ namespace EM.Entities.Repositories
             BlackoutPeriodElectionTranslator blackoutElectionTranslator,
             ILongSharesLotRepository longSharesLotRepository,
             ICompanyRepository companyRepository,
-            ISecuritiesRepository securitiesRepository) : base(databaseContext)
+            ISecuritiesRepository securitiesRepository,
+            ILogger<LongSharesRepository> logger) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -113,6 +114,7 @@ namespace EM.Entities.Repositories
             _longSharesLotRepository = longSharesLotRepository;
             _companyRepository = companyRepository;
             _securitiesRepository = securitiesRepository;
+            _logger = logger;
         }
 
         /// <summary>
@@ -479,7 +481,7 @@ namespace EM.Entities.Repositories
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.INTERNAL_SERVER_ERROR;
                 }
                 //catch and log exception
-                Log.Error("Failed to update lot - ", ex);
+                _logger.LogError(ex, "Failed to update lot {LOTID}", bo?.LotId);
 
             }
             transferIntoOrOutOfLotResponse.ResultDetail = resultDetails;
@@ -584,7 +586,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 //catch and log exception
-                Log.Error("Failed to get lot details - ", ex);
+                _logger.LogError(ex, "Failed to get lot details");
             }
 
             return lotsDetail;
@@ -692,7 +694,7 @@ namespace EM.Entities.Repositories
                         resultDetails.Add((int)ConfirmationError.UNKNOWN);
 
                         //catch and log exception
-                        Log.Error("Failed to update Long Shares RS Sale Confirmation - ", ex);
+                        _logger.LogError(ex, "Failed to update Long Shares RS Sale Confirmation");
                     }
 
                     // Add the confirmation result to the RSSaleConfirmationResponse
@@ -811,7 +813,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(string.Format("Hangfire: Unable to queue lot {0} for processing", entity.LOTID), ex);
+                    _logger.LogError(ex, "Hangfire: Unable to queue lot {LOTID} for processing", entity.LOTID);
                 }
             }
         }
@@ -822,7 +824,7 @@ namespace EM.Entities.Repositories
             {
                 if (!LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    Log.Warn($"{nameof(GetLongShareOrdersAndBrokerSettings)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning($"{nameof(GetLongShareOrdersAndBrokerSettings)} LS feature disabled for eqid {equityHolderId}");
                     return new GetLongShareOrderResult();
                 }
                 var lsTransactionOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
@@ -886,10 +888,10 @@ namespace EM.Entities.Repositories
                     LongShareOrders = longShareOrders
                 };
             }
-            catch(Exception exception)
+            catch(Exception ex)
             {
-                Log.Error($"Unable to get long shares orders list for company ID '{companyId}' " +
-                          $"and equity holder ID '{equityHolderId}'", exception);
+                _logger.LogError(ex,
+                    "Unable to get long shares orders list for company ID {companyId} and equity holder ID {equityHolderId}", companyId, equityHolderId);
             }
 
             return new GetLongShareOrderResult();
@@ -903,7 +905,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get long shares list.", ex);
+                _logger.LogError(ex, "Unable to get long shares list for company id {companyId} role {roleId}", companyId, roleId);
             }
             return new List<LongSharesLot>();
         }
@@ -915,7 +917,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    Log.Warn($"{nameof(GetLongSharesForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning($"{nameof(GetLongSharesForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
                     return new GetLongSharesForEquityHolderResult();
                 }
 
@@ -939,7 +941,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get long shares list.", ex);
+                _logger.LogError(ex, "Unable to get long shares list for equity holder id {equityHolderId} role id {roleId}", equityHolderId, roleId);
             }
             return new GetLongSharesForEquityHolderResult();
         }
@@ -1056,7 +1058,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    Log.Warn($"{nameof(GetLongSharesForSale)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning($"{nameof(GetLongSharesForSale)} LS feature disabled for eqid {equityHolderId}");
                     return new GetLongSharesForSaleResult();
                 }
 
@@ -1107,7 +1109,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get long shares list for sale.", ex);
+                _logger.LogError(ex, "Unable to get long shares list for sale for equity holder id {equityHolderId} role id {roleId}", equityHolderId, roleId);
             }
             return new GetLongSharesForSaleResult();
         }
@@ -1118,7 +1120,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    Log.Warn($"{nameof(GetLongSharesDetailForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning($"{nameof(GetLongSharesDetailForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
                     return null;
                 }
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
@@ -1130,7 +1132,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get long share details.", ex);
+                _logger.LogError(ex, "Unable to get long share details for equity holder id {equityHolderId} role id {roleId}", equityHolderId, roleId);
             }
 
             return null;
@@ -1145,7 +1147,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get long shares transaction detail.", ex);
+                _logger.LogError(ex, "Unable to get long shares transaction details for lot id {LOTID}", lotId);
             }
             return longSharesLotDetail;
         }
@@ -1156,7 +1158,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    Log.Warn($"{nameof(GetLotTransactions)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning($"{nameof(GetLotTransactions)} LS feature disabled for eqid {equityHolderId}");
                     return Enumerable.Empty<LotTransactionDetails>();
                 }
 
@@ -1164,7 +1166,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get long share transactions", ex);
+                _logger.LogError(ex, "Unable to get long share transactions for equity holder id {equityHolderId} role id {LOTID}", equityHolderId, lotId);
             }
 
             return Enumerable.Empty<LotTransactionDetails>();
@@ -1174,7 +1176,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(GetUtxLotSaleTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning($"{nameof(GetUtxLotSaleTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
             var saleTransaction = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
@@ -1224,7 +1226,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(GetUtxLotTransferInOutTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning($"{nameof(GetUtxLotTransferInOutTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
 
@@ -1260,7 +1262,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(GetUtxLotTransferInNewLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning($"{nameof(GetUtxLotTransferInNewLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
                 return new UtxLotTransaction[0];
             }
             var transferNewLotTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoNewLot);
@@ -1355,8 +1357,8 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(string.Format("Unable to manually queue lot {0} for processing", lot.LOTID), ex);
-                    result.AddError(string.Format("Unable to manually queue lot {0} for processing", lot.LOTID));;
+                    _logger.LogError(ex, "Unable to manually queue lot {LOTID} for processing", lot.LOTID);
+                    result.AddError($"Unable to manually queue lot {lot.LOTID} for processing");;
                 };
             }
 
@@ -1541,7 +1543,8 @@ namespace EM.Entities.Repositories
 
                 if (lsEventLog.RETRYCOUNT > maxRetries)
                 {
-                    Log.Warn($"Cannot update Lot {lsEventLog.LOTID} trxId {saleLot.SaleTransaction.TRANSACTIONID} after {maxRetries} retries.");
+                    _logger.LogWarning("Cannot update Lot {LOTID} trxId {TRANSACTIONID} after {maxRetries} retries",
+                        lsEventLog.LOTID, saleLot.SaleTransaction.TRANSACTIONID, maxRetries);
                     lsEventLog.EVENTSTATUS = errorEventStatus;
                     continue;
                 }
@@ -1606,7 +1609,7 @@ namespace EM.Entities.Repositories
             {
                 result = false;
                 //catch and log exception
-                Log.Error("Failed to send updateLots request - ", ex);
+                _logger.LogError(ex, "Failed to send updateLots request for {companyId}", companyId);
             }
             return result;
         }
@@ -1626,7 +1629,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Hangfire: Unexpected exception", ex);
+                _logger.LogError(ex, "Hangfire: Unexpected exception in {job}", nameof(CheckOrderAndUpdateSaleStatus));
             }
         }
 
@@ -1645,7 +1648,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Hangfire: Unexpected exception", ex);
+                _logger.LogError(ex, "Hangfire: Unexpected exception in {job}", nameof(LotSaleOrdersSplitDayAndCancelExpired));
             }
         }
 
@@ -1932,7 +1935,7 @@ namespace EM.Entities.Repositories
             // check for feature flag
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(CancelLongShareSaleOrderByParticipant)} LS feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning($"{nameof(CancelLongShareSaleOrderByParticipant)} LS feature disabled for eqid {equityHolderId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LS_FEATURE_DISABLED);
                 return errorResult;
@@ -1976,7 +1979,7 @@ namespace EM.Entities.Repositories
 
             if (!isValidLSSaleOrder)
             {
-                Log.Warn($"LS Sale transaction order {dto.OrderId} not found for {dto.EquityHolderId}");
+                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not found for {dto.EquityHolderId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_NOT_FOUND);
                 return (errorResult, null);
@@ -1984,7 +1987,7 @@ namespace EM.Entities.Repositories
 
             if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
             {
-                Log.Warn($"LS Sale transaction order {dto.OrderId} not in a cancellable state");
+                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not in a cancellable state");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_CANNOT_CANCEL);
                 return (errorResult, null);
@@ -2001,7 +2004,7 @@ namespace EM.Entities.Repositories
         {
             if (dto == null)
             {
-                Log.Warn($"{nameof(UpdateLongSharesOrder)} invalid requiest for eqid {equityHolderId}");
+                _logger.LogWarning($"{nameof(UpdateLongSharesOrder)} invalid requiest for eqid {equityHolderId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_ORDER_UPDATE_INVALID_REQUEST);
                 return errorResult;
@@ -2010,7 +2013,7 @@ namespace EM.Entities.Repositories
             // check for feature flag
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(UpdateLongSharesOrder)} LS feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning($"{nameof(UpdateLongSharesOrder)} LS feature disabled for eqid {equityHolderId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LS_FEATURE_DISABLED);
                 return errorResult;
@@ -2027,7 +2030,7 @@ namespace EM.Entities.Repositories
 
             if (!isValidLSSaleOrder)
             {
-                Log.Warn($"LS Sale transaction order {dto.OrderId} not found for {equityHolderId}");
+                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not found for {equityHolderId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_NOT_FOUND);
                 return errorResult;
@@ -2035,7 +2038,7 @@ namespace EM.Entities.Repositories
 
             if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
             {
-                Log.Warn($"LS Sale transaction order {dto.OrderId} not in a updateable state");
+                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not in a updateable state");
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_CANNOT_UPDATE);
                 return errorResult;
@@ -2046,7 +2049,7 @@ namespace EM.Entities.Repositories
             if (!changeResult.Success)
             {
                 var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
-                Log.Warn($"LS Sale transaction order {dto.OrderId} failed to update limit. {errMsg}");
+                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} failed to update limit. {errMsg}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(errMsg);
                 return errorResult;
@@ -2076,7 +2079,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(string.Format("Unable to delete lot {0}", lotId), ex);
+                _logger.LogError(ex, "Unable to delete lot {LOTID}", lotId);
                 result.AddError("Unable to delete lot");
             }
             return result;
@@ -2128,7 +2131,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception exception)
             {
-                Log.Error("An error occurred attempting to check account cash balance and positions", exception);
+                _logger.LogError("An error occurred attempting to check account cash balance and positions", exception);
             }
 
             return hasCashBalance;
@@ -2153,7 +2156,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception exception)
             {
-                Log.Error("An error occurred attempting to check if there are active lots associated to the sourceId", exception);
+                _logger.LogError("An error occurred attempting to check if there are active lots associated to the sourceId", exception);
             }
             return (lotCount > 0) ? true : false;
         }
@@ -2167,7 +2170,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Hangfire: Unable to Process Imported Lots", ex);
+                _logger.LogError(ex, "Hangfire: Unable to Process Imported Lots");
             }
         }
 
@@ -2193,7 +2196,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(string.Format("Hangfire: Unable to queue imported lot {0} for processing", lot.LOTID), ex);
+                    _logger.LogError(ex, "Hangfire: Unable to queue imported lot {LOTID} for processing", lot.LOTID);
                 }
             }
             context.SaveChanges();
@@ -2555,9 +2558,10 @@ namespace EM.Entities.Repositories
             {
                 response = client.GetAccountBalanceAndPositionsAsync(accountNumber, tickerSymbol).Result;
             }
-            catch (Exception exception)
+            catch (Exception ex)
             {
-                Log.Error("An error occurred attempting to check account balance and positions", exception);
+                _logger.LogError(ex,
+                    "An error occurred attempting to check account balance and positions {ticker} company id {companyId}", tickerSymbol, companyId);
             }
 
             return response != null && response.Securities.Any() &&
@@ -2569,7 +2573,7 @@ namespace EM.Entities.Repositories
             string ticker = this._companyRepository.GetTickerSymbol(companyId);
             if (string.IsNullOrEmpty(ticker))
             {
-                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. Ticker is null");
+                _logger.LogWarning($"Failed to get TDA quote for companyid ${companyId}. Ticker is null");
                 return (0, null);
             }
 
@@ -2578,14 +2582,14 @@ namespace EM.Entities.Repositories
             var partner = GetPartner(companyId);
             if (partner == null)
             {
-                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. Not a TDA partner");
+                _logger.LogWarning($"Failed to get TDA quote for companyid ${companyId}. Not a TDA partner");
                 return (0, ticker);
             }
 
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
             if (partnerDictionary == null)
             {
-                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. TDA partner misconfiguration");
+                _logger.LogWarning($"Failed to get TDA quote for companyid ${companyId}. TDA partner misconfiguration");
                 return (0, ticker);
             }
             partnerAPIClient = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
@@ -2604,7 +2608,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Failed to get xIgnite price for ${ticker}", ex);
+                _logger.LogError(ex, "Failed to get xIgnite price for {ticker}", ticker);
             }
             return (0, ticker);
         }
@@ -2729,7 +2733,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 //catch and log exception
-                Log.Error("Failed to create event log for long shares - ", ex);
+                _logger.LogError(ex, "Failed to create event log for long shares");
 
                 // Set result to 500 (Internal Server Error)
                 result = (int)ResultCodes.INTERNAL_SERVER_ERROR;
@@ -2757,7 +2761,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 //catch and log exception
-                Log.Error("Failed to get confirmed " + eventType + " total shares - ", ex);
+                _logger.LogError(ex, "Failed to get confirmed {eventType} total shares", eventType);
             }
 
             return totalShares;
@@ -3580,7 +3584,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 //catch and log exception
-                Log.Error(string.Format("Failed to update long shares for {0} - ", d.LotId), ex);
+                _logger.LogError(ex, "Failed to update long shares for {LOTID}", d.LotId);
 
                 // Update Result code
                 depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
@@ -3795,7 +3799,7 @@ namespace EM.Entities.Repositories
 
                 catch (Exception ex)
                 {
-                    Log.Error($"Failed to create lot for option exercise for exerciseId {exerciseData.ExerciseId}", ex);
+                    _logger.LogError(ex, "Failed to create lot for option exercise for exerciseId {exerciseId}", exerciseData.ExerciseId);
                     result.Errors.Add($"Failed to create lot for option exercise for exerciseId {exerciseData.ExerciseId}");
                 }
             }
@@ -3940,7 +3944,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 //catch and log exception
-                Log.Error(string.Format("Failed to get cover data for depositid {0} - ", depositId), ex);
+                _logger.LogError(ex, "Failed to get cover data for depositid {depositId}", depositId);
 
                 // Update Result code
                 coverData.Result = (int)ResultCodes.BAD_REQUEST;
@@ -3967,7 +3971,7 @@ namespace EM.Entities.Repositories
 
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(GetLotSaleReviewData)} LS feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning($"{nameof(GetLotSaleReviewData)} LS feature disabled for eqid {equityHolderId}");
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
@@ -4171,7 +4175,8 @@ namespace EM.Entities.Repositories
                     // don't create lots for orders without the fill. log error case
                     if (exercise.FILLEDQUANTITY <= 0)
                     {
-                        Log.Warn($"Hangfire: Unable to generate long share lot and/or lot sale transaction for order id {orderId}, FilledQuantity is 0");
+                        _logger.LogWarning(
+                            "Hangfire: Unable to generate long share lot and/or lot sale transaction for order id {orderId}, FilledQuantity is 0", orderId);
                         continue;
                     }
 
@@ -4207,7 +4212,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(string.Format("Hangfire: Unable to generate long share lot and/or lot sale transaction for order (Order ID: {0}, Lot ID: {1}, Transaction ID {2})",
+                    _logger.LogError(string.Format("Hangfire: Unable to generate long share lot and/or lot sale transaction for order (Order ID: {0}, Lot ID: {1}, Transaction ID {2})",
                         orderId.HasValue ? orderId.Value.ToString() : "null", lotId.HasValue ? lotId.Value.ToString() : "null", transactionId.HasValue ? transactionId.Value.ToString() : "null"), ex);
                 }
             }
@@ -4279,7 +4284,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Hangfire: Unable to process lot sales for finished order ID {orderId}", ex);
+                    _logger.LogError(ex, "Hangfire: Unable to process lot sales for finished order ID {orderId}", orderId);
                 }
             }
             context.SaveChanges();
@@ -4324,7 +4329,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Hangfire: Unable to perform end of day split of long share sales for order (Order ID: {orderId})", ex);
+                    _logger.LogError(ex, "Hangfire: Unable to perform end of day split of long share sales for order id {orderId}", orderId);
                 }
             }
             context.SaveChanges();
@@ -4381,7 +4386,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Hangfire: Unable to cancel limit and/or expired order and/or long share sales for order (Order ID: {orderId})", ex);
+                    _logger.LogError(ex, "Hangfire: Unable to cancel limit and/or expired order and/or long share sales for order id {orderId}", orderId);
                 }
             }
             context.SaveChanges();
