@@ -396,6 +396,7 @@
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTestData.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\Documents\Envelopes\Validation\EnvelopeEventValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
