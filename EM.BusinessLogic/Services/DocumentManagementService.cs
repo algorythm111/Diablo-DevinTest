@@ -127,7 +127,7 @@ namespace EM.BusinessLogic.Services
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
 
-            _getPackageQueryContainer = new PackageQueryContainer()
+            _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
                 DistSelector = this.GetDistributionQuery(),
                 ExerciseSelector = this.GetDocumentPackagesQuery(PackageType.ExerciseAgreement),
@@ -1065,7 +1065,7 @@ namespace EM.BusinessLogic.Services
                 .Select(ee => new EnvelopeEventDTO()
                 {
                     EventType = ee.EnvelopeEventType.ToString(),
-                    Message = ee.Message,
+                    Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
                 })
@@ -1778,6 +1778,76 @@ namespace EM.BusinessLogic.Services
                 .ToList();
         }
 
+        public ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userId)
+        {
+            var saveResult = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = 0,
+                Warnings = new List<string>(),
+                Successful = true
+            };
+
+            userMessage = string.IsNullOrWhiteSpace(userMessage) ? null : userMessage;
+
+            foreach (int envelopeId in envelopeIds)
+            {
+                ISaveResult voidResult = _documentManagementRepository.SaveTransaction(() =>
+                {
+                    ISaveResult eventResult = this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
+                    {
+                        CompanyId = companyId,
+                        EnvelopeId = envelopeId,
+                        EnvelopeRecipientId = null,
+                        EventType = EnvelopeEventType.Voided,
+                        IsValid = false,
+                        Message = null,
+                        MessageType = null,
+                        NotificationQueueId = null,
+                        PerformedBy = null, // will be updated by CreateEnvelopeEvent method
+                        TimeStamp = DateTimeOffset.Now,
+                        UserMessage = userMessage
+                    }, companyId, userId);
+
+                    if (!eventResult.Successful)
+                    {
+                        return null;
+                    }
+
+                    PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                          (p, pe, events, recipients, _s, _i) => pe);
+
+                    if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
+                    {
+                        return null;
+                    }
+
+                    _documentManagementRepository.UpdateEnvelope(envelopeId, new Envelope()
+                    {
+                        ExternalId = envelope.ExternalId,
+                        Id = envelope.Id,
+                        PackageId = envelope.PackageId,
+                        ReleaseId = envelope.ReleaseId,
+                        Status = EnvelopeStatus.Voided,
+                        VendorUrl = envelope.VendorUrl
+                    });
+
+                    return new List<decimal>() { envelope.Id };
+                });
+
+                saveResult.RecordsChanged += voidResult.RecordsChanged;
+                saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
+                saveResult.Errors.AddRange(voidResult.Errors);
+                saveResult.Messages.AddRange(voidResult.Messages);
+                saveResult.Warnings.AddRange(voidResult.Warnings);
+                saveResult.Successful &= voidResult.Successful;
+            }
+
+            return saveResult;
+        }
+
         public bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body)
         {
             var result = _envelopeSerivce.AuthorizeRequest(digests, body);
@@ -1950,7 +2020,6 @@ namespace EM.BusinessLogic.Services
             Func<T2, EnvelopeStatus?> statusSelector,
             Func<T2, bool> validSelector,
             Func<T2, EnvelopeRecipient> envelopeRecipientSelector)
-            where T1 : LinkedRecipientEnvelopeDTO
         {
             var result = new DocumentManagementSaveResult()
             {
@@ -2945,6 +3014,10 @@ namespace EM.BusinessLogic.Services
 
             IEnumerable<Expression<Func<T, bool>>> GetFilters()
             {
+                if (this.TryGetFilterValue(filter, nameof(LinkedRecipientEnvelopeDTO.EnvelopeId), out List<string> envelopeIds) && envelopeIds.Any() && int.TryParse(envelopeIds.First(), out int envelopeId))
+                {
+                    yield return e => e.PackageEnvelope.Id == envelopeId;
+                }
                 if (this.TryGetFilterValue(filter, nameof(LinkedRecipientEnvelopeDTO.EntityId), out List<string> entityIds) && entityIds.Any() && int.TryParse(entityIds.First(), out int entityId))
                 {
                     yield return e => entityIdSelector.Invoke(e) == entityId;
@@ -3529,42 +3602,13 @@ namespace EM.BusinessLogic.Services
 
         private class DocumentManagementSaveResult : ISaveResult
         {
-            public bool Successful { get; }
+            public bool Successful { get; set; }
             public IList<string> Errors { get; set; }
             public IList<string> Messages { get; set; }
             public IList<string> Warnings { get; set; }
             public int RecordsChanged { get; set; }
             public List<int> CreatedIds { get; set; }
-        }
-
-        private class PackageQueryContainer : IDocumentPackageQueryContainer<PackageDtoQuery>
-        {
-            public Expression<Func<DistributionPackageQuery, PackageDtoQuery>> DistSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> ExerciseSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GrantSelector { get; set; }
-            public Expression<Func<CertificateRepresentationPackageQuery, PackageDtoQuery>> CertificateRepresentationSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SeedCapitalSelector { get; set; }
-            public Expression<Func<DocumentPackageQuery, PackageDtoQuery>> SignatureSelector { get; set; }
-        }
-
-        internal class PackageDtoQuery
-        {
-            public int CompanyId { get; set; }
-            public string Description { get; set; }
-            public DateTime LastModDateTime { get; set; }
-            public int LastModUserId { get; set; }
-            public string Name { get; set; }
-            public PackageType PackageType { get; set; }
-            public PackageStatus Status { get; set; }
-            public int TotalCompleted { get; set; }
-            public int TotalErrors { get; set; }
-            public int TotalReleased { get; set; }
-            public RecipientDynamicType? LinkType { get; set; }
-            public DateTime? EffectiveDate { get; set; }
-            public int TotalEnvelopeCount { get; set; }
-            public bool? PublicToParticipantPortal { get; set; }
-            public decimal Id { get; set; }
-        }
+        }   
 
         internal class RecipientQuery
         {

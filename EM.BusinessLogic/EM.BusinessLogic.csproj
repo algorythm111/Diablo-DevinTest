@@ -175,6 +175,7 @@
     <Compile Include="Awards\Cancellation.cs" />
     <Compile Include="Awards\CancellationSegment.cs" />
     <Compile Include="Awards\DeuCancellation.cs" />
+    <Compile Include="Awards\DividendEquivalentCashAccrued.cs" />
     <Compile Include="Awards\Enums\ExpenseTreatment.cs" />
     <Compile Include="Awards\EquityHolderOption.cs" />
     <Compile Include="Awards\EquityHolderRSGrant.cs" />
@@ -414,10 +415,12 @@
     <Compile Include="Documents\Queries\PackageEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\PackageQueryContainer.cs" />
     <Compile Include="Documents\Queries\PackageRecipientLinkQuery.cs" />
     <Compile Include="Documents\Queries\PackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="Documents\Queries\CertificateRepresentationPackageQuery.cs" />
+    <Compile Include="Documents\Queries\PackageDtoQuery.cs" />
     <Compile Include="Equityholders\EquityHolderGroup.cs" />
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
@@ -429,6 +432,7 @@
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
+    <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />
