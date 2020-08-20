@@ -1360,12 +1360,12 @@ namespace EM.Entities
 
         public IDbTransaction BeginTransaction()
         {
-            return new OracleTransaction(this, () => throw new NotImplementedException());
+            return new OracleTransaction(this, IsolationLevel.Unspecified);
         }
 
         public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
         {
-            return new OracleTransaction(this, () => isolationLevel);
+            return new OracleTransaction(this, isolationLevel);
         }
     }
 }

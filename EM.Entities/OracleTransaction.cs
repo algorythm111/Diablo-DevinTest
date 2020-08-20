@@ -8,18 +8,17 @@ namespace EM.Entities
     {
         private readonly IOracleContext _dbContext;
         private readonly DbContextTransaction _transaction;
-        private readonly Func<IsolationLevel> _getIsolationLevel;
 
-        public OracleTransaction(IOracleContext dbContext, Func<IsolationLevel> getIsolationLevel)
+        public OracleTransaction(IOracleContext dbContext, IsolationLevel isolationLevel)
         {
             _dbContext = dbContext;
             _transaction = dbContext.Database.BeginTransaction();
-            _getIsolationLevel = getIsolationLevel;
+            this.IsolationLevel = isolationLevel;
         }
 
         public IDbConnection Connection => _dbContext.Database.Connection;
 
-        public IsolationLevel IsolationLevel => _getIsolationLevel();
+        public IsolationLevel IsolationLevel { get; }
 
         public void Commit()
         {
