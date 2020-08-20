@@ -149,12 +149,25 @@ namespace EM.Entities.Repositories
                         DateAcquired = dto.lotdate,
                         LongShares = availableshares,
                         Source = dto.sourceevent,
-                        Status = dto.status
-
+                        Status = dto.status,
+                        PreClearanceLotExist = GetPreClearanceLotFlag(dto.lotid, equityHolderId)
                     };
                 })
                 .ToList();
             return result;
+        }
+
+        public bool GetPreClearanceLotFlag(int lotid,int? equityholder)
+        {
+            var preclearanceRequestApprevedStatusStr = "P";
+            var preclearanceLotRequestQry = this.context.PRECLEARANCE_REQUESTS.AsNoTracking()
+                .Where(r => r.STATUS == preclearanceRequestApprevedStatusStr
+                            && r.EQUITYHOLDERID == equityholder
+                            && r.LOTID == lotid)
+                .Select(r => new {
+                    r.LOTID
+                }).ToList();
+            return preclearanceLotRequestQry.Count() >= 1;
         }
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
@@ -353,11 +366,25 @@ namespace EM.Entities.Repositories
                     GrantDate = grant.GRANTDATE.GetValueOrDefault(),
                     GrantNumber = grant.GRANTNUMBER,
                     OptionCode = grant.OPTIONTYPECODE,
-                    SharesGranted = grant.SHARESGRANTED
+                    SharesGranted = grant.SHARESGRANTED,
+                    PreClearanceGrantExist = GetPreClearanceGrantFlag(grant.GRANTID,equityHolderId)
                 };
                 grantsToExercise.Add(grantToExercise);
             }
             return grantsToExercise;
+        }
+
+        public bool GetPreClearanceGrantFlag(decimal grantId,int equityHolderId)
+        {
+            var preclearanceRequestApprevedStatusStr = "P";
+            var preclearanceGrantRequestQry = this.context.PRECLEARANCE_REQUESTS.AsNoTracking()
+                .Where(r => r.STATUS == preclearanceRequestApprevedStatusStr
+                            && r.EQUITYHOLDERID == equityHolderId
+                            && r.GRANTID == grantId)
+                .Select(r => new {
+                    r.GRANTID
+                }).ToList();
+            return preclearanceGrantRequestQry.Count() >= 1;
         }
 
         public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
