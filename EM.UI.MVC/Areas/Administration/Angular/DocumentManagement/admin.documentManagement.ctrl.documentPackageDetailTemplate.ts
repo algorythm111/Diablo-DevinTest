@@ -83,7 +83,8 @@
                 clearLinks: () => void,
                 initiateExistingPackage: () => void,
             }
-
+            hasRecipientPlaceholder: boolean;
+            
             constructor(private $scope: any,
                 private $state: ng.ui.IStateService,
                 private docMgmtSvc: IDocumentManagementService,
@@ -344,6 +345,7 @@
                         });
                 }
 
+                this.hasRecipientPlaceholder = false;
             }
 
             private initiateExistingPackage() {
@@ -432,6 +434,7 @@
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
                 }
 
+                this.setHasRecipientPlaceHolder();
                 this.vm.loading = false;
                 console.log(this.vm.package);
             }
@@ -558,6 +561,8 @@
                         this.vm.hasDocumentAttachments = true;
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
                     }
+
+                    this.setHasRecipientPlaceHolder();
                 });
 
                 confirmResult.finally(() => {
@@ -1355,6 +1360,15 @@
             private redirect(packageId: number) {
                 //go to package details page
                 this.$window.location.pathname = 'em/Administration/DocumentManagement/DocumentPackageDetails/' + packageId;
+            }
+
+            private setHasRecipientPlaceHolder () {
+                let dynamicRecipients = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic);
+                this.hasRecipientPlaceholder = dynamicRecipients !== null && dynamicRecipients.length > 0;
+            }
+
+            private getRecipientIndex(index: number): number {
+                return this.hasRecipientPlaceholder ? index : index + 1;
             }
         }
     })();
