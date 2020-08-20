@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
@@ -19,6 +18,7 @@ using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
+    [Trait("TestCategory", "IntegrationTest")]
     public class DocumentManagementServiceIntegrationTests : BaseTest
     {
         const int companyId = 153323;
@@ -520,7 +520,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task ExerciseReleaseEnvelope()
         {
             int companyId = 152120;

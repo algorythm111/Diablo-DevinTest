@@ -2204,7 +2204,7 @@ namespace EM.BusinessLogic.Services
                         TimeStamp = DateTimeOffset.Now
                     }, companyId, userId, roleId);
 
-                    return new List<decimal>(envelope.Id);
+                    return new List<decimal>() { envelope.Id };
                 });
 
                 if (envResult.Successful)
