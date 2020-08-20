@@ -1089,10 +1089,10 @@
             private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
                 return this.$uibModal.open({
                     controllerAs: "modalCtrl",
-                    controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance)],
+                    controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance, envelopes.length == 1 ? "ENVELOPE" : "ENVELOPES")],
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.voidReason.html',
                     size: "sm",
-                    backdrop: "static"
+                    backdrop: "static",
                 }).result.then(reason => {
                     let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== undefined && e.envelopeId !== null).map(e => e.envelopeId);
                     this.vm.loading = true;
@@ -1131,13 +1131,15 @@
 
         class VoidReasonController implements ng.IController {
             vm: {
+                message: string;
                 reason: string;
                 okAction: () => void;
                 cancelAction: () => void;
             };
 
-            constructor($uibModalInstance: ng.ui.bootstrap.IModalInstanceService) {
+            constructor($uibModalInstance: ng.ui.bootstrap.IModalInstanceService, message: string) {
                 this.vm = {
+                    message: message,
                     reason: "",
                     okAction: () => {
                         console.log("ok");

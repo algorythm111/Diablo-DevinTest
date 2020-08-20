@@ -1,6 +1,6 @@
 ﻿<div class="documentmanagement-envelope-voidreason">
     <div class="modal-header">
-        <label for="reasonTextArea">ENTER REASON FOR VOIDING ENVELOPES ({{1000 - modalCtrl.vm.reason.length}} characters)</label>
+        <label for="reasonTextArea">ENTER REASON FOR VOIDING {{modalCtrl.vm.message}} ({{1000 - modalCtrl.vm.reason.length}} characters)</label>
     </div>
     <div class="modal-body">
         <textarea class="full-width" ng-model="modalCtrl.vm.reason" maxlength="1000" ng-trim="true" draggable="false"></textarea>
