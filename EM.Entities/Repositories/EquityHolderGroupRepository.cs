@@ -308,7 +308,7 @@ namespace EM.Entities.Repositories
                             // Only include group members who belong to the requested company
                             .Where(m => m.EMS_EQUITYHOLDER.COMPANYID.ToInt() == companyId)
                             .Select(m => this.MapGroupMember(m, m.EMS_EQUITYHOLDER)).ToList() : null
-                }) // Map to business objects
+                }).OrderBy(a=>a.HeadEquityHolder.DisplayName) // Map to business objects
                 .ToList();
 
             return groups;
