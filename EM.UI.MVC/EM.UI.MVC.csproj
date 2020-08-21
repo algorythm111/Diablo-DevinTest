@@ -380,7 +380,6 @@
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilMainService.js" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
     <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />

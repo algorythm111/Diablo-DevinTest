@@ -253,7 +253,7 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 
 #Settings - Utilities
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.js
-#/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
 
 # Settings - Utilities - User Groups
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
