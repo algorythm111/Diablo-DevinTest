@@ -33,6 +33,7 @@ namespace EM.Entities.Repositories
         private readonly BlackoutPeriodElectionTranslator _blackoutElectionTranslator;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly PreclearanceEnumTranslator _preclearanceEnumTranslator;
+        private readonly SecurityEnumTranslator _securityEnumTranslator;
 
         public const string PRECLEARANCE_FEATURE_DISABLED = "PreclearanceFeatureDisabled";
         public const string PRECLEARANCE_INVALID_REQUEST = "PreclearanceInvalidRequest";
@@ -68,7 +69,8 @@ namespace EM.Entities.Repositories
             LongSharesEnumTranslator longSharesEnumTranslator,
             BlackoutPeriodElectionTranslator blackoutElectionTranslator,
             AwardEnumTranslator awardEnumTranslator,
-            PreclearanceEnumTranslator preclearanceEnumTranslator
+            PreclearanceEnumTranslator preclearanceEnumTranslator,
+            SecurityEnumTranslator securityEnumTranslator
         ) : base(dbContext)
         {
             _dbContext = dbContext;
@@ -77,6 +79,7 @@ namespace EM.Entities.Repositories
             _blackoutElectionTranslator = blackoutElectionTranslator;
             _awardEnumTranslator = awardEnumTranslator;
             _preclearanceEnumTranslator = preclearanceEnumTranslator;
+            _securityEnumTranslator = securityEnumTranslator;
         }
 
         #region Methods: Public
@@ -218,31 +221,101 @@ namespace EM.Entities.Repositories
                 throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
             }
 
-            var equityHoldersQry = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId).Select(x => x.EQUITYHOLDERID);
+            var equityHoldersQry = context.EMS_EQUITYHOLDERS
+                    .Where(x => x.COMPANYID == companyId)
+                    .Select(x => new {
+                        x.EQUITYHOLDERID,
+                        x.EQUITYHOLDERCODE,
+                        EQUITYHOLDERNAME = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.EQUITYHOLDERID, "H", null, null)
+                    });
 
-            var query = context.PRECLEARANCE_REQUESTS
-                .AsNoTracking()
-                .Where(x => equityHoldersQry.Any(e => e == x.EQUITYHOLDERID));
+            var securitiesQry = context.BS__EMS_SECURITIES
+                .Select(s => new {
+                    SecurityId = s.SECURITYID,
+                    SecurityType = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == 11 && y.LOOKUPID == s.SECURITYTYPELOOKUPID).Select(y => y.VALUE).FirstOrDefault()
+                });
+
+            var grantsQry = context.BS__EMS_OPTION_GRANTS
+                .Join(
+                    context.BS__EMS_STOCK_OPTION_PLANS,
+                    g => g.STOCKOPTIONPLANID,
+                    p => p.STOCKOPTIONPLANID,
+                    (grant, plan) => new { grant, plan })
+                .LeftJoin(
+                    securitiesQry,
+                    g => g.plan.SECURITYID,
+                    s => s.SecurityId,
+                    (x, security) => new { x.grant, security }
+                )
+                .Where(g =>
+                    g.grant.STATUS.ToLower() == "a" &&
+                    g.grant.COMPANYID == companyId);
+
+            var longSharesLotsQry = context.EMS_LONG_SHARES_LOTS
+                .LeftJoin(
+                    securitiesQry,
+                    x => x.SECURITYID,
+                    (s) => s.SecurityId,
+                    (lot, security) => new { lot, lotSecurity = security }
+                );
+
+            var query = context.PRECLEARANCE_REQUESTS.AsNoTracking()
+                .Join(
+                    equityHoldersQry,
+                    x => x.EQUITYHOLDERID,
+                    e => e.EQUITYHOLDERID,
+                    (preclearanceRequest, participant) => new { preclearanceRequest, participant }
+                )
+                .LeftJoin(
+                    grantsQry,
+                    x => x.preclearanceRequest.GRANTID,
+                    g => g.grant.GRANTID,
+                    (x, g) => new {x.preclearanceRequest, x.participant, grantSecurity = g.security, g.grant }
+                )
+                .LeftJoin(
+                    longSharesLotsQry,
+                    x => x.preclearanceRequest.LOTID,
+                    l => l.lot.LOTID,
+                    (entity, x) => new
+                    {
+                        entity.preclearanceRequest,
+                        entity.participant,
+                        entity.grant,
+                        entity.grantSecurity,
+                        x.lot,
+                        x.lotSecurity
+                    }
+                );
 
             var result = query
                 .Select(x => new PreclearanceRequest()
                 {
-                    PreclearanceId = (int)x.PRECLEARANCEID,
-                    EquityHolderId = (int?)x.EQUITYHOLDERID,
-                    // Participant = context.EMS_EQUITYHOLDERS.Where(e => e.EQUITYHOLDERID == e.EQUITYHOLDERID).Select(e => $"{e.FIRSTNAME} {e.LASTNAME}".Trim()).FirstOrDefault(),
+                    PreclearanceId = (int)x.preclearanceRequest.PRECLEARANCEID,
+                    EquityHolderId = (int?)x.preclearanceRequest.EQUITYHOLDERID,
+                    EquityHolderCode = x.participant.EQUITYHOLDERCODE,
+                    ParticipantName = x.participant.EQUITYHOLDERNAME,
                     Title = null,
-                    GrantId = (int?)x.GRANTID,
-                    LotId = (int?)x.LOTID,
-                    SecurityType = null,
-                    CreateDate = x.CREATEDATE,
-                    Status = x.STATUS,
-                    SharesRequested = x.SHARESREQUESTED,
-                    PreclearancEndDate = x.PRECLEARANCEENDDATE,
-                    SharesApproved = x.SHARESAPPROVED,
-                    ApproverComments = x.APPROVERCOMMENTS,
-                    ApprovedEndDate = x.APPROVEDENDDATE
+                    GrantId = (int?)x.preclearanceRequest.GRANTID,
+                    LotId = (int?)x.preclearanceRequest.LOTID,
+                    SecurityType = x.grantSecurity.SecurityType ?? x.lotSecurity.SecurityType,
+                    Price = x.grant.GRANTPRICE ?? x.lot.COSTBASIS,
+                    CreateDate = x.preclearanceRequest.CREATEDATE,
+                    Status = x.preclearanceRequest.STATUS,
+                    SharesRequested = x.preclearanceRequest.SHARESREQUESTED,
+                    PreclearancEndDate = x.preclearanceRequest.PRECLEARANCEENDDATE,
+                    SharesApproved = x.preclearanceRequest.SHARESAPPROVED,
+                    ApproverComments = x.preclearanceRequest.APPROVERCOMMENTS,
+                    ApprovedEndDate = x.preclearanceRequest.APPROVEDENDDATE
                 })
                 .ToList();
+
+            foreach(var item in result)
+            {
+                item.SecurityType = string.IsNullOrEmpty(item.SecurityType)
+                    ? (string)null
+                    : _securityEnumTranslator.TranslateSecurityType(item.SecurityType).ToString();
+                item.Status = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(item.Status).ToString();
+            }
 
             return result;
         }

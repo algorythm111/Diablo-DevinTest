@@ -86,7 +86,7 @@
         $scope.selectedEvents = [];
 
         me.columnDefs = [
-            { field: 'participant', displayName: 'PARTICIPANT', visible: true },
+            { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
             { field: 'title', displayName: 'TITLE', visible: false },
             { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true },
             { field: 'securityType', displayName: 'SECURITY TYPE', visible: true },
@@ -155,6 +155,15 @@
         me.setRefreshAfterDelFn = function (directiveFn) {
             me.refreshAfterDelDirFn = directiveFn;
         };
+
+        me.dataTransformer = function (origData) {
+            var newData = [];
+            origData.forEach(function (item) {
+                item.grantLotId = item.grantId || item.lotId
+                newData.push(item);
+            });
+            return newData;
+        }
 
         // Data load        
         var dataPromise = me.gateway.getPreclearanceRequests();
