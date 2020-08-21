@@ -125,11 +125,14 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    '<div class="checkbox checkbox-primary">' +
-                    '<input id="{{row.uid}}-approve" type="checkbox" ng-model="row.entity.shouldApprove" ng-disabled="row.entity.shouldDeny" ng-click="grid.appScope.toggleRowSelection(row, $event)">' +
-                    '<label for="{{row.uid}}-approve">' +
-                    '</label>' +
-                    '</div>',
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
+                        <input id="{{row.uid}}-approve" type="checkbox"
+                            ng-model="row.entity.shouldApprove"
+                            ng-disabled="row.entity.shouldDeny"
+                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                        <label for="{{row.uid}}-approve">
+                        </label>
+                    </div>`,
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
             },
@@ -139,17 +142,66 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    '<div class="checkbox checkbox-primary">' +
-                    '<input id="{{row.uid}}-deny" type="checkbox" ng-model="row.entity.shouldDeny" ng-disabled="row.entity.shouldApprove" ng-click="grid.appScope.toggleRowSelection(row, $event)">' +
-                    '<label for="{{row.uid}}-deny">' +
-                    '</label>' +
-                    '</div>',
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
+                        <input id="{{row.uid}}-deny" type="checkbox"
+                            ng-model="row.entity.shouldDeny"
+                            ng-disabled="row.entity.shouldApprove"
+                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                        <label for="{{row.uid}}-deny">
+                        </label>
+                    </div>`,
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
             },
-            { field: 'approvedEndDate', displayName: 'APPROVED END DATE', visible: true },
-            { field: 'approvedShares', displayName: 'APPROVED SHARES', visible: true },
-            { field: 'approverComment', displayName: 'COMMENTS', visible: true },
+            {
+                field: 'approvedEndDate',
+                displayName: 'APPROVED END DATE',
+                visible: true,
+                enableCellEdit: true,
+                cellTemplate: `
+                    <div class="form form-group" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'">
+                        <date-picker-input input-id="{{row.uid}}-deny" input-name="{{row.uid}}-deny"
+                            date-model="row.entity.approvedEndDate"
+                            is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
+                        </date-picker-input>
+                        <label for="{{row.uid}}-deny">
+                        </label>
+                    </div>
+                `,
+                minHeight: 60,
+                cellClass: 'grid-align-center',
+                headerCellClass: 'grid-align-center'
+            },
+            {
+                field: 'sharesApproved',
+                displayName: 'APPROVED SHARES',
+                visible: true,
+                enableCellEdit: true,
+                cellTemplate: `
+                    <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" >
+                        <input id="{{row.uid}}-deny" type="number"
+                            ng-model="row.entity.sharesApproved"
+                            ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
+                        <label for="{{row.uid}}-deny">
+                        </label>
+                    </div>`,
+                cellClass: 'grid-align-center',
+                headerCellClass: 'grid-align-center'
+            },
+            {
+                field: 'approverComments',
+                displayName: 'COMMENTS',
+                visible: true,
+                enableCellEdit: true,
+                cellTemplate: `
+                    <div class="text-center" ng-if="row.entity.status === 'Pending'" >
+                        <a class="btn btn-small">
+                            {{ row.entity.approverComments ? 'Edit' : 'Add' }}
+                        </a>
+                    </div>`,
+                cellClass: 'grid-align-center',
+                headerCellClass: 'grid-align-center'
+            },
         ];
 
         me.setRefreshAfterDelFn = function (directiveFn) {
@@ -159,7 +211,9 @@
         me.dataTransformer = function (origData) {
             var newData = [];
             origData.forEach(function (item) {
-                item.grantLotId = item.grantId || item.lotId
+                item.grantLotId = item.grantId || item.lotId;
+                var approvedEndDate = Date.parse(item.approvedEndDate);
+                item.approvedEndDate = isNaN(approvedEndDate) ? null : new Date(approvedEndDate);
                 newData.push(item);
             });
             return newData;

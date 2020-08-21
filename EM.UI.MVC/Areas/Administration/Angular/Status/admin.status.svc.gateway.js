@@ -224,7 +224,7 @@
             return brokerResource.update({
                 sharesApproved: preclearance.sharesApproved,
                 approvedEndDate: preclearance.approvedEndDate,
-                approverComment: preclearance.approverComment,
+                approverComment: preclearance.approverComments,
                 isApproved: preclearance.shouldApprove
             }).$promise;
         };

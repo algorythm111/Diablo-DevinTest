@@ -357,7 +357,6 @@ namespace EM.Entities.Repositories
             {
                 entity.SHARESAPPROVED = model.SharesApproved;
                 entity.APPROVEDENDDATE = model.ApprovedEndDate.Date;
-                entity.APPROVERCOMMENTS = model.ApproverComment;
                 entity.STATUS = PreclearanceRequestStatusApprovedStr;
             }
             else
@@ -367,6 +366,7 @@ namespace EM.Entities.Repositories
                 entity.APPROVERCOMMENTS = null;
                 entity.STATUS = PreclearanceRequestStatusDeniedStr;
             }
+            entity.APPROVERCOMMENTS = model.ApproverComment;
 
             result.RecordsChanged += await _dbContext.SaveChangesAsync();
 
