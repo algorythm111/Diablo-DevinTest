@@ -2421,16 +2421,27 @@ namespace EM.Entities.Repositories
             decimal sharesSold,
             decimal sharesPendingSale,
             decimal sharesTransferedOut,
-            string eventSource)
+            string eventSource,
+            bool esppTradeRestrictionAvailable)
         {
-            return eventSource != "ESPP" ? CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPendingSale, sharesTransferedOut) : 0;
+            return esppTradeRestrictionAvailable && eventSource == "ESPP"
+                ? 0
+                : CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPendingSale, sharesTransferedOut);
         }
 
         public decimal CalculateSharesBlocked(decimal lotShares
             , decimal sharesSold
-            , decimal sharesPending)
+            , decimal sharesPending
+            , bool esppTradeRestrictionAvailable)
         {
-            return lotShares - sharesSold - sharesPending;
+            return esppTradeRestrictionAvailable ? lotShares - sharesSold - sharesPending : 0;
+        }
+
+        private bool GetEsppTradeRestrictionAvailable(int companyId, DateTime? availableForSaleDate)
+        {
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableEsppTradeRestrictions, companyId);
+            var available = featureEnabled.Enabled && availableForSaleDate.HasValue && availableForSaleDate.Value >= DateTime.Now.Date;
+            return available;
         }
 
         public decimal CalculateSharesSoldOrTransfered(decimal lotShares, decimal sharesTransferedOut)
@@ -2981,14 +2992,16 @@ namespace EM.Entities.Repositories
                 dto.sharesPending = sum.PendingSale;
 
                 dto.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(dto.sharessold, dto.transferOutPartner);
+                var esppTradeRestrictionAvailable = GetEsppTradeRestrictionAvailable(companyId, dto.availableSaleDate);
                 dto.availableshares = this.CalculateSharesAvailableForSale(
                     dto.numberofshares,
                     dto.transferInPartner,
                     dto.sharessold,
                     dto.sharesPending,
                     dto.transferOutPartner,
-                    dto.sourceevent);
-                dto.sharesBlocked = this.CalculateSharesBlocked(dto.numberofshares, dto.sharessold, dto.sharesPending);
+                    dto.sourceevent,
+                    esppTradeRestrictionAvailable);
+                dto.sharesBlocked = this.CalculateSharesBlocked(dto.numberofshares, dto.sharessold, dto.sharesPending, esppTradeRestrictionAvailable);
             }
             return lotDtos;
         }
@@ -3088,12 +3101,14 @@ namespace EM.Entities.Repositories
             lotDetails.transferInPartner = sum.TransferedIntoPartner;
 
             lotDetails.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(lotDetails.sharessold, lotDetails.transferOutPartner);
+            var esppTradeRestrictionAvailable = GetEsppTradeRestrictionAvailable(companyId, lotDetails.availableSaleDate);
             lotDetails.availableshares = this.CalculateSharesAvailableForSale(lotDetails.numberofshares,
                 lotDetails.transferInPartner,
                 lotDetails.sharessold,
                 lotDetails.sharesPending,
                 lotDetails.transferOutPartner,
-                lotDetails.sourceevent);
+                lotDetails.sourceevent,
+                esppTradeRestrictionAvailable);
 
             var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             if (lotDetails.status != activeLotStatus)
@@ -3102,7 +3117,7 @@ namespace EM.Entities.Repositories
                 lotDetails.availableshares = 0;
             }
 
-            lotDetails.sharesBlocked = this.CalculateSharesBlocked(lotDetails.numberofshares, lotDetails.sharessold, lotDetails.sharesPending);
+            lotDetails.sharesBlocked = this.CalculateSharesBlocked(lotDetails.numberofshares, lotDetails.sharessold, lotDetails.sharesPending, esppTradeRestrictionAvailable);
 
             return lotDetails;
         }
