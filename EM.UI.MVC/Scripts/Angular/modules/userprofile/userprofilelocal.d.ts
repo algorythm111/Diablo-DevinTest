@@ -60,5 +60,6 @@ interface UserProfileLocalStorage {
     readonly foreignExchangeRateEnabled: boolean;
     readonly preClearanceEnabled: boolean;
     readonly esppTradeRestrictionsEnabled: boolean;
-    readonly exerciseAgreementType: string; 
+    readonly exerciseAgreementType: string;
+    readonly utxEnabled: boolean;
 }

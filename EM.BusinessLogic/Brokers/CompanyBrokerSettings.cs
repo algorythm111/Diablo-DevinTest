@@ -80,6 +80,7 @@ namespace EM.BusinessLogic.Brokers
         public List<CompanyBrokerFees> BrokerFees { get; set; }
         public List<CompanyBrokerTierSchedule> CompanyBrokerTierSchedules { get; set; }
         public int? StcBufferAmount { get; set; }
+        public bool RequireSamePaymentMethod { get; set; }
 
         public CompanyBrokerSettings(int brokerId, int companyId, string brokerName, bool chargeForSameDaySale, bool chargeForNonSameDaySale, bool nonSection16BrokerNonSDS, bool section16DefaultBroker, bool section16DedicatedFixBroker, bool section16FAFacilitatesSDS,
                                      bool section16FAFacilitatesNonSDS, bool section16BrokerSDS, bool section16BrokerNonSDS, bool supportFixSellAll,

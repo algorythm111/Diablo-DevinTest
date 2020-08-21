@@ -944,6 +944,11 @@ namespace EM.Entities.Repositories
                 .ToDictionary(c => c.COMPANYID, c => c.TICKERSYMBOL);
         }
 
+        public bool IsUtxEnabled(int companyId)
+        {
+            return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled;
+        }
+
         private decimal GetBrokerTierIncrementCounter(string commissionBasis)
         {
             //setup translator
@@ -1254,6 +1259,7 @@ namespace EM.Entities.Repositories
                 entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChargeForSameDaySale ? "Y" : "N";
                 entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
                 entity.STCBUFFERAMOUNT = companyBrokerSettings.StcBufferAmount;
+                entity.REQUIRESAMEPAYMENTMETHOD = companyBrokerSettings.RequireSamePaymentMethod ? "Y" : "N";
 
                 var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
                 if (brokercompanyfeeEntity != null)
