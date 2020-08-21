@@ -2,16 +2,18 @@
     import IEquityHolderDto = company.dtos.IEquityHolderDto;
     import ISaveResult = util.interfaces.ISaveResult;
 
+    export interface ISettingsUtilitiesUserGroupListScope extends ng.IScope {}
+
     export interface ISettingsUtilitiesUserGroupsService {
         getEquityHolderGroups(): ng.IHttpPromise<IEquityHolderGroupDto[]>;
         getEquityHolderGroup(equityHolderGroupId: number): ng.IHttpPromise<IEquityHolderGroupDto>;
-        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IHttpPromise<ISaveResult>;
+        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<ISaveResult>;
     }
 
     export interface ISettingsUtilitiesUserGroupsGateway {
         getEquityHolderGroups(): ng.IHttpPromise<IEquityHolderGroupDto[]>;
         getEquityHolderGroup(equityHolderGroupId: number): ng.IHttpPromise<IEquityHolderGroupDto>;
-        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IHttpPromise<ISaveResult>;
+        deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<ISaveResult>;
     }
 
     export interface IUserDto {

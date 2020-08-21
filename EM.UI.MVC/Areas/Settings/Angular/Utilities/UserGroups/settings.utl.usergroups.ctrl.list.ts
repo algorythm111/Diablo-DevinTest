@@ -14,11 +14,16 @@
             private userGroupSvc: ISettingsUtilitiesUserGroupsService,
             private uiAlertsService: IUiAlertsService,
             private $confirm: IConfirmFactory,
-            private $q: ng.IQService) {
+            private $q: ng.IQService,
+            private $scope: ISettingsUtilitiesUserGroupListScope) {
 
             this.pageName = 'User Groups';
 
             const userGroupsPromise = this.userGroupSvc.getEquityHolderGroups().then(result => {
+                result.data.forEach(d => {
+                    const dt = new Date(d.creationDateTime);
+                    d.creationDateTime = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+                });
                 return result.data;
             }).finally(() => {
                 console.log('data loaded!!');
@@ -28,7 +33,7 @@
             this.userGroupListView = {
                 actionlist: [
                     { displayName: 'NEW USER GROUP', action: this.createNewUserGroup, disabled: false, safeForReadOnly: false },
-                    { displayName: 'DELETE SELECTED', action: this.deleteSelectedUserGroups, disabled: false, safeForReadOnly: false }
+                    { displayName: 'DELETE SELECTED', action: this.deleteSelectedUserGroups, disabled: true, safeForReadOnly: false }
                 ],
                 columndefs: [
                     { displayName: 'GROUP HEAD', field: nameOfChain<IEquityHolderGroupDto>().prop('headEquityHolder').chain('displayName').name, visible: true },
@@ -44,39 +49,36 @@
             };
 
             this.callBackAfterDelete = null;
-            console.log(nameOfChain<IEquityHolderGroupDto>().prop("headEquityHolder").chain("displayName").name);
+
+            this.$scope.$watch(() => this.userGroupListView.selectedrows.length, (newVal: number, oldVal: number) => {
+                if (newVal !== oldVal) {
+                    if (this.userGroupListView.actionlist.filter(a => a.displayName === 'DELETE SELECTED').length > 0) {
+                        const action = this.userGroupListView.actionlist.find(a => a.displayName === 'DELETE SELECTED');
+                        action.disabled = newVal === 0;
+                    }
+                }
+            });
         }
 
         createNewUserGroup = (): void => {
-            this.$confirm({ text: `Create new use group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)?` }, { size: "sm" });
+            this.$confirm({ text: `Create new user group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)?` }, { size: "sm" });
         }
 
         goToUserGroupDetail = (id: number): void => {
-            this.$confirm({ text: `Create new use group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)? - for id - ${id}` }, { size: "sm" });
+            this.$confirm({ text: `Update existing user group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)? - for id - ${id}` }, { size: "sm" });
         }
 
         deleteSelectedUserGroups = (): void => {
             const userGroup = this.userGroupListView.selectedrows.length === 1 ? "User Group" : "User Groups";
             this.uiAlertsService.clearAlerts();
-            this.$confirm({ text: `Deleting select ${userGroup}. Continue?` }, { size: "sm" }).then(() => {
+            this.$confirm({ text: `Deleting selected ${userGroup}. This will delete all the group members associated with this group. Continue?` }, { size: "sm" }).then(() => {
                 this.mainUtilitiesSvc.isInitialized.intialized = false;
-
-
-                (async () => {
-                    console.log('before delay');
-                    setTimeout(((() => {
-                            console.log('after 5 seconds timeout');
-                        })) as any,
-                        5000);
-                })();
 
                 const promises =
                     this.userGroupListView.selectedrows.map(
                         row => this.userGroupSvc.deleteEquityHolderGroup(row.id));
-                this.$q.all(promises).then(response => {
-                    debugger;
-                    var abc = response;
-                    const results: ISaveResult[] = [];
+
+                this.$q.all(promises).then(results => {
                     this.handleDeletes(results, this.userGroupListView.selectedrows.length, this.callBackAfterDelete);
                 }).catch(() => {
                     this.uiAlertsService.clearAlerts();
@@ -95,7 +97,7 @@
             const userGroup = numberOfRowsSelected === 1 ? "User Group" : "User Groups";
 
             let alert: IAlert;
-            const successCount = results.filter(r => r.successful === true).length;
+            const successCount = results.filter(r => (r.successful === true)).length;
 
             if (successCount === numberOfRowsSelected) {
                 alert = {
@@ -122,6 +124,6 @@
             bindings: {
 
             },
-            controller: ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', SettingsUtilitiesUserGroups]
+            controller: ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', SettingsUtilitiesUserGroups]
         });
 }
