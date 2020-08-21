@@ -1,5 +1,4 @@
-﻿using ComponentSpace.SAML2.Metadata;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -1040,7 +1039,7 @@ namespace EM.BusinessLogic.Services
             }
             envelopeEvent.EnvelopeId = envelopeId;
             envelopeEvent.CompanyId = companyId;
-            var result = _envelopeEventValidator.Validate(envelopeEvent);
+            ValidationResult result = _envelopeEventValidator.Validate(envelopeEvent);
             envelopeEvent.IsValid = result.IsValid;
             return result.IsValid ? CreateEnvelopeEvent(envelopeId, envelopeEvent, companyId, userId, roleId) : new ResultErrorFactory().GetErrorResult(result);
         }
@@ -1727,7 +1726,7 @@ namespace EM.BusinessLogic.Services
                   .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2); // priortize non-released, then released but not voided, then voided);
 
             List<ReleaseLinkedExerciseRecipientQuery> links = exerciseAgreementType == "Plan" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter) :
-                exerciseAgreementType == "Grant Package Code" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter) :
+                exerciseAgreementType == "Grant Package Code" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId, selector, sortAndFilter) :
                 throw new NotImplementedException($"Exercise agreement type ({exerciseAgreementType}) is not implemented.");
 
             if (!links.Any())
@@ -1742,7 +1741,7 @@ namespace EM.BusinessLogic.Services
             }
             else if (links.Skip(1).Any(l => l.EnvelopeStatus != EnvelopeStatus.Voided))
             {
-                saveResult.Errors.Add("Exercise contains existing envelope and cannot be re-released.");
+                saveResult.Errors.Add("Exercise contains existing envelope and cannot be re-released");
                 return Task.FromResult(saveResult as ISaveResult);
             }
 
@@ -2113,7 +2112,8 @@ namespace EM.BusinessLogic.Services
                 Errors = new List<string>(),
                 Messages = new List<string>(),
                 RecordsChanged = 0,
-                Warnings = new List<string>()
+                Warnings = new List<string>(),
+                Successful = false
             };
 
             int alreadyReleasedCount = 0;
@@ -2216,29 +2216,29 @@ namespace EM.BusinessLogic.Services
 
                     // This collection must materialize so that database entries are created.
                     List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
-                .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
-                {
-                    Email = recipient.Email,
-                    EntityId = recipient.EntityId,
-                    EnvelopeId = envelope.Id,
-                    // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
-                    // This value will not be committed as we do not commit unless there is a successful response from vendor
-                    // and we update the recipient
-                    ExternalId = Guid.NewGuid().ToString("N"),
-                    FirstName = recipient.FistName,
-                    RecipientAuth = recipient.AuthType,
-                    Id = 0,
-                    LastName = recipient.LastName,
-                    PackageRecipientId = recipient.PackageRecipientId,
-                    RecipientIndex = recipient.RecipientIndex,
-                    RecipientLinkType = recipient.RecipientLinkType,
-                    RecipientRole = recipient.RecipientRole,
-                    RecipientStatus = RecipientStatus.Pending,
-                    RecipientType = recipient.RecipientType,
-                    SignOrder = recipient.SignOrder,
-                    SmsPhone = recipient.Cell,
-                    VendorUrl = null
-                })).ToList();
+                        .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
+                        {
+                            Email = recipient.Email,
+                            EntityId = recipient.EntityId,
+                            EnvelopeId = envelope.Id,
+                            // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
+                            // This value will not be committed as we do not commit unless there is a successful response from vendor
+                            // and we update the recipient
+                            ExternalId = Guid.NewGuid().ToString("N"),
+                            FirstName = recipient.FistName,
+                            RecipientAuth = recipient.AuthType,
+                            Id = 0,
+                            LastName = recipient.LastName,
+                            PackageRecipientId = recipient.PackageRecipientId,
+                            RecipientIndex = recipient.RecipientIndex,
+                            RecipientLinkType = recipient.RecipientLinkType,
+                            RecipientRole = recipient.RecipientRole,
+                            RecipientStatus = RecipientStatus.Pending,
+                            RecipientType = recipient.RecipientType,
+                            SignOrder = recipient.SignOrder,
+                            SmsPhone = recipient.Cell,
+                            VendorUrl = null
+                        })).ToList();
 
                     recipients.Add(linkRecipient);
 
@@ -2294,8 +2294,8 @@ namespace EM.BusinessLogic.Services
             }
 
             //  Call doc mngmt library to submit envelope
-
             result.Messages.Add($"{released} envelope(s) released, {failedRelease} envelopes unable to be released, {alreadyReleasedCount} envelopes were already released");
+            result.Successful = released > 0 && !result.Errors.Any();
 
             return result;
         }
@@ -3694,7 +3694,7 @@ namespace EM.BusinessLogic.Services
             public IList<string> Warnings { get; set; }
             public int RecordsChanged { get; set; }
             public List<int> CreatedIds { get; set; }
-        }   
+        }
 
         internal class RecipientQuery
         {

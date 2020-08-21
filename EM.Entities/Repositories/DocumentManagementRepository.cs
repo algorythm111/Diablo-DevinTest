@@ -1777,7 +1777,6 @@ namespace EM.Entities.Repositories
         }
 
         public List<T> GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
-            int packageId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter)
         {
@@ -1795,7 +1794,6 @@ namespace EM.Entities.Repositories
 
             // ENTITYLINKID == an exercise id
             var packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
                             .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
@@ -1804,7 +1802,6 @@ namespace EM.Entities.Repositories
                                 (erl, e) => new { erl, e });
 
             var packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
-                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
                 .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
