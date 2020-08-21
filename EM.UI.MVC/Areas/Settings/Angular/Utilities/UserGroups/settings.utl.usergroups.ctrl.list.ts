@@ -26,7 +26,6 @@
                 });
                 return result.data;
             }).finally(() => {
-                console.log('data loaded!!');
                 this.mainUtilitiesSvc.isInitialized.intialized = true;
             });
 

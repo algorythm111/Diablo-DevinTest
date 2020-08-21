@@ -258,9 +258,11 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 # Settings - Utilities - User Groups
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
 
+# Settings - Utilities - Foreign Exchange Rates
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
 
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
-/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
+
+# Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
+serilog.local.json
