@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class SignaturePackageCreateValidator : PackageBaseValidator<SignaturePackage>, ISignaturePackageCreateValidator
     {
-        public SignaturePackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
+        public SignaturePackageCreateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Documents).Must(x => x.Any(y => y.UseMergeTags == true))

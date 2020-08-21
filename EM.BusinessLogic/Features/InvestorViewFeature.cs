@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Lookup;
 using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Features
@@ -23,7 +24,7 @@ namespace EM.BusinessLogic.Features
                 return accessibleMenus;
             }
 
-            return base.FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
+            return this.FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
         }
 
         private bool IsFeatureEnabled(int companyId)

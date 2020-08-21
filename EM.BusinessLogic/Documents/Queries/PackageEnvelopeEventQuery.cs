@@ -13,5 +13,6 @@ namespace EM.BusinessLogic.Documents.Queries
         public DateTimeOffset TimeStamp { get; set; }
         public string Message { get; set; }
         public string PerformedBy { get; set; }
+        public string UserMessage { get; set; }
     }
 }

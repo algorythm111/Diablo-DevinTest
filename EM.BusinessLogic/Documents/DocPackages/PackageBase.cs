@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Documents.DocPackages
         public string Name { get; set; }
         public IList<IRecipient> Recipients { get; set; }
         public PackageStatus Status { get; set; }
+        public abstract PackageType Type { get; }
 
         public abstract ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);
         public abstract ISaveResult Update(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);

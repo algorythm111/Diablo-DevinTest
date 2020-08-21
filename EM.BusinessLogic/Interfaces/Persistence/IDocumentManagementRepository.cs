@@ -162,5 +162,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
+        bool EquityholderLinkExists(int companyId, int packageId);
+        bool GrantLinksExists(int companyId, int packageId);
+        bool PlanLinksExists(int companyId, int packageId);
+        bool SeedCapitialLinksExists(int companyId, int packageId);
+        bool GrantPackageCodeLinksExists(int companyId, int packageId);
+        bool SecurityLinksExists(int companyId, int packageId);
+        bool SecurityIssueLinksExists(int companyId, int packageId);
     }
 }

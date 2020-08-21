@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity.Core.Metadata.Edm;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -10,7 +9,6 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Common.Enums;
-using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -21,14 +19,12 @@ using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Accounting;
 using EM.Entities.Awards;
-using EM.Entities.Awards.Configurations;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
-using EM.Entities.Taxes;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
@@ -2176,6 +2172,73 @@ namespace EM.Entities.Repositories
                 divequivs.Add(divequiv);
             }
             return divequivs;
+        }
+
+        public IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId)
+        {
+            var entities = (
+                from vestingSegments in context.BS__EMS_VESTING_SCHED_SEGMENTS
+                from divEquivalents in context.EMS_DIV_EQUIVALENTS
+                where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
+                   && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
+                   && divEquivalents.RSAWARDID == awardId
+                select new
+                {
+                    Id = divEquivalents.DIVEQUIVALENTSID,
+                    RecordDate = divEquivalents.DIVDATE,
+                    PaymentDate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.PAYMENTDATE,
+                    VestDate = vestingSegments.VESTDATE,
+                    TargetCash = vestingSegments.CASHDEU,
+                    ActualPerformanceFactor = vestingSegments.PERFORMANCEFACTOR
+                }).OrderBy(_ => _.Id).ThenBy(_ => _.VestDate);
+
+            var segments = new List<DividendEquivalentCashAccrued>();
+
+            foreach (var entity in entities)
+            {
+                var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash);
+
+                var item = new DividendEquivalentCashAccrued()
+                {
+                    Id = entity.Id.ToInt(),
+                    RecordDate = entity.RecordDate,
+                    PaymentDate = entity.PaymentDate,
+                    VestDate = entity.VestDate,
+                    TargetCash = entity.TargetCash,
+                    ActualPerformanceFactor = entity.ActualPerformanceFactor,
+                    CancelledCash = performanceFactorCash.CancelledCash,
+                    IncrementalCash = performanceFactorCash.IncrementalCash,
+                    EarnedCash = performanceFactorCash.EarnedCash
+                };
+
+                segments.Add(item);
+            }
+
+            return segments;
+        }
+
+        public PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash)
+        {
+            if (performanceFactor == 100)
+                return new PerformanceFactorCash()
+                {
+                    CancelledCash = 0,
+                    IncrementalCash = 0,
+                    EarnedCash = targetCash
+                };
+
+            var cashAmount = Math.Round(targetCash * Math.Abs(performanceFactor - 100) * .01m, 2);
+
+            var cancelledCash = performanceFactor < 100 ? cashAmount : 0;
+            var incrementalCash = performanceFactor > 100 ? cashAmount : 0;
+            var earnedCash = targetCash + incrementalCash - cancelledCash;
+
+            return new PerformanceFactorCash()
+            {
+                CancelledCash = cancelledCash,
+                IncrementalCash = incrementalCash,
+                EarnedCash = earnedCash
+            };
         }
 
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
