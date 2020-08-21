@@ -27,16 +27,6 @@ namespace EM.BusinessLogic.Features
             return this.FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
         }
 
-        public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
-        {
-            if (this.IsFeatureEnabled(companyId))
-            {
-                return categories;
-            }
-
-            return this.FilterLookupTableCategories(FeatureFilterKey.InvestorViewLookupTable, categories);
-        }
-
         private bool IsFeatureEnabled(int companyId)
         {
             bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";

@@ -8,8 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         DocumentManagementAccessibleMenus = 2,
         DocumentManagementAccessibleMenusReplaced = 3,
         ProfitInterestUnitsAccessibleMenus = 4,
-        InvestorViewAccessibleMenus = 5,
-        InvestorViewLookupTable = 6
+        InvestorViewAccessibleMenus = 5
     }
 
     public interface IFeatureFilterRepository
