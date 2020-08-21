@@ -567,7 +567,9 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(filterPredicate);
             }
 
-            var count = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable().Where(predicate).ToList().Count();
+            var count = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable().Where(predicate)
+                .Select(e => true).ToList().Count();
+
             return count;
         }
 
