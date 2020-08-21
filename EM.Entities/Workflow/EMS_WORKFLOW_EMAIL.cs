@@ -21,7 +21,7 @@ namespace EM.Entities.Workflow
         public string EMAILFROM { get; set; }
 
         [Required]
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string EMAILSUBJECT { get; set; }
 
         [Required]

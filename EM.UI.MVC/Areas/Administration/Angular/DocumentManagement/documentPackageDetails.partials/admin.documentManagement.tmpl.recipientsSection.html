@@ -1,4 +1,4 @@
-﻿<uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.signatureWorkflowSection.open">
+﻿<uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.signatureWorkflowSection.open" ng-if="ctrl.vm.signatureWorkflowSection.show">
     <uib-accordion-heading>
         <span class="card-heading no-border">SIGNATURE WORKFLOW</span>
         <span class="pull-right">
@@ -7,20 +7,7 @@
     </uib-accordion-heading>
     <div class="card-body">
         <div class="row">
-            <div class="col-sm-8">
-                <span class="form form-group card-body-element-pad">
-                    Does this package have signers
-                    <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasSignersTrue" name="hasSignersTrue" ng-model="ctrl.vm.hasSigners" ng-value="true" ng-change='ctrl.actions.onHasSignersChanged()' ng-disabled="ctrl.vm.isPackageReleased">
-                        <label class="control-label" for="hasSignersTrue">Yes</label>
-                    </span>
-                    <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasSignersFalse" name="hasSignersFalse" ng-model="ctrl.vm.hasSigners" ng-value="false" ng-change='ctrl.actions.onHasSignersChanged()' ng-disabled="ctrl.vm.isPackageReleased">
-                        <label class="control-label" for="hasSignersFalse">No</label>
-                    </span>
-                </span>
-            </div>
-            <div class="col-sm-2">
+            <div class="col-sm-2 col-sm-offset-8">
                 <div class="pull-right">
                     <span class="form form-group vertical-align-checkbox">
                         <span class="checkbox checkbox-primary">
@@ -32,7 +19,7 @@
             </div>
             <div class="col-sm-2">
                 <div class="pull-right card-body-element-pad">
-                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased">ADD SIGNER</button>
+                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || ctrl.vm.package.packageType === 'ExerciseAgreement'">ADD SIGNER</button>
                 </div>
             </div>
         </div>
@@ -49,16 +36,19 @@
                         <div class="row">
                             <div class="col-sm-8">
                                 <div class="form form-group">
-                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME:&nbsp;&nbsp; </label>{{signer.firstName}} {{signer.lastName}}
+                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME: &nbsp; &nbsp;</label> 
+                                    <span>{{signer.firstName.trim() + ' ' + signer.lastName.trim()}}</span>
                                     <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
                                 </div>
 
                                 <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label> {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
+                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label> 
+                                    <span>{{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}</span>
                                 </div>
 
                                 <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">PHONE:&nbsp;&nbsp; </label>{{signer.phone | telephone}}
+                                    <label class="control-label">PHONE:&nbsp;&nbsp;</label> 
+                                    <span>{{signer.phone | telephone}}</span>
                                 </div>
 
                                 <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
@@ -66,7 +56,7 @@
                                 </div>
                             </div>
                             <div class="col-sm-4">
-                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
+                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
                                 <span class="icon icon-med icon-circle-loop pull-right" ng-if="signer.isPlaceHolderSigner"></span>
                             </div>
                         </div>
@@ -76,7 +66,7 @@
                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                             ng-model="signer.role"
                                             ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
-                                            ng-disabled="signer.isPlaceHolderSigner"
+                                            ng-disabled="signer.isPlaceHolderSigner || ctrl.vm.isPackageReleased"
                                             element-modifier="inputValModifier"
                                             required></select>
                                 </div>
@@ -85,7 +75,7 @@
                                 <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                             ng-model="signer.authentication"
-                                            ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder'"
+                                            ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder' || ctrl.vm.isPackageReleased"
                                             ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
                                             element-modifier="inputValModifier"
                                             required></select>
@@ -101,7 +91,7 @@
                 </div>
             </li>
         </ul>
-        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.addSignerModal();" ng-if="ctrl.vm.hasSigners">
+        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
             <span class="row text-centerblock documentManagement-addMessage">
                 <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
             </span>

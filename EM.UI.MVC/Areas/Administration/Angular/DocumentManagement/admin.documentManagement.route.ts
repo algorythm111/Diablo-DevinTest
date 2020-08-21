@@ -33,7 +33,7 @@
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
                 },
                 resolve: {
-                    getActions: [() => (): uic.types.ICallbackAction[] => detailActions],
+                    detailActions: [() => detailActions],
                     package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackage($window, documentPackageService)]
                 }
             })
@@ -74,6 +74,12 @@
                 onEnter: function () {
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
                 }
+            })
+            .state("EnvelopeDetail", {
+                url: "/EnvelopeDetail?envelopeId",
+                onEnter: () => currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.ENVELOPE.DETAIL"),
+                controller: "admin.documentManagement.envelopeDetailController as ctrl",
+                templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.envelopeDetail.html"
             })
             ;
 

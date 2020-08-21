@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Documents.Queries
         Expression<Func<DistributionPackageQuery, T>> DistSelector { get; }
         Expression<Func<DocumentPackageQuery, T>> ExerciseSelector { get; }
         Expression<Func<DocumentPackageQuery, T>> GrantSelector { get; }
-        Expression<Func<DocumentPackageQuery, T>> SecurityCertificateSelector { get; }
+        Expression<Func<CertificateRepresentationPackageQuery, T>> CertificateRepresentationSelector { get; }
         Expression<Func<DocumentPackageQuery, T>> SeedCapitalSelector { get; }
         Expression<Func<DocumentPackageQuery, T>> SignatureSelector { get; }
     }

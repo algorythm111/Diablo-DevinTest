@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         (List<CompanyContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
         ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact equityHolderCompanyContact);
         ISaveResultOfT<CompanyContactDTO> UpdateContact(ContactInfoCompanyContact contactInfoCompanyContact);
-        void DeleteContact(int companyId, int companyContactId);
+        ISaveResult DeleteContact(int companyId, int companyContactId);
         CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact equityHolderCompanyContact);
         CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact equityHolderCompanyContact, LookupCategoryDomain companyTitles);
         CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact contactInfoCompanyContact);

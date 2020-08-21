@@ -234,8 +234,8 @@
         me.createOrUpdatePurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, eIds,settlementDate) {
             return me.gateway.createOrUpdatePurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, eIds,settlementDate);
         }
-        me.PreviewPurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial,settlementDate, pageSize, pageNum) {
-            return me.gateway.PreviewPurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial,settlementDate, pageSize, pageNum);
+        me.PreviewPurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial,settlementDate, availableForSaleDate, pageSize, pageNum) {
+            return me.gateway.PreviewPurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate, availableForSaleDate, pageSize, pageNum);
         }
 
         me.deletePurchase = function (offeringPeriodId, purchasePeriodId, transactionId) {

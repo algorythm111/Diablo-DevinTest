@@ -195,10 +195,10 @@
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToPlanLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToStockOptionLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\Profile.cs" />
-    <Compile Include="FromDTO\Documents\FromPackageDTO\ToSecurityCertificatePackageProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromPackageDTO\ToCertificateRepresentationPackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToSignaturePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToSeedCapitalAcceptancePackageProfile.cs" />
-    <Compile Include="FromDTO\Documents\FromPackageDTO\ToExerciseAcceptancePackageProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromPackageDTO\ToExerciseAgreementPackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToDistributionPackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToGrantAcceptancePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\PackageTypeConverter.cs" />
@@ -247,6 +247,7 @@
     <Compile Include="FromDTO\ESPP\FromESPPPlanReserveDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPPurchaseDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPPurchasePeriodDTOProfile.cs" />
+    <Compile Include="FromDTO\ESPP\FromESPPSaleRestrictionDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPSimplePlanDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPTempEnrollmentsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPTransactionsMoneyAmountDTOProfile.cs" />
@@ -630,6 +631,7 @@
     <Compile Include="ToDTO\ESPP\ToESPPPurchasePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPPurchasePeriodShallowDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPPurchaseShallowDTOProfile.cs" />
+    <Compile Include="ToDTO\ESPP\ToESPPSaleRestrictionDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPSimplePlanDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPTempEnrollmentsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPTransactionsMoneyAmountDTOProfile.cs" />
@@ -839,6 +841,7 @@
     <Compile Include="ToDTO\Workflow\ToWorkflowEmailDTOProfile.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="app.config" />
     <None Include="EM.Services.Mappings.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
