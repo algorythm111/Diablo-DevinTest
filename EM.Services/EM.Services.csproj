@@ -15,7 +15,7 @@
     <RootNamespace>EM.Services</RootNamespace>
     <AssemblyName>EM.Services</AssemblyName>
     <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
-    <UseIISExpress>true</UseIISExpress>
+    <UseIISExpress>false</UseIISExpress>
     <IISExpressSSLPort />
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -52,29 +52,29 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=20.9.0.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.20.9.0.6\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.0.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=20.9.0.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.20.9.0.6\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.0.0.1\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=20.8.0.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.20.8.0.9\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.0.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=20.8.0.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.20.8.0.9\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.0.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=20.9.0.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.20.9.0.6\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.0.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=20.9.0.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.20.9.0.6\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.0.0.1\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=20.9.0.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.20.9.0.6\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.0.0.1\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=20.9.0.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.20.9.0.6\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.21.0.0.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -701,7 +701,11 @@
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
-    <Content Include="serilog*.json" />
+    <Content Include="serilog.app.json" />
+    <Content Include="serilog.json" />
+    <Content Include="serilog.production.json" />
+    <Content Include="serilog.production.json" />
+    <Content Include="serilog.json" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

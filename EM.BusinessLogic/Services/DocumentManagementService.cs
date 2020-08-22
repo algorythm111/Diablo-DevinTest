@@ -2066,7 +2066,7 @@ namespace EM.BusinessLogic.Services
                             .Select(er => new DocLib.Models.RecipientInfo()
                             {
                                 ExternalId = er.ExternalId,
-                                Status = DocLib.Enums.RecipientStatus.Sent,
+                                Status = DocLib.Enums.RecipientStatus.Released,
                                 StatusDateTime = DateTimeOffset.Now
                             })
                         .OfType<DocLib.IRecipientInfo>()
@@ -3557,7 +3557,7 @@ namespace EM.BusinessLogic.Services
                 case DocLib.Enums.RecipientStatus.Completed: return RecipientStatus.Completed;
                 case DocLib.Enums.RecipientStatus.Declined: return RecipientStatus.Declined;
                 case DocLib.Enums.RecipientStatus.Error: return RecipientStatus.Error;
-                case DocLib.Enums.RecipientStatus.Sent: return RecipientStatus.Released;
+                case DocLib.Enums.RecipientStatus.Released: return RecipientStatus.Released;
                 case DocLib.Enums.RecipientStatus.Viewed: return RecipientStatus.Viewed;
                 default: throw new NotImplementedException();
             }
