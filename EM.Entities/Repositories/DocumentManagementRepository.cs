@@ -823,12 +823,11 @@ namespace EM.Entities.Repositories
                 ContentType = sourceDoc.ContentType,
                 Data = sourceDoc.Data,
                 Description = sourceDoc.Description,
-                DocId = sourceDoc.DocId,
+                DocId = sourceDoc.Id,
                 DocumentIndex = sourceDoc.DocumentIndex,
                 FileName = sourceDoc.FileName,
                 Name = sourceDoc.Name,
                 UseMergeTags = sourceDoc.UseMergeTags,
-                Id = sourceDoc.Id
             };
 
             var entity = context.EMS_PARTICIPANT_DOCUMENTS.FirstOrDefault(x => x.DOCID == updateDoc.DocId);
