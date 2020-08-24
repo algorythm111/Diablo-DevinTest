@@ -137,11 +137,7 @@ namespace EM.Entities.Repositories
                         awardNumber = x.AwardNumber,
                         transactions = x.Transactions,
                         availableSaleDate = x.AvailableSaleDate,
-                        PreClearanceLotExist = context.PRECLEARANCE_REQUESTS
-                        .Where(r => "P".Equals(r.STATUS) &&
-                                    r.EQUITYHOLDERID == equityHolderId &&
-                                    r.LOTID == x.Lot.LOTID)
-                        .Select(r => r.LOTID).Any()
+                        PreClearanceLotExist = x.preClearanceLotExist 
                     };
                     var source = GetLotSourceId(
                     dto.sourceevent, dto.purchasePeriodNumber, dto.offeringPeriodNumber, dto.grantNumber, dto.awardNumber);
@@ -174,6 +170,14 @@ namespace EM.Entities.Repositories
                 .Distinct()
                 .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                 .ToList();
+            var preclearanceRequestApprevedStatusStr = "P";
+            var preclearanceLotRequestQry = this.context.PRECLEARANCE_REQUESTS.AsNoTracking()
+                .Where(r => r.STATUS == preclearanceRequestApprevedStatusStr
+                            && r.EQUITYHOLDERID == equityHolderId && r.LOTID != null).GroupBy(a => a.LOTID).Select(g => new
+                            {
+                                LotId = g.Key,
+                                preClearanceLotExist = g.Count() >= 1
+                            });
 
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
                 .Include(e => e.BS__EMS_OPTION_GRANT);
@@ -206,6 +210,18 @@ namespace EM.Entities.Repositories
                         exercise = exer,
                         grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
                     }
+                ).LeftJoin(preclearanceLotRequestQry,
+                x => x.lot.LOTID,
+                y => y.LotId,
+                (x, y) => new
+                {
+                    x.lot,
+                    x.EQUITYHOLDERCODE,
+                    x.SECURITYNAME,
+                    x.exercise,
+                    x.grant,
+                    preClearanceLotExist = y.preClearanceLotExist
+                }
                 )
                 .LeftJoin(
                     esppAndPeriods,
@@ -221,7 +237,8 @@ namespace EM.Entities.Repositories
                         op = espp == null ? null : espp.OFFERINGPERIODNUM,
                         pp = espp == null ? null : espp.PURCHASEPERIODNUM,
                         availableSaleDate = espp == null ? null : espp.AVAILABLESALEDATE,
-                        offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
+                        offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID,
+                        x.preClearanceLotExist
                     }
                 )
                 .LeftJoin(
@@ -231,7 +248,8 @@ namespace EM.Entities.Repositories
                     (x, r) => new LotWithMeta
                     {
                         Lot = x.lot,
-                        ShareElectionMethod = x.exercise.SHAREELECTION ?? null
+                        ShareElectionMethod = x.exercise.SHAREELECTION ?? null,
+                        preClearanceLotExist = x.preClearanceLotExist
                     }
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
@@ -467,6 +485,7 @@ namespace EM.Entities.Repositories
             public string ShareElectionMethod { get; set; }
             public DateTime? AvailableSaleDate { get; set; }
             public IEnumerable<LotTransaction> Transactions { get; set; }
+            public bool preClearanceLotExist { get; set; }
         }
     }
 }
