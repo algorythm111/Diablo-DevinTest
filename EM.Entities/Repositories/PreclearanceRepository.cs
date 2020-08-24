@@ -173,7 +173,9 @@ namespace EM.Entities.Repositories
             var preclearanceRequestApprevedStatusStr = "P";
             var preclearanceLotRequestQry = this.context.PRECLEARANCE_REQUESTS.AsNoTracking()
                 .Where(r => r.STATUS == preclearanceRequestApprevedStatusStr
-                            && r.EQUITYHOLDERID == equityHolderId && r.LOTID != null).GroupBy(a => a.LOTID).Select(g => new
+                            && r.EQUITYHOLDERID == equityHolderId && r.LOTID != null).
+                            GroupBy(a => a.LOTID).
+                            Select(g => new
                             {
                                 LotId = g.Key,
                                 preClearanceLotExist = g.Any()
