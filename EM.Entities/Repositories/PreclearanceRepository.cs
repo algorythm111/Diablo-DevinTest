@@ -371,19 +371,6 @@ namespace EM.Entities.Repositories
             return grantsToExercise;
         }
 
-        public bool GetPreClearanceGrantFlag(decimal grantId,int equityHolderId)
-        {
-            var preclearanceRequestApprevedStatusStr = "P";
-            var preclearanceGrantRequestQry = this.context.PRECLEARANCE_REQUESTS.AsNoTracking()
-                .Where(r => r.STATUS == preclearanceRequestApprevedStatusStr
-                            && r.EQUITYHOLDERID == equityHolderId
-                            && r.GRANTID == grantId)
-                .Select(r => new {
-                    r.GRANTID
-                }).ToList();
-            return preclearanceGrantRequestQry.Count() >= 1;
-        }
-
         public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
         {
             var result = new SaveResult();
