@@ -3294,7 +3294,7 @@ namespace EM.BusinessLogic.Services
                 _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: {nameof(_envelopeSerivce.ExtractEnvelopeInfo)} resulted in a null object.");
                 return;
             }
-            var (envelope, companyId) = _documentManagementRepository.GetEnvelope(envelopeInfo.ExternalId);
+            (Envelope envelope, decimal? companyId) = _documentManagementRepository.GetEnvelope(envelopeInfo.ExternalId);
             if (envelope == null)
             {
                 _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: Envelope not found (External ID: {envelopeInfo.ExternalId ?? "null"}).");
