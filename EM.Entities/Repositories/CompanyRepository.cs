@@ -1757,6 +1757,7 @@ namespace EM.Entities.Repositories
                 entity.MINPRICEINCREMENT = cb.MinPriceIncrement;
                 entity.MINPRICEINCREMENTERRORMSG = cb.MinPriceIncrementErrorMsg;
                 entity.STCBUFFERAMOUNT = cb.StcBufferAmount;
+                entity.REQUIRESAMEPAYMENTMETHOD = cb.RequireSamePaymentMethod ? "Y" : "N";
 
                 UpdateBrokerRelations(entity.COMPANYBROKERID, cb, userId);
                 //UpdateLimitOrder(entity.COMPANYBROKERID, cb);
