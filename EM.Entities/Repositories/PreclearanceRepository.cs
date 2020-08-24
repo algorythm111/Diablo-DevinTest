@@ -176,7 +176,7 @@ namespace EM.Entities.Repositories
                             && r.EQUITYHOLDERID == equityHolderId && r.LOTID != null).GroupBy(a => a.LOTID).Select(g => new
                             {
                                 LotId = g.Key,
-                                preClearanceLotExist = g.Count() >= 1
+                                preClearanceLotExist = g.Any()
                             });
 
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
