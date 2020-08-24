@@ -1068,6 +1068,7 @@ namespace EM.BusinessLogic.Services
                     Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
+                    EnvelopeRecipientId = ee.EnvelopeRecipientId
                 })
                 .ToList();
         }
@@ -3571,6 +3572,7 @@ namespace EM.BusinessLogic.Services
                 case DocLib.Enums.RecipientStatus.Declined: return EnvelopeEventType.RecipientDeclined;
                 case DocLib.Enums.RecipientStatus.Error: return EnvelopeEventType.RecipientError;
                 case DocLib.Enums.RecipientStatus.Viewed: return EnvelopeEventType.RecipientViewed;
+                case DocLib.Enums.RecipientStatus.Released: return EnvelopeEventType.Released;
                 default: return null;
             }
         }

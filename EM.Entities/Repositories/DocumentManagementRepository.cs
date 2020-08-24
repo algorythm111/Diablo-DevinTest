@@ -2622,7 +2622,8 @@ namespace EM.Entities.Repositories
                 TimeStamp = e.TIMESTAMP,
                 Message = m.MESSAGE,
                 PerformedBy = e.PERFORMEDBY,
-                UserMessage = e.USER_MESSAGE
+                UserMessage = e.USER_MESSAGE,
+                EnvelopeRecipientId = (int?)e.DOCUMENTENVELOPERECIPIENTID
             };
         }
 
