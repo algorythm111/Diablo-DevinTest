@@ -137,6 +137,11 @@ namespace EM.Entities.Repositories
                         awardNumber = x.AwardNumber,
                         transactions = x.Transactions,
                         availableSaleDate = x.AvailableSaleDate,
+                        PreClearanceLotExist = context.PRECLEARANCE_REQUESTS
+                        .Where(r => "P".Equals(r.STATUS) &&
+                                    r.EQUITYHOLDERID == equityHolderId &&
+                                    r.LOTID == x.Lot.LOTID)
+                        .Select(r => r.LOTID).Any()
                     };
                     var source = GetLotSourceId(
                     dto.sourceevent, dto.purchasePeriodNumber, dto.offeringPeriodNumber, dto.grantNumber, dto.awardNumber);
@@ -150,24 +155,11 @@ namespace EM.Entities.Repositories
                         LongShares = availableshares,
                         Source = dto.sourceevent,
                         Status = dto.status,
-                        PreClearanceLotExist = GetPreClearanceLotFlag(dto.lotid, equityHolderId)
+                        PreClearanceLotExist = dto.PreClearanceLotExist
                     };
                 })
                 .ToList();
             return result;
-        }
-
-        public bool GetPreClearanceLotFlag(int lotid,int? equityholder)
-        {
-            var preclearanceRequestApprevedStatusStr = "P";
-            var preclearanceLotRequestQry = this.context.PRECLEARANCE_REQUESTS.AsNoTracking()
-                .Where(r => r.STATUS == preclearanceRequestApprevedStatusStr
-                            && r.EQUITYHOLDERID == equityholder
-                            && r.LOTID == lotid)
-                .Select(r => new {
-                    r.LOTID
-                }).ToList();
-            return preclearanceLotRequestQry.Count() >= 1;
         }
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
@@ -350,7 +342,12 @@ namespace EM.Entities.Repositories
                     x.award.GRANTACCEPTED,
                     x.award.ACCEPTANCEREQUIRED,
                     x.award.UNVESTED,
-                    x.grant.LastKnownGoodPrice
+                    x.grant.LastKnownGoodPrice,
+                    PreClearanceGrantExists = context.PRECLEARANCE_REQUESTS
+                        .Where(r => "P".Equals(r.STATUS) &&
+                                    r.EQUITYHOLDERID == equityHolderId &&
+                                    r.GRANTID == x.grant.grant.GRANTID)
+                        .Select(r => r.GRANTID).Any()
                 })
                 .ToArray();
 
@@ -367,7 +364,7 @@ namespace EM.Entities.Repositories
                     GrantNumber = grant.GRANTNUMBER,
                     OptionCode = grant.OPTIONTYPECODE,
                     SharesGranted = grant.SHARESGRANTED,
-                    PreClearanceGrantExist = GetPreClearanceGrantFlag(grant.GRANTID,equityHolderId)
+                    PreClearanceGrantExist = grant.PreClearanceGrantExists
                 };
                 grantsToExercise.Add(grantToExercise);
             }
