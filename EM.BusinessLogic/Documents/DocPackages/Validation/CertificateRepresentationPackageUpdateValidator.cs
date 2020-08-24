@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
@@ -12,7 +13,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class CertificateRepresentationPackageUpdateValidator : PackageBaseValidator<CertificateRepresentationPackage>, ICertificateRepresentationPackageUpdateValidator
     {
-        public CertificateRepresentationPackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
+        public CertificateRepresentationPackageUpdateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
             RuleFor(x => x.Documents).NotEmpty();

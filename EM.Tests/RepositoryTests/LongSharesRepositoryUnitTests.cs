@@ -37,6 +37,7 @@ using LinqKit;
 using Xunit;
 
 using LotWithMeta = EM.Entities.Repositories.LongSharesRepository.LotWithMeta;
+using Microsoft.Extensions.Logging;
 
 #pragma warning disable CS0219  // Variable is assigned but its value is never used
 #pragma warning disable IDE0059 // Unnecessary assignment of a value
@@ -2813,6 +2814,166 @@ namespace EM.Tests.RepositoryTests
             uut.Received(0).CreateLongShareTransaction(Arg.Any<EMS_LONG_SHARES_TRANSACTION>(), Arg.Any<LSTransactionType>());
         }
 
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void RecalculateAvailableShares_LotStatus()
+        {
+            var activeLot = Substitute.For<ILongSharesLot>();
+            activeLot.numberofshares = 100;
+            activeLot.availableshares = 40;
+            activeLot.sharesPending = 30;
+            activeLot.sharessold = 30;
+            activeLot.sharesSoldOrTransfered = 30;
+            activeLot.status = "Active";
+            activeLot.transactions = new List<LotTransaction>();
+
+            var inActiveLot = Substitute.For<ILongSharesLot>();
+            inActiveLot.numberofshares = 100;
+            inActiveLot.availableshares = 40;
+            inActiveLot.sharesPending = 30;
+            inActiveLot.sharessold = 30;
+            inActiveLot.sharesSoldOrTransfered = 30;
+            inActiveLot.status = "Pending";
+            inActiveLot.transactions = new List<LotTransaction>();
+
+            var lots = new List<ILongSharesLot>(new[] { activeLot, inActiveLot });
+
+            var uut = this.CreateLongSharesRepoPartialMock();
+            uut.RecalculateAvailableShares(lots);
+
+            Assert.Equal(100, activeLot.numberofshares);
+            Assert.Equal(40, activeLot.availableshares);
+            Assert.Equal(30, activeLot.sharesPending);
+            Assert.Equal(30, activeLot.sharessold);
+            Assert.Equal(30, activeLot.sharesSoldOrTransfered);
+
+            Assert.Equal(100, inActiveLot.numberofshares);
+            Assert.Equal(0, inActiveLot.availableshares);
+            Assert.Equal(40, inActiveLot.sharesPending);
+            Assert.Equal(30, inActiveLot.sharessold);
+            Assert.Equal(30, inActiveLot.sharesSoldOrTransfered);
+        }
+
+        [Theory]
+        [InlineData("Sold")]
+        [InlineData("Completed")]
+        [Trait("TestCategory", "UnitTest")]
+        public void RecalculateAvailableShares_HandleSystemTransactionsActiveLots(string trxStatus)
+        {
+            var activeLot = Substitute.For<ILongSharesLot>();
+            activeLot.numberofshares = 100;
+            activeLot.availableshares = 40;
+            activeLot.sharesPending = 30;
+            activeLot.sharessold = 30;
+            activeLot.sharesSoldOrTransfered = 30;
+            activeLot.status = "Active";
+            activeLot.transactions = new List<LotTransaction>(new[] {
+                new LotTransaction
+                {
+                    status = trxStatus,
+                    type = "Sale",
+                    orderId = 123,
+                    orderType = "OptionExerciseSDS",
+                    sharesFilled = 30
+                }});
+            var lots = new List<ILongSharesLot>(new[] { activeLot });
+
+            var uut = this.CreateLongSharesRepoPartialMock();
+            uut.RecalculateAvailableShares(lots);
+
+            Assert.Equal(70, activeLot.numberofshares);
+            Assert.Equal(40, activeLot.availableshares);
+            Assert.Equal(30, activeLot.sharesPending);
+            Assert.Equal(0, activeLot.sharessold);
+            Assert.Equal(0, activeLot.sharesSoldOrTransfered);
+        }
+
+        [Theory]
+        [InlineData("Sold")]
+        [InlineData("Completed")]
+        [Trait("TestCategory", "UnitTest")]
+        public void RecalculateAvailableShares_HandleSystemTransactionsPendingLots(string trxStatus)
+        {
+            var pendingLot = Substitute.For<ILongSharesLot>();
+            pendingLot.numberofshares = 100;
+            pendingLot.availableshares = 40;
+            pendingLot.sharesPending = 30;
+            pendingLot.sharessold = 30;
+            pendingLot.sharesSoldOrTransfered = 30;
+            pendingLot.status = "Pending";
+            pendingLot.transactions = new List<LotTransaction>(new[] {
+                new LotTransaction
+                {
+                    status = trxStatus,
+                    type = "Sale",
+                    orderId = 123,
+                    orderType = "OptionExerciseSDS",
+                    sharesFilled = 30
+                }});
+            var lots = new List<ILongSharesLot>(new[] { pendingLot });
+
+            var uut = this.CreateLongSharesRepoPartialMock();
+            uut.RecalculateAvailableShares(lots);
+
+            Assert.Equal(70, pendingLot.numberofshares);
+            Assert.Equal(0, pendingLot.availableshares);
+            Assert.Equal(40, pendingLot.sharesPending);
+            Assert.Equal(0, pendingLot.sharessold);
+            Assert.Equal(0, pendingLot.sharesSoldOrTransfered);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void RecalculateAvailableShares_HandleNonSystemTransactions()
+        {
+            var activeLot = Substitute.For<ILongSharesLot>();
+            activeLot.numberofshares = 100;
+            activeLot.availableshares = 10;
+            activeLot.sharesPending = 0;
+            activeLot.sharessold = 60;
+            activeLot.sharesSoldOrTransfered = 90;
+            activeLot.status = "Active";
+            activeLot.transactions = new List<LotTransaction>(new[] {
+                // FIX order sale
+                new LotTransaction
+                {
+                    status = "Completed",
+                    type = "Sale",
+                    orderId = 123,
+                    orderType = "LongSharesSale",
+                    sharesFilled = 30
+                },
+                // non-FIX/historic sale
+                new LotTransaction
+                {
+                    status = "Completed",
+                    type = "Sale",
+                    orderId = null,
+                    orderType = null,
+                    sharesFilled = 30
+                },
+                // transfer
+                new LotTransaction
+                {
+                    status = "Completed",
+                    type = "TransferIntoPartnerAccount",
+                    orderId = null,
+                    orderType = null,
+                    sharesFilled = 30
+                }
+            });
+            var lots = new List<ILongSharesLot>(new[] { activeLot });
+
+            var uut = this.CreateLongSharesRepoPartialMock();
+            uut.RecalculateAvailableShares(lots);
+
+            Assert.Equal(100, activeLot.numberofshares);
+            Assert.Equal(10, activeLot.availableshares);
+            Assert.Equal(0, activeLot.sharesPending);
+            Assert.Equal(60, activeLot.sharessold);
+            Assert.Equal(90, activeLot.sharesSoldOrTransfered);
+        }
+
         private LongSharesRepository CreateLongSharesRepoMock(
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
@@ -2825,13 +2986,15 @@ namespace EM.Tests.RepositoryTests
             ILongSharesLotRepository longSharesLotRepository = null,
             ICompanyRepository companyRepository = null,
             ISecuritiesRepository securitiesRepository = null,
-            IPartnerIntegrationRepository partnerIntegrationRepository = null)
+            IPartnerIntegrationRepository partnerIntegrationRepository = null,
+            ILogger<LongSharesRepository> logger = null)
         {
+            var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(),  new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
-                longSharesLotRepository, companyRepository, securitiesRepository);
+                longSharesLotRepository, companyRepository, securitiesRepository, subLogger);
             return uut;
         }
 
@@ -2847,13 +3010,15 @@ namespace EM.Tests.RepositoryTests
             ILongSharesLotRepository longSharesLotRepository = null,
             ICompanyRepository companyRepository = null,
             ISecuritiesRepository securitiesRepository = null,
-            IPartnerIntegrationRepository partnerIntegrationRepository = null)
+            IPartnerIntegrationRepository partnerIntegrationRepository = null,
+            ILogger<LongSharesRepository> logger = null)
         {
+            var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(), new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
-                longSharesLotRepository, companyRepository, securitiesRepository);
+                longSharesLotRepository, companyRepository, securitiesRepository, subLogger);
             return uut;
         }
 

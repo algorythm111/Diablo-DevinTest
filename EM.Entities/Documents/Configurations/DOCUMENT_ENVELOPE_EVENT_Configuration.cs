@@ -34,6 +34,7 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.PERFORMEDBY).IsUnicode(false).HasMaxLength(101);
             Property(x => x.ROLEID).HasPrecision(38, 0);
             Property(x => x.USERID).HasPrecision(38, 0);
+            Property(x => x.USER_MESSAGE).IsUnicode(false).HasMaxLength(1000);
         }
     }
 }

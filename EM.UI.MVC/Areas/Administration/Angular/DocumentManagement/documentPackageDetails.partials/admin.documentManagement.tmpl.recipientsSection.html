@@ -51,6 +51,26 @@
                                     <span>{{signer.phone | telephone}}</span>
                                 </div>
 
+                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                    <label class="control-label">SIGNATURE:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+
+                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                    <label class="control-label">SIGNATURE DATE:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+
+                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                    <label class="control-label">SIGNER INITIALS:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_INITAL_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+
+                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                    <label class="control-label">SIGNER NAME:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+                                
                                 <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
                                 <br/><br/>
                                 </div>

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.LongShares
 {
-    public class LongSharesLotDetail
+    public class LongSharesLotDetail : ILongSharesLot
     {
         public int lotid { get; set; }
         public DateTime? lotdate { get; set; }
@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.LongShares
         public int? exerciseId { get; set; }
         public decimal? brokerId { get; set; }
         public decimal? equityHolderId { get; set; }
-        public IEnumerable<LotTransaction> transactions;
+        public IEnumerable<LotTransaction> transactions { get; set; }
         public DateTime? availableSaleDate { get; set; }
 
         #region Calculated Shares

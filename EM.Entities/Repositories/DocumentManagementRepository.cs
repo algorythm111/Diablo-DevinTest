@@ -426,6 +426,50 @@ namespace EM.Entities.Repositories
             return links != null;
         }
 
+        public bool EquityholderLinkExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool GrantLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkStockOption>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any()
+                || context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkRsAward>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool PlanLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool SeedCapitialLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSeedCapitalIssue>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool GrantPackageCodeLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool SecurityLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
+        public bool SecurityIssueLinksExists(int companyId, int packageId)
+        {
+            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
+                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+        }
+
         #endregion
 
         #region package
@@ -1054,7 +1098,8 @@ namespace EM.Entities.Repositories
                         PERFORMEDBY = envelopeEvent.PerformedBy,
                         TIMESTAMP = envelopeEvent.TimeStamp ?? DateTimeOffset.Now,
                         ROLEID = roleId,
-                        USERID = userId
+                        USERID = userId,
+                        USER_MESSAGE = envelopeEvent.UserMessage
                     });
                     context.SaveChanges();
                     result.CreatedIds.Add(id.ToInt());
@@ -1202,7 +1247,8 @@ namespace EM.Entities.Repositories
                     NotificationQueueId = x.NOTIFICATIONQUEUEID,
                     PerformedBy = x.PERFORMEDBY,
                     EnvelopeRecipientId = x.DOCUMENTENVELOPERECIPIENTID,
-                    TimeStamp = x.TIMESTAMP
+                    TimeStamp = x.TIMESTAMP,
+                    UserMessage = x.USER_MESSAGE
                 });
             query = sortAndFilter(query);
             return this.Materialize(query, page, pageSize);
@@ -1731,7 +1777,6 @@ namespace EM.Entities.Repositories
         }
 
         public List<T> GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
-            int packageId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter)
         {
@@ -1749,7 +1794,6 @@ namespace EM.Entities.Repositories
 
             // ENTITYLINKID == an exercise id
             var packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
                             .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
@@ -1758,7 +1802,6 @@ namespace EM.Entities.Repositories
                                 (erl, e) => new { erl, e });
 
             var packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
-                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
                 .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
@@ -2200,9 +2243,17 @@ namespace EM.Entities.Repositories
                 try
                 {
                     List<decimal> ids = work();
-                    result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
-                    result.CreatedIds.AddRange(ids.Select(id => (int)id));
+                    // This signals that the work function was not successful and to not save changes
+                    if (ids == null)
+                    {
+                        trans.Rollback();
+                    }
+                    else
+                    {
+                        result.RecordsChanged += context.SaveChanges();
+                        trans.Commit();
+                        result.CreatedIds.AddRange(ids.Select(id => (int)id));
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -2691,7 +2742,8 @@ namespace EM.Entities.Repositories
                 EnvelopeEventType = e.EnvelopeEventType,
                 TimeStamp = e.TIMESTAMP,
                 Message = m.MESSAGE,
-                PerformedBy = e.PERFORMEDBY
+                PerformedBy = e.PERFORMEDBY,
+                UserMessage = e.USER_MESSAGE
             };
         }
 
@@ -2720,7 +2772,11 @@ namespace EM.Entities.Repositories
                 EnvelopeStatus = e.EnvelopeStatus,
                 EnvelopeStatusLastModDateTime = e.DOCUMENT_ENVELOPE_EVENTS.Max(ee => ee.TIMESTAMP),
                 SequenceNumber = (int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER,
-                Id = (int)e.DOCUMENTENVELOPEID
+                Id = (int)e.DOCUMENTENVELOPEID,
+                ExternalId = e.EXTERNALID,
+                PackageId = (int)e.DOCUMENTPACKAGEID,
+                ReleaseId = (int)e.DOCUMENTPACKAGERELEASEID,
+                VendorUrl = e.VENDORURL,
             };
         }
 
