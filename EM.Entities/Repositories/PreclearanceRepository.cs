@@ -210,7 +210,8 @@ namespace EM.Entities.Repositories
                         exercise = exer,
                         grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
                     }
-                ).LeftJoin(preclearanceLotRequestQry,
+                ).
+                LeftJoin(preclearanceLotRequestQry,
                 x => x.lot.LOTID,
                 y => y.LotId,
                 (x, y) => new
