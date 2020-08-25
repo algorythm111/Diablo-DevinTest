@@ -455,6 +455,38 @@ namespace EM.BusinessLogic.Services
             });
         }
 
+        public PackageDetailDTO ClonePackage(PackageDetailDTO package, int companyId)
+        {
+            List<RecipientDTO> recipientUpdated = new List<RecipientDTO>();
+            ushort recipientIndex = 1;
+            package.Id = null;
+            package.Status = "PendingRelease";
+            package.Name = ConvertPackageNameToCopy(package.Name, companyId);
+            package.EffectiveDate = null;
+            foreach (var recipient in package.Recipients)
+            {
+                bool isExerciseOrGrantPkg = _packageTypeLookup.Value[package.PackageType.ToUpper()] == PackageType.ExerciseAgreement || _packageTypeLookup.Value[package.PackageType.ToUpper()] == PackageType.GrantAcceptance;
+                recipient.Id = null;
+                recipient.Links = null;
+                recipient.RecipientIndex = recipientIndex;
+                recipientIndex++;
+                if (!recipient.FirstName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg) 
+                {
+                    if (!isExerciseOrGrantPkg)
+                    {
+                        recipient.DynamicType = "";
+                    }
+                    recipientUpdated.Add(recipient);
+                }
+            }
+            package.Recipients = recipientUpdated;
+            foreach(var document in package.Documents)
+            {
+                document.Id = null;
+            }
+            return package;
+        }
+
         public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
             PackageDtoQuery query = _documentManagementRepository.GetPackage(companyId, id, _getPackageQueryContainer);
@@ -589,6 +621,7 @@ namespace EM.BusinessLogic.Services
                      RecipientIndex = dyn.RecipientIndex,
                      SignOrder = dyn.SignOrder,
                      LinkedType = dyn.LinkedType,
+                     EntityId = null,
                      Id = dyn.PackageRecipientId
                  },
                 eqh => new RecipientQuery()
@@ -603,6 +636,7 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = eqh.RecipientIndex,
                     SignOrder = eqh.SignOrder,
                     LinkedType = null,
+                    EntityId = eqh.EquityHolder.Id,
                     Id = eqh.PackageRecipientId
                 },
                 ccEqh => new RecipientQuery()
@@ -617,6 +651,7 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = ccEqh.RecipientIndex,
                     SignOrder = ccEqh.SignOrder,
                     LinkedType = null,
+                    EntityId = null,
                     Id = ccEqh.PackageRecipientId
                 },
                 ccCi => new RecipientQuery()
@@ -631,6 +666,7 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = ccCi.RecipientIndex,
                     SignOrder = ccCi.SignOrder,
                     LinkedType = null,
+                    EntityId = null,
                     Id = ccCi.PackageRecipientId
                 },
                 q => q.OrderBy(d => d.RecipientIndex));
@@ -2543,7 +2579,7 @@ namespace EM.BusinessLogic.Services
                 Authentication = r.AuthType.ToString(),
                 DynamicType = r.LinkedType.ToString(),
                 Email = r.Email,
-                EntityId = 0,
+                EntityId = r.EntityId == null ? 0 : r.EntityId,
                 FirstName = r.FistName,
                 Id = r.Id,
                 LastName = r.LastName,
@@ -3598,6 +3634,27 @@ namespace EM.BusinessLogic.Services
 
             return (aq, link) => subSelector.Invoke(aq.GrantStatus, balanceSelector.Invoke(aq, link));
         }
+
+        private string ConvertPackageNameToCopy(string name, int companyId)
+        {
+            const string copyString = " - Copy";
+            int count = 2;
+            var packageNames = _documentManagementRepository.GetPackageNames(companyId).Where(x => x.Contains(name));          
+            var nameCopy = name.Length + copyString.Length > 100
+                                ? name.Substring(0, name.Length - copyString.Length) + copyString
+                                : name + copyString;
+            
+            while(packageNames.Any(x => x.Equals(nameCopy)))
+            {
+                string tempCopyString = copyString + " " + count;
+                nameCopy = name.Length + tempCopyString.Length > 100
+                                ? name.Substring(0, name.Length - tempCopyString.Length) + tempCopyString
+                                : name + tempCopyString;
+                count++;
+            }
+
+            return nameCopy;
+        }
         #endregion
 
         private class DocumentManagementSaveResult : ISaveResult
@@ -3622,6 +3679,7 @@ namespace EM.BusinessLogic.Services
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
             public RecipientDynamicType? LinkedType { get; set; }
+            public decimal? EntityId { get; set; }
             public decimal Id { get; set; }
         }
 

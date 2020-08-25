@@ -56,7 +56,14 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(3);
-            results.Errors.Should().Contain("Package name must be unique.");
+            if (package.Description.Contains("description 1"))
+            {
+                results.Errors.Should().Contain("Package name must be unique.");
+            } 
+            else if (package.Description.Contains("description 2"))
+            {
+                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
+            }
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
         }
@@ -109,7 +116,14 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(5);
-            results.Errors.Should().Contain("Package name must be unique.");
+            if (package.Description.Contains("description 1"))
+            {
+                results.Errors.Should().Contain("Package name must be unique.");
+            } 
+            else if (package.Description.Contains("description 2"))
+            {
+                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
+            }
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
             results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
@@ -157,7 +171,14 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(4);
-            results.Errors.Should().Contain("Package name must be unique.");
+            if (package.Description.Contains("description 1"))
+            {
+                results.Errors.Should().Contain("Package name must be unique.");
+            } 
+            else if (package.Description.Contains("description 2"))
+            {
+                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
+            }
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
             results.Errors.Should().Contain("Security Link(s) are attached to another Certificate Representation Package");
@@ -202,7 +223,14 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(5);
-            results.Errors.Should().Contain("Package name must be unique.");
+            if (package.Description.Contains("description 1"))
+            {
+                results.Errors.Should().Contain("Package name must be unique.");
+            } 
+            else if (package.Description.Contains("description 2"))
+            {
+                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
+            }
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
             results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
@@ -241,7 +269,14 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(3);
-            results.Errors.Should().Contain("Package name must be unique.");
+            if (package.Description.Contains("description 1"))
+            {
+                results.Errors.Should().Contain("Package name must be unique.");
+            } 
+            else if (package.Description.Contains("description 2"))
+            {
+                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
+            }
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
         }

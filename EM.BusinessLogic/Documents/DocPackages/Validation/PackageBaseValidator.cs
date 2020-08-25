@@ -33,6 +33,9 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             };
 
             RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.Name)
+                .Must(x => x.Length <= 100)
+                .WithMessage("Package name can't be more than 100 characters.");
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetValidator(new PolymorphicValidator<IRecipient>()
                 .Add(new CompanyContactRecipientValidator())
