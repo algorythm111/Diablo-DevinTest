@@ -3230,12 +3230,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         VendorUrl = "dyn vendor"
                     },
                 };
+                User user = new User()
+                {
+                    Id = userId,
+                    FirstName = "user fname",
+                    LastName = "user lname"
+                };
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+                IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(package);
@@ -3280,7 +3287,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(userId).Returns(new User() { FirstName = "user fname", LastName = "user lname" });
+                userManagementRepository.GetUser(user.Id).Returns(user);
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -3328,11 +3335,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetEnvelopeRecipients(envelope.Id)
                     .Returns(envelopeRecipients);
 
+                envelopeEventValidator.Validate(Arg.Any<EnvelopeEvent>())
+                    .Returns(new FluentValidation.Results.ValidationResult());
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    environmentService: environmentService);
+                    environmentService: environmentService,
+                    envelopeEventValidator: envelopeEventValidator);
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId, new List<LinkedEquityHolderEnvelopeDTO>() { null });
 
                 // Assert
@@ -3340,12 +3351,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[1].Id, companyId, RecipientStatus.Released);
 
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[2].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[2].Id, companyId, RecipientStatus.Released);
 
                 });
@@ -4865,6 +4878,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         VendorUrl = "dyn vendor"
                     },
                 };
+                User user = new User()
+                {
+                    Id = userId,
+                    FirstName = "user fname",
+                    LastName = "user lname"
+                };
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
@@ -4872,6 +4891,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(package);
@@ -4916,7 +4936,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(userId).Returns(new User() { FirstName = "user fname", LastName = "user lname" });
+                userManagementRepository.GetUser(user.Id).Returns(user);
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -4964,12 +4984,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetEnvelopeRecipients(envelope.Id)
                     .Returns(envelopeRecipients);
 
+                envelopeEventValidator.Validate(Arg.Any<EnvelopeEvent>())
+                    .Returns(new FluentValidation.Results.ValidationResult());
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    envelopeEventValidator: envelopeEventValidator);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() {
                         new LinkedGrantEnvelopeDTO() { GrantType = releaseLinkedGrantRecipientQuery.AwardType } });
 
@@ -4978,12 +5002,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[1].Id, companyId, RecipientStatus.Released);
 
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[2].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[2].Id, companyId, RecipientStatus.Released);
 
                 });
@@ -7075,6 +7101,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         VendorUrl = "dyn vendor"
                     },
                 };
+                User user = new User()
+                {
+                    Id = userId,
+                    FirstName = "user fname",
+                    LastName = "user lname"
+                };
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
@@ -7082,6 +7114,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(package);
@@ -7126,7 +7159,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(userId).Returns(new User() { FirstName = "user fname", LastName = "user lname" });
+                userManagementRepository.GetUser(user.Id).Returns(user);
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -7174,12 +7207,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetEnvelopeRecipients(envelope.Id)
                     .Returns(envelopeRecipients);
 
+                envelopeEventValidator.Validate(Arg.Any<EnvelopeEvent>())
+                    .Returns(new FluentValidation.Results.ValidationResult());
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    envelopeEventValidator: envelopeEventValidator);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { new LinkedPlanEnvelopeDTO() { GrantType = releaseLinkedPlanRecipientQuery.AwardType } });
 
                 // Assert
@@ -7187,12 +7224,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[1].Id, companyId, RecipientStatus.Released);
 
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[2].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[2].Id, companyId, RecipientStatus.Released);
 
                 });
@@ -9266,6 +9305,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         VendorUrl = "dyn vendor"
                     },
                 };
+                User user = new User()
+                {
+                    Id = userId,
+                    FirstName = "user fname",
+                    LastName = "user lname"
+                };
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
@@ -9273,6 +9318,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
+                IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(package);
@@ -9317,7 +9363,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(userId).Returns(new User() { FirstName = "user fname", LastName = "user lname" });
+                userManagementRepository.GetUser(user.Id).Returns(user);
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -9365,12 +9411,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetEnvelopeRecipients(envelope.Id)
                     .Returns(envelopeRecipients);
 
+                envelopeEventValidator.Validate(Arg.Any<EnvelopeEvent>())
+                    .Returns(new FluentValidation.Results.ValidationResult());
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    envelopeEventValidator: envelopeEventValidator);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() {
                     new LinkedGrantPackageCodeEnvelopeDTO() { GrantType = releaseLinkedGrantPackageCodeRecipientQuery.AwardType }});
 
@@ -9379,12 +9429,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[1].Id, companyId, RecipientStatus.Released);
 
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[2].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[2].Id, companyId, RecipientStatus.Released);
 
                 });
@@ -11401,12 +11453,19 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         VendorUrl = "dyn vendor"
                     },
                 };
+                User user = new User()
+                {
+                    Id = userId,
+                    FirstName = "user fname",
+                    LastName = "user lname"
+                };
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
+                IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(package);
@@ -11451,7 +11510,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(userId).Returns(new User() { FirstName = "user fname", LastName = "user lname" });
+                userManagementRepository.GetUser(user.Id).Returns(user);
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -11499,11 +11558,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetEnvelopeRecipients(envelope.Id)
                     .Returns(envelopeRecipients);
 
+                envelopeEventValidator.Validate(Arg.Any<EnvelopeEvent>())
+                    .Returns(new FluentValidation.Results.ValidationResult());
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
                     userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    environmentService: environmentService);
+                    environmentService: environmentService,
+                    envelopeEventValidator: envelopeEventValidator);
                 ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, new List<LinkedDistributionGroupEnvelopeDTO>() { null });
 
                 // Assert
@@ -11511,12 +11574,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[1].Id, companyId, RecipientStatus.Released);
 
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[2].Id &&
-                            ee.EventType == EnvelopeEventType.Released), null, null);
+                            ee.EventType == EnvelopeEventType.Released &&
+                            ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                     documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(envelopeRecipients[2].Id, companyId, RecipientStatus.Released);
 
                 });

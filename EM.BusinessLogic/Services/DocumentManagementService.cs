@@ -1882,7 +1882,7 @@ namespace EM.BusinessLogic.Services
             }
             DocLib.IEnvelopeInfo envelopeInfo = _envelopeSerivce.ExtractEnvelopeInfo(requestBody);
 
-            return this.ProcessEnvelopeInfo(envelopeInfo);
+            return this.ProcessEnvelopeInfo(envelopeInfo, null, null);
         }
         private async Task<ISaveResult> ReleaseEnvelope<T1, T2>(int companyId, int userId, int roleId, int packageId,
             List<T1> selectedEnvelopes,
@@ -2074,7 +2074,7 @@ namespace EM.BusinessLogic.Services
                         .ToList(),
                         Status = null,
                         StatusDateTime = DateTimeOffset.Now
-                    });
+                    }, userId, roleId);
 
                     return new List<decimal>(envelope.Id);
                 });
@@ -3288,7 +3288,7 @@ namespace EM.BusinessLogic.Services
                         EnvelopeStatus.Invalid;
         }
 
-        private async Task ProcessEnvelopeInfo(DocLib.IEnvelopeInfo envelopeInfo)
+        private async Task ProcessEnvelopeInfo(DocLib.IEnvelopeInfo envelopeInfo, int? userId, int? roleId)
         {
             if (envelopeInfo == null)
             {
@@ -3311,7 +3311,7 @@ namespace EM.BusinessLogic.Services
             {
                 _log.Warn($"{nameof(ProcessEnvelopeWebhookAsync)}: {nameof(envelopeInfo.StatusDateTime)} ({envelopeInfo.StatusDateTime}) is older than {warnHours} hours (Envelope ID: {envelope.Id}).");
             }
-            var documentUpdateRequired = UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(envelopeInfo, envelope, companyId.Value);
+            var documentUpdateRequired = UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(envelopeInfo, envelope, companyId.Value, userId, roleId);
             if (documentUpdateRequired)
             {
                 string contentType;
@@ -3425,7 +3425,11 @@ namespace EM.BusinessLogic.Services
         }
 
 
-        private bool UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(DocLib.IEnvelopeInfo envelopeInfo, Envelope envelope, decimal companyId)
+        private bool UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(DocLib.IEnvelopeInfo envelopeInfo,
+            Envelope envelope,
+            decimal companyId,
+            int? userId,
+            int? roleId)
         {
             var documentUpdateRequired = false;
             EnvelopeEventType? eventType;
@@ -3476,7 +3480,19 @@ namespace EM.BusinessLogic.Services
                 {
                     recipientStatus = TranslateRecipientStatus(datum.Status);
                     eventType = EnvelopeEventTypeFromRecipientStatus(datum.Status);
-                    if (eventType.HasValue)
+                    if (eventType.HasValue && userId.HasValue)
+                    {
+                        this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
+                        {
+                            CompanyId = companyId,
+                            EnvelopeId = envelope.Id,
+                            EnvelopeRecipientId = datum.Recipient.Id,
+                            EventType = eventType.Value,
+                            PerformedBy = null,
+                            TimeStamp = datum.StatusDateTime
+                        }, companyId, userId, roleId);
+                    }
+                    else
                     {
                         _documentManagementRepository.AddNewEnvelopeEvent(
                             new EnvelopeEvent()
