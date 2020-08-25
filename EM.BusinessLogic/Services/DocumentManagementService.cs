@@ -2162,7 +2162,7 @@ namespace EM.BusinessLogic.Services
                         StatusDateTime = DateTimeOffset.Now
                     }, userId, roleId);
 
-                    return new List<decimal>(envelope.Id);
+                    return new List<decimal>() { envelope.Id };
                 });
 
                 if (envResult.Successful)

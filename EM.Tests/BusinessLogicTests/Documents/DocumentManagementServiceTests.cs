@@ -5022,6 +5022,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        [Trait("TestCategory", "UnitTest")]
         public class GetLinkedPlanEnvelopes
         {
             [Theory]
@@ -7245,6 +7246,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        [Trait("TestCategory", "UnitTest")]
         public class GetLinkedGrantPackageCodeEnvelopes
         {
             [Theory]
@@ -11596,6 +11598,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        public class ReleaseEnvelopeForExercise
+        {
             [Fact]
             public async Task Should_RequireAtMostOnePackage_Plan()
             {

@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -522,10 +523,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Fact]
         public async Task ExerciseReleaseEnvelope()
         {
-            int companyId = 152120;
-            int userId = 0;
-            int roleId = 0;
-            int exerciseId = 4089985;
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            int companyId = 153323;
+            int userId = 4240838;
+            int roleId = 2;
+            int exerciseId = 5642763;
 
             ISaveResult result = await this.DocumentManagementService.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
         }
