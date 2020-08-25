@@ -2,8 +2,8 @@
 
     angular.module("admin.status").controller("statusPreclearanceController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "statusGateway", "uiAlertsService", "$q", "$state", "$localStorage"];
-    function headerControlFunction($scope, statusGateway, uiAlertsService, $q, $state, $localStorage) {
+    headerControlFunction.$inject = ["$scope", "statusGateway", "uiAlertsService", "$q", "$state", "$uibModal", "$localStorage", "$location"];
+    function headerControlFunction($scope, statusGateway, uiAlertsService, $q,$state,  $uibModal, $localStorage, $location) {
         var me = this;
         me.gateway = statusGateway;
         me.spinner = {
@@ -60,13 +60,23 @@
 
 
             $q.all(promises)
-                .then(function () {
-                    alert.type = 'success';
-                    alert.message = 'Update Successful';
+                .then(function (res) {
+                    var resp = res[0];
+                    var successful = resp && resp.successful;
                     uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert(alert);
                     me.spinner.active = false;
-                    me.refreshAfterDelDirFn();
+                    if (successful) {
+                        alert.type = 'success';
+                        alert.message = 'Update Successful';
+                        uiAlertsService.addNewAlert(alert);
+                    } else if (resp && resp.errors) {
+                        resp.errors.forEach(function (error) {
+                            alert.type = 'danger';
+                            alert.message = error;
+                            uiAlertsService.addNewAlert(alert);
+                        });
+                    }
+                    $state.reload();
                 },
                     function (err) {
                         uiAlertsService.clearAlerts(alert);
@@ -87,10 +97,10 @@
 
         me.columnDefs = [
             { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
-            { field: 'title', displayName: 'TITLE', visible: false },
+            { field: 'title', displayName: 'TITLE', visible: true, filter: { type: 'select' } },
             { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true },
-            { field: 'securityType', displayName: 'SECURITY TYPE', visible: true },
-            { field: 'status', displayName: 'REQUEST STATUS', visible: true },
+            { field: 'securityType', displayName: 'SECURITY TYPE', visible: true, filter: { type: 'select' } },
+            { field: 'status', displayName: 'REQUEST STATUS', visible: true, filter: { type: 'select' } },
             {
                 field: 'preclearancEndDate',
                 displayName: 'REQUEST DATE',
@@ -159,7 +169,7 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate: `
-                    <div class="form form-group" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'">
+                    <div class="form form-group" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px">
                         <date-picker-input input-id="{{row.uid}}-deny" input-name="{{row.uid}}-deny"
                             date-model="row.entity.approvedEndDate"
                             is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
@@ -178,7 +188,7 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate: `
-                    <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" >
+                    <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
                         <input id="{{row.uid}}-deny" type="number"
                             ng-model="row.entity.sharesApproved"
                             ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
@@ -195,7 +205,7 @@
                 enableCellEdit: true,
                 cellTemplate: `
                     <div class="text-center" ng-if="row.entity.status === 'Pending'" >
-                        <a class="btn btn-small">
+                        <a class="btn btn-small" ng-click="grid.appScope.onApproverCommentClick(row.entity)">
                             {{ row.entity.approverComments ? 'Edit' : 'Add' }}
                         </a>
                     </div>`,
@@ -203,10 +213,6 @@
                 headerCellClass: 'grid-align-center'
             },
         ];
-
-        me.setRefreshAfterDelFn = function (directiveFn) {
-            me.refreshAfterDelDirFn = directiveFn;
-        };
 
         me.dataTransformer = function (origData) {
             var newData = [];
@@ -222,5 +228,42 @@
         // Data load        
         var dataPromise = me.gateway.getPreclearanceRequests();
         me.datasourcePromise = dataPromise;
+
+        var protocol = $location.protocol();
+        var host = $location.host();
+        var editCommentTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/Preclearance/admin.status.modal.editComment.html";
+
+
+        me.appScopeProvider = {
+            onApproverCommentClick: function (entity) {
+                uiAlertsService.clearAlerts();
+                var editModal = $uibModal.open({
+                    templateUrl: editCommentTemplate,
+                    controller: 'editCommentController',
+                    controllerAs: 'ctrl',
+                    size: 'sm',
+                    resolve: {
+                        action: function () {
+                            return entity.approverComments ? 'EDIT' : 'ADD';
+                        },
+                        selectedData: function () {
+                            return angular.copy(entity);
+                        }
+                    }
+                });
+
+                editModal.result.then(function (result) {
+                    entity.approverComment = result.approverComment;
+                    entity.approverComments = result.approverComment;
+                });
+            },
+            toggleRowSelection: function (row, $event) {
+                var shouldBeSelected = row.entity.shouldApprove || row.entity.shouldDeny;
+                var shouldBeUnSelected = !row.entity.shouldApprove && !row.entity.shouldDeny;
+                if ((shouldBeSelected && $scope.selectedEvents.indexOf(row.entity) === -1) || shouldBeUnSelected) {
+                    row.grid.api.selection.toggleRowSelection(row.entity, $event);
+                }
+            }
+        }
     }
 })();

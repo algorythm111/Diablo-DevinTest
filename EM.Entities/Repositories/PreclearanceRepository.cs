@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Preclearance.Enums;
 using EM.Entities.Preclearance;
+using EM.Entities.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -221,12 +222,20 @@ namespace EM.Entities.Repositories
                 throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
             }
 
+            var comparisonDate = DateTime.Now.Date;
             var equityHoldersQry = context.EMS_EQUITYHOLDERS
-                    .Where(x => x.COMPANYID == companyId)
-                    .Select(x => new {
-                        x.EQUITYHOLDERID,
-                        x.EQUITYHOLDERCODE,
-                        EQUITYHOLDERNAME = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.EQUITYHOLDERID, "H", null, null)
+                    .Where(e => e.COMPANYID == companyId)
+                    .Select(e => new {
+                        e.EQUITYHOLDERID,
+                        e.EQUITYHOLDERCODE,
+                        EQUITYHOLDERNAME = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(e.EQUITYHOLDERID, "H", null, null),
+                        // 7 is a magic number for Job Title
+                        TITLE = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
+                                x.ASOFDATE ==
+                                context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(
+                                    y => y.EQUITYHOLDERID == x.EQUITYHOLDERID && y.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle && y.ASOFDATE <= comparisonDate).Max(y => y.ASOFDATE) &&
+                                x.EQUITYHOLDERID == e.EQUITYHOLDERID &&
+                                x.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle).Max(x => x.BS__LOOKUP_VALUE.VALUE)
                     });
 
             var securitiesQry = context.BS__EMS_SECURITIES
@@ -294,7 +303,7 @@ namespace EM.Entities.Repositories
                     EquityHolderId = (int?)x.preclearanceRequest.EQUITYHOLDERID,
                     EquityHolderCode = x.participant.EQUITYHOLDERCODE,
                     ParticipantName = x.participant.EQUITYHOLDERNAME,
-                    Title = null,
+                    Title = x.participant.TITLE,
                     GrantId = (int?)x.preclearanceRequest.GRANTID,
                     LotId = (int?)x.preclearanceRequest.LOTID,
                     SecurityType = x.grantSecurity.SecurityType ?? x.lotSecurity.SecurityType,

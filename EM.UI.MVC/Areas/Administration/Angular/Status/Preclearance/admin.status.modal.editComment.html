@@ -1,0 +1,42 @@
+<div class="modal-header">
+  <h3 class="modal-title">{{ctrl.modalPageName}}</h3>
+</div>
+<div class="row">
+  <!-- alerts -->
+  <div class="col-sm-10 col-sm-offset-1 top-buffer">
+    <modal-alert class="borderless"></modal-alert>
+  </div>
+</div>
+<div class="modal-body" ng-form="notificationEditForm">
+  <treasure-overlay-spinner active="!ctrl.initialized">
+    <div class="row">
+      <div class="col-sm-12">
+        <p>This is where SOA will add text.</p>
+        <p>Max {{ ctrl.maxCommentLength }} characters.</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-12">
+        <div class="form form-group">
+          <label class="control-label" for="comment">Approver Comment</label>
+          <textarea class="form-control input-sm" style="resize: none;"
+            id="modalApproverComment"
+            name="modalApproverComment"
+            rows="8"
+            required
+            ng-model="ctrl.preclearance.approverComment">
+          </textarea>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-12">
+        <p>{{ ctrl.maxCommentLength - ctrl.preclearance.modalApproverComment.length }} characters remaining </p>
+      </div>
+    </div>
+  </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-primary" type="button" ng-click="ctrl.save()">Save</button>
+  <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>
