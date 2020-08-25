@@ -380,6 +380,7 @@
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
     <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
@@ -1632,6 +1633,11 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.usergroups.ctrl.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
@@ -1874,7 +1880,7 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.brokerlist.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.general.html" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.header.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilMainService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilMainService.ts" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilGateway.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.route.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.module.js" />

@@ -119,6 +119,10 @@ namespace EM.Entities.Brokers.Configurations
 
             Property(e => e.STCBUFFERAMOUNT).IsOptional();
 
+            Property(e => e.REQUIRESAMEPAYMENTMETHOD)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             HasMany(e => e.EMS_COMP_BROKER_REL_SETTING)
                 .WithOptional(e => e.EMS_COMPANY_BROKER)
                 .WillCascadeOnDelete();
