@@ -948,6 +948,7 @@ namespace EM.Services.Controllers
             dto.EsppTradeRestrictionsEnabled = _companyRepo.IsEsppTradeRestrictionsEnabled(companyId);
             dto.EnableStatisticalVolatality = _companyRepo.EnabledStatisticalVolatality(companyId);
             dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
+            dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
 

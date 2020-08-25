@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Preclearance;
 using EM.DTO.LongShares;
@@ -28,6 +29,7 @@ namespace EM.Services.Controllers
         private readonly ILongSharesRepository _longSharesRepository;
         private readonly IPreclearanceRepository _preclearanceRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IDocumentManagementService _documentManagementService;
 
         /// <summary>
         /// Default ctor with DI
@@ -36,12 +38,14 @@ namespace EM.Services.Controllers
         public ParticipantPortalController(
             ILongSharesRepository longSharesRepository,
             IPreclearanceRepository preclearanceRepository,
-            IFeatureRepository featureRepository
+            IFeatureRepository featureRepository,
+            IDocumentManagementService documentManagementService
         )
         {
             _longSharesRepository = longSharesRepository;
             _preclearanceRepository = preclearanceRepository;
             _featureRepository = featureRepository;
+            _documentManagementService = documentManagementService;
         }
 
         #region Long Shares
@@ -433,6 +437,20 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+        #endregion
+        #region Document Management
+        /// <summary>
+        /// Release envelope from excercise agreement package for the provided exercise id
+        /// </summary>
+        /// <param name="exerciseId"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("releaseEnvelopeForExercise/{exerciseId}")]
+        public async Task<HttpResponseMessage> ReleaseEnvelopeForExercise(int exerciseId)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseEnvelopeForExercise(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, exerciseId);
+            return Request.CreateResponse(saveResult);
+        }
         #endregion
     }
 }

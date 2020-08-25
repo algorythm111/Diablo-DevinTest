@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
@@ -14,10 +13,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
+    [Trait("TestCategory", "IntegrationTest")]
     public class DocumentManagementServiceIntegrationTests : BaseTest
     {
         const int companyId = 153323;
@@ -516,6 +517,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
             vendorTags.Should().HaveCount(14);
             vendorTags.Should().ContainKey("SIGNATURE_1");
             vendorTags.Should().ContainKey("SIGNATURE");
+        }
+
+        [Fact]
+        public async Task ExerciseReleaseEnvelope()
+        {
+            int companyId = 152120;
+            int userId = 0;
+            int roleId = 0;
+            int exerciseId = 4089985;
+
+            ISaveResult result = await this.DocumentManagementService.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
         }
 
         private List<PackageDTO> GetPackageDTOs()

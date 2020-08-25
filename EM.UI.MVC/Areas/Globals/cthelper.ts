@@ -31,5 +31,5 @@ namespace cthelper {
 function nameof<T>(name: string & keyof T, instance?: T) { return name; }
 
 function nameOfChain<T>(instance?: T) {
-    return new cthelper.nameHelper<T>()
+    return new cthelper.nameHelper<T>();
 }

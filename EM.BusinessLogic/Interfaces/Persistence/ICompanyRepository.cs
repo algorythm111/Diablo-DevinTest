@@ -43,5 +43,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IDictionary<decimal, string> GetTickerSymbols(params decimal[] companyId);
         int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity);
         string GetExerciseAgreementType(int companyId);
+        bool IsUtxEnabled(int companyId);
     }
 }

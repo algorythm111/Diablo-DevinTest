@@ -59,6 +59,7 @@
         me.esppTradeRestrictionsEnabled = false;
         me.preClearanceEnabled = false;
         me.exerciseAgreementType = "";
+        me.utxEnabled = false;
 
         me.clear = function() {
             me.userName = "";
@@ -114,6 +115,7 @@
             me.foreignExchangeRateEnabled = false;
             me.esppTradeRestrictionsEnabled = false;
             me.exerciseAgreementType = "";
+            me.utxEnabled = false;
         }
 
         me.reload = function (forceReload) {
@@ -202,6 +204,7 @@
                     me.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
                     me.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                     me.exerciseAgreementType = result.exerciseAgreementType;
+                    me.utxEnabled = result.utxEnabled;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -271,6 +274,7 @@
             me.foreignExchangeRateEnabled = me.storage["foreignExchangeRateEnabled"];
             me.esppTradeRestrictionsEnabled = me.storage["esppTradeRestrictionsEnabled"];
             me.exerciseAgreementType = me.storage["exerciseAgreementType"];
+            me.utxEnabled = me.storage["utxEnabled"];
         }
 
         function saveToCache() {
@@ -332,6 +336,7 @@
             me.storage["foreignExchangeRateEnabled"] = me.foreignExchangeRateEnabled;
             me.storage["esppTradeRestrictionsEnabled"] = me.esppTradeRestrictionsEnabled;
             me.storage["exerciseAgreementType"] = me.exerciseAgreementType;
+            me.storage["utxEnabled"] = me.utxEnabled;
         }
 
     }

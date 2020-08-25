@@ -8,6 +8,7 @@
         displayName: string;
         action: () => void;
         disabled: boolean;
+        safeForReadOnly?: boolean;
     }
 
     export interface ISort {
