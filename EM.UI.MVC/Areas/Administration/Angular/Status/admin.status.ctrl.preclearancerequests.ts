@@ -204,9 +204,16 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate: `
-                    <div class="text-center" ng-if="row.entity.status === 'Pending'" >
-                        <a class="btn btn-small" ng-click="grid.appScope.onApproverCommentClick(row.entity)">
+                    <div class="text-center" >
+                        <a class="btn btn-small"
+                            ng-click="grid.appScope.onApproverCommentsClick(row.entity)"
+                            ng-if="row.entity.status === 'Pending'">
                             {{ row.entity.approverComments ? 'Edit' : 'Add' }}
+                        </a>
+                        <a class="btn btn-small"
+                            ng-click="grid.appScope.onApproverCommentsClick(row.entity)"
+                            ng-if="(row.entity.status === 'Approved' || row.entity.status === 'Denied') && row.entity.approverComments.length">
+                            {{ 'Details' }}
                         </a>
                     </div>`,
                 cellClass: 'grid-align-center',
@@ -235,7 +242,7 @@
 
 
         me.appScopeProvider = {
-            onApproverCommentClick: function (entity) {
+            onApproverCommentsClick: function (entity) {
                 uiAlertsService.clearAlerts();
                 var editModal = $uibModal.open({
                     templateUrl: editCommentTemplate,
@@ -244,7 +251,9 @@
                     size: 'sm',
                     resolve: {
                         action: function () {
-                            return entity.approverComments ? 'EDIT' : 'ADD';
+                            return entity.status === 'Pending'
+                                ? entity.approverComments ? 'EDIT' : 'ADD'
+                                : 'VIEW';
                         },
                         selectedData: function () {
                             return angular.copy(entity);
@@ -253,8 +262,7 @@
                 });
 
                 editModal.result.then(function (result) {
-                    entity.approverComment = result.approverComment;
-                    entity.approverComments = result.approverComment;
+                    entity.approverComments = result.approverComments;
                 });
             },
             toggleRowSelection: function (row, $event) {

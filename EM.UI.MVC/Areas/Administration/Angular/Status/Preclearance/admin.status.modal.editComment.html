@@ -9,7 +9,7 @@
 </div>
 <div class="modal-body" ng-form="notificationEditForm">
   <treasure-overlay-spinner active="!ctrl.initialized">
-    <div class="row">
+    <div class="row" ng-if="!ctrl.readonly">
       <div class="col-sm-12">
         <p>This is where SOA will add text.</p>
         <p>Max {{ ctrl.maxCommentLength }} characters.</p>
@@ -18,25 +18,27 @@
     <div class="row">
       <div class="col-sm-12">
         <div class="form form-group">
-          <label class="control-label" for="comment">Approver Comment</label>
+          <label class="control-label" for="comment">Approver Comments</label>
           <textarea class="form-control input-sm" style="resize: none;"
-            id="modalApproverComment"
-            name="modalApproverComment"
+            id="modalApproverComments"
+            name="modalApproverComments"
             rows="8"
             required
-            ng-model="ctrl.preclearance.approverComment">
+            ng-disabled="ctrl.readonly"
+            ng-model="ctrl.preclearance.approverComments">
           </textarea>
         </div>
       </div>
     </div>
-    <div class="row">
+    <div class="row" ng-if="!ctrl.readonly">
       <div class="col-sm-12">
-        <p>{{ ctrl.maxCommentLength - ctrl.preclearance.modalApproverComment.length }} characters remaining </p>
+        <p>{{ ctrl.maxCommentLength - ctrl.preclearance.approverComments.length }} characters remaining </p>
       </div>
     </div>
   </treasure-overlay-spinner>
 </div>
 <div class="modal-footer">
-  <button class="btn btn-primary" type="button" ng-click="ctrl.save()">Save</button>
-  <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+  <button class="btn btn-primary" type="button" ng-click="ctrl.save()" ng-if="!ctrl.readonly">Save</button>
+  <button class="btn btn-default" type="button" ng-click="ctrl.cancel()" ng-if="!ctrl.readonly">Cancel</button>
+  <button class="btn btn-default" type="button" ng-click="ctrl.cancel()" ng-if="ctrl.readonly">Close</button>
 </div>
