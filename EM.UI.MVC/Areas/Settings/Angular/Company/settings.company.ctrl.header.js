@@ -27,6 +27,7 @@
         me.accessibleMenus = me.localStorage["accessibleMenus"];
 
         me.EnableLongShares = me.localStorage.enableLongShares === true;
+        me.utxEnabled = me.localStorage.utxEnabled === true;
 
         me.closeAlert = function (index) {
             uiAlertsService.closeAlert(index);

@@ -120,6 +120,8 @@ namespace EM.Entities.Brokers
         public string MINPRICEINCREMENTERRORMSG { get; set; }
 
         public decimal? STCBUFFERAMOUNT { get; set; }
+        [StringLength(1)]
+        public string REQUIRESAMEPAYMENTMETHOD { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

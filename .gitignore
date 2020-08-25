@@ -166,7 +166,7 @@ EM.Services/EM.Services.XML
 
 /EM.UI.MVC/Scripts/currentContext.js
 
-# Plan stuff that's in TypeScript
+# PIU stuff that's in TypeScript
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/*profitinterest*.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
@@ -187,6 +187,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.taxableEvents.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.transactions.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.performance.cashAccrued.js
 
 # Transactions area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.piuRepurchaseEventDetails.js
@@ -194,7 +195,6 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsService.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.equitytransactions.header.js
-/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
 
 # Participant files converted to TypeScript
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
@@ -228,17 +228,18 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js
+/EM.UI.MVC/Scripts/Angular/modules/util/utils.interfaces.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/interfaces.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/Recipients/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentPackages/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentLinks/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/*.js
+
+
+# Grant stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentEnvelopes/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/*.js
-
-# Common angular modules converted to TypeScript
-/EM.UI.MVC/Scripts/Angular/modules/util/utils.interfaces.js
-/EM.UI.MVC/Scripts/Angular/modules/uicomponents/interfaces.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
@@ -246,9 +247,22 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 # Status page TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
 
+# Long Share stuff that's in Typescript
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
+
+
+#Settings - Utilities
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
+
+# Settings - Utilities - User Groups
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
+
+# Settings - Utilities - Foreign Exchange Rates
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
+
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
 
 # Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
 serilog.local.json

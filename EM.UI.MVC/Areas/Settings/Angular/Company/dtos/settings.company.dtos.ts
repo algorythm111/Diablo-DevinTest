@@ -45,7 +45,7 @@
         lastName: string;
         emailAddress: string;
         residentialAddress: IAddress;
-        equityHolderCompanyInfo: IEquityHolderCompanyInfo
+        equityHolderCompanyInfo: IEquityHolderCompanyInfo;
     }
 
     export interface IAddress {
@@ -58,5 +58,6 @@
 
     export interface IEquityHolderCompanyInfo {
         title: string;
+        relationShip: string;
     }
 }
