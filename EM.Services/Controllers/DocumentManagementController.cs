@@ -372,19 +372,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
-        /// <summary>
-        /// Release envelope from excercise agreement package for the provided exercise id
-        /// </summary>
-        /// <param name="exerciseId"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("packages/releaseEnvelopeForExercise/{exerciseId:int}")]
-        public async Task<HttpResponseMessage> ReleaseEnvelopeForExercise(int exerciseId)
-        {
-            ISaveResult saveResult = await _documentManagementService.ReleaseEnvelopeForExercise(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, exerciseId);
-            return Request.CreateResponse(saveResult);
-        }
-
         // Package Links
         /// <summary>
         /// Get list of equityholders linked to package
