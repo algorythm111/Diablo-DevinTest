@@ -7920,7 +7920,8 @@ namespace EM.Entities.Repositories
                 "Purchase Price",
                 "Shares Vested",
                 "Shares Forfeited",
-                "Unvested",
+                "Unvested",                
+                "PIU Shares Repurchased",
                 "Shares Exercised",
                 "Exercise Cost",
                 "Market Price @ Exercise",
@@ -7934,7 +7935,6 @@ namespace EM.Entities.Repositories
                 "Estimated Conversion Shares",
                 "Discount Percentage",
                 "Converted"
-                ,"PIU Shares Repurchased"
             };
 
 

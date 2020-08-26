@@ -266,7 +266,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                IUserManagementRepository userManagementRepository = null,
                IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
                IPersistenceHelper persistenceHelper = null,
-               IEnvironmentService environmentService = null)
+               IEnvironmentService environmentService = null,
+               ICompanyRepository companyRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -288,7 +289,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 userManagementRepository,
                 docMgmtEnvelopeService,
                 persistenceHelper,
-                environmentService);
+                environmentService,
+                companyRepository);
         }
     }
 }
