@@ -1375,6 +1375,7 @@
                 switch (grantType) {
                     case admin.grants.AwardType.CSAR:
                     case admin.grants.AwardType.ISO:
+                    case admin.grants.AwardType.ISONQSO:
                     case admin.grants.AwardType.NQSO:
                     case admin.grants.AwardType.PNQ:
                     case admin.grants.AwardType.SSAR:
@@ -1392,10 +1393,20 @@
                     case admin.grants.AwardType.PSU:
                     case admin.grants.AwardType.PSUB:
                     case admin.grants.AwardType.PSUM:
+                    case admin.grants.AwardType.RS:
                     case admin.grants.AwardType.RSA:
                     case admin.grants.AwardType.RSU:
                     case admin.grants.AwardType.RSP:
+                    case admin.grants.AwardType.UKA:
+                    case admin.grants.AwardType.UKU:
+                    case admin.grants.AwardType.PSA:
                         return recipients.RecipientLinkType.RsAward;
+
+                    // Not sure what the se are, and source AwardType.cs
+                    // indicates they might be dead.
+                    case admin.grants.AwardType.SEC:
+                    case admin.grants.AwardType.SAR:
+                    case admin.grants.AwardType.OPTIONSARONLY:
                     default:
                         return null;
                 }
