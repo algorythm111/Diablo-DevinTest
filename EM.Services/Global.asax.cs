@@ -56,7 +56,7 @@ namespace EM.Services
         /// <param name="e"></param>
         protected void Application_BeginRequest(object sender, EventArgs e)
         {
-            _oldLogger.Info("Begin request");
+
         }
 
         /// <summary>
