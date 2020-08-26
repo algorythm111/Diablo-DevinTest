@@ -71,6 +71,9 @@ namespace EM.Entities.Equityholders
         [StringLength(1)]
         public string FLAG_PARTSRECORD { get; set; }
 
+        [StringLength(1)]
+        public string FLAG10B51 { get; set; }
+
         /// <summary>
         /// EXERCISETAXTREATMENTLOOKUPID
         /// </summary>
