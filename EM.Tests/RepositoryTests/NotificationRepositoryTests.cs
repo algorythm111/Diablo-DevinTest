@@ -7,6 +7,7 @@ using EM.BusinessLogic.Notifications;
 using Xunit;
 using System.Collections.Generic;
 using EM.Entities.Notifications;
+using EM.BusinessLogic.PartnerIntegration;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -125,6 +126,40 @@ namespace EM.Tests.RepositoryTests
         public void QueueItemsForProcessingTest()
         {
             NotificationRepository.QueueItemsForProcessing();
+        }
+
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ChangeQueueStatusOfItemsReadyToBeProcessedTest()
+        {
+            NotificationRepository.ChangeQueueStatusOfItemsReadyToBeProcessed();
+        }
+
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ProcessNotificationQueueItemsTest()
+        {
+            NotificationRepository.ProcessNotificationQueueItems();
+        }
+
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void QueueNotificationsTest()
+        {
+            var result = NotificationRepository.QueueNotifications(
+                new List<(decimal, decimal)>() { (155330, 4081281) },
+                new Partner()
+                {
+                    ApiClientId = "partnerApiTda",
+                    DefaultAdvisorId = 3259608,
+                    CompanyId = 101845,
+                    CompanyType = BusinessLogic.Companies.Enums.CompanyType.Broker,
+                    Id = 10,
+                    SsoProviderId = 101845,
+                    UserId = 4123672
+                },
+                NotificationTypeCode.SharesDeposited,
+                false);
         }
     }
 }

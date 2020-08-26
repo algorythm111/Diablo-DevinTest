@@ -21,7 +21,7 @@ namespace EM.Entities.DataAccess
             _context = context;
         }
 
-        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetEquityHolderIdsFromWorkFlowContainingOptionGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
+        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetGrantIdsFromWorkFlowContainingOptionGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
         {
             if (string.IsNullOrWhiteSpace(queueStateCode) || string.IsNullOrWhiteSpace(grantStatus) || string.IsNullOrWhiteSpace(workflowItemCode))
             {
@@ -55,7 +55,7 @@ namespace EM.Entities.DataAccess
                 .Select(x=> (NotificationQueueType.GrantId, x.GRANTID));
         }
 
-        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetEquityHolderIdsFromWorkFlowContainingRsAwardGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
+        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetRsAwardIdsFromWorkFlowContainingRsAwardGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
         {
             if (string.IsNullOrWhiteSpace(queueStateCode) || string.IsNullOrWhiteSpace(grantStatus) || string.IsNullOrWhiteSpace(workflowItemCode))
             {
@@ -155,7 +155,7 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId, string grantStatus)
+        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetGrantIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId, string grantStatus)
         {
             if (string.IsNullOrWhiteSpace(grantStatus))
             {

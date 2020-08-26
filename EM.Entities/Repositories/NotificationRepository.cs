@@ -145,15 +145,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        //private EmailTemplate MapEmailTemplate(string body, string subject)
-        //{
-        //    return new EmailTemplate()
-        //    {
-        //        BodyTemplate = body,
-        //        SubjectTemplate = subject
-        //    };
-        //}
-
         #region Render Email Templates
         private RenderedEmail RenderEmailTemplate(EmailTemplate emailTemplate, Dictionary<string, string> replacementDictionary)
         {
@@ -229,7 +220,7 @@ namespace EM.Entities.Repositories
             var queuestatus = context.NOTIFICATION_QUEUE_STATES.FirstOrDefault(x => x.QUEUESTATECODE == queueState.ToString());
 
             var entity = new NOTIFICATION_QUEUE();
-            entity.QUEUEID = context.Database.SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_QUEUEID.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
+            entity.QUEUEID = context.GetSequence("seq_notification_queueid").GetNextVal();
             entity.TYPETEMPLATEID = typeTemplateId;
             entity.QUEUESTATEID = queuestatus.QUEUESTATEID;
             entity.QUEUETIMESTAMP = DateTime.Now;
@@ -468,10 +459,8 @@ namespace EM.Entities.Repositories
                 log.Error("Schema properties not configured correctly for processing notification queue record");
             }
 
-            //setup translator
-            var translator = new NotificationEnumTranslator();
-            string notificationQueueStateReadyString = translator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
-            string notificationQueueStateImmediateString = translator.TranslateNotificationQueueState(NotificationQueueState.Immediate).ToUpper();
+            string notificationQueueStateReadyString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
+            string notificationQueueStateImmediateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Immediate).ToUpper();
 
             //Need this for double checking re-entrance before processing the item
             decimal notificationQueueStateIdReady = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateReadyString).FirstOrDefault().QUEUESTATEID;
@@ -485,7 +474,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var entity = _notificationDal.GetQueueEntityData(
+                var entity = _notificationDal.GetQueueData(
                         queueId,
                         EnvelopeRecipientCompanyContactToEntityData(),
                         EnvelopeRecipientEquityHolderToEntityData(),
@@ -497,9 +486,15 @@ namespace EM.Entities.Repositories
                         EnvelopeRecipientDefaultToEntityData(),
                         EquityHolderToEntityData(),
                         GrantToEntityData(),
-                        RsAwardToEntityData(),
-                        DefaultToEntityData()
-                    ).Single();
+                        RsAwardToEntityData()
+                    );
+
+                if (entity == null)
+                {
+                    log.Warn($"Queue entity data not found (Queue ID: {queueId}).");
+                    LogQueueItemProcessingFailure(queueId);
+                    return;
+                }
 
                 if (entity.QueueStateId != notificationQueueStateIdReady && entity.QueueStateId != notificationQueueStateIdImmediate)
                 {
@@ -515,24 +510,37 @@ namespace EM.Entities.Repositories
                     return;
                 }
 
+                var featureIds = _notificationDal.GetQueueRecordFeatureIds(queueId);
+
                 Partner partner = null;
-                foreach (var featureId in entity.FeatureIds)
+                Partner typeTemplatePartner;
+                var typeTemplatePartners = new Dictionary<decimal, Partner>();
+                foreach (var featureId in featureIds)
                 {
-                    if (!IsFeatureEnabled(entity.TypeTemplateId, featureId, entity.CompanyId.Value, entity.CompanyDedicatedFixBroker, out Partner featurePartner))
+                    if (!typeTemplatePartners.ContainsKey(entity.TypeTemplateId))
                     {
-                        log.Warn($"The feature associated to the notification is disabled for the company (Queue ID: {queueId}).");
-                        LogQueueItemProcessingFailure(queueId);
-                        return;
+                        var isPartnerTemplate = _partnerIntegrationRepository.TryGetNotificationPartnerId(entity.TypeTemplateId, out Partner tempPartner);
+                        typeTemplatePartners.Add(entity.TypeTemplateId, tempPartner);
                     }
-                    if (featurePartner != null)
+                    typeTemplatePartner = typeTemplatePartners[entity.TypeTemplateId];
+                    if (typeTemplatePartner != null)
                     {
-                        if (partner != null)
+                        if (partner == null)
+                        {
+                            partner = typeTemplatePartner;
+                        }
+                        else if (partner.Id != typeTemplatePartner.Id)
                         {
                             log.Warn($"More than one partner association found (Queue ID: {queueId}).");
                             LogQueueItemProcessingFailure(queueId);
                             return;
                         }
-                        partner = featurePartner;
+                    }
+                    if (!IsFeatureEnabled(entity.TypeTemplateId, featureId, entity.CompanyId.Value, entity.CompanyDedicatedFixBroker, typeTemplatePartner))
+                    {
+                        log.Warn($"The feature associated to the notification is disabled for the company (Queue ID: {queueId}).");
+                        LogQueueItemProcessingFailure(queueId);
+                        return;
                     }
                 }
 
@@ -562,14 +570,14 @@ namespace EM.Entities.Repositories
 
                 Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
 
-                bool result = await _sendgrid.SendEmail(entity.EmailAddress, renderedEmail, certentIdentifierDictionary, sendgridApiKey, config.SenderEmail, config.SenderName, config.BccEmail, config.Headers);
-
                 if (inSandboxMode)
                 {
                     //DEVNOTE: Adding the email details to log if sandbox mode is set to true. No reference to EM.Entites in EM.Business Logic
                     //This beats the separation of concerns but limited due to existing design.
                     LogSandBoxEmail(entity.EmailAddress, renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
                 }
+
+                bool result = await _sendgrid.SendEmail(entity.EmailAddress, renderedEmail, certentIdentifierDictionary, sendgridApiKey, config.SenderEmail, config.SenderName, config.BccEmail, config.Headers);
 
                 if (result)
                 {
@@ -625,7 +633,7 @@ namespace EM.Entities.Repositories
                 {
                     try
                     {
-                        foreach (var (notificationQueueType, entityId) in _notificationQualifierRepository.GetQualifiedEquityHolderIds(companyId, typeTemplateId, lastRun, partner))
+                        foreach (var (notificationQueueType, entityId) in _notificationQualifierRepository.GetQualifiedEntityIds(companyId, typeTemplateId, lastRun, partner))
                         {
                             QueueNewNotification(typeTemplateId, notificationQueueType, entityId, NotificationQueueState.Queued, false, sendAfter);
                         }
@@ -649,20 +657,26 @@ namespace EM.Entities.Repositories
         {
             DateTime? nextRunTime;
             var nextRunTimeCache = new Dictionary<decimal, DateTime?>();
-            Partner partner;
+            Partner typeTemplatePartner;
             var partnerScheduleIdCache = new Dictionary<int, IDictionary<decimal, IEnumerable<decimal>>>();
             IEnumerable<decimal> scheduleIds;
+            var typeTemplatePartners = new Dictionary<decimal, Partner>();
 
             foreach (var entity in _notificationDal.GetNotificationAutomationEnabled())
             {
-                partner = null;
+                if (!typeTemplatePartners.ContainsKey(entity.TYPETEMPLATEID))
+                {
+                    _partnerIntegrationRepository.TryGetNotificationPartnerId(entity.TYPETEMPLATEID, out Partner tempPartner);
+                    typeTemplatePartners.Add(entity.TYPETEMPLATEID, tempPartner);
+                }
+                typeTemplatePartner = typeTemplatePartners[entity.TYPETEMPLATEID];
                 var featureIds = entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
                         .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable();
+                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).ToList();
                 foreach (var featureId in featureIds)
                 {
-                    if (!IsFeatureEnabled(entity.TYPETEMPLATEID, featureId, entity.COMPANYID, entity.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER, out partner))
+                    if (!IsFeatureEnabled(entity.TYPETEMPLATEID, featureId, entity.COMPANYID, entity.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER, typeTemplatePartner))
                     {
                         log.Warn($"Feature is disabled. Notification automation skipped (Notification Automation ID: {entity.NOTIFICATIONAUTOMATIONID}).");
                         continue;
@@ -674,17 +688,17 @@ namespace EM.Entities.Repositories
                 {
                     scheduleIds = entity.NOTIFICATION_SCHEDULE.Select(x => x.SCHEDULEID);
                 }
-                else if (partner != null)
+                else if (typeTemplatePartner != null)
                 {
-                    if (!partnerScheduleIdCache.ContainsKey(partner.Id))
+                    if (!partnerScheduleIdCache.ContainsKey(typeTemplatePartner.Id))
                     {
                         //Cache the list of schedule IDs for each partner notification type template ID.
                         //Prevents unnecessary calls to the database.  The total number of schedule IDs for a partner should be relatively small.
-                        partnerScheduleIdCache.Add(partner.Id, _notificationDal.GetPartnerNotificationSchedulesIdsForTypeTemplateIds(partner.Id));
+                        partnerScheduleIdCache.Add(typeTemplatePartner.Id, _notificationDal.GetPartnerNotificationSchedulesIdsForTypeTemplateIds(typeTemplatePartner.Id));
                     }
-                    if (partnerScheduleIdCache[partner.Id].ContainsKey(entity.TYPETEMPLATEID))
+                    if (partnerScheduleIdCache[typeTemplatePartner.Id].ContainsKey(entity.TYPETEMPLATEID))
                     {
-                        scheduleIds = partnerScheduleIdCache[partner.Id][entity.TYPETEMPLATEID];
+                        scheduleIds = partnerScheduleIdCache[typeTemplatePartner.Id][entity.TYPETEMPLATEID];
                     }
                 }
 
@@ -707,7 +721,7 @@ namespace EM.Entities.Repositories
                     continue;
                 }
 
-                yield return (entity.NOTIFICATIONAUTOMATIONID, entity.COMPANYID, partner, entity.TYPETEMPLATEID, entity.LASTRUN ?? DateTime.Today, nextRunTime.Value);
+                yield return (entity.NOTIFICATIONAUTOMATIONID, entity.COMPANYID, typeTemplatePartner, entity.TYPETEMPLATEID, entity.LASTRUN ?? DateTime.Today, nextRunTime.Value);
             }
         }
 
@@ -800,9 +814,9 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        private bool IsFeatureEnabled(decimal typeTemplateId, decimal? featureId, decimal companyId, decimal? dedicatedFixBrokerId, out Partner partner)
+        private bool IsFeatureEnabled(decimal typeTemplateId, decimal? featureId, decimal companyId, decimal? dedicatedFixBrokerId, Partner typeTemplatePartner)
         {
-            var isPartnerTemplate = _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplateId, out partner);
+            //var isPartnerTemplate = _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplateId, out partner);
             if (featureId.HasValue)
             {
                 var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value, companyId.ToInt());
@@ -817,14 +831,14 @@ namespace EM.Entities.Repositories
                 }
                 if (isFeatureEnabledResult.IsPartnerFeature)
                 {
-                    if (!isPartnerTemplate)
+                    if (typeTemplatePartner == null)
                     {
                         log.Warn($"Feature is a partner feature but the notification type template is not associated to a partner (Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
                         return false;
                     }
-                    if (!isFeatureEnabledResult.PartnerIds.Contains(partner.Id))
+                    if (!isFeatureEnabledResult.PartnerIds.Contains(typeTemplatePartner.Id))
                     {
-                        log.Warn($"The partner associated to the notification type template is not associated to the feature (Partner ID: {partner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                        log.Warn($"The partner associated to the notification type template is not associated to the feature (Partner ID: {typeTemplatePartner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
                         return false;
                     }
                     if (isFeatureEnabledResult.Feature.RequiresDedicatedFixBroker)
@@ -834,9 +848,9 @@ namespace EM.Entities.Repositories
                             log.Warn($"Company has no dedicated FIX broker configured which is required by the feature (Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
                             return false;
                         }
-                        if (dedicatedFixBrokerId.Value != partner.CompanyId)
+                        if (dedicatedFixBrokerId.Value != typeTemplatePartner.CompanyId)
                         {
-                            log.Warn($"Company's configured dedicated FIX broker does not match the partner (Partner ID: {partner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                            log.Warn($"Company's configured dedicated FIX broker does not match the partner (Partner ID: {typeTemplatePartner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
                             return false;
                         }
                     }
@@ -847,10 +861,8 @@ namespace EM.Entities.Repositories
 
         public void LogEmailProviderAcceptance(int queueId)
         {
-            var translator = new NotificationEnumTranslator();
-
             NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).FirstOrDefault();
-            string notificationQueueStateString = translator.TranslateNotificationQueueState(NotificationQueueState.Sent).ToUpper();
+            string notificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Sent).ToUpper();
             var notificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateString).FirstOrDefault().QUEUESTATEID;
 
             entity.QUEUESTATEID = notificationQueueStateId;
@@ -860,10 +872,8 @@ namespace EM.Entities.Repositories
 
         public void LogQueueItemProcessingFailure(int queueId)
         {
-            var translator = new NotificationEnumTranslator();
-
             NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).FirstOrDefault();
-            string notificationQueueStateString = translator.TranslateNotificationQueueState(NotificationQueueState.Failed).ToUpper();
+            string notificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed).ToUpper();
             var notificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateString).FirstOrDefault().QUEUESTATEID;
 
             entity.QUEUESTATEID = notificationQueueStateId;
@@ -887,42 +897,49 @@ namespace EM.Entities.Repositories
 
         private void RelateToken(int queueId, int tokenId)
         {
-            var queueRecord = context.NOTIFICATION_QUEUE.FirstOrDefault(x => x.QUEUEID == queueId);
-            if (queueRecord == null)
+            var queueData = context.NOTIFICATION_QUEUE
+                .Where(x => x.QUEUEID == queueId)
+                .Select(x => new
+                {
+                    x.NotificationQueueType,
+                    x.ENTITYID,
+                    x.NOTIFICATION_TYPE_TEMPLATE.TYPEID,
+                    TokenGroupTypeIds = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                        .Where(y => y.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Token)
+                        .SelectMany(y => y.NOTIFICATION_GROUP.NOTIFICATION_TYPE_GROUPS)
+                        .Select(y => y.TYPEID)
+                })
+                .FirstOrDefault();
+            if (queueData == null)
             {
                 throw new InvalidOperationException($"Notification queue record not found by ID (Queue ID: {queueId}).");
             }
-            var notificationTranslator = new NotificationEnumTranslator();
 
-            var revokeTokenIds = context.NOTIFICATION_TOKENS.Where(x => x.NOTIFICATION_QUEUE.QUEUEID != queueId
-                    && x.NOTIFICATION_QUEUE.NotificationQueueType == queueRecord.NotificationQueueType
-                    && x.NOTIFICATION_QUEUE.ENTITYID == queueRecord.ENTITYID
-                    && (((x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null)
-                            && (x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPEID == queueRecord.NOTIFICATION_TYPE_TEMPLATE.TYPEID))
-                        || ((x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS != null)
-                                && (x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                                    .Where(y => y.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Token)
-                                    .Select(y => y.TYPIEID).Contains(queueRecord.NOTIFICATION_TYPE_TEMPLATE.TYPEID)))))
+            var revokeTokenIds = context.NOTIFICATION_TOKENS
+                .Where(x => x.NOTIFICATION_QUEUE.NotificationQueueType == queueData.NotificationQueueType
+                    && x.NOTIFICATION_QUEUE.ENTITYID == queueData.ENTITYID
+                    && (x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.TYPEID == queueData.TYPEID
+                        || queueData.TokenGroupTypeIds.Contains(x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.TYPEID)))
                 .Select(x => x.TOKENSTOREID).AsEnumerable();
 
+            _tokenStore.RevokeTokens(revokeTokenIds);
+
             var entity = new NOTIFICATION_TOKEN
-            {
-                NOTIFICATIONTOKENID = context.Database.SqlQuery<decimal>("select seq_notification_token.nextval from dual").FirstOrDefault(),
+            {                
+                NOTIFICATIONTOKENID = context.GetSequence("seq_notification_token").GetNextVal(),
                 QUEUEID = queueId,
                 TOKENSTOREID = tokenId
             };
 
             context.NOTIFICATION_TOKENS.Add(entity);
             context.SaveChanges();
-            _tokenStore.RevokeTokens(revokeTokenIds);
         }
 
         public void ProcessNotificationQueueItems()
         {
             try
             {
-                var translator = new NotificationEnumTranslator();
-                string notificationQueueStateString = translator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
+                string notificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
                 var notificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateString).FirstOrDefault().QUEUESTATEID;
 
                 var queueIds = context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID == notificationQueueStateId).Select(n => (int)n.QUEUEID).ToList();
@@ -940,10 +957,9 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var translator = new NotificationEnumTranslator();
-                string QueuedNotificationQueueStateString = translator.TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
+                string QueuedNotificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
                 decimal QueuedNotificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == QueuedNotificationQueueStateString).FirstOrDefault().QUEUESTATEID;
-                string ReadyNotificationQueueStateString = translator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
+                string ReadyNotificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
                 decimal ReadyNotificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == ReadyNotificationQueueStateString).FirstOrDefault().QUEUESTATEID;
 
 
@@ -994,8 +1010,7 @@ namespace EM.Entities.Repositories
             return new AutomatedNotificationConfiguration {OnboardingNotifications = onboardingNotifications};
         }
 
-        public ISaveResult UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfiguration configuration,
-            int companyId)
+        public ISaveResult UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfiguration configuration, int companyId)
         {
             var result = new SaveResult();
 
@@ -1076,7 +1091,8 @@ namespace EM.Entities.Repositories
             }
             if (notificationToken.EntityId.HasValue && notificationToken.EntityId.Value > 0)
             {
-                var validEquityHolderTokens = GetValidEntityNotificationTokenIds(notificationToken.NotificationTypeCode, notificationToken.EntityId.Value, notificationToken.NotificationQueueType, tokensSnapshot);
+                var associatedTokens = GetNotificationEntityTokens(notificationToken.NotificationTypeCode, notificationToken.EntityId.Value, notificationToken.NotificationQueueType);
+                var validEquityHolderTokens = associatedTokens.Intersect(tokensSnapshot.ValidTokenIds.AsEnumerable());
                 if (validEquityHolderTokens.Any())
                 {
                     result.EquityHolderHasValidTokens = true;
@@ -1097,7 +1113,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                attemptedIds = attemptedIds.Union(GetActiveEntityNotificationTokenIds(notificationToken.NotificationTypeCode, notificationToken.EntityId.Value, notificationToken.NotificationQueueType, tokensSnapshot));
+                attemptedIds = attemptedIds.Union(associatedTokens.Intersect(tokensSnapshot.ActiveTokenIds.AsEnumerable()));
             }
             _tokenStore.IncrementTokenAttempts(attemptedIds);
             if (result.TokenExists)
@@ -1121,7 +1137,7 @@ namespace EM.Entities.Repositories
                 var tokensSnapshot = _tokenStore.GetTokensSnapshot(notificationToken.TokenValue);
                 if (notificationToken.EntityId.HasValue && notificationToken.EntityId.Value > 0)
                 {
-                    attemptedIds = GetActiveEntityNotificationTokenIds(notificationToken.NotificationTypeCode, notificationToken.EntityId.Value, notificationToken.NotificationQueueType, tokensSnapshot);
+                    attemptedIds = GetNotificationEntityTokens(notificationToken.NotificationTypeCode, notificationToken.EntityId.Value, notificationToken.NotificationQueueType).Intersect(tokensSnapshot.ActiveTokenIds.AsEnumerable());
                 }
                 if (!string.IsNullOrWhiteSpace(notificationToken.TokenValue))
                 {
@@ -1130,20 +1146,6 @@ namespace EM.Entities.Repositories
                 _tokenStore.IncrementTokenAttempts(attemptedIds);
             }
         }
-
-        //public int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode)
-        //{
-        //    var translator = new NotificationEnumTranslator();
-        //    var code = translator.TranslateNotificationGroupCode(notificationGroupCode).Trim();
-        //    var entity = context.NOTIFICATION_GROUPS.FirstOrDefault(x => (x.NOTIFICATIONGROUPCODE != null)
-        //        && x.NOTIFICATIONGROUPCODE.Trim().Equals(code, StringComparison.InvariantCultureIgnoreCase)
-        //        && x.NotificationGroupType == NotificationGroupType.Feature);
-        //    if (entity != null)
-        //    {
-        //        return entity.ENTITYID.ToInt();
-        //    }
-        //    return null;
-        //}
 
         public IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode)
         {
@@ -1179,28 +1181,11 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        private IEnumerable<decimal> GetActiveEntityNotificationTokenIds(NotificationTypeCode notificationTypeCode, decimal entityId, NotificationQueueType notificationQueueType, TokensSnapshot tokensSnapshot)
+        private IEnumerable<decimal> GetNotificationEntityTokens(NotificationTypeCode notificationTypeCode, decimal entityId, NotificationQueueType notificationQueueType)
         {
-            if (tokensSnapshot == null)
-            {
-                throw new ArgumentNullException(nameof(tokensSnapshot));
-            }
             var code = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
-            return _notificationDal.GetNotificationEntityTokens(code, entityId, notificationQueueType)
-                .AsEnumerable()
-                .Intersect(tokensSnapshot.ActiveTokenIds.AsEnumerable());
-        }
-
-        private IEnumerable<decimal> GetValidEntityNotificationTokenIds(NotificationTypeCode notificationTypeCode, decimal entityId, NotificationQueueType notificationQueueType, TokensSnapshot tokensSnapshot)
-        {
-            if (tokensSnapshot == null)
-            {
-                throw new ArgumentNullException(nameof(tokensSnapshot));
-            }
-            var code = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
-            return _notificationDal.GetNotificationEntityTokens(code, entityId, notificationQueueType)
-                .AsEnumerable()
-                .Intersect(tokensSnapshot.ValidTokenIds.AsEnumerable());
+            return _notificationDal.GetNotificationEntityTokens(entityId, notificationQueueType,
+                _notificationDal.GetEntityAssociatedNotificationTypIds(code, entityId, notificationQueueType).ToArray()).ToArray();
         }
 
         private void LogSandBoxEmail(string email, string RenderedEmailSubject, string RenderedEmailBody, string emailSenderFromAddress, string emailSenderBccAddress)
@@ -1208,7 +1193,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var entity = new NOTIFICATION_EMAILSANDBOX();
-                entity.EMAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_EMAILSANDBOX.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
+                entity.EMAILID = context.GetSequence("seq_notification_emailsandbox").GetNextVal();
                 entity.SENTAT = DateTime.Now;
                 entity.SENTFROM = emailSenderFromAddress;
                 entity.SENTTO = email;
@@ -1225,70 +1210,16 @@ namespace EM.Entities.Repositories
         }
 
         #region Notification Status
-
         public List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId)
         {
-            NotificationEnumTranslator translator = new NotificationEnumTranslator();
-            string notificationQueueStateQueued = translator.TranslateNotificationQueueState(NotificationQueueState.Queued);
+            string notificationQueueStateQueued = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
 
-            //Excluding NotificationQueueType.DocumentEnvelopeRecipientId until the notification GUI come into scope for document management
-            var entities = context.NOTIFICATION_QUEUE
-                .Where(x => x.NotificationQueueType == NotificationQueueType.EquityHolderId)
-                .Join(context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID.HasValue && x.COMPANYID.Value == companyId),
-                    q => q.ENTITYID,
-                    e => e.EQUITYHOLDERID,
-                    (q, e) => new { q, e })
-                .Union(context.NOTIFICATION_QUEUE
-                    .Where(x => x.NotificationQueueType == NotificationQueueType.GrantId)
-                    .Join(context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID.HasValue && x.COMPANYID.Value == companyId),
-                        q => q.ENTITYID,
-                        g => g.GRANTID,
-                        (q, g) => new { q, e = g.EMS_EQUITYHOLDER }))
-                .Union(context.NOTIFICATION_QUEUE
-                    .Where(x => x.NotificationQueueType == NotificationQueueType.RsAwardId)
-                    .Join(context.EMS_RS_AWARDS.Where(x => x.COMPANYID.HasValue && x.COMPANYID.Value == companyId),
-                        q => q.ENTITYID,
-                        a => a.RSAWARDID,
-                        (q, a) => new { q, e = a.EMS_EQUITYHOLDER }))
-                .Select(x => new NotificationStatus
-                {
-                    equityholderid = x.e.EQUITYHOLDERID,
-                    equityholdercode = x.e.EQUITYHOLDERCODE,
-                    firstName = x.e.FIRSTNAME,
-                    lastName = x.e.LASTNAME,
-                    emailaddress = x.e.EMAILADDRESS,
-                    isManualEmail = x.q.MANUAL,
-                    lastModifiedDate = x.q.LASTMODDATETIME,
-                    templateName = x.q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
-                    notificationType = x.q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
-                    sendAfter = x.q.SENDAFTER,
-                    status = x.q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
-                    queueTimeStamp = x.q.QUEUETIMESTAMP
-                }).OrderByDescending(q => q.status.ToUpper() == notificationQueueStateQueued.ToUpper()).ThenByDescending(n => n.sendAfter);
-
-
-            //ordering the Iqueryable so that the queue items with queue state "Queued" are shown on top"
-            //IOrderedQueryable<NotificationStatus> entities = context.NOTIFICATION_QUEUE
-            //    .Where(nq => nq.EMS_EQUITYHOLDER.COMPANYID == companyId)
-            //    .Select(q => new NotificationStatus
-            //    {
-            //        equityholderid = q.EQUITYHOLDERID,
-            //        equityholdercode = q.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-            //        firstName = q.EMS_EQUITYHOLDER.FIRSTNAME,
-            //        lastName = q.EMS_EQUITYHOLDER.LASTNAME,
-            //        emailaddress = q.EMS_EQUITYHOLDER.EMAILADDRESS,
-            //        isManualEmail = q.MANUAL,
-            //        lastModifiedDate = q.LASTMODDATETIME,
-            //        templateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
-            //        notificationType = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
-            //        sendAfter = q.SENDAFTER,
-            //        status = q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
-            //        queueTimeStamp = q.QUEUETIMESTAMP
-            //    }).OrderByDescending(q => q.status.ToUpper() == notificationQueueStateQueued.ToUpper()).ThenByDescending(n => n.sendAfter);
-
-            return entities.ToList();
+            //ordering the IQueryable so that the queue items with queue state "Queued" are shown on top"
+            return _notificationDal.GetNonDocumentEnvelopeRecipientQueueData(companyId, EquityHolderToNotificationStatus())
+                .OrderByDescending(q => q.status.ToUpper() == notificationQueueStateQueued)
+                .ThenByDescending(n => n.sendAfter)
+                .ToList();
         }
-
         #endregion
 
         public bool QueueIdExists(decimal id, decimal companyId)
@@ -1297,7 +1228,6 @@ namespace EM.Entities.Repositories
         }
 
         #region private methods
-
         /// <summary>
         /// Generates a query that - when executed - will result in a flattened notification automation and type
         /// list of entities.
@@ -1342,14 +1272,16 @@ namespace EM.Entities.Repositories
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
                 EquityHolderId = c.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
+                GrantId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1360,18 +1292,21 @@ namespace EM.Entities.Repositories
             return (q, r, e)=> new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
                 CompanyDedicatedFixBroker = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
                 EquityHolderId = e.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
+                GrantId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1382,20 +1317,21 @@ namespace EM.Entities.Repositories
             return (q, r, e) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
                 CompanyDedicatedFixBroker = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
                 EquityHolderId = e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
                 ExerciseId = e.EXERCISEID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = e.GRANTID,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1406,19 +1342,21 @@ namespace EM.Entities.Repositories
             return (q, r, a) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
                 CompanyDedicatedFixBroker = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
                 EquityHolderId = a.EQUITYHOLDERID,
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                GrantId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
                 RsAwardid = a.RSAWARDID,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1429,19 +1367,21 @@ namespace EM.Entities.Repositories
             return (q, r, s) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
                 CompanyDedicatedFixBroker = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
                 EquityHolderId = s.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
+                GrantId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
                 SecurityIssueId = s.SECURITYISSUEID,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1452,18 +1392,20 @@ namespace EM.Entities.Repositories
             return (q, r, s) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
                 CompanyDedicatedFixBroker = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
                 EquityHolderId = s.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
+                GrantId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = s.ID,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
@@ -1475,19 +1417,21 @@ namespace EM.Entities.Repositories
             return (q, r, g) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
                 CompanyDedicatedFixBroker = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
                 EquityHolderId = g.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = g.GRANTID,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1498,17 +1442,21 @@ namespace EM.Entities.Repositories
             return (q, r) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
                 CompanyDedicatedFixBroker = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID,
                 EmailAddress = r.EMAIL,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                EquityHolderId = null,
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
+                GrantId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1519,15 +1467,21 @@ namespace EM.Entities.Repositories
             return (q, e) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
-                CompanyDedicatedFixBroker = e.BS__EMS_COMPANY == null ? null : e.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
+                CompanyContactId = null,
+                CompanyDedicatedFixBroker = e.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = e.COMPANYID,
                 EmailAddress = e.EMAILADDRESS,
                 EquityHolderId = e.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
+                FirstName = null,
+                GrantId = null,
+                LastName = null,
+                Phone = null,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1538,15 +1492,21 @@ namespace EM.Entities.Repositories
             return (q, g) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
-                CompanyDedicatedFixBroker = g.BS__EMS_COMPANY == null ? null : g.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
+                CompanyContactId = null,
+                CompanyDedicatedFixBroker = g.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = g.COMPANYID,
-                EmailAddress = g.EMS_EQUITYHOLDER == null ? null : g.EMS_EQUITYHOLDER.EMAILADDRESS,
+                EmailAddress = g.EMS_EQUITYHOLDER.EMAILADDRESS,
                 EquityHolderId = g.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
+                FirstName = null,
+                GrantId = g.GRANTID,
+                LastName = null,
+                Phone = null,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1557,39 +1517,47 @@ namespace EM.Entities.Repositories
             return (q, a) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
-                CompanyDedicatedFixBroker = a.BS__EMS_COMPANY == null ? null : a.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
+                CompanyContactId = null,
+                CompanyDedicatedFixBroker = a.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER,
                 CompanyId = a.COMPANYID,
-                EmailAddress = a.EMS_EQUITYHOLDER == null ? null : a.EMS_EQUITYHOLDER.EMAILADDRESS,
+                EmailAddress = a.EMS_EQUITYHOLDER.EMAILADDRESS,
                 EquityHolderId = a.EQUITYHOLDERID,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
+                ExerciseId = null,
+                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
+                FirstName = null,
+                GrantId = null,
+                LastName = null,
+                Phone = null,
                 QueueStateId = q.QUEUESTATEID,
+                RsAwardid = a.RSAWARDID,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
         }
 
-        private Expression<Func<NOTIFICATION_QUEUE, EntityData>> DefaultToEntityData()
+        private Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, NotificationStatus>> EquityHolderToNotificationStatus()
         {
-            return q => new EntityData()
+            return (q, e) => new NotificationStatus()
             {
-                Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
-                FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
-                    q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
-                        .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).AsEnumerable(),
-                QueueStateId = q.QUEUESTATEID,
-                Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                equityholderid = e.EQUITYHOLDERID,
+                equityholdercode = e.EQUITYHOLDERCODE,
+                firstName = e.FIRSTNAME,
+                lastName = e.LASTNAME,
+                emailaddress = e.EMAILADDRESS,
+                isManualEmail = q.MANUAL,
+                lastModifiedDate = q.LASTMODDATETIME,
+                templateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                notificationType = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
+                sendAfter = q.SENDAFTER,
+                status = q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
+                queueTimeStamp = q.QUEUETIMESTAMP
             };
         }
-
         #endregion
 
         #region nested types
-
         private class NotificationSettingsAggregate
         {
             public NOTIFICATION_TYPE          NotificationType         { get; set; }
@@ -1606,7 +1574,7 @@ namespace EM.Entities.Repositories
             public string EmailAddress { get; set; }
             public decimal? EquityHolderId { get; set; }
             public decimal? ExerciseId { get; set; }
-            public IEnumerable<decimal> FeatureIds { get; set; }
+            //public ICollection<NOTIFICATION_TYPE_GROUP> FeatureIds { get; set; }
             public string FirstName { get; set; }
             public decimal? GrantId { get; set; }
             public string LastName { get; set; }
@@ -1762,7 +1730,6 @@ namespace EM.Entities.Repositories
                 }
             }
         }
-
         #endregion
     }
 }

@@ -52,7 +52,7 @@ namespace EM.Tests.RepositoryTests
             var repo = CreateNotificationQualifierRepoMock(notificationQualifierDal: notificationQualifierDal);
 
             var expectedSet = new List<decimal>() { 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20 };
-            var resultSet = repo.GetQualifiedEquityHolderIds(1, typeTemplateId, DateTime.Today, partner);
+            var resultSet = repo.GetQualifiedEntityIds(1, typeTemplateId, DateTime.Today, partner);
 
             var actual = new HashSet<decimal>(resultSet.Select(x => x.entityId)).SetEquals(expectedSet);
             Assert.Equal(expected, actual);
