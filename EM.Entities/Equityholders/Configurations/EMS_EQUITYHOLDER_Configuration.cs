@@ -131,6 +131,16 @@ namespace EM.Entities.Equityholders.Configurations
             //HasMany(e => e.ESPP_EMPLOYEE_TRANSACTION)
             //    .WithOptional(e => e.EMS_EQUITYHOLDER)
             //    .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_EQUITYHOLDER_GROUP)
+                .WithRequired(g => g.HEADEQUITYHOLDER)
+                .HasForeignKey(g => g.HEADEQUITYHOLDERID)
+                .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_EQUITYHOLDER_GROUP_MEMBERSHIPS)
+                .WithRequired(m => m.EMS_EQUITYHOLDER)
+                .HasForeignKey(m => m.EQUITYHOLDERID)
+                .WillCascadeOnDelete();
         }
     }
 }

@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class SeedCapitalAcceptancePackageCreateValidator : PackageBaseValidator<SeedCapitalAcceptancePackage>, ISeedCapitalAcceptancePackageCreateValidator
     {
-        public SeedCapitalAcceptancePackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
+        public SeedCapitalAcceptancePackageCreateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Documents).Must(x => x.Any(y => y.UseMergeTags == true))

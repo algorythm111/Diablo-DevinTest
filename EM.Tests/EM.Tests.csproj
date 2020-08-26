@@ -393,9 +393,11 @@
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
+    <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTestData.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\Documents\Envelopes\Validation\EnvelopeEventValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
@@ -507,6 +509,8 @@
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="OracleContextTestingExtensions.cs" />
+    <Compile Include="RepositoryTests\EquityHolderGroupRepositoryIntegrationTests.cs" />
+    <Compile Include="RepositoryTests\EquityHolderGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PersistenceHelperTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FeatureFilterRepositoryTests.cs" />

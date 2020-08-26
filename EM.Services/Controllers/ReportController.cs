@@ -200,7 +200,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage SaveCustomReport([FromBody]CustomInteractiveReport customReport)
         {
-            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID);
             var sr = new SaveResult();
             var response = Request.CreateResponseMessage(sr);
             return response;

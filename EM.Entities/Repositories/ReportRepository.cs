@@ -5228,14 +5228,12 @@ namespace EM.Entities.Repositories
         /// <param name="reportCode"></param>
         /// <returns></returns>
         private object[] BuildParametersForCustomInteractiveReport(CustomInteractiveReport customReport, int companyId,
-            int userId, int roleId)
+            int userId)
         {
             return new[]
                 {
                  new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
                     new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
-                    new OracleParameter("P_ROLEID", OracleDbType.Int32, ParameterDirection.Input).Value = roleId,
-
                 new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportTitle,
                 new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
@@ -6906,7 +6904,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
+        public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId)
         {
             var result = new SaveResult();
 
@@ -6914,14 +6912,13 @@ namespace EM.Entities.Repositories
             //elese we have to create a new report and also insert customization json in EMS_REPORT
             if (customReport.IsCreateNew)
             {
-                var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId, roleId);
+                var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId);
 
                 try
                 {
                     context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORT(" +
                                                          "P_COMPANYID => :P_COMPANYID, " +
                                                         "P_USERID => :P_USERID, " +
-                                                        "P_ROLEID => :P_ROLEID, " +
                                                         "P_REPORTTITLE => :P_REPORTTITLE, " +
                                                         "P_REPORTCODE => :P_REPORTCODE, " +
                                                         "P_CATEGORYID => :P_CATEGORYID, " +
@@ -7923,7 +7920,8 @@ namespace EM.Entities.Repositories
                 "Purchase Price",
                 "Shares Vested",
                 "Shares Forfeited",
-                "Unvested",
+                "Unvested",                
+                "PIU Shares Repurchased",
                 "Shares Exercised",
                 "Exercise Cost",
                 "Market Price @ Exercise",
@@ -7937,7 +7935,6 @@ namespace EM.Entities.Repositories
                 "Estimated Conversion Shares",
                 "Discount Percentage",
                 "Converted"
-                ,"PIU Shares Repurchased"
             };
 
 

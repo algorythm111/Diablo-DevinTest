@@ -172,6 +172,8 @@
     <Compile Include="Documents\Packages\RecipientDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
+    <Compile Include="Equityholders\EquityHolderGroupDTO.cs" />
+    <Compile Include="Equityholders\EquityHolderGroupMemberDTO.cs" />
     <Compile Include="Equityholders\ParticipantAdvisorDTO.cs" />
     <Compile Include="Equityholders\TaxDistributionEntryDTO.cs" />
     <Compile Include="Equityholders\UserCodesDTO.cs" />

@@ -37,6 +37,7 @@ using System.Threading.Tasks;
 using EM.Entities.CompanyContacts;
 using System.Collections.Generic;
 using EM.Entities.Preclearance;
+using System.Data;
 
 namespace EM.Entities
 {
@@ -229,6 +230,8 @@ namespace EM.Entities
         DbSet<EMS_EQUITYHOLDER_LOOKUP_CATEG> EMS_EQUITYHOLDER_LOOKUP_CATEG { get; set; }
         DbSet<EMS_PARTICIPANT_ADVISOR> EMS_PARTICIPANT_ADVISORS { get; set; }
         DbSet<EMS_EQUITYHOLDER_TAX_ENTITY> EMS_EQUITYHOLDER_TAX_ENTITIES { get; set; }
+        DbSet<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS { get; set; }
+        DbSet<EMS_EQUITYHOLDER_GROUP_MEMBER> EMS_EQUITYHOLDER_GROUP_MEMBERS { get; set; }
         DbSet<EMS_EQH_TAX_DISTRIBUTION> EMS_EQH_TAX_DISTRIBUTIONS { get; set; }
         DbSet<EMS_EQH_COST_SHARING> EMS_EQH_COST_SHARING { get; set; }
         DbSet<EMS_PARTICIPANT_DOCUMENT> EMS_PARTICIPANT_DOCUMENTS { get; set; }
@@ -516,5 +519,11 @@ namespace EM.Entities
 
         // Get an abstraction for a sequence
         ISequence GetSequence(string sequenceName);
+
+        // Get an abstraction for a database transaction
+        IDbTransaction BeginTransaction();
+
+        // Get an abstraction for a database transaction with a specific isolation level
+        IDbTransaction BeginTransaction(IsolationLevel isolationLevel);
     }
 }

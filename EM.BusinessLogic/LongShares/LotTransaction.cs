@@ -14,5 +14,6 @@ namespace EM.BusinessLogic.LongShares
         public decimal? fixOrderId { get; set; }
         public string status { get; set; }
         public string type { get; set; }
+        public string orderType { get; set; }
     }
 }
