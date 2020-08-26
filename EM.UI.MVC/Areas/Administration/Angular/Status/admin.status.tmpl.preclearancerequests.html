@@ -1,0 +1,13 @@
+<div ng-form="exerciseApprovalsForm">
+  <list-page name="{{ctrl.pageName}}"
+    class="tabbedList"
+    columndefs="ctrl.columnDefs"
+    actionlist="ctrl.actionList"
+    datatransformer="ctrl.dataTransformer"
+    datasourcepromise="ctrl.datasourcePromise"
+    selectedrows="selectedEvents"
+    preventrowclick="true"
+    spinnerstatus="ctrl.spinner"
+    appscopeprovider="ctrl.appScopeProvider">
+  </list-page>
+</div>
