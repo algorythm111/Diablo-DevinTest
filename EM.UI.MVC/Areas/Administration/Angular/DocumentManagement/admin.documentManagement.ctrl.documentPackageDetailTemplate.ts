@@ -1402,7 +1402,7 @@
                     case admin.grants.AwardType.PSA:
                         return recipients.RecipientLinkType.RsAward;
 
-                    // Not sure what the se are, and source AwardType.cs
+                    // Not sure what these are, and source AwardType.cs
                     // indicates they might be dead.
                     case admin.grants.AwardType.SEC:
                     case admin.grants.AwardType.SAR:
