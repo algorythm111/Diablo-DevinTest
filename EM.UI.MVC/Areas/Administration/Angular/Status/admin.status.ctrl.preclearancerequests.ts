@@ -69,6 +69,7 @@
                         alert.type = 'success';
                         alert.message = 'Update Successful';
                         uiAlertsService.addNewAlert(alert);
+                        $state.reload();
                     } else if (resp && resp.errors) {
                         resp.errors.forEach(function (error) {
                             alert.type = 'danger';
@@ -76,7 +77,6 @@
                             uiAlertsService.addNewAlert(alert);
                         });
                     }
-                    $state.reload();
                 },
                     function (err) {
                         uiAlertsService.clearAlerts(alert);
@@ -98,7 +98,7 @@
         me.columnDefs = [
             { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
             { field: 'title', displayName: 'TITLE', visible: true, filter: { type: 'select' } },
-            { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true },
+            { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true, enableSorting: false },
             { field: 'securityType', displayName: 'SECURITY TYPE', visible: true, filter: { type: 'select' } },
             { field: 'status', displayName: 'REQUEST STATUS', visible: true, filter: { type: 'select' } },
             {
@@ -135,10 +135,10 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" >
                         <input id="{{row.uid}}-approve" type="checkbox"
                             ng-model="row.entity.shouldApprove"
-                            ng-disabled="row.entity.shouldDeny"
+                            ng-disabled="row.entity.shouldDeny || row.entity.status === 'Approved'"
                             ng-click="grid.appScope.toggleRowSelection(row, $event)">
                         <label for="{{row.uid}}-approve">
                         </label>
@@ -152,10 +152,10 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Denied'" >
                         <input id="{{row.uid}}-deny" type="checkbox"
                             ng-model="row.entity.shouldDeny"
-                            ng-disabled="row.entity.shouldApprove"
+                            ng-disabled="row.entity.shouldApprove || row.entity.status === 'Denied'"
                             ng-click="grid.appScope.toggleRowSelection(row, $event)">
                         <label for="{{row.uid}}-deny">
                         </label>
@@ -187,6 +187,7 @@
                 displayName: 'APPROVED SHARES',
                 visible: true,
                 enableCellEdit: true,
+                enableSorting: false,
                 cellTemplate: `
                     <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
                         <input id="{{row.uid}}-deny" type="number"
@@ -203,6 +204,7 @@
                 displayName: 'COMMENTS',
                 visible: true,
                 enableCellEdit: true,
+                enableSorting: false,
                 cellTemplate: `
                     <div class="text-center" >
                         <a class="btn btn-small"
@@ -227,6 +229,8 @@
                 item.grantLotId = item.grantId || item.lotId;
                 var approvedEndDate = Date.parse(item.approvedEndDate);
                 item.approvedEndDate = isNaN(approvedEndDate) ? null : new Date(approvedEndDate);
+                item.shouldApprove = item.status === 'Approved';
+                item.shouldDeny = item.status === 'Denied';
                 newData.push(item);
             });
             return newData;

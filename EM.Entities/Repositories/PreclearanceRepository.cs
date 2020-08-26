@@ -329,20 +329,20 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<ISaveResult> ProcessPreclearanceRequestAsync(int preclearanceId, ProcessPreclearanceRequest model, int companyId)
+        public async Task<ISaveResult> ProcessPreclearanceRequestAsync(int preclearanceId, ProcessPreclearanceRequestModel model, int companyId)
         {
             var result = new SaveResult();
 
             if (model == null || preclearanceId <= 0 )
             {
-                Log.Warn($"{nameof(ProcessPreclearanceRequest)} invalid request for CompanyId {companyId}");
+                Log.Warn($"{nameof(ProcessPreclearanceRequestModel)} invalid request for CompanyId {companyId}");
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
                 return result;
             }
 
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warn($"{nameof(ProcessPreclearanceRequest)} Preclearance feature disabled for CompanyId {companyId}");
+                Log.Warn($"{nameof(ProcessPreclearanceRequestModel)} Preclearance feature disabled for CompanyId {companyId}");
                 result.AddError(PRECLEARANCE_FEATURE_DISABLED);
                 return result;
             }
@@ -352,7 +352,7 @@ namespace EM.Entities.Repositories
 
             if (entity == null)
             {
-                Log.Warn($"{nameof(ProcessPreclearanceRequest)} PreclearanceRequest not found for ID {preclearanceId}");
+                Log.Warn($"{nameof(ProcessPreclearanceRequestModel)} PreclearanceRequest not found for ID {preclearanceId}");
                 result.AddError(PRECLEARANCE_NOT_FOUND);
                 return result;
             }
@@ -640,7 +640,7 @@ namespace EM.Entities.Repositories
             return grantsToExercise;
         }
 
-        private bool ValidateProcessPreclearanceRequest(ProcessPreclearanceRequest request, PRECLEARANCE_REQUEST entity, ISaveResult result)
+        private bool ValidateProcessPreclearanceRequest(ProcessPreclearanceRequestModel request, PRECLEARANCE_REQUEST entity, ISaveResult result)
         {
             var valid = true;
 

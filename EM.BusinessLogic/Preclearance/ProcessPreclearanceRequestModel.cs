@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Preclearance
 {
-    public class ProcessPreclearanceRequest
+    public class ProcessPreclearanceRequestModel
     {
-        public decimal SharesApproved { get; set; }
+        public int SharesApproved { get; set; }
         public DateTime ApprovedEndDate { get; set; }
         public string ApproverComment { get; set; }
         public bool IsApproved { get; set; }
