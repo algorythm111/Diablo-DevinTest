@@ -669,6 +669,11 @@
             });
         };
 
+        vm.open10b51History = function() {
+            // TODO open history
+            console.log("10b5-1 history");
+        };
+
         vm.hostCountryHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,

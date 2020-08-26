@@ -32,6 +32,7 @@
         me.businessAddressChanged = false;
         me.accountTypeCodeChanged = false;
         me.accountAssociationCodeChanged = false;
+        me.is10b51Changed = false;
 
         me.register = function(fieldName,fieldValue) {
             if (fieldName === 'compensationSource') {
@@ -114,6 +115,9 @@
             }
             if (fieldName === 'accountAssociationCode') {
                 me.accountAssociationCodeChanged = true;
+            }
+            if (fieldName === 'is10b51') {
+                me.is10b51Changed = true;
             }
         }
 
@@ -199,10 +203,9 @@
             if (fieldName === 'accountAssociationCode') {
                 me.accountAssociationCodeChanged = false;
             }
+            if (fieldName === 'is10b51') {
+                me.is10b51Changed = false;
+            }
         }
-
-
     }
-
-
 })();
