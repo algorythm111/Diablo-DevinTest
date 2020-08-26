@@ -118,6 +118,26 @@
                 return this.gateway.releaseDistributionGroupEnvelopes(packageId, grants);
             }
 
+            getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto> {
+                return this.gateway.getLinkedEquityHolderEnvelopeValidations(packageId, equityHolderId);
+            }
+
+            getLinkedGrantEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto> {
+                return this.gateway.getLinkedGrantEnvelopeValidations(packageId, grantId, linkType);
+            }
+
+            getLinkedPlanEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto> {
+                return this.gateway.getLinkedPlanEnvelopeValidations(packageId, grantId, linkType);
+            }
+
+            getLinkedGrantPackageCodeEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto> {
+                return this.gateway.getLinkedGrantPackageCodeEnvelopeValidations(packageId, grantId, linkType);
+            }
+
+            getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): angular.IHttpPromise<IEnvelopeValidationDto> {
+                return this.gateway.getLinkedDistributionGroupEnvelopeValidations(packageId, companyContactId);
+            }
+
             getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string> {
                 return this.gateway.getDocumentsContent(envelopeId, documentIds);
             }

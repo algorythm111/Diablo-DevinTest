@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -167,6 +168,15 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedEquityHolder/{equityHolderId}/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        public HttpResponseMessage GetLinkedEquityHolderEnvelopeValidations(int packageId, int equityHolderId)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedEquityHolderEnvelopeValidations(SessionVars.CompanyID, packageId, equityHolderId);
+            return Request.CreateResponseMessage(validationDTOs);
+        }
+
         // Linked grants envelopes
         /// <summary>
         /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
@@ -205,6 +215,15 @@ namespace EM.Services.Controllers
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
             return Request.CreateResponse(saveResult);
+        }
+
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedGrants/{grantId:int}/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        public HttpResponseMessage GetLinkedAwardEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedAwardEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
+            return Request.CreateResponseMessage(validationDTOs);
         }
 
         // Linked grants envelopes
@@ -247,6 +266,15 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedPlans/{equityHolderId}/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        public HttpResponseMessage GetLinkedPlanEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedPlanEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
+            return Request.CreateResponseMessage(validationDTOs);
+        }
+
         // Linked grants envelopes
         /// <summary>
         /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
@@ -271,6 +299,80 @@ namespace EM.Services.Controllers
 
             return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
         }
+
+        /// <summary>
+        /// Release batch of envelopes linked to package by grant id (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedGrantPackageCodeDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releasegrantPackageCodes")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeEnvelopeDTO> linkedGrantPackageCodeDTOs)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedGrantPackageCodeDTOs);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedGrantPackageCodes/{grantId:int}/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
+            return Request.CreateResponseMessage(validationDTOs);
+        }
+
+        // Distribution Group envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by distribution group
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedDistributionGroups")]
+        [ResponseType(typeof(MetaData<List<LinkedDistributionGroupEnvelopeDTO>>))]
+        public HttpResponseMessage GetLinkedDistributionGroupEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedDistributionGroupEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release batch of envelopes linked to package by distribution group
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedDistributionGroupEnvelopes"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releaseDistributionGroups")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleaseDistributionGroupEnvelopes(int id, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseDistributionGroupEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedDistributionGroupEnvelopes);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedDistributionGroups/{companyContactId:int}/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        public HttpResponseMessage GetLinkedDistributionGroupEnvelopeValidations(int packageId, int companyContactId)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedDistributionGroupEnvelopeValidations(SessionVars.CompanyID, packageId, companyContactId);
+            return Request.CreateResponseMessage(validationDTOs);
+        }
+
 
         /// <summary>
         /// Validates the list of grant package codes to verify they are not attached to another package
@@ -315,60 +417,6 @@ namespace EM.Services.Controllers
         {
             List<string> dtos = _documentManagementService.ValidateSecurityLinks(SessionVars.CompanyID, id, type, securities);
             return Request.CreateResponseMessage(dtos);
-        }
-
-        /// <summary>
-        /// Release batch of envelopes linked to package by grant id (stock options and restricted stocks)
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="linkedGrantPackageCodeDTOs"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("packages/{id:int}/releasegrantPackageCodes")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeEnvelopeDTO> linkedGrantPackageCodeDTOs)
-        {
-            ISaveResult saveResult = await _documentManagementService.ReleaseGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedGrantPackageCodeDTOs);
-            return Request.CreateResponse(saveResult);
-        }
-
-        /// <summary>
-        /// Get list of envelopes linked to package by distribution group
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="pageSize"></param>
-        /// <param name="page"></param>
-        /// <param name="filters"></param>
-        /// <param name="sort"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("packages/{id:int}/linkedDistributionGroups")]
-        [ResponseType(typeof(MetaData<List<LinkedDistributionGroupEnvelopeDTO>>))]
-        public HttpResponseMessage GetLinkedDistributionGroupEnvelopes(int id, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
-        {
-            (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedDistributionGroupEnvelopes(SessionVars.CompanyID,
-                id,
-                pageSize,
-                page,
-                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
-                JsonConvert.DeserializeObject<SortDTO>(sort));
-
-            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
-        }
-
-        /// <summary>
-        /// Release batch of envelopes linked to package by distribution group
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="linkedDistributionGroupEnvelopes"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("packages/{id:int}/releaseDistributionGroups")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseDistributionGroupEnvelopes(int id, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes)
-        {
-            ISaveResult saveResult = await _documentManagementService.ReleaseDistributionGroupEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedDistributionGroupEnvelopes);
-            return Request.CreateResponse(saveResult);
         }
 
         // Package Links

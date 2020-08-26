@@ -217,23 +217,26 @@
                     datapager: this.equityHolderDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this),
-                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
-                        department: undefined,
-                        displayName: undefined,
-                        envelopeCode: undefined,
-                        equityHolderCode: undefined,
-                        equityHolderStatus: undefined,
-                        experienceGroup: undefined,
-                        hireDate: undefined,
-                        jobTitle: undefined,
-                        relationshipToCompany: undefined,
-                        status: undefined,
-                        statusDate: undefined,
-                        subsidiary: undefined,
-                        terminationDate: undefined,
-                        entityId: undefined,
-                        envelopeId: [e.envelopeId]
-                    }, null))
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
+                                department: undefined,
+                                displayName: undefined,
+                                envelopeCode: undefined,
+                                equityHolderCode: undefined,
+                                equityHolderStatus: undefined,
+                                experienceGroup: undefined,
+                                hireDate: undefined,
+                                jobTitle: undefined,
+                                relationshipToCompany: undefined,
+                                status: undefined,
+                                statusDate: undefined,
+                                subsidiary: undefined,
+                                terminationDate: undefined,
+                                entityId: undefined,
+                                envelopeId: [e.envelopeId]
+                            }, null))
                 };
 
                 this.configureVmWatch(this.vm.linkedEquityHolder, this.vm.linkedEquityHolder.actionlist);
@@ -1073,6 +1076,10 @@
                         this.vm.package = p.data;
                     })
                     .finally(() => this.vm.loading = false);
+            }
+
+            private showEnvelopeValidation(validationPromise: ng.IHttpPromise<documentEnvelopes.IEnvelopeValidationDto>) {
+
             }
 
             private goToEnvelopeDetail(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
