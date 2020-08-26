@@ -432,11 +432,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<ISaveResult> CreatePreclearanceRequestsAsync(IEnumerable<CreatePreclearanceRequest> models, decimal equityHolderId, decimal companyId)
+        public async Task<ISaveResult> CreatePreclearanceRequestsAsync(CreatePreclearanceRequests model, decimal equityHolderId, decimal companyId)
         {
             var result = new SaveResult();
 
-            if (models == null || !models.Any() || models.Any(model => !model.LotId.HasValue && !model.GrantId.HasValue))
+            if (model == null || !model.PreclearanceRequests.Any() || model.PreclearanceRequests.Any(o => !o.LotId.HasValue && !o.GrantId.HasValue))
             {
                 Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
@@ -450,15 +450,16 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var entities = models.Select(model => new PRECLEARANCE_REQUEST
+            var entities = model.PreclearanceRequests.Select(o => new PRECLEARANCE_REQUEST
             {
                 PRECLEARANCEID = _dbContext.Database.SqlQuery<decimal>("SELECT SEQ_EMS_PRECLEARANCE_REQUEST.NEXTVAL FROM DUAL").FirstOrDefault(),
-                GRANTID = model.GrantId,
-                LOTID = model.LotId,
+                GRANTID = o.GrantId,
+                LOTID = o.LotId,
                 STATUS = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Pending),
                 CREATEDATE = DateTime.Now,
                 EQUITYHOLDERID = equityHolderId,
-                SHARESREQUESTED = model.SharesRequested,
+                SHARESREQUESTED = o.SharesRequested,
+                PRECLEARANCEENDDATE = model.PreclearanceEndDate
             }).ToList();
 
             _dbContext.PRECLEARANCE_REQUESTS.AddRange(entities);

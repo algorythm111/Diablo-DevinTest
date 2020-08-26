@@ -15,10 +15,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         IGetPreclearanceStockOptionsForSaleResult GetPreclearanceStockOptionsForSale(int companyId, int equityHolderId);
 
-        Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, 
-            decimal equityHolderId, decimal companyId);
+        Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model
+            , decimal equityHolderId, decimal companyId);
 
-        Task<ISaveResult> CreatePreclearanceRequestsAsync(IEnumerable<CreatePreclearanceRequest> models,
-            decimal equityHolderId, decimal companyId);
+        Task<ISaveResult> CreatePreclearanceRequestsAsync(CreatePreclearanceRequests model
+            , decimal equityHolderId, decimal companyId);
     }
 }
