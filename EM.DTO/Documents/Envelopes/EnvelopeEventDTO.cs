@@ -8,5 +8,6 @@ namespace EM.DTO.Documents
         public string Message { get; set; }
         public string PerformedBy { get; set; }
         public DateTimeOffset? TimeStamp { get; set; }
+        public int? EnvelopeRecipientId { get; set; }
     }
 }

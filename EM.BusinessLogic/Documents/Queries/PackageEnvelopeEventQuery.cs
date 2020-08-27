@@ -14,5 +14,6 @@ namespace EM.BusinessLogic.Documents.Queries
         public string Message { get; set; }
         public string PerformedBy { get; set; }
         public string UserMessage { get; set; }
+        public int? EnvelopeRecipientId { get; set; }
     }
 }
