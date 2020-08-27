@@ -423,7 +423,7 @@ namespace EM.Entities.Repositories
                     SharesGranted = x.grant.SHARESGRANTED,
                     RequestedShares = x.preclearanceRequest.SHARESREQUESTED,
                     ApprovedShares = x.preclearanceRequest.SHARESAPPROVED,
-                    ApporovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
+                    ApprovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
                     ApprovalEndDate = x.preclearanceRequest.APPROVEDENDDATE,
                     OptionCode = x.grant.OPTIONTYPECODE,
                     ExercisableShares = x.vc.EXERCISABLE,

@@ -21,6 +21,6 @@ namespace EM.BusinessLogic.Preclearance
         public decimal? ApprovedShares { get; set; }
         public decimal? RemainingShares { get; set; }
         public DateTime? ApprovalEndDate { get; set; }
-        public string ApporovalComment { get; set; }
+        public string ApprovalComment { get; set; }
     }
 }
