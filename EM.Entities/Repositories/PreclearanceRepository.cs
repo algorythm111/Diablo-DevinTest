@@ -203,6 +203,7 @@ namespace EM.Entities.Repositories
                 CREATEDATE = DateTime.Now,
                 EQUITYHOLDERID = equityHolderId,
                 SHARESREQUESTED = o.SharesRequested,
+                PRECLEARANCEENDDATE = model.PreclearanceEndDate
             }).ToList();
 
             _dbContext.PRECLEARANCE_REQUESTS.AddRange(entities);
