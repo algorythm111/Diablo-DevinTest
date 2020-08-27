@@ -1078,8 +1078,18 @@
                     .finally(() => this.vm.loading = false);
             }
 
-            private showEnvelopeValidation(validationPromise: ng.IHttpPromise<documentEnvelopes.IEnvelopeValidationDto>) {
-
+            private showEnvelopeValidation(validationPromise: ng.IHttpPromise<documentEnvelopes.IEnvelopeValidationDto[]>) {
+                this.vm.loading = true;
+                validationPromise.then(vrs => {
+                    this.$uibModal.open({
+                        controllerAs: "modalCtrl",
+                        controller: ["$uibModalInstance", ($uibModalInstance) => new ValidationResultController($uibModalInstance, vrs.data)],
+                        templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.envelopeValidationResults.html',
+                        size: "xl",
+                        backdrop: "static",
+                    })
+                })
+                .finally(() => this.vm.loading = false);
             }
 
             private goToEnvelopeDetail(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
@@ -1157,6 +1167,33 @@
                         $uibModalInstance.dismiss();
                     }
                 };
+            }
+        }
+
+        class ValidationResultController implements ng.IController {
+            vm: {
+                validationResults: uic.types.ISimpleListPageVIewModel<documentEnvelopes.IEnvelopeValidationDto>;
+                okAction: () => void;
+            };
+
+            constructor($uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+                validationResults: documentEnvelopes.IEnvelopeValidationDto[]) {
+                this.vm = {
+                    validationResults: {
+                        columnDefs: [
+                            { displayName: "RECIPIENT", field: nameOfChain(validationResults).prop(0).prop("displayName").name, type: "string", width: "*"},
+                            { displayName: "RECIPIENT ROLE", field: nameOfChain(validationResults).prop(0).prop("recipientRole").name, type: "string", filter: { type: "select" }, width: "*"},
+                            { displayName: "ISSUE ", field: nameOfChain(validationResults).prop(0).prop("validationMessage").name, type: "string", width: "60%" },
+                        ],
+                        data: validationResults.sort((vr1, vr2) =>
+                            // sort first by sign order, then by recipient index
+                            vr1.signOrder < vr2.signOrder ?
+                                -1 :
+                                (vr1.signOrder == vr2.signOrder ? vr1.recipientIndex < vr2.recipientIndex ? -1 : 1 : 1)
+                        )
+                    },
+                    okAction: () => $uibModalInstance.close()
+                }
             }
         }
     })();

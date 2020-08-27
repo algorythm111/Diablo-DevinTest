@@ -34,6 +34,8 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using DocLib = Certent.EM.DocumentManagement.Abstractions;
@@ -579,64 +581,8 @@ namespace EM.BusinessLogic.Services
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             List<Document> documents = _documentManagementRepository.GetDocuments(companyId, packageId);
-            List<RecipientQuery> packageRecipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
-                 dyn => new RecipientQuery()
-                 {
-                     AuthType = dyn.AuthType,
-                     RecipientRole = dyn.RecipientRole,
-                     RecipientType = dyn.RecipientType,
-                     Email = null,
-                     Cell = null,
-                     FistName = "PARTICIPANT SIGNER",
-                     LastName = null,
-                     RecipientIndex = dyn.RecipientIndex,
-                     SignOrder = dyn.SignOrder,
-                     LinkedType = dyn.LinkedType,
-                     Id = dyn.PackageRecipientId
-                 },
-                eqh => new RecipientQuery()
-                {
-                    AuthType = eqh.AuthType,
-                    RecipientRole = eqh.RecipientRole,
-                    RecipientType = eqh.RecipientType,
-                    Email = eqh.EquityHolder.Email,
-                    Cell = eqh.EquityHolder.HomeCellPhone,
-                    FistName = eqh.EquityHolder.FirstName,
-                    LastName = eqh.EquityHolder.LastName,
-                    RecipientIndex = eqh.RecipientIndex,
-                    SignOrder = eqh.SignOrder,
-                    LinkedType = null,
-                    Id = eqh.PackageRecipientId
-                },
-                ccEqh => new RecipientQuery()
-                {
-                    AuthType = ccEqh.AuthType,
-                    RecipientRole = ccEqh.RecipientRole,
-                    RecipientType = ccEqh.RecipientType,
-                    Email = ccEqh.CompanyContactQuery.EquityHolderQuery.Email,
-                    Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
-                    FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
-                    LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
-                    RecipientIndex = ccEqh.RecipientIndex,
-                    SignOrder = ccEqh.SignOrder,
-                    LinkedType = null,
-                    Id = ccEqh.PackageRecipientId
-                },
-                ccCi => new RecipientQuery()
-                {
-                    AuthType = ccCi.AuthType,
-                    RecipientRole = ccCi.RecipientRole,
-                    RecipientType = ccCi.RecipientType,
-                    Email = ccCi.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
-                    Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
-                    FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
-                    LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
-                    RecipientIndex = ccCi.RecipientIndex,
-                    SignOrder = ccCi.SignOrder,
-                    LinkedType = null,
-                    Id = ccCi.PackageRecipientId
-                },
-                q => q.OrderBy(d => d.RecipientIndex));
+            List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId);
+
             //usefilterand sort to order by
             return CreatePackageDetailDto(package, documents, packageRecipients);
         }
@@ -1776,7 +1722,7 @@ namespace EM.BusinessLogic.Services
 
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId)
         {
-            LinkedEquityHolderRecipientEnvelopeQuery envelope = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
+            LinkedEquityHolderRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
                 e => e,
                 q => q.Where(e => e.EquityHolder.Id == equityHolderId).OrderBy(e => e),
                 1,
@@ -1784,8 +1730,68 @@ namespace EM.BusinessLogic.Services
             .envelopes
             .Single();
 
+            List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId)
+                .Where(pr => pr.RecipientType != RecipientType.Dynamic)
+                .ToList();
 
+            Regex phoneValidator = new Regex(ConstantProvider.SimplePhoneRegexPattern);
+            Regex emailValidator = new Regex(ConstantProvider.SimpleEmailRegexPattern);
+
+            List<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(s => phoneValidator.IsMatch(s), s => emailValidator.IsMatch(s))
+                .SelectMany(vr => packageRecipients
+                    .Where(vr.Validation)
+                    .Select(pr => new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{pr.LastName}, {pr.FistName}",
+                        RecipientIndex = pr.RecipientIndex,
+                        RecipientRole = pr.RecipientRole.ToString(),
+                        SignOrder = pr.SignOrder,
+                        ValidationMessage = vr.ValidationMessage
+                    }))
+                .ToList();
+
+            List<LinkedEnvelopeValidationDTO> dynValidations = this.GetDynamicRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
+                .Where(vr => vr.Validation(linkedRecipient))
+                .Select(vr => new LinkedEnvelopeValidationDTO()
+                {
+                    DisplayName = $"{ linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                    RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
+                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
+                    SignOrder = linkedRecipient.PackageRecipient.SignOrder,
+                    ValidationMessage = vr.ValidationMessage
+                })
+                .ToList();
+
+            List<LinkedEnvelopeValidationDTO> packageValidation = new List<(string email, LinkedEnvelopeValidationDTO validation)>()
+            {
+               (linkedRecipient.EquityHolder.Email,  new LinkedEnvelopeValidationDTO()
+                {
+                    DisplayName = $"{ linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                    RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
+                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
+                    SignOrder = linkedRecipient.PackageRecipient.SignOrder,
+                    ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                })
+            }
+            .Union(packageRecipients.Select(pr => (email: pr.Email, validation: new LinkedEnvelopeValidationDTO()
+            {
+                DisplayName = $"{pr.LastName}, {pr.FistName}",
+                RecipientIndex = pr.RecipientIndex,
+                RecipientRole = pr.RecipientRole.ToString(),
+                SignOrder = pr.SignOrder,
+                ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+            })))
+            .GroupBy(v => v.email)
+            .Where(g => g.Skip(1).Any())
+            .SelectMany(g => g.Select(p => p.validation))
+            .ToList();
+
+            return staticValidations
+                .Union(dynValidations)
+                .Union(packageValidation)
+                .ToList();
         }
+
         public List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
             throw new NotImplementedException();
@@ -3237,53 +3243,138 @@ namespace EM.BusinessLogic.Services
             return this.GetPackageStaticReleaseRecipients(companyId, packageId).Any(r => r.RecipientType != RecipientType.Dynamic && !r.IsValid);
         }
 
-        private List<Expression<Func<PackageRecipientQuery, bool>>> GetStaticRecipientValidations()
+        private List<RecipientQuery> GetPackageRecipients(int companyId, int packageId)
+        {
+            return _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                dyn => new RecipientQuery()
+                {
+                    AuthType = dyn.AuthType,
+                    RecipientRole = dyn.RecipientRole,
+                    RecipientType = dyn.RecipientType,
+                    Email = null,
+                    Cell = null,
+                    FistName = "PARTICIPANT SIGNER",
+                    LastName = null,
+                    RecipientIndex = dyn.RecipientIndex,
+                    SignOrder = dyn.SignOrder,
+                    LinkedType = dyn.LinkedType,
+                    Id = dyn.PackageRecipientId
+                },
+               eqh => new RecipientQuery()
+               {
+                   AuthType = eqh.AuthType,
+                   RecipientRole = eqh.RecipientRole,
+                   RecipientType = eqh.RecipientType,
+                   Email = eqh.EquityHolder.Email,
+                   Cell = eqh.EquityHolder.HomeCellPhone,
+                   FistName = eqh.EquityHolder.FirstName,
+                   LastName = eqh.EquityHolder.LastName,
+                   RecipientIndex = eqh.RecipientIndex,
+                   SignOrder = eqh.SignOrder,
+                   LinkedType = null,
+                   Id = eqh.PackageRecipientId
+               },
+               ccEqh => new RecipientQuery()
+               {
+                   AuthType = ccEqh.AuthType,
+                   RecipientRole = ccEqh.RecipientRole,
+                   RecipientType = ccEqh.RecipientType,
+                   Email = ccEqh.CompanyContactQuery.EquityHolderQuery.Email,
+                   Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
+                   FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
+                   LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
+                   RecipientIndex = ccEqh.RecipientIndex,
+                   SignOrder = ccEqh.SignOrder,
+                   LinkedType = null,
+                   Id = ccEqh.PackageRecipientId
+               },
+               ccCi => new RecipientQuery()
+               {
+                   AuthType = ccCi.AuthType,
+                   RecipientRole = ccCi.RecipientRole,
+                   RecipientType = ccCi.RecipientType,
+                   Email = ccCi.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress,
+                   Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
+                   FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
+                   LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
+                   RecipientIndex = ccCi.RecipientIndex,
+                   SignOrder = ccCi.SignOrder,
+                   LinkedType = null,
+                   Id = ccCi.PackageRecipientId
+               },
+               q => q.OrderBy(d => d.RecipientIndex));
+        }
+
+        private List<Validator<RecipientQuery>> GetStaticRecipientValidations(Expression<Func<string, bool>> phoneValidator, Expression<Func<string, bool>> emailValidator)
         {
             return GetValidationsInner().ToList();
-            IEnumerable<Expression<Func<PackageRecipientQuery, bool>>> GetValidationsInner()
+            IEnumerable<Validator<RecipientQuery>> GetValidationsInner()
             {
-                Expression<Func<string, bool>> phoneValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern);
-                Expression<Func<string, bool>> emailValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern);
-
                 // Equity Holder
-                yield return p => p.RecipientType == RecipientType.EquityHolder ? p.AuthType == RecipientAuth.Portal : true;
-                yield return p => p.RecipientType == RecipientType.EquityHolder ? emailValidator.Invoke((p as EquityHolderRecipientQuery).EquityHolder.Email) : true;
+                yield return new Validator<RecipientQuery>()
+                {
+                    Validation = p => p.RecipientType == RecipientType.EquityHolder ? p.AuthType == RecipientAuth.Portal : true,
+                    ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
+                };
 
-                // Company Contact To Contact Info
-                yield return p => p.RecipientType == RecipientType.CompanyContact && (p as CompanyContactRecipientQuery).CompanyContactQuery.EquityHolderQuery != null ?
-                    emailValidator.Invoke((p as CompanyContactRecipientQuery).CompanyContactQuery.EquityHolderQuery.Email) : true;
-                yield return p => p.RecipientType == RecipientType.CompanyContact && p.AuthType == RecipientAuth.SmsTwoFactor && (p as CompanyContactRecipientQuery).CompanyContactQuery.EquityHolderQuery != null ?
-                    phoneValidator.Invoke((p as CompanyContactRecipientQuery).CompanyContactQuery.EquityHolderQuery.HomeCellPhone) : true;
-
-                // Company Contact To Equity Holder
-                yield return p => p.RecipientType == RecipientType.CompanyContact && (p as CompanyContactRecipientQuery).CompanyContactQuery.CompanyContactInfoQuery != null ?
-                    emailValidator.Invoke((p as CompanyContactRecipientQuery).CompanyContactQuery.CompanyContactInfoQuery.EmailAddress) : true;
-                yield return p => p.RecipientType == RecipientType.CompanyContact && p.AuthType == RecipientAuth.SmsTwoFactor && (p as CompanyContactRecipientQuery).CompanyContactQuery.CompanyContactInfoQuery != null ?
-                    phoneValidator.Invoke((p as CompanyContactRecipientQuery).CompanyContactQuery.CompanyContactInfoQuery.CellPhone) : true;
+                yield return new Validator<RecipientQuery>()
+                {
+                    Validation = p => emailValidator.Invoke(p.Email),
+                    ValidationMessage = "Invalid email."
+                };
+                yield return new Validator<RecipientQuery>()
+                {
+                    Validation = p => p.AuthType == RecipientAuth.SmsTwoFactor ? phoneValidator.Invoke(p.Email) : true,
+                    ValidationMessage = "Invalid mobile phone."
+                };
             }
         }
 
-        private List<Expression<Func<LinkedPackageRecipientQuery, bool>>> GetDynamicRecipientValidations()
+        private List<Validator<LinkedPackageRecipientQuery>> GetDynamicRecipientValidations(Expression<Func<string, bool>> phoneValidator, Expression<Func<string, bool>> emailValidator)
         {
             return GetValidationsInner().ToList();
-            IEnumerable<Expression<Func<LinkedPackageRecipientQuery, bool>>> GetValidationsInner()
+            IEnumerable<Validator<LinkedPackageRecipientQuery>> GetValidationsInner()
             {
-                Expression<Func<string, bool>> phoneValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern);
-                Expression<Func<string, bool>> emailValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern);
+                yield return new Validator<LinkedPackageRecipientQuery>()
+                {
+                    Validation = r => (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
+                        r.CompanyContactQuery.CompanyContactInfoQuery != null ?
+                        emailValidator.Invoke(r.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress) : true,
+                    ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
+                };
+                yield return new Validator<LinkedPackageRecipientQuery>()
+                {
+                    Validation = r => r.PackageRecipient.AuthType == RecipientAuth.SmsTwoFactor &&
+                        (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
+                        r.CompanyContactQuery.EquityHolderQuery != null ?
+                        phoneValidator.Invoke(r.CompanyContactQuery.EquityHolderQuery.Email) : true,
+                    ValidationMessage = "Invalid mobile phone."
+                };
 
-                yield return r => (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
-                    r.CompanyContactQuery.CompanyContactInfoQuery != null ?
-                    emailValidator.Invoke(r.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress) : true;
-                yield return r => r.PackageRecipient.AuthType == RecipientAuth.SmsTwoFactor &&
-                    (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
-                    r.CompanyContactQuery.EquityHolderQuery != null ?
-                    phoneValidator.Invoke(r.CompanyContactQuery.EquityHolderQuery.Email) : true;
-
-                yield return r => (r.PackageRecipientLink.LinkType != RecipientLinkType.CompanyContact && r.PackageRecipientLink.LinkType != RecipientLinkType.DistributionGroup) ?
-                    r.PackageRecipient.AuthType == RecipientAuth.Portal : true;
-                yield return r => (r.PackageRecipientLink.LinkType != RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType != RecipientLinkType.DistributionGroup) ?
-                    emailValidator.Invoke(r.EquityHolder.Email) : true;
+                yield return new Validator<LinkedPackageRecipientQuery>()
+                {
+                    Validation = r => (r.PackageRecipientLink.LinkType != RecipientLinkType.CompanyContact && r.PackageRecipientLink.LinkType != RecipientLinkType.DistributionGroup) ?
+                        r.PackageRecipient.AuthType == RecipientAuth.Portal : true,
+                    ValidationMessage = "Invalid email."
+                };
+                yield return new Validator<LinkedPackageRecipientQuery>()
+                {
+                    Validation = r => (r.PackageRecipientLink.LinkType != RecipientLinkType.CompanyContact && r.PackageRecipientLink.LinkType != RecipientLinkType.DistributionGroup) ?
+                        emailValidator.Invoke(r.EquityHolder.Email) : true,
+                    ValidationMessage = "Invalid mobile phone."
+                };
             }
+        }
+
+        private Expression<Func<T, bool>> CompilePredicates<T>(List<Expression<Func<T, bool>>> predicates)
+        {
+            var agg = PredicateBuilder.True<T>();
+
+            foreach (Expression<Func<T, bool>> pred in predicates)
+            {
+                agg = agg.And(pred);
+            }
+            return agg;
         }
 
         private List<ReleasePackageRecipientQuery> GetPackageStaticReleaseRecipients(int companyId, int packageId)
@@ -3591,7 +3682,6 @@ namespace EM.BusinessLogic.Services
                 }
             }
         }
-
 
         private bool UpdateEnvelopeStatusAndDetermineIfDocumentUpdateIsRequired(DocLib.IEnvelopeInfo envelopeInfo,
             Envelope envelope,
@@ -3957,6 +4047,12 @@ namespace EM.BusinessLogic.Services
             public RecipientLinkType LinkType { get; set; }
             public DateTimeOffset? ReleaseDate { get; set; }
             public string LinkToCode { get; set; }
+        }
+
+        private class Validator<T>
+        {
+            public Func<T, bool> Validation { get; set; }
+            public string ValidationMessage { get; set; }
         }
     }
 }

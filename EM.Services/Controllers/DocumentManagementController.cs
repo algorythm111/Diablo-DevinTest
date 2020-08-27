@@ -166,7 +166,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/linkedEquityHolder/{equityHolderId}/validation")]
+        [Route("packages/{packageId:int}/linkedEquityHolders/{equityHolderId}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
         public HttpResponseMessage GetLinkedEquityHolderEnvelopeValidations(int packageId, int equityHolderId)
         {

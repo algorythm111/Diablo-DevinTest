@@ -139,9 +139,9 @@
                     .$promise;
             }
 
-            getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto> {
+            getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/package/:packageId/linkedEquityHolders/:equityHolderId/validation", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedEquityHolders/:equityHolderId/validation", {
                         packageId: packageId,
                         equityHolderId: equityHolderId
                     })
@@ -149,9 +149,9 @@
                     .$promise;
             }
 
-            getLinkedGrantEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto> {
+            getLinkedGrantEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/package/:packageId/linkedAwards/:grantId/validation", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedAwards/:grantId/validation", {
                         packageId: packageId,
                         grantId: grantId,
                         linkType: linkType
@@ -160,9 +160,9 @@
                     .$promise;
             }
 
-            getLinkedPlanEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto> {
+            getLinkedPlanEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/package/:packageId/linkedPlans/:grantId/validation", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedPlans/:grantId/validation", {
                         packageId: packageId,
                         grantId: grantId,
                         linkType: linkType
@@ -171,9 +171,9 @@
                     .$promise;
             }
 
-            getLinkedGrantPackageCodeEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto> {
+            getLinkedGrantPackageCodeEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/package/:packageId/linkedGrantPackageCodes/:grantId/validation", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedGrantPackageCodes/:grantId/validation", {
                         packageId: packageId,
                         grantId: grantId,
                         linkType: linkType
@@ -182,9 +182,9 @@
                     .$promise;
             }
 
-            getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): angular.IHttpPromise<IEnvelopeValidationDto> {
+            getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/package/:packageId/linkedDistributionGroups/:companyContactId/validation", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedDistributionGroups/:companyContactId/validation", {
                         packageId: packageId,
                         companyContactId: companyContactId
                     })
