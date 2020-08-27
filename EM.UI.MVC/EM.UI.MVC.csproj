@@ -380,7 +380,7 @@
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityLinks.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.preclearancerequests.html" />
-    <Content Include="Areas\Administration\Angular\Status\Preclearance\admin.status.modal.editComment.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
     <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
@@ -469,7 +469,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.cashAccrued.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Status\Preclearance\admin.status.modal.editComment.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.piuRepurchaseEventDetails.html" />

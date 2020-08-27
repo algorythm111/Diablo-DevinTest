@@ -22,7 +22,6 @@ namespace EM.Entities.Preclearance.Configurations
 
             Property(e => e.LOTID)
                 .HasPrecision(38, 0);
-
         }
     }
 }
