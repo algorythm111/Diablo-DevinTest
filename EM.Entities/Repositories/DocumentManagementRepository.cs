@@ -724,7 +724,8 @@ namespace EM.Entities.Repositories
         public decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId)
         {
             var newDoc = this.UpdateParticipantDocument(document, companyId, userId: userId, categoryId: document.CategoryId);
-            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId && x.DOCID == document.Id);
 
             if (entity != null)
             {
@@ -828,7 +829,7 @@ namespace EM.Entities.Repositories
                 DocumentIndex = sourceDoc.DocumentIndex,
                 FileName = sourceDoc.FileName,
                 Name = sourceDoc.Name,
-                UseMergeTags = sourceDoc.UseMergeTags
+                UseMergeTags = sourceDoc.UseMergeTags,
             };
 
             var entity = context.EMS_PARTICIPANT_DOCUMENTS.FirstOrDefault(x => x.DOCID == updateDoc.DocId);
@@ -898,7 +899,9 @@ namespace EM.Entities.Repositories
         public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientCompanyContact>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientCompanyContact>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId && x.DOCUMENTPACKAGERECIPIENTID == recipient.Id);
 
             if (entity != null)
             {
@@ -934,7 +937,9 @@ namespace EM.Entities.Repositories
         public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientDynamic>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId && x.DOCUMENTPACKAGERECIPIENTID == recipient.Id);
 
             if (entity != null)
             {
@@ -971,7 +976,9 @@ namespace EM.Entities.Repositories
         public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientEquityHolder>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientEquityHolder>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId && x.DOCUMENTPACKAGERECIPIENTID == recipient.Id);
 
             if (entity != null)
             {
@@ -1129,7 +1136,9 @@ namespace EM.Entities.Repositories
         public (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId)
         {
             if (string.IsNullOrWhiteSpace(externalId)) return (null, null);
-            var entity = context.DOCUMENT_ENVELOPES.FirstOrDefault(x => x.EXTERNALID != null && x.EXTERNALID.Trim() == externalId.Trim());
+            var entity = context.DOCUMENT_ENVELOPES
+                .Include(e => e.DOCUMENT_PACKAGE)
+                .FirstOrDefault(x => x.EXTERNALID != null && x.EXTERNALID.Trim() == externalId.Trim());
             if (entity == null) return (null, null);
             return (new Envelope()
             {
@@ -2743,7 +2752,8 @@ namespace EM.Entities.Repositories
                 TimeStamp = e.TIMESTAMP,
                 Message = m.MESSAGE,
                 PerformedBy = e.PERFORMEDBY,
-                UserMessage = e.USER_MESSAGE
+                UserMessage = e.USER_MESSAGE,
+                EnvelopeRecipientId = (int?)e.DOCUMENTENVELOPERECIPIENTID
             };
         }
 
