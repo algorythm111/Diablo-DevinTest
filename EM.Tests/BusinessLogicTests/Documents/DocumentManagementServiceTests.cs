@@ -3288,7 +3288,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 10, Id = 4 });
 
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(trans => saveTransaction = trans))
-                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Cast<int>().ToList() } as ISaveResult));
+                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Select(i => (int)i).ToList() } as ISaveResult));
 
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
@@ -4937,7 +4937,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 10, Id = 4 });
 
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(trans => saveTransaction = trans))
-                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Cast<int>().ToList() } as ISaveResult));
+                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Select(i => (int)i).ToList() } as ISaveResult));
 
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
@@ -7162,7 +7162,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 10, Id = 4 });
 
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(trans => saveTransaction = trans))
-                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Cast<int>().ToList() } as ISaveResult));
+                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Select(i => (int)i).ToList() } as ISaveResult));
 
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
@@ -9367,7 +9367,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 10, Id = 4 });
 
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(trans => saveTransaction = trans))
-                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Cast<int>().ToList() } as ISaveResult));
+                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Select(i => (int)i).ToList() } as ISaveResult));
 
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
@@ -11515,7 +11515,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 10, Id = 4 });
 
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(trans => saveTransaction = trans))
-                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Cast<int>().ToList() } as ISaveResult));
+                    .Returns(ci => Task.FromResult(new SaveResult() { CreatedIds = saveTransaction().Result.Select(i => (int)i).ToList() } as ISaveResult));
 
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
