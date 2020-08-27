@@ -20,6 +20,9 @@
             $urlRouterProvider.when('', 'UserAccounts');
         }
 
+        $urlRouterProvider.when('UserGroups', 'UserGroups.List');
+
+
         $stateProvider.state('UserAccounts', {
             url: '/UserAccounts',
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/settings.util.tmpl.useraccounts.html',
@@ -233,6 +236,32 @@
             template: "<settings-utilities-user-groups></settings-utilities-user-groups>",
             onEnter: function () {
                 currentContext.set('SETTINGS.UTILITIES.USERGROUPS');
+            }
+        });
+
+        $stateProvider.state("UserGroups.List",
+        {
+            url: "/List",
+            views: {
+                "list@UserGroups": {
+                    template: "<settings-utilities-user-groups-list></settings-utilities-user-groups-list>"
+                }
+            },
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.USERGROUPS.LIST');
+            }
+        });
+
+        $stateProvider.state("UserGroups.List.Detail",
+        {
+            url: "/Details/:id",
+            views: {
+                "list@UserGroups": {
+                    template: "<settings-utilities-user-groups-detail></settings-utilities-user-groups-detail>"
+                }
+            },
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.USERGROUPS.DETAILS');
             }
         });
  

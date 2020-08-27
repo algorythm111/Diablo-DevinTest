@@ -3,7 +3,7 @@
     import IListPageViewModel = uic.types.IListPageViewModel;
 
     type ListViewProps = 'datasourcepromise' | 'actionlist' | 'columndefs' | 'selectedrows' | 'refreshAfterDelFn' | 'onclickfunc';
-    export class SettingsUtilitiesUserGroups {
+    export class SettingsUtilitiesUserGroupsList {
 
         pageName: string;
         userGroupListView: Pick<IListPageViewModel<IEquityHolderGroupDto>, ListViewProps>;
@@ -15,7 +15,8 @@
             private uiAlertsService: IUiAlertsService,
             private $confirm: IConfirmFactory,
             private $q: ng.IQService,
-            private $scope: ISettingsUtilitiesUserGroupListScope) {
+            private $scope: ISettingsUtilitiesUserGroupListScope,
+            private $state: ng.ui.IStateService) {
 
             this.pageName = 'User Groups';
 
@@ -60,11 +61,11 @@
         }
 
         createNewUserGroup = (): void => {
-            this.$confirm({ text: `Create new user group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)?` }, { size: "sm" });
+            this.$state.go('UserGroups.List.Detail', {id: 0});
         }
 
         goToUserGroupDetail = (id: number): void => {
-            this.$confirm({ text: `Update existing user group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)? - for id - ${id}` }, { size: "sm" });
+            this.$state.go('UserGroups.List.Detail', { id: id });
         }
 
         deleteSelectedUserGroups = (): void => {
@@ -96,7 +97,7 @@
             const userGroup = numberOfRowsSelected === 1 ? "User Group" : "User Groups";
 
             let alert: IAlert;
-            const successCount = results.filter(r => (r.successful === true)).length;
+            const successCount = results.filter(r => (r.successful)).length;
 
             if (successCount === numberOfRowsSelected) {
                 alert = {
@@ -117,12 +118,12 @@
         }
     }
 
-    angular.module('settings.util').component('settingsUtilitiesUserGroups',
+    angular.module('settings.util').component('settingsUtilitiesUserGroupsList',
         {
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.list.html',
             bindings: {
 
             },
-            controller: ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', SettingsUtilitiesUserGroups]
+            controller: ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state', SettingsUtilitiesUserGroupsList]
         });
 }
