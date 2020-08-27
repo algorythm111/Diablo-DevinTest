@@ -1945,18 +1945,22 @@ namespace EM.Entities.Repositories
                 }
             }
 
-           
+
             int brokerId = 0;
-            List <CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId, null);
+            List<CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId, null);
             if (lstCompanyBrokerSettings != null && lstCompanyBrokerSettings.Count > 0)
             {
                 var obj = lstCompanyBrokerSettings.OrderByDescending(x => x.BrokerId).FirstOrDefault();
                 brokerId = obj?.BrokerId ?? 0;
             }
-            if(exerSubmission!= null)
+            if (exerSubmission != null)
+            {
                 exerSubmission.BrokerId = brokerId;
-            if(exer!=null)
+            }
+            if (exer != null)
+            {
                 exer.BrokerId = brokerId;
+            }
 
             var result = new SaveResult();
 
@@ -2008,6 +2012,11 @@ namespace EM.Entities.Repositories
             {
                 result.CreatedIds.Add(id);
                 result.RecordsChanged++;
+            }
+
+            if (exerSubmission != null)
+            {
+                // TODO save 10b5-1 flag
             }
 
             if (result.Successful)
@@ -2233,6 +2242,12 @@ namespace EM.Entities.Repositories
                 oracleParams.First(x => x.ParameterName == "INADVISORID").Value = exerSubmission.AdvisorId;
             }
 
+            // ignore blackout validations when creating 10b5-1 trade exercise
+            if (exerSubmission.Is10b51Trade)
+            {
+                oracleParams.Add(new OracleParameter("IN_ACTION_VALIDATE_BLACKOUT", "N"));
+            }
+
             return oracleParams;
         }
 
@@ -2405,7 +2420,8 @@ namespace EM.Entities.Repositories
                 oracleParams.First(x => x.ParameterName == "INTAXABLECOMP").Value = exer.TaxableGain;
             }
 
-            // When updating exercise details only if exercise date has been changes should it check blackout periods 
+            // When updating exercise details only if exercise date has been changed should it check blackout periods
+            // TODO add 10b5-1 check
             var entry = context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(x => x.EXERCISEID == exer.Id);
             if (entry != null && entry.EXERCISEDATE.Equals(exer.ExerciseDate) && exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus)) 
             {
