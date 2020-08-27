@@ -437,7 +437,38 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+        /// <summary>
+        /// Get Equity Holder Preclearance Requests for StockOptions
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearanceRequestsForStockOptions")]
+        [ResponseType(typeof(GetPreclearanceRequestsForStockOptionsPptResponse))]
+        public HttpResponseMessage GetPreclearanceRequestsForStockOptions()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            int equityHolderId = SessionVars.ProxyEquityHolderID > 0 ? SessionVars.ProxyEquityHolderID : SessionVars.EquityHolderID;
+
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+            var result = new GetPreclearanceRequestsForStockOptionsPptResponse();
+
+            if (featureEnabled)
+            {
+                var data = _preclearanceRepository.GetEquityHolderPreclearanceRequestsForStockOptions(companyId, equityHolderId);
+                result.Requests = data;
+            }
+            else
+            {
+                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+            }
+
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
+        }
+
         #endregion
+
         #region Document Management
         /// <summary>
         /// Release envelope from excercise agreement package for the provided exercise id

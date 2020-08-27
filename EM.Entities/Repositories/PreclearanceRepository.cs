@@ -384,6 +384,56 @@ namespace EM.Entities.Repositories
 
         }
 
+        public List<PptStockOptionsPreclearanceRequest> GetEquityHolderPreclearanceRequestsForStockOptions(int companyId, int equityHolderId)
+        {
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for CompanyId {companyId}");
+                throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
+            }
+
+            var grantsQry = context.BS__EMS_OPTION_GRANTS
+                .Join(
+                    context.V_EMS_ALL_AWARDS_CALCS,
+                    g => g.GRANTID,
+                    vc => vc.GRANTID,
+                    (grant, vc) => new { grant, vc })
+                .Where(g =>
+                    g.grant.STATUS.ToLower() == "a" &&
+                    g.grant.COMPANYID == companyId);
+
+            var query = context.PRECLEARANCE_REQUESTS.AsNoTracking()
+                .Join(
+                    grantsQry,
+                    x => x.GRANTID,
+                    g => g.grant.GRANTID,
+                    (preclearanceRequest, g) => new { preclearanceRequest, g.grant, g.vc }
+                )
+                .Where(x => x.preclearanceRequest.EQUITYHOLDERID == equityHolderId);
+
+            var result = query
+                .Select(x => new PptStockOptionsPreclearanceRequest()
+                {
+                    PreclearanceId = (int?)x.preclearanceRequest.PRECLEARANCEID,
+                    GrantId = (int?)x.grant.GRANTID,
+                    GrantDate = x.grant.GRANTDATE,
+                    GrantNumber = x.grant.GRANTNUMBER,
+                    GrantPrice = x.grant.GRANTPRICE,
+                    Status = x.preclearanceRequest.STATUS,
+                    SharesGranted = x.grant.SHARESGRANTED,
+                    RequestedShares = x.preclearanceRequest.SHARESREQUESTED,
+                    ApprovedShares = x.preclearanceRequest.SHARESAPPROVED,
+                    ApprovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
+                    ApprovalEndDate = x.preclearanceRequest.APPROVEDENDDATE,
+                    OptionCode = x.grant.OPTIONTYPECODE,
+                    ExercisableShares = x.vc.EXERCISABLE,
+                    RemainingShares = 0
+                })
+                .ToList();
+
+            return result;
+        }
+
         #endregion
 
         #region Methods: Private
