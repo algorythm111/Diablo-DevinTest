@@ -17,9 +17,9 @@ namespace EM.Entities.DataAccess.Interfaces
     public interface INotificationDal
     {
         DateTime? FEmsGetScheduledTime_FirstOrDefault(decimal scheduleId);
-        Dictionary<string, string> GetCompanyNotificationConfiguration(decimal companyId);
+        IQueryable<NOTIFICATION_CONFIG> GetCompanyNotificationConfiguration(decimal companyId);
         IQueryable<decimal> GetCompanyNotificationTypeTemplates(string code, decimal companyId);
-        Dictionary<string, string> GetDefaultNotificationConfiguration();
+        IQueryable<NOTIFICATION_CONFIG_NAME> GetDefaultNotificationConfiguration();
         IQueryable<decimal> GetDefaultNotificationTypeTemplates(string code);
         IQueryable<decimal> GetEntityAssociatedNotificationTypIds(string code, decimal entityId, NotificationQueueType notificationQueueType);
         IQueryable<decimal> GetFeatureIdsFromNotificationTypeCode(string code);

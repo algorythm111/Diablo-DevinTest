@@ -599,7 +599,7 @@ namespace EM.Entities.Repositories
 
         private Configuration GetNotificationConfiguration(decimal queueId, decimal companyId, Dictionary<string, string> partnerDictionary)
         {
-            var config = new Configuration(queueId, _notificationDal.GetDefaultNotificationConfiguration());
+            var config = new Configuration(queueId, _notificationDal.GetDefaultNotificationConfiguration().ToDictionary(x => x.NAME, x => x.DEFAULTVALUE));
             if (partnerDictionary != null && partnerDictionary.Any())
             {
                 if (partnerDictionary.ContainsKey("OB_NotifBccEmail")) config.SetBccEmail(queueId, partnerDictionary["OB_NotifBccEmail"]);
@@ -610,7 +610,7 @@ namespace EM.Entities.Repositories
                 if (partnerDictionary.ContainsKey("OB_NotifTokenHexTtlDays")) config.SetDigitTokenTimeToLiveMinutes(queueId, partnerDictionary["OB_NotifTokenHexTtlDays"]);
             }
 
-            var nameValues = _notificationDal.GetCompanyNotificationConfiguration(companyId);
+            var nameValues = _notificationDal.GetCompanyNotificationConfiguration(companyId).ToDictionary(x => x.NOTIFICATION_CONFIG_NAME.NAME, x => x.VALUE);
             if (nameValues != null && nameValues.Any())
             {
                 if (nameValues.ContainsKey(Configuration.KEY_BCC_EMAIL)) config.SetBccEmail(queueId, nameValues[Configuration.KEY_BCC_EMAIL]);
@@ -1273,7 +1273,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = c.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = null,
                 LastName = r.LASTNAME,
@@ -1298,7 +1297,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = e.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = null,
                 LastName = r.LASTNAME,
@@ -1323,7 +1321,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
                 ExerciseId = e.EXERCISEID,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = e.GRANTID,
                 LastName = r.LASTNAME,
@@ -1348,7 +1345,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = a.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = null,
                 LastName = r.LASTNAME,
@@ -1373,7 +1369,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = s.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = null,
                 LastName = r.LASTNAME,
@@ -1398,7 +1393,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = s.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = null,
                 LastName = r.LASTNAME,
@@ -1423,7 +1417,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = g.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = g.GRANTID,
                 LastName = r.LASTNAME,
@@ -1448,7 +1441,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = r.EMAIL,
                 EquityHolderId = null,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = r.FIRSTNAME,
                 GrantId = null,
                 LastName = r.LASTNAME,
@@ -1473,7 +1465,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = e.EMAILADDRESS,
                 EquityHolderId = e.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = null,
                 GrantId = null,
                 LastName = null,
@@ -1498,7 +1489,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = g.EMS_EQUITYHOLDER.EMAILADDRESS,
                 EquityHolderId = g.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = null,
                 GrantId = g.GRANTID,
                 LastName = null,
@@ -1523,7 +1513,6 @@ namespace EM.Entities.Repositories
                 EmailAddress = a.EMS_EQUITYHOLDER.EMAILADDRESS,
                 EquityHolderId = a.EQUITYHOLDERID,
                 ExerciseId = null,
-                //FeatureIds = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS,
                 FirstName = null,
                 GrantId = null,
                 LastName = null,
@@ -1574,7 +1563,6 @@ namespace EM.Entities.Repositories
             public string EmailAddress { get; set; }
             public decimal? EquityHolderId { get; set; }
             public decimal? ExerciseId { get; set; }
-            //public ICollection<NOTIFICATION_TYPE_GROUP> FeatureIds { get; set; }
             public string FirstName { get; set; }
             public decimal? GrantId { get; set; }
             public string LastName { get; set; }

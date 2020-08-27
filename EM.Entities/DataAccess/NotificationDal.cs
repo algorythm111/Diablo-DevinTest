@@ -31,9 +31,9 @@ namespace EM.Entities.DataAccess
             return _context.Database.SqlQuery<DateTime?>("select f_ems_get_scheduled_time(:scheduleId ,sysdate ,'S') from dual", scheduleId).FirstOrDefault();
         }
 
-        public Dictionary<string, string> GetCompanyNotificationConfiguration(decimal companyId)
+        public IQueryable<NOTIFICATION_CONFIG> GetCompanyNotificationConfiguration(decimal companyId)
         {
-            return _context.NOTIFICATION_CONFIGS.Where(x => x.COMPANYID == companyId).ToDictionary(x => x.NOTIFICATION_CONFIG_NAME.NAME, x => x.VALUE);
+            return _context.NOTIFICATION_CONFIGS.Include(x => x.NOTIFICATION_CONFIG_NAME).Where(x => x.COMPANYID == companyId);
         }
 
         public IQueryable<decimal> GetCompanyNotificationTypeTemplates(string code, decimal companyId)
@@ -46,9 +46,9 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.TYPETEMPLATEID);
         }
 
-        public Dictionary<string, string> GetDefaultNotificationConfiguration()
+        public IQueryable<NOTIFICATION_CONFIG_NAME> GetDefaultNotificationConfiguration()
         {
-            return _context.NOTIFICATION_CONFIG_NAMES.ToDictionary(x => x.NAME, x => x.DEFAULTVALUE);
+            return _context.NOTIFICATION_CONFIG_NAMES.AsQueryable();
         }
 
         public IQueryable<decimal> GetDefaultNotificationTypeTemplates(string code)
@@ -224,131 +224,6 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.e ?? x.g ?? x.ra ?? x.lc ?? x.le ?? x.lx ?? x.la ?? x.ls ?? x.lsc ?? x.lg ?? (x.r == null ? null : envelopeRecipientSelector.Invoke(x.q, x.r)))
                 .AsExpandable()
                 .FirstOrDefault();
-
-            //The code above only queries the database once but has some overhead the very first time it is called (after which EF caches the query). 
-            //The code below results in the same object but requires two to three queries to the database (negligible first call overhead).
-
-            //var queue = _context.NOTIFICATION_QUEUE
-            //    .Where(x => x.QUEUEID == queueId)
-            //    .Select(x => new { Type = x.NotificationQueueType, Id = x.ENTITYID })
-            //    .FirstOrDefault();
-            //if (queue == null) return null;
-            //switch (queue.Type)
-            //{
-            //    case NotificationQueueType.DocumentEnvelopeRecipientId:
-            //        var link = _context.DOCUMENT_ENVELOPE_RCPT_LINKS
-            //            .Where(x => x.DOCUMENTENVELOPERECIPIENTID == queue.Id)
-            //            .Select(x => new { Type = x.RecipientLinkType, Id = x.ENTITYLINKID })
-            //            .FirstOrDefault();
-            //        if (link == null) return null;
-            //        var entity = _context.NOTIFICATION_QUEUE
-            //            .Where(x => x.QUEUEID == queueId)
-            //            .Join(_context.DOCUMENT_ENVELOPE_RECIPIENTS,
-            //                q => q.ENTITYID,
-            //                r => r.DOCUMENTENVELOPERECIPIENTID,
-            //                (q, r) => new { q, r })
-            //            .Join(_context.DOCUMENT_ENVELOPE_RCPT_LINKS,
-            //                x => x.r.DOCUMENTENVELOPERECIPIENTID,
-            //                l => l.DOCUMENTENVELOPERECIPIENTID,
-            //                (x, l) => new { x.q, x.r, l });
-            //        switch (link.Type)
-            //        {
-            //            case RecipientLinkType.CompanyContact:
-            //                return entity
-            //                    .LeftJoin(_context.COMPANY_CONTACT,
-            //                        x => x.l.ENTITYLINKID,
-            //                        c => c.ID,
-            //                        (x, c) => new { x.q, x.r, c })
-            //                    .Select(x => x.c == null ? envelopeRecipientSelector.Invoke(x.q, x.r) : envelopeRecipientCompanyContactSelector.Invoke(x.q, x.r, x.c))
-            //                    .AsExpandable()
-            //                    .FirstOrDefault();
-            //            case RecipientLinkType.EquityHolder:
-            //                return entity
-            //                    .LeftJoin(_context.EMS_EQUITYHOLDERS,
-            //                        x => x.l.ENTITYLINKID,
-            //                        e => e.EQUITYHOLDERID,
-            //                        (x, e) => new { x.q, x.r, e })
-            //                    .Select(x => x.e == null ? envelopeRecipientSelector.Invoke(x.q, x.r) : envelopeRecipientEquityHolderSelector.Invoke(x.q, x.r, x.e))
-            //                    .AsExpandable()
-            //                    .FirstOrDefault();
-            //            case RecipientLinkType.Exercise:
-            //                return entity
-            //                    .LeftJoin(_context.BS__EMS_STOCK_OPTION_EXERCISES,
-            //                        x => x.l.ENTITYLINKID,
-            //                        ex => ex.EXERCISEID,
-            //                        (x, ex) => new { x.q, x.r, ex })
-            //                    .Select(x => x.ex == null ? envelopeRecipientSelector.Invoke(x.q, x.r) : envelopeRecipientExerciseSelector.Invoke(x.q, x.r, x.ex))
-            //                    .AsExpandable()
-            //                    .FirstOrDefault();
-            //            case RecipientLinkType.RsAward:
-            //                return entity
-            //                    .LeftJoin(_context.EMS_RS_AWARDS,
-            //                        x => x.l.ENTITYLINKID,
-            //                        ra => ra.RSAWARDID,
-            //                        (x, ra) => new { x.q, x.r, ra })
-            //                    .Select(x => x.ra == null ? envelopeRecipientSelector.Invoke(x.q, x.r) : envelopeRecipientRsAwardSelector.Invoke(x.q, x.r, x.ra))
-            //                    .AsExpandable()
-            //                    .FirstOrDefault();
-            //            case RecipientLinkType.SecurityIssue:
-            //                return entity
-            //                    .LeftJoin(_context.BS__EMS_SECURITY_ISSUES,
-            //                        x => x.l.ENTITYLINKID,
-            //                        s => s.SECURITYISSUEID,
-            //                        (x, s) => new { x.q, x.r, s })
-            //                    .Select(x => x.s == null ? envelopeRecipientSelector.Invoke(x.q, x.r) : envelopeRecipientSecurityIssueSelector.Invoke(x.q, x.r, x.s))
-            //                    .AsExpandable()
-            //                    .FirstOrDefault();
-            //            case RecipientLinkType.SeedCapitalIssue:
-            //                return entity
-            //                    .LeftJoin(_context.EMS_SEEDCAPITAL_SEC_ISSUE,
-            //                        x => x.l.ENTITYLINKID,
-            //                        sc => sc.ID,
-            //                        (x, sc) => new { x.q, x.r, sc })
-            //                    .Select(x => x.sc == null ? envelopeRecipientSelector.Invoke(x.q, x.r) : envelopeRecipientSeedIssueSelector.Invoke(x.q, x.r, x.sc))
-            //                    .AsExpandable()
-            //                    .FirstOrDefault();
-            //            case RecipientLinkType.StockOption:
-            //                return entity
-            //                    .LeftJoin(_context.BS__EMS_OPTION_GRANTS,
-            //                        x => x.l.ENTITYLINKID,
-            //                        g => g.GRANTID,
-            //                        (x, g) => new { x.q, x.r, g })
-            //                    .Select(x => x.g == null ? envelopeRecipientSelector.Invoke(x.q, x.r) : envelopeRecipientStockOptionSelector.Invoke(x.q, x.r, x.g))
-            //                    .AsExpandable()
-            //                    .FirstOrDefault();
-            //            default:
-            //                throw new NotImplementedException($"{nameof(RecipientLinkType)} not implemented (Integer Value: {(int)link.Type}).");
-            //        }
-            //    case NotificationQueueType.EquityHolderId:
-            //        return _context.NOTIFICATION_QUEUE
-            //            .Where(x => x.QUEUEID == queueId)
-            //            .Join(_context.EMS_EQUITYHOLDERS,
-            //                q => q.ENTITYID,
-            //                e => e.EQUITYHOLDERID,
-            //                (q, e) => equityHolderSelector.Invoke(q, e))
-            //            .AsExpandable()
-            //            .FirstOrDefault();
-            //    case NotificationQueueType.GrantId:
-            //        return _context.NOTIFICATION_QUEUE
-            //            .Where(x => x.QUEUEID == queueId)
-            //            .Join(_context.BS__EMS_OPTION_GRANTS,
-            //                q => q.ENTITYID,
-            //                g => g.GRANTID,
-            //                (q, g) => grantSelector.Invoke(q, g))
-            //            .AsExpandable()
-            //            .FirstOrDefault();
-            //    case NotificationQueueType.RsAwardId:
-            //        return _context.NOTIFICATION_QUEUE
-            //            .Where(x => x.QUEUEID == queueId)
-            //            .Join(_context.EMS_RS_AWARDS,
-            //                q => q.ENTITYID,
-            //                ra => ra.RSAWARDID,
-            //                (q, ra) => rsAwardSelector.Invoke(q, ra))
-            //            .AsExpandable()
-            //            .FirstOrDefault();
-            //    default:
-            //        throw new NotImplementedException($"{nameof(NotificationQueueType)} not implemented (Integer Value: {(int)queue.Type}).");
-            //}
         }
 
         public IQueryable<decimal> GetQueueRecordFeatureIds(decimal queueId)

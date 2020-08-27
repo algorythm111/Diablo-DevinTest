@@ -36,7 +36,6 @@ namespace EM.BusinessLogic.DomainServices
 
             msg.AddCustomArgs(certentCustomArgsDictionary);
 
-            //msg.AddHeader("X-GlobalRelay-MsgType", "TDA-CERTENT");
             if (headers != null && headers.Any())
             {
                 msg.AddHeaders(headers);
