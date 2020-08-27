@@ -13,6 +13,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Preclearance.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -415,6 +416,15 @@ namespace EM.Services.Controllers
             int equityHolderId = SessionVars.ProxyEquityHolderID;
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
 
+            if (model != null && (model.Status == PreclearanceRequestStatus.Approved ||
+                                  model.Status == PreclearanceRequestStatus.Denied))
+            {
+                return Request.CreateResponse(new SaveResult
+                {
+                    Errors = new List<string> { "PreclearanceInvalidStatus" }
+                });
+            }
+
             ISaveResult result = await _preclearanceRepository.UpdatePreclearanceRequestStatusAsync(model, equityHolderId, companyId);
 
             return Request.CreateResponse(result);
@@ -438,6 +448,7 @@ namespace EM.Services.Controllers
         }
 
         #endregion
+
         #region Document Management
         /// <summary>
         /// Release envelope from excercise agreement package for the provided exercise id
