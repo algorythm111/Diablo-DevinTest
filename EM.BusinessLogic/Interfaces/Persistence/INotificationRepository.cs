@@ -20,15 +20,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(int queueId);
         void LogEmailProviderAcceptance(int queueId);
         void LogQueueItemProcessingFailure(int queueId);
-        Task ProcessNotificationQueueItemAsync(int queueId);
+        Task ProcessNotificationQueueItemsAsync(List<int> queueIds);
         void ProcessNotificationQueueItems();
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
         void QueueItemsForProcessing();
         AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId);
         NotificationTokenAttemptResult AttemptNotificationToken(NotificationToken notificationToken);
         void IncrementNotificationTokenAttempts(NotificationToken notificationToken);
-        int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode);
-        int? GetTwoFactorTypeTemplateId(NotificationGroupCode notificationGroupCode, int companyId, int? partnerId);
+        IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode);
+        decimal? GetNotificationTypeTemplate(NotificationTypeCode notificationTypeCode, decimal companyId, decimal? partnerId);
         List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
         bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
 

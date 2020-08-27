@@ -435,6 +435,8 @@
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
+    <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />

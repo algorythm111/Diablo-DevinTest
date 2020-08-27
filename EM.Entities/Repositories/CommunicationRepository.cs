@@ -1,20 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.IO;
-using System.Linq;
-using System.Linq.Expressions;
-using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.Communications.Enums;
+﻿using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.Entities.Awards;
 using EM.Entities.Enums;
-using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
@@ -27,8 +19,13 @@ using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
 using Syncfusion.Pdf;
+using System;
+using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
-using EM.BusinessLogic.Features.Enums;
+using System.IO;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
@@ -38,17 +35,15 @@ namespace EM.Entities.Repositories
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly IDocumentRepository _documentRepository;
-        private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepository;
         /// <summary>
         /// default constructor
         /// </summary>
         /// <param name="databaseContext"></param>
         /// <param name="documentRepository"></param>
-        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IBrokerRepository brokerRepository, IFeatureRepository featureRepository) : base(databaseContext)
+        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IFeatureRepository featureRepository) : base(databaseContext)
         {
             _documentRepository = documentRepository;
-            _brokerRepository = brokerRepository;
             _featureRepository = featureRepository;
         }
 
@@ -1506,64 +1501,61 @@ namespace EM.Entities.Repositories
 
         public ActivationNoticeOptions GetActivationNoticeOptions(int companyId)
         {
+            //Activation notifications are tied to the on-boarding feature
+            var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId);
+            if (!isFeatureEnabledResult.Enabled || isFeatureEnabledResult.Feature == null) return new ActivationNoticeOptions();
+
+            var notificationTypeTemplates = GetFeatureNotificationTypeTemplates(
+                isFeatureEnabledResult.Feature.Id,
+                companyId,
+                isFeatureEnabledResult.PartnerIds == null ? new decimal[] { } : isFeatureEnabledResult.PartnerIds.Select(x => (decimal)x).ToArray());
             var options = new ActivationNoticeOptions
             {
-                ActivationNoticeTypes = GetActivationNoticeTypes(companyId),
-                ActivationNoticeTypeTemplates = GetActivationNoticeTypeTemplates(companyId)
+                ActivationNoticeTypes = notificationTypeTemplates
+                    .Select(x => x.NOTIFICATION_TYPE).Distinct().Select(x => new ActivationNoticeType()
+                    {
+                        typecode = x.TYPECODE,
+                        typeid = x.TYPEID.ToInt(),
+                        typename = x.NAME
+                    })
+                    .OrderBy(x => x.typename)
+                    .ToList(),
+                ActivationNoticeTypeTemplates = notificationTypeTemplates
+                    .Select(x => new ActivationNoticeTypeTemplate
+                    {
+                        typetemplateid = x.TYPETEMPLATEID.ToInt(),
+                        typeid = x.TYPEID.ToInt(),
+                        templateid = x.TEMPLATEID.ToInt(),
+                        templatecode = x.NOTIFICATION_TEMPLATE.TEMPLATECODE
+                    })
+                    .OrderBy(x => x.templatecode)
+                    .ToList()
             };
             return options;
         }
 
-        private List<ActivationNoticeType> GetActivationNoticeTypes(int companyId)
+        private List<NOTIFICATION_TYPE_TEMPLATE> GetFeatureNotificationTypeTemplates(decimal featureId, decimal companyId, decimal[] partnerIds)
         {
-            var result = new List<ActivationNoticeType>();
-
-            var notificationTypesQuery = context.NOTIFICATION_TYPES.AsNoTracking()
-                .Include(nt => nt.NOTIFICATION_GROUP)
-                .Where(nt => nt.SYSTEMTYPE == "N" && nt.NOTIFICATION_GROUP != null)
+            return context.NOTIFICATION_GROUPS
+                .AsNoTracking()
+                .Where(x => x.NotificationGroupType == NotificationGroupType.Feature
+                    && x.ENTITYID == featureId
+                    && x.NOTIFICATION_TYPE_GROUPS.Any())
+                .SelectMany(x => x.NOTIFICATION_TYPE_GROUPS
+                    .Where(y => y.NOTIFICATION_TYPE.SYSTEMTYPE == null || y.NOTIFICATION_TYPE.SYSTEMTYPE.Trim().ToUpper() != "Y")
+                    .SelectMany(y => y.NOTIFICATION_TYPE.NOTIFICATION_TYPE_TEMPLATE))
+                .LeftJoin(context.PARTINT_NOTIFICATIONS.Where(x => partnerIds.Contains(x.PARTNERID)),
+                    tt => tt.TYPETEMPLATEID,
+                    pn => pn.TYPETEMPLATEID,
+                    (tt, pn) => new { tt, isPartner = (pn != null) })
+                .LeftJoin(context.NOTIFICATION_AUTOMATIONS.Where(x => x.COMPANYID == companyId),
+                    x => x.tt.TYPETEMPLATEID,
+                    na => na.TYPETEMPLATEID,
+                    (x, na) => new { x.tt, x.isPartner, isCompany = (na != null) })
+                .Where(x => x.isPartner || x.isCompany)
+                .Select(x => x.tt)
+                .Distinct()
                 .ToList();
-
-            // which group does this type belong to - is this feature enabled for company or not
-            foreach (var notificationType in notificationTypesQuery) {
-                var featureId = notificationType.NOTIFICATION_GROUP.FEATUREID?.ToInt() ?? 0;
-                var isFeatureEnabled = _featureRepository.IsFeatureEnabled(featureId, companyId).Enabled;
-                if (!isFeatureEnabled) {
-                    continue;
-                }
-                result.Add(new ActivationNoticeType
-                           {
-                               typecode = notificationType.TYPECODE,
-                               typeid = notificationType.TYPEID.ToInt(),
-                               typename = notificationType.NAME
-                           });
-            }
-
-            return result;
-        }
-
-        private List<ActivationNoticeTypeTemplate> GetActivationNoticeTypeTemplates(int companyId)
-        {
-            List<int> partnerIds = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).PartnerIds;
-
-            List<ActivationNoticeTypeTemplate> result = null;
-            //onoarding should not be activated to same company via multiple partners
-            if (partnerIds != null && partnerIds.Count() == 1)
-            {
-                result = context.PARTINT_NOTIFICATIONS
-               .Include(p => p.NOTIFICATION_TYPE_TEMPLATE)
-               .Include(p => p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
-               .Where(p => ((p.PARTNERID == partnerIds.FirstOrDefault()) && (p.NOTIFICATION_TYPE_TEMPLATE.TEMPLATEID.HasValue) && (p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.SYSTEMTYPE != "Y"))).Select(
-                a =>
-                   new ActivationNoticeTypeTemplate
-                   {
-                       typetemplateid = (int)a.TYPETEMPLATEID,
-                       typeid = (int)a.NOTIFICATION_TYPE_TEMPLATE.TYPEID,
-                       templateid = (int)a.NOTIFICATION_TYPE_TEMPLATE.TEMPLATEID.Value,
-                       templatecode = a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE
-                   }).OrderBy(a => a.templatecode).ToList();
-            }
-
-            return result ?? new List<ActivationNoticeTypeTemplate>();
         }
 
         public List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId)
@@ -1597,10 +1589,10 @@ namespace EM.Entities.Repositories
                         .ToList();
 
                     var sentNotificationList = context.NOTIFICATION_QUEUE
-                        .Where(q => q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId)
+                        .Where(q => q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId && q.NotificationQueueType == NotificationQueueType.EquityHolderId)
                         .Select(q => new
                         {
-                            q.EQUITYHOLDERID,
+                            EQUITYHOLDERID = q.ENTITYID,
                             q.LASTMODDATETIME,
                             q.QUEUETIMESTAMP
                         })
@@ -1651,6 +1643,7 @@ namespace EM.Entities.Repositories
 
             return recipientsList;
         }
+
         public virtual decimal? GetCompanyDedicatedFixBroker(decimal companyId)
         {
             return context.BS__EMS_COMPANIES

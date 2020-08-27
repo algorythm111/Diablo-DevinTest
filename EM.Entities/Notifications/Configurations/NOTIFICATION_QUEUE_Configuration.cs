@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Entity.ModelConfiguration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Notifications.Configurations
 {
@@ -17,8 +12,8 @@ namespace EM.Entities.Notifications.Configurations
             Property(e => e.TYPETEMPLATEID)
                 .HasPrecision(38, 0);
 
-            Property(e => e.EQUITYHOLDERID)
-                .HasPrecision(38, 0);
+            //Property(e => e.EQUITYHOLDERID)
+            //    .HasPrecision(38, 0);
 
             Property(e => e.QUEUESTATEID)
                 .HasPrecision(38, 0);
@@ -29,12 +24,18 @@ namespace EM.Entities.Notifications.Configurations
             Property(e => e.TRACKINGSTATEID)
                 .HasPrecision(38, 0);
 
-            Property(e => e.TRANSACTIONID)
-               .HasPrecision(38, 0);
+            //Property(e => e.TRANSACTIONID)
+            //   .HasPrecision(38, 0);
 
             Property(e => e.MANUAL)
                 .IsFixedLength()
                 .IsUnicode(false);
+
+            Property(x => x.NotificationQueueType)
+                .HasColumnName("NOTIFICATIONQUEUETYPEID");
+
+            Property(e => e.ENTITYID)
+                .HasPrecision(38, 0);
         }
     }
 }

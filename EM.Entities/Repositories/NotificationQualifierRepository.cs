@@ -31,7 +31,7 @@ namespace EM.Entities.Repositories
             _workflowEnumTranslator = workflowEnumTranslator;
         }
 
-        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner = null)
+        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedEntityIds(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner = null)
         {
             var typeCodeString = _notificationQualifierDal.GetNotificationTypeTemplateTypeCode(typeTemplateId);
 
@@ -40,126 +40,126 @@ namespace EM.Entities.Repositories
             if (!_notificationEnumTranslator.TryTranslateNotificationTypeCode(typeCodeString, out NotificationTypeCode? notificationTypeCode))
             {
                 Log.Error($"Unable to determine the notification type code for type template ID {typeTemplateId}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             switch (notificationTypeCode.Value)
             {
                 case NotificationTypeCode.OnBoardingIntro:
                     return GetQualifiedEquityHolderIds_OnBoardingIntro(companyId, typeTemplateId, partner);
                 case NotificationTypeCode.OptionsGranted:
-                    return GetQualifiedEquityHolderIds_OptionsGranted(companyId, typeTemplateId, lastRun, partner);
+                    return GetQualifiedGrantIds_OptionsGranted(companyId, typeTemplateId, lastRun, partner);
                 case NotificationTypeCode.RSUsAwarded:
-                    return GetQualifiedEquityHolderIds_RSUsAwarded(companyId, typeTemplateId, lastRun, partner);
+                    return GetQualifiedRsAwardIds_RSUsAwarded(companyId, typeTemplateId, lastRun, partner);
                 case NotificationTypeCode.OptionsExpiring7Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring7Days, partner, dateTimeNow.AddDays(4), dateTimeNow.AddDays(8));
+                    return GetQualifiedGrantIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring7Days, partner, dateTimeNow.AddDays(4), dateTimeNow.AddDays(8));
                 case NotificationTypeCode.OptionsExpiring14Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring14Days, partner, dateTimeNow.AddDays(11), dateTimeNow.AddDays(15));
+                    return GetQualifiedGrantIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring14Days, partner, dateTimeNow.AddDays(11), dateTimeNow.AddDays(15));
                 case NotificationTypeCode.OptionsExpiring30Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring30Days, partner, dateTimeNow.AddDays(27), dateTimeNow.AddDays(31));
+                    return GetQualifiedGrantIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring30Days, partner, dateTimeNow.AddDays(27), dateTimeNow.AddDays(31));
                 case NotificationTypeCode.OptionsExpiring60Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring60Days, partner, dateTimeNow.AddDays(57), dateTimeNow.AddDays(61));
+                    return GetQualifiedGrantIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring60Days, partner, dateTimeNow.AddDays(57), dateTimeNow.AddDays(61));
                 case NotificationTypeCode.OptionsExpiring90Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring90Days, partner, dateTimeNow.AddDays(87), dateTimeNow.AddDays(91));
+                    return GetQualifiedGrantIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring90Days, partner, dateTimeNow.AddDays(87), dateTimeNow.AddDays(91));
                 case NotificationTypeCode.OptionsExpiring180Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring180Days, partner, dateTimeNow.AddDays(177), dateTimeNow.AddDays(181));
+                    return GetQualifiedGrantIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring180Days, partner, dateTimeNow.AddDays(177), dateTimeNow.AddDays(181));
                 default:
                     Log.Error($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})). Results will be empty.");
-                    return Enumerable.Empty<(decimal, decimal?)>();
+                    return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
         }
 
-        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
+        private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
         {
             if (partner == null)
             {
                 Log.Error($"Partner is required to qualify equity holders for the {nameof(NotificationTypeCode.OnBoardingIntro)} template type. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string code))
             {
                 Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             var failedId = _notificationQualifierDal.GetNotificationQueueSateId(code);
             if (!failedId.HasValue)
             {
                 Log.Error($"Unable to determine the notification queue state ID for state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
 
             //all qualifying equity holders which belong to current company in loop
             var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidData(partner.CompanyId, companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
 
             //pick items that are already in queue which haven't failed in state
-            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId.Value);
+            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId.Value, NotificationQueueType.EquityHolderId);
 
             //list of qualifying items that aren't already added to the queue
-            return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct().Select(x => (x, null as decimal?));
+            return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct().Select(x => (NotificationQueueType.EquityHolderId, x));
         }
 
-        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OptionsGranted(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
+        private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedGrantIds_OptionsGranted(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
         {
             if (!_awardEnumTranslator.TryTranslateGrantStatus(GrantStatus.Active, out string grantStatus))
             {
                 Log.Error($"Unable to translate database code from grant status {nameof(GrantStatus.Active)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             if (!_workflowEnumTranslator.TryTranslateWorkFlowItemCode(WorkFlowItemCode.OptionGranted, out string workFlowItemCode))
             {
                 Log.Error($"Unable to translate database code from work flow item code {nameof(WorkFlowItemCode.OptionGranted)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             if(!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string notificationQueueState))
             {
                 Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
-            return _notificationQualifierDal.GetEquityHolderIdsFromWorkFlowContainingOptionGrantedNotQueued(
+            return _notificationQualifierDal.GetGrantIdsFromWorkFlowContainingOptionGrantedNotQueued(
                 companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
         }
 
-        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_RSUsAwarded(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
+        private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedRsAwardIds_RSUsAwarded(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
         {
             if (!_awardEnumTranslator.TryTranslateAwardStatus(GrantStatus.Active, out string grantStatus))
             {
                 Log.Error($"Unable to translate database code from award status {nameof(GrantStatus.Active)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             if (!_workflowEnumTranslator.TryTranslateWorkFlowItemCode(WorkFlowItemCode.RsAwardGranted, out string workFlowItemCode))
             {
                 Log.Error($"Unable to translate database code from work flow item code {nameof(WorkFlowItemCode.RsAwardGranted)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string notificationQueueState))
             {
                 Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
-            return _notificationQualifierDal.GetEquityHolderIdsFromWorkFlowContainingRsAwardGrantedNotQueued(
+            return _notificationQualifierDal.GetRsAwardIdsFromWorkFlowContainingRsAwardGrantedNotQueued(
                 companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
         }
 
-        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner, DateTime dateAfter, DateTime dateBefore)
+        private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedGrantIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner, DateTime dateAfter, DateTime dateBefore)
         {
             if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string notificationQueueState))
             {
                 Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             var failedStateId = _notificationQualifierDal.GetNotificationQueueSateId(notificationQueueState);
             if (!failedStateId.HasValue)
             {
                 Log.Error($"Unable to get ID for queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             if (!_awardEnumTranslator.TryTranslateGrantStatus(GrantStatus.Active, out string grantStatus))
             {
                 Log.Error($"Unable to translate database code from grant status {nameof(GrantStatus.Active)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
 
             //all qualifying equity holders which belong to current company in loop
-            return _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId.Value, grantStatus);
+            return _notificationQualifierDal.GetGrantIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId.Value, grantStatus);
         }
     }
 }

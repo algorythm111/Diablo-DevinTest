@@ -15,7 +15,9 @@ namespace EM.Entities.Notifications.Configurations
             Property(e => e.DESCRIPTION)
                 .IsUnicode(false);
 
-            Property(e => e.FEATUREID)
+            Property(x => x.NotificationGroupType).HasColumnName("NOTIFICATIONGROUPTYPEID");
+
+            Property(e => e.ENTITYID)
                 .HasPrecision(38, 0);
         }
     }
