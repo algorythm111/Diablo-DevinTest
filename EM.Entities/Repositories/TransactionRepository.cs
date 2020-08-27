@@ -2245,7 +2245,7 @@ namespace EM.Entities.Repositories
             // ignore blackout validations when creating 10b5-1 trade exercise
             if (exerSubmission.Is10b51Trade)
             {
-                oracleParams.Add(new OracleParameter("IN_ACTION_VALIDATE_BLACKOUT", "N"));
+                oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
             }
 
             return oracleParams;
@@ -2423,7 +2423,9 @@ namespace EM.Entities.Repositories
             // When updating exercise details only if exercise date has been changed should it check blackout periods
             // TODO add 10b5-1 check
             var entry = context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(x => x.EXERCISEID == exer.Id);
-            if (entry != null && entry.EXERCISEDATE.Equals(exer.ExerciseDate) && exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus)) 
+            bool notDateChange = entry != null ? entry.EXERCISEDATE.Equals(exer.ExerciseDate) : true;
+            bool notStatusChange = entry != null ? exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus) : true;
+            if (entry != null && notDateChange && notStatusChange) 
             {
                 oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
             }

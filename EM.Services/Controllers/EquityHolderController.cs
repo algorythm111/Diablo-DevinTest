@@ -27,6 +27,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
@@ -579,11 +580,20 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [ResponseType(typeof(List<IStockOption>))]
+        [ResponseType(typeof(List<BaseAwardDTO>))]
         [Route("{equityholderId:int}/exercisableoptions")]
         public HttpResponseMessage GetExerciseableOptions(int equityHolderId)
         {
             var options = _awardRepository.GetStockOptionsForEquityHolder(SessionVars.CompanyID, equityHolderId);
+            var flag10b51hist = _equityHolderRepository.Get10b51History(equityHolderId, SessionVars.CompanyID);
+            bool is10b51Eligible = false;
+            if (flag10b51hist != null)
+            {
+                is10b51Eligible = flag10b51hist
+                    .OrderByDescending(h => h.AsOfDate)
+                    .Select(h => "true".Equals(h.Value, StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault();
+            }
 
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var item in options)
@@ -591,12 +601,14 @@ namespace EM.Services.Controllers
                 if (item.AwardType == AwardType.ISO)
                 {
                     var optionDto = Mapper.Map<ISODTO>(item);
+                    optionDto.Is10b51Eligible = is10b51Eligible;
                     awardDtos.Add(optionDto);
                 }
                 else if (item.AwardType == AwardType.NQSO ||
                     item.AwardType == AwardType.SSAR || item.AwardType == AwardType.CSAR)
                 {
                     var optionDto = Mapper.Map<StockOptionDTO>(item);
+                    optionDto.Is10b51Eligible = is10b51Eligible;
                     awardDtos.Add(optionDto);
                 }
                 else if (item.AwardType == AwardType.PSSB || item.AwardType == AwardType.PSSM ||
@@ -609,6 +621,7 @@ namespace EM.Services.Controllers
                 else if (item.AwardType == AwardType.PNQ)
                 {
                     var perfOption = Mapper.Map<PerformanceStockOptionDTO>(item);
+                    perfOption.Is10b51Eligible = is10b51Eligible;
                     awardDtos.Add(perfOption);
                 }
                 else

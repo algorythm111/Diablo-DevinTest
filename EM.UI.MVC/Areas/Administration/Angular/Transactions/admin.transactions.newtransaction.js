@@ -123,8 +123,12 @@
             grantsPromise.then(function (result) {
                 var activeGrants = [];
                 var grants = result.data;
-                grants.forEach(function(grant) {
+                vm.is10b51Eligible = false;
+                grants.forEach(function (grant) {
                     activeGrants.push(grant);
+                    if (grant.is10b51Eligible === true) {
+                        vm.is10b51Eligible = true;
+                    }
                 });
 
                 vm.grantOptions = activeGrants;

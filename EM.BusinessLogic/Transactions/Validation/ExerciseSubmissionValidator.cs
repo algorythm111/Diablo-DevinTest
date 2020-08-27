@@ -63,7 +63,7 @@ namespace EM.BusinessLogic.Transactions.Validation
         {
             if (exer.Is10b51Trade)
             {
-                return false;
+                return true;
             }
 
             bool isBlackout =
@@ -90,13 +90,13 @@ namespace EM.BusinessLogic.Transactions.Validation
             var flag10b51hist = eqHolderRepo.Get10b51History(exer.EquityHolderId, exer.CompanyId);
             if (flag10b51hist == null)
             {
-                return true;
+                return false;
             }
 
             return flag10b51hist
                 .Where(ed => exer.ExerciseDate.GetValueOrDefault().Date >= ed.AsOfDate.Date)
                 .OrderByDescending(ed => ed.AsOfDate)
-                .Select(ed => "Y".Equals(ed.Value, StringComparison.OrdinalIgnoreCase))
+                .Select(ed => "true".Equals(ed.Value, StringComparison.OrdinalIgnoreCase))
                 .FirstOrDefault();
         }
 
