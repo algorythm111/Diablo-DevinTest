@@ -427,12 +427,12 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route(nameof(CreatePreclearanceRequests))]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<HttpResponseMessage> CreatePreclearanceRequests(IEnumerable<CreatePreclearanceRequest> models)
+        public async Task<HttpResponseMessage> CreatePreclearanceRequests(CreatePreclearanceRequests model)
         {
             int equityHolderId = SessionVars.ProxyEquityHolderID;
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
 
-            ISaveResult result = await _preclearanceRepository.CreatePreclearanceRequestsAsync(models, equityHolderId, companyId);
+            ISaveResult result = await _preclearanceRepository.CreatePreclearanceRequestsAsync(model, equityHolderId, companyId);
 
             return Request.CreateResponse(result);
         }

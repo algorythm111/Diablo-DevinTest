@@ -597,6 +597,7 @@
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
     <Compile Include="Preclearance\CreatePreclearanceRequest.cs" />
+    <Compile Include="Preclearance\CreatePreclearanceRequests.cs" />
     <Compile Include="Preclearance\GetPreclearanceStockOptionsForSalePptResponse.cs" />
     <Compile Include="Preclearance\PreclearanceRequest.cs" />
     <Compile Include="Preclearance\PreclearanceGrant.cs" />
