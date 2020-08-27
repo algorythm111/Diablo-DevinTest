@@ -172,6 +172,8 @@
     <Compile Include="Documents\Packages\RecipientDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
+    <Compile Include="Equityholders\EquityHolderGroupDTO.cs" />
+    <Compile Include="Equityholders\EquityHolderGroupMemberDTO.cs" />
     <Compile Include="Equityholders\ParticipantAdvisorDTO.cs" />
     <Compile Include="Equityholders\TaxDistributionEntryDTO.cs" />
     <Compile Include="Equityholders\UserCodesDTO.cs" />
@@ -274,6 +276,7 @@
     <Compile Include="Notifications\NotificationTokenDTO.cs" />
     <Compile Include="Orders\SaleOrderType.cs" />
     <Compile Include="PartnerIntegration\PartnerDTO.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestDTO.cs" />
     <Compile Include="Reports\BatchReportDTO.cs" />
     <Compile Include="Reports\BatchReportEntryDTO.cs" />
     <Compile Include="Reports\BatchReportQueueEntryDTO.cs" />

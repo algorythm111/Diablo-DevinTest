@@ -198,8 +198,8 @@
     <Reference Include="MiniProfiler, Version=3.2.0.157, Culture=neutral, PublicKeyToken=b44f9351044011a3, processorArchitecture=MSIL">
       <HintPath>..\packages\MiniProfiler.3.2.0.157\lib\net40\MiniProfiler.dll</HintPath>
     </Reference>
-    <Reference Include="NewRelic.Api.Agent, Version=8.25.214.0, Culture=neutral, PublicKeyToken=06552fced0b33d87, processorArchitecture=MSIL">
-      <HintPath>..\packages\NewRelic.Agent.Api.8.25.214\lib\net45\NewRelic.Api.Agent.dll</HintPath>
+    <Reference Include="NewRelic.Api.Agent, Version=8.50.0.0, Culture=neutral, PublicKeyToken=06552fced0b33d87, processorArchitecture=MSIL">
+      <HintPath>..\packages\NewRelic.Agent.Api.8.30.0\lib\net45\NewRelic.Api.Agent.dll</HintPath>
     </Reference>
     <Reference Include="NewRelic.LogEnrichers.Serilog, Version=1.0.0.0, Culture=neutral, PublicKeyToken=0f1b6df23b18ab4f, processorArchitecture=MSIL">
       <HintPath>..\packages\NewRelic.LogEnrichers.Serilog.1.0.0\lib\net45\NewRelic.LogEnrichers.Serilog.dll</HintPath>
@@ -379,6 +379,10 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityLinks.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.preclearancerequests.html" />
+    <Content Include="Areas\Administration\Angular\Status\Preclearance\admin.status.modal.editComment.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
     <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
@@ -465,6 +469,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.cashAccrued.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\Preclearance\admin.status.modal.editComment.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.piuRepurchaseEventDetails.html" />
@@ -1631,6 +1636,11 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.usergroups.ctrl.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
@@ -1873,7 +1883,7 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.brokerlist.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.general.html" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.header.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilMainService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilMainService.ts" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilGateway.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.route.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.module.js" />

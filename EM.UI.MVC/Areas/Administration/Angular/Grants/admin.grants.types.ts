@@ -195,7 +195,7 @@
     export interface IGrant {
         id: number,
         awardNumber: string,
-        awardType: string,
+        awardType: admin.grants.AwardType,
         grantDate: string | Date,
         grantStatus: string,
         planName: string,

@@ -749,21 +749,22 @@
                     foreach (var rsAward in rsAwards)
                     {
                         <div style="page-break-after: always"></div>
-                        var awardId = ReportHelper.GetField<decimal>(rsAward, "rsAwardId");
-                        var awardType = ReportHelper.GetField<string>(rsAward, "rsType");
-                        var grantedQuantity = ReportHelper.GetField<decimal>(rsAward, "grantedQty");
-                        if (awardType.Contains("-B"))
-                        {
-                            grantedQuantity += ReportHelper.GetField<decimal>(rsAward, "perfIncBankQty");
-                        }
-                        var outstandingAmount = ReportHelper.GetField<decimal>(rsAward, "qtyOutstanding");
-                        var ppx = outstandingAmount * ReportHelper.GetField<decimal>(rsAward, "purchasePrice");
-                        decimal mpx = 0;
-                        // If (RoleID = Role.Stock_Option_Admin Or RoleID = Role.ESPP_Plan_Admin) Or ZeroMarketPriceFlag = "N" Then
-                        if (true)
-                        {
-                            mpx = outstandingAmount * ReportHelper.GetField<decimal>(rsAward, "marketPrice");
-                        }
+                                var awardId = ReportHelper.GetField<decimal>(rsAward, "rsAwardId");
+                                var awardType = ReportHelper.GetField<string>(rsAward, "rsType");
+                                var grantedQuantity = ReportHelper.GetField<decimal>(rsAward, "grantedQty");
+                                if (awardType.Contains("-B"))
+                                {
+                                    grantedQuantity += ReportHelper.GetField<decimal>(rsAward, "perfIncBankQty");
+                                }
+                                var outstandingAmount = ReportHelper.GetField<decimal>(rsAward, "qtyOutstanding");
+                                var ppx = outstandingAmount * ReportHelper.GetField<decimal>(rsAward, "purchasePrice");
+                                decimal mpx = 0;
+                                // If (RoleID = Role.Stock_Option_Admin Or RoleID = Role.ESPP_Plan_Admin) Or ZeroMarketPriceFlag = "N" Then
+                                if (true)
+                                {
+                                    mpx = outstandingAmount * ReportHelper.GetField<decimal>(rsAward, "marketPrice");
+                                }
+                                var piuSharesRepurchased = ReportHelper.GetField<decimal>(rsAward, "piuSharesRepurchased");
                         <div class="header1">Restricted-Based Awards</div>
                         <div class="header2">Grant Details for @awardType</div>
                         <table class="table table-condensed table-striped">
@@ -799,6 +800,10 @@
                                     <th>Cost Basis Total Grant Price</th>
                                     <th>Market Value as of end date</th>
                                     <th>Unrealized Gain</th>
+                                    @if (piuSharesRepurchased > 0)
+                                    {
+                                        <th>PIU Shares Repurchased</th>
+                                    }
                                 </tr>
                             </thead>
                             <tr>
@@ -806,6 +811,10 @@
                                 <td>@(ReportHelper.GetDisplay(ppx, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(mpx, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(((mpx - ppx) > 0 ? mpx - ppx : 0), ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                @if (piuSharesRepurchased > 0)
+                                {
+                                    <td>@(ReportHelper.GetDisplay(rsAward, "piuSharesRepurchased", ReportHelper.DisplayType.Integer))</td>
+                                }
                             </tr>
                         </table>
 

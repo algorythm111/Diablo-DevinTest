@@ -12,10 +12,7 @@ using EM.DTO.Securities;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -661,6 +658,27 @@ namespace EM.Services.Controllers
         {
             List<EnvelopeEventDTO> data = _documentManagementService.GetEnvelopeEvents(SessionVars.CompanyID, envelopeId);
             return Request.CreateResponseMessage(data);
+        }
+
+        /// <summary>
+        /// Void list of envelopes for a package.
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="voidDto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{packageId:int}/envelopes/void")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage VoidEnvelopes(int packageId, [FromBody] VoidDto voidDto)
+        {
+            ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponseMessage(saveResult);
+        }
+
+        public class VoidDto
+        {
+            public List<int> EnvelopeIds { get; set; }
+            public string UserMessage { get; set; }
         }
     }
 }

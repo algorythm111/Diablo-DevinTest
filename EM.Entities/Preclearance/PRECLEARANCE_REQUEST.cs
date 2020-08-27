@@ -23,5 +23,6 @@ namespace EM.Entities.Preclearance
         public string APPROVERCOMMENTS { get; set; }
         public DateTime? CREATEDATE { get; set; }
         public DateTime? APPROVEDENDDATE { get; set; }
+        public DateTime? PRECLEARANCEENDDATE { get; set; }
     }
 }

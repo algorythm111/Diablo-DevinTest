@@ -83,6 +83,7 @@
                 clearLinks: () => void,
                 initiateExistingPackage: () => void,
             }
+            hasRecipientPlaceholder: boolean;
 
             constructor(private $scope: any,
                 private $state: ng.ui.IStateService,
@@ -344,6 +345,7 @@
                         });
                 }
 
+                this.hasRecipientPlaceholder = false;
             }
 
             private initiateExistingPackage() {
@@ -420,7 +422,7 @@
                                 this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurities) {
-                        this.docMgmtSvc.getLinkedSecurities(this.vm.package.id) 
+                        this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
                                 this.vm.hasDocumentAttachments = true,
@@ -432,6 +434,7 @@
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
                 }
 
+                this.setHasRecipientPlaceHolder();
                 this.vm.loading = false;
                 console.log(this.vm.package);
             }
@@ -493,7 +496,7 @@
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;     
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
 
                         //set signer defaults
                         this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
@@ -558,6 +561,8 @@
                         this.vm.hasDocumentAttachments = true;
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
                     }
+
+                    this.setHasRecipientPlaceHolder();
                 });
 
                 confirmResult.finally(() => {
@@ -871,7 +876,7 @@
                                     },
                                     entityId: value.id,
                                     id: null,
-                                    type: value.awardType === admin.grants.AwardType.ISO ? recipients.RecipientLinkType.StockOption : recipients.RecipientLinkType.RsAward
+                                    type: this.getGrantTypeLinkType(value.awardType)
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
                             }
@@ -956,8 +961,8 @@
                     size: 'bulk-edit',
                     resolve: {
                         packageId: this.vm.package.id,
-                        packageType: () => { 
-                            return this.vm.package.packageType 
+                        packageType: () => {
+                            return this.vm.package.packageType
                         }
                     }
                 });
@@ -1015,8 +1020,8 @@
                     size: 'bulk-edit',
                     resolve: {
                         packageId: this.vm.package.id,
-                        packageType: () => { 
-                            return this.vm.package.packageType 
+                        packageType: () => {
+                            return this.vm.package.packageType
                         }
                     }
                 });
@@ -1083,7 +1088,7 @@
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
                     this.addGrantPackageCodeModal();
-                } 
+                }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
                 }
@@ -1356,6 +1361,56 @@
                 //go to package details page
                 this.$window.location.pathname = 'em/Administration/DocumentManagement/DocumentPackageDetails/' + packageId;
             }
+
+            private setHasRecipientPlaceHolder() {
+                let dynamicRecipients = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic);
+                this.hasRecipientPlaceholder = dynamicRecipients !== null && dynamicRecipients.length > 0;
+            }
+
+            private getRecipientIndex(index: number): number {
+                return this.hasRecipientPlaceholder ? index : index + 1;
+            }
+
+            private getGrantTypeLinkType(grantType: admin.grants.AwardType) {
+                switch (grantType) {
+                    case admin.grants.AwardType.CSAR:
+                    case admin.grants.AwardType.ISO:
+                    case admin.grants.AwardType.ISONQSO:
+                    case admin.grants.AwardType.NQSO:
+                    case admin.grants.AwardType.PNQ:
+                    case admin.grants.AwardType.SSAR:
+                        return recipients.RecipientLinkType.StockOption;
+
+                    case admin.grants.AwardType.CPSU:
+                    case admin.grants.AwardType.CPSUB:
+                    case admin.grants.AwardType.CPSUM:
+                    case admin.grants.AwardType.CRSU:
+                    case admin.grants.AwardType.DSU:
+                    case admin.grants.AwardType.PIU:
+                    case admin.grants.AwardType.PSS:
+                    case admin.grants.AwardType.PSSB:
+                    case admin.grants.AwardType.PSSM:
+                    case admin.grants.AwardType.PSU:
+                    case admin.grants.AwardType.PSUB:
+                    case admin.grants.AwardType.PSUM:
+                    case admin.grants.AwardType.RS:
+                    case admin.grants.AwardType.RSA:
+                    case admin.grants.AwardType.RSU:
+                    case admin.grants.AwardType.RSP:
+                    case admin.grants.AwardType.UKA:
+                    case admin.grants.AwardType.UKU:
+                    case admin.grants.AwardType.PSA:
+                        return recipients.RecipientLinkType.RsAward;
+
+                    // Not sure what these are, and source AwardType.cs
+                    // indicates they might be dead.
+                    case admin.grants.AwardType.SEC:
+                    case admin.grants.AwardType.SAR:
+                    case admin.grants.AwardType.OPTIONSARONLY:
+                    default:
+                        return null;
+                }
+            };
         }
     })();
 }

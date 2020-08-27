@@ -208,6 +208,8 @@
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToEquityHolderRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDynamicRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToRecipientBase.cs" />
+    <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupDTOProfile.cs" />
+    <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupMemberDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromParticipantAdvisorDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromCompensationEntryDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderBrokerDataDTOProfile.cs" />
@@ -557,6 +559,8 @@
     <Compile Include="ToDTO\Documents\ToEnvelopeEventDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderStatusEnumProfile.cs" />
+    <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupDTOProfile.cs" />
+    <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupMemberDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToParticipantAdvisorDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToCompensationEntryDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderBulkUpdateDTOProfile.cs" />
@@ -709,6 +713,7 @@
     <Compile Include="ToDTO\Plans\ToStockIncentivePlanDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTaxElectionTextDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTerminationConfigurationDTOProfile.cs" />
+    <Compile Include="ToDTO\Preclearance\ToPreclearanceRequestDTO.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToExternalUserFlagEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFilterTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFtpFlagEnumDTOProfile.cs" />

@@ -226,6 +226,15 @@
                 currentContext.set('SETTINGS.UTILITIES.IMPORTERTEMPLATES');
             }
         });
+
+        $stateProvider.state("UserGroups",
+        {
+            url: "/UserGroups",
+            template: "<settings-utilities-user-groups></settings-utilities-user-groups>",
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.USERGROUPS');
+            }
+        });
  
     }
 

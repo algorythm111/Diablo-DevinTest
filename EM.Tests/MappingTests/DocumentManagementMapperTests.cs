@@ -18,10 +18,10 @@ namespace EM.Tests.MappingTests
         {
             yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedCompanyContacts, RecipientLinkType.CompanyContact, RecipientType.CompanyContact,
                 typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(CompanyContactLink) };
-            yield return new object[] { PackageType.GrantAcceptance, RecipientDynamicType.LinkedEquityHolders, RecipientLinkType.EquityHolder, RecipientType.EquityHolder,
-                typeof(GrantAcceptancePackage), typeof(EquityHolderRecipient), typeof(EquityHolderLink) };
-            yield return new object[] { PackageType.CertificateRepresentation, RecipientDynamicType.LinkedGrantPackageCodes, RecipientLinkType.Exercise, RecipientType.CompanyContact,
-                typeof(CertificateRepresentationPackage), typeof(CompanyContactRecipient), typeof(ExerciseLink) };
+            yield return new object[] { PackageType.GrantAcceptance, RecipientDynamicType.LinkedGrantPackageCodes, RecipientLinkType.GrantPackageCode, RecipientType.CompanyContact,
+                typeof(GrantAcceptancePackage), typeof(CompanyContactRecipient), typeof(GrantPackageCodeLink) };
+            yield return new object[] { PackageType.CertificateRepresentation, RecipientDynamicType.LinkedSecurities, RecipientLinkType.Security, RecipientType.CompanyContact,
+                typeof(CertificateRepresentationPackage), typeof(CompanyContactRecipient), typeof(SecurityLink) };
             yield return new object[] { PackageType.SeedCapitalAcceptance, RecipientDynamicType.LinkedGrants, RecipientLinkType.GrantPackageCode, RecipientType.CompanyContact,
                 typeof(SeedCapitalAcceptancePackage), typeof(CompanyContactRecipient), typeof(GrantPackageCodeLink) };
             yield return new object[] { PackageType.Signature, RecipientDynamicType.LinkedPlans, RecipientLinkType.Plan, RecipientType.CompanyContact,
@@ -36,6 +36,10 @@ namespace EM.Tests.MappingTests
                 typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(SeedCapitalIssueLink) };
             yield return new object[] { PackageType.Distribution, RecipientDynamicType.LinkedSecurityIssues, RecipientLinkType.StockOption, RecipientType.CompanyContact,
                 typeof(DistributionPackage), typeof(CompanyContactRecipient), typeof(StockOptionLink) };
+            yield return new object[] { PackageType.ExerciseAgreement, RecipientDynamicType.LinkedGrantPackageCodes, RecipientLinkType.GrantPackageCode, RecipientType.CompanyContact,
+                typeof(ExerciseAgreementPackage), typeof(CompanyContactRecipient), typeof(GrantPackageCodeLink) };
+            yield return new object[] { PackageType.ExerciseAgreement, RecipientDynamicType.LinkedPlans, RecipientLinkType.Plan, RecipientType.CompanyContact,
+                typeof(ExerciseAgreementPackage), typeof(CompanyContactRecipient), typeof(PlanLink) };
         }
 
         public DocumentManagementMapperTests()
