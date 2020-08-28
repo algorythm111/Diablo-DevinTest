@@ -1,8 +1,11 @@
 ﻿<div class="documentmanagement-envelope-validation-results">
     <div class="modal-header">
-        <label for="reasonTextArea">VALIDATIONS</label>
+        <label>VALIDATIONS</label>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" ng-if="!modalCtrl.vm.validationResults.data.length">
+        <label>Envelope has not yet been released.</label>
+    </div>
+    <div class="modal-body" ng-if="modalCtrl.vm.validationResults.data.length">
         <simple-list-page options="modalCtrl.vm.validationResults"
                           noRowClick="'true'"
                           enablecheckboxremoved="true"></simple-list-page>

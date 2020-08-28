@@ -429,21 +429,24 @@
                     datapager: this.grantDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedGrantDataPager.bind(this),
-                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
-                        displayName: undefined,
-                        envelopeCode: undefined,
-                        equityHolderCode: undefined,
-                        grantDate: undefined,
-                        grantNumber: undefined,
-                        grantPackageCode: undefined,
-                        grantStatus: undefined,
-                        grantType: [e.grantType],
-                        planName: undefined,
-                        status: undefined,
-                        statusDate: undefined,
-                        entityId: undefined,
-                        envelopeId: [e.envelopeId]
-                    }, null))
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
+                                displayName: undefined,
+                                envelopeCode: undefined,
+                                equityHolderCode: undefined,
+                                grantDate: undefined,
+                                grantNumber: undefined,
+                                grantPackageCode: undefined,
+                                grantStatus: undefined,
+                                grantType: [e.grantType],
+                                planName: undefined,
+                                status: undefined,
+                                statusDate: undefined,
+                                entityId: undefined,
+                                envelopeId: [e.envelopeId]
+                            }, null))
                 };
 
                 this.configureVmWatch(this.vm.linkedGrants, this.vm.linkedGrants.actionlist);
@@ -614,22 +617,25 @@
                     spinnerstatus: {
                         active: true
                     },
-                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
-                        displayName: undefined,
-                        envelopeCode: undefined,
-                        equityHolderCode: undefined,
-                        grantDate: undefined,
-                        grantNumber: undefined,
-                        grantPackageCode: undefined,
-                        grantStatus: undefined,
-                        grantType: undefined,
-                        planName: undefined,
-                        status: undefined,
-                        statusDate: undefined,
-                        sequenceNumber: undefined,
-                        entityId: undefined,
-                        envelopeId: [e.envelopeId]
-                    }, null))
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
+                                displayName: undefined,
+                                envelopeCode: undefined,
+                                equityHolderCode: undefined,
+                                grantDate: undefined,
+                                grantNumber: undefined,
+                                grantPackageCode: undefined,
+                                grantStatus: undefined,
+                                grantType: undefined,
+                                planName: undefined,
+                                status: undefined,
+                                statusDate: undefined,
+                                sequenceNumber: undefined,
+                                entityId: undefined,
+                                envelopeId: [e.envelopeId]
+                            }, null))
                 };
 
                 this.configureVmWatch(this.vm.linkedPlans, this.vm.linkedPlans.actionlist);
@@ -805,21 +811,24 @@
                     datapager: this.grantPackageCodeDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedGrantPackageCodesDataPager.bind(this),
-                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
-                        displayName: undefined,
-                        envelopeCode: undefined,
-                        equityHolderCode: undefined,
-                        grantDate: undefined,
-                        grantNumber: undefined,
-                        grantPackageCode: undefined,
-                        grantStatus: undefined,
-                        grantType: [e.grantType],
-                        planName: undefined,
-                        status: undefined,
-                        statusDate: undefined,
-                        entityId: undefined,
-                        envelopeId: [e.envelopeId]
-                    }, null))
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
+                                displayName: undefined,
+                                envelopeCode: undefined,
+                                equityHolderCode: undefined,
+                                grantDate: undefined,
+                                grantNumber: undefined,
+                                grantPackageCode: undefined,
+                                grantStatus: undefined,
+                                grantType: [e.grantType],
+                                planName: undefined,
+                                status: undefined,
+                                statusDate: undefined,
+                                entityId: undefined,
+                                envelopeId: [e.envelopeId]
+                            }, null))
                 };
 
                 this.configureVmWatch(this.vm.linkedGrantPackageCodes, this.vm.linkedGrantPackageCodes.actionlist);
@@ -959,17 +968,20 @@
                     datapager: this.distributionGroupsDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedDistributionGroupsDataPager.bind(this),
-                    onclickfunc: e => this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
-                        displayName: undefined,
-                        envelopeCode: undefined,
-                        equityHolderCode: undefined,
-                        status: undefined,
-                        statusDate: undefined,
-                        companyName: undefined,
-                        title: undefined,
-                        entityId: undefined,
-                        envelopeId: [e.envelopeId]
-                    }, null))
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
+                                displayName: undefined,
+                                envelopeCode: undefined,
+                                equityHolderCode: undefined,
+                                status: undefined,
+                                statusDate: undefined,
+                                companyName: undefined,
+                                title: undefined,
+                                entityId: undefined,
+                                envelopeId: [e.envelopeId]
+                            }, null))
                 };
 
                 this.configureVmWatch(this.vm.linkedDistributionGroups, this.vm.linkedDistributionGroups.actionlist);
@@ -1089,7 +1101,7 @@
                         backdrop: "static",
                     })
                 })
-                .finally(() => this.vm.loading = false);
+                    .finally(() => this.vm.loading = false);
             }
 
             private goToEnvelopeDetail(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
@@ -1181,8 +1193,8 @@
                 this.vm = {
                     validationResults: {
                         columnDefs: [
-                            { displayName: "RECIPIENT", field: nameOfChain(validationResults).prop(0).prop("displayName").name, type: "string", width: "*"},
-                            { displayName: "RECIPIENT ROLE", field: nameOfChain(validationResults).prop(0).prop("recipientRole").name, type: "string", filter: { type: "select" }, width: "*"},
+                            { displayName: "RECIPIENT", field: nameOfChain(validationResults).prop(0).prop("displayName").name, type: "string", width: "*" },
+                            { displayName: "RECIPIENT ROLE", field: nameOfChain(validationResults).prop(0).prop("recipientRole").name, type: "string", filter: { type: "select" }, width: "*" },
                             { displayName: "ISSUE ", field: nameOfChain(validationResults).prop(0).prop("validationMessage").name, type: "string", width: "60%" },
                         ],
                         data: validationResults.sort((vr1, vr2) =>

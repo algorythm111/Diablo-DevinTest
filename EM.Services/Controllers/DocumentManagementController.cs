@@ -215,7 +215,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/linkedGrants/{grantId:int}/validation")]
+        [Route("packages/{packageId:int}/linkedAwards/{grantId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
         public HttpResponseMessage GetLinkedAwardEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {

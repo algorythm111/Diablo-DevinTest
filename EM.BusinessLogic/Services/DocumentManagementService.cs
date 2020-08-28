@@ -2310,6 +2310,7 @@ namespace EM.BusinessLogic.Services
                 ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
             })))
             .GroupBy(v => v.email)
+            .Where(g => g.Key != null)
             .Where(g => g.Skip(1).Any());
 
             List<LinkedEnvelopeValidationDTO> packageValidation = t
