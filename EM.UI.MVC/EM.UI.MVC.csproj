@@ -507,7 +507,7 @@
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.enrollmentPeriodsList.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.midCycleElectionDetails.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.offeringPeriodsDetail.js" />
-    <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.profile.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.profile.ts" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.modal.activateOfferingPeriod.html" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.modal.eligibilityDetails.html" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.modal.enrollmentNew.html" />
