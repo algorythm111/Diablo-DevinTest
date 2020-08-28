@@ -1737,32 +1737,32 @@ namespace EM.BusinessLogic.Services
             Regex phoneValidator = new Regex(ConstantProvider.SimplePhoneRegexPattern);
             Regex emailValidator = new Regex(ConstantProvider.SimpleEmailRegexPattern);
 
-            List<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(s => phoneValidator.IsMatch(s), s => emailValidator.IsMatch(s))
+            List<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
                 .SelectMany(vr => packageRecipients
-                    .Where(vr.Validation)
+                    .Where(r => !vr.Validation(r))
                     .Select(pr => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = $"{pr.LastName}, {pr.FistName}",
                         RecipientIndex = pr.RecipientIndex,
                         RecipientRole = pr.RecipientRole.ToString(),
                         SignOrder = pr.SignOrder,
-                        ValidationMessage = vr.ValidationMessage
+                        ValidationMessage = vr.ValidationMessage(pr)
                     }))
                 .ToList();
 
             List<LinkedEnvelopeValidationDTO> dynValidations = this.GetDynamicRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
-                .Where(vr => vr.Validation(linkedRecipient))
+                .Where(vr => !vr.Validation(linkedRecipient))
                 .Select(vr => new LinkedEnvelopeValidationDTO()
                 {
                     DisplayName = $"{ linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
                     RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
                     RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
                     SignOrder = linkedRecipient.PackageRecipient.SignOrder,
-                    ValidationMessage = vr.ValidationMessage
+                    ValidationMessage = vr.ValidationMessage(linkedRecipient)
                 })
                 .ToList();
 
-            List<LinkedEnvelopeValidationDTO> packageValidation = new List<(string email, LinkedEnvelopeValidationDTO validation)>()
+            var t = new List<(string email, LinkedEnvelopeValidationDTO validation)>()
             {
                (linkedRecipient.EquityHolder.Email,  new LinkedEnvelopeValidationDTO()
                 {
@@ -1782,7 +1782,9 @@ namespace EM.BusinessLogic.Services
                 ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
             })))
             .GroupBy(v => v.email)
-            .Where(g => g.Skip(1).Any())
+            .Where(g => g.Skip(1).Any());
+
+            List<LinkedEnvelopeValidationDTO> packageValidation = t
             .SelectMany(g => g.Select(p => p.validation))
             .ToList();
 
@@ -3314,18 +3316,19 @@ namespace EM.BusinessLogic.Services
                 yield return new Validator<RecipientQuery>()
                 {
                     Validation = p => p.RecipientType == RecipientType.EquityHolder ? p.AuthType == RecipientAuth.Portal : true,
-                    ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
+                    ValidationMessage = r => "Invalid authentication type. Participant Portal must be used for this recipient."
                 };
 
                 yield return new Validator<RecipientQuery>()
                 {
-                    Validation = p => emailValidator.Invoke(p.Email),
-                    ValidationMessage = "Invalid email."
+                    Validation = p => p.AuthType != RecipientAuth.None ? emailValidator.Invoke(p.Email) : true,
+                    ValidationMessage = r => $"Invalid email. Valid email required for {r.AuthType}."
                 };
                 yield return new Validator<RecipientQuery>()
                 {
-                    Validation = p => p.AuthType == RecipientAuth.SmsTwoFactor ? phoneValidator.Invoke(p.Email) : true,
-                    ValidationMessage = "Invalid mobile phone."
+                    Validation = p => (p.RecipientType != RecipientType.EquityHolder && p.AuthType == RecipientAuth.SmsTwoFactor) ?
+                        phoneValidator.Invoke(p.Email) : true,
+                    ValidationMessage = r => $"Invalid mobile phone. Valid mobile phone required for {r.AuthType}."
                 };
             }
         }
@@ -3340,7 +3343,7 @@ namespace EM.BusinessLogic.Services
                     Validation = r => (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
                         r.CompanyContactQuery.CompanyContactInfoQuery != null ?
                         emailValidator.Invoke(r.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress) : true,
-                    ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
+                    ValidationMessage = r => $"Invalid email. Valid email required for {r.PackageRecipient.AuthType}."
                 };
                 yield return new Validator<LinkedPackageRecipientQuery>()
                 {
@@ -3348,20 +3351,20 @@ namespace EM.BusinessLogic.Services
                         (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
                         r.CompanyContactQuery.EquityHolderQuery != null ?
                         phoneValidator.Invoke(r.CompanyContactQuery.EquityHolderQuery.Email) : true,
-                    ValidationMessage = "Invalid mobile phone."
+                    ValidationMessage = r => $"Invalid mobile phone. Valid mobile phone required for {r.PackageRecipient.AuthType}."
                 };
 
                 yield return new Validator<LinkedPackageRecipientQuery>()
                 {
                     Validation = r => (r.PackageRecipientLink.LinkType != RecipientLinkType.CompanyContact && r.PackageRecipientLink.LinkType != RecipientLinkType.DistributionGroup) ?
                         r.PackageRecipient.AuthType == RecipientAuth.Portal : true,
-                    ValidationMessage = "Invalid email."
+                    ValidationMessage = r => "Invalid authentication type. Participant Portal must be used for this recipient."
                 };
                 yield return new Validator<LinkedPackageRecipientQuery>()
                 {
                     Validation = r => (r.PackageRecipientLink.LinkType != RecipientLinkType.CompanyContact && r.PackageRecipientLink.LinkType != RecipientLinkType.DistributionGroup) ?
                         emailValidator.Invoke(r.EquityHolder.Email) : true,
-                    ValidationMessage = "Invalid mobile phone."
+                    ValidationMessage = r => $"Invalid email. Valid email required for {r.PackageRecipient.AuthType}."
                 };
             }
         }
@@ -4052,7 +4055,7 @@ namespace EM.BusinessLogic.Services
         private class Validator<T>
         {
             public Func<T, bool> Validation { get; set; }
-            public string ValidationMessage { get; set; }
+            public Func<T, string> ValidationMessage { get; set; }
         }
     }
 }

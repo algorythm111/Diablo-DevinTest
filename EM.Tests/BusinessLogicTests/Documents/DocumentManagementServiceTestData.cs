@@ -434,6 +434,195 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 return new object[] { packageType, effectiveDate, phoneValid, emailValid, linkedAuth, envelopeStatus, defaultAuth, recipientRole, envelopeStatusDateTime, expectedValid };
             }
         }
+
+        public static IEnumerable<object[]> LinkedEnvelopePackageRecipientValidationData()
+        {
+            return data().Select(d => new object[] { d.recipientQuery, d.validationDTOs });
+
+            IEnumerable<(DocumentManagementService.RecipientQuery recipientQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)> data()
+            {
+                string firstName = "recipient fname";
+                string lastName = "recipient lname";
+                int recipientIndex = 30;
+                RecipientRole recipientRole = RecipientRole.Approver;
+                int signOrder = 40;
+
+                foreach (var recipientType in Enums<RecipientType>().Where(r => r != RecipientType.EquityHolder && r != RecipientType.Dynamic))
+                {
+                    yield return (new DocumentManagementService.RecipientQuery()
+                    {
+                        AuthType = RecipientAuth.EmailTwoFactor,
+                        RecipientIndex = recipientIndex,
+                        FistName = firstName,
+                        LastName = lastName,
+                        RecipientRole = recipientRole,
+                        Cell = null,
+                        Email = null,
+                        Id = 10,
+                        LinkedType = null,
+                        RecipientType = recipientType,
+                        SignOrder = signOrder
+                    }, new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.EmailTwoFactor}."
+                        }
+                    });
+
+                    yield return (new DocumentManagementService.RecipientQuery()
+                    {
+                        AuthType = RecipientAuth.None,
+                        RecipientIndex = recipientIndex,
+                        FistName = firstName,
+                        LastName = lastName,
+                        RecipientRole = recipientRole,
+                        Cell = null,
+                        Email = null,
+                        Id = 10,
+                        LinkedType = null,
+                        RecipientType = recipientType,
+                        SignOrder = signOrder
+                    }, new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    });
+
+                    yield return (new DocumentManagementService.RecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        RecipientIndex = recipientIndex,
+                        FistName = firstName,
+                        LastName = lastName,
+                        RecipientRole = recipientRole,
+                        Cell = null,
+                        Email = null,
+                        Id = 10,
+                        LinkedType = null,
+                        RecipientType = recipientType,
+                        SignOrder = signOrder
+                    }, new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                        }
+                    });
+
+                    yield return (new DocumentManagementService.RecipientQuery()
+                    {
+                        AuthType = RecipientAuth.SmsTwoFactor,
+                        RecipientIndex = recipientIndex,
+                        FistName = firstName,
+                        LastName = lastName,
+                        RecipientRole = recipientRole,
+                        Cell = null,
+                        Email = null,
+                        Id = 10,
+                        LinkedType = null,
+                        RecipientType = recipientType,
+                        SignOrder = signOrder
+                    }, new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
+                        },
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid mobile phone. Valid mobile phone required for {RecipientAuth.SmsTwoFactor}."
+                        }
+                    });
+
+                }
+
+                yield return (new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = recipientIndex,
+                    FistName = firstName,
+                    LastName = lastName,
+                    RecipientRole = recipientRole,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 10,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = signOrder
+                }, new List<LinkedEnvelopeValidationDTO>()
+                {
+                });
+
+                yield return (new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = recipientIndex,
+                    FistName = firstName,
+                    LastName = lastName,
+                    RecipientRole = recipientRole,
+                    Cell = null,
+                    Email = "nonvalidemail.com",
+                    Id = 10,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = signOrder
+                }, new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{lastName}, {firstName}",
+                        RecipientIndex = recipientIndex,
+                        RecipientRole = recipientRole.ToString(),
+                        SignOrder = signOrder,
+                        ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                    }
+                });
+
+                foreach (var auth in Enums<RecipientAuth>().Where(a => a != RecipientAuth.Portal))
+                {
+                    yield return (new DocumentManagementService.RecipientQuery()
+                    {
+                        AuthType = auth,
+                        RecipientIndex = recipientIndex,
+                        FistName = firstName,
+                        LastName = lastName,
+                        RecipientRole = recipientRole,
+                        Cell = null,
+                        Email = "valid@email.com",
+                        Id = 10,
+                        LinkedType = null,
+                        RecipientType = RecipientType.EquityHolder,
+                        SignOrder = signOrder
+                    }, new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                        }
+                    });
+                }
+            }
+        }
+
         public static class GetDocumentPackages
         {
             public static IEnumerable<object[]> GetDistributionPackageData()
@@ -449,7 +638,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
-                                Links = new List<ILink> { 
+                                Links = new List<ILink> {
                                     new EquityHolderLink
                                     {
                                         Id = 1
@@ -3300,6 +3489,128 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        public static class GetLinkedEquityHolderEnvelopeValidations
+        {
+            public static IEnumerable<object[]> ValidateLinkedRecipientData()
+            {
+                string firstName = "eqh fname";
+                string lastName = "eqh lname";
+                int recipientIndex = 30;
+                RecipientRole recipientRole = RecipientRole.Approver;
+                int signOrder = 40;
+                RecipientAuth recipientAuth = RecipientAuth.Portal;
+                yield return data(
+                    new LinkedEquityHolderRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.EquityHolder,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedEquityHolderRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.EquityHolder,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                foreach (var auth in Enums<RecipientAuth>().Where(a => a != RecipientAuth.Portal))
+                {
+                    yield return data(
+                        new LinkedEquityHolderRecipientEnvelopeQuery()
+                        {
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.EquityHolder,
+                                PackageRecipientLinkId = 50
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                }
+
+                object[] data(LinkedEquityHolderRecipientEnvelopeQuery linkedEquityHolderRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> linkedEnvelopeValidationDTOs)
+                {
+                    return new object[] { linkedEquityHolderRecipientEnvelopeQuery, linkedEnvelopeValidationDTOs };
+                }
+            }
+        }
+
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)
         {
             PackageStatus packageStatus;
@@ -4278,6 +4589,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new T(){GrantQuery = new GrantQuery(){ PlanName = "C"}},
                         });
             }
+        }
+
+        private static IEnumerable<T> Enums<T>() where T : Enum
+        {
+            return Enum.GetValues(typeof(T)).OfType<T>();
         }
     }
 }
