@@ -276,9 +276,9 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal userId)
+        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
-            return _documentManagementRepository.UpdateRecipient(recipient, userId);
+            return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
         }
 
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
@@ -294,9 +294,9 @@ namespace EM.BusinessLogic.Services
             return recipientId;
         }
 
-        public decimal UpdateRecipient(DynamicRecipient recipient, decimal userId)
+        public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
-            var recipientId = _documentManagementRepository.UpdateRecipient(recipient, userId);
+            var recipientId = _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
             if (recipient.Links != null)
             {
                 foreach (var link in recipient.Links)
@@ -315,9 +315,9 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal userId)
+        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
-            return _documentManagementRepository.UpdateRecipient(recipient, userId);
+            return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
         }
         #endregion
 
@@ -845,7 +845,7 @@ namespace EM.BusinessLogic.Services
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                        UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
                     }
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0]) 
@@ -886,7 +886,7 @@ namespace EM.BusinessLogic.Services
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                        UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
                     }
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])
@@ -927,7 +927,7 @@ namespace EM.BusinessLogic.Services
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                        UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
                     }
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])
@@ -967,7 +967,7 @@ namespace EM.BusinessLogic.Services
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                        UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
                     }
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])
@@ -1007,7 +1007,7 @@ namespace EM.BusinessLogic.Services
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                        UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
                     }
 
                     foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])

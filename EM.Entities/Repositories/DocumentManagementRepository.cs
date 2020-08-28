@@ -896,7 +896,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal userId)
+        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
             var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
@@ -936,7 +936,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal UpdateRecipient(DynamicRecipient recipient, decimal userId)
+        public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
             var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
@@ -977,7 +977,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal userId)
+        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
             var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
