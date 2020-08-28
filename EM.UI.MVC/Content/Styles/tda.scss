@@ -471,6 +471,8 @@ body.tda {
         .navbar-company-name {
             color: $tda-text;
             font-weight: bold;
+            min-width: 150px;
+            text-align: right;
         }
 
         .search-box-input-btn > i {

@@ -567,7 +567,9 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(filterPredicate);
             }
 
-            var count = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable().Where(predicate).ToList().Count();
+            var count = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable().Where(predicate)
+                .Select(e => true).ToList().Count();
+
             return count;
         }
 
@@ -763,7 +765,8 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code
+                TAXITEMCODE = code,
+                ISDELETED = "N"
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 

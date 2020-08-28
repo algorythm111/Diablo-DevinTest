@@ -2,8 +2,9 @@
 {
     public class NotificationTokenDTO
     {
-        public int? EquityHolderId { get; set; }
-        public string NotificationGroupCode { get; set; } //enum
+        public decimal? EntityId { get; set; }
+        public string NotificationQueueType { get; set; } //enum
+        public string NotificationTypeCode { get; set; } //enum
         public string TokenValue { get; set; }
     }
 }

@@ -145,6 +145,7 @@
         message: string;
         performedBy: string;
         timeStamp: string | Date;
+        envelopeRecipientId: number;
     }
 
     export interface ILinkedRecipientSummaryDto {

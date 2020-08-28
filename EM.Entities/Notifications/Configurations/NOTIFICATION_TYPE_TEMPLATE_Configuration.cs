@@ -14,6 +14,11 @@ namespace EM.Entities.Notifications.Configurations
 
             Property(e => e.TEMPLATEID)
                 .HasPrecision(38, 0);
+
+            Property(e => e.TYPEDEFAULT)
+                .IsUnicode(false)
+                .IsFixedLength()
+                .HasMaxLength(1);
         }
     }
 }

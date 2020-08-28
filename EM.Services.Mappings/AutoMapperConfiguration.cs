@@ -68,6 +68,7 @@ using EM.Services.Mappings.ToDTO.Notifications;
 using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO;
 using EM.Services.Mappings.ToDTO.Audits;
+using EM.Services.Mappings.ToDTO.Preclearance;
 
 namespace EM.Services.Mappings
 {
@@ -364,6 +365,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderLongShareDTOProfile());
                 config.AddProfile(new ToProfitInterestDTOProfile());
                 config.AddProfile(new ToPerformanceProfitInterestDTOProfile());
+                config.AddProfile(new ToPreclearanceRequestDTO());
 
 
                 // users
