@@ -4226,10 +4226,6 @@ namespace EM.Entities.Repositories
                     case BulkUpdateField.ProhibitRsLongShares:
                         workingEqh.ProhibitRsLongShares = kvp.Value.ToBool();
                         break;
-                    case BulkUpdateField.Is10b51:
-                        workingEqh.EquityHolderInfo.Is10b51 = kvp.Value.ToBool();
-                        workingEqh.EquityHolderInfo.Is10b51AsOf = workingAsOfDate;
-                        break;
                 }
 
             }

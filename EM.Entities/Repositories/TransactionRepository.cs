@@ -2014,9 +2014,15 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged++;
             }
 
-            if (exerSubmission != null)
+            // Set 10b5-1 flag for new exercises.
+            if (result.Successful && exerSubmission != null && exerSubmission.Is10b51Trade)
             {
-                // TODO save 10b5-1 flag
+                var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES.Find(id);
+                if (exercise != null)
+                {
+                    exercise.IS10B51TRADE = "Y";
+                    context.SaveChanges();
+                }
             }
 
             if (result.Successful)
@@ -2420,14 +2426,33 @@ namespace EM.Entities.Repositories
                 oracleParams.First(x => x.ParameterName == "INTAXABLECOMP").Value = exer.TaxableGain;
             }
 
-            // When updating exercise details only if exercise date has been changed should it check blackout periods
-            // TODO add 10b5-1 check
+            // Conditionally skip equity holder blackout validation
             var entry = context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(x => x.EXERCISEID == exer.Id);
-            bool notDateChange = entry != null ? entry.EXERCISEDATE.Equals(exer.ExerciseDate) : true;
-            bool notStatusChange = entry != null ? exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus) : true;
-            if (entry != null && notDateChange && notStatusChange) 
+            if (entry != null)
             {
-                oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
+                bool skipBlackoutCheck = false;
+                bool exerciseDateChanged = !entry.EXERCISEDATE.Equals(exer.ExerciseDate);
+                bool exerciseStatusChanged = !exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus);
+                bool is10b51Trade = entry.IS10B51TRADE == "Y";
+                if (is10b51Trade && (exer.ExerciseStatus == ExerciseStatus.Settled || exer.ExerciseStatus == ExerciseStatus.Transacted))
+                {
+                    // 10b5-1 trades skip blackout check if there's no date change or new date matches 10b5-1 as of date eligibility
+                    skipBlackoutCheck = !exerciseDateChanged || _equityHolderRepo.Get10b51History(exer.EquityHolderId, exer.CompanyId)
+                        .Where(h => h.AsOfDate.Date <= exer.ExerciseDate.GetValueOrDefault().Date)
+                        .OrderByDescending(h => h.AsOfDate)
+                        .Select(h => "true".Equals(h.Value, StringComparison.OrdinalIgnoreCase))
+                        .FirstOrDefault();
+                }
+                else if (!exerciseDateChanged && !exerciseStatusChanged)
+                {
+                    // Skip blackout validation if exercise date and status didn't change
+                    skipBlackoutCheck = true;
+                }
+
+                if (skipBlackoutCheck)
+                {
+                    oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
+                }
             }
 
             return oracleParams;

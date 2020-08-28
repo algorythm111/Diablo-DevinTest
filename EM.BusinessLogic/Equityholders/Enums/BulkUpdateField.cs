@@ -30,7 +30,6 @@
         SuspendAwardVestUponTerm,
         ProhibitEsppLongShares,
         ProhibitOptionLongShares,
-        ProhibitRsLongShares,
-        Is10b51
+        ProhibitRsLongShares
     }
 }
