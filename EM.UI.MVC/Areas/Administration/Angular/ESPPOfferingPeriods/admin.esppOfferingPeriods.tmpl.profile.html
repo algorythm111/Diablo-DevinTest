@@ -123,7 +123,7 @@
                                         <input class="form-control input-sm text-right" name="fmvOnBeginDate"
                                             id="fmvOnBeginDate" required disabled="true"
                                             element-modifier="inputValModifier"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant |customCurrency" />
+                                            ng-value="ctrl.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant |customCurrency" />
                                         <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn"
                                             ng-click="ctrl.loadedFMVatGrant()">
                                             <span class="glyphicon glyphicon-import"

@@ -442,6 +442,7 @@
     <Compile Include="Helpers\HttpResponseExtensions.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
+    <Compile Include="OracleBindByNameConnectionWrapper.cs" />
     <Compile Include="Models\Currency.cs" />
     <Compile Include="Models\CurrencyRate.cs" />
     <Compile Include="Models\CurrencyRatesDTO.cs" />
