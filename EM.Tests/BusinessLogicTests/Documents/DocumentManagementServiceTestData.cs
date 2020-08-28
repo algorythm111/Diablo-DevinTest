@@ -3611,6 +3611,1452 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        public static class GetLinkedAwardEnvelopeValidations
+        {
+            public static IEnumerable<object[]> ValidateLinkedRecipientData()
+            {
+                string firstName = "eqh fname";
+                string lastName = "eqh lname";
+                int recipientIndex = 30;
+                RecipientRole recipientRole = RecipientRole.Approver;
+                int signOrder = 40;
+                RecipientAuth recipientAuth = RecipientAuth.Portal;
+                yield return data(
+                    new LinkedAwardRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedAwardRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.RsAward,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedAwardRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                yield return data(
+                    new LinkedAwardRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.RsAward,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                foreach (var auth in Enums<RecipientAuth>().Where(a => a != RecipientAuth.Portal))
+                {
+                    yield return data(
+                        new LinkedAwardRecipientEnvelopeQuery()
+                        {
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = 5
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.RsAward,
+                                PackageRecipientLinkId = 50
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                    yield return data(
+                        new LinkedAwardRecipientEnvelopeQuery()
+                        {
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = 5
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.StockOption,
+                                PackageRecipientLinkId = 50
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                }
+
+                object[] data(LinkedAwardRecipientEnvelopeQuery LinkedAwardRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> linkedEnvelopeValidationDTOs)
+                {
+                    return new object[] { LinkedAwardRecipientEnvelopeQuery, linkedEnvelopeValidationDTOs };
+                }
+            }
+        }
+
+        public static class GetLinkedPlanEnvelopeValidations
+        {
+            public static IEnumerable<object[]> ValidateLinkedRecipientData()
+            {
+                string firstName = "eqh fname";
+                string lastName = "eqh lname";
+                int recipientIndex = 30;
+                RecipientRole recipientRole = RecipientRole.Approver;
+                int signOrder = 40;
+                RecipientAuth recipientAuth = RecipientAuth.Portal;
+                yield return data(
+                    new LinkedPlanRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedPlanRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.RsAward,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedPlanRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                yield return data(
+                    new LinkedPlanRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.RsAward,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                foreach (var auth in Enums<RecipientAuth>().Where(a => a != RecipientAuth.Portal))
+                {
+                    yield return data(
+                        new LinkedPlanRecipientEnvelopeQuery()
+                        {
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = 5
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.RsAward,
+                                PackageRecipientLinkId = 50
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                    yield return data(
+                        new LinkedPlanRecipientEnvelopeQuery()
+                        {
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = 5
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.StockOption,
+                                PackageRecipientLinkId = 50
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                }
+
+                object[] data(LinkedPlanRecipientEnvelopeQuery LinkedPlanRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> linkedEnvelopeValidationDTOs)
+                {
+                    return new object[] { LinkedPlanRecipientEnvelopeQuery, linkedEnvelopeValidationDTOs };
+                }
+            }
+        }
+
+        public static class GetLinkedGrantPackageCodeEnvelopeValidations
+        {
+            public static IEnumerable<object[]> ValidateLinkedRecipientData()
+            {
+                string firstName = "eqh fname";
+                string lastName = "eqh lname";
+                int recipientIndex = 30;
+                RecipientRole recipientRole = RecipientRole.Approver;
+                int signOrder = 40;
+                RecipientAuth recipientAuth = RecipientAuth.Portal;
+                yield return data(
+                    new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.RsAward,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                yield return data(
+                    new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                    {
+                        GrantQuery = new GrantQuery()
+                        {
+                            Id = 5
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.RsAward,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                foreach (var auth in Enums<RecipientAuth>().Where(a => a != RecipientAuth.Portal))
+                {
+                    yield return data(
+                        new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                        {
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = 5
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.RsAward,
+                                PackageRecipientLinkId = 50
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                    yield return data(
+                        new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                        {
+                            GrantQuery = new GrantQuery()
+                            {
+                                Id = 5
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.StockOption,
+                                PackageRecipientLinkId = 50
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                }
+
+                object[] data(LinkedGrantPackageCodeRecipientEnvelopeQuery LinkedGrantPackageCodeRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> linkedEnvelopeValidationDTOs)
+                {
+                    return new object[] { LinkedGrantPackageCodeRecipientEnvelopeQuery, linkedEnvelopeValidationDTOs };
+                }
+            }
+        }
+
+        public static class GetLinkedDistributionGroupEnvelopeValidations
+        {
+            public static IEnumerable<object[]> ValidateLinkedRecipientData()
+            {
+                string firstName = "eqh fname";
+                string lastName = "eqh lname";
+                int recipientIndex = 30;
+                RecipientRole recipientRole = RecipientRole.Approver;
+                int signOrder = 40;
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.EmailTwoFactor,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                HomeCellPhone = null,
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            HomeCellPhone = null,
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.EmailTwoFactor,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "novalidemail.com",
+                                HomeCellPhone = null,
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "novalidemail.com",
+                            HomeCellPhone = null,
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.EmailTwoFactor}."
+                        }
+                    }
+                );
+
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.SmsTwoFactor,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                HomeCellPhone = "1234567890",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            HomeCellPhone = "1234567890",
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.SmsTwoFactor,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "novalidemail.com",
+                                HomeCellPhone = "1234567890",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "novalidemail.com",
+                            HomeCellPhone = "1234567890",
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
+                        }
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.SmsTwoFactor,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                HomeCellPhone = "phone",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            HomeCellPhone = "phone",
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid mobile phone. Valid mobile phone required for {RecipientAuth.SmsTwoFactor}."
+                        }
+                    }
+                );
+
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.Portal,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                HomeCellPhone = null,
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            HomeCellPhone = null,
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.Portal,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "novalidemail.com",
+                                HomeCellPhone = null,
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "novalidemail.com",
+                            HomeCellPhone = null,
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                        }
+                    }
+                );
+
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.None,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "novalidemail.com",
+                                HomeCellPhone = null,
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            HomeCellPhone = null,
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+
+                // Contact info
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.EmailTwoFactor,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "valid@email.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = null
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.EmailTwoFactor,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "notvalidemail.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = null
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.EmailTwoFactor}."
+                        }
+                    }
+                );
+
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.SmsTwoFactor,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "valid@email.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = "1234567890"
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.SmsTwoFactor,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "novalidemail.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = "1234567890"
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
+                        }
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.SmsTwoFactor,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "valid@email.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = "phone"
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid mobile phone. Valid mobile phone required for {RecipientAuth.SmsTwoFactor}."
+                        }
+                    }
+                );
+
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.Portal,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "valid@email.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = null
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.Portal,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "novalidemail.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = null
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                        }
+                    }
+                );
+
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.None,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "novalidemail.com",
+                                FirstName = firstName,
+                                LastName = lastName,
+                                CellPhone = null
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+
+                object[] data(LinkedDistributionGroupEnvelopeRecipientQuery LinkedDistributionGroupEnvelopeRecipientQuery, List<LinkedEnvelopeValidationDTO> linkedEnvelopeValidationDTOs)
+                {
+                    return new object[] { LinkedDistributionGroupEnvelopeRecipientQuery, linkedEnvelopeValidationDTOs };
+                }
+            }
+        }
+
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)
         {
             PackageStatus packageStatus;

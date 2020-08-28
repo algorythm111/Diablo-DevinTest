@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using ComponentSpace.SAML2.Protocols;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.CompanyContacts.Queries;
@@ -1730,88 +1731,73 @@ namespace EM.BusinessLogic.Services
             .envelopes
             .Single();
 
-            List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId)
-                .Where(pr => pr.RecipientType != RecipientType.Dynamic)
-                .ToList();
-
-            Regex phoneValidator = new Regex(ConstantProvider.SimplePhoneRegexPattern);
-            Regex emailValidator = new Regex(ConstantProvider.SimpleEmailRegexPattern);
-
-            List<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
-                .SelectMany(vr => packageRecipients
-                    .Where(r => !vr.Validation(r))
-                    .Select(pr => new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = $"{pr.LastName}, {pr.FistName}",
-                        RecipientIndex = pr.RecipientIndex,
-                        RecipientRole = pr.RecipientRole.ToString(),
-                        SignOrder = pr.SignOrder,
-                        ValidationMessage = vr.ValidationMessage(pr)
-                    }))
-                .ToList();
-
-            List<LinkedEnvelopeValidationDTO> dynValidations = this.GetDynamicRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
-                .Where(vr => !vr.Validation(linkedRecipient))
-                .Select(vr => new LinkedEnvelopeValidationDTO()
-                {
-                    DisplayName = $"{ linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
-                    RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
-                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
-                    SignOrder = linkedRecipient.PackageRecipient.SignOrder,
-                    ValidationMessage = vr.ValidationMessage(linkedRecipient)
-                })
-                .ToList();
-
-            var t = new List<(string email, LinkedEnvelopeValidationDTO validation)>()
-            {
-               (linkedRecipient.EquityHolder.Email,  new LinkedEnvelopeValidationDTO()
-                {
-                    DisplayName = $"{ linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
-                    RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
-                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
-                    SignOrder = linkedRecipient.PackageRecipient.SignOrder,
-                    ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
-                })
-            }
-            .Union(packageRecipients.Select(pr => (email: pr.Email, validation: new LinkedEnvelopeValidationDTO()
-            {
-                DisplayName = $"{pr.LastName}, {pr.FistName}",
-                RecipientIndex = pr.RecipientIndex,
-                RecipientRole = pr.RecipientRole.ToString(),
-                SignOrder = pr.SignOrder,
-                ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
-            })))
-            .GroupBy(v => v.email)
-            .Where(g => g.Skip(1).Any());
-
-            List<LinkedEnvelopeValidationDTO> packageValidation = t
-            .SelectMany(g => g.Select(p => p.validation))
-            .ToList();
-
-            return staticValidations
-                .Union(dynValidations)
-                .Union(packageValidation)
-                .ToList();
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                linkedRecipient.EquityHolder.Email);
         }
 
         public List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
-            throw new NotImplementedException();
+            LinkedAwardRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                l => l,
+                q => q.Where(l => l.GrantQuery.Id == grantId && l.PackageRecipientLink.LinkType == linkType).OrderBy(l => l),
+                1,
+                1)
+            .envelopes
+            .Single();
+
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                linkedRecipient.EquityHolder.Email);
         }
 
         public List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
-            throw new NotImplementedException();
+            LinkedPlanRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                l => l,
+                q => q.Where(l => l.GrantQuery.Id == grantId && l.PackageRecipientLink.LinkType == linkType).OrderBy(l => l),
+                1,
+                1)
+            .envelopes
+            .Single();
+
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                linkedRecipient.EquityHolder.Email);
         }
 
         public List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
-            throw new NotImplementedException();
+            LinkedGrantPackageCodeRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                l => l,
+                q => q.Where(l => l.GrantQuery.Id == grantId && l.PackageRecipientLink.LinkType == linkType).OrderBy(l => l),
+                1,
+                1)
+            .envelopes
+            .Single();
+
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                linkedRecipient.EquityHolder.Email);
         }
 
         public List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int packageId, int companyContactId)
         {
-            throw new NotImplementedException();
+            var linkedRecipient = _documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                l => l,
+                q => q.Where(l => l.CompanyContactQuery.Id == companyContactId).OrderBy(l => l),
+                1,
+                1)
+            .envelopes
+            .Single();
+
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                linkedRecipient.EquityHolder == null ?
+                    $"{linkedRecipient.CompanyContactQuery.CompanyContactInfoQuery.LastName}, {linkedRecipient.CompanyContactQuery.CompanyContactInfoQuery.FirstName}" :
+                    $"{linkedRecipient.CompanyContactQuery.EquityHolderQuery.LastName}, {linkedRecipient.CompanyContactQuery.EquityHolderQuery.FirstName}",
+                linkedRecipient.EquityHolder == null ?
+                    linkedRecipient.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress :
+                    linkedRecipient.EquityHolder.Email);
         }
 
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
@@ -2010,6 +1996,7 @@ namespace EM.BusinessLogic.Services
 
             return this.ProcessEnvelopeInfo(envelopeInfo, null, null);
         }
+
         private async Task<ISaveResult> ReleaseEnvelope<T1, T2>(int companyId, int userId, int roleId, int packageId,
             List<T1> selectedEnvelopes,
             Func<PackageDtoQuery, T1, T2> linkSelector,
@@ -2265,6 +2252,74 @@ namespace EM.BusinessLogic.Services
                 UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
                 UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false"
             };
+        }
+
+        private List<LinkedEnvelopeValidationDTO> GetLinkedEnvelopeValidations(int companyId, int packageId, LinkedPackageRecipientQuery linkedRecipient,
+            string linkedRecipientDisplayName,
+            string linkedRecipientEmail)
+        {
+            List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId)
+                .Where(pr => pr.RecipientType != RecipientType.Dynamic)
+                .ToList();
+
+            Regex phoneValidator = new Regex(ConstantProvider.SimplePhoneRegexPattern);
+            Regex emailValidator = new Regex(ConstantProvider.SimpleEmailRegexPattern);
+
+            List<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
+                .SelectMany(vr => packageRecipients
+                    .Where(r => !vr.Validation(r))
+                    .Select(pr => new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{pr.LastName}, {pr.FistName}",
+                        RecipientIndex = pr.RecipientIndex,
+                        RecipientRole = pr.RecipientRole.ToString(),
+                        SignOrder = pr.SignOrder,
+                        ValidationMessage = vr.ValidationMessage(pr)
+                    }))
+                .ToList();
+
+            List<LinkedEnvelopeValidationDTO> dynValidations = this.GetDynamicRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
+                .Where(vr => !vr.Validation(linkedRecipient))
+                .Select(vr => new LinkedEnvelopeValidationDTO()
+                {
+                    DisplayName = linkedRecipientDisplayName,
+                    RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
+                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
+                    SignOrder = linkedRecipient.PackageRecipient.SignOrder,
+                    ValidationMessage = vr.ValidationMessage(linkedRecipient)
+                })
+                .ToList();
+
+            var t = new List<(string email, LinkedEnvelopeValidationDTO validation)>()
+            {
+               (linkedRecipientEmail,  new LinkedEnvelopeValidationDTO()
+                {
+                    DisplayName = linkedRecipientDisplayName,
+                    RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
+                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
+                    SignOrder = linkedRecipient.PackageRecipient.SignOrder,
+                    ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                })
+            }
+            .Union(packageRecipients.Select(pr => (email: pr.Email, validation: new LinkedEnvelopeValidationDTO()
+            {
+                DisplayName = $"{pr.LastName}, {pr.FistName}",
+                RecipientIndex = pr.RecipientIndex,
+                RecipientRole = pr.RecipientRole.ToString(),
+                SignOrder = pr.SignOrder,
+                ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+            })))
+            .GroupBy(v => v.email)
+            .Where(g => g.Skip(1).Any());
+
+            List<LinkedEnvelopeValidationDTO> packageValidation = t
+            .SelectMany(g => g.Select(p => p.validation))
+            .ToList();
+
+            return staticValidations
+                .Union(dynValidations)
+                .Union(packageValidation)
+                .ToList();
         }
         #endregion
 
@@ -3340,18 +3395,22 @@ namespace EM.BusinessLogic.Services
             {
                 yield return new Validator<LinkedPackageRecipientQuery>()
                 {
-                    Validation = r => (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
-                        r.CompanyContactQuery.CompanyContactInfoQuery != null ?
-                        emailValidator.Invoke(r.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress) : true,
-                    ValidationMessage = r => $"Invalid email. Valid email required for {r.PackageRecipient.AuthType}."
+                    Validation = r =>
+                    ((r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup)
+                        && r.CompanyContactQuery.RecipientAuth != RecipientAuth.None) ?
+                        emailValidator.Invoke(r.CompanyContactQuery.EquityHolderQuery == null ?
+                            r.CompanyContactQuery.CompanyContactInfoQuery.EmailAddress : r.CompanyContactQuery.EquityHolderQuery.Email) :
+                        true,
+                    ValidationMessage = r => $"Invalid email. Valid email required for {r.CompanyContactQuery.RecipientAuth}."
                 };
                 yield return new Validator<LinkedPackageRecipientQuery>()
                 {
-                    Validation = r => r.PackageRecipient.AuthType == RecipientAuth.SmsTwoFactor &&
-                        (r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
-                        r.CompanyContactQuery.EquityHolderQuery != null ?
-                        phoneValidator.Invoke(r.CompanyContactQuery.EquityHolderQuery.Email) : true,
-                    ValidationMessage = r => $"Invalid mobile phone. Valid mobile phone required for {r.PackageRecipient.AuthType}."
+                    Validation = r =>
+                        ((r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
+                            r.CompanyContactQuery.RecipientAuth == RecipientAuth.SmsTwoFactor) ?
+                        phoneValidator.Invoke(r.CompanyContactQuery.EquityHolderQuery == null ? r.CompanyContactQuery.CompanyContactInfoQuery.CellPhone : r.CompanyContactQuery.EquityHolderQuery.HomeCellPhone) :
+                        true,
+                    ValidationMessage = r => $"Invalid mobile phone. Valid mobile phone required for {r.CompanyContactQuery.RecipientAuth}."
                 };
 
                 yield return new Validator<LinkedPackageRecipientQuery>()

@@ -12136,6 +12136,1289 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedAwardEnvelopeValidations
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopeValidations.ValidateLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedAwardEnvelopeValidations))]
+            public void Should_ValidateLinkedRecipient(LinkedAwardRecipientEnvelopeQuery LinkedAwardRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> filter = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, LinkedAwardRecipientEnvelopeQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(q => filter = q),
+                    1, 1)
+                .Returns(ci => (1, filter(new List<LinkedAwardRecipientEnvelopeQuery>() { LinkedAwardRecipientEnvelopeQuery }.AsQueryable()).ToList()));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, LinkedAwardRecipientEnvelopeQuery.GrantQuery.Id, LinkedAwardRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.LinkedEnvelopePackageRecipientValidationData), MemberType = typeof(DocumentManagementServiceTestData))]
+            internal void Should_ValidateLinkedEnvelopePackageRecipient(DocumentManagementService.RecipientQuery recipientQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, LinkedAwardRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns((0, new List<LinkedAwardRecipientEnvelopeQuery>()
+                {
+                    new LinkedAwardRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid.eqh@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            PackageRecipientId = 20,
+                            RecipientIndex = 30,
+                            RecipientRole = RecipientRole.Approver,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 40
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.RsAward,
+                            PackageRecipientLinkId = 50
+                        }
+                    }
+                }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, 0, RecipientLinkType.RsAward);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails_RsAward()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedAwardRecipientEnvelopeQuery LinkedAwardRecipientEnvelopeQuery = new LinkedAwardRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.RsAward,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, LinkedAwardRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedAwardRecipientEnvelopeQuery>() { LinkedAwardRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, LinkedAwardRecipientEnvelopeQuery.GrantQuery.Id, LinkedAwardRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails_StockOption()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedAwardRecipientEnvelopeQuery LinkedAwardRecipientEnvelopeQuery = new LinkedAwardRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, LinkedAwardRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedAwardRecipientEnvelopeQuery>() { LinkedAwardRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, LinkedAwardRecipientEnvelopeQuery.GrantQuery.Id, LinkedAwardRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedPlanEnvelopeValidations
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopeValidations.ValidateLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedPlanEnvelopeValidations))]
+            public void Should_ValidateLinkedRecipient(LinkedPlanRecipientEnvelopeQuery LinkedPlanRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> filter = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, LinkedPlanRecipientEnvelopeQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(q => filter = q),
+                    1, 1)
+                .Returns(ci => (1, filter(new List<LinkedPlanRecipientEnvelopeQuery>() { LinkedPlanRecipientEnvelopeQuery }.AsQueryable()).ToList()));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, LinkedPlanRecipientEnvelopeQuery.GrantQuery.Id, LinkedPlanRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.LinkedEnvelopePackageRecipientValidationData), MemberType = typeof(DocumentManagementServiceTestData))]
+            internal void Should_ValidateLinkedEnvelopePackageRecipient(DocumentManagementService.RecipientQuery recipientQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, LinkedPlanRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns((0, new List<LinkedPlanRecipientEnvelopeQuery>()
+                {
+                    new LinkedPlanRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid.eqh@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            PackageRecipientId = 20,
+                            RecipientIndex = 30,
+                            RecipientRole = RecipientRole.Approver,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 40
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    }
+                }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, 0, RecipientLinkType.StockOption);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails_RsAward()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedPlanRecipientEnvelopeQuery LinkedPlanRecipientEnvelopeQuery = new LinkedPlanRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.RsAward,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, LinkedPlanRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedPlanRecipientEnvelopeQuery>() { LinkedPlanRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, LinkedPlanRecipientEnvelopeQuery.GrantQuery.Id, LinkedPlanRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails_StockOption()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedPlanRecipientEnvelopeQuery LinkedPlanRecipientEnvelopeQuery = new LinkedPlanRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, LinkedPlanRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedPlanRecipientEnvelopeQuery>() { LinkedPlanRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, LinkedPlanRecipientEnvelopeQuery.GrantQuery.Id, LinkedPlanRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedGrantPackageCodeEnvelopeValidations
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopeValidations.ValidateLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedGrantPackageCodeEnvelopeValidations))]
+            public void Should_ValidateLinkedRecipient(LinkedGrantPackageCodeRecipientEnvelopeQuery LinkedGrantPackageCodeRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> filter = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(q => filter = q),
+                    1, 1)
+                .Returns(ci => (1, filter(new List<LinkedGrantPackageCodeRecipientEnvelopeQuery>() { LinkedGrantPackageCodeRecipientEnvelopeQuery }.AsQueryable()).ToList()));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, LinkedGrantPackageCodeRecipientEnvelopeQuery.GrantQuery.Id, LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.LinkedEnvelopePackageRecipientValidationData), MemberType = typeof(DocumentManagementServiceTestData))]
+            internal void Should_ValidateLinkedEnvelopePackageRecipient(DocumentManagementService.RecipientQuery recipientQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns((0, new List<LinkedGrantPackageCodeRecipientEnvelopeQuery>()
+                {
+                    new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid.eqh@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            PackageRecipientId = 20,
+                            RecipientIndex = 30,
+                            RecipientRole = RecipientRole.Approver,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 40
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.StockOption,
+                            PackageRecipientLinkId = 50
+                        }
+                    }
+                }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, 0, RecipientLinkType.StockOption);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails_RsAward()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedGrantPackageCodeRecipientEnvelopeQuery LinkedGrantPackageCodeRecipientEnvelopeQuery = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.RsAward,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedGrantPackageCodeRecipientEnvelopeQuery>() { LinkedGrantPackageCodeRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, LinkedGrantPackageCodeRecipientEnvelopeQuery.GrantQuery.Id, LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails_StockOption()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedGrantPackageCodeRecipientEnvelopeQuery LinkedGrantPackageCodeRecipientEnvelopeQuery = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedGrantPackageCodeRecipientEnvelopeQuery>() { LinkedGrantPackageCodeRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, LinkedGrantPackageCodeRecipientEnvelopeQuery.GrantQuery.Id, LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedDistributionGroupEnvelopeValidations
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopeValidations.ValidateLinkedRecipientData), MemberType = typeof(DocumentManagementServiceTestData.GetLinkedDistributionGroupEnvelopeValidations))]
+            public void Should_ValidateLinkedRecipient(LinkedDistributionGroupEnvelopeRecipientQuery LinkedDistributionGroupEnvelopeRecipientQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> filter = null;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    Arg.Do<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(q => filter = q),
+                    1, 1)
+                .Returns(ci => (1, filter(new List<LinkedDistributionGroupEnvelopeRecipientQuery>() { LinkedDistributionGroupEnvelopeRecipientQuery }.AsQueryable()).ToList()));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedDistributionGroupEnvelopeValidations(companyId, packageId, LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.Id);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.LinkedEnvelopePackageRecipientValidationData), MemberType = typeof(DocumentManagementServiceTestData))]
+            internal void Should_ValidateLinkedEnvelopePackageRecipient(DocumentManagementService.RecipientQuery recipientQuery, List<LinkedEnvelopeValidationDTO> validationDTOs)
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1, 1)
+                .Returns((0, new List<LinkedDistributionGroupEnvelopeRecipientQuery>()
+                {
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 10,
+                            RecipientAuth = RecipientAuth.None,
+                            CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                            {
+                                EmailAddress = "valid.cc@email.com",
+                                FirstName = "cc firstName",
+                                LastName = "cc lastName"
+                            }
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            PackageRecipientId = 20,
+                            RecipientIndex = 30,
+                            RecipientRole = RecipientRole.Approver,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = 40
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    }
+                }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedDistributionGroupEnvelopeValidations(companyId, packageId, 0);
+
+                // Assert
+                res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails__CompanyContact_EquityHolder()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                var equityHolder = new EquityHolderQuery()
+                {
+                    Email = "valid@email.com",
+                    Id = 10,
+                    FirstName = "eqh firstName",
+                    LastName = "eqh lastname",
+                };
+                LinkedDistributionGroupEnvelopeRecipientQuery LinkedDistributionGroupEnvelopeRecipientQuery = new LinkedDistributionGroupEnvelopeRecipientQuery()
+                {
+                    CompanyContactQuery = new CompanyContactQuery()
+                    {
+                        EquityHolderQuery = equityHolder,
+                        Id = 15
+                    },
+                    EquityHolder = equityHolder,
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.CompanyContact,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedDistributionGroupEnvelopeRecipientQuery>() { LinkedDistributionGroupEnvelopeRecipientQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedDistributionGroupEnvelopeValidations(companyId, packageId, LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.Id);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.EquityHolderQuery.LastName}, {LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.EquityHolderQuery.FirstName}",
+                        RecipientIndex = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+
+            [Fact]
+            public void Should_ValidationUniqueEmails__CompanyContact_ContactInfo()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedDistributionGroupEnvelopeRecipientQuery LinkedDistributionGroupEnvelopeRecipientQuery = new LinkedDistributionGroupEnvelopeRecipientQuery()
+                {
+                    CompanyContactQuery = new CompanyContactQuery()
+                    {
+                        Id = 10,
+                        CompanyContactInfoQuery = new CompanyContactInfoQuery()
+                        {
+                            EmailAddress = "valid@email.com",
+                            FirstName = "ci first name",
+                            LastName = "ci last name",
+                        }
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.CompanyContact,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+                DocumentManagementService.RecipientQuery recipientQuery1 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.Portal,
+                    RecipientIndex = 21,
+                    FistName = "r1 firstName",
+                    LastName = "r1 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 11,
+                    LinkedType = null,
+                    RecipientType = RecipientType.EquityHolder,
+                    SignOrder = 41
+                };
+                DocumentManagementService.RecipientQuery recipientQuery2 = new DocumentManagementService.RecipientQuery()
+                {
+                    AuthType = RecipientAuth.EmailTwoFactor,
+                    RecipientIndex = 22,
+                    FistName = "r2 firstName",
+                    LastName = "r2 lastName",
+                    RecipientRole = RecipientRole.Reviewer,
+                    Cell = null,
+                    Email = "valid@email.com",
+                    Id = 12,
+                    LinkedType = null,
+                    RecipientType = RecipientType.CompanyContact,
+                    SignOrder = 42
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                documentManagementRepository.GetPackageLinkedDistributionGroupEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedDistributionGroupEnvelopeRecipientQuery>() { LinkedDistributionGroupEnvelopeRecipientQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedDistributionGroupEnvelopeValidations(companyId, packageId, LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.Id);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.CompanyContactInfoQuery.LastName}, {LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.CompanyContactInfoQuery.FirstName}",
+                        RecipientIndex = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
+                        RecipientIndex = recipientQuery1.RecipientIndex,
+                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        SignOrder =recipientQuery1 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
+                        RecipientIndex = recipientQuery2.RecipientIndex,
+                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        SignOrder =recipientQuery2 .SignOrder,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
+                    }
+                });
+            }
+        }
+
         private static DocumentManagementService CreateUUT(
             IDocumentManagementRepository documentManagementRepository = null,
             IDistributionPackageCreateValidator distributionCreateValidator = null,
