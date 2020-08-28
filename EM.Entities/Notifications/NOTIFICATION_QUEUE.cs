@@ -1,12 +1,11 @@
+using EM.BusinessLogic.Notifications.Enums;
+using EM.Entities.Equityholders;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace EM.Entities.Notifications
 {
-    using EM.Entities.Equityholders;
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
-    using System.Data.Entity.Spatial;
-
     [Table("NOTIFICATION_QUEUE")]
     public partial class NOTIFICATION_QUEUE
     {
@@ -15,7 +14,7 @@ namespace EM.Entities.Notifications
 
         public decimal TYPETEMPLATEID { get; set; }
 
-        public decimal EQUITYHOLDERID { get; set; }
+        //public decimal? EQUITYHOLDERID { get; set; }
 
         public decimal QUEUESTATEID { get; set; }
 
@@ -38,9 +37,13 @@ namespace EM.Entities.Notifications
 
         public DateTime? SENDAFTER { get; set; }
 
-        public decimal? TRANSACTIONID { get; set; }
+        //public decimal? TRANSACTIONID { get; set; }
 
-        public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
+        public NotificationQueueType NotificationQueueType { get; set; }
+
+        public decimal ENTITYID { get; set; }
+
+        //public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         public virtual NOTIFICATION_TYPE_TEMPLATE NOTIFICATION_TYPE_TEMPLATE { get; set; }
 

@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class SendgridSandbox : ISendgrid
     {
-        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress)
+        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
             var toAddress = new EmailAddress(email);
 
@@ -38,6 +38,11 @@ namespace EM.BusinessLogic.DomainServices
             msg.SetSandBoxMode(true);
 
             msg.AddCustomArgs(certentCustomArgsDictionary);
+
+            if (headers != null && headers.Any())
+            {
+                msg.AddHeaders(headers);
+            }
 
             //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
             Response response = client.SendEmailAsync(msg).Result;

@@ -291,6 +291,7 @@ namespace EM.Tests
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddSingleton<IFileService, FileService>();
+            collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

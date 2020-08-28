@@ -242,7 +242,7 @@
 
         var protocol = $location.protocol();
         var host = $location.host();
-        var editCommentTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/Preclearance/admin.status.modal.editComment.html";
+        var editCommentTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.editComment.html";
 
 
         me.appScopeProvider = {
