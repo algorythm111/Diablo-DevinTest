@@ -893,10 +893,10 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
+        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientCompanyContact>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientCompanyContact>().FirstOrDefault(x => x.DOCUMENTPACKAGERECIPIENTID == recipient.Id);
 
             if (entity != null)
             {
@@ -905,8 +905,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
-                entity.RECIPIENTINDEX = recipient.RecipientIndex;
+                entity.RECIPIENTINDEX = recipient.Id.Value;
             }
+
+            context.SaveChanges();
             return recipient.Id.Value;
         }
 
@@ -929,11 +931,11 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
+        public decimal UpdateRecipient(DynamicRecipient recipient, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
-
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault(x => x.DOCUMENTPACKAGERECIPIENTID == recipient.Id);
+            
             if (entity != null)
             {
                 entity.RecipientAuth = recipient.Authentication;
@@ -942,8 +944,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
-                entity.RECIPIENTINDEX = recipient.RecipientIndex;
+                entity.RECIPIENTINDEX = recipient.Id.Value;
             }
+
+            context.SaveChanges();
             return recipient.Id.Value;
         }
 
@@ -966,10 +970,10 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
+        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
-            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientEquityHolder>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == packageId);
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientEquityHolder>().FirstOrDefault(x => x.DOCUMENTPACKAGERECIPIENTID == recipient.Id);
 
             if (entity != null)
             {
@@ -978,9 +982,28 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
-                entity.RECIPIENTINDEX = recipient.RecipientIndex;
+                entity.RECIPIENTINDEX = recipient.Id.Value;
             }
+
+            context.SaveChanges();
             return recipient.Id.Value;
+        }
+
+        public void UpdateRecipientIndexes(IList<IRecipient> recipients, decimal packageId, decimal userId)
+        {
+            var entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGEID == packageId);
+
+            if (entities != null)
+            {
+                foreach(var entity in entities)
+                {
+                    var recipient = recipients.FirstOrDefault(x => x.Id == entity.DOCUMENTPACKAGERECIPIENTID);
+                    if (recipient != null)
+                    {
+                        entity.RECIPIENTINDEX = recipient.RecipientIndex;
+                    }
+                }
+            }
         }
 
         public void DeleteRecipient(int id, bool removeAll, int companyId)

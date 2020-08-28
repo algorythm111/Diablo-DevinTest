@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Documents.Recipients
 
         public override decimal Update(IDocumentManagementService documentManagementService, decimal packageId, decimal userId)
         {
-            return documentManagementService.UpdateRecipient(this, packageId, userId);
+            return documentManagementService.UpdateRecipient(this, userId);
         }
     }
 }

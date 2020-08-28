@@ -274,9 +274,9 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
+        public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal userId)
         {
-            return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
+            return _documentManagementRepository.UpdateRecipient(recipient, userId);
         }
 
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
@@ -292,9 +292,9 @@ namespace EM.BusinessLogic.Services
             return recipientId;
         }
 
-        public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
+        public decimal UpdateRecipient(DynamicRecipient recipient, decimal userId)
         {
-            var recipientId = _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
+            var recipientId = _documentManagementRepository.UpdateRecipient(recipient, userId);
             if (recipient.Links != null)
             {
                 foreach (var link in recipient.Links)
@@ -313,9 +313,9 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
+        public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal userId)
         {
-            return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
+            return _documentManagementRepository.UpdateRecipient(recipient, userId);
         }
         #endregion
 
@@ -840,16 +840,20 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        if (r.Id > 0)
-                        {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
-                        }
-                        else
-                        {
-                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
-                        }
+                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                    }
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0]) 
+                    {
+                        UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                    }
+
+                    if (package.Recipients != null) 
+                    { 
+                        _documentManagementRepository.UpdateRecipientIndexes(package.Recipients, package.Id.Value, userId);
                     }
 
                     return UpdatedIds;
@@ -877,16 +881,20 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        if (r.Id > 0)
-                        {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
-                        }
-                        else
-                        {
-                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
-                        }
+                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                    }
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])
+                    {
+                        UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                    }
+
+                    if (package.Recipients != null)
+                    {
+                        _documentManagementRepository.UpdateRecipientIndexes(package.Recipients, package.Id.Value, userId);
                     }
 
                     return UpdatedIds;
@@ -914,16 +922,20 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        if (r.Id > 0)
-                        {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
-                        }
-                        else
-                        {
-                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
-                        }
+                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                    }
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])
+                    {
+                        UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                    }
+
+                    if (package.Recipients != null)
+                    {
+                        _documentManagementRepository.UpdateRecipientIndexes(package.Recipients, package.Id.Value, userId);
                     }
 
                     return UpdatedIds;
@@ -950,16 +962,20 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        if (r.Id > 0)
-                        {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
-                        }
-                        else
-                        {
-                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
-                        }
+                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                    }
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])
+                    {
+                        UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                    }
+
+                    if (package.Recipients != null)
+                    {
+                        _documentManagementRepository.UpdateRecipientIndexes(package.Recipients, package.Id.Value, userId);
                     }
 
                     return UpdatedIds;
@@ -986,16 +1002,20 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id > 0) ?? new IRecipient[0])
                     {
-                        if (r.Id > 0)
-                        {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
-                        }
-                        else
-                        {
-                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
-                        }
+                        UpdatedIds.Add(r.Update(this, r.Id.Value, userId));
+                    }
+
+                    foreach (IRecipient r in package.Recipients.Where(x => x.Id == 0 || x.Id == null) ?? new IRecipient[0])
+                    {
+                        UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                    }
+
+                    if (package.Recipients != null)
+                    {
+                        _documentManagementRepository.UpdateRecipientIndexes(package.Recipients, package.Id.Value, userId);
                     }
 
                     return UpdatedIds;

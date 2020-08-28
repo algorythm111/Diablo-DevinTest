@@ -434,7 +434,6 @@
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
                 }
 
-                this.setHasRecipientPlaceHolder();
                 this.vm.loading = false;
                 console.log(this.vm.package);
             }
@@ -472,6 +471,7 @@
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
                                 this.vm.package.recipients.splice(index, 1);
+                                this.updateRecipientsIndex();
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
@@ -479,6 +479,7 @@
                     }
                     else {
                         this.vm.package.recipients.splice(index, 1);
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -562,7 +563,7 @@
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
                     }
 
-                    this.setHasRecipientPlaceHolder();
+                    this.updateRecipientsIndex();
                 });
 
                 confirmResult.finally(() => {
@@ -613,6 +614,7 @@
                                     };
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
+                                    this.updateRecipientsIndex();
                                 });
                             });
                         }
@@ -711,6 +713,7 @@
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
                         }
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -1092,6 +1095,7 @@
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
                 }
+                this.updateRecipientsIndex();
             }
 
             private deleteSelectedRows() {
@@ -1131,6 +1135,7 @@
                             if (placeHolderSigner) {
                                 var index = this.vm.package.recipients.indexOf(placeHolderSigner);
                                 this.vm.package.recipients.splice(index, 1);
+                                this.updateRecipientsIndex();
                             }
                         }
 
@@ -1249,11 +1254,15 @@
                     value.documentIndex = number;
                     number = number + 1;
                 });
+            }
 
-                // Assign recipient index for each recipient
-                number = 1;
-                this.vm.package.recipients.forEach(r => {
-                    r.recipientIndex = number++;
+            private updateRecipientsIndex() {
+                let indexValue = 1;
+                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
+                    r.recipientIndex = indexValue++;
+                });
+                this.vm.package.recipients.filter(x => x.role === admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
+                    r.recipientIndex = indexValue++;
                 });
             }
 
@@ -1362,13 +1371,8 @@
                 this.$window.location.pathname = 'em/Administration/DocumentManagement/DocumentPackageDetails/' + packageId;
             }
 
-            private setHasRecipientPlaceHolder () {
-                let dynamicRecipients = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic);
-                this.hasRecipientPlaceholder = dynamicRecipients !== null && dynamicRecipients.length > 0;
-            }
-
             private getRecipientIndex(index: number): number {
-                return this.hasRecipientPlaceholder ? index : index + 1;
+                return this.vm.package.recipients[index].recipientIndex;
             }
         }
     })();

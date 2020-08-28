@@ -30,11 +30,11 @@ namespace EM.BusinessLogic.Interfaces.Services
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
-        decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
+        decimal UpdateRecipient(CompanyContactRecipient recipient, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
-        decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
+        decimal UpdateRecipient(DynamicRecipient recipient, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
-        decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
+        decimal UpdateRecipient(EquityHolderRecipient recipient, decimal userId);
         void AttachPackageFiles(IList<Document> documents, HttpFileCollection files);
         ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
