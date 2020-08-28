@@ -713,6 +713,7 @@
     <Compile Include="ToDTO\Plans\ToStockIncentivePlanDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTaxElectionTextDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTerminationConfigurationDTOProfile.cs" />
+    <Compile Include="ToDTO\Preclearance\ToPreclearanceRequestDTO.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToExternalUserFlagEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFilterTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFtpFlagEnumDTOProfile.cs" />

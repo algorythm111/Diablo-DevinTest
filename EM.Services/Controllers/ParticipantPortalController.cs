@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Preclearance;
 using EM.DTO.LongShares;
@@ -12,6 +13,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Preclearance.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -28,6 +30,7 @@ namespace EM.Services.Controllers
         private readonly ILongSharesRepository _longSharesRepository;
         private readonly IPreclearanceRepository _preclearanceRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IDocumentManagementService _documentManagementService;
 
         /// <summary>
         /// Default ctor with DI
@@ -36,12 +39,14 @@ namespace EM.Services.Controllers
         public ParticipantPortalController(
             ILongSharesRepository longSharesRepository,
             IPreclearanceRepository preclearanceRepository,
-            IFeatureRepository featureRepository
+            IFeatureRepository featureRepository,
+            IDocumentManagementService documentManagementService
         )
         {
             _longSharesRepository = longSharesRepository;
             _preclearanceRepository = preclearanceRepository;
             _featureRepository = featureRepository;
+            _documentManagementService = documentManagementService;
         }
 
         #region Long Shares
@@ -411,6 +416,15 @@ namespace EM.Services.Controllers
             int equityHolderId = SessionVars.ProxyEquityHolderID;
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
 
+            if (model != null && (model.Status == PreclearanceRequestStatus.Approved ||
+                                  model.Status == PreclearanceRequestStatus.Denied))
+            {
+                return Request.CreateResponse(new SaveResult
+                {
+                    Errors = new List<string> { "PreclearanceInvalidStatus" }
+                });
+            }
+
             ISaveResult result = await _preclearanceRepository.UpdatePreclearanceRequestStatusAsync(model, equityHolderId, companyId);
 
             return Request.CreateResponse(result);
@@ -423,16 +437,61 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route(nameof(CreatePreclearanceRequests))]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<HttpResponseMessage> CreatePreclearanceRequests(IEnumerable<CreatePreclearanceRequest> models)
+        public async Task<HttpResponseMessage> CreatePreclearanceRequests(CreatePreclearanceRequests model)
         {
             int equityHolderId = SessionVars.ProxyEquityHolderID;
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
 
-            ISaveResult result = await _preclearanceRepository.CreatePreclearanceRequestsAsync(models, equityHolderId, companyId);
+            ISaveResult result = await _preclearanceRepository.CreatePreclearanceRequestsAsync(model, equityHolderId, companyId);
 
             return Request.CreateResponse(result);
         }
 
+        /// <summary>
+        /// Get Equity Holder Preclearance Requests for StockOptions
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearanceRequestsForStockOptions")]
+        [ResponseType(typeof(GetPreclearanceRequestsForStockOptionsPptResponse))]
+        public HttpResponseMessage GetPreclearanceRequestsForStockOptions()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            int equityHolderId = SessionVars.ProxyEquityHolderID > 0 ? SessionVars.ProxyEquityHolderID : SessionVars.EquityHolderID;
+
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+            var result = new GetPreclearanceRequestsForStockOptionsPptResponse();
+
+            if (featureEnabled)
+            {
+                var data = _preclearanceRepository.GetEquityHolderPreclearanceRequestsForStockOptions(companyId, equityHolderId);
+                result.Requests = data;
+            }
+            else
+            {
+                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+            }
+
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
+        }
+
+        #endregion
+
+        #region Document Management
+        /// <summary>
+        /// Release envelope from excercise agreement package for the provided exercise id
+        /// </summary>
+        /// <param name="exerciseId"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("releaseEnvelopeForExercise/{exerciseId}")]
+        public async Task<HttpResponseMessage> ReleaseEnvelopeForExercise(int exerciseId)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseEnvelopeForExercise(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, exerciseId);
+            return Request.CreateResponse(saveResult);
+        }
         #endregion
     }
 }
