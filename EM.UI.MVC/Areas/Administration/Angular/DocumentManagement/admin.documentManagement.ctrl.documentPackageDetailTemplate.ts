@@ -83,7 +83,6 @@
                 clearLinks: () => void,
                 initiateExistingPackage: () => void,
             }
-            hasRecipientPlaceholder: boolean;
 
             constructor(private $scope: any,
                 private $state: ng.ui.IStateService,
@@ -345,7 +344,6 @@
                         });
                 }
 
-                this.hasRecipientPlaceholder = false;
             }
 
             private initiateExistingPackage() {
