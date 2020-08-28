@@ -910,10 +910,9 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
-                entity.RECIPIENTINDEX = recipient.Id.Value;
+                entity.RECIPIENTINDEX = recipient.RecipientIndex;
             }
 
-            context.SaveChanges();
             return recipient.Id.Value;
         }
 
@@ -951,10 +950,9 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
-                entity.RECIPIENTINDEX = recipient.Id.Value;
+                entity.RECIPIENTINDEX = recipient.RecipientIndex;
             }
 
-            context.SaveChanges();
             return recipient.Id.Value;
         }
 
@@ -991,28 +989,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
-                entity.RECIPIENTINDEX = recipient.Id.Value;
+                entity.RECIPIENTINDEX = recipient.RecipientIndex;
             }
 
-            context.SaveChanges();
             return recipient.Id.Value;
-        }
-
-        public void UpdateRecipientIndexes(IList<IRecipient> recipients, decimal packageId, decimal userId)
-        {
-            var entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGEID == packageId);
-
-            if (entities != null)
-            {
-                foreach(var entity in entities)
-                {
-                    var recipient = recipients.FirstOrDefault(x => x.Id == entity.DOCUMENTPACKAGERECIPIENTID);
-                    if (recipient != null)
-                    {
-                        entity.RECIPIENTINDEX = recipient.RecipientIndex;
-                    }
-                }
-            }
         }
 
         public void DeleteRecipient(int id, bool removeAll, int companyId)
