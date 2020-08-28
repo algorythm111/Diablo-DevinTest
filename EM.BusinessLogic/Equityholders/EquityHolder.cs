@@ -195,12 +195,8 @@ namespace EM.BusinessLogic.Equityholders
             }
             .Distinct()
             .Where(d => d.Year > 1900)
+            .DefaultIfEmpty(DateTime.Now.Date)
             .ToList();
-
-            if (!asOfDates.Any())
-            {
-                asOfDates.Add(DateTime.Now.Date);
-            }
 
             return asOfDates;
         }

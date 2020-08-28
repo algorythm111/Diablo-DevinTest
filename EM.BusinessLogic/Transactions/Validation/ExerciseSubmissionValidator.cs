@@ -87,19 +87,9 @@ namespace EM.BusinessLogic.Transactions.Validation
                 return true;
             }
 
-            var flag10b51hist = eqHolderRepo.Get10b51History(exer.EquityHolderId, exer.CompanyId);
-            if (flag10b51hist == null)
-            {
-                return false;
-            }
-
-            return flag10b51hist
-                .Where(ed => exer.ExerciseDate.GetValueOrDefault().Date >= ed.AsOfDate.Date)
-                .OrderByDescending(ed => ed.AsOfDate)
-                .Select(ed => "true".Equals(ed.Value, StringComparison.OrdinalIgnoreCase))
-                .FirstOrDefault();
+            var latest10b51 = eqHolderRepo.GetLatestAsOf10b51(exer.EquityHolderId, exer.CompanyId, exer.ExerciseDate.GetValueOrDefault().Date);
+            return latest10b51.Value;
         }
-
     }
 }
 

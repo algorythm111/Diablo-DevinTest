@@ -1180,33 +1180,37 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        public List<DateSensitivePrimitive> Get10b51History(int equityHolderId, int companyId)
+        public DateSensitiveStrongPrimitive<bool> GetLatestAsOf10b51(int equityHolderId, int companyId, DateTime asOfDate)
         {
-            var entities = context.EMS_EQUITYHOLDER_DATA
+            var entity = context.EMS_EQUITYHOLDER_DATA
                 .Where(x =>
-                    x.EQUITYHOLDERID == equityHolderId &&
-                    x.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                    x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId &&
+                    x.EMS_EQUITYHOLDER.COMPANYID == companyId &&
+                    x.ASOFDATE >= asOfDate)
+                .OrderByDescending(x => x.ASOFDATE)
                 .Select(x => new
                 {
-                    Identifier = x.FLAG10B51,
+                    Identifier = x.FLAG10B51 ?? "N",
                     AsOfDate = x.ASOFDATE
-                });
+                })
+                .FirstOrDefault();
 
-            var items = new List<DateSensitivePrimitive>();
-            foreach (var entity in entities.Where(x => x.Identifier != null).ToList())
+            if (entity == null)
             {
-                var item = new DateSensitivePrimitive();
-                item.Identifier = entity.Identifier;
-                item.Value = entity.Identifier == "Y" ? "true" : "false";
-                item.AsOfDate = entity.AsOfDate;
-
-                if (item.Identifier == null && item.Value == null && item.AsOfDate.Year > 1920)
+                return new DateSensitiveStrongPrimitive<bool>()
                 {
-                    continue;
-                }
-                items.Add(item);
+                    AsOfDate = asOfDate,
+                    Value = false,
+                    Identifier = "N"
+                };
             }
-            return CondenseAsOfPrimitives(items);
+
+            return new DateSensitiveStrongPrimitive<bool>
+            {
+                Identifier = entity.Identifier,
+                AsOfDate = entity.AsOfDate,
+                Value = "Y".Equals(entity.Identifier, StringComparison.OrdinalIgnoreCase)
+            };
         }
 
         public List<DateSensitivePrimitive> GetNamedExecutiveHistory(int equityHolderId, int companyId)
@@ -5510,7 +5514,7 @@ namespace EM.Entities.Repositories
                 }
                 eqh.EquityHolderInfo.CompensationSource = entity.CompensationSource ?? "--None--";
                 eqh.EquityHolderInfo.Is10b51 = entity.Is10b51 == "Y";
-                var lastIs10b51 = Get10b51History(eqh.Id, eqh.CompanyId).LastOrDefault();
+                var lastIs10b51 = GetLatestAsOf10b51(eqh.Id, eqh.CompanyId, new DateTime());
                 if (lastIs10b51 != null)
                 {
                     eqh.EquityHolderInfo.Is10b51AsOf = lastIs10b51.AsOfDate;

@@ -2440,11 +2440,8 @@ namespace EM.Entities.Repositories
                 if (is10b51Trade && (exer.ExerciseStatus == ExerciseStatus.Settled || exer.ExerciseStatus == ExerciseStatus.Transacted))
                 {
                     // 10b5-1 trades skip blackout check if there's no date change or new date matches 10b5-1 as of date eligibility
-                    skipBlackoutCheck = !exerciseDateChanged || _equityHolderRepo.Get10b51History(exer.EquityHolderId, exer.CompanyId)
-                        .Where(h => h.AsOfDate.Date <= exer.ExerciseDate.GetValueOrDefault().Date)
-                        .OrderByDescending(h => h.AsOfDate)
-                        .Select(h => "true".Equals(h.Value, StringComparison.OrdinalIgnoreCase))
-                        .FirstOrDefault();
+                    skipBlackoutCheck = !exerciseDateChanged ||
+                        _equityHolderRepo.GetLatestAsOf10b51(exer.EquityHolderId, exer.CompanyId, exer.ExerciseDate.GetValueOrDefault().Date).Value;
                 }
                 else if (!exerciseDateChanged && !exerciseStatusChanged)
                 {

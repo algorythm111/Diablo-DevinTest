@@ -257,6 +257,7 @@
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="Common\DateSensitiveStrongPrimitive.cs" />
     <Compile Include="Communications\ActivationNoticeOptions.cs" />
     <Compile Include="Communications\ActivationNoticeRecipients.cs" />
     <Compile Include="Communications\AutomatedNotificationConfiguration.cs" />
