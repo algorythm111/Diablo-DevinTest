@@ -654,6 +654,8 @@ namespace EM.Entities
 
         //notifications
         public DbSet<NOTIFICATION_AUTOMATION> NOTIFICATION_AUTOMATIONS { get; set; }
+        public DbSet<NOTIFICATION_CONFIG> NOTIFICATION_CONFIGS { get; set; }
+        public DbSet<NOTIFICATION_CONFIG_NAME> NOTIFICATION_CONFIG_NAMES { get; set; }
         public DbSet<NOTIFICATION_GROUP> NOTIFICATION_GROUPS { get; set; }
         public DbSet<NOTIFICATION_QUEUE> NOTIFICATION_QUEUE { get; set; }
         public DbSet<NOTIFICATION_QUEUE_STATE> NOTIFICATION_QUEUE_STATES { get; set; }
@@ -662,6 +664,7 @@ namespace EM.Entities
         public DbSet<NOTIFICATION_TOKEN> NOTIFICATION_TOKENS { get; set; }
         public DbSet<NOTIFICATION_TRACKING_STATE> NOTIFICATION_TRACKING_STATES { get; set; }
         public DbSet<NOTIFICATION_TYPE> NOTIFICATION_TYPES { get; set; }
+        public DbSet<NOTIFICATION_TYPE_GROUP> NOTIFICATION_TYPE_GROUPS { get; set; }
         public DbSet<NOTIFICATION_TYPE_TEMPLATE> NOTIFICATION_TYPE_TEMPLATES { get; set; }
         public DbSet<NOTIFICATION_EMAILSANDBOX> NOTIFICATION_EMAILSANDBOX { get; set; }
 
@@ -1272,6 +1275,8 @@ namespace EM.Entities
 
             //notifications
             modelBuilder.Configurations.Add(new NOTIFICATION_AUTOMATION_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_CONFIG_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_CONFIG_NAME_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_GROUP_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_STATE_Configuration());
@@ -1279,6 +1284,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new NOTIFICATION_TEMPLATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TRACKING_STATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_GROUP_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_TEMPLATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TOKEN_Configuration());
 

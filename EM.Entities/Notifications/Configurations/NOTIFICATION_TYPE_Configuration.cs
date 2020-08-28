@@ -18,9 +18,6 @@ namespace EM.Entities.Notifications.Configurations
             Property(e => e.DESCRIPTION)
                 .IsUnicode(false);
 
-            Property(e => e.NOTIFICATIONGROUPID)
-                .HasPrecision(38, 0);
-
             Property(e => e.SYSTEMTYPE)
                 .IsFixedLength()
                 .IsUnicode(false);

@@ -7,8 +7,9 @@ namespace EM.BusinessLogic.Notifications
 {
     public class NotificationToken : BaseEntity
     {
-        public int? EquityHolderId { get; set; }
-        public NotificationGroupCode NotificationGroupCode { get; set; }
+        public decimal? EntityId { get; set; }
+        public NotificationQueueType NotificationQueueType { get; set; }
+        public NotificationTypeCode NotificationTypeCode { get; set; }
         public string TokenValue { get; set; }
 
         public ValidationResult Validate()

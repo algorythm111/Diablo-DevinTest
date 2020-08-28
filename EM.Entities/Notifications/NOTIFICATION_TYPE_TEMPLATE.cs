@@ -18,7 +18,9 @@ namespace EM.Entities.Notifications
 
         public decimal TYPEID { get; set; }
 
-        public decimal? TEMPLATEID { get; set; }
+        public decimal TEMPLATEID { get; set; }
+
+        public string TYPEDEFAULT { get; set; }
 
         //[System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         //public virtual ICollection<NOTIFICATION_QUEUE> NOTIFICATION_QUEUE { get; set; }
