@@ -678,7 +678,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.closingStatementView.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.history.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.module.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.svc.changeTracker.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.svc.changeTracker.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.trustedHtml.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppintegrations.newexportfilter.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppinterface.enabledisablefile.js" />
@@ -768,7 +768,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.profile.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.profile.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.tax.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.newtransaction.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.newtransaction.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.order.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.route.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.details.html" />

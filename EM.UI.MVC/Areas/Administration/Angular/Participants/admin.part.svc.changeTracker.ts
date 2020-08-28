@@ -3,7 +3,7 @@
 
     svcFn.$inject = [];
     function svcFn() {
-        var me = this;
+        const me = this;
 
         me.compensationSourceChanged = false;
         me.statusChanged = false;

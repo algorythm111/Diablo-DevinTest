@@ -4,7 +4,7 @@
     vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm"];
 
     function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm) {
-        var vm = this;
+        const vm = this;
         vm.grantDetails = {};
         vm.uiAlertsService = uiAlertsService;
         vm.valSvc = validationService;
@@ -39,10 +39,10 @@
             vm.exercisingFromStorage = true;
             vm.isParticipantEditable = false;
             vm.exercise.equityHolderId = vm.storage["participant_id"];
-            var equityHolderPromise = vm.transactionSvc.getParticipant(vm.exercise.equityHolderId);
-            var grantType = vm.storage["award_type"];
-            var grantId = vm.storage["grant_id"];
-            var grantPromise;
+            const equityHolderPromise = vm.transactionSvc.getParticipant(vm.exercise.equityHolderId);
+            const grantType = vm.storage["award_type"];
+            const grantId = vm.storage["grant_id"];
+            let grantPromise = null;
             if (["ISO", "NQSO", "CSAR", "SSAR"].indexOf(grantType) > -1) {
                 grantPromise = vm.transactionSvc.getGrant(grantId);
             }
@@ -78,12 +78,12 @@
             delete vm.storage["grant_id"];
             delete vm.storage["award_type"];
         }
-        var getTimeTilMarketCloseDate = function() {
-            var currentTime = new Date();
-            var remainingTime = vm.marketCloseDate.getTime() - currentTime.getTime();
-            var seconds = ("0" + Math.max(Math.floor((remainingTime / 1000) % 60), 0)).slice(-2);
-            var minutes = ("0" + Math.max(Math.floor((remainingTime / 1000 / 60) % 60), 0)).slice(-2);
-            var hours = ("0" + Math.max(Math.floor((remainingTime / 1000 / 60 / 60) % 60), 0)).slice(-2);
+        const getTimeTilMarketCloseDate = function() {
+            const currentTime = new Date();
+            const remainingTime = vm.marketCloseDate.getTime() - currentTime.getTime();
+            const seconds = ("0" + Math.max(Math.floor((remainingTime / 1000) % 60), 0)).slice(-2);
+            const minutes = ("0" + Math.max(Math.floor((remainingTime / 1000 / 60) % 60), 0)).slice(-2);
+            const hours = ("0" + Math.max(Math.floor((remainingTime / 1000 / 60 / 60) % 60), 0)).slice(-2);
             vm.timeTillMarketShutOff = {
                 'hours': hours,
                 'minutes': minutes,
@@ -119,10 +119,10 @@
         }
 
         vm.getExerciseableGrants = function (equityHolderId) {
-            var grantsPromise = vm.transactionSvc.getExerciseableGrants(equityHolderId);
+            const grantsPromise = vm.transactionSvc.getExerciseableGrants(equityHolderId);
             grantsPromise.then(function (result) {
-                var activeGrants = [];
-                var grants = result.data;
+                const activeGrants = [];
+                const grants = result.data;
                 vm.is10b51Eligible = false;
                 grants.forEach(function (grant) {
                     activeGrants.push(grant);
@@ -147,7 +147,7 @@
         vm.getPaymentTypeOptions = function(planId) {
             vm.loadingOptions = true;
             vm.exercise.awardId = vm.grant.id;
-            var optionsPromise = vm.transactionSvc.getPaymentOptions(planId);
+            const optionsPromise = vm.transactionSvc.getPaymentOptions(planId);
             optionsPromise.then(function (result) {
                 vm.loadingOptions = false;
                 result.data.forEach(function(paymentOption) {
@@ -165,7 +165,7 @@
                                 vm.visibility.sellRemainingAllowed = true;
                             }
 
-                            if (vm.grant.awardType == "ISO" && !vm.grant.taxAsNQSO) {
+                            if (vm.grant.awardType === "ISO" && !vm.grant.taxAsNQSO) {
                                 paymentOption.allowedTaxPaymentMethods.unshift("None");
                                 vm.taxPaymentOptions = paymentOption.allowedTaxPaymentMethods;
                             }
@@ -185,8 +185,8 @@
 
         vm.participantTypeAheadFormat = function (model) {
             if (vm.participant && vm.participant.constructor === Array) {
-                for (var i = 0; i < vm.proxyparticipant.length; i++) {
-                    var cur = vm.participant[i];
+                for (let i = 0; i < vm.proxyparticipant.length; i++) {
+                    const cur = vm.participant[i];
                     if (model === cur.id) {
                         return cur.firstName + " " + cur.lastName + " (" + cur.equityHolderCode + ")";
                     }
@@ -196,9 +196,9 @@
         };
 
         vm.saveClick = function () {
-            var isValid = vm.validationContext.newTransactionForm;
+            const isValid = vm.validationContext.newTransactionForm;
             if (isValid) {
-                var maxElectDate = new Date(vm.exercise.exerciseDate);
+                const maxElectDate = new Date(vm.exercise.exerciseDate);
                 if (!angular.isUndefined(maxElectDate)) {
                     maxElectDate.setDate(maxElectDate.getDate() + 30);
                 }
@@ -217,8 +217,10 @@
             } else {
                 uiAlertsService.clearAlerts();
                 vm.validationContext.persistTabErrors = true;
-                alert.type = "danger";
-                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                const alert = {
+                    type: "danger",
+                    message: "There are missing fields required for save. See the tabs and fields indicated below."
+                };
                 uiAlertsService.addNewAlert(alert);
                 $scope.$broadcast("manualValidation", true);
             }
@@ -226,12 +228,14 @@
 
         vm.saveExercise = function () {
             // make sure the exer date isn't before grant date
-            var grantDate = new Date(vm.grant.grantDate);
+            const grantDate = new Date(vm.grant.grantDate);
             if (vm.exercise.exerciseDate < grantDate) {
                 uiAlertsService.clearAlerts();
                 vm.validationContext.persistTabErrors = true;
-                alert.type = "danger";
-                alert.message = "Exercise date must be after grant date";
+                const alert = {
+                    type: "danger",
+                    message: "Exercise date must be after grant date"
+                };
                 uiAlertsService.addNewAlert(alert);
                 $scope.$broadcast("manualValidation", true);
                 return;
@@ -272,9 +276,9 @@
                 vm.shadowExercise.stockSwapMethod = "None";
             } 
 
-            var saveExercisePromise = vm.transactionSvc.saveExercise(vm.shadowExercise);
+            const saveExercisePromise = vm.transactionSvc.saveExercise(vm.shadowExercise);
             saveExercisePromise.then(function (result) {
-                var alert = {
+                const alert = {
                     type: "success",
                     message: "Transaction was created successfully."
                 };
@@ -322,7 +326,7 @@
         }
         vm.getSharesExercisable = function() {
             $timeout(function () {
-                var sharesExercisablePromise = vm.transactionSvc
+                const sharesExercisablePromise = vm.transactionSvc
                     .getExercisableShares(vm.exercise.awardId, vm.exercise.exerciseDate);
                 sharesExercisablePromise.then(function(result) {
                     vm.grant.exercisableShares = result.value;
@@ -378,23 +382,23 @@
             $timeout(function() {
                 if (vm.grant && vm.exercise.exerciseDate) {
                     vm.loadingFmvForExerciseDate = true;
-                    var priceType = vm.getPriceType();
-                    var marketPricePromise = vm.transactionSvc
+                    const priceType = vm.getPriceType();
+                    const marketPricePromise = vm.transactionSvc
                         .getMarketPrice(vm.exercise.exerciseDate, vm.grant.planId, vm.grant.awardType, priceType);
                     marketPricePromise.then(function(result) {
                         vm.exercise.fmvForExerciseDate = result.value;
                         if (["CSAR", "SSAR", "ISO", "NQSO", "PNQ"].indexOf(vm.grant.awardType) > -1 && vm.exercise.fmvForExerciseDate === 0) {
                             if (vm.exercise.exerciseStatus === 'modeled') {
-	                            var lastKnownMarketPrice = vm.transactionSvc
-		                            .getMarketPrice(vm.exercise.exerciseDate,
-			                            vm.grant.planId,
-			                            vm.grant.awardType,
-			                            "LASTKNOWNGOOD");
-	                            lastKnownMarketPrice.then(function(result) {
-		                            vm.exercise.fmvForExerciseDate = result.value;
-	                            });
+                                const lastKnownMarketPrice = vm.transactionSvc
+                                    .getMarketPrice(vm.exercise.exerciseDate,
+                                        vm.grant.planId,
+                                        vm.grant.awardType,
+                                        "LASTKNOWNGOOD");
+                                lastKnownMarketPrice.then(function(result) {
+                                    vm.exercise.fmvForExerciseDate = result.value;
+                                });
                             } else {
-	                            vm.exercise.fmvForExerciseDate = 0;
+                                vm.exercise.fmvForExerciseDate = 0;
                             }
                         }
                     });
@@ -417,7 +421,7 @@
         }
         vm.setSelectGrant = function (index) {
             
-            for (var i = 0, m = vm.grantOptions.length; i < m; i++) {
+            for (let i = 0, m = vm.grantOptions.length; i < m; i++) {
                 if (i === index) {
 
                     vm.grantOptions[i].isSelectedToCreate = true;
@@ -426,18 +430,20 @@
                     // check if grant is expired to exercise
                     if (angular.isDefined(vm.grant.exerciseExpirationDate)) {
                         vm.grant.exerciseExpirationDate = new Date(vm.grant.exerciseExpirationDate);
-                        var today = new Date();
+                        const today = new Date();
                         today.setHours(0, 0, 0, 0);
                         vm.grant.exerciseExpirationDate.setHours(0, 0, 0, 0);
                         if (today.getTime() === vm.grant.exerciseExpirationDate.getTime()) {
 
-                            var hireDateFormatted = (vm.grant.exerciseExpirationDate.getMonth() + 1) + '/' + vm.grant.exerciseExpirationDate.getDate() + '/' + vm.grant.exerciseExpirationDate.getFullYear();
+                            const hireDateFormatted = (vm.grant.exerciseExpirationDate.getMonth() + 1) + '/' + vm.grant.exerciseExpirationDate.getDate() + '/' + vm.grant.exerciseExpirationDate.getFullYear();
 
                             uiAlertsService.clearAlerts();
 
-                            var alert = {};
-                            alert.type = "danger";
-                            alert.message = "Cannot create a new option exercise later than the exercise expiration date " + hireDateFormatted + ".";
+                            const alert = {
+                                type: "danger",
+                                message: "Cannot create a new option exercise later than the exercise expiration date " + hireDateFormatted + "."
+                            };
+
                             uiAlertsService.addNewAlert(alert);
 
                             // set vm.grant to null so that it clears out the form.
