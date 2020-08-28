@@ -26,28 +26,5 @@ namespace EM.BusinessLogic.Equityholders
         public DateTime HostCountryAsOf { get; set; }
         public bool Is10b51 { get; set; }
         public DateTime Is10b51AsOf { get; set; }
-
-        public List<DateTime> GetUniqueAsOfDates()
-        {
-            List<DateTime> asOfDates = new List<DateTime>();
-
-            if (!asOfDates.Contains(AnnualSalaryAsOf.Date)) asOfDates.Add(AnnualSalaryAsOf.Date);
-            if (!asOfDates.Contains(CompensationSourceAsOf.Date)) asOfDates.Add(CompensationSourceAsOf.Date);
-            if (!asOfDates.Contains(CitizenshipAsOf.Date)) asOfDates.Add(CitizenshipAsOf.Date);
-            if (!asOfDates.Contains(ExerciseTaxTreatmentAsOf.Date)) asOfDates.Add(ExerciseTaxTreatmentAsOf.Date);
-            if (!asOfDates.Contains(ExpatriateTaxStatusAsOf.Date)) asOfDates.Add(ExpatriateTaxStatusAsOf.Date);
-            if (!asOfDates.Contains(HomeCountryAsOf.Date)) asOfDates.Add(HomeCountryAsOf.Date);
-            if (!asOfDates.Contains(HostCountryAsOf.Date)) asOfDates.Add(HostCountryAsOf.Date);
-            if (!asOfDates.Contains(Is10b51AsOf.Date)) asOfDates.Add(Is10b51AsOf.Date);
-
-            var badDates = asOfDates.Where(x => x.Year < 1900).ToList();
-            asOfDates.RemoveAll(x => badDates.Contains(x));
-            if (asOfDates.Count == 0)
-            {
-                asOfDates.Add(DateTime.Now.Date);
-            }
-
-            return asOfDates;
-        }
     }
 }

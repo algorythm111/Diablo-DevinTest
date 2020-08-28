@@ -173,34 +173,31 @@ namespace EM.BusinessLogic.Equityholders
 
         public List<DateTime> GetUniqueAsOfDates()
         {
-            List<DateTime> asOfDates = new List<DateTime>();
-            if (!asOfDates.Contains(EquityHolderInfo.AnnualSalaryAsOf.Date)) asOfDates.Add(EquityHolderInfo.AnnualSalaryAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderInfo.CompensationSourceAsOf.Date)) asOfDates.Add(EquityHolderInfo.CompensationSourceAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderInfo.CitizenshipAsOf.Date)) asOfDates.Add(EquityHolderInfo.CitizenshipAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderInfo.ExerciseTaxTreatmentAsOf.Date)) asOfDates.Add(EquityHolderInfo.ExerciseTaxTreatmentAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderInfo.ExpatriateTaxStatusAsOf.Date)) asOfDates.Add(EquityHolderInfo.ExpatriateTaxStatusAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderInfo.HomeCountryAsOf.Date)) asOfDates.Add(EquityHolderInfo.HomeCountryAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderInfo.HostCountryAsOf.Date)) asOfDates.Add(EquityHolderInfo.HostCountryAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.RelationshipAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.RelationshipAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.StatusAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.StatusAsOf.Date);
-            //if (EquityHolderCompanyInfo.BranchAsOf != null && !asOfDates.Contains(EquityHolderCompanyInfo.BranchAsOf.Value.Date)) asOfDates.Add(EquityHolderCompanyInfo.BranchAsOf.Value.Date);
-            //if (EquityHolderCompanyInfo.DepartmentAsOf != null && !asOfDates.Contains(EquityHolderCompanyInfo.DepartmentAsOf.Value.Date)) asOfDates.Add(EquityHolderCompanyInfo.DepartmentAsOf.Value.Date);
-            //if (EquityHolderCompanyInfo.ExperienceGroupAsOf != null && !asOfDates.Contains(EquityHolderCompanyInfo.ExperienceGroupAsOf.Value.Date)) asOfDates.Add(EquityHolderCompanyInfo.ExperienceGroupAsOf.Value.Date);
-            //if (EquityHolderCompanyInfo.TitleAsOf != null && !asOfDates.Contains(EquityHolderCompanyInfo.TitleAsOf.Value.Date)) asOfDates.Add(EquityHolderCompanyInfo.TitleAsOf.Value.Date);
-            //if (!asOfDates.Contains(EquityHolderCompanyInfo.HireDateAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.HireDateAsOf.Date);
-            //if (!asOfDates.Contains(EquityHolderCompanyInfo.TerminationDateAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.TerminationDateAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.TerminationTypeAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.TerminationTypeAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.IsOver10PercentOwnerAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.IsOver10PercentOwnerAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.IsDirectorAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.IsDirectorAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.IsBlackoutInsiderAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.IsBlackoutInsiderAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.IsNamedExecutiveAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.IsNamedExecutiveAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.IsOfficerAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.IsOfficerAsOf.Date);
-            if (!asOfDates.Contains(EquityHolderCompanyInfo.IsSection16InsiderAsOf.Date)) asOfDates.Add(EquityHolderCompanyInfo.IsSection16InsiderAsOf.Date);
-            //if (EquityHolderCompanyInfo.HireDate.HasValue) if (!asOfDates.Contains(EquityHolderCompanyInfo.HireDate.Value.Date)) asOfDates.Add(EquityHolderCompanyInfo.HireDate.Value.Date);
-            asOfDates = asOfDates.Distinct().ToList();
-            var badDates = asOfDates.Where(x => x.Year <= 1900).ToList();
-            asOfDates.RemoveAll(x => badDates.Contains(x));
-            if (asOfDates.Count == 0)
+            List<DateTime> asOfDates = new []
+            {
+                EquityHolderInfo.AnnualSalaryAsOf.Date,
+                EquityHolderInfo.CompensationSourceAsOf.Date,
+                EquityHolderInfo.CitizenshipAsOf.Date,
+                EquityHolderInfo.ExerciseTaxTreatmentAsOf.Date,
+                EquityHolderInfo.ExpatriateTaxStatusAsOf.Date,
+                EquityHolderInfo.HomeCountryAsOf.Date,
+                EquityHolderInfo.HostCountryAsOf.Date,
+                EquityHolderInfo.Is10b51AsOf.Date,
+                EquityHolderCompanyInfo.RelationshipAsOf.Date,
+                EquityHolderCompanyInfo.StatusAsOf.Date,
+                EquityHolderCompanyInfo.TerminationTypeAsOf.Date,
+                EquityHolderCompanyInfo.IsOver10PercentOwnerAsOf.Date,
+                EquityHolderCompanyInfo.IsDirectorAsOf.Date,
+                EquityHolderCompanyInfo.IsBlackoutInsiderAsOf.Date,
+                EquityHolderCompanyInfo.IsNamedExecutiveAsOf.Date,
+                EquityHolderCompanyInfo.IsOfficerAsOf.Date,
+                EquityHolderCompanyInfo.IsSection16InsiderAsOf.Date,
+            }
+            .Distinct()
+            .Where(d => d.Year > 1900)
+            .ToList();
+
+            if (!asOfDates.Any())
             {
                 asOfDates.Add(DateTime.Now.Date);
             }
