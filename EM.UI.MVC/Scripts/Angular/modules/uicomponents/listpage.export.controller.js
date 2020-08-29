@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module('uic').controller('listpageExportController', controllerFn);
 
-    controllerFn.$inject = ['$uibModalInstance', '$scope', '$q', '$filter', '$timeout', 'uiGridExporterService'];
+    controllerFn.$inject = ['$uibModalInstance', '$scope', '$q', '$filter', '$timeout', 'uiGridExporterService', 'uiGridExporterConstants'];
 
-    function controllerFn($uibModalInstance, $scope, $q, $filter, $timeout, uiGridExporterService) {
+    function controllerFn($uibModalInstance, $scope, $q, $filter, $timeout, uiGridExporterService, uiGridExporterConstants) {
         var me = this;
         var vm = $scope.$parent.vm;
         var grid = $scope.gridApi.grid;
@@ -45,30 +45,30 @@
         }
 
         function exportAll(progress) {
+            if (vm.dataPromise || vm.datasourcepromise) {
+                uiGridExporterService.csvExport(grid, uiGridExporterConstants.ALL, uiGridExporterConstants.ALL);
+                $uibModalInstance.close();
+                return;
+            }
+
             var promises = [];
-            if (vm.dataPromise) {
-                promises.push(vm.dataPromise);
-            } else if (vm.datasourcepromise) {
-                promises.push(vm.datasourcepromise);
-            } else {
-                var dataPager = vm.dataPager();
-                var pageSize = getPageSize(vm.totalUnfilteredRecords);
-                var lastPage = Math.ceil(vm.totalUnfilteredRecords / pageSize) || 1;
-                var loadAll = false;
+            var dataPager = vm.dataPager();
+            var pageSize = getPageSize(vm.totalUnfilteredRecords);
+            var lastPage = Math.ceil(vm.totalUnfilteredRecords / pageSize) || 1;
+            var loadAll = false;
 
-                // grant list does not support classic pagination
-                if (dataPager.length === 6 && vm.pagename === 'Grants') {
-                    loadAll = true;
-                    lastPage = 1;
-                }
+            // grant list does not support classic pagination
+            if (dataPager.length === 6 && vm.pagename === 'Grants') {
+                loadAll = true;
+                lastPage = 1;
+            }
 
-                for (var page = 1; page <= lastPage; page++) {
-                    promises.push(dataPager(pageSize, page, vm.currentSelectedDate, undefined, undefined, loadAll));
-                }
+            for (var page = 1; page <= lastPage; page++) {
+                promises.push(dataPager(pageSize, page, vm.currentSelectedDate, undefined, undefined, loadAll));
+            }
 
-                if (lastPage === 1) {
-                    me.status = 'Working...';
-                }
+            if (lastPage === 1) {
+                me.status = 'Working...';
             }
 
             promise = allWithProgress(promises, progress);
