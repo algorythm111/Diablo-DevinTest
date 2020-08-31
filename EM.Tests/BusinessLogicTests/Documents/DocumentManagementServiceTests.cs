@@ -252,6 +252,36 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
 
             [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetPackageTemplate.PackageDetailSelector), MemberType = typeof(DocumentManagementServiceTestData.GetPackageTemplate))]
+            [Trait("TestCategory", "UnitTest")]
+            internal void Should_ClonePackage(PackageDtoQuery packageQuery, List<BusinessLogic.Documents.Document> documents, List<DocumentManagementService.RecipientQuery> recipients, PackageDetailDTO expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                                .Returns(packageQuery);
+                documentManagementRepository.GetDocuments(companyId, packageId)
+                                .Returns(documents);
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                      Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                      Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                      Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                      Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                      Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                   .ReturnsForAnyArgs(recipients);
+        
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
+                PackageDetailDTO package = uut.ClonePackage(packageId, companyId);
+
+                // Assert
+                package.Should().BeEquivalentTo(expected);
+            }
+
+            [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetPackages.FilterData), MemberType = typeof(DocumentManagementServiceTestData.GetPackages))]
             [Trait("TestCategory", "UnitTest")]
             internal void Should_Filter(FilterData<PackageDtoQuery> filterData)

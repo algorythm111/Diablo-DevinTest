@@ -457,8 +457,9 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public PackageDetailDTO ClonePackage(PackageDetailDTO package, int companyId)
+        public PackageDetailDTO ClonePackage(int packageId, int companyId)
         {
+            PackageDetailDTO package = GetPackageTemplate(companyId, packageId);
             List<RecipientDTO> recipientUpdated = new List<RecipientDTO>();
             ushort recipientIndex = 1;
             package.Id = null;
@@ -486,6 +487,7 @@ namespace EM.BusinessLogic.Services
             {
                 document.Id = null;
             }
+
             return package;
         }
 

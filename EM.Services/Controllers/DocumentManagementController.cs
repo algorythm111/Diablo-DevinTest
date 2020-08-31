@@ -463,8 +463,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage ClonePackage(int id)
         {
-            var packageModel = _documentManagementService.GetPackageTemplate(this.SessionVars.CompanyID, id);
-            var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(packageModel, this.SessionVars.CompanyID));
+            var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
             var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, null);
             return Request.CreateResponse(result);
         }
