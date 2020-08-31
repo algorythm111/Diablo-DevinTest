@@ -15,7 +15,7 @@ namespace admin.documentManagement {
         class DocumentManagementAddSecurityController implements ng.IController {
             vm: {
                 selectedRows: any,
-                gridOptions: selectorDirectives.IGridOptions,
+                gridOptions: uic.types.ISimpleListPageVIewModel<any>,
                 spinner: boolean
             };
             actions: {
@@ -45,7 +45,8 @@ namespace admin.documentManagement {
                             { field: "displaySecurityName", displayName: "SECURITY NAME", enableColumnMenu: false },
                             { field: "tickerSymbol", displayName: "TICKER SYMBOL", enableColumnMenu: false },
                             { field: "dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
-                          ],
+                        ],
+                        data: null
                     },
                     spinner: true
                 }
@@ -69,10 +70,10 @@ namespace admin.documentManagement {
                 if (this.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
                     this.docMgmtSvc.validateLinkedSecurities(this.packageId, this.packageType, this.vm.selectedRows)
                         .then(result => {
-                            this.uiAlertsService.clearAlerts();                       
+                            this.uiAlertsService.clearAlerts();
                             if (result.data.length === 0) {
                                 this.$uibModalInstance.close(this.vm.selectedRows);
-                            }else {
+                            } else {
                                 this.uiAlertsService.addNewAlert({
                                     type: "danger",
                                     message: "The following security link(s) are already linked to an existing " + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')

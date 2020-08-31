@@ -15,7 +15,7 @@
         class DocumentManagementAddGrantPackageCodeController implements ng.IController {
             vm: {
                 selectedRows: any,
-                gridOptions: selectorDirectives.IGridOptions,
+                gridOptions: uic.types.ISimpleListPageVIewModel<any>,
                 spinner: boolean
             };
             actions: {
@@ -43,7 +43,8 @@
                         columnDefs: [
                             { field: 'value', displayName: 'GRANT PACKAGE CODE', enableColumnMenu: false },
                             { field: 'description', displayName: 'GRANT PACKAGE CODE DESCRIPTION', enableColumnMenu: false }
-                          ],
+                        ],
+                        data: null
                     },
                     spinner: true
                 }
@@ -66,10 +67,10 @@
                 if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement || this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                     this.docMgmtSvc.validateLinkedGrantPackageCodes(this.packageId, this.packageType, this.vm.selectedRows)
                         .then(result => {
-                            this.uiAlertsService.clearAlerts();                       
+                            this.uiAlertsService.clearAlerts();
                             if (result.data.length === 0) {
                                 this.$uibModalInstance.close(this.vm.selectedRows);
-                            }else {
+                            } else {
                                 this.uiAlertsService.addNewAlert({
                                     type: "danger",
                                     message: "The following Grant Package Code(s) are already linked to an existing " + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')

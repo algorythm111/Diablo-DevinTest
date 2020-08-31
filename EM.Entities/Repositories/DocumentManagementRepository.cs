@@ -2838,7 +2838,7 @@ namespace EM.Entities.Repositories
         private Expression<Func<COMPANY_CONTACT, EquityHolderDataContainer, CompanyContactQuery>> GetCompanyContactQuerySelector()
         {
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> eqhSelector = this.GetEquityHolderQuerySelector();
-            return (cc, eqh) => new CompanyContactQuery()
+            return (cc, eqh) => cc == null ? null : new CompanyContactQuery()
             {
                 RecipientAuth = cc.RecipientAuthType,
                 Id = (int)cc.ID,

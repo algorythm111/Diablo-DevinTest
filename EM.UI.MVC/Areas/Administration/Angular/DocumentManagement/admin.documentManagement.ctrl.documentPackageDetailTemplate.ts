@@ -45,11 +45,11 @@
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
-                participantListGridOptions: selectorDirectives.IGridOptions,
-                grantListGridOptions: selectorDirectives.IGridOptions,
-                planListGridOptions: selectorDirectives.IGridOptions,
-                grantPackageCodeGridOptions: selectorDirectives.IGridOptions,
-                securityListGridOptions: selectorDirectives.IGridOptions,
+                participantListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                grantListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                planListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                grantPackageCodeGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                securityListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
 
                 selectedRows: recipients.ILink[],
                 loading: boolean,
@@ -228,7 +228,8 @@
                             { field: "equityHolder.equityHolderCompanyInfo.status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
                             { field: "equityHolder.equityHolderCompanyInfo.terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
-                        ]
+                        ],
+                        data: null
                     },
                     grantListGridOptions: {
                         columnDefs: [
@@ -239,7 +240,8 @@
                             { field: "grant.grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
                             { field: "grant.grantStatus", displayName: "GRANT STATUS", enableColumnMenu: false, cellEditableCondition: false, },
                             { field: "grant.planName", displayName: "PLAN", enableColumnMenu: false, cellEditableCondition: false },
-                        ]
+                        ],
+                        data: null
                     },
                     planListGridOptions: {
                         columnDefs: [
@@ -247,13 +249,15 @@
                             { field: 'plan.sequenceNumber', displayName: 'ID #', type: 'number', enableColumnMenu: false, cellEditableCondition: false },
                             { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false },
                             { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false },
-                        ]
+                        ],
+                        data: null
                     },
                     grantPackageCodeGridOptions: {
                         columnDefs: [
                             { field: "grantPackageCode.value", displayName: "GRANT PACKAGE CODE", enableColumnMenu: false },
                             { field: "grantPackageCode.description", displayName: "GRANT PACKAGE CODE DESCRIPTION", enableColumnMenu: false }
-                        ]
+                        ],
+                        data: null
                     },
                     securityListGridOptions: {
                         columnDefs: [
@@ -261,7 +265,8 @@
                             { field: "security.securityName", displayName: "SECURITY NAME", enableColumnMenu: false },
                             { field: "security.tickerSymbol", displayName: "TICKER SYMBOL", enableColumnMenu: false },
                             { field: "security.dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
-                        ]
+                        ],
+                        data: null
                     },
                     selectedRows: [],
                     loading: true,
