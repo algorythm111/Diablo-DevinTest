@@ -264,7 +264,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("packages/{packageId:int}/linkedPlans/{equityHolderId}/validation")]
+        [Route("packages/{packageId:int}/linkedPlans/{grantId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
         public HttpResponseMessage GetLinkedPlanEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {

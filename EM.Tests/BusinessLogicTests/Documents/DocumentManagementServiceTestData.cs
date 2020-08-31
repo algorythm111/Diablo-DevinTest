@@ -68,7 +68,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 Email = email,
                                 HomeCellPhone = cellphone
-                            }
+                            },
+                            RecipientType = RecipientType.EquityHolder,
                         }, expectation
                 };
             }
@@ -140,7 +141,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     HomeCellPhone = cellphone
                                 },
                                 Id = 20
-                            }
+                            },
+                            RecipientType = RecipientType.CompanyContact
                         }, expectation
                 };
             }
@@ -212,7 +214,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     CellPhone = cellphone
                                 },
                                 Id = 20
-                            }
+                            },
+                            RecipientType = RecipientType.CompanyContact
                         }, expectation
                 };
             }
@@ -402,13 +405,26 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.Signature, null, false, false, RecipientAuth.EmailTwoFactor, null, null, RecipientRole.Signer, null, false);
             yield return data(PackageType.Signature, null, false, true, RecipientAuth.EmailTwoFactor, null, null, RecipientRole.Signer, null, true);
             yield return data(PackageType.Signature, null, false, false, RecipientAuth.SmsTwoFactor, null, null, RecipientRole.Signer, null, false);
-            yield return data(PackageType.Signature, null, false, true, RecipientAuth.SmsTwoFactor, null, null, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, false, true, RecipientAuth.SmsTwoFactor, null, null, RecipientRole.Signer, null, true);
             yield return data(PackageType.Signature, null, true, false, RecipientAuth.SmsTwoFactor, null, null, RecipientRole.Signer, null, false);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.SmsTwoFactor, null, null, RecipientRole.Signer, null, true);
             yield return data(PackageType.Signature, null, false, false, RecipientAuth.None, null, null, RecipientRole.Signer, null, false);
             yield return data(PackageType.Signature, null, false, true, RecipientAuth.None, null, null, RecipientRole.Signer, null, true);
             yield return data(PackageType.Signature, null, true, false, RecipientAuth.None, null, null, RecipientRole.Signer, null, false);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.None, null, null, RecipientRole.Signer, null, true);
+
+            yield return data(PackageType.Signature, null, false, false, RecipientAuth.None, null, RecipientAuth.Portal, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, false, true, RecipientAuth.None, null, RecipientAuth.Portal, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Signature, null, false, false, RecipientAuth.None, null, RecipientAuth.None, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, false, true, RecipientAuth.None, null, RecipientAuth.None, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Signature, null, false, false, RecipientAuth.None, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, false, true, RecipientAuth.None, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, true, false, RecipientAuth.None, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, true, true, RecipientAuth.None, null, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Signature, null, false, false, RecipientAuth.None, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, false, true, RecipientAuth.None, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Signature, null, true, false, RecipientAuth.None, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, null, false);
+            yield return data(PackageType.Signature, null, true, true, RecipientAuth.None, null, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, null, true);
 
             // All properties map
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.EmailTwoFactor, EnvelopeStatus.Completed, RecipientAuth.EmailTwoFactor, RecipientRole.Approver, nowOffset.AddDays(-1), true);
@@ -489,6 +505,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         SignOrder = signOrder
                     }, new List<LinkedEnvelopeValidationDTO>()
                     {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.None}."
+                        }
                     });
 
                     yield return (new DocumentManagementService.RecipientQuery()
@@ -4715,6 +4739,57 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EquityHolder = new EquityHolderQuery()
                         {
+                            Email = "novalidemail.com",
+                            HomeCellPhone = null,
+                            FirstName = firstName,
+                            LastName = lastName,
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = default,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.CompanyContact,
+                            PackageRecipientLinkId = 50
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.None}."
+                        }
+                    }
+                );
+                yield return data(
+                    new LinkedDistributionGroupEnvelopeRecipientQuery()
+                    {
+                        CompanyContactQuery = new CompanyContactQuery()
+                        {
+                            Id = 5,
+                            RecipientAuth = RecipientAuth.None,
+                            EquityHolderQuery = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                HomeCellPhone = null,
+                                FirstName = firstName,
+                                LastName = lastName,
+                                Id = 10,
+                            }
+                        },
+                        EquityHolder = new EquityHolderQuery()
+                        {
                             Email = "valid@email.com",
                             HomeCellPhone = null,
                             FirstName = firstName,
@@ -5047,6 +5122,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     },
                     new List<LinkedEnvelopeValidationDTO>()
                     {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.None}."
+                        }
                     }
                 );
 

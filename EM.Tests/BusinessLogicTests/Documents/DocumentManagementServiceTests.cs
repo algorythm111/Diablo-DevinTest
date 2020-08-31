@@ -992,6 +992,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, equityHolderEnumTranslator: equityHolderEnumTranslator, persistenceHelper: persistenceHelper);
                 (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedEquityHoldersEnvelopes(companyId, packageId, pageSize, page, linkedEquityHolderFilter.Filter, sortDto);
@@ -1042,6 +1045,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns((0, new List<DocumentManagementService.LinkedEquityHolderDtoQuery>()));
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
@@ -1099,6 +1105,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper,
@@ -1552,6 +1561,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
                 (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedAwardEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
@@ -1598,6 +1610,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetSharesBalanceSelector(Arg.Any<DateTime>()).Returns((g, rl) => 1);
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
@@ -1646,6 +1661,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
                 IAwardEnumTranslator wardEnumTranslator = new AwardEnumTranslator();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
@@ -5445,6 +5463,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
                 (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedPlanEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
@@ -5491,6 +5512,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetSharesBalanceSelector(Arg.Any<DateTime>()).Returns((g, rl) => 1);
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
@@ -5539,6 +5563,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
                 IAwardEnumTranslator wardEnumTranslator = new AwardEnumTranslator();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
@@ -7631,6 +7658,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, awardEnumTranslator: awardEnumTranslator, persistenceHelper: persistenceHelper);
                 (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, pageSize, page, filterData.Filter, sortDto);
@@ -7677,6 +7707,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetSharesBalanceSelector(Arg.Any<DateTime>()).Returns((g, rl) => 1);
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
@@ -7725,6 +7758,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
                 IAwardEnumTranslator wardEnumTranslator = new AwardEnumTranslator();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository,
                     awardEnumTranslator: wardEnumTranslator,
@@ -9790,6 +9827,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, equityHolderEnumTranslator: equityHolderEnumTranslator, persistenceHelper: persistenceHelper);
                 (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, linkedEquityHolderFilter.Filter, sortDto);
@@ -9841,6 +9881,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
                 (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedDistributionGroupEnvelopes(companyId, packageId, pageSize, page, filter, sortDTO);
@@ -9886,6 +9929,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns((data.Count, data));
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository, persistenceHelper: persistenceHelper);
@@ -10178,7 +10224,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
-                        LinkType = RecipientLinkType.StockOption,
+                        LinkType = RecipientLinkType.CompanyContact,
                     } : null,
                     PackageRecipient = new PackageRecipientQuery()
                     {
@@ -10191,7 +10237,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     },
                     PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
-                        LinkType = RecipientLinkType.StockOption,
+                        LinkType = RecipientLinkType.DistributionGroup,
                         PackageRecipientLinkId = 654
                     },
                     CompanyContactQuery = new CompanyContactQuery()
@@ -10228,7 +10274,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     } : null,
                     PackageEnvelopeRecipientLink = envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
                     {
-                        LinkType = RecipientLinkType.StockOption,
+                        LinkType = RecipientLinkType.CompanyContact,
                     } : null,
                     PackageRecipient = new PackageRecipientQuery()
                     {
@@ -10241,7 +10287,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     },
                     PackageRecipientLink = new PackageRecipientLinkQuery()
                     {
-                        LinkType = RecipientLinkType.StockOption,
+                        LinkType = RecipientLinkType.DistributionGroup,
                         PackageRecipientLinkId = 654
                     },
                     CompanyContactQuery = new CompanyContactQuery()
@@ -11720,6 +11766,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                     as ISendEnvelopeResult));
 
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
+
                 // Act
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     companyRepository: companyRepository,
@@ -11824,6 +11873,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Documents = new List<ISendDocumentResult>(),
                         ExternalId = "ext id"
                     } as ISendEnvelopeResult));
+
+                persistenceHelper.CreateRegexSelector(Arg.Any<string>())
+                    .Returns(s => true);
 
                 // Act
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
