@@ -532,6 +532,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ISaveResult result = await this.DocumentManagementService.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
         }
 
+        [Fact]
+        public void DocumentLibraryList()
+        {
+            int companyId = 152120;
+            int page = 1;
+            int pageSize = 100;
+
+            var d = this.DocumentManagementService.GetDocumentLibraryList(companyId, page, pageSize);
+        }
+
         private List<PackageDTO> GetPackageDTOs()
         {
             return JsonConvert.DeserializeObject<List<PackageDTO>>(File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json")));

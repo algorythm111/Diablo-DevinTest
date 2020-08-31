@@ -723,6 +723,27 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(saveResult);
         }
 
+        /// <summary>
+        /// Get list of documents for current company
+        /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("documentList")]
+        [ResponseType(typeof(MetaData<List<EnvelopeDocumentLibraryDTO>>))]
+        public HttpResponseMessage GetDocumentLibraryList(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (int count, List<EnvelopeDocumentLibraryDTO> data) = _documentManagementService.GetDocumentLibraryList(SessionVars.CompanyID,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort),
+                page, pageSize);
+
+            return Request.CreateResponseMessage(data, count);
+        }
+
         public class VoidDto
         {
             public List<int> EnvelopeIds { get; set; }
