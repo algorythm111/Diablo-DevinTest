@@ -56,14 +56,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(3);
-            if (package.Description.Contains("description 1"))
-            {
-                results.Errors.Should().Contain("Package name must be unique.");
-            } 
-            else if (package.Description.Contains("description 2"))
-            {
-                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
-            }
+            results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
         }
@@ -116,14 +109,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(5);
-            if (package.Description.Contains("description 1"))
-            {
-                results.Errors.Should().Contain("Package name must be unique.");
-            } 
-            else if (package.Description.Contains("description 2"))
-            {
-                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
-            }
+            results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
             results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
@@ -171,14 +157,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(4);
-            if (package.Description.Contains("description 1"))
-            {
-                results.Errors.Should().Contain("Package name must be unique.");
-            } 
-            else if (package.Description.Contains("description 2"))
-            {
-                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
-            }
+            results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
             results.Errors.Should().Contain("Security Link(s) are attached to another Certificate Representation Package");
@@ -223,14 +202,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(5);
-            if (package.Description.Contains("description 1"))
-            {
-                results.Errors.Should().Contain("Package name must be unique.");
-            } 
-            else if (package.Description.Contains("description 2"))
-            {
-                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
-            }
+            results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
             results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
@@ -269,16 +241,46 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(3);
-            if (package.Description.Contains("description 1"))
-            {
-                results.Errors.Should().Contain("Package name must be unique.");
-            } 
-            else if (package.Description.Contains("description 2"))
-            {
-                results.Errors.Should().Contain("Package name can't be more than 100 characters.");
-            }
+            results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
+        }
+
+        [Theory]
+        [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentPackages.GetPackageNameValidationData), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentPackages))]
+        [Trait("TestCategory", "UnitTest")]
+        internal void Should_ValidateNameLength(DistributionPackage package)
+        {
+            // Arrange 
+            int companyId = 3;
+            int userId = 1;
+            int packageId = 2;
+            IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+            IEnumerable<string> result = new List<string> { "Test Name 1", "Dist Name Invalid", "Test Name 2" };
+
+            documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(result);
+            documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
+            documentManagementRepository.PlanLinksExists(companyId, packageId).Returns(true);
+            documentManagementRepository.GrantLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.SecurityIssueLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.SeedCapitialLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.GrantPackageCodeLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.SecurityLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.PackageExists(packageId, companyId).Returns(true);
+            documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                .Returns(new PackageDtoQuery() { CompanyId = companyId, Id = packageId, Status = PackageStatus.Released, LinkType = RecipientDynamicType.LinkedEquityHolders, PackageType = PackageType.Distribution });
+
+            IDistributionPackageCreateValidator createValidator = new DistributionPackageCreateValidator(documentManagementRepository);
+            IDistributionPackageUpdateValidator updateValidator = new DistributionPackageUpdateValidator(documentManagementRepository);
+
+            // Act 
+            DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, distributionCreateValidator: createValidator, distributionUpdateValidator: updateValidator);
+            var resultsCreate = uut.CreatePackage(package, userId, companyId);
+            var resultsUpdate = uut.UpdatePackage(package, userId, companyId);
+
+            // Assert
+            resultsCreate.Errors.Should().Contain("Package name can't be more than 100 characters.");
+            resultsUpdate.Errors.Should().Contain("Package name can't be more than 100 characters.");
         }
 
         private static DocumentManagementService CreateUUT(

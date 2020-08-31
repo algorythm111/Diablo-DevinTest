@@ -650,16 +650,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
         public static class GetDocumentPackages
         {
-            public static IEnumerable<object[]> GetDistributionPackageData()
+            public static IEnumerable<object[]> GetPackageNameValidationData()
             {
                 yield return new object[] {
                     new DistributionPackage()
                     {
-                        Description = "The description 1",
+                        Description = "The description 2",
                         Documents = new List<Document>(),
                         CompanyId = 0,
                         Id = 2,
-                        Name = "Dist Name Invalid",
+                        Name = "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
@@ -676,15 +676,18 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PublicToParticipantPortal = false
                     }
                 };
+            }
 
+            public static IEnumerable<object[]> GetDistributionPackageData()
+            {
                 yield return new object[] {
                     new DistributionPackage()
                     {
-                        Description = "The description 2",
+                        Description = "The description 1",
                         Documents = new List<Document>(),
                         CompanyId = 0,
                         Id = 2,
-                        Name = "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
+                        Name = "Dist Name Invalid",
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
@@ -712,40 +715,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         CompanyId = 0,
                         Id = 2,
                         Name = "Dist Name Invalid",
-                        Recipients = new List<IRecipient> {
-                            new DynamicRecipient
-                            {
-                                Links = new List<ILink> {
-                                    new GrantPackageCodeLink
-                                    {
-                                        Id = 0,
-                                        GrantPackageCodeId = 1
-                                    }
-                                },
-                                DynamicType = RecipientDynamicType.LinkedGrantPackageCodes
-                            }
-                        },
-                        Documents = new List<Document> {
-                            new Document
-                            {
-                                UseMergeTags = false,
-                                Id = 5,
-                                FileName = "test.docx",
-                                Name = "test",
-                                DocumentIndex = 1
-                            }
-                        },
-                        Status = PackageStatus.Released
-                    }
-                };
-
-                yield return new object[] {
-                    new ExerciseAgreementPackage()
-                    {
-                        Description = "The description 2",
-                        CompanyId = 0,
-                        Id = 2,
-                        Name = "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
@@ -809,41 +778,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Status = PackageStatus.Released
                     }
                 };
-                
-                yield return new object[] {
-                    new GrantAcceptancePackage()
-                    {
-                        Description = "The description 2",
-                        CompanyId = 0,
-                        Id = 2,
-                        Name = "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
-                        Recipients = new List<IRecipient> {
-                            new DynamicRecipient
-                            {
-                                Links = new List<ILink> {
-                                    new GrantPackageCodeLink
-                                    {
-                                        Id = 0,
-                                        GrantPackageCodeId = 1
-                                    }
-                                },
-                                DynamicType = RecipientDynamicType.LinkedGrantPackageCodes
-                            }
-                        },
-                        Documents = new List<Document> {
-                            new Document
-                            {
-                                UseMergeTags = false,
-                                Id = 5,
-                                FileName = "test.docx",
-                                Name = "test",
-                                DocumentIndex = 1
-                            }
-                        },
-                        Status = PackageStatus.Released
-                    }
-                };
-
             }
 
             public static IEnumerable<object[]> GetCertificatePackageData()
@@ -881,41 +815,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         }
                     }
                 };
-                
-                yield return new object[] {
-                    new CertificateRepresentationPackage()
-                    {
-                        Description = "The description 2",
-                        CompanyId = 0,
-                        Id = 2,
-                        Name =  "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
-                        Recipients = new List<IRecipient> {
-                            new DynamicRecipient
-                            {
-                                Links = new List<ILink> {
-                                    new SecurityLink
-                                    {
-                                        Id = 0,
-                                        SecurityId = 2
-                                    }
-                                }
-                            }
-                        },
-                        Status = PackageStatus.Released,
-                        EffectiveDate = DateTime.Today.AddDays(7),
-                        Documents = new List<Document> {
-                            new Document
-                            {
-                                UseMergeTags = false,
-                                Id = 5,
-                                FileName = "test.docx",
-                                Name = "test",
-                                DocumentIndex = 1
-                            }
-                        }
-                    }
-                };
-
             }
 
             public static IEnumerable<object[]> GetSignaturePackageData()
@@ -942,30 +841,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Status = PackageStatus.Released,
                     }
                 };
-                
-                yield return new object[] {
-                    new SignaturePackage()
-                    {
-                        Description = "The description 2",
-                        Documents = new List<Document>(),
-                        CompanyId = 0,
-                        Id = 2,
-                        Name = "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
-                        Recipients = new List<IRecipient> {
-                            new DynamicRecipient
-                            {
-                                Links = new List<ILink> {
-                                    new EquityHolderLink
-                                    {
-                                        Id = 1
-                                    }
-                                }
-                            }
-                        },
-                        Status = PackageStatus.Released,
-                    }
-                };
-
             }
 
             public static IEnumerable<object[]> GetSeedCaptialPackageData()
@@ -992,30 +867,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Status = PackageStatus.Released,
                     }
                 };
-                
-                yield return new object[] {
-                    new SeedCapitalAcceptancePackage()
-                    {
-                        Description = "The description 2",
-                        Documents = new List<Document>(),
-                        CompanyId = 0,
-                        Id = 2,
-                        Name = "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
-                        Recipients = new List<IRecipient> {
-                            new DynamicRecipient
-                            {
-                                Links = new List<ILink> {
-                                    new EquityHolderLink
-                                    {
-                                        Id = 1
-                                    }
-                                }
-                            }
-                        },
-                        Status = PackageStatus.Released,
-                    }
-                };
-
             }
         }
 
