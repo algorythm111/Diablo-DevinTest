@@ -64,6 +64,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
+        #region Constructor
         public PreclearanceRepository(
             IOracleContext dbContext,
             IFeatureRepository featureRepository,
@@ -82,6 +83,8 @@ namespace EM.Entities.Repositories
             _preclearanceEnumTranslator = preclearanceEnumTranslator;
             _securityEnumTranslator = securityEnumTranslator;
         }
+
+        #endregion
 
         #region Methods: Public
         public IGetPreclearanceSharesForSaleResult GetPreclearanceSharesForSale(int companyId, int roleId, int equityHolderId)
@@ -433,6 +436,110 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+        public List<PptSharesPreclearanceRequest> GetEquityHolderPreclearanceRequestsForShares(int companyId, int equityHolderId)
+        {
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for CompanyId {companyId}");
+                throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
+            }
+
+            var esppAndPeriods = this.context.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking()
+                .Include(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD)
+                .Select(e => new
+                {
+                    e.EMPLOYEETRANSACTIONID,
+                    e.ESPP_PURCHASE_PERIOD.PURCHASEPERIODNUM,
+                    e.ESPP_PURCHASE_PERIOD.AVAILABLESALEDATE,
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID
+                });
+
+            var longSharesLotsQry = context.EMS_LONG_SHARES_LOTS
+                .LeftJoin(
+                    esppAndPeriods,
+                    x => x.EMPLOYEETRANSACTIONID,
+                    espp => espp.EMPLOYEETRANSACTIONID,
+                    (lot, espp) => new
+                    {
+                        lot,
+                        espp
+                    }
+                );
+
+            var query = context.PRECLEARANCE_REQUESTS.AsExpandable()
+                .Join(
+                    longSharesLotsQry,
+                    x => x.LOTID,
+                    l => l.lot.LOTID,
+                    (preclearanceRequest, l) => new 
+                    {
+                        preclearanceRequest,
+                        l.lot,
+                        l.espp
+                    }
+                )
+                .LeftJoin(
+                    context.V_EMS_ALL_AWARDS,
+                    x => x.lot.EXERCISEID,
+                    a => a.GRANTID,
+                    (r, exer) => new { r.espp, r.lot, r.preclearanceRequest, exer }
+                )
+                .Where(x => x.preclearanceRequest.EQUITYHOLDERID == equityHolderId);
+
+            var data = query
+                .Select(x => new {
+                    purchasePeriodNumber = x.espp.PURCHASEPERIODNUM,
+                    offeringPeriodNumber = x.espp.OFFERINGPERIODNUM,
+                    grantNumber = x.exer.GRANTNUMBER,
+                    awardNumber = x.exer.GRANTNUMBER,
+                    preclearanceRequest = new PptSharesPreclearanceRequest()
+                    {
+                        PreclearanceId = (int?)x.preclearanceRequest.PRECLEARANCEID,
+                        Status = x.preclearanceRequest.STATUS,
+                        RequestedShares = x.preclearanceRequest.SHARESREQUESTED,
+                        ApprovedShares = x.preclearanceRequest.SHARESAPPROVED,
+                        ApprovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
+                        ApprovalEndDate = x.preclearanceRequest.APPROVEDENDDATE,
+                        RemainingShares = 0,
+                        AvailableShares = 0,
+                        Source = x.lot.ACQUISITIONSOURCE,
+                        //CertificateNumber = x.lot.,
+                        CostBasis = x.lot.COSTBASIS,
+                        DateAcquired = x.lot.LOTDATE,
+                        LotId = (int?)x.lot.LOTID,
+                        LotShares = x.lot.NUMBEROFSHARES,
+                        LotStatus = x.lot.STATUS
+                    }
+                })
+                .ToList();
+
+            var result = data.Select(dto =>
+               {
+                   var source = GetLotSourceId(
+                       dto.preclearanceRequest.Source,
+                       dto.purchasePeriodNumber,
+                       dto.offeringPeriodNumber,
+                       dto.grantNumber,
+                       dto.awardNumber
+                   );
+
+                   var availableshares = source != "ESPP" ? dto.preclearanceRequest.LotShares : 0;
+                   dto.preclearanceRequest.AvailableShares = availableshares;
+                   return dto.preclearanceRequest;
+               });
+
+            return result.ToList();
+        }
+
+        public PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId)
+        {
+            return new PreclearanceRequestAttestationMessage()
+            {
+                Message = "By Clicking, I agree you agree you have read and understood your company\'s policies and porcedures found here",
+                DocumentLink = null
+            };
+        }
 
         #endregion
 
@@ -762,7 +869,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-        #region : Classes
+        #region Classes
         private class LotWithMeta
         {
             public EMS_LONG_SHARES_LOT Lot { get; set; }

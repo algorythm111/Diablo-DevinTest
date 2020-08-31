@@ -36,6 +36,9 @@ namespace EM.Services.Controllers
         /// Default ctor with DI
         /// </summary>
         /// <param name="longSharesRepository"></param>
+        /// <param name="preclearanceRepository"></param>
+        /// <param name="featureRepository"></param>
+        /// <param name="documentManagementService"></param>
         public ParticipantPortalController(
             ILongSharesRepository longSharesRepository,
             IPreclearanceRepository preclearanceRepository,
@@ -467,6 +470,64 @@ namespace EM.Services.Controllers
             {
                 var data = _preclearanceRepository.GetEquityHolderPreclearanceRequestsForStockOptions(companyId, equityHolderId);
                 result.Requests = data;
+            }
+            else
+            {
+                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+            }
+
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Get Equity Holder Preclearance Requests for Shares
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearanceRequestsForShares")]
+        [ResponseType(typeof(GetPreclearanceRequestsForSharesPptResponse))]
+        public HttpResponseMessage GetPreclearanceRequestsForShares()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            int equityHolderId = SessionVars.ProxyEquityHolderID > 0 ? SessionVars.ProxyEquityHolderID : SessionVars.EquityHolderID;
+
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+            var result = new GetPreclearanceRequestsForSharesPptResponse();
+
+            if (featureEnabled)
+            {
+                var data = _preclearanceRepository.GetEquityHolderPreclearanceRequestsForShares(companyId, equityHolderId);
+                result.Requests = data;
+            }
+            else
+            {
+                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+            }
+
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Get Equity Holder Preclearance Request Attestation Message
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearanceRequestAttestationMessage")]
+        [ResponseType(typeof(GetPreclearanceRequestsForSharesPptResponse))]
+        public HttpResponseMessage GetPreclearanceRequestAttestationMessage()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+            var result = new GetPreclearanceRequestAttestationMessagePptResponse();
+
+            if (featureEnabled)
+            {
+                var msg = _preclearanceRepository.GetPreclearanceRequestAttestationMessage(companyId);
+                result.AttestationMessage = msg;
             }
             else
             {

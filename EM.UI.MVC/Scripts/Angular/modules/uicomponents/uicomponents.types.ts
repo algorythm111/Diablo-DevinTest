@@ -15,7 +15,7 @@
         sortDescending: boolean;
         sortColumn: string;
     }
-    
+
     export interface IDefaultSort {
         direction: string,
         priority: number
@@ -49,6 +49,7 @@
 
     export interface IListPageColumnDefinition {
         field?: string;
+        name?: string,
         displayName?: string;
         visible?: boolean;
         filter?: {
@@ -61,7 +62,7 @@
         cellClass?: string;
         headerCellClass?: string;
         minWidth?: number;
-        width?: number;
+        width?: number | string;
         sort?: {
             direction: string;
         };
@@ -69,6 +70,10 @@
         enableColumnMenu?: boolean;
         cellTemplate?: string;
         filteringDisabled?: boolean;
+        cellEditableCondition?: boolean,
+        editableCellTemplate?: string,
+        enableCellEditOnFocus?: true,
+        defaultSort?: uic.types.IDefaultSort,
     }
 
     export interface IListPageServerFilter {

@@ -205,6 +205,9 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantService.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 
+# Espp offer period area files converted to be ignored until area is fully converted
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
+
 *.js.map
 
 # Help Files

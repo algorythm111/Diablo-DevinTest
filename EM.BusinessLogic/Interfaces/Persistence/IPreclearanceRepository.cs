@@ -23,6 +23,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<PreclearanceRequest> GetCompanyPreclearanceRequests(int companyId);
         List<PptStockOptionsPreclearanceRequest> GetEquityHolderPreclearanceRequestsForStockOptions(int companyId, int equityHolderId);
+        List<PptSharesPreclearanceRequest> GetEquityHolderPreclearanceRequestsForShares(int companyId, int equityHolderId);
         Task<ISaveResult> ProcessPreclearanceRequestAsync(int preclearanceId, ProcessPreclearanceRequestModel model, int companyId);
+        PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId);
     }
 }
