@@ -790,7 +790,8 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
                     {
                         if (r.Id > 0)
                         {
@@ -827,7 +828,8 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
                     {
                         if (r.Id > 0)
                         {
@@ -864,7 +866,8 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
                     {
                         if (r.Id > 0)
                         {
@@ -900,7 +903,8 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
                     {
                         if (r.Id > 0)
                         {
@@ -936,7 +940,8 @@ namespace EM.BusinessLogic.Services
                             UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
                         }
                     }
-                    foreach (Documents.Recipients.IRecipient r in package.Recipients ?? new Documents.Recipients.IRecipient[0])
+
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
                     {
                         if (r.Id > 0)
                         {
