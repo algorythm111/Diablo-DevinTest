@@ -463,36 +463,36 @@ namespace EM.BusinessLogic.Services
 
         public PackageDetailDTO ClonePackage(int packageId, int companyId)
         {
-            PackageDetailDTO package = GetPackageTemplate(companyId, packageId);
-            List<RecipientDTO> recipientUpdated = new List<RecipientDTO>();
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            List<Document> documents = _documentManagementRepository.GetDocuments(companyId, packageId);
+            List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId);
+            List<RecipientQuery> recipientUpdated = new List<RecipientQuery>();
             ushort recipientIndex = 1;
-            package.Id = null;
-            package.Status = "PendingRelease";
+            bool isExerciseOrGrantPkg = package.PackageType == PackageType.ExerciseAgreement || package.PackageType == PackageType.GrantAcceptance;
+
+            package.Id = 0;
+            package.Status = PackageStatus.PendingRelease;
             package.Name = ConvertPackageNameToCopy(package.Name, companyId);
             package.EffectiveDate = null;
-            foreach (var recipient in package.Recipients)
+            foreach (var recipient in packageRecipients)
             {
-                bool isExerciseOrGrantPkg = _packageTypeLookup.Value[package.PackageType.ToUpper()] == PackageType.ExerciseAgreement || _packageTypeLookup.Value[package.PackageType.ToUpper()] == PackageType.GrantAcceptance;
-                recipient.Id = null;
-                recipient.Links = null;
-                recipient.RecipientIndex = recipientIndex;
-                recipientIndex++;
-                if (!recipient.FirstName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg) 
+                recipient.Id = 0;
+                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg) 
                 {
                     if (!isExerciseOrGrantPkg)
                     {
-                        recipient.DynamicType = "";
+                        recipient.LinkedType = null;
                     }
+                    recipient.RecipientIndex = recipientIndex++;
                     recipientUpdated.Add(recipient);
                 }
             }
-            package.Recipients = recipientUpdated;
-            foreach(var document in package.Documents)
+            foreach(var document in documents)
             {
                 document.Id = null;
             }
 
-            return package;
+            return CreatePackageDetailDto(package, documents, recipientUpdated);
         }
 
         public ISaveResult DeletePackage(decimal id, decimal companyId)
