@@ -38,6 +38,10 @@
                 }).catch(e => defer.reject(e));
                 return defer.promise;
             }
+            
+            clonePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
+                return this.gateway.clonePackage(id);
+            }
 
             private setAdditionalFields(packageDto: IPackageDto) {
                 packageDto.lastModDateTime = new Date(packageDto.lastModDateTime);
