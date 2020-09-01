@@ -927,7 +927,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new PackageDetailDTO
                     {
                         CompanyId = 1,
-                        Id = null,
+                        Id = 0,
                         Name = "Test Grant Package - Copy",
                         PackageType = "GrantAcceptance",
                         Status = "PendingRelease",
@@ -939,7 +939,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 DynamicType = "LinkedGrantPackageCodes",
                                 EntityId = 1,
                                 FirstName = "PARTICIPANT SIGNER",
-                                Id = null,
+                                Id = 0,
                                 RecipientIndex = 1,
                                 Role = "Signer",
                                 SignOrder = 2,
@@ -952,7 +952,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 DynamicType = "LinkedGrantPackageCodes",
                                 EntityId = 2,
                                 FirstName = "J101349",
-                                Id = null,
+                                Id = 0,
                                 RecipientIndex = 2,
                                 Role = "Signer",
                                 SignOrder = 1,
