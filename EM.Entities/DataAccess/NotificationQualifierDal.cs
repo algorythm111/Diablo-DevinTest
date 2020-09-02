@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Notifications.TypeCodeData;
+﻿using EM.BusinessLogic.Notifications.Enums;
+using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Functions;
 using EM.Entities.Notifications;
@@ -20,11 +21,11 @@ namespace EM.Entities.DataAccess
             _context = context;
         }
 
-        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIdsFromWorkFlowContainingOptionGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
+        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetGrantIdsFromWorkFlowContainingOptionGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
         {
             if (string.IsNullOrWhiteSpace(queueStateCode) || string.IsNullOrWhiteSpace(grantStatus) || string.IsNullOrWhiteSpace(workflowItemCode))
             {
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
 
             return _context.EMS_WORKFLOW_QUEUES
@@ -43,22 +44,22 @@ namespace EM.Entities.DataAccess
                 .LeftJoin(
                     _context.NOTIFICATION_QUEUE.Where(x => x.TYPETEMPLATEID == typeTemplateId
                         && (x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE == null || x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE != queueStateCode)
-                        && x.TRANSACTIONID.HasValue),
-                    g => new { EQUITYHOLDERID = g.EQUITYHOLDERID.Value, g.GRANTID },
-                    q => new { q.EQUITYHOLDERID, GRANTID = q.TRANSACTIONID.Value },
+                        && x.NotificationQueueType == NotificationQueueType.GrantId),
+                    g => g.GRANTID,
+                    q => q.ENTITYID,
                     (g, q) => new { EQUITYHOLDERID = g.EQUITYHOLDERID.Value, g.GRANTID, NOTIFICATION_QUEUE = q })
                 .Where(x => x.NOTIFICATION_QUEUE == null)
                 .Select(x => new { x.EQUITYHOLDERID, x.GRANTID })
                 .Distinct()
                 .AsEnumerable()
-                .Select(x=> (x.EQUITYHOLDERID, x.GRANTID as decimal?));
+                .Select(x=> (NotificationQueueType.GrantId, x.GRANTID));
         }
 
-        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIdsFromWorkFlowContainingRsAwardGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
+        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetRsAwardIdsFromWorkFlowContainingRsAwardGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
         {
             if (string.IsNullOrWhiteSpace(queueStateCode) || string.IsNullOrWhiteSpace(grantStatus) || string.IsNullOrWhiteSpace(workflowItemCode))
             {
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
 
             return _context.EMS_WORKFLOW_QUEUES
@@ -77,23 +78,42 @@ namespace EM.Entities.DataAccess
                 .LeftJoin(
                     _context.NOTIFICATION_QUEUE.Where(x => x.TYPETEMPLATEID == typeTemplateId
                         && (x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE == null || x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE != queueStateCode)
-                        && x.TRANSACTIONID.HasValue),
-                    a => new { EQUITYHOLDERID = a.EQUITYHOLDERID.Value, a.RSAWARDID },
-                    q => new { q.EQUITYHOLDERID, RSAWARDID = q.TRANSACTIONID.Value },
+                        && x.NotificationQueueType == NotificationQueueType.RsAwardId),
+                    a => a.RSAWARDID,
+                    q => q.ENTITYID,
                     (a, q) => new { EQUITYHOLDERID = a.EQUITYHOLDERID.Value, a.RSAWARDID, NOTIFICATION_QUEUE = q })
                 .Where(x => x.NOTIFICATION_QUEUE == null)
                 .Select(x => new { x.EQUITYHOLDERID, x.RSAWARDID })
                 .Distinct()
                 .AsEnumerable()
-                .Select(x => (x.EQUITYHOLDERID, x.RSAWARDID as decimal?)); ;
+                .Select(x => (NotificationQueueType.RsAwardId, x.RSAWARDID)); ;
         }
 
-        public IEnumerable<decimal> GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(decimal typeTemplateId, decimal queueStateId)
+        public IEnumerable<decimal> GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(decimal typeTemplateId, decimal queueStateId, NotificationQueueType notificationQueueType)
         {
-            return _context.NOTIFICATION_QUEUE
-                    .Where(n => n.TYPETEMPLATEID == typeTemplateId && n.QUEUESTATEID != queueStateId)
-                    .Select(n => n.EQUITYHOLDERID)
-                    .ToArray();
+            //This method excludes NotificationQueueType.DocumentEnvelopeRecipientId and should not be used for document management notifications.
+            //To satisfy the document management requirements, the notification engine will no longer require equity holder.
+            //We are keeping certain equity holder methods for backwards compatibility (including this one).
+            switch (notificationQueueType)
+            {
+                case NotificationQueueType.EquityHolderId:
+                    return _context.NOTIFICATION_QUEUE.Where(n => n.TYPETEMPLATEID == typeTemplateId
+                            && n.QUEUESTATEID != queueStateId
+                            && n.NotificationQueueType == NotificationQueueType.EquityHolderId)
+                        .Select(x => x.ENTITYID);
+                case NotificationQueueType.GrantId:
+                    return _context.NOTIFICATION_QUEUE.Where(n => n.TYPETEMPLATEID == typeTemplateId
+                            && n.QUEUESTATEID != queueStateId
+                            && n.NotificationQueueType == NotificationQueueType.GrantId)
+                        .Join(_context.BS__EMS_OPTION_GRANTS.Where(x => x.EQUITYHOLDERID.HasValue), n => n.ENTITYID, g => g.GRANTID, (n, g) => g.EQUITYHOLDERID.Value);
+                case NotificationQueueType.RsAwardId:
+                    return _context.NOTIFICATION_QUEUE.Where(n => n.TYPETEMPLATEID == typeTemplateId
+                            && n.QUEUESTATEID != queueStateId
+                            && n.NotificationQueueType == NotificationQueueType.RsAwardId)
+                        .Join(_context.EMS_RS_AWARDS.Where(x => x.EQUITYHOLDERID.HasValue), n => n.ENTITYID, a => a.RSAWARDID, (n, a) => a.EQUITYHOLDERID.Value);
+                default:
+                    throw new NotImplementedException();
+            }
         }
 
         public IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidData(decimal brokerId, decimal companyId, string notificationTypeCode)
@@ -135,11 +155,11 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId, string grantStatus)
+        public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetGrantIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId, string grantStatus)
         {
             if (string.IsNullOrWhiteSpace(grantStatus))
             {
-                return Enumerable.Empty<(decimal, decimal?)>();
+                return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             return _context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
@@ -150,14 +170,16 @@ namespace EM.Entities.DataAccess
                     && x.EXPIRATIONDATE > dateAfter
                     && x.EXPIRATIONDATE <= dateBefore
                     && (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0))
-                .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId && n.TYPETEMPLATEID == typeTemplateId && n.TRANSACTIONID.HasValue),
+                .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId
+                        && n.TYPETEMPLATEID == typeTemplateId
+                        && n.NotificationQueueType == NotificationQueueType.GrantId),
                     x => x.GRANTID,
-                    y => y.TRANSACTIONID,
-                    (x, y) => new { x.GRANTID, x.EQUITYHOLDERID, NOTIFICATIONQUEUE = y })
+                    y => y.ENTITYID,
+                    (x, y) => new { x.GRANTID, EQUITYHOLDERID = x.EQUITYHOLDERID.Value, NOTIFICATIONQUEUE = y })
                 .Where(e => e.NOTIFICATIONQUEUE == null)
                 .Distinct()
                 .AsEnumerable()
-                .Select(x => (x.EQUITYHOLDERID.Value, x.GRANTID as decimal?));
+                .Select(x => (NotificationQueueType.GrantId, x.GRANTID));
         }
     }
 }

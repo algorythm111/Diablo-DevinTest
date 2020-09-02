@@ -15,5 +15,6 @@ namespace EM.BusinessLogic.Preclearance
         public double GrantPrice { get; set; }
         public decimal? SharesGranted { get; set; }
         public decimal ExerciseableShares { get; set; }
+        public bool PreClearanceGrantExist { get; set; }
     }
 }

@@ -185,6 +185,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.cancelReplaceModification.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.profile.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.taxableEvents.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.transactions.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.performance.cashAccrued.js
 
 # Transactions area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.piuRepurchaseEventDetails.js
@@ -201,6 +204,9 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantService.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
+
+# Espp offer period area files converted to be ignored until area is fully converted
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
 
 *.js.map
 
@@ -240,12 +246,27 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
-/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.transactions.js
-/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.js
 
+# Status page TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
+
+# Long Share stuff that's in Typescript
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
+
+
+#Settings - Utilities
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
+
+# Settings - Utilities - User Groups
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
+
+# Settings - Utilities - Foreign Exchange Rates
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
 
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
-/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
+
+# Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
+serilog.local.json
+/EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.ts

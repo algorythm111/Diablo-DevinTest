@@ -13,7 +13,7 @@ using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.Utilities.Extensions;
-using log4net;
+using Serilog;
 
 namespace EM.UI.MVC.Areas.SessionProfile.Controllers
 {
@@ -21,7 +21,9 @@ namespace EM.UI.MVC.Areas.SessionProfile.Controllers
     [RoutePrefix("Profile")]
     public class ProfileController : BaseController
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        public ProfileController()
+            : base(Log.Logger.ForContext<ProfileController>())
+        { }
 
         [Route("ProfileSetup")]
         [HttpGet]
@@ -40,7 +42,7 @@ namespace EM.UI.MVC.Areas.SessionProfile.Controllers
             var suidCookie = LegacySession.ReadEncryptedSUIDCookie(Request);
             if (suidCookie != UserSession.SUID) return RedirectToAction("Login", "Account", new { Area = "" });
 
-            log.Debug("Loading session profile page");
+            _logger.Debug("Loading session profile page");
             // invalidate any cached user sessions since we're changing something
             var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);
             string bearerToken = "";
@@ -77,12 +79,12 @@ namespace EM.UI.MVC.Areas.SessionProfile.Controllers
                 var model = new SessionProfileViewModel();
                 model.CustomCSS = await cssTask ?? new List<string>();
                 await staleSessionTask;
-                log.Debug("Session profile page has loaded");
+                _logger.Debug("Session profile page has loaded");
                 return View("legacyProfileSetup", model);
             }
             catch (Exception ex)
             {
-                log.Warn("Invalid session on session profile",ex);
+                _logger.Warning(ex, "Invalid session on session profile");
                 return RedirectToAction("Login", "Account", new { Area = "" });
             }
             

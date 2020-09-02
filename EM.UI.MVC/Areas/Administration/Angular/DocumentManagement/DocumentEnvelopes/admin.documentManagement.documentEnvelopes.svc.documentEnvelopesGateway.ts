@@ -139,11 +139,70 @@
                     .$promise;
             }
 
+            getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedEquityHolders/:equityHolderId/validation", {
+                        packageId: packageId,
+                        equityHolderId: equityHolderId
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getLinkedGrantEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedAwards/:grantId/validation", {
+                        packageId: packageId,
+                        grantId: grantId,
+                        linkType: linkType
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getLinkedPlanEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedPlans/:grantId/validation", {
+                        packageId: packageId,
+                        grantId: grantId,
+                        linkType: linkType
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getLinkedGrantPackageCodeEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedGrantPackageCodes/:grantId/validation", {
+                        packageId: packageId,
+                        grantId: grantId,
+                        linkType: linkType
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedDistributionGroups/:companyContactId/validation", {
+                        packageId: packageId,
+                        companyContactId: companyContactId
+                    })
+                    .query()
+                    .$promise;
+            }
+
             getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string> {
                 var contentPromise = this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/envelopes/:envelopeId/documents/file", { envelopeId: envelopeId }, false, false, true)
                     .set(documentIds);
                 return contentPromise.$promise;
             };
+
+            voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/:packageId/envelopes/void", { packageId: packageId })
+                    .set({ envelopeIds: envelopeIds, userMessage: userMessage })
+                    .$promise;
+            }
         }
     })();
 }

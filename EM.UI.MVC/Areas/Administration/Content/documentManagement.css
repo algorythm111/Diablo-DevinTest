@@ -94,6 +94,11 @@
     padding: 0px 10px 0px 10px;
 }
 
+.documentmanagement-envelope-voidreason textarea {
+    height: 125px;
+    resize: none;
+}
+
 @media only screen and (max-width: 700px) and (min-width: 500px) {
     .documentManagement-myHandle {
         padding-top: 0px;

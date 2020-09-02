@@ -1,9 +1,10 @@
-﻿using log4net;
-using Oracle.ManagedDataAccess.Client;
+﻿using Oracle.ManagedDataAccess.Client;
+using Serilog;
 using System;
 using System.Configuration;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Mvc;
@@ -11,12 +12,11 @@ using System.Web.Mvc;
 namespace EM.UI.MVC.Helpers
 {
     /// <summary>
-    /// Helper class with method that can use to determain is CORS alloed or not
+    /// Helper class with method that can determine if CORS is allowed or not
     /// </summary>
-    public static class CorsHelper
+    public class CorsHelper
     {
         private static string allowedHostsFromDb;
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
         ///<summary>
         /// This method uses to get is CORS allowed based on request host
@@ -25,17 +25,19 @@ namespace EM.UI.MVC.Helpers
         /// If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
         ///</summary>
         /// <returns>Flag is CORS allowed for reqested host</returns>
-        public static bool IsCorsAllowed()
+        public static bool IsCorsAllowed(ILogger logger)
         {
+            logger = logger.ForContext<CorsHelper>();
+
             var corsAllowed = false;
             var ctx = HttpContext.Current;
 
             try
             {
                 var allowedHostFromAppSettings = ConfigurationManager.AppSettings.Get("CORS_ALLOWED_HOSTS");
-                log.Debug($"[CorsHelper] Allowed Hosts from AppSettings: {allowedHostFromAppSettings ?? "NULL"}");
-                var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb();
-                log.Debug($"[CorsHelper] Allowed Hosts: {allowedHosts}");
+                logger.Debug("[CorsHelper] Allowed Hosts from AppSettings: {allowedHostFromAppSettings}", allowedHostFromAppSettings ?? "NULL");
+                var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb(logger);
+                logger.Debug("[CorsHelper] Allowed Hosts: {allowedHosts}", allowedHosts);
 
                 if (!string.IsNullOrEmpty(allowedHosts))
                 {
@@ -45,19 +47,19 @@ namespace EM.UI.MVC.Helpers
 
                     var allowedHostsList = allowedHosts.Split(';');
                     var host = requestReferer != null ? requestReferer.Host.ToString() : requestHost;
-                    
-                    log.Debug($"[CorsHelper] requestHost is : {host}");
 
-                    if (allowedHostsList.Any(p => IsMatchHosts(host, p)))
+                    logger.Debug("[CorsHelper] requestHost is : {host}", host);
+
+                    if (allowedHostsList.Any(p => IsMatchHosts(host, p, logger)))
                     {
-                        log.Debug("[CorsHelper] Host matched with one of the allowed hosts");
+                        logger.Debug("[CorsHelper] Host matched with one of the allowed hosts");
                         corsAllowed = true;
                     }
                 }
             }
             catch (Exception e)
             {
-                log.Error("[CorsHelper] Error while read CORS_ALLOWED_HOSTS Schema property", e);
+                logger.Error(e, "[CorsHelper] Error while read CORS_ALLOWED_HOSTS Schema property");
             }
 
             return corsAllowed;
@@ -67,11 +69,11 @@ namespace EM.UI.MVC.Helpers
         /// Retrieve from DataBase (EMS_SCHEMA_PROPERTY) Allowed hosts for CORS. 
         /// </summary>
         /// <returns>String of hosts separated by semicolon </returns>
-        private static string GetAllowedHostsFromDb()
+        private static string GetAllowedHostsFromDb(ILogger logger)
         {
             if (allowedHostsFromDb == null)
             {
-                log.Debug("[CorsHelper] Reading AllowedHosts from DB");
+                logger.Debug("[CorsHelper] Reading AllowedHosts from DB");
                 var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
                 if (connectionString != null)
                 {
@@ -90,11 +92,11 @@ namespace EM.UI.MVC.Helpers
                                 }
                             }
                         }
-                        log.Debug($"[CorsHelper] AllowedHosts from DB {allowedHostsFromDb}");
+                        logger.Debug("[CorsHelper] AllowedHosts from DB {allowedHostsFromDb}", allowedHostsFromDb);
                     }
                     catch (Exception e)
                     {
-                        log.Error("[CorsHelper] Error while read CORS_ALLOWED_HOSTS Schema property", e);
+                        logger.Error(e, "[CorsHelper] Error while read CORS_ALLOWED_HOSTS Schema property");
                     }
                 }
             }
@@ -108,12 +110,12 @@ namespace EM.UI.MVC.Helpers
         /// <param name="host">Request host</param>
         /// <param name="pattern">RegExp pattern</param>
         /// <returns>Returns flag is host and host pattern is matched</returns>
-        private static bool IsMatchHosts(string host, string pattern)
+        private static bool IsMatchHosts(string host, string pattern, ILogger logger)
         {
             var regExp = new Regex(pattern, RegexOptions.IgnoreCase);
             var result = regExp.IsMatch(host);
 
-            log.Debug($"[CorsHelper] Checking host {host} against pattern {pattern}. Result : {result}");
+            logger.Debug($"[CorsHelper] Checking host {host} against pattern {pattern}. Result : {result}");
 
             return result;
         }

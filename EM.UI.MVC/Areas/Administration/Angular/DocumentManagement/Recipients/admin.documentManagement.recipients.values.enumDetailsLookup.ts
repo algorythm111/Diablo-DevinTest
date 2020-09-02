@@ -126,43 +126,43 @@
                 },
                 [RecipientLinkType.DistributionGroup]: {
                     description: "Distribution Group",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.DistributionGroup
                 },
                 [RecipientLinkType.EquityHolder]: {
                     description: "Equity Holder",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.EquityHolder
                 },
                 [RecipientLinkType.Exercise]: {
                     description: "Exercise",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.Exercise
                 },
                 [RecipientLinkType.GrantPackageCode]: {
                     description: "Grant Package Code",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.GrantPackageCode
                 },
                 [RecipientLinkType.Plan]: {
                     description: "Plan",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.Plan
                 },
                 [RecipientLinkType.RsAward]: {
                     description: "RS Award",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.RsAward
                 },
                 [RecipientLinkType.Security]: {
                     description: "Security",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.Security
                 },
                 [RecipientLinkType.SecurityIssue]: {
                     description: "Security Issue",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.SecurityIssue
                 },
                 [RecipientLinkType.SeedCapitalIssue]: {
                     description: "Seed Capital Issue",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.SeedCapitalIssue
                 },
                 [RecipientLinkType.StockOption]: {
                     description: "Stock Option",
-                    enum: RecipientLinkType.CompanyContact
+                    enum: RecipientLinkType.StockOption
                 },
             },
             RecipientLinkTypeNumericValue: {

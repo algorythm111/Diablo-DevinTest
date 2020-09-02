@@ -567,7 +567,9 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(filterPredicate);
             }
 
-            var count = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable().Where(predicate).ToList().Count();
+            var count = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable().Where(predicate)
+                .Select(e => true).ToList().Count();
+
             return count;
         }
 
@@ -763,7 +765,8 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code
+                TAXITEMCODE = code,
+                ISDELETED = "N"
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
@@ -2995,7 +2998,14 @@ namespace EM.Entities.Repositories
                         Ticker = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
                         CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
-                    }
+                    },
+                    securityIssueIds = (from si in context.BS__EMS_SECURITY_ISSUES
+                                                   from r in context.EMS_RS_AWARDS
+                                                   where si.RSAWARDID == r.RSAWARDID 
+                                                   && si.ISSUEDATE == r.AWARDDATE
+                                                   && (new[] { "A", "P", "PSS" }).Contains(r.RESTRICTEDSTOCKTYPECODE)
+                                                   && si.RSAWARDID == x.RSAWARDID
+                                                   select si.SECURITYISSUEID).ToList()
                 }).Sort(sortColumn, sortDescending);
 
             var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
@@ -3040,6 +3050,7 @@ namespace EM.Entities.Repositories
                 issue.SharesFromTreasury = entity.TREASURYSHARES ?? 0;
                 issue.SharesIssued = entity.SharesIssued ?? 0;
                 issue.TreasuryStockCostBasis = entity.COSTBASIS ?? 0;
+                issue.DeleteFlag = entity.securityIssueIds.Count() > 0 && issue.Id == entity.securityIssueIds.Min();
                 issuances.Add(issue);
 
                 if (pageSize == 1)

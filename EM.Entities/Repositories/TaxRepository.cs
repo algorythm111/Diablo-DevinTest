@@ -267,7 +267,11 @@ namespace EM.Entities.Repositories
 
         public List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain)
         {
-            var entities = context.EMS_TRANSACTION_TAX_LISTS.Where(x => x.COMPANYID == companyId && x.TRANSACTIONID == transactionId).Select(x => new
+            var entities = context.EMS_TRANSACTION_TAX_LISTS
+                                  .Where(x => x.COMPANYID == companyId 
+                                           && x.TRANSACTIONID == transactionId
+                                           && x.ISDELETED == "N")
+                                  .Select(x => new
             {
                 x.TRANSACTIONTYPECODE,
                 x.SEQUENCENUM,

@@ -31,8 +31,8 @@
                     'actionlist' | 'columndefs' | 'datasourcepromise' | 'appscopeprovider' | 'selectedrows'>;
                 envelopeRecipients: IEnvelopeRecipientVm[];
                 envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<IEnvelopeRecipientVm>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
-                envelopeEvents: documentEnvelopes.IEnvelopeEventDto[];
-                envelopeEventsListView: Pick<uic.types.IListPageViewModel<documentEnvelopes.IEnvelopeEventDto>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
+                envelopeEvents: IEnvelopeDetailEventVM[];
+                envelopeEventsListView: Pick<uic.types.IListPageViewModel<IEnvelopeDetailEventVM>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
                 package: documentPackages.IPackageDto;
                 documentsListIsOpen: boolean;
                 recipientListIsOpen: boolean;
@@ -125,12 +125,17 @@
 
                 let eventPromise = documentEnvelopeService.getEnvelopeEvents(params.envelopeId)
                     .then(r => {
-                        r.data.forEach(d => {
-                            (<any>d).isCheckboxRemoved = true;
-                            d.timeStamp = d.timeStamp == null ? null : new Date(d.timeStamp);
+                        this.vm.envelopeEvents = r.data.map(d => {
+                            return {
+                                eventType: (d.eventTypeDetail.enum == documentManagement.documentEnvelopes.EnvelopeEventType.Released &&
+                                    d.envelopeRecipientId !== undefined && d.envelopeRecipientId !== null && d.envelopeRecipientId > 0) ? "Released to Recipient" :
+                                    d.eventTypeDetail.description,
+                                message: d.message,
+                                performedBy: d.performedBy,
+                                timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
+                            }
                         });
-                        this.vm.envelopeEvents = r.data;
-                        return r.data;
+                        return this.vm.envelopeEvents;
                     });
 
                 let docDownloadAction: uic.types.ICallbackAction = {
@@ -188,7 +193,7 @@
                     envelopeEventsListView: {
                         actionlist: [],
                         columndefs: [
-                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventTypeDetail").chain("description").name, displayName: "EVENT", type: "string", filter: { type: "select" } },
+                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventType").name, displayName: "EVENT", type: "string", filter: { type: "select" } },
                             { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name, displayName: "DETAILS", type: "string" },
                             { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name, displayName: "DATE", type: "date", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("performedBy").name, displayName: "EVENT BY", type: "string" },
@@ -213,6 +218,13 @@
                 $q.all([envelopeDetailPromise, docPromise, recPromise, eventPromise])
                     .finally(() => { this.vm.loading = false; })
             }
+        }
+
+        interface IEnvelopeDetailEventVM {
+            eventType: string;
+            message: string;
+            performedBy: string;
+            timeStamp: string | Date;
         }
     })();
 }

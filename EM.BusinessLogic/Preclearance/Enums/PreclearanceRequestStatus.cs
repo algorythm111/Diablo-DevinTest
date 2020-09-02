@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.Preclearance.Enums
     {
         Pending,
         Approved,
-        Denied
+        Denied,
+        Canceled
     }
 }

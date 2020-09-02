@@ -15,20 +15,24 @@ using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Login;
 using EM.UI.MVC.Models.Session;
 using EM.Utilities.Extensions;
-using log4net;
+using Serilog;
 using Newtonsoft.Json;
+using Certent.EM.Logging;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Controllers
 {
     public class AccountController : BaseController
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        public AccountController()
+            : base(Log.Logger.ForContext<AccountController>())
+        { }
 
         [AllowAnonymous]
         [HttpGet]
         public async Task<ViewResult> Login(string community, CancellationToken cancelToken)
         {
-            log.Debug("Intializing login sequence");
+            _logger.Debug("Intializing login sequence");
             CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
             var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
             if (sourceToken.IsCancellationRequested) return View("legacyLogin");
@@ -68,14 +72,14 @@ namespace EM.UI.MVC.Controllers
                 return View("SignIn", model);
             }
 
-            log.Debug("Loading login page");
-            
+            _logger.Debug("Loading login page");
+
             var cssHelper = new CustomCSSHelper(api);
             var cssTask = cssHelper.GetCustomCSSAsync(sourceToken.Token).ConfigureAwait(false);
             model.CustomCSS = await cssTask ?? new List<string>();
             if (!string.IsNullOrEmpty(community)) model.CommunityReturnURL = community;
 
-            log.Debug("Login page has loaded");
+            _logger.Debug("Login page has loaded");
             return View("legacyLogin", model);
 
         }
@@ -83,16 +87,17 @@ namespace EM.UI.MVC.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        [MultipleButton(Name="LoginSubmit",Argument = "Login")]
+        [MultipleButton(Name = "LoginSubmit", Argument = "Login")]
+        [Transaction]
         public async Task<ActionResult> Login(LoginUserViewModel model, string returnUrl, CancellationToken cancelToken)
         {
-            log.Debug("Starting POST of login attempt");
+            _logger.Debug("Starting POST of login attempt");
             CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
             var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
             if (sourceToken.IsCancellationRequested) return RedirectToAction("Login", "Account", new { Area = "" });
-            
+
             // nuke cookies before logging in
-            log.Debug("Clearing cookies");
+            _logger.Debug("Clearing cookies");
             Response.ClearCookies(Request);
             var useNewLook = await ShouldUseNewLook();
 
@@ -107,7 +112,7 @@ namespace EM.UI.MVC.Controllers
             }
 
             // invalidate any cached user sessions since we're changing something
-            log.Debug("Reading existing cookies for old bearer token");
+            _logger.Debug("Reading existing cookies for old bearer token");
             var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);
             string bearerToken = "";
             if (bearerCookie != null)
@@ -115,16 +120,19 @@ namespace EM.UI.MVC.Controllers
                 bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
                 UserCache.InvalidateUserSessionCache(bearerToken);
             }
-            log.Debug("Existing bearer token (if any) is " + bearerToken);
+            using (_logger.CreateContext(cb => cb.WithPii()))
+            {
+                _logger.Debug("Existing bearer token (if any) is {bearerToken}", bearerToken);
+            }
 
-            log.Debug("Submitting login attempt");
+            _logger.Debug("Submitting login attempt");
             try
             {
                 RequestNewAccessToken(model.UserName.Trim(), model.Password, model.CommunityReturnURL);
             }
             catch (TokenRequestException tre)
             {
-                log.Debug("Login failed",tre);
+                _logger.Debug(tre, "Login failed");
                 if (tre.ExceptionType == TokenExceptionType.PasswordMustChange)
                 {
                     var resetModel = new ChangePasswordViewModel();
@@ -143,15 +151,15 @@ namespace EM.UI.MVC.Controllers
             }
 
             // load up our UI data
-            log.Debug("Getting UI info after submitting login");
-            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            _logger.Debug("Getting UI info after submitting login");
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui", cancelToken: sourceToken.Token).ConfigureAwait(false);
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
 
             // are we sso?
             if (ui.Data.IsSSOEnabled)
             {
-                log.Warn("SSO user attempted to login in the non-SSO way");
+                _logger.Warning("SSO user attempted to login in the non-SSO way");
                 model.ErrorMessage = "Please contact your equity compensation administrator for instructions regarding how to access this site.";
                 if (useNewLook)
                 {
@@ -163,18 +171,18 @@ namespace EM.UI.MVC.Controllers
             // must our password change?
             if (ui.Data.PasswordMustChange)
             {
-                log.Debug("User password must change for " + UserSession.LoginId);
+                _logger.Debug("User password must change for {loginId}", UserSession.LoginId);
                 var resetModel = new ChangePasswordViewModel();
                 resetModel.LoginId = UserSession.LoginId;
                 resetModel.CurrentPassword = model.Password;
                 resetModel.NotificationMessage = "The password has expired and must be changed.";
                 return View("ChangePassword", resetModel);
             }
-    
+
             // figure out where we're going
             var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var redirectLocation = redirectHelper.DetermineRedirect(ui.Data.IsEmployeeOnly,ui.Data.UseLegacyParticipantPortal,Request,ui.Data.IsSSOEnabled,ui.Data.HasMultipleRoles,ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
-            log.Debug("Login complete, redirecting...");
+            var redirectLocation = redirectHelper.DetermineRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
+            _logger.Debug("Login complete, redirecting...");
             return redirectLocation;
         }
 
@@ -184,19 +192,19 @@ namespace EM.UI.MVC.Controllers
             var result = string.Empty;
             try
             {
-                log.Debug("Logout request received from " + UserSession.LoginId);
-                if(string.IsNullOrEmpty(UserSession.SUID)) return RedirectToAction("Login", "Account", new { Area = "" });
+                _logger.Debug("Logout request received from {loginId}", UserSession.LoginId);
+                if (string.IsNullOrEmpty(UserSession.SUID)) return RedirectToAction("Login", "Account", new { Area = "" });
                 result = await LogoutResults();
                 Response.ClearCookies(Request);
             }
             catch (Exception ex)
             {
-                log.Error("Unable to process logout.",ex);
+                _logger.Error(ex, "Unable to process logout.");
             }
-            if(!string.IsNullOrEmpty(result) && result.Equals("regular logoff")) return RedirectToAction("Login", "Account", new { Area = "" });
+            if (!string.IsNullOrEmpty(result) && result.Equals("regular logoff")) return RedirectToAction("Login", "Account", new { Area = "" });
             if (!string.IsNullOrEmpty(result)) return new RedirectResult(result);
             return View("LoggedOff");
-           
+
         }
 
         [HttpPost]
@@ -236,9 +244,9 @@ namespace EM.UI.MVC.Controllers
             }
 
             HttpStatusCode code;
-            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var parameters = new List<KeyValuePair<string, string>>();
-            parameters.Add(new KeyValuePair<string, string>("loginId",model.LoginId));
+            parameters.Add(new KeyValuePair<string, string>("loginId", model.LoginId));
             parameters.Add(new KeyValuePair<string, string>("currentPassword", model.CurrentPassword ?? ""));
             parameters.Add(new KeyValuePair<string, string>("newPassword", model.NewPassword ?? ""));
             parameters.Add(new KeyValuePair<string, string>("newPasswordConfirmation", model.NewPasswordConfirmation ?? ""));
@@ -258,7 +266,7 @@ namespace EM.UI.MVC.Controllers
         public async Task<ViewResult> ForgotPassword(LoginUserViewModel model)
         {
             LoginUserViewModel newModel = new LoginUserViewModel();
-            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var helper = new VersionHelper(api);
 
             var backendVersion = await helper.GetVersionInfoAsync();
@@ -289,7 +297,7 @@ namespace EM.UI.MVC.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error during password forgot action",ex);
+                _logger.Error(ex, "Error during password forgot action");
                 newModel.ErrorMessage =
                     "Unable to reset the password. Please contact your administrator for assistance.";
             }
@@ -310,20 +318,23 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
+        [Transaction]
         public async Task<ActionResult> SignInEmProfile(bool noRedirect = false)
         {
-
-            log.Debug("Starting POST of login and selecting profile");
+            _logger.Debug("Starting POST of login and selecting profile");
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
 
-            log.Warn("account/ui data: " + JsonConvert.SerializeObject(ui));
+            using (_logger.CreateContext(cb => cb.WithPii()))
+            {
+                _logger.Warning("account/ui data: {data}", JsonConvert.SerializeObject(ui));
+            }
 
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
             // figure out where we're going
             var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var redirectLocation = redirectHelper.DetermineEmRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
-            log.Warn("profile selection complete ...");
+            _logger.Warning("profile selection complete ...");
 
             if (noRedirect && redirectLocation is RedirectResult redirect)
             {
