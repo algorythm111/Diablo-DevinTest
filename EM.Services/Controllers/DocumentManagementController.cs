@@ -661,10 +661,10 @@ namespace EM.Services.Controllers
         /// <param name="documentIds"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("envelopes/{envelopeId:int}/documents/file")]
-        public HttpResponseMessage GetEnvelopeDocumentsContent(int envelopeId, List<int> documentIds)
+        [Route("documents/file")]
+        public HttpResponseMessage GetEnvelopeDocumentsContent(List<int> documentIds)
         {
-            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, envelopeId, documentIds);
+            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, documentIds);
 
             if (!files.Any())
                 return new HttpResponseMessage(HttpStatusCode.NoContent);

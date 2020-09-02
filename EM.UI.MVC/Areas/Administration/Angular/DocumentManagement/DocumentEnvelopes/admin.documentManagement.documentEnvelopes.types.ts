@@ -90,7 +90,7 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
-        getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
+        getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
 
@@ -120,7 +120,7 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
-        getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string>;
+        getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
 

@@ -5316,7 +5316,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     };
 
                     yield return SimpleFilter_String<EnvelopeDocumentListQuery>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName),
-                        s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Name = s }, Id = 1 } });
+                        s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s }, Id = 1 } });
 
 
                     yield return new FilterData<EnvelopeDocumentListQuery>()
@@ -5512,8 +5512,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 2 } } },
                         new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 1 } } },
                     }))
-                    .Concat(StringSort(nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName), d => d.EnvelopeDocumentQuery.SignedDoc.Name,
-                        s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Name = s } } }))
+                    .Concat(StringSort(nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName), d => d.EnvelopeDocumentQuery.SignedDoc.Title,
+                        s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s } } }))
                     .Concat(NumberSort(nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode), d => d.EnvelopeQuery.SequenceNumber,
                         s => new EnvelopeDocumentListQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { SequenceNumber = s } }))
                     .Concat(EnumSort<EnvelopeDocumentListQuery, EnvelopeStatus>(nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus), d => d.EnvelopeQuery.EnvelopeStatus,
@@ -5536,7 +5536,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
                             Id = 10,
-                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Name = "doc name", Prefix = "doc prefix" }
+                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Title = "doc name", Prefix = "doc prefix" }
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
@@ -5567,7 +5567,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
                             Id = 10,
-                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Name = "doc name", Prefix = "doc prefix" }
+                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Title = "doc name", Prefix = "doc prefix" }
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
@@ -5598,7 +5598,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
                             Id = 10,
-                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Name = "doc name", Prefix = "doc prefix" }
+                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Title = "doc name", Prefix = "doc prefix" }
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
@@ -5625,7 +5625,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
                             Id = 10,
-                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Name = "doc name", Prefix = "doc prefix" }
+                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Title = "doc name", Prefix = "doc prefix" }
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
@@ -5652,7 +5652,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
                             Id = 10,
-                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Name = "doc name", Prefix = "doc prefix" }
+                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Title = "doc name", Prefix = "doc prefix" }
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
@@ -5679,7 +5679,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
                             Id = 10,
-                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Name = "doc name", Prefix = "doc prefix" }
+                            SignedDoc = new DocumentQuery { Category = "doc cat", Code = 15, ContentType = "ct", Data = null, Id = 20, Title = "doc name", Prefix = "doc prefix" }
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
@@ -5710,7 +5710,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         AttachedIdentifier = attachedIdentifier,
                         Category = envelopeDocumentListQuery.EnvelopeDocumentQuery.SignedDoc.Category,
                         DocumentCode = $"{envelopeDocumentListQuery.EnvelopeDocumentQuery.SignedDoc.Prefix}{envelopeDocumentListQuery.EnvelopeDocumentQuery.SignedDoc.Code:00000000}",
-                        DocumentFriendlyName = envelopeDocumentListQuery.EnvelopeDocumentQuery.SignedDoc.Name,
+                        DocumentFriendlyName = envelopeDocumentListQuery.EnvelopeDocumentQuery.SignedDoc.Title,
                         EnvelopeCode = $"ENV-{envelopeDocumentListQuery.EnvelopeQuery.SequenceNumber}",
                         EnvelopeStatus = envelopeDocumentListQuery.EnvelopeQuery.EnvelopeStatus,
                         EnvelopeStatusDate = envelopeDocumentListQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime,

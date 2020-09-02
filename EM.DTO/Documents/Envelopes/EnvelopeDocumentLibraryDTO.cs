@@ -15,5 +15,6 @@ namespace EM.DTO.Documents.Envelopes
         public string EnvelopeCode { get; set; }
         public string EnvelopeStatus { get; set; } // enum
         public DateTimeOffset EnvelopeStatusDate { get; set; }
+        public int EnvelopeId { get; set; }
     }
 }

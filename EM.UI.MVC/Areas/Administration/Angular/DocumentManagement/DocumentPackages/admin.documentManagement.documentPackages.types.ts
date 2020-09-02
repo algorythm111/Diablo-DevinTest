@@ -72,6 +72,7 @@
         recipientLinkTypeDetail: IEnumDetail<documentManagement.recipients.RecipientLinkType>;
         attachedIdentifier: string;
         attachedTo: string;
+        envelopeId: number;
         packageType: documentManagement.documentPackages.PackageType;
         packageTypeDetail: IEnumDetail<documentManagement.documentPackages.PackageType>;
         packageName: string;

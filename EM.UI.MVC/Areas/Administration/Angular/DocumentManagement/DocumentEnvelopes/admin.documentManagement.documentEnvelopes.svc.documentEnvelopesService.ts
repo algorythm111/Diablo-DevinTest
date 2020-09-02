@@ -138,8 +138,8 @@
                 return this.gateway.getLinkedDistributionGroupEnvelopeValidations(packageId, companyContactId);
             }
 
-            getDocumentsContent(envelopeId: number, documentIds: number[]): angular.IHttpPromise<string> {
-                return this.gateway.getDocumentsContent(envelopeId, documentIds);
+            getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {
+                return this.gateway.getDocumentsContent(documentIds);
             }
 
             voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {

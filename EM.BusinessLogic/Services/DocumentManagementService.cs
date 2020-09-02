@@ -1832,29 +1832,29 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        public List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyId, int envelopeId, List<int> documentIds)
+        public List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyId, List<int> documentIds)
         {
-            var envelope = this.GetEnvelopeDetail(companyId, envelopeId);
-
             var data = _documentManagementRepository.GetEnvelopeDocuments(companyId, documentIds, d => new
             {
+                d.PackageEnvelopeQuery.SequenceNumber,
                 d.SignedDoc.Data,
-                d.SignedDoc.Name,
+                d.SignedDoc.Title,
                 d.SignedDoc.ContentType,
                 d.SignedDoc.Code,
                 d.SignedDoc.Prefix,
+                d.SignedDoc.FileName,
             });
 
-            return data.Select(d => (d.Data, $"{envelope.EnvelopeCode}-{d.Prefix}-{d.Code}-{d.Name}", d.ContentType)).ToList();
+            return data.Select(d => (d.Data, $"{envelopeCodePrefix}-{d.SequenceNumber}-{d.Prefix}-{d.Code}-{d.Title}{Path.GetExtension(d.FileName)}", d.ContentType)).ToList();
         }
 
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
         {
             return _documentManagementRepository.GetEnvelopeDocuments(companyId, envelopeId, d => new
             {
-                Id = d.SignedDoc.Id, // Id here is inproper, it should be SignedDocId and Id should be for envelope document id.
+                Id = d.Id, // Id here is inproper, it should be SignedDocId and Id should be for envelope document id.
                 Category = d.SignedDoc.Category,
-                Name = d.SignedDoc.Name,
+                Name = d.SignedDoc.Title,
                 Prefix = d.SignedDoc.Prefix,
                 DocNumber = d.SignedDoc.Code
             })
@@ -2025,7 +2025,8 @@ namespace EM.BusinessLogic.Services
                      Id = d.EnvelopeDocumentQuery.Id,
                      Category = d.EnvelopeDocumentQuery.SignedDoc.Category,
                      DocumentCode = documentCodeSelector.Invoke(d),
-                     DocumentFriendlyName = d.EnvelopeDocumentQuery.SignedDoc.Name,
+                     DocumentFriendlyName = d.EnvelopeDocumentQuery.SignedDoc.Title,
+                     EnvelopeId = d.EnvelopeQuery.Id,
                      RecipientLinkType = d.EnvelopeRecipientLink.LinkType,
                      AttachedIdentifier = attachedIdentifierSelector.Invoke(d),
                      EnvelopeCode = envelopeCodeSelector.Invoke(d),
@@ -2051,6 +2052,7 @@ namespace EM.BusinessLogic.Services
                 PackageName = d.PackageName,
                 PackageType = d.PackageType.ToString(),
                 RecipientLinkType = d.RecipientLinkType.ToString(),
+                EnvelopeId = d.EnvelopeId
             }).ToList());
 
             IQueryable<EnvelopeDocumentListQuery> filterAndSort(IQueryable<EnvelopeDocumentListQuery> query)
@@ -2090,7 +2092,7 @@ namespace EM.BusinessLogic.Services
                 }
                 else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName).FormatCamelCase())
                 {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(d => d.EnvelopeDocumentQuery.SignedDoc.Name) : query.OrderBy(d => d.EnvelopeDocumentQuery.SignedDoc.Name);
+                    query = sortDTO.SortDescending ? query.OrderByDescending(d => d.EnvelopeDocumentQuery.SignedDoc.Title) : query.OrderBy(d => d.EnvelopeDocumentQuery.SignedDoc.Title);
                 }
                 else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.PackageName).FormatCamelCase())
                 {
@@ -2157,7 +2159,7 @@ namespace EM.BusinessLogic.Services
                 if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName), out List<string> names) && names.Any())
                 {
                     string name = names.First().ToUpper();
-                    yield return d => d.EnvelopeDocumentQuery.SignedDoc.Name.ToUpper().Contains(name);
+                    yield return d => d.EnvelopeDocumentQuery.SignedDoc.Title.ToUpper().Contains(name);
                 }
                 if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.PackageName), out List<string> packageNames) && packageNames.Any())
                 {
@@ -4316,6 +4318,7 @@ namespace EM.BusinessLogic.Services
             public string EnvelopeCode { get; set; }
             public EnvelopeStatus EnvelopeStatus { get; set; }
             public DateTimeOffset EnvelopeStatusDate { get; set; }
+            public int EnvelopeId { get; internal set; }
         }
 
         private class Validator<T>
