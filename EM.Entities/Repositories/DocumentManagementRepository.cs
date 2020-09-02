@@ -905,19 +905,22 @@ namespace EM.Entities.Repositories
             IQueryable<EnvelopeDocumentListQuery> envelopeDocument = from derl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                                                                      join ded in this.context.DOCUMENT_ENVELOPE_DOCUMENTS on derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID equals ded.DOCUMENTENVELOPEID
 
-                                                                     join cc in ccQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = cc.Id } into ccGroup
+                                                                     join cc in this.context.COMPANY_CONTACT on new { derl.RecipientLinkType, ENTITYLINKID = derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = cc.ID } into ccGroup
                                                                      from cc in ccGroup.DefaultIfEmpty()
 
-                                                                     join eqh in eqhQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.EquityHolder, ENTITYLINKID = eqh.Id } into eqhGroup
+                                                                     join ccEqh in equityHolders on cc.EQUITYHOLDERID equals ccEqh.EMS_EQUITYHOLDER.EQUITYHOLDERID into ccEqhGroup
+                                                                     from ccEqh in ccEqhGroup.DefaultIfEmpty()
+
+                                                                     join eqh in equityHolders on new { derl.RecipientLinkType, ENTITYLINKID = derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.EquityHolder, ENTITYLINKID = eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID } into eqhGroup
                                                                      from eqh in eqhGroup.DefaultIfEmpty()
 
-                                                                     join exer in exerQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.Exercise, ENTITYLINKID = exer.Id } into exerGroup
+                                                                     join exer in this.context.BS__EMS_STOCK_OPTION_EXERCISES on new { derl.RecipientLinkType, ENTITYLINKID = derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.Exercise, ENTITYLINKID = exer.EXERCISEID } into exerGroup
                                                                      from exer in exerGroup.DefaultIfEmpty()
 
-                                                                     join rs in rsQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.RsAward, ENTITYLINKID = rs.Id } into rsGroup
+                                                                     join rs in this.context.EMS_RS_AWARDS on new { derl.RecipientLinkType, ENTITYLINKID = derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.RsAward, ENTITYLINKID = rs.RSAWARDID } into rsGroup
                                                                      from rs in rsGroup.DefaultIfEmpty()
 
-                                                                     join so in soQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = so.Id } into soGroup
+                                                                     join so in this.context.BS__EMS_OPTION_GRANTS on new { derl.RecipientLinkType, ENTITYLINKID = derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = so.GRANTID } into soGroup
                                                                      from so in soGroup.DefaultIfEmpty()
 
                                                                      where derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId
@@ -926,11 +929,11 @@ namespace EM.Entities.Repositories
                                                                          PackageQuery = packageQuerySelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
                                                                          EnvelopeQuery = envelopeQuerySelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                                                                          EnvelopeDocumentQuery = documentQuerySelector.Invoke(ded),
-                                                                         CompanyContact = cc,
-                                                                         EquityHolder = eqh,
-                                                                         Exercise = exer,
-                                                                         RsAward = rs,
-                                                                         StockOption = so,
+                                                                         CompanyContact = companyContactSelecotr.Invoke(cc, ccEqh),
+                                                                         EquityHolder = eqhSelector.Invoke(eqh),
+                                                                         Exercise = exerciseSelector.Invoke(exer),
+                                                                         RsAward = rsAwardSelector.Invoke(rs),
+                                                                         StockOption = stockOptionSelector.Invoke(so),
                                                                          EnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(derl)
                                                                      };
 
