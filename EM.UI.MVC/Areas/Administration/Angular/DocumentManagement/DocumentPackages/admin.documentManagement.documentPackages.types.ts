@@ -3,12 +3,14 @@
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+        clonePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+        clonePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 
     export interface IPackagetDtoFilter {

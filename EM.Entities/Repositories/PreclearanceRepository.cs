@@ -64,6 +64,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
+        #region Constructor
         public PreclearanceRepository(
             IOracleContext dbContext,
             IFeatureRepository featureRepository,
@@ -82,6 +83,8 @@ namespace EM.Entities.Repositories
             _preclearanceEnumTranslator = preclearanceEnumTranslator;
             _securityEnumTranslator = securityEnumTranslator;
         }
+
+        #endregion
 
         #region Methods: Public
         public IGetPreclearanceSharesForSaleResult GetPreclearanceSharesForSale(int companyId, int roleId, int equityHolderId)
@@ -527,6 +530,26 @@ namespace EM.Entities.Repositories
                });
 
             return result.ToList();
+        }
+
+        public PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId)
+        {
+            var entity = context.EMS_ATTESTATION_MESSAGES.AsExpandable()
+                .LeftJoin(
+                    context.EMS_PARTICIPANT_DOCUMENTS,
+                    msg => msg.DOCID,
+                    doc => doc.DOCID,
+                    (msg, doc) => new { msg, doc }
+                )
+                .FirstOrDefault(e => e.msg.COMPANYID == companyId);
+
+            return new PreclearanceRequestAttestationMessage()
+            {
+                MessageId = entity.msg.MESSAGEID,
+                Message = entity.msg.ATTESTATION_MESSAGE,
+                DocumentTitle = entity.doc.DOCTITLE,
+                DocumentId = entity.msg.DOCID
+            };
         }
 
         #endregion

@@ -510,6 +510,34 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Get Equity Holder Preclearance Request Attestation Message
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearanceRequestAttestationMessage")]
+        [ResponseType(typeof(GetPreclearanceRequestsForSharesPptResponse))]
+        public HttpResponseMessage GetPreclearanceRequestAttestationMessage()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId).Enabled;
+
+            var result = new GetPreclearanceRequestAttestationMessagePptResponse();
+
+            if (featureEnabled)
+            {
+                var msg = _preclearanceRepository.GetPreclearanceRequestAttestationMessage(companyId);
+                result.AttestationMessage = msg;
+            }
+            else
+            {
+                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+            }
+
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
+        }
+
         #endregion
 
         #region Document Management
