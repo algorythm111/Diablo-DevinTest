@@ -1,16 +1,16 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
-using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
-using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
+using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
 using EM.DTO.Common;
@@ -22,14 +22,8 @@ using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity.Core;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Web.Mvc;
-using Castle.DynamicProxy.Generators.Emitters.SimpleAST;
-using System.Linq.Expressions;
-using EM.BusinessLogic.Exercises.Queries;
-using System.Runtime.ExceptionServices;
+using System.Text;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {

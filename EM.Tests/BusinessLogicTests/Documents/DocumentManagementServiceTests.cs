@@ -3,8 +3,6 @@ using Certent.EM.DocumentManagement.Abstractions;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
-using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -17,7 +15,6 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
-using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Users;
 using EM.DTO.Common;
@@ -37,15 +34,6 @@ using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Xunit;
-using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Users;
-using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Documents.Links;
-using EM.BusinessLogic.Securities;
-using Castle.Components.DictionaryAdapter.Xml;
-using EM.Entities.Results;
-using NSubstitute.Extensions;
-using NSubstitute.Core;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
@@ -13380,36 +13368,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 selector(data).Should().BeEquivalentTo(expected);
             }
-
-            //[Theory]
-            //[MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_MapToDTOs_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
-            //internal void Should_MapToDTOs(List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery> data, List<EnvelopeDocumentLibraryDTO> expected)
-            //{
-            //    // Arrange
-            //    int companyId = 123;
-            //    int page = 100;
-            //    int pageSize = 45;
-
-            //    IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
-            //    IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
-
-            //    persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
-            //    persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
-
-            //    documentManagementRepository.GetDocumentLibraryList(companyId,
-            //        Arg.Any<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
-            //        Arg.Any<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(),
-            //        page,
-            //        pageSize)
-            //        .Returns((data.Count, data));
-
-            //    // Act
-            //    DocumentManagementService uut = CreateUUT(persistenceHelper: persistenceHelper, documentManagementRepository: documentManagementRepository);
-            //    (int count, List<EnvelopeDocumentLibraryDTO> data) result = uut.GetDocumentLibraryList(companyId, null, null, page, pageSize);
-
-            //    // Assert
-            //    result.data.Should().BeEquivalentTo(expected);
-            //}
         }
 
         private static DocumentManagementService CreateUUT(
