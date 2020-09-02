@@ -7,7 +7,7 @@ namespace EM.DTO.Documents.Envelopes
         public int Id { get; set; }
         public string Category { get; set; }
         public string DocumentCode { get; set; }
-        public string Name { get; set; }
+        public string DocumentFriendlyName { get; set; }
         public string RecipientLinkType { get; set; } // enum
         public string AttachedIdentifier { get; set; }
         public string PackageType { get; set; } //enum

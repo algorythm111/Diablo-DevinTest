@@ -3,12 +3,14 @@
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+        getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): ng.IHttpPromise<IEnvelopeDocumentLibraryDto[]>;
     }
 
     export interface IDocumentPackageGateway {
         deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
         getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
+        getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): ng.IHttpPromise<IEnvelopeDocumentLibraryDto[]>;
     }
 
     export interface IPackagetDtoFilter {
@@ -59,5 +61,35 @@
         PackageStatusLookup: {
             [key: string]: IEnumDetail<PackageStatus>
         }
+    }
+
+    export interface IEnvelopeDocumentLibraryDto {
+        id: number;
+        category: string;
+        documentCode: string;
+        documentFriendlyName: string;
+        recipientLinkType: documentManagement.recipients.RecipientLinkType;
+        recipientLinkTypeDetail: IEnumDetail<documentManagement.recipients.RecipientLinkType>;
+        attachedIdentifier: string;
+        attachedTo: string;
+        packageType: documentManagement.documentPackages.PackageType;
+        packageTypeDetail: IEnumDetail<documentManagement.documentPackages.PackageType>;
+        packageName: string;
+        envelopeCode: string;
+        envelopeStatus: documentManagement.documentEnvelopes.EnvelopeStatus;
+        envelopeStatusDetail: IEnumDetail<documentManagement.documentEnvelopes.EnvelopeStatus>;
+        envelopeStatusDate: string | Date;
+    }
+
+    export interface IEnvelopeDocumentLibraryFilter {
+        category: string[];
+        documentCode: string[];
+        documentFriendlyName: string[];
+        attachedIdentifier: string[];
+        packageType: documentManagement.documentPackages.PackageType[];
+        packageName: string[];
+        envelopeCode: string[];
+        envelopeStatus: documentManagement.documentEnvelopes.EnvelopeStatus[];
+        envelopeStatusDate: (string | Date)[];
     }
 }

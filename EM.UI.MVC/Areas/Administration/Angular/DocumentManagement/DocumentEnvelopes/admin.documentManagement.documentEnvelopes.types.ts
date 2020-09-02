@@ -250,5 +250,4 @@
         title: string[];
         companyName: string[];
     }
-
 }

@@ -13471,6 +13471,133 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        public class GetDocumentLibraryList
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_Filter_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
+            internal void Should_Filter(FilterData<EnvelopeDocumentListQuery> filterData)
+            {
+                // Arrange
+                int companyId = 123;
+                int page = 100;
+                int pageSize = 45;
+                Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>> filter = null;
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
+                persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
+
+                documentManagementRepository.GetDocumentLibraryList(companyId,
+                    Arg.Any<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(f => filter = f),
+                    page,
+                    pageSize)
+                .Returns((0, new List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(persistenceHelper: persistenceHelper, documentManagementRepository: documentManagementRepository);
+                var result = uut.GetDocumentLibraryList(companyId, filterData.Filter, null, page, pageSize);
+
+                // Assert
+                filter(filterData.Data.AsQueryable()).Should().BeEquivalentTo(filterData.Expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_Sort_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
+            public void Should_Sort(SortData<EnvelopeDocumentListQuery> sortData)
+            {
+                // Arrange
+                int companyId = 123;
+                int page = 100;
+                int pageSize = 45;
+                Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>> sorter = null;
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
+                persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
+
+                documentManagementRepository.GetDocumentLibraryList(companyId,
+                    Arg.Any<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(f => sorter = f),
+                    page,
+                    pageSize)
+                .Returns((0, new List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(persistenceHelper: persistenceHelper, documentManagementRepository: documentManagementRepository);
+                var result = uut.GetDocumentLibraryList(companyId, null, sortData.SortDTO, page, pageSize);
+
+                // Assert
+                sorter(sortData.Data.AsQueryable()).Should().BeEquivalentTo(sortData.Expecation, c => c.WithStrictOrdering());
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_SelectData_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
+            internal void Should_SelectData(EnvelopeDocumentListQuery data, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery expected)
+            {
+                // Arrange
+                int companyId = 123;
+                int page = 100;
+                int pageSize = 45;
+                Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery> selector = null;
+
+                IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+                persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
+                persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
+
+                documentManagementRepository.GetDocumentLibraryList(companyId,
+                    Arg.Do<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(f => selector = f.Compile()),
+                    Arg.Any<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(),
+                    page,
+                    pageSize)
+                .Returns((0, new List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>()));
+
+                // Act
+                DocumentManagementService uut = CreateUUT(persistenceHelper: persistenceHelper, documentManagementRepository: documentManagementRepository);
+                (int count, List<EnvelopeDocumentLibraryDTO> data) result = uut.GetDocumentLibraryList(companyId, null, null, page, pageSize);
+
+                // Assert
+                selector(data).Should().BeEquivalentTo(expected);
+            }
+
+            //[Theory]
+            //[MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_MapToDTOs_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
+            //internal void Should_MapToDTOs(List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery> data, List<EnvelopeDocumentLibraryDTO> expected)
+            //{
+            //    // Arrange
+            //    int companyId = 123;
+            //    int page = 100;
+            //    int pageSize = 45;
+
+            //    IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
+            //    IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
+            //    persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
+            //    persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
+
+            //    documentManagementRepository.GetDocumentLibraryList(companyId,
+            //        Arg.Any<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
+            //        Arg.Any<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(),
+            //        page,
+            //        pageSize)
+            //        .Returns((data.Count, data));
+
+            //    // Act
+            //    DocumentManagementService uut = CreateUUT(persistenceHelper: persistenceHelper, documentManagementRepository: documentManagementRepository);
+            //    (int count, List<EnvelopeDocumentLibraryDTO> data) result = uut.GetDocumentLibraryList(companyId, null, null, page, pageSize);
+
+            //    // Assert
+            //    result.data.Should().BeEquivalentTo(expected);
+            //}
+        }
+
         private static DocumentManagementService CreateUUT(
             IDocumentManagementRepository documentManagementRepository = null,
             IDistributionPackageCreateValidator distributionCreateValidator = null,

@@ -921,7 +921,7 @@ namespace EM.Entities.Repositories
                     (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, RsAward = e == null ? null : rsAwardSelector.Invoke(e) })
                 .LeftJoin(this.context.BS__EMS_OPTION_GRANTS,
                     r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
-                    e => new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = e.EMS_EQUITYHOLDER.EQUITYHOLDERID },
+                    e => new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = e.GRANTID },
                     (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, r.RsAward, StockOption = e == null ? null : stockOptionSelector.Invoke(e) })
                 .Select(e => new EnvelopeDocumentListQuery()
                 {
@@ -2798,7 +2798,7 @@ namespace EM.Entities.Repositories
                 SignedDoc = new DocumentQuery()
                 {
                     Id = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCID,
-                    Name = d.EMS_PARTICIPANT_DOCUMENT_Signed.FILENAME,
+                    Name = d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCTITLE,
                     Category = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
                     Prefix = d.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
                     Code = (int)d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER,
