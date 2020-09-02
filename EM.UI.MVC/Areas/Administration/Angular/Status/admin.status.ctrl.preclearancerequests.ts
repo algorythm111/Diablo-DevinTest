@@ -139,7 +139,7 @@
                         <input id="{{row.uid}}-approve" type="checkbox"
                             ng-model="row.entity.shouldApprove"
                             ng-disabled="row.entity.shouldDeny || row.entity.status === 'Approved'"
-                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                            ng-click="grid.appScope.onApproveClick(row, $event)">
                         <label for="{{row.uid}}-approve">
                         </label>
                     </div>`,
@@ -156,7 +156,7 @@
                         <input id="{{row.uid}}-deny" type="checkbox"
                             ng-model="row.entity.shouldDeny"
                             ng-disabled="row.entity.shouldApprove || row.entity.status === 'Denied'"
-                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                            ng-click="grid.appScope.onDenyClick(row, $event)">
                         <label for="{{row.uid}}-deny">
                         </label>
                     </div>`,
@@ -268,6 +268,16 @@
                 editModal.result.then(function (result) {
                     entity.approverComments = result.approverComments;
                 });
+            },
+            onApproveClick: function(row, $event) {
+                if (!row.entity.shouldApprove) {
+                    row.entity.approvedEndDate = null;
+                    row.entity.sharesApproved = null;
+                }
+                me.appScopeProvider.toggleRowSelection(row, $event);
+            },
+            onDenyClick: function(row, $event) {
+                me.appScopeProvider.toggleRowSelection(row, $event);
             },
             toggleRowSelection: function (row, $event) {
                 var shouldBeSelected = row.entity.shouldApprove || row.entity.shouldDeny;
