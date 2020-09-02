@@ -40,6 +40,10 @@
                 }).catch(e => defer.reject(e));
                 return defer.promise;
             }
+            
+            clonePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
+                return this.gateway.clonePackage(id);
+            }
 
             getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
                 var promise = this.gateway.getDocumentLibraryList(pageSize, page, filter, sort);

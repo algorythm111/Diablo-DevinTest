@@ -653,6 +653,34 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
         public static class GetDocumentPackages
         {
+            public static IEnumerable<object[]> GetPackageNameValidationData()
+            {
+                yield return new object[] {
+                    new DistributionPackage()
+                    {
+                        Description = "The description 2",
+                        Documents = new List<Document>(),
+                        CompanyId = 0,
+                        Id = 2,
+                        Name = "Test package name too long more than the 100 character limit, should throw an error and not allow this.",
+                        Recipients = new List<IRecipient> {
+                            new DynamicRecipient
+                            {
+                                Links = new List<ILink> {
+                                    new EquityHolderLink
+                                    {
+                                        Id = 1
+                                    }
+                                }
+                            }
+                        },
+                        Status = PackageStatus.Released,
+                        EffectiveDate = DateTime.Today.AddDays(7),
+                        PublicToParticipantPortal = false
+                    }
+                };
+            }
+
             public static IEnumerable<object[]> GetDistributionPackageData()
             {
                 yield return new object[] {
@@ -841,6 +869,115 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         Status = PackageStatus.Released,
                     }
+                };
+            }
+        }
+
+        public static class GetPackageTemplate
+        {
+            public static IEnumerable<object[]> PackageDetailSelector()
+            {
+                yield return new object[] {
+                    new PackageDtoQuery
+                    {
+                        CompanyId = 1,
+                        Name = "Test Grant Package",
+                        PackageType = PackageType.GrantAcceptance,
+                        Status = PackageStatus.Released,
+                        Id = 10029,
+                    },
+                    new List<Document>
+                    {
+                        new Document
+                        {
+                            CategoryId = 1,
+                            ContentLength = 10,
+                            Data = Encoding.ASCII.GetBytes("Testing 10"),
+                            DocumentIndex = 1,
+                            FileName = "Test",
+                            Id = 104732,
+                            Name = "T1",
+                            UseMergeTags = true,
+                        }
+                    },
+                    new List<DocumentManagementService.RecipientQuery>
+                    {
+                        new DocumentManagementService.RecipientQuery
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            LinkedType = RecipientDynamicType.LinkedGrantPackageCodes,
+                            EntityId = 1,
+                            FistName = "PARTICIPANT SIGNER",
+                            Id = 10049,
+                            RecipientIndex = 1,
+                            RecipientRole = RecipientRole.Signer,
+                            SignOrder = 2,
+                            RecipientType = RecipientType.Dynamic
+                        },
+                        new DocumentManagementService.RecipientQuery
+                        {
+                            AuthType = RecipientAuth.Portal,
+                            LinkedType = RecipientDynamicType.LinkedGrantPackageCodes,
+                            EntityId = 2,
+                            FistName = "J101349",
+                            Id = 10058,
+                            RecipientIndex = 2,
+                            RecipientRole = RecipientRole.Signer,
+                            SignOrder = 1,
+                            RecipientType = RecipientType.EquityHolder
+                        }
+                    },
+                    new PackageDetailDTO
+                    {
+                        CompanyId = 1,
+                        Id = 0,
+                        Name = "Test Grant Package - Copy",
+                        PackageType = "GrantAcceptance",
+                        Status = "PendingRelease",
+                        Recipients = new List<RecipientDTO>
+                        {
+                            new RecipientDTO
+                            {
+                                Authentication = "Portal",
+                                DynamicType = "LinkedGrantPackageCodes",
+                                EntityId = 1,
+                                FirstName = "PARTICIPANT SIGNER",
+                                Id = 0,
+                                RecipientIndex = 1,
+                                Role = "Signer",
+                                SignOrder = 2,
+                                Type = "Dynamic",
+                                Links = null
+                            },
+                            new RecipientDTO
+                            {
+                                Authentication = "Portal",
+                                DynamicType = "LinkedGrantPackageCodes",
+                                EntityId = 2,
+                                FirstName = "J101349",
+                                Id = 0,
+                                RecipientIndex = 2,
+                                Role = "Signer",
+                                SignOrder = 1,
+                                Type = "EquityHolder",
+                                Links = null
+                            }
+                        },
+                        Documents = new List<DocumentDTO>
+                        {
+                            new DocumentDTO
+                            {
+                                CategoryId = 1,
+                                ContentLength = 10,
+                                Data = Encoding.ASCII.GetBytes("Testing 10"),
+                                DocumentIndex = 1,
+                                FileName = "Test",
+                                Id = null,
+                                Name = "T1",
+                                UseMergeTags = true
+                            }
+                        }
+                    },
                 };
             }
         }

@@ -721,6 +721,7 @@ namespace EM.Entities
 
         // Preclearance
         public DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
+        public DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1358,6 +1359,7 @@ namespace EM.Entities
 
             // Preclearance
             modelBuilder.Configurations.Add(new PRECLEARANCE_REQUEST_Configuration());
+            modelBuilder.Configurations.Add(new EMS_ATTESTATION_MESSAGE_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)

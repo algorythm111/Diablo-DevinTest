@@ -508,6 +508,7 @@ namespace EM.Entities
 
         // Preclearance
         DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
+        DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
 
 
         int SaveChanges();

@@ -502,6 +502,21 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Clones a package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/clone")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage ClonePackage(int id)
+        {
+            var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
+            var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, null);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
         /// Delete a package
         /// </summary>
         /// <param name="id"></param>

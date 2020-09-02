@@ -8,7 +8,9 @@ namespace EM.BusinessLogic.Preclearance
 {
     public class PreclearanceRequestAttestationMessage
     {
+        public int MessageId { get; set; }
         public string Message { get; set; }
-        public string DocumentLink { get; set; }
+        public decimal? DocumentId { get; set; }
+        public string DocumentTitle { get; set; }
     }
 }
