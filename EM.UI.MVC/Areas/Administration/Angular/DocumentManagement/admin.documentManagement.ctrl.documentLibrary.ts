@@ -83,8 +83,10 @@
                 }
 
                 let attachedTos: string[][] = filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name]?.map((s: string) => s.split(':').map(s1 => s1.trim()));
-                let attachedTo = attachedTos.length > 0 ? attachedTos[0] : [];
-                attachedTo = attachedTo.concat(attachedTo.map(at => _.values(this.contactInfoDetailLookup.RecipientLinkType).filter(f => f.description.toUpperCase().indexOf(at.toUpperCase()) >= 0).map(m => m.enum)).reduce((r1, r2) => r1.concat(r2)));
+                let attachedTo = attachedTos !== undefined && attachedTos !== null && attachedTos.length > 0 ? attachedTos[0] : undefined;
+                attachedTo = attachedTo !== undefined ? attachedTo.concat(attachedTo.map(at => _.values(this.contactInfoDetailLookup.RecipientLinkType).filter(f => f.description.toUpperCase().indexOf(at.toUpperCase()) >= 0)
+                    .map(m => m.enum))
+                    .reduce((r1, r2) => r1.concat(r2))) : undefined;
 
                 return {
                     attachedIdentifier: attachedTo,
