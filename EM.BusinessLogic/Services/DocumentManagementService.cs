@@ -1891,7 +1891,7 @@ namespace EM.BusinessLogic.Services
         {
             return _documentManagementRepository.GetEnvelopeDocuments(companyId, envelopeId, d => new
             {
-                Id = d.Id, // Id here is inproper, it should be SignedDocId and Id should be for envelope document id.
+                Id = d.Id,
                 Category = d.SignedDoc.Category,
                 Name = d.SignedDoc.Title,
                 Prefix = d.SignedDoc.Prefix,
