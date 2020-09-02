@@ -1,5 +1,6 @@
 ﻿namespace settings.utilities.usergroups {
     import ISaveResult = util.interfaces.ISaveResult;
+    import IEquityHolderDto = company.dtos.IEquityHolderDto;
 
     export class SettingsUtilitiesUserGroupsService implements ISettingsUtilitiesUserGroupsService {
 
@@ -10,7 +11,7 @@
             return p;
         }
 
-        getEquityHolderGroup = (equityHolderGroupId: number): ng.IHttpPromise<IEquityHolderGroupDto> => {
+        getEquityHolderGroup = (equityHolderGroupId: number): ng.IPromise<IEquityHolderGroupDto> => {
             const p = this.gatewaySvc.getEquityHolderGroup(equityHolderGroupId);
             return p;
         }
@@ -20,6 +21,11 @@
             return p;
         }
 
+        getParticipantList = (pageSize: number, pageNum: number, asOfDate: Date, filters, sort: uic.types.ISort): ng.IHttpPromise<IEquityHolderDto> => {
+            const p = this.gatewaySvc.getParticipantList(pageSize, pageNum, asOfDate, filters, sort);
+            return p;
+        }
+
     }
-    angular.module('settings.util').service('settingsUtilitiesUserGroupsService', ['settingsUtilitiesUserGroupsGatewayService', SettingsUtilitiesUserGroupsService]);
+    angular.module('settings.util').service('settingsUtilitiesUserGroupsService', ['settingsUtilitiesUserGroupsGatewayService',SettingsUtilitiesUserGroupsService]);
 }

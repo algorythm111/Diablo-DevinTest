@@ -52,7 +52,7 @@
 
             this.$scope.$watch(() => this.userGroupListView.selectedrows.length, (newVal: number, oldVal: number) => {
                 if (newVal !== oldVal) {
-                    if (this.userGroupListView.actionlist.filter(a => a.displayName === 'DELETE SELECTED').length > 0) {
+                    if (this.userGroupListView.actionlist.some(a => a.displayName === 'DELETE SELECTED')) {
                         const action = this.userGroupListView.actionlist.find(a => a.displayName === 'DELETE SELECTED');
                         action.disabled = newVal === 0;
                     }
@@ -64,8 +64,8 @@
             this.$state.go('UserGroups.List.Detail', {id: 0});
         }
 
-        goToUserGroupDetail = (id: number): void => {
-            this.$state.go('UserGroups.List.Detail', { id: id });
+        goToUserGroupDetail = (equityHolderGroupId: number): void => {
+            this.$state.go('UserGroups.List.Detail', { id: equityHolderGroupId });
         }
 
         deleteSelectedUserGroups = (): void => {

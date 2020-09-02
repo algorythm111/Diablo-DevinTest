@@ -1,5 +1,6 @@
 ﻿namespace settings.utilities.usergroups {
     import ISaveResult = util.interfaces.ISaveResult;
+    import IEquityHolderDto = company.dtos.IEquityHolderDto;
 
     export class SettingsUtilitiesUserGroupsGatewayService implements ISettingsUtilitiesUserGroupsGateway {
 
@@ -11,15 +12,21 @@
             return getPromise;
         }
 
-        getEquityHolderGroup = (equityHolderGroupId: number): ng.IHttpPromise<IEquityHolderGroupDto> => {
-            const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholder/groups/', { equityHolderGroupId: equityHolderGroupId });
+        getEquityHolderGroup = (equityHolderGroupId: number): ng.IPromise<IEquityHolderGroupDto> => {
+            const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholder/groups/:equityHolderGroupId', { equityHolderGroupId: equityHolderGroupId });
             const getPromise = apiResource.query().$promise;
             return getPromise;
         }
 
         deleteEquityHolderGroup = (equityHolderGroupId: number): ng.IPromise<ISaveResult> => {
             const res = this.gatewaySvc.createResourceWithParams('/em/api/equityholder/groups/:equityHolderGroupId', { equityHolderGroupId: equityHolderGroupId });
-            return res.delete().$promise as ng.IPromise<ISaveResult>;
+            return res.delete().$promise;
+        }
+
+        getParticipantList = (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<IEquityHolderDto> => {
+            const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: asOfDate, page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+            const getPromise = apiResource.query().$promise;
+            return getPromise;
         }
 
     }

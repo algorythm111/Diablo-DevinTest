@@ -7,10 +7,61 @@
                     <i class="fa fa-angle-right disabled-gray"></i>
                     {{$ctrl.isNewUserGroup ? "New User Group" : "User Group Information"}}
                 </div>
+                <div class="col-sm-8 pull-right">
+                    <actions-dropdown action-list="$ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
             </div>
         </div>
-        <div class="card-body">
-            <div class="row"></div>
+        <!--<div class="card-body">-->
+        <!--<div class="row">-->
+        <div class="col-sm-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12">
+                            <div class="form form-group" for="groupHead">
+                                <label class="control-label" for="groupHead">GROUP HEAD</label>
+                                <input id="groupHead" type="text" class="form-control input-sm"
+                                       ng-model="$ctrl.userGroup.headEquityHolder.displayName" required readonly />
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-sm-12">
+                            <div class="form-group no-margin-bottom top-buffer5">
+                                <label></label>
+                                <button type="button" class="btn btn-primary form-control" id="addGroupGead">SET SELECTED AS GROUP HEAD</button>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="col-lg-10 col-sm-12">
+                            <ul class="list-group bounded-height">
+                                <li ng-repeat="member in $ctrl.userGroup.groupMembers track by $index" class="list-group-item">{{member.equityHolder.displayName}}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+        <div class="col-sm-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form form-group">
+                                <list-page name="{{$ctrl.listName}}"
+                                               datapager="$ctrl.participantListView.datapager"
+                                               columndefs="$ctrl.participantListView.columndefs"
+                                               selectedrows="$ctrl.participantListView.selectedrows"
+                                               spinnerstatus="$ctrl.participantListView.spinnerstatus">
+                                </list-page>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        <!--</div>-->
+        <!--</div>-->
     </div>
 </div>
