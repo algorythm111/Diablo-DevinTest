@@ -882,12 +882,11 @@ namespace EM.Entities.Repositories
             int page,
             int pageSize)
         {
-            Expression<Func<COMPANY_CONTACT, EquityHolderDataContainer, CompanyContactQuery>> companyContactSelecotr = this.GetCompanyContactQuerySelector();
-            Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> eqhSelector = this.GetEquityHolderQuerySelector();
+            Expression<Func<COMPANY_CONTACT, EquityHolderDataContainer, CompanyContactQuery>> companyContactSelecotr = this.GetCompanyContactQuerySelector(true);
+            Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> eqhSelector = this.GetEquityHolderQuerySelector(true);
             Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, StockOptionExerciseQuery>> exerciseSelector = this.GetStockOptionExerciseSelector();
-            Expression<Func<EMS_RS_AWARD, GrantQuery>> rsAwardSelector = this.GetRSGrantQuerySelector();
-            //var securitySelector = null;
-            Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> stockOptionSelector = this.GetOptionGrantQuerySelector();
+            Expression<Func<EMS_RS_AWARD, GrantQuery>> rsAwardSelector = this.GetRSGrantQuerySelector(true);
+            Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> stockOptionSelector = this.GetOptionGrantQuerySelector(true);
 
             Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetDocumentEnvelopeQuerySelector();
@@ -896,46 +895,142 @@ namespace EM.Entities.Repositories
 
             IQueryable<EquityHolderDataContainer> equityHolders = _equityHolderQueryFactory.GetEquityHolderDataContainers(companyId);
 
-            IQueryable<EnvelopeDocumentListQuery> envelopeDocument = this.context.DOCUMENT_ENVELOPE_DOCUMENTS
-                .AsExpandable()
-                .Where(r => r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.Where(r => r.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic),
-                    d => d.DOCUMENTENVELOPEID,
-                    r => r.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
-                    (d, r) => new { EnvelopeDocument = d, Recipient = r })
-                .LeftJoin(this.context.COMPANY_CONTACT.LeftJoin(equityHolders, cc => cc.EQUITYHOLDERID, eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, (cc, eqh) => new { cc, eqh = eqh }),
-                    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
-                    e => new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = e.cc.ID },
-                    (r, e) => new { r.EnvelopeDocument, r.Recipient, CompanyContact = e == null ? null : companyContactSelecotr.Invoke(e.cc, e.eqh) })
-                .LeftJoin(equityHolders,
-                    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
-                    e => new { RecipientLinkType = RecipientLinkType.EquityHolder, ENTITYLINKID = e.EMS_EQUITYHOLDER.EQUITYHOLDERID },
-                    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, EquityHolder = e == null ? null : eqhSelector.Invoke(e) })
-                .LeftJoin(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
-                    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
-                    e => new { RecipientLinkType = RecipientLinkType.Exercise, ENTITYLINKID = e.EXERCISEID },
-                    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, Exercise = e == null ? null : exerciseSelector.Invoke(e) })
-                .LeftJoin(this.context.EMS_RS_AWARDS,
-                    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
-                    e => new { RecipientLinkType = RecipientLinkType.RsAward, ENTITYLINKID = e.RSAWARDID },
-                    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, RsAward = e == null ? null : rsAwardSelector.Invoke(e) })
-                .LeftJoin(this.context.BS__EMS_OPTION_GRANTS,
-                    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
-                    e => new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = e.GRANTID },
-                    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, r.RsAward, StockOption = e == null ? null : stockOptionSelector.Invoke(e) })
-                .Select(e => new EnvelopeDocumentListQuery()
-                {
-                    PackageQuery = packageQuerySelector.Invoke(e.EnvelopeDocument.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
-                    EnvelopeQuery = envelopeQuerySelector.Invoke(e.EnvelopeDocument.DOCUMENT_ENVELOPE),
-                    EnvelopeDocumentQuery = documentQuerySelector.Invoke(e.EnvelopeDocument),
-                    CompanyContact = e.CompanyContact,
-                    EquityHolder = e.EquityHolder,
-                    Exercise = e.Exercise,
-                    RsAward = e.RsAward,
-                    StockOption = e.StockOption,
-                    EnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(e.Recipient)
-                })
-                ;
+            var ccQuery = this.context.COMPANY_CONTACT.GroupJoin(equityHolders, cc => cc.EQUITYHOLDERID, eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, (cc, eqh) => companyContactSelecotr.Invoke(cc, eqh.FirstOrDefault()));
+            var eqhQuery = equityHolders.Select(eqhSelector);
+            var exerQuery = this.context.BS__EMS_STOCK_OPTION_EXERCISES.Select(exerciseSelector);
+            var rsQuery = this.context.EMS_RS_AWARDS.Select(rsAwardSelector);
+            var soQuery = this.context.BS__EMS_OPTION_GRANTS.Select(stockOptionSelector);
+
+
+            IQueryable<EnvelopeDocumentListQuery> envelopeDocument = from derl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
+                                                                     join ded in this.context.DOCUMENT_ENVELOPE_DOCUMENTS on derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID equals ded.DOCUMENTENVELOPEID
+
+                                                                     join cc in ccQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = cc.Id } into ccGroup
+                                                                     from cc in ccGroup.DefaultIfEmpty()
+
+                                                                     join eqh in eqhQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.EquityHolder, ENTITYLINKID = eqh.Id } into eqhGroup
+                                                                     from eqh in eqhGroup.DefaultIfEmpty()
+
+                                                                     join exer in exerQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.Exercise, ENTITYLINKID = exer.Id } into exerGroup
+                                                                     from exer in exerGroup.DefaultIfEmpty()
+
+                                                                     join rs in rsQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.RsAward, ENTITYLINKID = rs.Id } into rsGroup
+                                                                     from rs in rsGroup.DefaultIfEmpty()
+
+                                                                     join so in soQuery on new { derl.RecipientLinkType, ENTITYLINKID = (int)derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = so.Id } into soGroup
+                                                                     from so in soGroup.DefaultIfEmpty()
+
+                                                                     where derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId
+                                                                     select new EnvelopeDocumentListQuery()
+                                                                     {
+                                                                         PackageQuery = packageQuerySelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
+                                                                         EnvelopeQuery = envelopeQuerySelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
+                                                                         EnvelopeDocumentQuery = documentQuerySelector.Invoke(ded),
+                                                                         CompanyContact = cc,
+                                                                         EquityHolder = eqh,
+                                                                         Exercise = exer,
+                                                                         RsAward = rs,
+                                                                         StockOption = so,
+                                                                         EnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(derl)
+                                                                     };
+
+            //IQueryable<EnvelopeDocumentListQuery> envelopeDocument = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
+            //    .AsExpandable()
+            //    .Where(r => r.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic)
+            //    .SelectMany(r => r.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => new { Recipient = r, EnvelopeDocument = d }))
+            //    .GroupJoin(this.context.COMPANY_CONTACT.GroupJoin(equityHolders, cc => cc.EQUITYHOLDERID, eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, (cc, eqh) => new { ID = cc.ID, Query = companyContactSelecotr.Invoke(cc, eqh.FirstOrDefault()) }),
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = e.ID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, CompanyContact = e.FirstOrDefault().Query })
+            //    .GroupJoin(equityHolders,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.EquityHolder, ENTITYLINKID = e.EMS_EQUITYHOLDER.EQUITYHOLDERID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, EquityHolder = eqhSelector.Invoke(e.FirstOrDefault()) })
+            //    .GroupJoin(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.Exercise, ENTITYLINKID = e.EXERCISEID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, Exercise = exerciseSelector.Invoke(e.FirstOrDefault()) })
+            //    .GroupJoin(this.context.EMS_RS_AWARDS,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.RsAward, ENTITYLINKID = e.RSAWARDID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, RsAward = rsAwardSelector.Invoke(e.FirstOrDefault()) })
+            //    .GroupJoin(this.context.BS__EMS_OPTION_GRANTS,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = e.GRANTID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, r.RsAward, StockOption = stockOptionSelector.Invoke(e.FirstOrDefault()) })
+            //    .Select(e => new EnvelopeDocumentListQuery()
+            //    {
+            //        PackageQuery = packageQuerySelector.Invoke(e.EnvelopeDocument.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
+            //        EnvelopeQuery = envelopeQuerySelector.Invoke(e.EnvelopeDocument.DOCUMENT_ENVELOPE),
+            //        EnvelopeDocumentQuery = documentQuerySelector.Invoke(e.EnvelopeDocument),
+            //        CompanyContact = e.CompanyContact,
+            //        EquityHolder = e.EquityHolder,
+            //        Exercise = e.Exercise,
+            //        RsAward = e.RsAward,
+            //        StockOption = e.StockOption,
+            //        EnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(e.Recipient)
+            //    });
+
+            //IQueryable<EnvelopeDocumentListQuery> envelopeDocument = this.context.DOCUMENT_ENVELOPE_DOCUMENTS
+            //    .AsExpandable()
+            //    .Where(r => r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+            //    .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.Where(r => r.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic),
+            //        d => d.DOCUMENTENVELOPEID,
+            //        r => r.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
+            //        (d, r) => new { EnvelopeDocument = d, Recipient = r })
+            //    //.LeftJoin(this.context.COMPANY_CONTACT.LeftJoin(equityHolders, cc => cc.EQUITYHOLDERID, eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, (cc, eqh) => new { ID = cc.ID, Query = companyContactSelecotr.Invoke(cc, eqh) }),
+            //    //    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //    //    e => new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = e.ID },
+            //    //    (r, e) => new { r.EnvelopeDocument, r.Recipient, CompanyContact = e.Query })
+            //    //.LeftJoin(equityHolders.Select(e => new { ENTITYID = e.EMS_EQUITYHOLDER.EQUITYHOLDERID, Query = eqhSelector.Invoke(e) }),
+            //    //    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //    //    e => new { RecipientLinkType = RecipientLinkType.EquityHolder, ENTITYLINKID = e.ENTITYID },
+            //    //    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, EquityHolder = e.Query })
+            //    //.LeftJoin(this.context.BS__EMS_STOCK_OPTION_EXERCISES.Select(e => new { ENTITYID = e.EXERCISEID, Query = exerciseSelector.Invoke(e) }),
+            //    //    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //    //    e => new { RecipientLinkType = RecipientLinkType.Exercise, ENTITYLINKID = e.ENTITYID },
+            //    //    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, Exercise = e.Query })
+            //    //.LeftJoin(this.context.EMS_RS_AWARDS.Select(rsAwardSelector),
+            //    //    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = (int)r.Recipient.ENTITYLINKID },
+            //    //    e => new { RecipientLinkType = RecipientLinkType.RsAward, ENTITYLINKID = e.Id },
+            //    //    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, RsAward = e })
+            //    //.LeftJoin(this.context.BS__EMS_OPTION_GRANTS.Select(stockOptionSelector),
+            //    //    r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = (int)r.Recipient.ENTITYLINKID },
+            //    //    e => new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = e.Id },
+            //    //    (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, r.RsAward, StockOption = e })
+            //    .GroupJoin(this.context.COMPANY_CONTACT.GroupJoin(equityHolders, cc => cc.EQUITYHOLDERID, eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, (cc, eqh) => new { ID = cc.ID, Query = companyContactSelecotr.Invoke(cc, eqh.FirstOrDefault()) }),
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = e.ID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, CompanyContact = e.FirstOrDefault().Query })
+            //    .GroupJoin(equityHolders,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.EquityHolder, ENTITYLINKID = e.EMS_EQUITYHOLDER.EQUITYHOLDERID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, EquityHolder = eqhSelector.Invoke(e.FirstOrDefault()) })
+            //    .GroupJoin(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.Exercise, ENTITYLINKID = e.EXERCISEID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, Exercise = exerciseSelector.Invoke(e.FirstOrDefault()) })
+            //    .GroupJoin(this.context.EMS_RS_AWARDS,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.RsAward, ENTITYLINKID = e.RSAWARDID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, RsAward = rsAwardSelector.Invoke(e.FirstOrDefault()) })
+            //    .GroupJoin(this.context.BS__EMS_OPTION_GRANTS,
+            //        r => new { RecipientLinkType = r.Recipient.RecipientLinkType, ENTITYLINKID = r.Recipient.ENTITYLINKID },
+            //        e => new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = e.GRANTID },
+            //        (r, e) => new { r.EnvelopeDocument, r.Recipient, r.CompanyContact, r.EquityHolder, r.Exercise, r.RsAward, StockOption = stockOptionSelector.Invoke(e.FirstOrDefault()) })
+            //    .Select(e => new EnvelopeDocumentListQuery()
+            //    {
+            //        PackageQuery = packageQuerySelector.Invoke(e.EnvelopeDocument.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
+            //        EnvelopeQuery = envelopeQuerySelector.Invoke(e.EnvelopeDocument.DOCUMENT_ENVELOPE),
+            //        EnvelopeDocumentQuery = documentQuerySelector.Invoke(e.EnvelopeDocument),
+            //        CompanyContact = e.CompanyContact,
+            //        EquityHolder = e.EquityHolder,
+            //        Exercise = e.Exercise,
+            //        RsAward = e.RsAward,
+            //        StockOption = e.StockOption,
+            //        EnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(e.Recipient)
+            //    })
+            //    ;
 
             IQueryable<EnvelopeDocumentListQuery> query = filterAndSort(envelopeDocument);
             return this.Materialize(query.Select(selector), page, pageSize);
@@ -2884,9 +2979,31 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> GetEquityHolderQuerySelector()
+        private Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> GetEquityHolderQuerySelector(bool excludeCompanyName = false)
         {
-            return eqh => new EquityHolderQuery()
+            if (excludeCompanyName)
+            {
+                return eqh => eqh == null ? null : new EquityHolderQuery()
+                {
+                    FirstName = eqh.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = eqh.EMS_EQUITYHOLDER.LASTNAME,
+                    MiddleName = eqh.EMS_EQUITYHOLDER.MIDDLENAME,
+                    EquityHolderCode = eqh.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    Department = eqh.Department.BS__LOOKUP_VALUE.VALUE,
+                    ExperienceGroup = eqh.ExperienceGroup.BS__LOOKUP_VALUE.VALUE,
+                    JobTitle = eqh.JobTitle.BS__LOOKUP_VALUE.VALUE,
+                    Subsidiary = eqh.SubsidiaryCode.BS__LOOKUP_VALUE.VALUE,
+                    Email = eqh.EMS_EQUITYHOLDER.EMAILADDRESS,
+                    EquityHolderStatus = eqh.EMS_EQUITYHOLDER_DATA.STATUSCODE,
+                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", DateTime.Now),
+                    HomeCellPhone = eqh.EMS_EQUITYHOLDER_LOCATION_R.CELLPHONE,
+                    Id = (int)eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                    RelationshipToCompany = eqh.EMS_EQUITYHOLDER_DATA.RELATIONSHIPTOCOMPANYCODE,
+                    TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID, DateTime.Now),
+                    CompanyName = "NOT SUPPORTED UNTIL EMS 19",
+                };
+            }
+            return eqh => eqh == null ? null : new EquityHolderQuery()
             {
                 FirstName = eqh.EMS_EQUITYHOLDER.FIRSTNAME,
                 LastName = eqh.EMS_EQUITYHOLDER.LASTNAME,
@@ -2907,9 +3024,9 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<COMPANY_CONTACT, EquityHolderDataContainer, CompanyContactQuery>> GetCompanyContactQuerySelector()
+        private Expression<Func<COMPANY_CONTACT, EquityHolderDataContainer, CompanyContactQuery>> GetCompanyContactQuerySelector(bool excludeOracle19 = false)
         {
-            Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> eqhSelector = this.GetEquityHolderQuerySelector();
+            Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> eqhSelector = this.GetEquityHolderQuerySelector(excludeOracle19);
             return (cc, eqh) => cc == null ? null : new CompanyContactQuery()
             {
                 RecipientAuth = cc.RecipientAuthType,
@@ -2927,9 +3044,24 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> GetOptionGrantQuerySelector()
+        private Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> GetOptionGrantQuerySelector(bool excludeOracle19 = false)
         {
-            return g => new GrantQuery()
+            if (excludeOracle19)
+            {
+                return g => g == null ? null : new GrantQuery()
+                {
+                    GrantDate = g.GRANTDATE,
+                    GrantNumber = g.GRANTNUMBER,
+                    GrantType = g.OPTIONTYPECODE,
+                    GrantPackageCode = null,
+                    GrantPackageCodeId = (int?)g.GRANTPACKAGECODEID,
+                    Id = (int)g.GRANTID,
+                    PlanName = null,
+                    GrantStatus = g.STATUS,
+                    PlanId = (int)g.STOCKOPTIONPLANID
+                };
+            }
+            return g => g == null ? null : new GrantQuery()
             {
                 GrantDate = g.GRANTDATE,
                 GrantNumber = g.GRANTNUMBER,
@@ -2943,9 +3075,24 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<EMS_RS_AWARD, GrantQuery>> GetRSGrantQuerySelector()
+        private Expression<Func<EMS_RS_AWARD, GrantQuery>> GetRSGrantQuerySelector(bool excludeOracle19 = false)
         {
-            return r => new GrantQuery()
+            if (excludeOracle19)
+            {
+                return r => r == null ? null : new GrantQuery()
+                {
+                    GrantDate = r.AWARDDATE,
+                    GrantNumber = r.AWARDNUMBER,
+                    GrantType = r.RESTRICTEDSTOCKTYPECODE,
+                    GrantPackageCode = null,
+                    GrantPackageCodeId = (int?)r.GRANTPACKAGECODEID,
+                    Id = (int)r.RSAWARDID,
+                    PlanName = null,
+                    GrantStatus = r.STATUS,
+                    PlanId = (int)r.STOCKOPTIONPLANID
+                };
+            }
+            return r => r == null ? null : new GrantQuery()
             {
                 GrantDate = r.AWARDDATE,
                 GrantNumber = r.AWARDNUMBER,
