@@ -765,8 +765,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code,
-                ISDELETED = "N"
+                TAXITEMCODE = code
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
