@@ -3355,7 +3355,8 @@ namespace EM.BusinessLogic.Services
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
                     LinkedType = dyn.LinkedType,
-                    Id = dyn.PackageRecipientId
+                    Id = dyn.PackageRecipientId,
+                    EntityId = null
                 },
                eqh => new RecipientQuery()
                {
@@ -3369,7 +3370,8 @@ namespace EM.BusinessLogic.Services
                    RecipientIndex = eqh.RecipientIndex,
                    SignOrder = eqh.SignOrder,
                    LinkedType = null,
-                   Id = eqh.PackageRecipientId
+                   Id = eqh.PackageRecipientId,
+                   EntityId = eqh.EquityHolder.Id
                },
                ccEqh => new RecipientQuery()
                {
@@ -3383,7 +3385,9 @@ namespace EM.BusinessLogic.Services
                    RecipientIndex = ccEqh.RecipientIndex,
                    SignOrder = ccEqh.SignOrder,
                    LinkedType = null,
-                   Id = ccEqh.PackageRecipientId
+                   Id = ccEqh.PackageRecipientId,
+                   EntityId = ccEqh.CompanyContactQuery.Id
+
                },
                ccCi => new RecipientQuery()
                {
@@ -3397,7 +3401,8 @@ namespace EM.BusinessLogic.Services
                    RecipientIndex = ccCi.RecipientIndex,
                    SignOrder = ccCi.SignOrder,
                    LinkedType = null,
-                   Id = ccCi.PackageRecipientId
+                   Id = ccCi.PackageRecipientId,
+                   EntityId = ccCi.CompanyContactQuery.Id
                },
                q => q.OrderBy(d => d.RecipientIndex));
         }
