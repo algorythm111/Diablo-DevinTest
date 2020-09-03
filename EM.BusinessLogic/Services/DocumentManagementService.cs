@@ -2073,6 +2073,7 @@ namespace EM.BusinessLogic.Services
                      EnvelopeStatusDate = d.EnvelopeQuery.EnvelopeStatusLastModDateTime,
                      PackageName = d.PackageQuery.Name,
                      PackageType = d.PackageQuery.PackageType,
+                     PackageId = d.PackageQuery.Id,
                  },
                  filterAndSort,
                  page,
@@ -2091,7 +2092,8 @@ namespace EM.BusinessLogic.Services
                 PackageName = d.PackageName,
                 PackageType = d.PackageType.ToString(),
                 RecipientLinkType = d.RecipientLinkType.ToString(),
-                EnvelopeId = d.EnvelopeId
+                EnvelopeId = d.EnvelopeId,
+                PackageId = d.PackageId,
             }).ToList());
 
             IQueryable<EnvelopeDocumentListQuery> filterAndSort(IQueryable<EnvelopeDocumentListQuery> query)
@@ -4384,6 +4386,7 @@ namespace EM.BusinessLogic.Services
             public EnvelopeStatus EnvelopeStatus { get; set; }
             public DateTimeOffset EnvelopeStatusDate { get; set; }
             public int EnvelopeId { get; internal set; }
+            public int PackageId { get; internal set; }
         }
 
         private class Validator<T>

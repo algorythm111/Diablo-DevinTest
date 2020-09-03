@@ -5682,7 +5682,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            Id = 35,
                         },
                         CompanyContact = new CompanyContactQuery()
                         {
@@ -5702,6 +5703,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
+                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5713,7 +5715,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            Id = 35,
                         },
                         CompanyContact = new CompanyContactQuery()
                         {
@@ -5733,6 +5736,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
+                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5744,7 +5748,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            Id = 35,
                         },
                         EquityHolder = new EquityHolderQuery()
                         {
@@ -5760,6 +5765,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
+                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5771,7 +5777,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            Id = 35,
                         },
                         Exercise = new StockOptionExerciseQuery()
                         {
@@ -5787,6 +5794,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
+                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5798,7 +5806,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            Id = 35,
                         },
                         RsAward = new GrantQuery()
                         {
@@ -5814,6 +5823,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
+                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5825,7 +5835,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            Id = 35,
                         },
                         StockOption = new GrantQuery()
                         {
@@ -5848,7 +5859,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = envelopeDocumentListQuery.EnvelopeDocumentQuery.Id,
                         PackageName = envelopeDocumentListQuery.PackageQuery.Name,
                         PackageType = envelopeDocumentListQuery.PackageQuery.PackageType,
-                        RecipientLinkType = envelopeDocumentListQuery.EnvelopeRecipientLink.LinkType
+                        RecipientLinkType = envelopeDocumentListQuery.EnvelopeRecipientLink.LinkType,
+                        EnvelopeId  = envelopeDocumentListQuery.EnvelopeQuery.Id,
+                        PackageId = envelopeDocumentListQuery.PackageQuery.Id,
                     });
                 }
             }
