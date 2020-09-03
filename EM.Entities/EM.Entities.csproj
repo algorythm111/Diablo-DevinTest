@@ -1069,7 +1069,9 @@
     <Compile Include="Plans\EMS_ROUNDING.cs" />
     <Compile Include="Plans\EMS_ROUNDING_PURPOSE.cs" />
     <Compile Include="Plans\EMS_TRANCHE_ACCELERATION.cs" />
+    <Compile Include="Preclearance\Configurations\EMS_ATTESTATION_MESSAGE_Configuration.cs" />
     <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
+    <Compile Include="Preclearance\EMS_ATTESTATION_MESSAGE.cs" />
     <Compile Include="Preclearance\PRECLEARANCE_REQUEST.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_TO_ROLE_Configuration.cs" />

@@ -534,10 +534,21 @@ namespace EM.Entities.Repositories
 
         public PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId)
         {
+            var entity = context.EMS_ATTESTATION_MESSAGES.AsExpandable()
+                .LeftJoin(
+                    context.EMS_PARTICIPANT_DOCUMENTS,
+                    msg => msg.DOCID,
+                    doc => doc.DOCID,
+                    (msg, doc) => new { msg, doc }
+                )
+                .FirstOrDefault(e => e.msg.COMPANYID == companyId);
+
             return new PreclearanceRequestAttestationMessage()
             {
-                Message = "By Clicking, I agree you agree you have read and understood your company\'s policies and porcedures found here",
-                DocumentLink = null
+                MessageId = entity.msg.MESSAGEID,
+                Message = entity.msg.ATTESTATION_MESSAGE,
+                DocumentTitle = entity.doc.DOCTITLE,
+                DocumentId = entity.msg.DOCID
             };
         }
 
