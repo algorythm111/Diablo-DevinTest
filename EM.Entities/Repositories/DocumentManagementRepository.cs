@@ -350,7 +350,6 @@ namespace EM.Entities.Repositories
             return grantPackageCodeLinks;
         }
 
-
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
@@ -671,6 +670,44 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = (int)userId;
                 entity.NAME = package.Name;
+            }
+
+            return package.Id.Value;
+        }
+
+        public decimal AddNewPackage(StandAlonePackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            package.Id = context.GetSequence("seq_document_package").GetNextVal();
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageStandAlone()
+            {
+                COMPANYID = package.CompanyId,
+                DESCRIPTION = package.Description,
+                DOCUMENTPACKAGEID = package.Id.Value,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId,
+                NAME = package.Name,
+                EFFECTIVEDATE = package.EffectiveDate,
+            });
+
+            return package.Id.Value;
+        }
+
+        public decimal UpdatePackage(StandAlonePackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageStandAlone>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            if (entity != null)
+            {
+                entity.COMPANYID = package.CompanyId;
+                entity.DESCRIPTION = package.Description;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = (int)userId;
+                entity.NAME = package.Name;
+                entity.EFFECTIVEDATE = package.EffectiveDate;
             }
 
             return package.Id.Value;

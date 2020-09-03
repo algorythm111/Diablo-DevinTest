@@ -1338,6 +1338,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageExerciseAgreement_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageGrantAcceptance_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageStandAlone_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientDynamic_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientEquityHolder_Configuration());

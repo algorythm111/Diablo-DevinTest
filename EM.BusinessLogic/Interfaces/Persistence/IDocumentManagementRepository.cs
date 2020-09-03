@@ -45,11 +45,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewPackage(CertificateRepresentationPackage package, decimal userId);
         decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal AddNewPackage(SignaturePackage package, decimal userId);
+        decimal AddNewPackage(StandAlonePackage package, decimal userId);
         decimal UpdatePackage(DistributionPackage package, decimal userId);
         decimal UpdatePackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal UpdatePackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
         decimal UpdatePackage(CertificateRepresentationPackage package, decimal userId);
         decimal UpdatePackage(SignaturePackage package, decimal userId);
+        decimal UpdatePackage(StandAlonePackage package, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);

@@ -42,6 +42,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);
         ISaveResult DeleteDocument(int id, int companyId);
         ISaveResult DeleteRecipient(int id, bool removeAll, int companyId);
@@ -56,6 +57,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(StandAlonePackage package, decimal userId, decimal companyId);
         PackageDTO GetPackageSummary(int companyId, int packageId);
         PackageDetailDTO GetPackageTemplate(int companyId, int packageId);
         ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);

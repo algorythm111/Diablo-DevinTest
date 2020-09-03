@@ -985,6 +985,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToCertificateRepresentationPackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSeedCapitalAcceptancePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignaturePackageProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToStandAlonePackageProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToCompanyContactRecipientProfile());
                 config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicRecipientProfile());
