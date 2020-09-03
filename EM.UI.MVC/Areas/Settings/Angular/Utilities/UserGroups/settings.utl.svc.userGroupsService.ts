@@ -21,7 +21,7 @@
             return p;
         }
 
-        getParticipantList = (pageSize: number, pageNum: number, asOfDate: Date, filters, sort: uic.types.ISort): ng.IHttpPromise<IEquityHolderDto> => {
+        getParticipantList = (pageSize: number, pageNum: number, asOfDate: Date, filters, sort: uic.types.ISort): ng.IHttpPromise<IEquityHolderDto[]> => {
             const p = this.gatewaySvc.getParticipantList(pageSize, pageNum, asOfDate, filters, sort);
             return p;
         }

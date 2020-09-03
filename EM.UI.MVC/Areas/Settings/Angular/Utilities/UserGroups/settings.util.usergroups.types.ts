@@ -9,14 +9,14 @@
         getEquityHolderGroups: () => ng.IHttpPromise<IEquityHolderGroupDto[]>;
         getEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<IEquityHolderGroupDto>;
         deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<ISaveResult>;
-        getParticipantList: (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: ISort) => ng.IHttpPromise<IEquityHolderDto>;
+        getParticipantList: (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: ISort) => ng.IHttpPromise<IEquityHolderDto[]>;
     }
 
     export interface ISettingsUtilitiesUserGroupsGateway {
         getEquityHolderGroups: () => ng.IHttpPromise<IEquityHolderGroupDto[]>;
         getEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<IEquityHolderGroupDto>;
         deleteEquityHolderGroup: (equityHolderGroupId: number) => ng.IPromise<ISaveResult>;
-        getParticipantList: (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: ISort) => ng.IHttpPromise<IEquityHolderDto>;
+        getParticipantList: (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: ISort) => ng.IHttpPromise<IEquityHolderDto[]>;
     }
 
     export interface IUserDto {

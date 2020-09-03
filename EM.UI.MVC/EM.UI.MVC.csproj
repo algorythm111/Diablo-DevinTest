@@ -3107,6 +3107,7 @@
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.createContact.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.types.ts" />
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
+    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

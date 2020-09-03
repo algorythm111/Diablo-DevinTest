@@ -94,13 +94,8 @@ namespace EM.Entities.Repositories
 
         public SaveResult PersistEquityHolderGroup(int companyId, EquityHolderGroup group, int userId, bool createNew)
         {
-            bool isEquityHolderInCompany(int equityHolderId)
-            {
-                return this.context.EMS_EQUITYHOLDERS
-                    .Where(e => e.COMPANYID == companyId)
-                    .Where(e => e.EQUITYHOLDERID == equityHolderId)
-                    .Any();
-            }
+            bool IsEquityHolderInCompany(int equityHolderId) => this.context.EMS_EQUITYHOLDERS
+                .Where(e => e.COMPANYID == companyId).Any(e => e.EQUITYHOLDERID == equityHolderId);
 
             var result = new SaveResult();
 
@@ -112,7 +107,7 @@ namespace EM.Entities.Repositories
                 if (createNew)
                 {
                     // The head equity holder must belong to the target company
-                    if (!isEquityHolderInCompany(group.HeadEquityHolderId))
+                    if (!IsEquityHolderInCompany(group.HeadEquityHolderId))
                     {
                         _logger.LogError("Cannot create equity holder group with head from another company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
                         result.Errors.Add("Head equity holder does not belong to this company.");
@@ -132,10 +127,8 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    dbGroup = this.context.EMS_EQUITYHOLDER_GROUPS
-                        .Where(g => g.HEADEQUITYHOLDER.COMPANYID == companyId)
-                        .Where(g => g.ID == group.Id)
-                        .FirstOrDefault();
+                    dbGroup = this.context.EMS_EQUITYHOLDER_GROUPS.Where(g => g.HEADEQUITYHOLDER.COMPANYID == companyId)
+                        .FirstOrDefault(g => g.ID == group.Id);
 
                     if (dbGroup == null)
                     {
@@ -144,7 +137,7 @@ namespace EM.Entities.Repositories
                     }
 
                     // If the head equity holder is changing, it must be to someone in this company
-                    if (group.HeadEquityHolderId != dbGroup.HEADEQUITYHOLDERID && !isEquityHolderInCompany(group.HeadEquityHolderId))
+                    if (group.HeadEquityHolderId != dbGroup.HEADEQUITYHOLDERID && !IsEquityHolderInCompany(group.HeadEquityHolderId))
                     {
                         _logger.LogError("Cannot change head equity holder to someone from another company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
                         result.Errors.Add("Head equity holder does not belong to this company.");
@@ -363,6 +356,7 @@ namespace EM.Entities.Repositories
 
             return new EquityHolder()
             {
+                Id = eqh.EQUITYHOLDERID.ToInt(),
                 EquityHolderId = eqh.EQUITYHOLDERID.ToInt(),
                 OwnerName = eqh.OWNERNAME,
                 FirstName = eqh.FIRSTNAME,

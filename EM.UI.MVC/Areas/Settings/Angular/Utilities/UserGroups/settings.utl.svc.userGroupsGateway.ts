@@ -23,7 +23,7 @@
             return res.delete().$promise;
         }
 
-        getParticipantList = (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<IEquityHolderDto> => {
+        getParticipantList = (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<IEquityHolderDto[]> => {
             const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: asOfDate, page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             const getPromise = apiResource.query().$promise;
             return getPromise;
