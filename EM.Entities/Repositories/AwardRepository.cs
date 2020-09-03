@@ -1289,6 +1289,7 @@ namespace EM.Entities.Repositories
 
             var cancellations = new List<RestrictedAwardCancellation>();
             var trans = new AwardEnumTranslator();
+
             entities.ForEach(entity =>
             {
                 var cancel = new RestrictedAwardCancellation();
@@ -1306,9 +1307,41 @@ namespace EM.Entities.Repositories
                 cancel.DEUsCashCancelled = entity.DESHARESCANCELLED.Any(a=>a.CASHDEUCANCELLED > 0 || a.DEUINTERESTCANCELLED > 0) ? entity.DESHARESCANCELLED.Sum(a=> a.CASHDEUCANCELLED  + a.DEUINTERESTCANCELLED) : 0;
                 cancel.CancellationReason = trans.TranslateCancellationReason(entity.CANCELLATIONREASON);
                 cancel.ExpenseTreatment = trans.TranslateExpenseTreatment(entity.CANCELLATIONREASON);
+
+                if(cancel.CancellationReason == CancellationReason.Performance)
+                {
+                    var perfomanceCancelledCash = GetPerfomanceCancelledCash(companyId, awardId, cancel.CancellationDate);
+
+                    cancel.DEUsCashCancelled += perfomanceCancelledCash;
+                }
                 cancellations.Add(cancel);
             });
             return cancellations;
+        }
+
+        private decimal GetPerfomanceCancelledCash(int companyId, int awardId, DateTime date)
+        {
+            var entity =
+                (from vestingSegments in context.BS__EMS_VESTING_SCHED_SEGMENTS
+                 from divEquivalents in context.EMS_DIV_EQUIVALENTS
+                 where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
+                    && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
+                    && divEquivalents.RSAWARDID == awardId
+                    && vestingSegments.VESTDATE == date
+                 group vestingSegments by vestingSegments.PERFORMANCEFACTOR into newGroup
+                 select new
+                 {
+                     TargetCash = newGroup.Sum(_ => _.CASHDEU),
+                     ActualPerformanceFactor = newGroup.Key
+                 }).FirstOrDefault();
+
+            if (entity == null || entity.ActualPerformanceFactor >= 100)
+                return 0;
+            else
+            {
+                var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash);
+                return performanceFactorCash.CancelledCash;
+            }
         }
 
         public ISaveResult CreatePerformanceRestrictedAward(int companyId, int userId, IPerformanceRestrictedAward model)
@@ -7350,12 +7383,17 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
+                    var segmentPerfomanceFactorDictionary = new Dictionary<(decimal, decimal), decimal>();
+
                     var segments =
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(
                             a => a.ASOFDATE == vestingSchedule.VestingStart && a.VESTINGSCHEDULEID == vestingSchedule.Id);
 
                     if (segments.Any())
                     {
+
+                        segmentPerfomanceFactorDictionary = segments.ToDictionary(_ => (_.VESTINGSCHEDULEID, _.SEGMENTID),
+                                                                                  _ => _.PERFORMANCEFACTOR);
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.RemoveRange(segments);
                     }
 
@@ -7374,6 +7412,7 @@ namespace EM.Entities.Repositories
                             DATEPERFORMANCEFACTORAPPLIED = segment.DatePerformanceFactorApplied,
                             LASTMODUSERID = userId,
                             LASTMODDATETIME = DateTime.Now,
+                            PERFORMANCEFACTOR = segmentPerfomanceFactorDictionary.TryGetValue((vestingSchedule.Id, segment.SegmentNumber), out decimal value) ? value : 100
                         };
 
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);

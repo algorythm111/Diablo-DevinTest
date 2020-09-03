@@ -502,6 +502,21 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Clones a package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/clone")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage ClonePackage(int id)
+        {
+            var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
+            var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, null);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
         /// Delete a package
         /// </summary>
         /// <param name="id"></param>
@@ -661,15 +676,15 @@ namespace EM.Services.Controllers
         /// <param name="documentIds"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("envelopes/{envelopeId:int}/documents/file")]
-        public HttpResponseMessage GetEnvelopeDocumentsContent(int envelopeId, List<int> documentIds)
+        [Route("documents/file")]
+        public HttpResponseMessage GetEnvelopeDocumentsContent(List<int> documentIds)
         {
-            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, envelopeId, documentIds);
+            List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetEnvelopeDocumentsContents(this.SessionVars.CompanyID, documentIds);
 
             if (!files.Any())
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
 
-            (byte[] data, string fileName, string contentType) = _fileService.GetOrCompressContent(files);
+            (byte[] data, string fileName, string contentType) = _fileService.GetOrCompressContent(SessionVars.CompanyID, files);
 
             var response = new HttpResponseMessage(HttpStatusCode.OK);
             response.Content = new ByteArrayContent(data);
@@ -721,6 +736,27 @@ namespace EM.Services.Controllers
         {
             ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponseMessage(saveResult);
+        }
+
+        /// <summary>
+        /// Get list of documents for current company
+        /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("documentList")]
+        [ResponseType(typeof(MetaData<List<EnvelopeDocumentLibraryDTO>>))]
+        public HttpResponseMessage GetDocumentLibraryList(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (int count, List<EnvelopeDocumentLibraryDTO> data) = _documentManagementService.GetDocumentLibraryList(SessionVars.CompanyID,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort),
+                page, pageSize);
+
+            return Request.CreateResponseMessage(data, count);
         }
 
         public class VoidDto

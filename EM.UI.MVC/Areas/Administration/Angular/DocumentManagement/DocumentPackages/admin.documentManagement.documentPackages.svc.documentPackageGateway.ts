@@ -22,9 +22,28 @@
                     .$promise;
             }
 
+            clonePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/" + id + "/clone")
+                    .set()
+                    .$promise;
+            }
+
             getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/documentmanagement/packages", {
+                        pageSize: pageSize,
+                        page: page,
+                        filters: filter,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/documentList", {
                         pageSize: pageSize,
                         page: page,
                         filters: filter,

@@ -7,11 +7,12 @@
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "$q",
+            "$state",
             "uiAlertsService",
             "$window",
             "deleteService",
-            (documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, uiAlertsService, $window, deleteService) =>
-                new DocumentPackagesController(documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, uiAlertsService, $window, deleteService)]);
+            (documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, $state, uiAlertsService, $window, deleteService) =>
+                new DocumentPackagesController(documentPackageService, enumDetailLookup, recipientEnumDetailLookup, $q, $state, uiAlertsService, $window, deleteService)]);
 
         class DocumentPackagesController implements ng.IController {
             vm: {
@@ -35,7 +36,8 @@
             constructor(private documentPackageService: documentPackages.IDocumentPackageService,
                 private enumDetailLookup: documentPackages.IEnumDetailsProvider,
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
-                $q: ng.IQService,
+                private $q: ng.IQService,
+                private $state: IStateService,
                 private uiAlertsService: IUiAlertsService,
                 private $window: ng.IWindowService,
                 private deleteService: util.interfaces.IDeleteService) {
@@ -55,6 +57,7 @@
                     ],
                     detailRelativeUrl: "/em/Administration/DocumentManagement/DocumentPackageDetails/",
                     filterOptions: defer.promise,
+                    selectedPackages: [],
                     actionList: [
                         {
                             action: this.createNew.bind(this),
@@ -62,12 +65,16 @@
                             displayName: "NEW PACKAGE"
                         },
                         {
+                            action: this.cloneSelected.bind(this),
+                            disabled: false, 
+                            displayName: "CLONE SELECTED"
+                        },
+                        {
                             action: this.deleteSelected.bind(this),
                             disabled: false,
                             displayName: "DELETE SELECTED"
                         }
                     ],
-                    selectedPackages: [],
                     spinnerStatus: {
                         active: false
                     },
@@ -154,6 +161,60 @@
 
             private createNew(): void {
                 this.$window.location.href = this.vm.detailRelativeUrl;
+            }
+
+            public cloneSelected(): void {
+                if (this.vm.selectedPackages.length > 0) {
+                    let successCount = 0;
+                    let errorList = [];
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addNewAlert({
+                        type: "info",
+                        message: "Cloning " + this.vm.selectedPackages.length + " packages."
+                    });
+                    let clonePromises = [];
+                    this.vm.selectedPackages.forEach(x => {
+                        clonePromises.push(this.documentPackageService.clonePackage(x.id)); 
+                    });
+
+                    this.$q.all(clonePromises)
+                        .then(results => {
+                            for (let i = 0; i < results.length; i++) {
+                                const item = results[i];
+                                if (item.successful) {
+                                    successCount++;
+                                } else {
+                                    errorList.push(this.vm.selectedPackages[i].name);
+                                }
+                            }
+                        })
+                        .finally(() => {
+                            this.uiAlertsService.clearAlerts();
+                            for (let i = 0; i < clonePromises.length; i++) {
+                                if(clonePromises[i].$$state.status != 1 && !errorList.includes(this.vm.selectedPackages[i].name)) {
+                                    errorList.push(this.vm.selectedPackages[i].name)
+                                }
+                            }
+                            
+                            if (successCount === clonePromises.length) {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "success",
+                                    message: "Successfully cloned package(s)."
+                                });
+                                this.$state.reload();
+                            }
+                            else {
+                                let failString = "";
+                                errorList.forEach(name => {
+                                    failString = failString + "'" + name + "', ";
+                                });
+                                this.uiAlertsService.addNewAlert({
+                                    type: "warning",
+                                    message: "Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + "."
+                                });
+                            }
+                        });
+                }
             }
 
             private deleteSelected(): void {
