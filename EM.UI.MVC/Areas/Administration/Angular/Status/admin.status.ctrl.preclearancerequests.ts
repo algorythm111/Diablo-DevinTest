@@ -135,7 +135,7 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-approve" type="checkbox"
                             ng-model="row.entity.shouldApprove"
                             ng-disabled="row.entity.shouldDeny || row.entity.status === 'Approved'"
@@ -152,7 +152,7 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Denied'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-deny" type="checkbox"
                             ng-model="row.entity.shouldDeny"
                             ng-disabled="row.entity.shouldApprove || row.entity.status === 'Denied'"
