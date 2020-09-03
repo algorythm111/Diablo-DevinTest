@@ -1,0 +1,25 @@
+﻿using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.CompanyContacts.Queries;
+using EM.BusinessLogic.Equityholders.Queries;
+using EM.BusinessLogic.Exercises.Queries;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Documents.Queries
+{
+    public class EnvelopeDocumentListQuery
+    {
+        public DocumentPackageQuery PackageQuery { get; set; }
+        public PackageEnvelopeQuery EnvelopeQuery { get; set; }
+        public PackageEnvelopeDocumentQuery EnvelopeDocumentQuery { get; set; }
+        public CompanyContactQuery CompanyContact { get; set; }
+        public EquityHolderQuery EquityHolder { get; set; }
+        public StockOptionExerciseQuery Exercise { get; set; }
+        public GrantQuery RsAward { get; set; }
+        public GrantQuery StockOption { get; set; }
+        public PackageEnvelopeRecipientLinkQuery EnvelopeRecipientLink { get; set; }
+    }
+}

@@ -135,7 +135,7 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-approve" type="checkbox"
                             ng-model="row.entity.shouldApprove"
                             ng-disabled="row.entity.shouldDeny || row.entity.status === 'Approved'"
@@ -152,7 +152,7 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Denied'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-deny" type="checkbox"
                             ng-model="row.entity.shouldDeny"
                             ng-disabled="row.entity.shouldApprove || row.entity.status === 'Denied'"
@@ -189,8 +189,10 @@
                 enableCellEdit: true,
                 enableSorting: false,
                 cellTemplate: `
-                    <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
-                        <input id="{{row.uid}}-deny" type="number"
+                    <div class="input input-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
+                        <input id="{{row.uid}}-deny"
+                            class="form-control"
+                            type="number"
                             ng-model="row.entity.sharesApproved"
                             ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
                         <label for="{{row.uid}}-deny">
@@ -268,6 +270,16 @@
                 editModal.result.then(function (result) {
                     entity.approverComments = result.approverComments;
                 });
+            },
+            onApproveClick: function(row, $event) {
+                if (!row.entity.shouldApprove) {
+                    row.entity.approvedEndDate = null;
+                    row.entity.sharesApproved = null;
+                }
+                me.appScopeProvider.toggleRowSelection(row, $event);
+            },
+            onDenyClick: function(row, $event) {
+                me.appScopeProvider.toggleRowSelection(row, $event);
             },
             onApproveClick: function(row, $event) {
                 if (!row.entity.shouldApprove) {
