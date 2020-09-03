@@ -25,13 +25,20 @@
             </div>
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="showParticipantGrantStatus" id="showParticipantGrantStatus" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.statementsSettings.showParticipantGrantStatus" />
+                    <label class="control-label" for="showParticipantGrantStatus"> Participant Grant Status</label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="showOptionsOutstandInTheMoney" id="showOptionsOutstandInTheMoney" element-modifier="inputValModifier"
                            ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.statementsSettings.showOptionsOutstandInTheMoney" />
                     <label class="control-label" for="showOptionsOutstandInTheMoney"> Options Outstanding and in the Money Statement</label>
                 </div>
             </div>
-        </div>
-        <div class="col-sm-4">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="showRestrictedBasedAwardTransaction" id="showRestrictedBasedAwardTransaction" element-modifier="inputValModifier"
@@ -53,6 +60,8 @@
                     <label class="control-label" for="showOptionsSARExercise"> Option &amp; SAR Exercises Report</label>
                 </div>
             </div>
+        </div>
+        <div class="col-sm-4">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="showExerciseStatement" id="showExerciseStatement" element-modifier="inputValModifier"
@@ -60,8 +69,6 @@
                     <label class="control-label" for="showExerciseStatement"> Exercise Statement</label>
                 </div>
             </div>
-        </div>
-        <div class="col-sm-4">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="showTaxForm6039Form3921ISOExercises" id="showTaxForm6039Form3921ISOExercises" element-modifier="inputValModifier"
