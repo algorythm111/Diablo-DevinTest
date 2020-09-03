@@ -4,7 +4,7 @@
     import IEquityHolderDto = company.dtos.IEquityHolderDto;
     import ISort = uic.types.ISort;
 
-    type ListViewProps = 'datapager' | 'callingDataPager' | 'columndefs' | 'selectedrows' | 'hideheader' | 'spinnerstatus';
+    type ListViewProps = 'datapager' | 'columndefs' | 'selectedrows' | 'callingDataPager' | 'hideheader' | 'spinnerstatus';
 
 
     export class SettingsUtilitiesUserGroupsDetail {
@@ -35,7 +35,7 @@
             this.equityHolderGroupId = Number(this.$stateParams.id);
             this.isNewUserGroup = this.equityHolderGroupId === 0;
             this.listName = "Participants Selection";
-            this.callBackForReload = null;
+            
             this.trackUserIds = [];
             this.currentAvailableMembers = [];
             this.previouslySelectedIndex = -1;
@@ -66,10 +66,12 @@
                 ],
                 selectedrows: [],
                 datapager: this.dataPager.bind(this),
-                callingDataPager: this.reloadParticipantList,
+                callingDataPager: this.reloadParticipantList.bind(this),
                 spinnerstatus: { active: false },
                 hideheader: true
             };
+
+            this.callBackForReload = null;
 
             console.log(this.currentAvailableMembers);
         }
@@ -93,6 +95,25 @@
 
         reloadParticipantList = (fn: () => void): void => {
             this.callBackForReload = fn;
+        }
+
+        setDefaultGroupHead = (): void => {
+            console.log(`track id before - ${this.trackUserIds}`);
+            if (this.participantListView.selectedrows.length === 1) {
+
+                const headEquityHolder = this.participantListView.selectedrows[0] as IEquityHolderDto;
+
+                const removalIndex = this.trackUserIds.indexOf(this.userGroup.headEquityHolderId);
+                if (removalIndex > -1) this.trackUserIds.splice(removalIndex, 1);
+
+                this.userGroup.headEquityHolderId = headEquityHolder.id;
+                this.userGroup.headEquityHolder = headEquityHolder;
+
+                if (this.trackUserIds.indexOf(headEquityHolder.id) < 0)
+                    this.trackUserIds.push(headEquityHolder.id);
+            }
+            console.log(`track id after - ${this.trackUserIds}`);
+            this.callBackForReload();
         }
 
         selectAvailableGroupMembers = (member: IEquityHolderGroupMemberDto, $event: KeyboardEvent): void => {
@@ -127,12 +148,35 @@
             return this.currentAvailableMembers.findIndex(a => a.equityHolderId === member.equityHolderId);
         }
 
-        selectAvailableMember = (): void => {
-
+        removeSelectedGroupMembers = (): void => {
+            if (this.currentAvailableMembers.length > 0) {
+                this.currentAvailableMembers.forEach(member => {
+                    let removalIndex = this.userGroup.groupMembers.findIndex(a => a.equityHolderId === member.equityHolderId);
+                    if (removalIndex > -1) this.userGroup.groupMembers.splice(removalIndex, 1);
+                    removalIndex = this.trackUserIds.indexOf(member.equityHolderId);
+                    if (removalIndex > -1) this.trackUserIds.splice(removalIndex, 1);
+                });
+                this.currentAvailableMembers = [];
+            }
+            this.previouslySelectedIndex = -1;
+            this.callBackForReload();
         }
 
-        unselectSelectedMember = (): void => {
-
+        addSelectedGroupMembers = (): void => {
+            if (this.participantListView.selectedrows.length > 0) {
+                this.participantListView.selectedrows.forEach(equityHolder => {
+                    const member = {
+                        equityHolderGroupId: this.userGroup.id,
+                        equityHolderId: equityHolder.id,
+                        equityHolder: equityHolder
+                    } as IEquityHolderGroupMemberDto;
+                    this.userGroup.groupMembers.push(member);
+                    if (this.trackUserIds.indexOf(member.equityHolderId) < 0)
+                        this.trackUserIds.push(member.equityHolderId);
+                });
+            }
+            this.previouslySelectedIndex = -1;
+            this.callBackForReload();
         }
 
         saveChanges = (): void => {

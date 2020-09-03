@@ -13,7 +13,6 @@
         me.unselectButtonDisable = true;
         me.availableColumns = getAvailableColumns(columnDefs, selectedCols);
         me.previouslySelectedIndex = -1;
-        debugger;
         function getAvailableColumns(columnDefs, selectedCols) {
             var cols = [];
             for (var i=0; i < columnDefs.length; i++) {
@@ -35,7 +34,6 @@
         me.currentSelectedColumns = [];
         me.currentAvailableColumns = [];
         me.clickAvailableColumn = function (column, $event) {
-            debugger;
             var columnsToAdd = [];
             if ($event.shiftKey && me.previouslySelectedIndex != -1) {
                 var firstIndex = me.previouslySelectedIndex;
