@@ -395,6 +395,7 @@
     <Compile Include="Documents\Links\Validation\SecurityLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\SeedCapitalIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\StockOptionLinkValidator.cs" />
+    <Compile Include="Documents\Queries\EnvelopeDocumentListQuery.cs" />
     <Compile Include="Documents\Queries\ExerciseAcceptanceLinkedExerciseRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedDistributionGroupEnvelopeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeDocumentQuery.cs" />

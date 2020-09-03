@@ -5,14 +5,16 @@
                 "admin.documentManagement.documentPackages.documentPackageGateway",
                 "admin.documentmanagement.documentPackages.enumDetailLookup",
                 "admin.documentmanagement.contactinfo.enumDetailLookup",
+                "admin.documentManagement.documentEnvelopes.enumProvider",
                 "$q",
-                (gateway, enumDetailLookup, recepientEnumDetailLookup, $q, equityHolderEnumProvider, documentEnvelopeEnumProvider) =>
-                    new documentPackageService(gateway, enumDetailLookup, recepientEnumDetailLookup, $q)]);
+                (gateway, enumDetailLookup, recepientEnumDetailLookup, envelopeEnumProvider, $q) =>
+                    new documentPackageService(gateway, enumDetailLookup, recepientEnumDetailLookup, envelopeEnumProvider, $q)]);
 
         class documentPackageService implements IDocumentPackageService {
             constructor(private gateway: IDocumentPackageGateway,
                 private enumDetailLookup: IEnumDetailsProvider,
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
+                private envelopeDetailLookup: documentEnvelopes.IEnumProvider,
                 private $q: ng.IQService) { }
 
             getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto> {
@@ -41,6 +43,17 @@
             
             clonePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
                 return this.gateway.clonePackage(id);
+            }
+
+            getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
+                var promise = this.gateway.getDocumentLibraryList(pageSize, page, filter, sort);
+                promise.then(r => r.data.forEach(d => {
+                    d.envelopeStatusDetail = this.envelopeDetailLookup.envelopeStatus[d.envelopeStatus];
+                    d.packageTypeDetail = this.enumDetailLookup.PackageTypeLookup[d.packageType];
+                    d.recipientLinkTypeDetail = this.recipientEnumDetailLookup.RecipientLinkType[d.recipientLinkType];
+                    d.attachedTo = d.recipientLinkTypeDetail.description + ": " + d.attachedIdentifier;
+                }));
+                return promise;
             }
 
             private setAdditionalFields(packageDto: IPackageDto) {

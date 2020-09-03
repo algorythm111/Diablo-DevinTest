@@ -151,6 +151,7 @@
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeDetailDTO.cs" />
+    <Compile Include="Documents\Envelopes\EnvelopeDocumentLibraryDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedEnvelopeValidationDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedDistributionGroupEnvelopeDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
