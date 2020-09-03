@@ -75,6 +75,7 @@
         attachedIdentifier: string;
         attachedTo: string;
         envelopeId: number;
+        packageId: number;
         packageType: documentManagement.documentPackages.PackageType;
         packageTypeDetail: IEnumDetail<documentManagement.documentPackages.PackageType>;
         packageName: string;
