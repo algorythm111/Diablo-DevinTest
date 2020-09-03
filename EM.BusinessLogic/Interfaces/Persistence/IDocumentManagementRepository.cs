@@ -70,6 +70,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter);
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
+        IQueryable<PackageType> GetPackageTypeByEnvelopeId(decimal envelopeId);
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         bool EnvelopeExists(decimal id, decimal companyId);
@@ -157,6 +158,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);
+        IQueryable<string> GetEnvelopeMessage(EnvelopeMessageType messageType);
         Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
         T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);

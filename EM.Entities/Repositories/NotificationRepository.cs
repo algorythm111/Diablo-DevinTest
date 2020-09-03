@@ -6,7 +6,6 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
-using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
@@ -72,7 +71,7 @@ namespace EM.Entities.Repositories
             {
                 foreach (var equityHolderId in equityHolderIds)
                 {
-                    int queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Queued, isManual, sendAfter);
+                    QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Queued, isManual, sendAfter);
                 }
 
                 result.RecordsChanged = context.SaveChanges();
@@ -122,7 +121,7 @@ namespace EM.Entities.Repositories
                     }
                     
                     // Call QueueNotifications
-                    int queueId = QueueNewNotification(typeTemplateId.Value, NotificationQueueType.EquityHolderId, participantData.equityHolderId, NotificationQueueState.Queued, isManual, DateTime.Now);
+                    var queueId = QueueNewNotification(typeTemplateId.Value, NotificationQueueType.EquityHolderId, participantData.equityHolderId, NotificationQueueState.Queued, isManual, DateTime.Now);
                 }
                 result.RecordsChanged = context.SaveChanges();
             }
@@ -134,13 +133,148 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotification(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities, bool useDefaultIfAutomationNotFound)
+        {
+            var cache = new Dictionary<NotificationTypeCode, (decimal? typeTemplateId, DateTime? sendAfter, bool successfull)>();
+            (decimal? typeTemplateId, DateTime? sendAfter, bool successfull) cacheEntry;
+            decimal queueId;
+            var result = new List<(decimal entityId, decimal? queueid, bool successful)>();
+            foreach (var (notificationTypeCode, notificationQueueType, entityId) in entities)
+            {
+                try
+                {
+                    if (!cache.ContainsKey(notificationTypeCode))
+                    {
+                        #region Cache company notification type code information since it is common for all related entities
+                        NOTIFICATION_TYPE_TEMPLATE typeTemplate;
+                        Partner typeTemplatePartner;
+                        decimal? companyDedicatedFixbroker;
+                        DateTime sendAfter = DateTime.Now;
+                        var typeCode = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
+                        var automations = _notificationDal.GetNotificationAutomations(companyId, typeCode).ToList();
+                        var count = automations.Count();
+                        if (count < 0 || count > 1)
+                        {
+                            log.Error($"Invalid notification automation (Company ID: {companyId}, Type Code: {notificationTypeCode}).");
+                            cache.Add(notificationTypeCode, (null, null, false));
+                            result.Add((entityId, null, false));
+                            continue;
+                        }
+                        if (count == 0)
+                        {
+                            if (!useDefaultIfAutomationNotFound)
+                            {
+                                log.Error($"Notification automation not found (Company ID: {companyId}, Type Code: {notificationTypeCode}).");
+                                cache.Add(notificationTypeCode, (null, null, false));
+                                result.Add((entityId, null, false));
+                                continue;
+                            }
+                            var defaultTypeTemplates = _notificationDal.GetDefaultNotificationTypeTemplates(typeCode).ToList();
+                            if (defaultTypeTemplates.Count() != 1)
+                            {
+                                log.Error($"Invalid default notification type template (Company ID: {companyId}, Type Code: {notificationTypeCode}).");
+                                cache.Add(notificationTypeCode, (null, null, false));
+                                result.Add((entityId, null, false));
+                                continue;
+                            }
+                            typeTemplate = defaultTypeTemplates[0];
+                            _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+                            var id = _companyRepository.GetCompanyById(companyId.ToInt()).DedicatedFixBrokerId;
+                            companyDedicatedFixbroker = id <= 0 ? (decimal?)null : id;
+                        }
+                        else
+                        {
+                            if (!"Y".Equals(automations[0].ENABLED, StringComparison.OrdinalIgnoreCase))
+                            {
+                                log.Warn($"Notification automation disabled (Company ID: {companyId}, Type Code: {notificationTypeCode}).");
+                                cache.Add(notificationTypeCode, (null, null, false));
+                                result.Add((entityId, null, false));
+                                continue;
+                            }
+                            typeTemplate = automations[0].NOTIFICATION_TYPE_TEMPLATE;
+                            companyDedicatedFixbroker = automations[0].BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER;
+
+                            _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+
+                            var scheduleIds = Enumerable.Empty<decimal>();
+                            if (automations[0].NOTIFICATION_SCHEDULE != null && automations[0].NOTIFICATION_SCHEDULE.Any())
+                            {
+                                scheduleIds = automations[0].NOTIFICATION_SCHEDULE.Select(x => x.SCHEDULEID);
+                            }
+                            else if (typeTemplatePartner != null)
+                            {
+                                var partnerScheduleIds = _notificationDal.GetPartnerNotificationSchedulesIdsForTypeTemplateIds(typeTemplatePartner.Id);
+                                if (partnerScheduleIds.ContainsKey(automations[0].TYPETEMPLATEID))
+                                {
+                                    scheduleIds = partnerScheduleIds[automations[0].TYPETEMPLATEID];
+                                }
+                            }
+
+                            DateTime? nextRunTime = null;
+                            foreach (var scheduleId in scheduleIds)
+                            {
+                                var scheduleNextRunTime = _notificationDal.FEmsGetScheduledTime_FirstOrDefault(scheduleId);
+                                if (scheduleNextRunTime.HasValue && (!nextRunTime.HasValue || nextRunTime.Value > scheduleNextRunTime.Value))
+                                {
+                                    nextRunTime = scheduleNextRunTime;
+                                }
+                            }
+                            if (!nextRunTime.HasValue)
+                            {
+                                log.Error($"Next run time not found. (Notification Automation ID: {automations[0].NOTIFICATIONAUTOMATIONID}).");
+                                cache.Add(notificationTypeCode, (null, null, false));
+                                result.Add((entityId, null, false));
+                                continue;
+                            }
+                            sendAfter = nextRunTime.Value;
+                        }
+
+                        var featureIds = typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
+                            typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                                .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
+                                .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).ToList();
+                        foreach (var featureId in featureIds)
+                        {
+                            if (!IsFeatureEnabled(typeTemplate.TYPETEMPLATEID, featureId, companyId, companyDedicatedFixbroker, typeTemplatePartner))
+                            {
+                                log.Warn($"Notification feature not enabled (Company ID: {companyId}, Type Code: {notificationTypeCode}).");
+                                cache.Add(notificationTypeCode, (null, null, false));
+                                result.Add((entityId, null, false));
+                                continue;
+                            }
+                        }
+                        cache.Add(notificationTypeCode, (typeTemplate.TYPETEMPLATEID, sendAfter, true));
+                        #endregion
+                    }
+
+                    cacheEntry = cache[notificationTypeCode];
+                    if (!cacheEntry.successfull)
+                    {
+                        result.Add((entityId, null, false));
+                        continue;
+                    }
+
+                    queueId = QueueNewNotification(cacheEntry.typeTemplateId.Value, notificationQueueType, entityId, NotificationQueueState.Queued, false, cacheEntry.sendAfter);
+
+                    context.SaveChanges();
+                    result.Add((entityId, queueId, true));
+                }
+                catch (Exception ex)
+                {
+                    log.Error($"Queue notification exception (Company ID: {companyId}, Type Code: {notificationTypeCode}, Queue Type: {notificationQueueType}, Entity ID: {entityId}).", ex);
+                    result.Add((entityId, null, false));
+                }
+            }
+            return result;
+        }
+
         public ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = new SaveResult();
-            int queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
+            var queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
             result.RecordsChanged = context.SaveChanges();
 
-            ProcessNotificationQueueItemsAsync(new List<int> { queueId }).Wait();
+            ProcessNotificationQueueItemsAsync(new List<int> { queueId.ToInt() }).Wait();
 
             return result;
         }
@@ -215,7 +349,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        private int QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter)
+        private decimal QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter)
         {
             var queuestatus = context.NOTIFICATION_QUEUE_STATES.FirstOrDefault(x => x.QUEUESTATECODE == queueState.ToString());
 
@@ -238,7 +372,7 @@ namespace EM.Entities.Repositories
                 entity.SENDAFTER = sendAfter;
             }
             context.NOTIFICATION_QUEUE.Add(entity);
-            return entity.QUEUEID.ToInt();
+            return entity.QUEUEID;
         }
 
         private void AddReplacementDictionaryValuesForEquityHolder(Dictionary<string, string> dictionary, decimal? equityHolderId, decimal companyId)
@@ -1164,7 +1298,7 @@ namespace EM.Entities.Repositories
                     typeTemplates = _notificationDal.GetPartnerNotificationTypeTemplates(code, partnerId.Value).ToList();
                     if (typeTemplates.Count <= 0)
                     {
-                        typeTemplates = _notificationDal.GetDefaultNotificationTypeTemplates(code).ToList();
+                        typeTemplates = _notificationDal.GetDefaultNotificationTypeTemplateIds(code).ToList();
                     }
                 }
             }

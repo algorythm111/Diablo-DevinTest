@@ -683,6 +683,14 @@ namespace EM.Entities.Repositories
             return package;
         }
 
+        public IQueryable<PackageType> GetPackageTypeByEnvelopeId(decimal envelopeId)
+        {
+            return context.DOCUMENT_ENVELOPES
+                .AsNoTracking()
+                .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
+                .Select(x => x.DOCUMENT_PACKAGE.PackageType);
+        }
+
         public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
@@ -2196,6 +2204,11 @@ namespace EM.Entities.Repositories
             existing.EXTERNALID = envelopeDocument.ExternalId;
             existing.SIGNEDDOCID = envelopeDocument.SignedDocId;
             this.context.SaveChanges();
+        }
+
+        public IQueryable<string> GetEnvelopeMessage(EnvelopeMessageType messageType)
+        {
+            return context.DOCUMENT_ENVELOPE_MESSAGES.Where(x => x.EnvelopeMessageType == messageType).Select(x => x.MESSAGE);
         }
         #endregion
 

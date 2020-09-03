@@ -1,8 +1,5 @@
-﻿using ComponentSpace.SAML2.Protocols;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
-using EM.BusinessLogic.Brokers;
-using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
@@ -13,7 +10,6 @@ using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders.Enums;
-using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -35,7 +31,6 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
@@ -81,6 +76,7 @@ namespace EM.BusinessLogic.Services
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly IEnvironmentService _environmentService;
         private readonly ICompanyRepository _companyRepository;
+        private readonly INotificationRepository _notificationRepository;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -109,7 +105,8 @@ namespace EM.BusinessLogic.Services
             DocLib.IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper,
             IEnvironmentService environmentService,
-            ICompanyRepository companyRepository)
+            ICompanyRepository companyRepository,
+            INotificationRepository notificationRepository)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -132,6 +129,7 @@ namespace EM.BusinessLogic.Services
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
             _companyRepository = companyRepository;
+            _notificationRepository = notificationRepository;
 
             _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
@@ -3808,24 +3806,9 @@ namespace EM.BusinessLogic.Services
                             EnvelopeId = envelope.Id,
                             EnvelopeRecipientId = datum.Recipient.Id,
                             EventType = eventType.Value,
-                            PerformedBy = null,
+                            PerformedBy = userId.HasValue ? null : JoinFirstAndLastNames(datum.Recipient.FirstName, datum.Recipient.LastName),
                             TimeStamp = datum.StatusDateTime
                         }, companyId, userId, roleId);
-                    }
-                    else
-                    {
-                        _documentManagementRepository.AddNewEnvelopeEvent(
-                            new EnvelopeEvent()
-                            {
-                                CompanyId = companyId,
-                                EnvelopeId = envelope.Id,
-                                EnvelopeRecipientId = datum.Recipient.Id,
-                                EventType = eventType.Value,
-                                PerformedBy = JoinFirstAndLastNames(datum.Recipient.FirstName, datum.Recipient.LastName),
-                                TimeStamp = datum.StatusDateTime
-                            },
-                            null,
-                            null);
                     }
                     if (EnvelopeRecipientStatusUpdateRequired(datum.Recipient.RecipientStatus, recipientStatus))
                     {
@@ -3853,6 +3836,70 @@ namespace EM.BusinessLogic.Services
                 envelope.Status = newStatus.Value;
             }
             return documentUpdateRequired;
+        }
+
+        private void ReleaseEnvlopeRecipient(decimal companyId, IEnumerable<EnvelopeRecipient> recipients, decimal? userId, decimal? roleId)
+        {
+            if (recipients == null) throw new ArgumentNullException(nameof(recipients));
+            var toNotify = new List<(Notifications.Enums.NotificationTypeCode notificationTypeCode, Notifications.Enums.NotificationQueueType notificationQueueType, decimal entityId)>();
+            bool portal;
+            Notifications.Enums.NotificationTypeCode typeCode;
+            bool viewer;
+            foreach (var recipient in recipients)
+            {
+                _documentManagementRepository.UpdateEnvelopeRecipientStatus(recipient.EnvelopeId, companyId, RecipientStatus.Released);
+                var packageType = _documentManagementRepository.GetPackageTypeByEnvelopeId(recipient.EnvelopeId).Single();
+                if (packageType != PackageType.ExerciseAgreement)
+                {
+                    portal = recipient.RecipientAuth == RecipientAuth.Portal;
+                    viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
+                    typeCode = portal ? (viewer ? Notifications.Enums.NotificationTypeCode.DocMgmtViewerPortal : Notifications.Enums.NotificationTypeCode.DocMgmtSignerPortal)
+                        : (viewer ? Notifications.Enums.NotificationTypeCode.DocMgmtViewerExternal : Notifications.Enums.NotificationTypeCode.DocMgmtSignerExternal);
+                    toNotify.Add((typeCode, Notifications.Enums.NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                }
+            }
+            if (toNotify.Any())
+            {
+                decimal envelopeId;
+                foreach (var (entityId, queueid, successful) in _notificationRepository.QueueNotification(companyId, toNotify, true))
+                {
+                    envelopeId = recipients.Single(x => x.Id == entityId).EnvelopeId;
+                    if (successful)
+                    {
+                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
+                        {
+                            CompanyId = companyId,
+                            EnvelopeId = envelopeId,
+                            EnvelopeRecipientId = entityId,
+                            EventType = EnvelopeEventType.NotificationQueueIdCreated,
+                            NotificationQueueId = queueid,
+                            PerformedBy = null,
+                            TimeStamp = DateTimeOffset.Now
+                        }, companyId, userId, roleId);
+                    }
+                    else
+                    {
+                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
+                        {
+                            CompanyId = companyId,
+                            EnvelopeId = envelopeId,
+                            EnvelopeRecipientId = entityId,
+                            EventType = EnvelopeEventType.RecipientError,
+                            Message = GetDocumentEnvelopeMessage(EnvelopeMessageType.NotificationQueueError),
+                            MessageType = EnvelopeMessageType.NotificationQueueError,
+                            PerformedBy = null,
+                            TimeStamp = DateTimeOffset.Now
+                        }, companyId, userId, roleId);
+                    }
+                }
+            }
+        }
+
+        private string GetDocumentEnvelopeMessage(EnvelopeMessageType messageType)
+        {
+            var message = _documentManagementRepository.GetEnvelopeMessage(messageType).FirstOrDefault();
+            //TODO: Implement merge tags
+            return message;
         }
 
         private string JoinFirstAndLastNames(string firstName, string lastName)
