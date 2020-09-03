@@ -174,28 +174,23 @@
                     });
                     let clonePromises = [];
                     this.vm.selectedPackages.forEach(x => {
-                        clonePromises.push(this.documentPackageService.clonePackage(x.id)); 
+                        clonePromises.push(this.documentPackageService.clonePackage(x.id)
+                            .then(result => {
+                                if (result.successful) {
+                                    successCount++;
+                                } else {
+                                    errorList.push(x.name);
+                                }
+                            })
+                            .catch(err => { 
+                                errorList.push(x.name); 
+                            })
+                        );
                     });
 
                     this.$q.all(clonePromises)
-                        .then(results => {
-                            for (let i = 0; i < results.length; i++) {
-                                const item = results[i];
-                                if (item.successful) {
-                                    successCount++;
-                                } else {
-                                    errorList.push(this.vm.selectedPackages[i].name);
-                                }
-                            }
-                        })
                         .finally(() => {
-                            this.uiAlertsService.clearAlerts();
-                            for (let i = 0; i < clonePromises.length; i++) {
-                                if(clonePromises[i].$$state.status != 1 && !errorList.includes(this.vm.selectedPackages[i].name)) {
-                                    errorList.push(this.vm.selectedPackages[i].name)
-                                }
-                            }
-                            
+                            this.uiAlertsService.clearAlerts();                            
                             if (successCount === clonePromises.length) {
                                 this.uiAlertsService.addNewAlert({
                                     type: "success",
