@@ -273,6 +273,7 @@
                 if (!row.entity.shouldApprove) {
                     row.entity.approvedEndDate = null;
                     row.entity.sharesApproved = null;
+                    row.entity.approverComments = null;
                 }
                 me.appScopeProvider.toggleRowSelection(row, $event);
             },
