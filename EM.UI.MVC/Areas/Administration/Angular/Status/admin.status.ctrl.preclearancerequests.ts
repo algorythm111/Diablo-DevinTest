@@ -135,11 +135,11 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-approve" type="checkbox"
                             ng-model="row.entity.shouldApprove"
                             ng-disabled="row.entity.shouldDeny || row.entity.status === 'Approved'"
-                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                            ng-click="grid.appScope.onApproveClick(row, $event)">
                         <label for="{{row.uid}}-approve">
                         </label>
                     </div>`,
@@ -152,11 +152,11 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Denied'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-deny" type="checkbox"
                             ng-model="row.entity.shouldDeny"
                             ng-disabled="row.entity.shouldApprove || row.entity.status === 'Denied'"
-                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                            ng-click="grid.appScope.onDenyClick(row, $event)">
                         <label for="{{row.uid}}-deny">
                         </label>
                     </div>`,
@@ -189,8 +189,10 @@
                 enableCellEdit: true,
                 enableSorting: false,
                 cellTemplate: `
-                    <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
-                        <input id="{{row.uid}}-deny" type="number"
+                    <div class="input input-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
+                        <input id="{{row.uid}}-deny"
+                            class="form-control"
+                            type="number"
                             ng-model="row.entity.sharesApproved"
                             ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
                         <label for="{{row.uid}}-deny">
@@ -209,7 +211,7 @@
                     <div class="text-center" >
                         <a class="btn btn-small"
                             ng-click="grid.appScope.onApproverCommentsClick(row.entity)"
-                            ng-if="row.entity.status === 'Pending'">
+                            ng-if="row.entity.status === 'Pending' && grid.appScope.rowIsSelected(row)">
                             {{ row.entity.approverComments ? 'Edit' : 'Add' }}
                         </a>
                         <a class="btn btn-small"
@@ -269,12 +271,27 @@
                     entity.approverComments = result.approverComments;
                 });
             },
+            onApproveClick: function(row, $event) {
+                if (!row.entity.shouldApprove) {
+                    row.entity.approvedEndDate = null;
+                    row.entity.sharesApproved = null;
+                    row.entity.approverComments = null;
+                }
+                me.appScopeProvider.toggleRowSelection(row, $event);
+            },
+            onDenyClick: function(row, $event) {
+                me.appScopeProvider.toggleRowSelection(row, $event);
+            },
             toggleRowSelection: function (row, $event) {
                 var shouldBeSelected = row.entity.shouldApprove || row.entity.shouldDeny;
                 var shouldBeUnSelected = !row.entity.shouldApprove && !row.entity.shouldDeny;
                 if ((shouldBeSelected && $scope.selectedEvents.indexOf(row.entity) === -1) || shouldBeUnSelected) {
                     row.grid.api.selection.toggleRowSelection(row.entity, $event);
                 }
+            },
+            rowIsSelected: function(row) {
+                var selected = $scope.selectedEvents.indexOf(row.entity) > -1;
+                return selected;
             }
         }
     }
