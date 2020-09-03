@@ -191,7 +191,7 @@
                         .finally(() => {
                             this.uiAlertsService.clearAlerts();
                             for (let i = 0; i < clonePromises.length; i++) {
-                                if(clonePromises[i].$$state.status != 200 && !errorList.includes(this.vm.selectedPackages[i].name)) {
+                                if(clonePromises[i].$$state.status != 1 && !errorList.includes(this.vm.selectedPackages[i].name)) {
                                     errorList.push(this.vm.selectedPackages[i].name)
                                 }
                             }
