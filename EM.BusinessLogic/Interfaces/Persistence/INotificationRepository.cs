@@ -17,10 +17,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             NotificationTypeCode notificationTypeCode, bool isManual);
 
         ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
-        Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(int queueId);
-        void LogEmailProviderAcceptance(int queueId);
-        void LogQueueItemProcessingFailure(int queueId);
-        Task ProcessNotificationQueueItemsAsync(List<int> queueIds);
+        Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId);
+        void LogEmailProviderAcceptance(decimal queueId);
+        void LogQueueItemProcessingFailure(decimal queueId);
+        Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds);
         void ProcessNotificationQueueItems();
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
         void QueueItemsForProcessing();
