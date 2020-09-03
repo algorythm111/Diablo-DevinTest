@@ -209,7 +209,7 @@
                     <div class="text-center" >
                         <a class="btn btn-small"
                             ng-click="grid.appScope.onApproverCommentsClick(row.entity)"
-                            ng-if="row.entity.status === 'Pending'">
+                            ng-if="row.entity.status === 'Pending' && grid.appScope.rowIsSelected(row)">
                             {{ row.entity.approverComments ? 'Edit' : 'Add' }}
                         </a>
                         <a class="btn btn-small"
@@ -275,6 +275,10 @@
                 if ((shouldBeSelected && $scope.selectedEvents.indexOf(row.entity) === -1) || shouldBeUnSelected) {
                     row.grid.api.selection.toggleRowSelection(row.entity, $event);
                 }
+            },
+            rowIsSelected: function(row) {
+                var selected = $scope.selectedEvents.indexOf(row.entity) > -1;
+                return selected;
             }
         }
     }
