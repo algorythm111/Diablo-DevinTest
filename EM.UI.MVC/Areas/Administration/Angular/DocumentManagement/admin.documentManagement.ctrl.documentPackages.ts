@@ -172,10 +172,13 @@
                         type: "info",
                         message: "Cloning " + this.vm.selectedPackages.length + " packages."
                     });
-                    let clonePromises = [];
+                    let packageCount = this.vm.selectedPackages.length;
+                    let promise = null;
+
                     this.vm.selectedPackages.forEach(x => {
-                        clonePromises.push(this.documentPackageService.clonePackage(x.id)
-                            .then(result => {
+                        if (promise === null) {
+                            promise = this.documentPackageService.clonePackage(x.id);
+                            promise.then(result => {
                                 if (result.successful) {
                                     successCount++;
                                 } else {
@@ -184,14 +187,26 @@
                             })
                             .catch(err => { 
                                 errorList.push(x.name); 
+                            });
+                        } 
+                        else {
+                            promise = promise.finally(() => this.documentPackageService.clonePackage(x.id));
+                            promise.then(result => {
+                                if (result.successful) {
+                                    successCount++;
+                                } else {
+                                    errorList.push(x.name);
+                                }
                             })
-                        );
+                            .catch(err => {
+                                errorList.push(x.name);
+                            });
+                        }
                     });
 
-                    this.$q.all(clonePromises)
-                        .finally(() => {
-                            this.uiAlertsService.clearAlerts();                            
-                            if (successCount === clonePromises.length) {
+                    promise.finally(() => {
+                         this.uiAlertsService.clearAlerts();                            
+                            if (successCount === packageCount) {
                                 this.uiAlertsService.addNewAlert({
                                     type: "success",
                                     message: "Successfully cloned package(s)."
@@ -208,7 +223,8 @@
                                     message: "Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + "."
                                 });
                             }
-                        });
+                    });
+
                 }
             }
 
