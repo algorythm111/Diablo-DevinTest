@@ -189,8 +189,10 @@
                 enableCellEdit: true,
                 enableSorting: false,
                 cellTemplate: `
-                    <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
-                        <input id="{{row.uid}}-deny" type="number"
+                    <div class="input input-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
+                        <input id="{{row.uid}}-deny"
+                            class="form-control"
+                            type="number"
                             ng-model="row.entity.sharesApproved"
                             ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
                         <label for="{{row.uid}}-deny">
