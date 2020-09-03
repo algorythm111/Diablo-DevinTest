@@ -70,7 +70,7 @@
                             active: false
                         },
                         onclickfunc: e => {
-                            $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/1000025#/EnvelopeDetail?envelopeId=" + e.envelopeId;
+                            $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/"+e.packageId+"#/EnvelopeDetail?envelopeId=" + e.envelopeId;
                         },
                     }
                 };
