@@ -34,6 +34,7 @@ namespace EM.Services.Controllers
         private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementService _documentManagementService;
         private readonly IFileService _fileService;
+        private static object _threadLock = new object();
 
         /// <summary>
         /// ctor for DI
@@ -511,8 +512,11 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage ClonePackage(int id)
         {
-            var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
-            var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, null);
+            ISaveResult result;
+            lock (_threadLock) {
+                var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
+                result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, null);
+            }
             return Request.CreateResponse(result);
         }
 
