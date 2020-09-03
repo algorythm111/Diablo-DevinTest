@@ -10,5 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IPersistenceHelper
     {
         Expression<Func<string, bool>> CreateRegexSelector(string pattern);
+        Expression<Func<int, string, string>> CreateNumberFormatter();
+        Expression<Func<string, string, string>> CreateStringConcatenator();
     }
 }

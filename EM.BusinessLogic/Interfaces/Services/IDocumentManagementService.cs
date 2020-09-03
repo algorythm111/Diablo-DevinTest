@@ -84,9 +84,14 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task ProcessEnvelopeWebhookAsync(string requestBody);
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
         List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId);
+        (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDTO,
+            int page,
+            int pageSize);
         List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
         List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
-        List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, int envelopeId, List<int> documentIds);
+        List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, List<int> documentIds);
         List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
         List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes);
         List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities);

@@ -559,6 +559,7 @@
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
     <Compile Include="Functions\F_CONCAT_Convention.cs" />
     <Compile Include="Functions\F_REGEXP_INSTR_Convention.cs" />
+    <Compile Include="Functions\F_TO_CHAR_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />

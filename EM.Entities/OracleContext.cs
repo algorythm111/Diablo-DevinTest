@@ -735,6 +735,7 @@ namespace EM.Entities
             // Wrapper functions
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
             modelBuilder.Conventions.Add(new F_CONCAT_Convention());
+            modelBuilder.Conventions.Add(new F_TO_CHAR_Convention());
 
             // load function conventions
             modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());
