@@ -47,6 +47,11 @@
                     listVm: {
                         actionlist: [
                             {
+                                action: () => { },
+                                disabled: false,
+                                displayName: "NEW DOCUMENT"
+                            },
+                            {
                                 action: this.downloadSelected.bind(this),
                                 disabled: false,
                                 displayName: "DOWNLOAD SELECTED",
@@ -75,7 +80,7 @@
                     }
                 };
 
-                $scope.$watch(() => this.vm.listVm.selectedrows.length, () => this.vm.listVm.actionlist[0].disabled = !(this.vm.listVm.selectedrows.length > 0));
+                $scope.$watch(() => this.vm.listVm.selectedrows.length, () => this.vm.listVm.actionlist[1].disabled = !(this.vm.listVm.selectedrows.length > 0));
             }
 
             private datapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
