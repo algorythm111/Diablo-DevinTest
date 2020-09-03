@@ -275,16 +275,6 @@
                 if (!row.entity.shouldApprove) {
                     row.entity.approvedEndDate = null;
                     row.entity.sharesApproved = null;
-                }
-                me.appScopeProvider.toggleRowSelection(row, $event);
-            },
-            onDenyClick: function(row, $event) {
-                me.appScopeProvider.toggleRowSelection(row, $event);
-            },
-            onApproveClick: function(row, $event) {
-                if (!row.entity.shouldApprove) {
-                    row.entity.approvedEndDate = null;
-                    row.entity.sharesApproved = null;
                     row.entity.approverComments = null;
                 }
                 me.appScopeProvider.toggleRowSelection(row, $event);
