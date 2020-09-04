@@ -940,14 +940,15 @@ namespace EM.Entities.Repositories
             {
                 var readyStateId = _notificationQueueStateIds.Value[NotificationQueueState.Ready];
                 var processingStateId = _notificationQueueStateIds.Value[NotificationQueueState.Processing];
-                foreach (var record in context.NOTIFICATION_QUEUE.Where(x => x.QUEUESTATEID == readyStateId))
+                var readyRecords = context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID == readyStateId).ToList();
+                foreach (var record in readyRecords)
                 {
                     record.QUEUESTATEID = processingStateId;
                     record.LASTMODDATETIME = DateTime.Now;
                 }
                 context.SaveChanges();
 
-                var queueIds = context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID == processingStateId).Select(x => x.QUEUEID).ToList();
+                var queueIds = readyRecords.Select(x => x.QUEUEID).ToList();
 
                 //RESOLVE: Is Waiting a bad feature for async methods? The async method chain starts at sendgrid method send.
                 ProcessNotificationQueueItemsAsync(queueIds).Wait();
