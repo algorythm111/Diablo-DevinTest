@@ -121,8 +121,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        //[Fact(Skip = "Ignore")]
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
         public void QueueItemsForProcessingTest()
         {
@@ -136,8 +135,7 @@ namespace EM.Tests.RepositoryTests
             NotificationRepository.ChangeQueueStatusOfItemsReadyToBeProcessed();
         }
 
-        //[Fact(Skip = "Ignore")]
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
         public void ProcessNotificationQueueItemsTest()
         {
