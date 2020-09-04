@@ -765,8 +765,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code,
-                ISDELETED = "N"
+                TAXITEMCODE = code
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
@@ -3004,7 +3003,7 @@ namespace EM.Entities.Repositories
                                                    where si.RSAWARDID == r.RSAWARDID 
                                                    && si.ISSUEDATE == r.AWARDDATE
                                                    && (new[] { "A", "P", "PSS" }).Contains(r.RESTRICTEDSTOCKTYPECODE)
-                                                   && si.RSAWARDID == x.RSAWARDID
+                                                   && r.RSAWARDID == x.RSAWARDID
                                                    select (decimal?)si.SECURITYISSUEID).Min()
                 }).Sort(sortColumn, sortDescending);
 

@@ -6,7 +6,6 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
-using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
@@ -47,6 +46,7 @@ namespace EM.Entities.Repositories
         private readonly ITokenStoreRepository _tokenStore;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
+        private Lazy<Dictionary<NotificationQueueState, decimal>> _notificationQueueStateIds;
 
         public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
@@ -63,6 +63,15 @@ namespace EM.Entities.Repositories
             _sendgrid = sendgrid;
             _tokenStore = tokenStore;
             _notificationEnumTranslator = notificationEnumTranslator;
+            _notificationQueueStateIds = new Lazy<Dictionary<NotificationQueueState, decimal>>(() =>
+            {
+                var stateIds = new Dictionary<NotificationQueueState, decimal>();
+                foreach (var entity in context.NOTIFICATION_QUEUE_STATES.AsNoTracking().AsEnumerable())
+                {
+                    stateIds.Add(_notificationEnumTranslator.TranslateNotificationQueueState(entity.QUEUESTATECODE), entity.QUEUESTATEID);
+                }
+                return stateIds;
+            }, true);
         }
 
         public ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
@@ -140,7 +149,7 @@ namespace EM.Entities.Repositories
             int queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
             result.RecordsChanged = context.SaveChanges();
 
-            ProcessNotificationQueueItemsAsync(new List<int> { queueId }).Wait();
+            ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait();
 
             return result;
         }
@@ -348,7 +357,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void AddReplacementDictionaryValuesForHexTokens(List<string> placeHolders, Dictionary<string, string> dictionary, int queueId, DateTime expiration, int maxAttempts)
+        private void AddReplacementDictionaryValuesForHexTokens(List<string> placeHolders, Dictionary<string, string> dictionary, decimal queueId, DateTime expiration, int maxAttempts)
         {
             if (dictionary == null)
             {
@@ -382,7 +391,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void AddReplacementDictionaryValuesForDigitTokens(List<string> placeHolders, Dictionary<string, string> dictionary, int queueId, DateTime expiration, int maxAttempts)
+        private void AddReplacementDictionaryValuesForDigitTokens(List<string> placeHolders, Dictionary<string, string> dictionary, decimal queueId, DateTime expiration, int maxAttempts)
         {
             if (dictionary == null)
             {
@@ -431,7 +440,7 @@ namespace EM.Entities.Repositories
             replacementDictionary.Add(CopyrightYearPlaceholderToken, copyrightYear);
         }
 
-        public Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(int queueId)
+        public Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId)
         {
             string guid = Guid.NewGuid().ToString();
 
@@ -447,7 +456,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public async Task ProcessNotificationQueueItemsAsync(List<int> queueIds)
+        public async Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds)
         {
             //Retrieve schema properties
             string sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
@@ -459,18 +468,15 @@ namespace EM.Entities.Repositories
                 log.Error("Schema properties not configured correctly for processing notification queue record");
             }
 
-            string notificationQueueStateReadyString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
-            string notificationQueueStateImmediateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Immediate).ToUpper();
-
             //Need this for double checking re-entrance before processing the item
-            decimal notificationQueueStateIdReady = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateReadyString).FirstOrDefault().QUEUESTATEID;
-            decimal notificationQueueStateIdImmediate = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateImmediateString).FirstOrDefault().QUEUESTATEID;
+            var processingStateId = _notificationQueueStateIds.Value[NotificationQueueState.Processing];
+            var immediateStateId = _notificationQueueStateIds.Value[NotificationQueueState.Immediate];
 
-            IEnumerable<Task> tasks = queueIds.Select(q => ProcessNotificationQueueItemAsync(q, notificationQueueStateIdReady, notificationQueueStateIdImmediate, sendgridApiKey, inSandboxMode));
+            IEnumerable<Task> tasks = queueIds.Select(q => ProcessNotificationQueueItemAsync(q, processingStateId, immediateStateId, sendgridApiKey, inSandboxMode));
             await Task.WhenAll(tasks);
         }
 
-        private async Task ProcessNotificationQueueItemAsync(int queueId, decimal notificationQueueStateIdReady, decimal notificationQueueStateIdImmediate, string sendgridApiKey, bool inSandboxMode)
+        private async Task ProcessNotificationQueueItemAsync(decimal queueId, decimal notificationQueueStateIdProcessing, decimal notificationQueueStateIdImmediate, string sendgridApiKey, bool inSandboxMode)
         {
             try
             {
@@ -496,10 +502,9 @@ namespace EM.Entities.Repositories
                     return;
                 }
 
-                if (entity.QueueStateId != notificationQueueStateIdReady && entity.QueueStateId != notificationQueueStateIdImmediate)
+                if (entity.QueueStateId != notificationQueueStateIdProcessing && entity.QueueStateId != notificationQueueStateIdImmediate)
                 {
-                    log.Warn($"Invalid queue state (Queue ID: {queueId}, State ID: {entity.QueueStateId}).");
-                    LogQueueItemProcessingFailure(queueId);
+                    log.Warn($"Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {queueId}, State ID: {entity.QueueStateId}).");
                     return;
                 }
 
@@ -859,43 +864,37 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        public void LogEmailProviderAcceptance(int queueId)
+        public void LogEmailProviderAcceptance(decimal queueId)
         {
-            NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).FirstOrDefault();
-            string notificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Sent).ToUpper();
-            var notificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateString).FirstOrDefault().QUEUESTATEID;
-
-            entity.QUEUESTATEID = notificationQueueStateId;
+            NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).Single();
+            entity.QUEUESTATEID = _notificationQueueStateIds.Value[NotificationQueueState.Sent];
             entity.LASTMODDATETIME = DateTime.Now;
             context.SaveChanges();
         }
 
-        public void LogQueueItemProcessingFailure(int queueId)
+        public void LogQueueItemProcessingFailure(decimal queueId)
         {
-            NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).FirstOrDefault();
-            string notificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed).ToUpper();
-            var notificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateString).FirstOrDefault().QUEUESTATEID;
-
-            entity.QUEUESTATEID = notificationQueueStateId;
+            NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).Single();
+            entity.QUEUESTATEID = _notificationQueueStateIds.Value[NotificationQueueState.Failed];
             entity.LASTMODDATETIME = DateTime.Now;
             context.SaveChanges();
         }
 
-        private string GenerateDigitToken(int queueId, int length, DateTime expiration, int maxAttempts)
+        private string GenerateDigitToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
         {
             var token = _tokenStore.CreateDigitToken(length, expiration, maxAttempts);
             RelateToken(queueId, token.Id);
             return token.TokenValue;
         }
 
-        private string GenerateHexToken(int queueId, int length, DateTime expiration, int maxAttempts)
+        private string GenerateHexToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
         {
             var token = _tokenStore.CreateHexToken(length, expiration, maxAttempts);
             RelateToken(queueId, token.Id);
             return token.TokenValue;
         }
 
-        private void RelateToken(int queueId, int tokenId)
+        private void RelateToken(decimal queueId, int tokenId)
         {
             var queueData = context.NOTIFICATION_QUEUE
                 .Where(x => x.QUEUEID == queueId)
@@ -939,10 +938,16 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                string notificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
-                var notificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateString).FirstOrDefault().QUEUESTATEID;
+                var readyStateId = _notificationQueueStateIds.Value[NotificationQueueState.Ready];
+                var processingStateId = _notificationQueueStateIds.Value[NotificationQueueState.Processing];
+                foreach (var record in context.NOTIFICATION_QUEUE.Where(x => x.QUEUESTATEID == readyStateId))
+                {
+                    record.QUEUESTATEID = processingStateId;
+                    record.LASTMODDATETIME = DateTime.Now;
+                }
+                context.SaveChanges();
 
-                var queueIds = context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID == notificationQueueStateId).Select(n => (int)n.QUEUEID).ToList();
+                var queueIds = context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID == processingStateId).Select(x => x.QUEUEID).ToList();
 
                 //RESOLVE: Is Waiting a bad feature for async methods? The async method chain starts at sendgrid method send.
                 ProcessNotificationQueueItemsAsync(queueIds).Wait();
