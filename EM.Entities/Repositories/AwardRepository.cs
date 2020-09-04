@@ -7389,11 +7389,29 @@ namespace EM.Entities.Repositories
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(
                             a => a.ASOFDATE == vestingSchedule.VestingStart && a.VESTINGSCHEDULEID == vestingSchedule.Id);
 
+                    var isPerfomanceFactorType = vestingSchedule.GrantType == VestGrantType.PerformanceStockOptions
+                                              || vestingSchedule.GrantType == VestGrantType.PerformanceRestrictedAwards;
+
                     if (segments.Any())
                     {
+                        foreach (var segment in segments)
+                        {
+                            var perfomanceFactor = 0m;
 
-                        perfomanceFactorStore = segments.ToDictionary(_ => _.SEGMENTID,
-                                                                      _ => _.DATEPERFORMANCEFACTORAPPLIED.HasValue ? _.PERFORMANCEFACTOR : 100);
+                            if (isPerfomanceFactorType)
+                            {
+                                perfomanceFactor = segment.DATEPERFORMANCEFACTORAPPLIED.HasValue
+                                                            ? segment.PERFORMANCEFACTOR
+                                                            : 100;
+                            }
+                            else
+                            {
+                                perfomanceFactor = 100;
+                            }
+
+                            perfomanceFactorStore.Add(segment.SEGMENTID, perfomanceFactor);
+                        }
+                       
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.RemoveRange(segments);
                     }
 
@@ -7414,7 +7432,6 @@ namespace EM.Entities.Repositories
                             LASTMODDATETIME = DateTime.Now,
                             PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100
                         };
-
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);
                     });
 
