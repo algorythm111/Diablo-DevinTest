@@ -97,13 +97,13 @@
 
         me.columnDefs = [
             { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
-            { field: 'title', displayName: 'TITLE', visible: true, filter: { type: 'select' } },
+            { field: 'title', displayName: 'TITLE', visible: false, filter: { type: 'select' } },
             { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true, enableSorting: false },
-            { field: 'securityType', displayName: 'SECURITY TYPE', visible: true, filter: { type: 'select' } },
+            { field: 'securityType', displayName: 'SECURITY TYPE', visible: false, filter: { type: 'select' } },
             { field: 'status', displayName: 'REQUEST STATUS', visible: true, filter: { type: 'select' } },
             {
                 field: 'preclearancEndDate',
-                displayName: 'REQUEST DATE',
+                displayName: 'PRECLEARANCE END DATE',
                 cellFilter: 'date:"MM/dd/yyyy"',
                 type: 'date',
                 filterCellFiltered: true,
