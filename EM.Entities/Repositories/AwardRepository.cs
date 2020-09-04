@@ -7383,7 +7383,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var segmentPerfomanceFactorDictionary = new Dictionary<decimal, decimal>();
+                    var segmentPerfomanceFactor = new Dictionary<decimal, decimal>();
 
                     var segments =
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(
