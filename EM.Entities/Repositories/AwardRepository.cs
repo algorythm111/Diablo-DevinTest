@@ -7383,7 +7383,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var segmentPerfomanceFactor = new Dictionary<decimal, decimal>();
+                    var perfomanceFactorStore = new Dictionary<decimal, decimal>();
 
                     var segments =
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(
@@ -7392,8 +7392,8 @@ namespace EM.Entities.Repositories
                     if (segments.Any())
                     {
 
-                        segmentPerfomanceFactorDictionary = segments.ToDictionary(_ => _.SEGMENTID,
-                                                                                  _ => _.DATEPERFORMANCEFACTORAPPLIED.HasValue ? _.PERFORMANCEFACTOR : 100);
+                        perfomanceFactorStore = segments.ToDictionary(_ => _.SEGMENTID,
+                                                                      _ => _.DATEPERFORMANCEFACTORAPPLIED.HasValue ? _.PERFORMANCEFACTOR : 100);
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.RemoveRange(segments);
                     }
 
@@ -7412,7 +7412,7 @@ namespace EM.Entities.Repositories
                             DATEPERFORMANCEFACTORAPPLIED = segment.DatePerformanceFactorApplied,
                             LASTMODUSERID = userId,
                             LASTMODDATETIME = DateTime.Now,
-                            PERFORMANCEFACTOR = segmentPerfomanceFactorDictionary.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100
+                            PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100
                         };
 
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);
