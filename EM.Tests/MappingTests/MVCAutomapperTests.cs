@@ -1,6 +1,8 @@
 ﻿using System;
 using AutoMapper;
+using Serilog;
 using EM.UI.MVC.Mappings;
+using NSubstitute;
 using Xunit;
 
 namespace EM.Tests.MappingTests
@@ -10,7 +12,9 @@ namespace EM.Tests.MappingTests
         // ignored until we implement equityholder
         public void ValidAutomapConfigTest()
         {
-            AutoMapperConfiguration.Configure();
+            var logger = Substitute.For<ILogger>();
+
+            AutoMapperConfiguration.Configure(logger);
             bool success = true;
             try
             {

@@ -254,8 +254,8 @@
                     vm.metricGridOptionsWithoutDEU.data = metricSegments;
                 }
             }
-
         }
+
 
         // calling this function for the case we switch to Performance tab
         adjustDataForProfile();

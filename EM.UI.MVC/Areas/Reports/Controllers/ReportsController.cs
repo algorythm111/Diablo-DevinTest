@@ -12,7 +12,7 @@ using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
-using log4net;
+using Serilog;
 using Newtonsoft.Json;
 using System.Net.Http;
 using System.Configuration;
@@ -24,12 +24,15 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
     [RoutePrefix("")]
     public class ReportsController : BaseController
     {
-        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private string _apiPath;
         private string _bearerToken;
         private static readonly List<string> VbReports = new List<string>{"ACCT006","ACCT007","ACCT009","ACCT019","CAP001","CAP002","ACT007"
 ,"ACCT010","ACCT002","ACT_PARTSTMT_RS","ACT_PARTSTMT_COMP_EMP","ACT_PARTSTMT_RS_EMP","ACT009","CE-CAPITALIZATION-OLD","USER10003174","USER10004668"
 ,"ACT_PARTSTMT_EX_EMP","ACT_PARTSTMT_COMP","OPT_GRT_TIMING","PART_SUMMARY","ACT_PARTSTMT_EX","ACT_PARTSTMT_EX_EMP","LEG001"};
+
+        public ReportsController()
+            : base(Log.Logger.ForContext<ReportsController>())
+        { }
 
         [Route("Index")]
         public ActionResult Index()
@@ -97,12 +100,12 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/form";
 
-                Log.Debug("Querying WebApi for resource reports/standard");
+                _logger.Debug("Querying WebApi for resource reports/standard");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                _logger.Error(ex, "Error getting the dto");
             }
             return View(dto);
         }
@@ -124,7 +127,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         //    }
         //    catch (Exception ex)
         //    {
-        //        Log.Error("Error getting the dto " + ex);
+        //        Log.Error("Error getting the dto" + ex);
         //    }
         //    dto.DataSetFromJSON = !string.IsNullOrEmpty(dto.ReportData) ? JsonConvert.DeserializeObject<DataSet>(dto.ReportData) : new DataSet();
 
@@ -146,8 +149,8 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/batch/RunPoolReport";
 
-                Log.Debug("Querying WebApi for resource reports/standard  pooling ftp");
-                
+                _logger.Debug("Querying WebApi for resource reports/standard  pooling ftp");
+
                 ReportPoolingtFilterDTO filter = new ReportPoolingtFilterDTO();
                 filter.BatchId = batchID;
                 filter.ReportType = reportFormat;
@@ -155,9 +158,9 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                _logger.Error(ex, "Error getting the dto");
             }
-          
+
             if (dto.DocumentData != null)
             {
                 Response.ContentType = "text/html";
@@ -180,7 +183,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/batch/CancelReport";
 
-                Log.Debug("Querying WebApi for resource reports/standard/cancel");
+                _logger.Debug("Querying WebApi for resource reports/standard/cancel");
 
                 ReportPoolingtFilterDTO filter = new ReportPoolingtFilterDTO();
                 filter.BatchId = batchID;
@@ -188,7 +191,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                _logger.Error(ex, "Error getting the dto");
             }
             return Json(dto);
         }
@@ -205,12 +208,12 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/standard";
 
-                Log.Debug("Querying WebApi for resource reports/standard");
+                _logger.Debug("Querying WebApi for resource reports/standard");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                _logger.Error(ex, "Error getting the dto");
             }
             if (dto != null)
             {
@@ -234,12 +237,12 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/standardv1";
 
-                Log.Debug("Querying WebApi for resource reports/standard");
+                _logger.Debug("Querying WebApi for resource reports/standard");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                _logger.Error(ex, "Error getting the dto");
             }
             if (dto != null)
             {
@@ -278,7 +281,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                Log.Error("Error getting the dto" + ex);
             }
             return Json(dto);
         }
@@ -307,7 +310,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto "+ ex);
+                Log.Error("Error getting the dto"+ ex);
             }
             
             return View(dto); 
@@ -324,11 +327,11 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             _bearerToken = HttpContext.GetBearerToken();
 
             try
-            { 
+            {
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/interactive";
 
-                Log.Debug("Querying WebApi for resource reports/interactive");
+                _logger.Debug("Querying WebApi for resource reports/interactive");
                 dto = api.SharpPost<InteractiveReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
 
                 var request = new List<KeyValuePair<string, string>>
@@ -341,7 +344,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                _logger.Error(ex, "Error getting the dto");
             }
 
             var jsonResult = Json(dto);
@@ -361,7 +364,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/interactivev1";
 
-                Log.Debug("Querying WebApi for resource reports/interactive");
+                _logger.Debug("Querying WebApi for resource reports/interactive");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
                 var request = new List<KeyValuePair<string, string>>
                 {
@@ -373,7 +376,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting the dto " + ex);
+                _logger.Error(ex, "Error getting the dto");
             }
 
             return View(dto);
@@ -494,7 +497,8 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             if (IsNewReportBuilder(companyId))
             {
                 return View("~/Areas/Reports/Views/ReportBuilder/Index.cshtml");
-            } else
+            }
+            else
             {
                 var redirectUrl = Request.Url.Scheme + "://" + host + "/sys/reports/ems_report_builder.aspx?suid=" + UserSession.SUID;
                 return new RedirectResult(redirectUrl, false);
@@ -524,7 +528,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 }
                 catch (Exception e)
                 {
-                    Log.Error($"[ReportBuilder] Error while read EMS_COMPANY_EXTENDED.HIDENEWREPORTBUILDER property", e);
+                    _logger.Error(e, $"[ReportBuilder] Error while read EMS_COMPANY_EXTENDED.HIDENEWREPORTBUILDER property");
                 }
             }
 

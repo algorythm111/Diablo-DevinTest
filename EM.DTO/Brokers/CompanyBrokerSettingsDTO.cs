@@ -67,6 +67,7 @@ namespace EM.DTO.Brokers
 
         public string ShareOrDollarAmountCode { get; set; }
         public int? StcBufferAmount { get; set; }
+        public bool RequireSamePaymentMethod { get; set; }
 
         public Dictionary<bool, string> LimitPriceChange { get; set; }
         public List<CompanyBrokerFeesDTO> BrokerFees { get; set; }

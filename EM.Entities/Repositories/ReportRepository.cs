@@ -7920,7 +7920,8 @@ namespace EM.Entities.Repositories
                 "Purchase Price",
                 "Shares Vested",
                 "Shares Forfeited",
-                "Unvested",
+                "Unvested",                
+                "PIU Shares Repurchased",
                 "Shares Exercised",
                 "Exercise Cost",
                 "Market Price @ Exercise",
@@ -8128,7 +8129,8 @@ namespace EM.Entities.Repositories
                             rsInfoRow.Append(delimiter);
                             rsInfoRow.Append(rs["unvested"]);
                             rsInfoRow.Append(delimiter);
-
+                            rsInfoRow.Append(rs["piusharesrepurchased"]);
+                            rsInfoRow.Append(delimiter);
                             // skip exercise columns, loop 4 times
                             rsInfoRow.Append(CellSkipper(delimiter, 4));
                             rsInfoRow.Append(StringToFileCell(rs.Field<string>("awardcomment"), delimiter));

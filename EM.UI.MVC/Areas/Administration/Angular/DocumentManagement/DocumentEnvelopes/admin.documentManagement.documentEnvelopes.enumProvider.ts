@@ -71,7 +71,7 @@
                     enum: EnvelopeEventType.Completed
                 },
                 [EnvelopeEventType.Created]: {
-                    description: "Created",
+                    description: "Envelope Created",
                     enum: EnvelopeEventType.Created
                 },
                 [EnvelopeEventType.DeletedAtVendor]: {
@@ -115,11 +115,11 @@
                     enum: EnvelopeEventType.RecipientViewed
                 },
                 [EnvelopeEventType.Released]: {
-                    description: "Released",
+                    description: "Envelope Released",
                     enum: EnvelopeEventType.Released
                 },
                 [EnvelopeEventType.Voided]: {
-                    description: "Voided",
+                    description: "Envelope Voided",
                     enum: EnvelopeEventType.Voided
                 },
             },

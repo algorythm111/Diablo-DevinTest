@@ -2997,7 +2997,14 @@ namespace EM.Entities.Repositories
                         Ticker = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
                         CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
-                    }
+                    },
+                    minSecurityIssueId = (from si in context.BS__EMS_SECURITY_ISSUES
+                                                   from r in context.EMS_RS_AWARDS
+                                                   where si.RSAWARDID == r.RSAWARDID 
+                                                   && si.ISSUEDATE == r.AWARDDATE
+                                                   && (new[] { "A", "P", "PSS" }).Contains(r.RESTRICTEDSTOCKTYPECODE)
+                                                   && r.RSAWARDID == x.RSAWARDID
+                                                   select (decimal?)si.SECURITYISSUEID).Min()
                 }).Sort(sortColumn, sortDescending);
 
             var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
@@ -3042,6 +3049,7 @@ namespace EM.Entities.Repositories
                 issue.SharesFromTreasury = entity.TREASURYSHARES ?? 0;
                 issue.SharesIssued = entity.SharesIssued ?? 0;
                 issue.TreasuryStockCostBasis = entity.COSTBASIS ?? 0;
+                issue.DeleteFlag = entity.minSecurityIssueId != null && issue.Id == entity.minSecurityIssueId;
                 issuances.Add(issue);
 
                 if (pageSize == 1)

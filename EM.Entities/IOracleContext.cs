@@ -37,6 +37,7 @@ using System.Threading.Tasks;
 using EM.Entities.CompanyContacts;
 using System.Collections.Generic;
 using EM.Entities.Preclearance;
+using System.Data;
 
 namespace EM.Entities
 {
@@ -229,6 +230,8 @@ namespace EM.Entities
         DbSet<EMS_EQUITYHOLDER_LOOKUP_CATEG> EMS_EQUITYHOLDER_LOOKUP_CATEG { get; set; }
         DbSet<EMS_PARTICIPANT_ADVISOR> EMS_PARTICIPANT_ADVISORS { get; set; }
         DbSet<EMS_EQUITYHOLDER_TAX_ENTITY> EMS_EQUITYHOLDER_TAX_ENTITIES { get; set; }
+        DbSet<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS { get; set; }
+        DbSet<EMS_EQUITYHOLDER_GROUP_MEMBER> EMS_EQUITYHOLDER_GROUP_MEMBERS { get; set; }
         DbSet<EMS_EQH_TAX_DISTRIBUTION> EMS_EQH_TAX_DISTRIBUTIONS { get; set; }
         DbSet<EMS_EQH_COST_SHARING> EMS_EQH_COST_SHARING { get; set; }
         DbSet<EMS_PARTICIPANT_DOCUMENT> EMS_PARTICIPANT_DOCUMENTS { get; set; }
@@ -445,6 +448,8 @@ namespace EM.Entities
         DbSet<METRICS_BDBI_FILETRANSFERS> METRICS_BDBI_FILETRANSFERS { get; set; }
         DbSet<ESPP_ACTIVATION> ESPP_ACTIVATION { get; set; }
         DbSet<NOTIFICATION_AUTOMATION> NOTIFICATION_AUTOMATIONS { get; set; }
+        DbSet<NOTIFICATION_CONFIG> NOTIFICATION_CONFIGS { get; set; }
+        DbSet<NOTIFICATION_CONFIG_NAME> NOTIFICATION_CONFIG_NAMES { get; set; }
         DbSet<NOTIFICATION_GROUP> NOTIFICATION_GROUPS { get; set; }
         DbSet<NOTIFICATION_QUEUE> NOTIFICATION_QUEUE { get; set; }
         DbSet<NOTIFICATION_QUEUE_STATE> NOTIFICATION_QUEUE_STATES { get; set; }
@@ -453,6 +458,7 @@ namespace EM.Entities
         DbSet<NOTIFICATION_TOKEN> NOTIFICATION_TOKENS { get; set; }
         DbSet<NOTIFICATION_TRACKING_STATE> NOTIFICATION_TRACKING_STATES { get; set; }
         DbSet<NOTIFICATION_TYPE> NOTIFICATION_TYPES { get; set; }
+        DbSet<NOTIFICATION_TYPE_GROUP> NOTIFICATION_TYPE_GROUPS { get; set; }
         DbSet<NOTIFICATION_TYPE_TEMPLATE> NOTIFICATION_TYPE_TEMPLATES { get; set; }
         DbSet<NOTIFICATION_EMAILSANDBOX> NOTIFICATION_EMAILSANDBOX { get; set; }
         DbSet<PARTINT_DICTIONARY_KEY> PARTINT_DICTIONARY_KEYS { get; set; }
@@ -502,6 +508,7 @@ namespace EM.Entities
 
         // Preclearance
         DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
+        DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
 
 
         int SaveChanges();
@@ -516,5 +523,11 @@ namespace EM.Entities
 
         // Get an abstraction for a sequence
         ISequence GetSequence(string sequenceName);
+
+        // Get an abstraction for a database transaction
+        IDbTransaction BeginTransaction();
+
+        // Get an abstraction for a database transaction with a specific isolation level
+        IDbTransaction BeginTransaction(IsolationLevel isolationLevel);
     }
 }

@@ -832,5 +832,11 @@ namespace EM.Entities.Functions
         {
             throw new NotImplementedException();
         }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_TO_CHAR")]
+        public static string F_TO_CHAR(int value, string format)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

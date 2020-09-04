@@ -1,5 +1,7 @@
-﻿using EM.BusinessLogic.Services;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Services;
 using FluentAssertions;
+using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,11 +22,12 @@ namespace EM.Tests.BusinessLogicTests.Services
             public void Should_NotThrowIfEmpty()
             {
                 // Arrange
+                int companyId = 34;
                 List<(byte[] data, string fileName, string contentType)> files = new List<(byte[] data, string fileName, string contentType)>();
 
                 // Act
                 FileService uut = FileServiceTests.CreateUUT();
-                Action act = () => uut.GetOrCompressContent(files);
+                Action act = () => uut.GetOrCompressContent(companyId, files);
 
                 // Assert
                 act.Should().NotThrow();
@@ -34,6 +37,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             public void Should_ReturnFirst_IfSingle()
             {
                 // Arrange
+                int companyId = 34;
                 List<(byte[] data, string fileName, string contentType)> files = new List<(byte[] data, string fileName, string contentType)>()
                 {
                     (new byte[10], "file name", "some content type")
@@ -41,7 +45,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
                 // Act
                 FileService uut = FileServiceTests.CreateUUT();
-                (byte[] content, string fileName, string contentType) result = uut.GetOrCompressContent(files);
+                (byte[] content, string fileName, string contentType) result = uut.GetOrCompressContent(companyId, files);
 
                 // Assert
                 result.Should().Be(files[0]);
@@ -53,6 +57,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             public void Should_ReturnFirst_IfSingle_AndSetContentType_IfNull(string contentType)
             {
                 // Arrange
+                int companyId = 34;
                 List<(byte[] data, string fileName, string contentType)> files = new List<(byte[] data, string fileName, string contentType)>()
                 {
                     (new byte[10], "file name", contentType)
@@ -60,7 +65,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
                 // Act
                 FileService uut = FileServiceTests.CreateUUT();
-                (byte[] content, string fileName, string contentType) result = uut.GetOrCompressContent(files);
+                (byte[] content, string fileName, string contentType) result = uut.GetOrCompressContent(companyId, files);
 
                 // Assert
                 result.Should().Be((files[0].data, files[0].fileName, "application/octet-stream"));
@@ -70,18 +75,23 @@ namespace EM.Tests.BusinessLogicTests.Services
             public void Should_ReturnCompress_IfMultiple()
             {
                 // Arrange
+                int companyId = 34;
                 List<(byte[] data, string fileName, string contentType)> files = new List<(byte[] data, string fileName, string contentType)>()
                 {
                     (new byte[]{1,2,3,4,5,6,7,8,9,0}, "file name 1", "some content type 1"),
                     (new byte[]{10,9,8,7,6,5,4,3,2,1,0 }, "file name 2", "some content type 2"),
                 };
+                var company = new BusinessLogic.Companies.Company() { ClientCompanyId = "shazam" };
+
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+                companyRepository.GetCompanyById(companyId).Returns(company);
 
                 // Act
                 FileService uut = FileServiceTests.CreateUUT();
-                (byte[] content, string fileName, string contentType) result = uut.GetOrCompressContent(files);
+                (byte[] content, string fileName, string contentType) result = uut.GetOrCompressContent(companyId, files);
 
                 // Assert
-                result.fileName.Should().Be("download.zip");
+                result.fileName.Should().Be($"{company.ClientCompanyId}_Documents_{DateTimeOffset.Now:yyyyMMdd}.zip");
                 result.contentType.Should().Be("application/zip");
 
                 using (var ms = new MemoryStream(result.content))
@@ -107,9 +117,9 @@ namespace EM.Tests.BusinessLogicTests.Services
             }
         }
 
-        private static FileService CreateUUT()
+        private static FileService CreateUUT(ICompanyRepository companyRepository = null)
         {
-            return new FileService();
+            return new FileService(companyRepository);
         }
     }
 }

@@ -6,7 +6,7 @@ using EM.UI.MVC.Exceptions;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models;
 using EM.Utilities.Extensions;
-using log4net;
+using Serilog;
 
 namespace EM.UI.MVC.Filters
 {
@@ -17,7 +17,13 @@ namespace EM.UI.MVC.Filters
     /// </summary>
     public class ExceptionLoggingFilter : HandleErrorAttribute
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ILogger _logger;
+
+        public ExceptionLoggingFilter(ILogger logger)
+        {
+            _logger = logger.ForContext<ExceptionLoggingFilter>();
+        }
+
         public override void OnException(ExceptionContext filterContext)
         {
             var expired = IsSessionExpired(filterContext);
@@ -34,7 +40,7 @@ namespace EM.UI.MVC.Filters
             {
                 if (filterContext.ExceptionHandled) return;
 
-                log.Error("Unhandled exception: " + filterContext.Exception);
+                _logger.Error(filterContext.Exception, "Unhandled exception: {exception}" + filterContext.Exception);
 
                 // ignore cancellation errors as these fire when a browser moves on without waiting for a response
                 if (filterContext.Exception.Message != "The operation was canceled.")
@@ -44,9 +50,12 @@ namespace EM.UI.MVC.Filters
                     exceptionDetail.Controller = filterContext.RouteData.Values["controller"].ToString();
                     exceptionDetail.Exception = filterContext.Exception;
 
-                    log.Error(
-                        "Unhandled MVC exception. Action = " + exceptionDetail.Action + ", Controller = " +
-                        exceptionDetail.Controller, filterContext.Exception);
+                    _logger.Error(
+                        filterContext.Exception,
+                        "Unhandled MVC exception. Action = {action}, Controller = {controller}", 
+                        exceptionDetail.Action, 
+                        exceptionDetail.Controller);
+
                     filterContext.ExceptionHandled = true;
 
                     var model = new UnexpectedErrorViewModel();

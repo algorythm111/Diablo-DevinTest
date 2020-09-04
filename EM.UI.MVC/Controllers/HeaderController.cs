@@ -16,13 +16,15 @@ using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Menus;
 using EM.Utilities.Extensions;
-using log4net;
+using Serilog;
 
 namespace EM.UI.MVC.Controllers
 {
     public class HeaderController : BaseController
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        public HeaderController()
+            : base(Log.Logger.ForContext<HeaderController>())
+        { }
 
         public ActionResult CompanyName()
         {
@@ -31,7 +33,7 @@ namespace EM.UI.MVC.Controllers
 
         public ActionResult CompanyID()
         {
-             return PartialView("_CompanyID", GetCompanyViewModel());
+            return PartialView("_CompanyID", GetCompanyViewModel());
         }
 
         private CompanyViewModel GetCompanyViewModel()
@@ -45,14 +47,14 @@ namespace EM.UI.MVC.Controllers
         [HttpGet]
         public PartialViewResult Menu()
         {
-            log.Debug("Loading menus");
+            _logger.Debug("Loading menus");
             var model = new MenuWrapperViewModel();
 
             // match up the access token SUID vs SUID cookie
             var suid = LegacySession.ReadEncryptedSUIDCookie(HttpContext.Request);
             if (suid != UserSession.SUID) throw new Exception("Session invalid");
 
-            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var requestUri = HttpContext.Request.Url;
 
             // task wire-up
@@ -60,18 +62,18 @@ namespace EM.UI.MVC.Controllers
             var menuTask = Task.Run(() => api.GetData<MetaData<List<MenuItemDTO>>>("menu", null, out code));
 
             // check for multiple company/roles to enable the appropriate links
-            var roleTask = Task.Run(() => api.GetData< MetaData<List<RoleDTO>>>("account/role", null, out code));
+            var roleTask = Task.Run(() => api.GetData<MetaData<List<RoleDTO>>>("account/role", null, out code));
 
             var parameters = new List<KeyValuePair<string, string>>();
             parameters.Add(new KeyValuePair<string, string>("roleId", UserSession.Role.Id.ToString(CultureInfo.InvariantCulture)));
             var companiesTask = Task.Run(() => api.GetData<MetaData<Dictionary<int, string>>>("account/company", parameters, out code));
 
             // hard coded community link
-            log.Debug("Header checking for SOA status");
-            if (UserSession.Role.Id == (int) RoleEnum.Stock_Option_Admin ||
-                UserSession.ParentRole.Id == (int) RoleEnum.Stock_Option_Admin ||
-                UserSession.Role.Id == (int) RoleEnum.ESPP_Plan_Admin ||
-                UserSession.ParentRole.Id == (int) RoleEnum.ESPP_Plan_Admin ||
+            _logger.Debug("Header checking for SOA status");
+            if (UserSession.Role.Id == (int)RoleEnum.Stock_Option_Admin ||
+                UserSession.ParentRole.Id == (int)RoleEnum.Stock_Option_Admin ||
+                UserSession.Role.Id == (int)RoleEnum.ESPP_Plan_Admin ||
+                UserSession.ParentRole.Id == (int)RoleEnum.ESPP_Plan_Admin ||
                 UserSession.Role.Id == (int)RoleEnum.Accounting_Anonymous ||
                 UserSession.Role.Id == (int)RoleEnum.Batch_Reporting_Only ||
                 UserSession.Role.Id == (int)RoleEnum.FAS_123_Setup ||
@@ -80,7 +82,7 @@ namespace EM.UI.MVC.Controllers
                 UserSession.Role.Id == (int)RoleEnum.Implementation_Admin ||
                 UserSession.Role.Id == (int)RoleEnum.Reports_Only) model.ShowCommunity = true;
 
-            var menuItems =  menuTask.Result;
+            var menuItems = menuTask.Result;
             if (menuItems == null || menuItems.Data == null)
             {
                 // we just don't display any menu if we can't get it as this gets called in the login sequence due to being in the main layout.
@@ -88,7 +90,7 @@ namespace EM.UI.MVC.Controllers
             }
 
             // manually wire in the "help" link as it is hard coded in sys and never dynamically generated
-            log.Debug("Wiring up menu items from API response");
+            _logger.Debug("Wiring up menu items from API response");
             if (menuItems.Data == null) return null;
             var existingHelpNode = menuItems.Data.FirstOrDefault(x => x.Caption.ToUpper() == "HELP");
             if (existingHelpNode != null)
@@ -102,12 +104,12 @@ namespace EM.UI.MVC.Controllers
                 existingHelpNode.SubMenuItems.Add(newLink);
             }
 
-            log.Debug("Checking for multiple roles for Change Role menu item");
+            _logger.Debug("Checking for multiple roles for Change Role menu item");
             var roles = roleTask.Result;
             if (roles.Data == null) return null;
             model.HasMultipleRoles = roles.Data.Count > 1;
 
-            log.Debug("Checking for multiple companies for Change Company menu item");
+            _logger.Debug("Checking for multiple companies for Change Company menu item");
             var companies = companiesTask.Result;
             if (companies.Data == null) return null;
             model.HasMultipleCompanies = companies.Data.Count > 1;
@@ -160,7 +162,7 @@ namespace EM.UI.MVC.Controllers
                         newChild.OldSiteURL = newUri + "?suid=" + suid;
                         if (child.Route.ToLower().Contains(".php")) newChild.OldSiteURL = newUri.ToString();
                     }
-                    else if(!child.Caption.ToLower().Contains("customer support cases"))
+                    else if (!child.Caption.ToLower().Contains("customer support cases"))
                     {
                         newChild.Area = child.Area;
                         newChild.Controller = child.Controller;
@@ -179,7 +181,7 @@ namespace EM.UI.MVC.Controllers
                 model.Menus.Add(newItem);
             }
 
-            log.Debug("Menus are loaded");
+            _logger.Debug("Menus are loaded");
             return PartialView("_LegacyNavigation", model);
         }
 
@@ -209,7 +211,7 @@ namespace EM.UI.MVC.Controllers
             if (url.ToLower().Contains("help.easiadmin.com"))
             {
                 // get a fresh link with updated unix time
-                var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
                 HttpStatusCode code;
                 var helpLink = api.CallMethod<string>("menu/help", HttpMethod.Get, out code);
                 return Redirect(helpLink);
@@ -230,7 +232,7 @@ namespace EM.UI.MVC.Controllers
 
         private NavigationViewModel CreateNavItems(List<string> whiteList)
         {
-            var model  = new NavigationViewModel();
+            var model = new NavigationViewModel();
 
             // Dashboard
             var dashboard = new NavigationLinkViewModel();
@@ -316,7 +318,7 @@ namespace EM.UI.MVC.Controllers
             DeveloperOperatons.SubLinks.Add(companyInformation);
             DeveloperOperatons.SubLinks.Add(tfsDashboard);
             DeveloperOperatons.SubLinks.Add(tools);
-            
+
             // Administration
             var administration = new NavigationLinkViewModel
             {
@@ -594,7 +596,7 @@ namespace EM.UI.MVC.Controllers
                 Controller = "ESPPSalaries",
                 Action = "Index"
             };
-                      
+
             //var esppvolatilityrate = new NavigationLinkViewModel()
             //{
             //    Caption = "VOLATILITY RATES",
@@ -627,7 +629,7 @@ namespace EM.UI.MVC.Controllers
             settings.SubLinks.Add(company);
             settings.SubLinks.Add(esppPlans);
             settings.SubLinks.Add(esppparticipantportal);
-            settings.SubLinks.Add(esppsalaries);            
+            settings.SubLinks.Add(esppsalaries);
             //settings.SubLinks.Add(esppvolatilityrate);
             settings.SubLinks.Add(espplookups);
             settings.SubLinks.Add(securities);

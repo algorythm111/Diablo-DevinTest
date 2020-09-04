@@ -14,5 +14,6 @@ namespace EM.BusinessLogic.Preclearance
         public decimal LongShares { get; set; }
         public string Status { get; set; }
         public string Source { get; set; }
+        public bool PreClearanceLotExist { get; set; }
     }
 }

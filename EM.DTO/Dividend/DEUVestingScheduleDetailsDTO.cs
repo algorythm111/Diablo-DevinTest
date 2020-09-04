@@ -18,6 +18,7 @@ namespace EM.DTO.Dividend
         public decimal UnearnedCash { get; set; }
         public decimal CancelledShares { get; set; }
         public decimal CancelledCashPlusInterest { get; set; }
+        public decimal IncrementalCash { get; set; }
         public DateTime? RecordDate { get; set; }
         public int DeuPecision { get; set; }
         public bool IsScheduleEditable { get; set; }

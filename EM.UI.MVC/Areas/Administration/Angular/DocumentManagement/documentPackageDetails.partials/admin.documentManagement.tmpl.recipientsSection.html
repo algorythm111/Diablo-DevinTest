@@ -51,6 +51,26 @@
                                     <span>{{signer.phone | telephone}}</span>
                                 </div>
 
+                                <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
+                                    <label class="control-label">SIGNATURE:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+
+                                <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
+                                    <label class="control-label">SIGNATURE DATE:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+
+                                <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
+                                    <label class="control-label">SIGNER INITIALS:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_INITAL_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+
+                                <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
+                                    <label class="control-label">SIGNER NAME:&nbsp;&nbsp;</label> 
+                                    <span>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                </div>
+                                
                                 <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
                                 <br/><br/>
                                 </div>
@@ -67,6 +87,7 @@
                                             ng-model="signer.role"
                                             ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
                                             ng-disabled="signer.isPlaceHolderSigner || ctrl.vm.isPackageReleased"
+                                            ng-change="ctrl.updateRecipientsIndex()"
                                             element-modifier="inputValModifier"
                                             required></select>
                                 </div>

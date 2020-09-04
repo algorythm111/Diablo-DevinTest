@@ -74,6 +74,8 @@ using System.Data.Entity;
 using System.Diagnostics;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
+using System.Data;
+using System;
 
 namespace EM.Entities
 {
@@ -480,6 +482,8 @@ namespace EM.Entities
         public DbSet<EMS_EQUITYHOLDER_LOOKUP_CATEG> EMS_EQUITYHOLDER_LOOKUP_CATEG { get; set; }
         public DbSet<EMS_PARTICIPANT_ADVISOR> EMS_PARTICIPANT_ADVISORS { get; set; }
         public DbSet<EMS_EQUITYHOLDER_TAX_ENTITY> EMS_EQUITYHOLDER_TAX_ENTITIES { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_GROUP_MEMBER> EMS_EQUITYHOLDER_GROUP_MEMBERS { get; set; }
         public DbSet<EMS_EQH_COST_SHARING> EMS_EQH_COST_SHARING { get; set; }
         public DbSet<EMS_PARTICIPANT_DOCUMENT> EMS_PARTICIPANT_DOCUMENTS { get; set; }
         public DbSet<EMS_PARTICIPANT_DOCUMENT_CAT> EMS_PARTICIPANT_DOCUMENT_CAT { get; set; }
@@ -650,6 +654,8 @@ namespace EM.Entities
 
         //notifications
         public DbSet<NOTIFICATION_AUTOMATION> NOTIFICATION_AUTOMATIONS { get; set; }
+        public DbSet<NOTIFICATION_CONFIG> NOTIFICATION_CONFIGS { get; set; }
+        public DbSet<NOTIFICATION_CONFIG_NAME> NOTIFICATION_CONFIG_NAMES { get; set; }
         public DbSet<NOTIFICATION_GROUP> NOTIFICATION_GROUPS { get; set; }
         public DbSet<NOTIFICATION_QUEUE> NOTIFICATION_QUEUE { get; set; }
         public DbSet<NOTIFICATION_QUEUE_STATE> NOTIFICATION_QUEUE_STATES { get; set; }
@@ -658,6 +664,7 @@ namespace EM.Entities
         public DbSet<NOTIFICATION_TOKEN> NOTIFICATION_TOKENS { get; set; }
         public DbSet<NOTIFICATION_TRACKING_STATE> NOTIFICATION_TRACKING_STATES { get; set; }
         public DbSet<NOTIFICATION_TYPE> NOTIFICATION_TYPES { get; set; }
+        public DbSet<NOTIFICATION_TYPE_GROUP> NOTIFICATION_TYPE_GROUPS { get; set; }
         public DbSet<NOTIFICATION_TYPE_TEMPLATE> NOTIFICATION_TYPE_TEMPLATES { get; set; }
         public DbSet<NOTIFICATION_EMAILSANDBOX> NOTIFICATION_EMAILSANDBOX { get; set; }
 
@@ -714,6 +721,7 @@ namespace EM.Entities
 
         // Preclearance
         public DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
+        public DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -727,6 +735,7 @@ namespace EM.Entities
             // Wrapper functions
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
             modelBuilder.Conventions.Add(new F_CONCAT_Convention());
+            modelBuilder.Conventions.Add(new F_TO_CHAR_Convention());
 
             // load function conventions
             modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());
@@ -1105,6 +1114,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_YTD_COMP_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTIONEE_USER_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQH_TAX_DISTRIBUTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_GROUP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration());
 
 
             // espp
@@ -1266,6 +1277,8 @@ namespace EM.Entities
 
             //notifications
             modelBuilder.Configurations.Add(new NOTIFICATION_AUTOMATION_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_CONFIG_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_CONFIG_NAME_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_GROUP_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_STATE_Configuration());
@@ -1273,6 +1286,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new NOTIFICATION_TEMPLATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TRACKING_STATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_GROUP_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_TEMPLATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TOKEN_Configuration());
 
@@ -1345,11 +1359,22 @@ namespace EM.Entities
 
             // Preclearance
             modelBuilder.Configurations.Add(new PRECLEARANCE_REQUEST_Configuration());
+            modelBuilder.Configurations.Add(new EMS_ATTESTATION_MESSAGE_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
+        }
+
+        public IDbTransaction BeginTransaction()
+        {
+            return new OracleTransaction(this, IsolationLevel.Unspecified);
+        }
+
+        public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
+        {
+            return new OracleTransaction(this, isolationLevel);
         }
     }
 }

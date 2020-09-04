@@ -19,6 +19,7 @@
         vm.totalCashDeuEarned = 0;
         vm.totalCashDeuUnEarned = 0;
         vm.totalCancelledCashPlusInterest = 0;
+        vm.totalIncrementalCash = 0;
 
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
         vm.cashPrecision = 2;
@@ -47,8 +48,8 @@
                 
                 vm.totalCashDeuEarned = vm.deuVestingScheduleDetails.earnedCash;
                 vm.totalCashDeuUnEarned = vm.deuVestingScheduleDetails.unearnedCash;
-                vm.totalCancelledCashPlusInterest =
-                    vm.deuVestingScheduleDetails.cancelledCashPlusInterest;
+                vm.totalCancelledCashPlusInterest = vm.deuVestingScheduleDetails.cancelledCashPlusInterest.toFixed(2);
+                vm.totalIncrementalCash = vm.deuVestingScheduleDetails.incrementalCash.toFixed(2);
 
                 if (vm.deuVestingScheduleDetails.divEquivType === "A") {
                     vm.showCashColumn = true;

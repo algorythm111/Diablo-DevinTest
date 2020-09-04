@@ -96,6 +96,16 @@
                 </div>
             </div>
         </div>
+        <div class="col-sm-3" ng-if="headerCtrl.utxEnabled">
+            <div class="form form-group">
+                <label>&nbsp;</label>
+                <div class="checkbox checkbox-primary">
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="requireSamePaymentMethod"
+                        id="requireSamePaymentMethod" ng-model="ctrl.companySvc.selectedBroker.requireSamePaymentMethod">
+                    <label class="control-label" for="requireSamePaymentMethod">Require Payment Methods To Be The Same</label>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="row row-bottom-padding">
         <div class="col-sm-3">

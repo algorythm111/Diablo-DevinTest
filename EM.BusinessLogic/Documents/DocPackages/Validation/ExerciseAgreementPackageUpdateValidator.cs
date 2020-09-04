@@ -5,7 +5,6 @@ using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Plans.Queries;
-using EM.Utilities.Extensions;
 using FluentValidation;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +13,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class ExerciseAgreementPackageUpdateValidator : PackageBaseValidator<ExerciseAgreementPackage>, IExerciseAgreementPackageUpdateValidator
     {
-        public ExerciseAgreementPackageUpdateValidator(IDocumentManagementRepository documentManagementRepository)
+        public ExerciseAgreementPackageUpdateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
             RuleFor(x => x.Documents).NotEmpty().Must(x => x.Any(y => y.UseMergeTags == true))

@@ -110,5 +110,7 @@ namespace EM.Entities.Users
         public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
 
         //public virtual ICollection<BS__EMS_USER_PASSWORDS> BS__EMS_USER_PASSWORDS { get; set; }
+        public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_CREATED { get; set; }
+        public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_LAST_MODIFIED { get; set; }
     }
 }
