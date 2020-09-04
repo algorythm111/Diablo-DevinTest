@@ -35,11 +35,16 @@
     // initialize the modal
     vm.initModal();
 
+    vm.charactersRemaining = function() {
+      var remaining = vm.maxCommentLength - vm.preclearance.approverComments.length;
+      return remaining < 0 ? 0 : remaining;
+    }
+
     vm.save = function () {
       modalAlertService.clearAlerts();
       var comment = vm.preclearance.approverComments;
       if (comment && comment.length > vm.maxCommentLength) {
-        var alert = { type: 'danger', message: 'Invalid "Approver Comment"' };
+        var alert = { type: 'danger', message: '"Approved Comment" length must be less or equal then ' + vm.maxCommentLength };
         modalAlertService.addNewAlert(alert);
       } else {
         $uibModalInstance.close(vm.preclearance);

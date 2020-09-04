@@ -32,7 +32,7 @@
     </div>
     <div class="row" ng-if="!ctrl.readonly">
       <div class="col-sm-12">
-        <p>{{ ctrl.maxCommentLength - ctrl.preclearance.approverComments.length }} characters remaining </p>
+        <p>{{ ctrl.charactersRemaining() }} characters remaining </p>
       </div>
     </div>
   </treasure-overlay-spinner>
