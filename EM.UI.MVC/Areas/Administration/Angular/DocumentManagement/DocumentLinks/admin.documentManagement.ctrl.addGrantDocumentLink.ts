@@ -2,8 +2,10 @@
     (function () {
         angular.module('admin.documentManagement').controller('adminDocMgmtAddGrantLinkController', [
             "$uibModalInstance",
-            ( $uibModalInstance) =>
-                new DocumentManagementAddGrantLinkController( $uibModalInstance)]);
+            "uiAlertsService",
+            "maxCount",
+            ($uibModalInstance, uiAlertsService, maxCount) =>
+                new DocumentManagementAddGrantLinkController($uibModalInstance, uiAlertsService, maxCount)]);
 
         class DocumentManagementAddGrantLinkController implements ng.IController {
             vm: {
@@ -15,7 +17,9 @@
             };
 
             constructor(
-                private $uibModalInstance: any) {
+                private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+                private uiAlertsService: IUiAlertsService,
+                private maxCount: number) {
 
                 this.actions = {
                     addSelectedGrants: this.addSelectedGrants.bind(this),
@@ -26,10 +30,19 @@
                 }
             }
             private closeModal() {
+                this.uiAlertsService.clearAlerts();
                 this.$uibModalInstance.close();
             }
 
             private addSelectedGrants() {
+                this.uiAlertsService.clearAlerts();
+                if (this.maxCount !== null && this.vm.grantSelectedRows.length > this.maxCount) {
+                    this.uiAlertsService.addNewAlert({
+                        message: "Can only select " + this.maxCount + " Grant(s)",
+                        type: "warning"
+                    });
+                    return;
+                }
                 this.$uibModalInstance.close(this.vm.grantSelectedRows);
             };
 

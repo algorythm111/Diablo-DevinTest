@@ -164,8 +164,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         (int count, List<T> data) GetDocumentLibraryList<T>(int companyId,
-            Expression<Func<EnvelopeDocumentListQuery, T>> selector,
-            Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>> filterAndSort,
+            Expression<Func<DocumentLibraryDocumentQuery, T>> selector,
+            Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> filterAndSort,
             int page,
             int pageSize);
         bool EquityholderLinkExists(int companyId, int packageId);

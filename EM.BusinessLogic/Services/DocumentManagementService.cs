@@ -149,6 +149,7 @@ namespace EM.BusinessLogic.Services
                 CertificateRepresentationSelector = this.GetCertificateRepresentationQuery(),
                 SeedCapitalSelector = this.GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
                 SignatureSelector = this.GetDocumentPackagesQuery(PackageType.Signature),
+                StandAloneSelector = this.GetStandAlonePackageQuery()
             };
         }
 
@@ -500,7 +501,7 @@ namespace EM.BusinessLogic.Services
             foreach (var recipient in packageRecipients)
             {
                 recipient.Id = 0;
-                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg) 
+                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg)
                 {
                     if (!isExerciseOrGrantPkg)
                     {
@@ -510,7 +511,7 @@ namespace EM.BusinessLogic.Services
                     recipientUpdated.Add(recipient);
                 }
             }
-            foreach(var document in documents)
+            foreach (var document in documents)
             {
                 document.Id = null;
             }
@@ -621,7 +622,10 @@ namespace EM.BusinessLogic.Services
         {
             (int totalData, List<PackageDtoQuery> packageQuery) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
                 _getPackageQueryContainer,
-                this.GetFilters(filter),
+                this.GetFilters(filter).Concat(new List<Expression<Func<PackageDtoQuery, bool>>>()
+                {
+                    p => p.PackageType != PackageType.StandAlone
+                }).ToList(),
                 this.GetSort(sortDto));
 
             var packages = packageQuery.Select(p => this.CreateDto(p)).ToList();
@@ -2104,8 +2108,8 @@ namespace EM.BusinessLogic.Services
         {
             Expression<Func<int, string, string>> numberFormatter = _persistenceHelper.CreateNumberFormatter();
             Expression<Func<string, string, string>> stringConcat = _persistenceHelper.CreateStringConcatenator();
-            Expression<Func<EnvelopeDocumentListQuery, string>> documentCodeSelector = d => stringConcat.Invoke(d.EnvelopeDocumentQuery.SignedDoc.Prefix, numberFormatter.Invoke(d.EnvelopeDocumentQuery.SignedDoc.Code, "00000000"));
-            Expression<Func<EnvelopeDocumentListQuery, string>> attachedIdentifierSelector = d =>
+            Expression<Func<DocumentLibraryDocumentQuery, string>> documentCodeSelector = d => stringConcat.Invoke(d.EnvelopeDocumentQuery.SignedDoc.Prefix, numberFormatter.Invoke(d.EnvelopeDocumentQuery.SignedDoc.Code, "00000000"));
+            Expression<Func<DocumentLibraryDocumentQuery, string>> attachedIdentifierSelector = d =>
                 d.EnvelopeRecipientLink.LinkType == RecipientLinkType.CompanyContact ? (d.CompanyContact.EquityHolderQuery == null ?
                   stringConcat.Invoke(d.CompanyContact.CompanyContactInfoQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.CompanyContactInfoQuery.FirstName)) :
                   stringConcat.Invoke(d.CompanyContact.EquityHolderQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.EquityHolderQuery.FirstName))) :
@@ -2114,7 +2118,7 @@ namespace EM.BusinessLogic.Services
                 d.EnvelopeRecipientLink.LinkType == RecipientLinkType.RsAward ? d.RsAward.GrantNumber :
                 d.EnvelopeRecipientLink.LinkType == RecipientLinkType.StockOption ? d.StockOption.GrantNumber :
                 null;
-            Expression<Func<EnvelopeDocumentListQuery, string>> envelopeCodeSelector = d => stringConcat.Invoke(envelopeCodePrefix, stringConcat.Invoke("-", numberFormatter.Invoke(d.EnvelopeQuery.SequenceNumber, null)));
+            Expression<Func<DocumentLibraryDocumentQuery, string>> envelopeCodeSelector = d => stringConcat.Invoke(envelopeCodePrefix, stringConcat.Invoke("-", numberFormatter.Invoke(d.EnvelopeQuery.SequenceNumber, null)));
 
             (int count, List<EnvelopeDocumentLibraryDtoQuery> data) = _documentManagementRepository.GetDocumentLibraryList(companyId,
                  d => new EnvelopeDocumentLibraryDtoQuery()
@@ -2154,7 +2158,7 @@ namespace EM.BusinessLogic.Services
                 PackageId = d.PackageId,
             }).ToList());
 
-            IQueryable<EnvelopeDocumentListQuery> filterAndSort(IQueryable<EnvelopeDocumentListQuery> query)
+            IQueryable<DocumentLibraryDocumentQuery> filterAndSort(IQueryable<DocumentLibraryDocumentQuery> query)
             {
                 query = query.Where(filtersExpressions().DefaultIfEmpty(e => true).Aggregate((f1, f2) => f1.And(f2)));
 
@@ -2209,7 +2213,7 @@ namespace EM.BusinessLogic.Services
                 return query;
             }
 
-            IEnumerable<Expression<Func<EnvelopeDocumentListQuery, bool>>> filtersExpressions()
+            IEnumerable<Expression<Func<DocumentLibraryDocumentQuery, bool>>> filtersExpressions()
             {
                 if (filters == null)
                 {
@@ -2698,6 +2702,29 @@ namespace EM.BusinessLogic.Services
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,
                 TotalEnvelopeCount = d.TotalEnvelopes,
+                PublicToParticipantPortal = null
+            };
+        }
+
+        private Expression<Func<StandAlonePackageQuery, PackageDtoQuery>> GetStandAlonePackageQuery()
+        {
+            return p => new PackageDtoQuery()
+            {
+                CompanyId = (int)p.CompanyId,
+                Description = p.Description,
+                EffectiveDate = p.EffectiveDate,
+                Id = p.Id,
+                LastModDateTime = p.LastModDateTime,
+                LastModUserId = p.LastModUserId,
+                LinkType = p.LinkedType,
+                Name = p.Name,
+                PackageType = PackageType.StandAlone,
+                // Status should always be released, but if we let them adjust in the future, want to be prepared
+                Status = p.EffectiveDate != null ? (p.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) : PackageStatus.PendingRelease, 
+                TotalCompleted = p.TotalCompleted,
+                TotalErrors = p.TotalErrors,
+                TotalReleased = p.TotalReleased,
+                TotalEnvelopeCount = p.TotalEnvelopes,
                 PublicToParticipantPortal = null
             };
         }
@@ -4263,12 +4290,12 @@ namespace EM.BusinessLogic.Services
         {
             const string copyString = " - Copy";
             int count = 2;
-            var packageNames = _documentManagementRepository.GetPackageNames(companyId).Where(x => x.Contains(name));          
+            var packageNames = _documentManagementRepository.GetPackageNames(companyId).Where(x => x.Contains(name));
             var nameCopy = name.Length + copyString.Length > 100
                                 ? name.Substring(0, name.Length - copyString.Length) + copyString
                                 : name + copyString;
-            
-            while(packageNames.Any(x => x.Equals(nameCopy)))
+
+            while (packageNames.Any(x => x.Equals(nameCopy)))
             {
                 string tempCopyString = copyString + " " + count;
                 nameCopy = name.Length + tempCopyString.Length > 100

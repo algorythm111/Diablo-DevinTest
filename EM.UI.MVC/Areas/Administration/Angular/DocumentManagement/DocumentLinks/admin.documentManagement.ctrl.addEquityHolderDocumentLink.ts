@@ -6,8 +6,9 @@
             "$q",
             "uiAlertsService",
             "validationService",
-            (docMgmtSvc, $uibModalInstance, $q, uiAlertsService, validationService) =>
-                new DocumentManagementAddEquityHolderDocumentLinkController(docMgmtSvc, $uibModalInstance,  $q, uiAlertsService, validationService)]);
+            "maxCount",
+            (docMgmtSvc, $uibModalInstance, $q, uiAlertsService, validationService, maxCount) =>
+                new DocumentManagementAddEquityHolderDocumentLinkController(docMgmtSvc, $uibModalInstance, $q, uiAlertsService, validationService, maxCount)]);
 
         class DocumentManagementAddEquityHolderDocumentLinkController implements ng.IController {
             vm: {
@@ -23,21 +24,31 @@
                 private $uibModalInstance: any,
                 private $q: ng.IQService,
                 private uiAlertsService: IUiAlertsService,
-                private validationService: any) {
+                private validationService: any,
+                private maxCount: number) {
 
                 this.actions = {
                     addSelectedEquityholders: this.addSelectedEquityholders.bind(this),
                     closeModal: this.closeModal.bind(this),
                 };
                 this.vm = {
-                    participantSelectedRows : [],
+                    participantSelectedRows: [],
                 }
             }
             private closeModal() {
+                this.uiAlertsService.clearAlerts();
                 this.$uibModalInstance.close();
             }
 
             private addSelectedEquityholders() {
+                this.uiAlertsService.clearAlerts();
+                if (this.maxCount !== null && this.vm.participantSelectedRows.length > this.maxCount) {
+                    this.uiAlertsService.addNewAlert({
+                        message: "Can only select " + this.maxCount + " Participant(s)",
+                        type: "warning"
+                    });
+                    return;
+                }
                 this.$uibModalInstance.close(this.vm.participantSelectedRows);
             };
 

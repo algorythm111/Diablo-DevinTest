@@ -725,12 +725,8 @@ namespace EM.Entities.Repositories
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter)
         {
-            var query = this.GetPackagesQuery(companyId, queryContainer);
-
-            foreach (Expression<Func<T, bool>> filter in filters)
-            {
-                query = query.Where(filter);
-            }
+            var query = this.GetPackagesQuery(companyId, queryContainer)
+                .Where(filters.DefaultIfEmpty(t => true).Aggregate((f1, f2) => f1.And(f2)));
 
             query = sorter(query);
 
@@ -914,8 +910,8 @@ namespace EM.Entities.Repositories
         }
 
         public (int count, List<T> data) GetDocumentLibraryList<T>(int companyId,
-            Expression<Func<EnvelopeDocumentListQuery, T>> selector,
-            Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>> filterAndSort,
+            Expression<Func<DocumentLibraryDocumentQuery, T>> selector,
+            Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> filterAndSort,
             int page,
             int pageSize)
         {
@@ -925,14 +921,15 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_RS_AWARD, GrantQuery>> rsAwardSelector = this.GetRSGrantQuerySelector(true);
             Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> stockOptionSelector = this.GetOptionGrantQuerySelector(true);
 
-            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetDocumentEnvelopeQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> documentQuerySelector = this.GetDocumentEnvelopeDocumentQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
 
             IQueryable<EquityHolderDataContainer> equityHolders = _equityHolderQueryFactory.GetEquityHolderDataContainers(companyId);
 
-            IQueryable<EnvelopeDocumentListQuery> envelopeDocument = from derl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
+            IQueryable<DocumentLibraryDocumentQuery> envelopeDocument = from derl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                                                                      join ded in this.context.DOCUMENT_ENVELOPE_DOCUMENTS on derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID equals ded.DOCUMENTENVELOPEID
 
                                                                      join cc in this.context.COMPANY_CONTACT on new { derl.RecipientLinkType, ENTITYLINKID = derl.ENTITYLINKID } equals new { RecipientLinkType = RecipientLinkType.CompanyContact, ENTITYLINKID = cc.ID } into ccGroup
@@ -954,9 +951,9 @@ namespace EM.Entities.Repositories
                                                                      from so in soGroup.DefaultIfEmpty()
 
                                                                      where derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId
-                                                                     select new EnvelopeDocumentListQuery()
+                                                                     select new DocumentLibraryDocumentQuery()
                                                                      {
-                                                                         PackageQuery = packageQuerySelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
+                                                                         PackageQuery = packageQuerySelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE, packageTypeSelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE)),
                                                                          EnvelopeQuery = envelopeQuerySelector.Invoke(derl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                                                                          EnvelopeDocumentQuery = documentQuerySelector.Invoke(ded),
                                                                          CompanyContact = companyContactSelecotr.Invoke(cc, ccEqh),
@@ -967,8 +964,20 @@ namespace EM.Entities.Repositories
                                                                          EnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(derl)
                                                                      };
 
-            IQueryable<EnvelopeDocumentListQuery> query = filterAndSort(envelopeDocument);
+            IQueryable<DocumentLibraryDocumentQuery> query = filterAndSort(envelopeDocument);
             return this.Materialize(query.Select(selector), page, pageSize);
+        }
+
+        private Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector()
+        {
+            return p => p is DocumentPackageCertificateRepresentation ? PackageType.CertificateRepresentation :
+                p is DocumentPackageDistribution ? PackageType.Distribution :
+                p is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
+                p is DocumentPackageGrantAcceptance ? PackageType.GrantAcceptance :
+                p is DocumentPackageSeedCapitalAcceptance ? PackageType.SeedCapitalAcceptance :
+                p is DocumentPackageSignature ? PackageType.Signature :
+                p is DocumentPackageStandAlone ? PackageType.StandAlone :
+                PackageType.StandAlone; // Using stand alone as default as it will have most limited functionality
         }
 
         #region recipient
@@ -1950,7 +1959,8 @@ namespace EM.Entities.Repositories
         public T GetEnvelopeDetails<T>(int companyId, int envelopeId,
             Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector)
         {
-            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetDocumentEnvelopeQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> envelopeEventQuerySelector = this.GetEnvelopeEventQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
@@ -1961,7 +1971,7 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Select(e => new
                 {
-                    Package = packageQuerySelector.Invoke(e.DOCUMENT_PACKAGE),
+                    Package = packageQuerySelector.Invoke(e.DOCUMENT_PACKAGE, packageTypeSelector.Invoke(e.DOCUMENT_PACKAGE)),
                     Envelope = envelopeQuerySelector.Invoke(e),
                     Events = (from ee in this.context.DOCUMENT_ENVELOPE_EVENTS
                               join m in this.context.DOCUMENT_ENVELOPE_MESSAGES on ee.EnvelopeMessageType equals m.EnvelopeMessageType into mGroup
@@ -2687,9 +2697,10 @@ namespace EM.Entities.Repositories
             Expression<Func<CertificateRepresentationPackageQuery, T>> secSelector = queryContainer.CertificateRepresentationSelector;
             Expression<Func<DocumentPackageQuery, T>> seedSelector = queryContainer.SeedCapitalSelector;
             Expression<Func<DocumentPackageQuery, T>> signSelector = queryContainer.SignatureSelector;
+            Expression<Func<StandAlonePackageQuery, T>> standAloneSelector = queryContainer.StandAloneSelector;
 
             // General query to get shared properties
-            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> generalSelector = this.GetDocumentPackageQuerySelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> generalSelector = this.GetDocumentPackageQuerySelector();
 
             // Query to get distribution packages
             IQueryable<T> query = companyPackages
@@ -2710,10 +2721,11 @@ namespace EM.Entities.Repositories
                         TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
                         TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
                         TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
-                        PublicToParticipantPortal = (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
+                        PublicToParticipantPortal = (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y",
+                        PackageType = PackageType.Distribution
                     }) :
-                    p is DocumentPackageExerciseAgreement ? exerSelector.Invoke(generalSelector.Invoke(p)) :
-                    p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p)) :
+                    p is DocumentPackageExerciseAgreement ? exerSelector.Invoke(generalSelector.Invoke(p, PackageType.ExerciseAgreement)) :
+                    p is DocumentPackageGrantAcceptance ? grantSelector.Invoke(generalSelector.Invoke(p, PackageType.GrantAcceptance)) :
                     p is DocumentPackageCertificateRepresentation ? secSelector.Invoke(new CertificateRepresentationPackageQuery()
                     {
                         CompanyId = (int)p.COMPANYID,
@@ -2729,17 +2741,36 @@ namespace EM.Entities.Repositories
                         TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
                         TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
                         TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                        PackageType = PackageType.CertificateRepresentation
                     }) :
-                    p is DocumentPackageSeedCapitalAcceptance ? seedSelector.Invoke(generalSelector.Invoke(p)) :
-                    signSelector.Invoke(generalSelector.Invoke(p))
+                    p is DocumentPackageSeedCapitalAcceptance ? seedSelector.Invoke(generalSelector.Invoke(p, PackageType.SeedCapitalAcceptance)) :
+                    p is DocumentPackageSignature ? signSelector.Invoke(generalSelector.Invoke(p, PackageType.Signature)) :
+                    p is DocumentPackageStandAlone ? standAloneSelector.Invoke(new StandAlonePackageQuery()
+                    {
+                        CompanyId = (int)p.COMPANYID,
+                        Description = p.DESCRIPTION,
+                        EffectiveDate = (p as DocumentPackageDistribution).EFFECTIVEDATE,
+                        Id = (int)p.DOCUMENTPACKAGEID,
+                        LastModDateTime = p.LASTMODDATETIME,
+                        LastModUserId = (int)p.LASTMODUSERID,
+                        Name = p.NAME,
+                        LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                        TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                        TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                        TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                        TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
+                        TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
+                        PackageType = PackageType.StandAlone
+                    }) :
+                    default
                 );
 
             return query;
         }
 
-        private Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> GetDocumentPackageQuerySelector()
+        private Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> GetDocumentPackageQuerySelector()
         {
-            return p => new DocumentPackageQuery()
+            return (p, pt) => new DocumentPackageQuery()
             {
                 CompanyId = (int)p.COMPANYID,
                 Description = p.DESCRIPTION,
@@ -2753,12 +2784,7 @@ namespace EM.Entities.Repositories
                 TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
                 TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
                 TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
-                PackageType = p is DocumentPackageCertificateRepresentation ? PackageType.CertificateRepresentation :
-                    p is DocumentPackageDistribution ? PackageType.Distribution :
-                    p is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
-                    p is DocumentPackageGrantAcceptance ? PackageType.GrantAcceptance :
-                    p is DocumentPackageSeedCapitalAcceptance ? PackageType.SeedCapitalAcceptance :
-                    PackageType.Signature,
+                PackageType = pt,
             };
         }
 

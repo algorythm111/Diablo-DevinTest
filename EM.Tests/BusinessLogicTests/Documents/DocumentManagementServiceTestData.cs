@@ -5280,48 +5280,48 @@ namespace EM.Tests.BusinessLogicTests.Documents
             public static IEnumerable<object[]> Should_Filter_Data()
             {
                 return data().Select(d => new object[] { d });
-                IEnumerable<FilterData<EnvelopeDocumentListQuery>> data()
+                IEnumerable<FilterData<DocumentLibraryDocumentQuery>> data()
                 {
                     int id = 0;
-                    var attachData = new (string, string)[] { ("abc", "def"), ("ABC", "DEF"), ("def", "abc"), ("DEF", "ABC"), ("ghi", "def"), ("GHI", "DEF") }.Select(s => new EnvelopeDocumentListQuery()
+                    var attachData = new (string, string)[] { ("abc", "def"), ("ABC", "DEF"), ("def", "abc"), ("DEF", "ABC"), ("ghi", "def"), ("GHI", "DEF") }.Select(s => new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.CompanyContact },
                         CompanyContact = new CompanyContactQuery() { EquityHolderQuery = new EquityHolderQuery() { FirstName = s.Item1, LastName = s.Item2 } },
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
                     })
                     .Concat(new (string, string)[] { ("abc", "def"), ("ABC", "DEF"), ("def", "abc"), ("DEF", "ABC"), ("ghi", "def"), ("GHI", "DEF") }
-                    .Select(s => new EnvelopeDocumentListQuery()
+                    .Select(s => new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.CompanyContact },
                         CompanyContact = new CompanyContactQuery() { CompanyContactInfoQuery = new CompanyContactInfoQuery() { FirstName = s.Item1, LastName = s.Item2 } },
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
                     }))
-                    .Concat(new string[] { "abc", "ABC", "def" }.Select(s => new EnvelopeDocumentListQuery()
+                    .Concat(new string[] { "abc", "ABC", "def" }.Select(s => new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.EquityHolder },
                         EquityHolder = new EquityHolderQuery() { EquityHolderCode = s },
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
                     }))
-                    .Concat(new int[] { 1, 2, 3 }.Select(s => new EnvelopeDocumentListQuery()
+                    .Concat(new int[] { 1, 2, 3 }.Select(s => new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.Exercise },
                         Exercise = new StockOptionExerciseQuery() { Id = s },
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
                     }))
-                    .Concat(new string[] { "abc", "ABC", "def" }.Select(s => new EnvelopeDocumentListQuery()
+                    .Concat(new string[] { "abc", "ABC", "def" }.Select(s => new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.RsAward },
                         RsAward = new GrantQuery() { GrantNumber = s },
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
                     }))
-                    .Concat(new string[] { "abc", "ABC", "def" }.Select(s => new EnvelopeDocumentListQuery()
+                    .Concat(new string[] { "abc", "ABC", "def" }.Select(s => new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.StockOption },
                         StockOption = new GrantQuery() { GrantNumber = s },
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
                     }))
                     .ToList();
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
                         Data = attachData,
                         Expected = attachData.Where(ad => ((ad.CompanyContact?.EquityHolderQuery != null ? ad.CompanyContact.EquityHolderQuery.FirstName + ad.CompanyContact.EquityHolderQuery.LastName : null) ??
@@ -5333,7 +5333,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>() { "b" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
                         Data = attachData,
                         Expected = attachData.Where(ad => ((ad.CompanyContact?.EquityHolderQuery != null ? ad.CompanyContact.EquityHolderQuery.FirstName + ad.CompanyContact.EquityHolderQuery.LastName : null) ??
@@ -5348,7 +5348,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                     foreach (RecipientLinkType e in Enums<RecipientLinkType>())
                     {
-                        yield return new FilterData<EnvelopeDocumentListQuery>()
+                        yield return new FilterData<DocumentLibraryDocumentQuery>()
                         {
                             Data = attachData,
                             Expected = attachData.Where(ad => ad.EnvelopeRecipientLink.LinkType == e).ToList(),
@@ -5359,7 +5359,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                     foreach (RecipientLinkType e in Enums<RecipientLinkType>())
                     {
-                        yield return new FilterData<EnvelopeDocumentListQuery>()
+                        yield return new FilterData<DocumentLibraryDocumentQuery>()
                         {
                             Data = attachData,
                             Expected = attachData.Where(ad => ad.EnvelopeRecipientLink.LinkType == e || ((ad.CompanyContact?.EquityHolderQuery != null ? ad.CompanyContact.EquityHolderQuery.FirstName + ad.CompanyContact.EquityHolderQuery.LastName : null) ??
@@ -5373,7 +5373,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         };
                     }
 
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
                         Data = attachData,
                         Expected = attachData,
@@ -5381,186 +5381,186 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         TestName = $"Filter {++id}"
                     };
 
-                    yield return SimpleFilter_String<EnvelopeDocumentListQuery>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.Category),
-                                s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s }, Id = 1 } });
+                    yield return SimpleFilter_String<DocumentLibraryDocumentQuery>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.Category),
+                                s => new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s }, Id = 1 } });
 
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "def", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "def", Code = 1 }, Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>() { "b" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>() { "1" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>() { "abc00000001" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>() { "abc000000001" } } },
                         TestName = $"Filter {++id}"
                     };
 
-                    yield return SimpleFilter_String<EnvelopeDocumentListQuery>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName),
-                        s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s }, Id = 1 } });
+                    yield return SimpleFilter_String<DocumentLibraryDocumentQuery>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName),
+                        s => new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s }, Id = 1 } });
 
 
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "2" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "en" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-3" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "ENV-3" } } },
                         TestName = $"Filter {++id}"
                     };
-                    yield return new FilterData<EnvelopeDocumentListQuery>()
+                    yield return new FilterData<DocumentLibraryDocumentQuery>()
                     {
-                        Data = new List<EnvelopeDocumentListQuery>()
+                        Data = new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
-                            new EnvelopeDocumentListQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                            new DocumentLibraryDocumentQuery(){ EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
                         },
-                        Expected = new List<EnvelopeDocumentListQuery>()
+                        Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "enve-3" } } },
                         TestName = $"Filter {++id}"
                     };
 
-                    foreach (var testCase in EnumFilter<EnvelopeDocumentListQuery, EnvelopeStatus>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus),
-                        s => new EnvelopeDocumentListQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatus = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } }))
+                    foreach (var testCase in EnumFilter<DocumentLibraryDocumentQuery, EnvelopeStatus>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus),
+                        s => new DocumentLibraryDocumentQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatus = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } }))
                     {
                         yield return testCase;
                     }
 
-                    foreach (var testCase in DateFilter<EnvelopeDocumentListQuery>(nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate),
-                        s => new EnvelopeDocumentListQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatusLastModDateTime = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } }, $"Filter {++id} - "))
+                    foreach (var testCase in DateFilter<DocumentLibraryDocumentQuery>(nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate),
+                        s => new DocumentLibraryDocumentQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatusLastModDateTime = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } }, $"Filter {++id} - "))
                     {
                         yield return testCase;
                     }
 
-                    yield return SimpleFilter_String<EnvelopeDocumentListQuery>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.PackageName),
-                        s => new EnvelopeDocumentListQuery() { PackageQuery = new DocumentPackageQuery() { Name = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } });
+                    yield return SimpleFilter_String<DocumentLibraryDocumentQuery>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.PackageName),
+                        s => new DocumentLibraryDocumentQuery() { PackageQuery = new DocumentPackageQuery() { Name = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } });
 
-                    foreach (var testCase in EnumFilter<EnvelopeDocumentListQuery, PackageType>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.PackageType),
-                        s => new EnvelopeDocumentListQuery() { PackageQuery = new DocumentPackageQuery() { PackageType = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } }))
+                    foreach (var testCase in EnumFilter<DocumentLibraryDocumentQuery, PackageType>($"Filter {++id}", nameof(EnvelopeDocumentLibraryDTO.PackageType),
+                        s => new DocumentLibraryDocumentQuery() { PackageQuery = new DocumentPackageQuery() { PackageType = s }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 } }))
                     {
                         yield return testCase;
                     }
@@ -5570,9 +5570,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             public static IEnumerable<object[]> Should_Sort_Data()
             {
                 return data().Select(d => new object[] { d });
-                IEnumerable<SortData<EnvelopeDocumentListQuery>> data()
+                IEnumerable<SortData<DocumentLibraryDocumentQuery>> data()
                 {
-                    return SortData<EnvelopeDocumentListQuery>(nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier),
+                    return SortData<DocumentLibraryDocumentQuery>(nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier),
                         d => (d.EnvelopeRecipientLink.LinkType, d.CompanyContact?.EquityHolderQuery != null ? d.CompanyContact.EquityHolderQuery.LastName + d.CompanyContact.EquityHolderQuery.FirstName :
                              d.CompanyContact?.CompanyContactInfoQuery != null ? d.CompanyContact.CompanyContactInfoQuery.LastName + d.CompanyContact.CompanyContactInfoQuery.FirstName :
                              d.EquityHolder != null ? d.EquityHolder.EquityHolderCode :
@@ -5580,49 +5580,49 @@ namespace EM.Tests.BusinessLogicTests.Documents
                              d.RsAward != null ? d.RsAward.GrantNumber :
                              d.StockOption != null ? d.StockOption.GrantNumber :
                                null),
-                        new List<EnvelopeDocumentListQuery>()
+                        new List<DocumentLibraryDocumentQuery>()
                         {
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){ EquityHolderQuery = new EquityHolderQuery(){EquityHolderCode = "b"}},
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){ EquityHolderQuery = new EquityHolderQuery(){EquityHolderCode = "b"}},
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){ EquityHolderQuery = new EquityHolderQuery(){EquityHolderCode = "a"}},
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){ EquityHolderQuery = new EquityHolderQuery(){EquityHolderCode = "a"}},
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){ EquityHolderQuery = new EquityHolderQuery(){EquityHolderCode = "c"}},
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){ EquityHolderQuery = new EquityHolderQuery(){EquityHolderCode = "c"}},
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "b", LastName = "b" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "b", LastName = "b" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "b", LastName = "a" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "b", LastName = "a" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "b", LastName = "c" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "b", LastName = "c" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "a", LastName = "b" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "a", LastName = "b" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "a", LastName = "a" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "a", LastName = "a" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "a", LastName = "c" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "a", LastName = "c" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "c", LastName = "b" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "c", LastName = "b" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "c", LastName = "a" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "c", LastName = "a" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
-                            new EnvelopeDocumentListQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "c", LastName = "c" } },
+                            new DocumentLibraryDocumentQuery(){CompanyContact = new CompanyContactQuery(){CompanyContactInfoQuery = new CompanyContactInfoQuery(){ FirstName = "c", LastName = "c" } },
                                 EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery(){ LinkType = RecipientLinkType.CompanyContact } },
                         }
-                        .Concat(new string[] { "f", "e", "g" }.Select(s => new EnvelopeDocumentListQuery()
+                        .Concat(new string[] { "f", "e", "g" }.Select(s => new DocumentLibraryDocumentQuery()
                         {
                             EquityHolder = new EquityHolderQuery() { EquityHolderCode = s },
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.EquityHolder }
                         }))
-                        .Concat(new int[] { 3, 1, 2 }.Select(s => new EnvelopeDocumentListQuery()
+                        .Concat(new int[] { 3, 1, 2 }.Select(s => new DocumentLibraryDocumentQuery()
                         {
                             Exercise = new StockOptionExerciseQuery() { Id = s },
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.Exercise }
                         }))
-                        .Concat(new string[] { "b", "a", "c" }.Select(s => new EnvelopeDocumentListQuery()
+                        .Concat(new string[] { "b", "a", "c" }.Select(s => new DocumentLibraryDocumentQuery()
                         {
                             RsAward = new GrantQuery() { GrantNumber = s },
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.RsAward }
                         }))
-                        .Concat(new string[] { "b", "a", "c" }.Select(s => new EnvelopeDocumentListQuery()
+                        .Concat(new string[] { "b", "a", "c" }.Select(s => new DocumentLibraryDocumentQuery()
                         {
                             StockOption = new GrantQuery() { GrantNumber = s },
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.StockOption }
@@ -5630,29 +5630,29 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         .ToList()
                     )
                     .Concat(StringSort(nameof(EnvelopeDocumentLibraryDTO.Category), d => d.EnvelopeDocumentQuery.SignedDoc.Category,
-                        s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s } } }))
-                    .Concat(SortData<EnvelopeDocumentListQuery>(nameof(EnvelopeDocumentLibraryDTO.DocumentCode), d => (d.EnvelopeDocumentQuery.SignedDoc.Prefix, d.EnvelopeDocumentQuery.SignedDoc.Code), new List<EnvelopeDocumentListQuery>()
+                        s => new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s } } }))
+                    .Concat(SortData<DocumentLibraryDocumentQuery>(nameof(EnvelopeDocumentLibraryDTO.DocumentCode), d => (d.EnvelopeDocumentQuery.SignedDoc.Prefix, d.EnvelopeDocumentQuery.SignedDoc.Code), new List<DocumentLibraryDocumentQuery>()
                     {
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "c", Code = 3 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "c", Code = 2 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "c", Code = 1 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "a", Code = 3 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "a", Code = 2 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "a", Code = 1 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 3 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 2 } } },
-                        new EnvelopeDocumentListQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 1 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "c", Code = 3 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "c", Code = 2 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "c", Code = 1 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "a", Code = 3 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "a", Code = 2 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "a", Code = 1 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 3 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 2 } } },
+                        new DocumentLibraryDocumentQuery(){ EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "b", Code = 1 } } },
                     }))
                     .Concat(StringSort(nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName), d => d.EnvelopeDocumentQuery.SignedDoc.Title,
-                        s => new EnvelopeDocumentListQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s } } }))
+                        s => new DocumentLibraryDocumentQuery() { EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s } } }))
                     .Concat(NumberSort(nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode), d => d.EnvelopeQuery.SequenceNumber,
-                        s => new EnvelopeDocumentListQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { SequenceNumber = s } }))
-                    .Concat(EnumSort<EnvelopeDocumentListQuery, EnvelopeStatus>(nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus), d => d.EnvelopeQuery.EnvelopeStatus,
-                        e => new EnvelopeDocumentListQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatus = e } }))
+                        s => new DocumentLibraryDocumentQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { SequenceNumber = s } }))
+                    .Concat(EnumSort<DocumentLibraryDocumentQuery, EnvelopeStatus>(nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus), d => d.EnvelopeQuery.EnvelopeStatus,
+                        e => new DocumentLibraryDocumentQuery() { EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatus = e } }))
                     .Concat(StringSort(nameof(EnvelopeDocumentLibraryDTO.PackageName), d => d.PackageQuery.Name,
-                        s => new EnvelopeDocumentListQuery() { PackageQuery = new DocumentPackageQuery() { Name = s } }))
-                    .Concat(EnumSort<EnvelopeDocumentListQuery, PackageType>(nameof(EnvelopeDocumentLibraryDTO.PackageType), d => d.PackageQuery.PackageType,
-                        e => new EnvelopeDocumentListQuery() { PackageQuery = new DocumentPackageQuery() { PackageType = e } }))
+                        s => new DocumentLibraryDocumentQuery() { PackageQuery = new DocumentPackageQuery() { Name = s } }))
+                    .Concat(EnumSort<DocumentLibraryDocumentQuery, PackageType>(nameof(EnvelopeDocumentLibraryDTO.PackageType), d => d.PackageQuery.PackageType,
+                        e => new DocumentLibraryDocumentQuery() { PackageQuery = new DocumentPackageQuery() { PackageType = e } }))
                     ;
                 }
             }
@@ -5660,9 +5660,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             public static IEnumerable<object[]> Should_SelectData_Data()
             {
                 return data().Select(d => new object[] { d.data, d.expected });
-                IEnumerable<(EnvelopeDocumentListQuery data, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery expected)> data()
+                IEnumerable<(DocumentLibraryDocumentQuery data, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery expected)> data()
                 {
-                    yield return Map(new EnvelopeDocumentListQuery()
+                    yield return Map(new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
@@ -5682,8 +5682,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation,
-                            Id = 35,
+                            PackageType = PackageType.CertificateRepresentation
                         },
                         CompanyContact = new CompanyContactQuery()
                         {
@@ -5694,7 +5693,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             }
                         }
                     }, "lname, fname");
-                    yield return Map(new EnvelopeDocumentListQuery()
+                    yield return Map(new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
@@ -5703,7 +5702,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
-                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5715,8 +5713,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation,
-                            Id = 35,
+                            PackageType = PackageType.CertificateRepresentation
                         },
                         CompanyContact = new CompanyContactQuery()
                         {
@@ -5727,7 +5724,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             }
                         }
                     }, "lname, fname");
-                    yield return Map(new EnvelopeDocumentListQuery()
+                    yield return Map(new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
@@ -5736,7 +5733,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
-                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5748,15 +5744,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation,
-                            Id = 35,
+                            PackageType = PackageType.CertificateRepresentation
                         },
                         EquityHolder = new EquityHolderQuery()
                         {
                             EquityHolderCode = "eqh code"
                         }
                     }, "eqh code");
-                    yield return Map(new EnvelopeDocumentListQuery()
+                    yield return Map(new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
@@ -5765,7 +5760,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
-                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5777,15 +5771,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation,
-                            Id = 35,
+                            PackageType = PackageType.CertificateRepresentation
                         },
                         Exercise = new StockOptionExerciseQuery()
                         {
                             Id = 35
                         }
                     }, "35");
-                    yield return Map(new EnvelopeDocumentListQuery()
+                    yield return Map(new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
@@ -5794,7 +5787,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
-                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5806,15 +5798,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation,
-                            Id = 35,
+                            PackageType = PackageType.CertificateRepresentation
                         },
                         RsAward = new GrantQuery()
                         {
                             GrantNumber = "gnumber"
                         }
                     }, "gnumber");
-                    yield return Map(new EnvelopeDocumentListQuery()
+                    yield return Map(new DocumentLibraryDocumentQuery()
                     {
                         EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery()
                         {
@@ -5823,7 +5814,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         },
                         EnvelopeQuery = new PackageEnvelopeQuery()
                         {
-                            Id = 45,
                             EnvelopeStatus = EnvelopeStatus.Completed,
                             EnvelopeStatusLastModDateTime = DateTimeOffset.Now,
                             SequenceNumber = 25,
@@ -5835,8 +5825,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation,
-                            Id = 35,
+                            PackageType = PackageType.CertificateRepresentation
                         },
                         StockOption = new GrantQuery()
                         {
@@ -5845,7 +5834,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }, "gnumber");
                 }
 
-                (EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery) Map(EnvelopeDocumentListQuery envelopeDocumentListQuery, string attachedIdentifier)
+                (DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery) Map(DocumentLibraryDocumentQuery envelopeDocumentListQuery, string attachedIdentifier)
                 {
                     return (envelopeDocumentListQuery, new DocumentManagementService.EnvelopeDocumentLibraryDtoQuery()
                     {
@@ -5859,9 +5848,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Id = envelopeDocumentListQuery.EnvelopeDocumentQuery.Id,
                         PackageName = envelopeDocumentListQuery.PackageQuery.Name,
                         PackageType = envelopeDocumentListQuery.PackageQuery.PackageType,
-                        RecipientLinkType = envelopeDocumentListQuery.EnvelopeRecipientLink.LinkType,
-                        EnvelopeId  = envelopeDocumentListQuery.EnvelopeQuery.Id,
-                        PackageId = envelopeDocumentListQuery.PackageQuery.Id,
+                        RecipientLinkType = envelopeDocumentListQuery.EnvelopeRecipientLink.LinkType
                     });
                 }
             }

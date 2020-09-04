@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class EnvelopeDocumentListQuery
+    public class DocumentLibraryDocumentQuery
     {
         public DocumentPackageQuery PackageQuery { get; set; }
         public PackageEnvelopeQuery EnvelopeQuery { get; set; }

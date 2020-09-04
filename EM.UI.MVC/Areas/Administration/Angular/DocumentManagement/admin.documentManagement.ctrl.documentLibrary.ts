@@ -47,7 +47,8 @@
                     listVm: {
                         actionlist: [
                             {
-                                action: () => { },
+                                // Not using ui.router because this page is under a ui view 
+                                action: () => $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/#/DocumentPackageDetail/TemplateDetail?packageType="+documentPackages.PackageType.StandAlone,
                                 disabled: false,
                                 displayName: "NEW DOCUMENT"
                             },
@@ -75,7 +76,8 @@
                             active: false
                         },
                         onclickfunc: e => {
-                            $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/"+e.packageId+"#/EnvelopeDetail?envelopeId=" + e.envelopeId;
+                            // Not using ui.router because this page is under a ui view 
+                            $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + e.packageId + "#/EnvelopeDetail?envelopeId=" + e.envelopeId;
                         },
                     }
                 };

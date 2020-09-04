@@ -30,7 +30,7 @@
         id: number;
         description: string;
         name: string;
-        packageType: string;
+        packageType: PackageType;
         lastModDateTime: string | Date;
         lastModUserId: number;
         effectiveDate: string | Date;

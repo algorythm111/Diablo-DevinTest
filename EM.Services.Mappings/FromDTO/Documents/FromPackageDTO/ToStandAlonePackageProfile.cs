@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<PackageDetailDTO, DistributionPackage>().IgnoreAllNonExisting();
+            Mapper.CreateMap<PackageDetailDTO, StandAlonePackage>().IgnoreAllNonExisting();
         }
     }
 }
