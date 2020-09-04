@@ -179,6 +179,8 @@
                             is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove"
                             validation-min="grid.appScope.getMinApproveEndDate(row)"
                             validation-max="grid.appScope.getMaxApproveEndDate(row)"
+                            min-date="grid.appScope.getMinApproveEndDate(row)"
+                            max-date="grid.appScope.getMaxApproveEndDate(row)"
                             no-button="true">
                         </date-picker-input>
                     </div>
