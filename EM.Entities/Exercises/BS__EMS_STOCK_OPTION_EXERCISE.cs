@@ -284,6 +284,8 @@ namespace EM.Entities.Exercises
         public decimal? PARTIALFILLFIRSTEXERCISEID { get; set; }
 
         public decimal TRANSACTIONREFERENCEID { get; set; }
+        [StringLength(1)]
+        public string IS10B51TRADE { get; set; }
 
         public virtual BS__EMS_OPTION_GRANT BS__EMS_OPTION_GRANT { get; set; }
 

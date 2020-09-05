@@ -1180,6 +1180,39 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
+        public DateSensitiveStrongPrimitive<bool> GetLatestAsOf10b51(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            var entity = context.EMS_EQUITYHOLDER_DATA
+                .Where(x =>
+                    x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId &&
+                    x.EMS_EQUITYHOLDER.COMPANYID == companyId &&
+                    x.ASOFDATE >= asOfDate)
+                .OrderByDescending(x => x.ASOFDATE)
+                .Select(x => new
+                {
+                    Identifier = x.FLAG10B51 ?? "N",
+                    AsOfDate = x.ASOFDATE
+                })
+                .FirstOrDefault();
+
+            if (entity == null)
+            {
+                return new DateSensitiveStrongPrimitive<bool>()
+                {
+                    AsOfDate = asOfDate,
+                    Value = false,
+                    Identifier = "N"
+                };
+            }
+
+            return new DateSensitiveStrongPrimitive<bool>
+            {
+                Identifier = entity.Identifier,
+                AsOfDate = entity.AsOfDate,
+                Value = "Y".Equals(entity.Identifier, StringComparison.OrdinalIgnoreCase)
+            };
+        }
+
         public List<DateSensitivePrimitive> GetNamedExecutiveHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -3339,6 +3372,7 @@ namespace EM.Entities.Repositories
                 priorEntity.TERMINATIONTYPELOOKUPID = null;
                 priorEntity.LASTMODUSERID = userId;
                 priorEntity.LASTMODDATETIME = DateTime.Now;
+                priorEntity.FLAG10B51 = "N";
             }
             foreach (var asOfDate in asOfDates)
             {
@@ -3375,6 +3409,7 @@ namespace EM.Entities.Repositories
 
                     existingEntity.EXPATRIATETAXSTATUSLOOKUPID = priorEntity.EXPATRIATETAXSTATUSLOOKUPID;
                     existingEntity.EXERCISETAXTREATMENTLOOKUPID = priorEntity.EXERCISETAXTREATMENTLOOKUPID;
+                    existingEntity.FLAG10B51 = priorEntity.FLAG10B51;
                     context.EMS_EQUITYHOLDER_DATA.Add(existingEntity);
                 }
 
@@ -3558,6 +3593,12 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                hasRollfwd = rollForward.FLAG10B51 != null && rollForward.FLAG10B51 != "X";
+                if (equityHolder.EquityHolderInfo.Is10b51AsOf.Date == comparisonDate || hasRollfwd)
+                {
+                    UpdateBoolColumnForEquityholder(equityHolder.EquityHolderInfo.Is10b51, hasRollfwd, ref existingEntity, ref rollForward, nameof(EMS_EQUITYHOLDER_DATA.FLAG10B51), userId);
+                }
+
                 //existingEntity.ANNUALSALARY = equityHolder.EquityHolderInfo.AnnualSalaryAsOf.Date == comparisonDate ? equityHolder.EquityHolderInfo.AnnualSalary : priorEntity.ANNUALSALARY;
                 //existingEntity.SECTION16INSIDER = equityHolder.EquityHolderCompanyInfo.IsSection16InsiderAsOf.Date == comparisonDate ? equityHolder.EquityHolderCompanyInfo.IsSection16Insider ? "Y" : "N" : priorEntity.SECTION16INSIDER;
                 //if (string.IsNullOrEmpty(existingEntity.SECTION16INSIDER)) existingEntity.SECTION16INSIDER = "N";
@@ -3663,7 +3704,8 @@ namespace EM.Entities.Repositories
                     && currentEntity.HOMECOUNTRYLOOKUPID == priorEntity.HOMECOUNTRYLOOKUPID
                     && currentEntity.HOSTCOUNTRYLOOKUPID == priorEntity.HOSTCOUNTRYLOOKUPID
                     && currentEntity.ANNUALSALARY == priorEntity.ANNUALSALARY
-                    && currentEntity.SECTION16INSIDER == priorEntity.SECTION16INSIDER)
+                    && currentEntity.SECTION16INSIDER == priorEntity.SECTION16INSIDER
+                    && currentEntity.FLAG10B51 == priorEntity.FLAG10B51)
                 {
                     if (currentEntity.ASOFDATE == hireCompareDate && protectHireDate)
                     {
@@ -3695,7 +3737,8 @@ namespace EM.Entities.Repositories
                     && currentEntity.HOSTCOUNTRYLOOKUPID == null
                     && currentEntity.ANNUALSALARY == 0 && priorEntity.ANNUALSALARY == 0
                     && currentEntity.SECTION16INSIDER == "N" && priorEntity.SECTION16INSIDER == "N"
-                    && currentEntity.STATUSCODE == priorEntity.STATUSCODE)
+                    && currentEntity.STATUSCODE == priorEntity.STATUSCODE
+                    && currentEntity.FLAG10B51 == "N" && priorEntity.FLAG10B51 == "N")
                 {
                     if (currentEntity.ASOFDATE == hireCompareDate && protectHireDate)
                     {
@@ -3717,6 +3760,7 @@ namespace EM.Entities.Repositories
                         if (currentEntity.HOSTCOUNTRYLOOKUPID == null) currentEntity.HOSTCOUNTRYLOOKUPID = priorEntity.HOSTCOUNTRYLOOKUPID;
                         if (currentEntity.ANNUALSALARY == 0) currentEntity.ANNUALSALARY = priorEntity.ANNUALSALARY;
                         if (currentEntity.SECTION16INSIDER == "N") currentEntity.SECTION16INSIDER = priorEntity.SECTION16INSIDER;
+                        if (currentEntity.FLAG10B51 == "N") currentEntity.FLAG10B51 = priorEntity.FLAG10B51;
                         continue;
                     }
                     context.EMS_EQUITYHOLDER_DATA.Remove(currentEntity);
@@ -4516,6 +4560,11 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["equityHolderInfo.hostCountry"].ToList();
                 //predicate = predicate.And(x => searchItem.Contains(OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "HOSTCOUNTRYLOOKUPID", "N")));
             }
+            if (filters.ContainsKey("equityHolderInfo.is10b51") && filters["equityHolderInfo.is10b51"].Count == 1)
+            {
+                var searchItem = filters["equityHolderInfo.is10b51"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+            }
             if (filters.ContainsKey("equityHolderCompanyInfo.relationship") && filters["equityHolderCompanyInfo.relationship"].Count > 0)
             {
                 var searchItem = filters["equityHolderCompanyInfo.relationship"].FirstOrDefault();
@@ -5224,6 +5273,7 @@ namespace EM.Entities.Repositories
                 case "equityHolderInfo.expatriateTaxStatus": return "ExpatriateTaxStatus";
                 case "equityHolderInfo.homeCountry": return "HomeCountry";
                 case "equityHolderInfo.hostCountry": return "HostCountry";
+                case "equityHolderInfo.is10b51": return "Is10b51";
                 case "equityHolderCompanyInfo.relationship": return "RelationshipToCompanyCode";
                 case "equityHolderCompanyInfo.status": return "StatusCode";
                 case "equityHolderCompanyInfo.title": return "Title";
@@ -5306,6 +5356,7 @@ namespace EM.Entities.Repositories
                                 Relationship = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "RELATIONSHIPTOCOMPANYCODE"),
                                 Salary = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "ANNUALSALARY"),
                                 StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "STATUSCODE"),
+                                Is10b51 = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, nameof(EMS_EQUITYHOLDER_DATA.FLAG10B51)),
 
                                 // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
                                 HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(e.EQUITYHOLDERID, "A", comparisonDate),
@@ -5462,6 +5513,12 @@ namespace EM.Entities.Repositories
                     eqh.EquityHolderInfo.AnnualSalaryAsOf = annualSalary.AsOfDate;
                 }
                 eqh.EquityHolderInfo.CompensationSource = entity.CompensationSource ?? "--None--";
+                eqh.EquityHolderInfo.Is10b51 = entity.Is10b51 == "Y";
+                var lastIs10b51 = GetLatestAsOf10b51(eqh.Id, eqh.CompanyId, new DateTime());
+                if (lastIs10b51 != null)
+                {
+                    eqh.EquityHolderInfo.Is10b51AsOf = lastIs10b51.AsOfDate;
+                }
                 var compensationSource = GetCompensationSourcesHistory(eqh.Id, eqh.CompanyId).LastOrDefault();
                 if (compensationSource != null)
                 {
@@ -6492,6 +6549,8 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderInfo.HomeCountryAsOf = comparisonDate;
                 eqh.EquityHolderInfo.HostCountry = entity.HostCountry ?? "";
                 eqh.EquityHolderInfo.HostCountryAsOf = comparisonDate;
+                eqh.EquityHolderInfo.Is10b51 = entity.Is10b51 == "Y";
+                eqh.EquityHolderInfo.Is10b51AsOf = comparisonDate;
                 eqh.ProhibitEsppLongShares = (entity.ProhibitEsppLongShares ?? "N") == "Y";
                 eqh.ProhibitOptionLongShares = (entity.ProhibitOptionLongShares ?? "N") == "Y";
                 eqh.ProhibitRsLongShares = (entity.ProhibitRsLongShares ?? "N") == "Y";
