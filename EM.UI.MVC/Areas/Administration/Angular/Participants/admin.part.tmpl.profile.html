@@ -442,7 +442,26 @@
                                                        date-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountryAsOf"></date-picker-input>
                                 </div>
                             </div>
-
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label>&nbsp;</label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="is10b51"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.is10b51"
+                                            ng-disabled="ctrl.particiantInfoDisabled" ng-change="ctrl.ctSvc.register('is10b51')">
+                                        <label class="control-label" for="is10b51">10b5-1</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="is10b51AsOf">SAVE AS OF</label>
+                                    <date-picker-input input-id="is10b51AsOf" input-name="is10b51AsOf"
+                                        is-required="ctrl.ctSvc.is10b51Changed" is-disabled="ctrl.particiantInfoDisabled"
+                                        date-model="ctrl.participantService.equityHolder.equityHolderInfo.is10b51AsOf">
+                                    </date-picker-input>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="row">

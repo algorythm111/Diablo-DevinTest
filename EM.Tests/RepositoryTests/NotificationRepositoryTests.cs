@@ -68,7 +68,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void ProcessNotificationQueueItemAsyncTest()
         {
-            NotificationRepository.ProcessNotificationQueueItemsAsync(new List<int>() { 1 });
+            NotificationRepository.ProcessNotificationQueueItemsAsync(new List<decimal>() { 1 });
         }
 
         [Fact(Skip = "Ignore")]

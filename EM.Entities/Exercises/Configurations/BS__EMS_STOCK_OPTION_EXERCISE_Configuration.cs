@@ -395,6 +395,9 @@ namespace EM.Entities.Exercises.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+                Property(e => e.IS10B51TRADE)
+                .IsFixedLength()
+                .IsUnicode(false);
             
                 Property(e => e.PARTIALFILLFIRSTEXERCISEID)
                 .HasPrecision(38, 0);

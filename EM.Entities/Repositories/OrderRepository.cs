@@ -357,8 +357,9 @@ namespace EM.Entities.Repositories
                 order.FIXORDER?.STATUS != FixOrderStatus.Pending) {
                 return OrderServiceConstProvider.OrderStatusNotCancellable;
             }
-
-            if (exchangeNextOpenDate > order.ORDEREXPIRATIONDATE)
+            bool orderExpiringToday = DateTime.Compare(order.ORDEREXPIRATIONDATE.Date, DateTime.Today) == 0;
+            bool orderExpired = DateTime.Compare(exchangeNextOpenDate, order.ORDEREXPIRATIONDATE) > 0;
+            if (orderExpired && !orderExpiringToday)
             {
                 return OrderServiceConstProvider.OrderExpired;
             }
@@ -435,7 +436,8 @@ namespace EM.Entities.Repositories
                 return OrderServiceConstProvider.OrderStatusLimitPriceChangeNotAllowed;
             }
 
-            if (exchangeNextOpenDate > order.ORDEREXPIRATIONDATE)
+            bool orderExpired = DateTime.Compare(exchangeNextOpenDate, order.ORDEREXPIRATIONDATE) > 0;
+            if (orderExpired)
             {
                 return OrderServiceConstProvider.OrderExpired;
             }

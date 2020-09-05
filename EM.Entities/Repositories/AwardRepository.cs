@@ -7383,17 +7383,35 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var segmentPerfomanceFactorDictionary = new Dictionary<(decimal, decimal), decimal>();
+                    var perfomanceFactorStore = new Dictionary<decimal, decimal>();
 
                     var segments =
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(
                             a => a.ASOFDATE == vestingSchedule.VestingStart && a.VESTINGSCHEDULEID == vestingSchedule.Id);
 
+                    var isPerfomanceFactorType = vestingSchedule.GrantType == VestGrantType.PerformanceStockOptions
+                                              || vestingSchedule.GrantType == VestGrantType.PerformanceRestrictedAwards;
+
                     if (segments.Any())
                     {
+                        foreach (var segment in segments)
+                        {
+                            var perfomanceFactor = 0m;
 
-                        segmentPerfomanceFactorDictionary = segments.ToDictionary(_ => (_.VESTINGSCHEDULEID, _.SEGMENTID),
-                                                                                  _ => _.PERFORMANCEFACTOR);
+                            if (isPerfomanceFactorType)
+                            {
+                                perfomanceFactor = segment.DATEPERFORMANCEFACTORAPPLIED.HasValue
+                                                            ? segment.PERFORMANCEFACTOR
+                                                            : 100;
+                            }
+                            else
+                            {
+                                perfomanceFactor = 100;
+                            }
+
+                            perfomanceFactorStore.Add(segment.SEGMENTID, perfomanceFactor);
+                        }
+                       
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.RemoveRange(segments);
                     }
 
@@ -7412,9 +7430,8 @@ namespace EM.Entities.Repositories
                             DATEPERFORMANCEFACTORAPPLIED = segment.DatePerformanceFactorApplied,
                             LASTMODUSERID = userId,
                             LASTMODDATETIME = DateTime.Now,
-                            PERFORMANCEFACTOR = segmentPerfomanceFactorDictionary.TryGetValue((vestingSchedule.Id, segment.SegmentNumber), out decimal value) ? value : 100
+                            PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100
                         };
-
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);
                     });
 

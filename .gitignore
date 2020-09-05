@@ -195,6 +195,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsService.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.equitytransactions.header.js
+EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
 
 # Participant files converted to TypeScript
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
@@ -204,6 +205,7 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantService.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
 
 # Espp offer period area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
