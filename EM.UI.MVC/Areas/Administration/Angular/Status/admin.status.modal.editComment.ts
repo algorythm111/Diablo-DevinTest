@@ -1,11 +1,10 @@
 
 (function () {
-  'use strict';
 
-  angular.module("admin.status").controller("editCommentController", headerControlFunction);
+  angular.module("admin.status").controller("editCommentController", editCommentControllerFunction);
 
-  headerControlFunction.$inject = ["$scope", "$uibModalInstance", "$q", "$window", "action", "selectedData", "modalAlertService"];
-  function headerControlFunction($scope, $uibModalInstance, $q, $window, action, selectedData, modalAlertService) {
+  editCommentControllerFunction.$inject = ["$scope", "$uibModalInstance", "$q", "$window", "action", "selectedData", "modalAlertService"];
+  function editCommentControllerFunction($scope, $uibModalInstance, $q, $window, action, selectedData, modalAlertService) {
     var vm = this;
     vm.initialized = false;
     vm.preclearance = selectedData;
