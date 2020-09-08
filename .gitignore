@@ -271,4 +271,5 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker
 
 # Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
 serilog.local.json
-/EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.ts
+/EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.js
+EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
