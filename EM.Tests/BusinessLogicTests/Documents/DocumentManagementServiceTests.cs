@@ -13292,7 +13292,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
                 persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
 
-                documentManagementRepository.GetDocumentLibraryList(companyId,
+                documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
                     Arg.Any<Expression<Func<DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
                     Arg.Do<Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>>>(f => filter = f),
                     page,
@@ -13323,7 +13323,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
                 persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
 
-                documentManagementRepository.GetDocumentLibraryList(companyId,
+                documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
                     Arg.Any<Expression<Func<DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
                     Arg.Do<Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>>>(f => sorter = f),
                     page,
@@ -13354,7 +13354,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
                 persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
 
-                documentManagementRepository.GetDocumentLibraryList(companyId,
+                documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
                     Arg.Do<Expression<Func<DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(f => selector = f.Compile()),
                     Arg.Any<Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>>>(),
                     page,

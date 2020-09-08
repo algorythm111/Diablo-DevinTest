@@ -289,6 +289,8 @@ namespace EM.Tests
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
+            collection.AddScoped<IStandAlonePackageCreateValidator, StandAlonePackageCreateValidator>();
+            collection.AddScoped<IStandAlonePackageUpdateValidator, StandAlonePackageUpdateValidator>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddSingleton<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();

@@ -163,7 +163,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
-        (int count, List<T> data) GetDocumentLibraryList<T>(int companyId,
+        (int count, List<T> data) GetEnvelopeDocumentLibraryList<T>(int companyId,
             Expression<Func<DocumentLibraryDocumentQuery, T>> selector,
             Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> filterAndSort,
             int page,
