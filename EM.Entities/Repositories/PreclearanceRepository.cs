@@ -368,7 +368,7 @@ namespace EM.Entities.Repositories
 
             if (model.IsApproved)
             {
-                entity.SHARESAPPROVED = model.SharesApproved;
+                entity.SHARESREMAINING = entity.SHARESAPPROVED = model.SharesApproved;
                 entity.APPROVEDENDDATE = model.ApprovedEndDate.Date;
                 entity.STATUS = PreclearanceRequestStatusApprovedStr;
             }
