@@ -3280,6 +3280,8 @@ namespace EM.BusinessLogic.Services
             return q =>
             {
                 IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery> qF = q;
+                qF = qF.Where(x => x.PackageEnvelope != null);
+        
                 foreach (Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>> filter in this.GetExerciseAcceptanceLinkedPlansFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     qF = qF.Where(filter);
@@ -3413,6 +3415,8 @@ namespace EM.BusinessLogic.Services
             return q =>
             {
                 IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery> qF = q;
+                qF = qF.Where(x => x.PackageEnvelope != null);
+
                 foreach (Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>> filter in this.GetExerciseAcceptanceLinkedGrantPackageCodesFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     qF = qF.Where(filter);

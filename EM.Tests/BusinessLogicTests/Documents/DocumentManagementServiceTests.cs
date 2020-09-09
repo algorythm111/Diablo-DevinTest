@@ -11758,12 +11758,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 companyRepository.GetExerciseAgreementType(companyId).Returns(exerciseAgreementType);
                 documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId,
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue).envelopes
-                .Returns(new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
+                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue)
+                .Returns((2, new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
                 {
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5 },
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 6 },
-                });
+                }));
 
                 // Act
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
@@ -11789,12 +11789,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 companyRepository.GetExerciseAgreementType(companyId).Returns(exerciseAgreementType);
                 documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId,
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue).envelopes
-                .Returns(new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
+                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue)
+                .Returns((2, new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
                 {
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5 },
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 6 },
-                });
+                }));
 
                 // Act
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
@@ -11820,12 +11820,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 companyRepository.GetExerciseAgreementType(companyId).Returns(exerciseAgreementType);
                 documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId,
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue).envelopes
-                .Returns(new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
+                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue)
+                .Returns((2, new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
                 {
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Pending },
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Released },
-                });
+                }));
 
                 // Act
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
@@ -11851,12 +11851,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 companyRepository.GetExerciseAgreementType(companyId).Returns(exerciseAgreementType);
                 documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId,
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue).envelopes
-                .Returns(new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
+                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue)
+                .Returns((2, new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
                 {
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Pending },
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Released },
-                });
+                }));
 
                 // Act
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
@@ -11891,12 +11891,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 companyRepository.GetExerciseAgreementType(companyId).Returns(exerciseAgreementType);
                 documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId,
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue).envelopes
-                .Returns(new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
+                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue)
+                .Returns((2, new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
                 {
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery() { PackageId = packageId, EnvelopeStatus = null, ExerciseId = exerciseId },
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = packageId, EnvelopeStatus = EnvelopeStatus.Voided },
-                });
+                }));
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(new PackageDtoQuery() { Id = packageId, PackageType = PackageType.ExerciseAgreement });
@@ -12000,12 +12000,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 companyRepository.GetExerciseAgreementType(companyId).Returns(exerciseAgreementType);
                 documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId,
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>>>(),
-                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue).envelopes
-                .Returns(new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
+                    Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(), 1, int.MaxValue)
+                .Returns((2, new List<DocumentManagementService.ReleaseLinkedExerciseRecipientQuery>()
                 {
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery() { PackageId = packageId, EnvelopeStatus = null, ExerciseId = exerciseId },
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = packageId, EnvelopeStatus = EnvelopeStatus.Voided },
-                });
+                }));
 
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(new PackageDtoQuery() { Id = packageId, PackageType = PackageType.ExerciseAgreement });
