@@ -40,6 +40,8 @@ namespace EM.Entities.Repositories
         public const string PRECLEARANCE_INVALID_REQUEST = "PreclearanceInvalidRequest";
         public const string PRECLEARANCE_NOT_FOUND = "PreclearanceNotFound";
 
+        public const int MAX_APPROVER_COMMENT_LENGTH = 300;
+
         #region Properties: Private
         private string PreclearanceRequestStatusPendingStr { 
             get {
@@ -847,7 +849,7 @@ namespace EM.Entities.Repositories
 
             if (entity.STATUS != PreclearanceRequestStatusPendingStr)
             {
-                result.Errors.Add(" Preclearance Request cannot be processed due status");
+                result.Errors.Add("Preclearance Request cannot be processed due status");
                 valid = false;
             }
 
@@ -857,19 +859,19 @@ namespace EM.Entities.Repositories
                 var preclearanceEndDate = entity.PRECLEARANCEENDDATE.HasValue ? entity.PRECLEARANCEENDDATE.Value : DateTime.Now;
                 if (request.ApprovedEndDate.Date < DateTime.Now.Date || request.ApprovedEndDate.Date > preclearanceEndDate.Date)
                 {
-                    result.Errors.Add("Invalid \"Approved End Date\"");
+                    result.Errors.Add("\"Approved End Date\" must be  greater or equal today and less or equal \"Preclearance End Date\"");
                     valid = false;
                 }
 
                 if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
                 {
-                    result.Errors.Add("Invalid \"Shares Approved\"");
+                    result.Errors.Add("\"Shares Approved\" must be greater then zero and less or equal \"Shares Requested\"");
                     valid = false;
                 }
 
-                if (request.ApproverComment?.Length > 300)
+                if (request.ApproverComment?.Length > MAX_APPROVER_COMMENT_LENGTH)
                 {
-                    result.Errors.Add("\"Approved End Date\" must be Greater or Equal Current Date");
+                    result.Errors.Add("\"Approved Comment\" length must be less or equal then " + MAX_APPROVER_COMMENT_LENGTH);
                     valid = false;
                 }
 
