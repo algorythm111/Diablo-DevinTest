@@ -149,6 +149,7 @@ namespace EM.Tests
         public ISignaturePackageCreateValidator SignatureCreateValidator => _scope.ServiceProvider.GetService<ISignaturePackageCreateValidator>();
         public IPersistenceHelper PersistenceHelper => _scope.ServiceProvider.GetService<IPersistenceHelper>();
         public IEquityHolderGroupRepository EquityHolderGroupRepository => _scope.ServiceProvider.GetService<IEquityHolderGroupRepository>();
+        public IEquityHolderQueryFactory EquityHolderQueryFactory => _scope.ServiceProvider.GetService<IEquityHolderQueryFactory>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
