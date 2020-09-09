@@ -207,12 +207,4 @@
 
        
     }
-
-    //const options: ng.IComponentOptions = {} as ng.IComponentOptions;
-    //options.templateUrl = '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.details.html';
-    //options.bindings = {};
-    //options.controller = ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state', '$stateParams', SettingsUtilitiesUserGroupsDetail] as any[];
-    
-    //angular.module('settings.util').component('settingsUtilitiesUserGroupsDetail', options);
-
 }

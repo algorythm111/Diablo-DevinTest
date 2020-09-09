@@ -50,25 +50,4 @@
         id: string;
     }
 
-    export const Component = (moduleOrName: string | ng.IModule, options: any): Function => (controller: Function) => {
-        const module = typeof moduleOrName === 'string' ? angular.module(moduleOrName) : moduleOrName;
-        const component = angular.extend(options, { controller: controller }) as ng.IComponentOptions;
-        module.component(options.selector, component);
-    }
-
-    //export function Component(moduleOrName: string | ng.IModule, selector: string, options: {
-    //    controllerAs?: string,
-    //    template?: string,
-    //    templateUrl?: string
-    //}) {
-    //    return (controller: Function) => {
-    //        var module = typeof moduleOrName === "string" ? angular.module(moduleOrName) : moduleOrName;
-    //        module.component(selector, angular.extend(options, { controller: controller }));
-    //    }
-    //}
-
-    export const Inject = (...injections: string[]): Function => (target: Function) => {
-        target.$inject = injections;
-        return target;
-    };
 }
