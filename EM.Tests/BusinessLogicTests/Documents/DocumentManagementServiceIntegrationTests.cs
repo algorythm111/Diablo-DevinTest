@@ -602,11 +602,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     EnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(erl),
                 };
             Expression<Func<bool, DOCUMENT_PACKAGE_DOCUMENT, DOCUMENT_PKG_RCPT_LINK, DocumentLibraryPackageDocumentQuery>> docLibraryPackageDocumentQuerySelector = (n, pd, prl) => pd == null || prl == null || n ? null :
-            new DocumentLibraryPackageDocumentQuery()
-            {
-                PackageDocumentQuery = packageDocumentQuerySelector.Invoke(pd),
-                PackageRecipientLinkQuery = packageRecipientLinkSelector.Invoke(prl)
-            };
+                new DocumentLibraryPackageDocumentQuery()
+                {
+                    PackageDocumentQuery = packageDocumentQuerySelector.Invoke(pd),
+                    PackageRecipientLinkQuery = packageRecipientLinkSelector.Invoke(prl)
+                };
 
             IQueryable<EquityHolderDataContainer> equityHolders = this.EquityHolderQueryFactory.GetEquityHolderDataContainers(companyId);
 
@@ -690,6 +690,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                    .Where(rl => rl.RecipientLink.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
                    .Where(rl => rl.RecipientLink.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
 
+            var f = false;
             var packageDocuments =
                 (from rl in linkQuery
 
@@ -698,21 +699,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                  from doc in rl.RecipientLink.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS
 
-                 join er in this.Database.DOCUMENT_ENVELOPE_RECIPIENTS on true equals false into erGroup
+                 join er in this.Database.DOCUMENT_ENVELOPE_RECIPIENTS.Where(x => f) on rl.RecipientLink.DOCUMENTPACKAGERECIPIENTID equals er.DOCUMENTENVELOPERECIPIENTID into erGroup
                  from er in erGroup.DefaultIfEmpty()
 
-                 join ded in this.Database.DOCUMENT_ENVELOPE_DOCUMENTS on true equals false into dedGroup
+                 join ded in this.Database.DOCUMENT_ENVELOPE_DOCUMENTS.Where(x => f) on rl.RecipientLink.DOCUMENTPACKAGERECIPIENTID equals ded.DOCUMENTENVELOPEDOCUMENTID into dedGroup
                  from ded in dedGroup.DefaultIfEmpty()
 
-                 join derl in this.Database.DOCUMENT_ENVELOPE_RCPT_LINKS on true equals false into derlGroup
+                 join derl in this.Database.DOCUMENT_ENVELOPE_RCPT_LINKS.Where(x => f) on rl.RecipientLink.DOCUMENTPACKAGERECIPIENTID equals derl.DOCUMENTENVELOPERCPTLINKID into derlGroup
                  from derl in derlGroup.DefaultIfEmpty()
 
-                 join cc in this.Database.COMPANY_CONTACT on true equals false into ccGroup
+                 join cc in this.Database.COMPANY_CONTACT.Where(x => f) on rl.RecipientLink.DOCUMENTPACKAGERECIPIENTID equals cc.ID into ccGroup
                  from cc in ccGroup.DefaultIfEmpty()
-                 join ccEqh in equityHolders on true equals false into ccEqhGroup
+                 join ccEqh in equityHolders on cc.EQUITYHOLDERID equals ccEqh.EMS_EQUITYHOLDER.EQUITYHOLDERID into ccEqhGroup
                  from ccEqh in ccEqhGroup.DefaultIfEmpty()
 
-                 join exer in this.Database.BS__EMS_STOCK_OPTION_EXERCISES on true equals false into exerGroup
+                 join exer in this.Database.BS__EMS_STOCK_OPTION_EXERCISES.Where(x => f) on rl.RecipientLink.DOCUMENTPACKAGERECIPIENTID equals exer.EXERCISEID into exerGroup
                  from exer in exerGroup.DefaultIfEmpty()
 
                  select new DocumentLibraryDocumentQuery()
@@ -728,7 +729,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
                  })
                   ;
 
-            var mat = envelopeDocument.AsExpandable().Concat(packageDocuments).AsExpandable().ToList();
+            var mat = envelopeDocument.AsExpandable().Concat(packageDocuments).AsExpandable().Count();
+            var c2 = packageDocuments.AsExpandable().Count();
+            var c = (from p in this.Database.DOCUMENT_PACKAGES
+                     join cc in this.Database.COMPANY_CONTACT on true equals false into ccGroup
+                     from cc in ccGroup.DefaultIfEmpty()
+                     select new { p, cc }).Count();
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, null, null, page, pageSize);
+            this.DocumentManagementRepository.GetEnvelopeDocumentLibraryList(companyId, l => l, q => q.OrderBy(l => l.PackageQuery.Id), page, pageSize);
         }
         private Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector()
         {
