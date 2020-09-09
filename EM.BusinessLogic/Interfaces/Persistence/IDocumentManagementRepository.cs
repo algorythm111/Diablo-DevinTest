@@ -127,12 +127,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> sortAndFilter,
             int page,
             int pageSize);
-        List<T> GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
-            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter);
-        List<T> GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
+            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
+            int page,
+            int pageSize);
+        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
-            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter);
+            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
+            int page,
+            int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,

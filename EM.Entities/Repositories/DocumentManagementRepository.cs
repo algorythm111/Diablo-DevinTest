@@ -1783,9 +1783,11 @@ namespace EM.Entities.Repositories
             return this.Materialize(query.Select(selector), page, pageSize);
         }
 
-        public List<T> GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
+        public (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
-            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter)
+            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
+            int page,
+            int pageSize)
         {
             Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
@@ -1837,18 +1839,21 @@ namespace EM.Entities.Repositories
                                 PackageRecipientLink = soRecipientLinkSelector.Invoke(e.link),
                                 EquityHolder = equityHolderQuerySelector.Invoke(eqh),
                                 CompanyContactQuery = companyContactQuerySelector.Invoke(eqh.COMPANY_CONTACT, eqh),
+                                PlanQuery = planQuerySelector.Invoke(e.exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN),
                                 StockOptionExerciseQuery = exerciseSelector.Invoke(e.exercise),
                                 PackageId = e.link == null ? (int)e.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID :
                                     (int)e.link.DocumentPackageRecipentDynamic.DOCUMENTPACKAGEID,
                             });
 
             query = sortAndFilter(query);
-            return this.Materialize(query.Select(selector), 1, int.MaxValue).data;
+            return this.Materialize(query.Select(selector), page, pageSize);
         }
 
-        public List<T> GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
+        public (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
-            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter)
+            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
+            int page,
+            int pageSize)
         {
             Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
@@ -1907,7 +1912,7 @@ namespace EM.Entities.Repositories
                             });
 
             query = sortAndFilter(query);
-            return this.Materialize(query.Select(selector), 1, int.MaxValue).data;
+            return this.Materialize(query.Select(selector), page, pageSize);
         }
 
         public T GetEnvelopeDetails<T>(int companyId, int envelopeId,
@@ -3037,7 +3042,12 @@ namespace EM.Entities.Repositories
         {
             return e => new StockOptionExerciseQuery()
             {
-                Id = (int)e.EXERCISEID
+                Id = (int)e.EXERCISEID,
+                ExerciseDate = e.EXERCISEDATE,
+                ExerciseSequenceNo = (int)e.EXERCISESEQUENCENO,
+                SharesExercised = (int)e.SHARESEXERCISED,
+                Status = e.STATUS,
+                TransactionTypeString = e.TRANSACTIONTYPECODE
             };
         }
         #endregion
