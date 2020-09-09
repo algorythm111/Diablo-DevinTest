@@ -3,6 +3,14 @@
     import IListPageViewModel = uic.types.IListPageViewModel;
 
     type ListViewProps = 'datasourcepromise' | 'actionlist' | 'columndefs' | 'selectedrows' | 'refreshAfterDelFn' | 'onclickfunc';
+
+    @Component('settings.util',
+        {
+            selector: 'settingsUtilitiesUserGroupsList',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.list.html',
+            bindings: {}
+        })
+    @Inject('utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state')
     export class SettingsUtilitiesUserGroupsList {
 
         pageName: string;
@@ -117,13 +125,4 @@
             fn();
         }
     }
-
-    angular.module('settings.util').component('settingsUtilitiesUserGroupsList',
-        {
-            templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.list.html',
-            bindings: {
-
-            },
-            controller: ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state', SettingsUtilitiesUserGroupsList]
-        });
 }

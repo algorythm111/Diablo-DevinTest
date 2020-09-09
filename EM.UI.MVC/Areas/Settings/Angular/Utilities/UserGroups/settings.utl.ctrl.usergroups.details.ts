@@ -7,13 +7,12 @@
     type ListViewProps = 'datapager' | 'columndefs' | 'selectedrows' | 'callingDataPager' | 'hideheader' | 'spinnerstatus';
 
 
-    @Component('settings.util', {
-        selector: 'settingsUtilitiesUserGroupsDetail',
-        templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.details.html',
-        binding: {
-            
-        }
-    })
+    @Component('settings.util',
+        {
+            selector: 'settingsUtilitiesUserGroupsDetail',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.details.html',
+            bindings: {}
+        })
     @Inject('utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state', '$stateParams')
     export class SettingsUtilitiesUserGroupsDetail {
 
@@ -56,13 +55,13 @@
 
             if (this.equityHolderGroupId > 0) {
                 this.userGroupSvc.getEquityHolderGroup(this.equityHolderGroupId).then(result => {
+                    this.mainUtilitiesSvc.isInitialized.intialized = false;
                     this.userGroup = result;
                     this.trackUserIds.push(this.userGroup.headEquityHolderId);
                     this.userGroup.groupMembers.forEach(item => {
                         this.trackUserIds.push(item.equityHolderId);
                     });
-                    this.mainUtilitiesSvc.isInitialized.intialized = true;
-                });
+                }).finally(() => this.mainUtilitiesSvc.isInitialized.intialized = true);
             }
 
             this.participantListView = {
