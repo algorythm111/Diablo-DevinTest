@@ -34,7 +34,6 @@ namespace EM.DTO.Transactions
         public decimal SurrenderedShares { get; set; }
         public bool Take83bElection { get; set; }
         public DateTime? ElectionDateFor83b { get; set; }
-
-
+        public bool Is10b51Trade { get; set; }
     }
 }

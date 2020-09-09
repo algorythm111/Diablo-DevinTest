@@ -11,6 +11,7 @@ using FluentAssertions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -521,6 +522,59 @@ namespace EM.Tests.RepositoryTests
                 result.Should().NotBeNull();
                 result.Successful.Should().BeTrue();
                 result.RecordsChanged.Should().BeGreaterThan(0);
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLatestAsOf10b51
+        {
+            [Theory]
+            [InlineData(1999, true, true)]      // matches all
+            [InlineData(1999, false, false)]
+            [InlineData(2020, true, true)]      // matches latest
+            [InlineData(2020, false, false)]
+            [InlineData(2030, true, false)]     // no match b/c future
+            [InlineData(2030, false, false)]
+            public void HandleAsOfDates(int asOfYear, bool latestValue, bool expected)
+            {
+                DateTime asOfDate = new DateTime(asOfYear, 1, 1);
+                int eqHolderId = 1;
+                int companyId = 2;
+
+                EMS_EQUITYHOLDER eqHolder = new EMS_EQUITYHOLDER
+                {
+                    COMPANYID = companyId,
+                    EQUITYHOLDERID = eqHolderId
+                };
+                var mockedData = new[]
+                {
+                    new EMS_EQUITYHOLDER_DATA
+                    {
+                        ASOFDATE = new DateTime(2000, 1, 1),
+                        FLAG10B51 = "N",
+                        EMS_EQUITYHOLDER = eqHolder
+                    },
+                    new EMS_EQUITYHOLDER_DATA
+                    {
+                        ASOFDATE = new DateTime(2010, 1, 1),
+                        FLAG10B51 = "N",
+                        EMS_EQUITYHOLDER = eqHolder
+                    },
+                    new EMS_EQUITYHOLDER_DATA
+                    {
+                        ASOFDATE = new DateTime(2020, 1, 1),
+                        FLAG10B51 = latestValue ? "Y" : "N",
+                        EMS_EQUITYHOLDER = eqHolder
+                    }
+                };
+                var ctxSub = Substitute.For<IOracleContext>();
+                ctxSub.WithMockData(ctx => ctx.EMS_EQUITYHOLDER_DATA, mockedData);
+
+                var uut = CreateEquityHolderRepository(db: ctxSub);
+                var actual = uut.GetLatestAsOf10b51(eqHolderId, companyId, asOfDate);
+
+                Assert.Equal(expected, actual.Value);
+                Assert.True(actual.AsOfDate >= asOfDate);
             }
         }
 

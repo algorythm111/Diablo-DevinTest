@@ -4,6 +4,12 @@
 
     headerControlFunction.$inject = ["$scope", "statusGateway", "uiAlertsService", "$q", "$state", "$uibModal", "$localStorage", "$location"];
     function headerControlFunction($scope, statusGateway, uiAlertsService, $q,$state,  $uibModal, $localStorage, $location) {
+        var currentDate = new Date();
+        currentDate.setHours(0);
+        currentDate.setMinutes(0);
+        currentDate.setSeconds(0);
+        currentDate.setMilliseconds(0);
+
         var me = this;
         me.gateway = statusGateway;
         me.spinner = {
@@ -72,9 +78,7 @@
                         $state.reload();
                     } else if (resp && resp.errors) {
                         resp.errors.forEach(function (error) {
-                            alert.type = 'danger';
-                            alert.message = error;
-                            uiAlertsService.addNewAlert(alert);
+                            uiAlertsService.addNewAlert({ type: 'danger', message: error });
                         });
                     }
                 },
@@ -97,13 +101,13 @@
 
         me.columnDefs = [
             { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
-            { field: 'title', displayName: 'TITLE', visible: true, filter: { type: 'select' } },
+            { field: 'title', displayName: 'TITLE', visible: false, filter: { type: 'select' } },
             { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true, enableSorting: false },
-            { field: 'securityType', displayName: 'SECURITY TYPE', visible: true, filter: { type: 'select' } },
+            { field: 'securityType', displayName: 'SECURITY TYPE', visible: false, filter: { type: 'select' } },
             { field: 'status', displayName: 'REQUEST STATUS', visible: true, filter: { type: 'select' } },
             {
                 field: 'preclearancEndDate',
-                displayName: 'REQUEST DATE',
+                displayName: 'PRECLEARANCE END DATE',
                 cellFilter: 'date:"MM/dd/yyyy"',
                 type: 'date',
                 filterCellFiltered: true,
@@ -135,11 +139,11 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-approve" type="checkbox"
                             ng-model="row.entity.shouldApprove"
                             ng-disabled="row.entity.shouldDeny || row.entity.status === 'Approved'"
-                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                            ng-click="grid.appScope.onApproveClick(row, $event)">
                         <label for="{{row.uid}}-approve">
                         </label>
                     </div>`,
@@ -152,11 +156,11 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate:
-                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Denied'" >
+                    `<div class="checkbox checkbox-primary" ng-if="row.entity.status === 'Pending'" >
                         <input id="{{row.uid}}-deny" type="checkbox"
                             ng-model="row.entity.shouldDeny"
                             ng-disabled="row.entity.shouldApprove || row.entity.status === 'Denied'"
-                            ng-click="grid.appScope.toggleRowSelection(row, $event)">
+                            ng-click="grid.appScope.onDenyClick(row, $event)">
                         <label for="{{row.uid}}-deny">
                         </label>
                     </div>`,
@@ -170,12 +174,15 @@
                 enableCellEdit: true,
                 cellTemplate: `
                     <div class="form form-group" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px">
-                        <date-picker-input input-id="{{row.uid}}-deny" input-name="{{row.uid}}-deny"
+                        <date-picker-input input-id="{{row.uid}}-approvedEndDate" input-name="{{row.uid}}-approvedEndDate"
                             date-model="row.entity.approvedEndDate"
-                            is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
+                            is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove"
+                            validation-min="grid.appScope.getMinApproveEndDate(row)"
+                            validation-max="grid.appScope.getMaxApproveEndDate(row)"
+                            min-date="grid.appScope.getMinApproveEndDate(row)"
+                            max-date="grid.appScope.getMaxApproveEndDate(row)"
+                            no-button="true">
                         </date-picker-input>
-                        <label for="{{row.uid}}-deny">
-                        </label>
                     </div>
                 `,
                 minHeight: 60,
@@ -189,12 +196,14 @@
                 enableCellEdit: true,
                 enableSorting: false,
                 cellTemplate: `
-                    <div class="input input-primary text-right" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
-                        <input id="{{row.uid}}-deny" type="number"
+                    <div class="input input-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
+                        <input id="{{row.uid}}-sharesApproved"
+                            class="form-control"
+                            type="number"
                             ng-model="row.entity.sharesApproved"
-                            ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
-                        <label for="{{row.uid}}-deny">
-                        </label>
+                            ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove"
+                            ng-min="0"
+                            ng-max="row.entity.sharesRequested">
                     </div>`,
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
@@ -209,7 +218,7 @@
                     <div class="text-center" >
                         <a class="btn btn-small"
                             ng-click="grid.appScope.onApproverCommentsClick(row.entity)"
-                            ng-if="row.entity.status === 'Pending'">
+                            ng-if="row.entity.status === 'Pending' && grid.appScope.rowIsSelected(row)">
                             {{ row.entity.approverComments ? 'Edit' : 'Add' }}
                         </a>
                         <a class="btn btn-small"
@@ -269,12 +278,41 @@
                     entity.approverComments = result.approverComments;
                 });
             },
+            onApproveClick: function(row, $event) {
+                if (!row.entity.shouldApprove) {
+                    row.entity.approvedEndDate = null;
+                    row.entity.sharesApproved = null;
+                    row.entity.approverComments = null;
+                }
+                me.appScopeProvider.toggleRowSelection(row, $event);
+            },
+            onDenyClick: function(row, $event) {
+                me.appScopeProvider.toggleRowSelection(row, $event);
+            },
             toggleRowSelection: function (row, $event) {
                 var shouldBeSelected = row.entity.shouldApprove || row.entity.shouldDeny;
                 var shouldBeUnSelected = !row.entity.shouldApprove && !row.entity.shouldDeny;
                 if ((shouldBeSelected && $scope.selectedEvents.indexOf(row.entity) === -1) || shouldBeUnSelected) {
                     row.grid.api.selection.toggleRowSelection(row.entity, $event);
                 }
+            },
+            rowIsSelected: function(row) {
+                var selected = $scope.selectedEvents.indexOf(row.entity) > -1;
+                return selected;
+            },
+            getMinApproveEndDate: function(row) {
+                return currentDate.toISOString().substr(0, 10);
+            },
+            getMaxApproveEndDate: function(row) {
+                if (!row.hasOwnProperty('_maxApproveEndDate')) {
+                    var preclearanceEndDateRaw = row && row.entity.preclearancEndDate;
+                    if (preclearanceEndDateRaw) {
+                        var dateVal = Date.parse(preclearanceEndDateRaw);
+                        var maxApproveEndDate = isNaN(dateVal) ? currentDate : new Date(dateVal);
+                        row._maxApproveEndDate = maxApproveEndDate.toISOString().substr(0, 10);
+                    }
+                }
+                return row._maxApproveEndDate;
             }
         }
     }

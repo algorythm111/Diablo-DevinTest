@@ -765,8 +765,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code,
-                ISDELETED = "N"
+                TAXITEMCODE = code
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
@@ -1948,18 +1947,22 @@ namespace EM.Entities.Repositories
                 }
             }
 
-           
+
             int brokerId = 0;
-            List <CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId, null);
+            List<CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId, null);
             if (lstCompanyBrokerSettings != null && lstCompanyBrokerSettings.Count > 0)
             {
                 var obj = lstCompanyBrokerSettings.OrderByDescending(x => x.BrokerId).FirstOrDefault();
                 brokerId = obj?.BrokerId ?? 0;
             }
-            if(exerSubmission!= null)
+            if (exerSubmission != null)
+            {
                 exerSubmission.BrokerId = brokerId;
-            if(exer!=null)
+            }
+            if (exer != null)
+            {
                 exer.BrokerId = brokerId;
+            }
 
             var result = new SaveResult();
 
@@ -2011,6 +2014,17 @@ namespace EM.Entities.Repositories
             {
                 result.CreatedIds.Add(id);
                 result.RecordsChanged++;
+            }
+
+            // Set 10b5-1 flag for new exercises.
+            if (result.Successful && exerSubmission != null && exerSubmission.Is10b51Trade)
+            {
+                var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES.Find(id);
+                if (exercise != null)
+                {
+                    exercise.IS10B51TRADE = "Y";
+                    context.SaveChanges();
+                }
             }
 
             if (result.Successful)
@@ -2236,6 +2250,12 @@ namespace EM.Entities.Repositories
                 oracleParams.First(x => x.ParameterName == "INADVISORID").Value = exerSubmission.AdvisorId;
             }
 
+            // ignore blackout validations when creating 10b5-1 trade exercise
+            if (exerSubmission.Is10b51Trade)
+            {
+                oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
+            }
+
             return oracleParams;
         }
 
@@ -2408,11 +2428,30 @@ namespace EM.Entities.Repositories
                 oracleParams.First(x => x.ParameterName == "INTAXABLECOMP").Value = exer.TaxableGain;
             }
 
-            // When updating exercise details only if exercise date has been changes should it check blackout periods 
+            // Conditionally skip equity holder blackout validation
             var entry = context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(x => x.EXERCISEID == exer.Id);
-            if (entry != null && entry.EXERCISEDATE.Equals(exer.ExerciseDate) && exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus)) 
+            if (entry != null)
             {
-                oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
+                bool skipBlackoutCheck = false;
+                bool exerciseDateChanged = !entry.EXERCISEDATE.Equals(exer.ExerciseDate);
+                bool exerciseStatusChanged = !exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus);
+                bool is10b51Trade = entry.IS10B51TRADE == "Y";
+                if (is10b51Trade && (exer.ExerciseStatus == ExerciseStatus.Settled || exer.ExerciseStatus == ExerciseStatus.Transacted))
+                {
+                    // 10b5-1 trades skip blackout check if there's no date change or new date matches 10b5-1 as of date eligibility
+                    skipBlackoutCheck = !exerciseDateChanged ||
+                        _equityHolderRepo.GetLatestAsOf10b51(exer.EquityHolderId, exer.CompanyId, exer.ExerciseDate.GetValueOrDefault().Date).Value;
+                }
+                else if (!exerciseDateChanged && !exerciseStatusChanged)
+                {
+                    // Skip blackout validation if exercise date and status didn't change
+                    skipBlackoutCheck = true;
+                }
+
+                if (skipBlackoutCheck)
+                {
+                    oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
+                }
             }
 
             return oracleParams;
@@ -2999,13 +3038,13 @@ namespace EM.Entities.Repositories
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
                         CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
                     },
-                    securityIssueIds = (from si in context.BS__EMS_SECURITY_ISSUES
+                    minSecurityIssueId = (from si in context.BS__EMS_SECURITY_ISSUES
                                                    from r in context.EMS_RS_AWARDS
                                                    where si.RSAWARDID == r.RSAWARDID 
                                                    && si.ISSUEDATE == r.AWARDDATE
                                                    && (new[] { "A", "P", "PSS" }).Contains(r.RESTRICTEDSTOCKTYPECODE)
-                                                   && si.RSAWARDID == x.RSAWARDID
-                                                   select si.SECURITYISSUEID).ToList()
+                                                   && r.RSAWARDID == x.RSAWARDID
+                                                   select (decimal?)si.SECURITYISSUEID).Min()
                 }).Sort(sortColumn, sortDescending);
 
             var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
@@ -3050,7 +3089,7 @@ namespace EM.Entities.Repositories
                 issue.SharesFromTreasury = entity.TREASURYSHARES ?? 0;
                 issue.SharesIssued = entity.SharesIssued ?? 0;
                 issue.TreasuryStockCostBasis = entity.COSTBASIS ?? 0;
-                issue.DeleteFlag = entity.securityIssueIds.Count() > 0 && issue.Id == entity.securityIssueIds.Min();
+                issue.DeleteFlag = entity.minSecurityIssueId != null && issue.Id == entity.minSecurityIssueId;
                 issuances.Add(issue);
 
                 if (pageSize == 1)

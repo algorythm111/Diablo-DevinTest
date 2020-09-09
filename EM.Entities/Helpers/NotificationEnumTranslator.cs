@@ -17,6 +17,7 @@ namespace EM.Entities.Helpers
             if (trimmedQueueState == "FAILED") return NotificationQueueState.Failed;
             if (trimmedQueueState == "SENT") return NotificationQueueState.Sent;
             if (trimmedQueueState == "IMMEDIATE") return NotificationQueueState.Immediate;
+            if (trimmedQueueState == "PROCESSING") return NotificationQueueState.Processing;
             throw new ArgumentException("Cannot translate " + queueState + " to a NotificationQueueState enum");
         }
         public string TranslateNotificationQueueState(NotificationQueueState code)
@@ -28,6 +29,7 @@ namespace EM.Entities.Helpers
             if (code == NotificationQueueState.Failed) return "Failed";
             if (code == NotificationQueueState.Sent) return "Sent";
             if (code == NotificationQueueState.Immediate) return "Immediate";
+            if (code == NotificationQueueState.Processing) return "Processing";
             throw new ArgumentException("Cannot translate NotificationQueueState enum to code.");
         }
 
@@ -41,6 +43,7 @@ namespace EM.Entities.Helpers
             if (state == NotificationQueueState.Failed) code = "Failed";
             if (state == NotificationQueueState.Sent) code = "Sent";
             if (state == NotificationQueueState.Immediate) code = "Immediate";
+            if (state == NotificationQueueState.Processing) code = "Processing";
             return !string.IsNullOrWhiteSpace(code);
         }
 

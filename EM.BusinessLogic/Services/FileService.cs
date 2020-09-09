@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Services;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -8,7 +10,14 @@ namespace EM.BusinessLogic.Services
 {
     public class FileService : IFileService
     {
-        public (byte[] content, string fileName, string contentType) GetOrCompressContent(List<(byte[] content, string fileName, string contentType)> files)
+        private readonly ICompanyRepository _companyRepository;
+
+        public FileService(ICompanyRepository companyRepository)
+        {
+            _companyRepository = companyRepository;
+        }
+
+        public (byte[] content, string fileName, string contentType) GetOrCompressContent(int companyId, List<(byte[] content, string fileName, string contentType)> files)
         {
             if (!files.Skip(1).Any())
             {
@@ -22,6 +31,8 @@ namespace EM.BusinessLogic.Services
                     return first;
                 }
             }
+
+            var company = _companyRepository.GetCompanyById(companyId);
 
             using (var ms = new MemoryStream())
             {
@@ -37,7 +48,7 @@ namespace EM.BusinessLogic.Services
                     }
                 }
 
-                return (ms.ToArray(), "download.zip", "application/zip");
+                return (ms.ToArray(), $"{company.ClientCompanyId}_Documents_{DateTimeOffset.Now: yyyyMMdd}.zip", "application/zip");
             }
         }
     }

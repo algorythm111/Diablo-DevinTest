@@ -10,10 +10,10 @@
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
             "downloadFileSvc",
-            "$state",
+            "$window",
             "$scope",
-            ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, $state, $scope) =>
-                new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, $state, $scope)]);
+            ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, $window, $scope) =>
+                new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, $window, $scope)]);
 
         class DocumentLibraryController implements ng.IController {
             vm: {
@@ -27,7 +27,7 @@
                 private contactInfoDetailLookup: recipients.IEnumDetailsProvider,
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
-                private $state: ng.ui.IStateService,
+                private $window: ng.IWindowService,
                 $scope: ng.IScope) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTLIBRARY");
 
@@ -70,7 +70,7 @@
                             active: false
                         },
                         onclickfunc: e => {
-                            $state.go("EnvelopeDetail", { envelopeId: e.envelopeId })
+                            $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/"+e.packageId+"#/EnvelopeDetail?envelopeId=" + e.envelopeId;
                         },
                     }
                 };

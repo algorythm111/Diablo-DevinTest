@@ -510,7 +510,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/clone")]
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage ClonePackage(int id)
-        {
+        { 
             var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
             var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, null);
             return Request.CreateResponse(result);
@@ -684,7 +684,7 @@ namespace EM.Services.Controllers
             if (!files.Any())
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
 
-            (byte[] data, string fileName, string contentType) = _fileService.GetOrCompressContent(files);
+            (byte[] data, string fileName, string contentType) = _fileService.GetOrCompressContent(SessionVars.CompanyID, files);
 
             var response = new HttpResponseMessage(HttpStatusCode.OK);
             response.Content = new ByteArrayContent(data);
