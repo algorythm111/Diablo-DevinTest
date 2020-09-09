@@ -7,6 +7,14 @@
     type ListViewProps = 'datapager' | 'columndefs' | 'selectedrows' | 'callingDataPager' | 'hideheader' | 'spinnerstatus';
 
 
+    @Component('settings.util', {
+        selector: 'settingsUtilitiesUserGroupsDetail',
+        templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.details.html',
+        binding: {
+            
+        }
+    })
+    @Inject('utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state', '$stateParams')
     export class SettingsUtilitiesUserGroupsDetail {
 
         pageName: string;
@@ -29,7 +37,7 @@
             private $q: ng.IQService,
             private $scope: ISettingsUtilitiesUserGroupListScope,
             private $state: ng.ui.IStateService,
-            private $stateParams: ng.ui.IStateParamsService) {
+            private $stateParams: IUserGroupDetailsParams) {
 
             this.pageName = 'User Groups';
             this.equityHolderGroupId = Number(this.$stateParams.id);
@@ -180,11 +188,17 @@
         }
 
         saveChanges = (): void => {
+            this.persistUserGroups(false);
             console.log('save changes');
         }
 
         saveChangesAndExit = (): void => {
+            this.persistUserGroups(true);
             console.log('save & exit changes');
+        }
+
+        persistUserGroups = (shouldExit: boolean): void => {
+
         }
 
         exitWithoutSaving = (): void => {
@@ -194,11 +208,11 @@
        
     }
 
-    const options: ng.IComponentOptions = {} as ng.IComponentOptions;
-    options.templateUrl = '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.details.html';
-    options.bindings = {};
-    options.controller = ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state', '$stateParams', SettingsUtilitiesUserGroupsDetail] as any[];
+    //const options: ng.IComponentOptions = {} as ng.IComponentOptions;
+    //options.templateUrl = '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.details.html';
+    //options.bindings = {};
+    //options.controller = ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state', '$stateParams', SettingsUtilitiesUserGroupsDetail] as any[];
     
-    angular.module('settings.util').component('settingsUtilitiesUserGroupsDetail', options);
+    //angular.module('settings.util').component('settingsUtilitiesUserGroupsDetail', options);
 
 }
