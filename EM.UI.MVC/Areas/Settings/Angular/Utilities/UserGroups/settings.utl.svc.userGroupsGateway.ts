@@ -29,6 +29,18 @@
             return getPromise;
         }
 
+        createEquityHolderGroup(userGroup: IEquityHolderGroupDto): ng.IPromise<ISaveResult> {
+            const apiResource = this.gatewaySvc.createResource('/em/api/equityholder/groups/');
+            const promise = apiResource.set(userGroup).$promise;
+            return promise;
+        }
+
+        updateEquityHolderGroup(userGroup: IEquityHolderGroupDto): ng.IPromise<ISaveResult> {
+            const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholder/groups/:equityHolderGroupId', { equityHolderGroupId: userGroup.id });
+            const promise = apiResource.update(userGroup).$promise;
+            return promise;
+        }
+
     }
     angular.module('settings.util').service('settingsUtilitiesUserGroupsGatewayService', ['gatewaySvc', SettingsUtilitiesUserGroupsGatewayService]);
 }

@@ -3,8 +3,11 @@
     import IEquityHolderDto = company.dtos.IEquityHolderDto;
 
     export class SettingsUtilitiesUserGroupsService implements ISettingsUtilitiesUserGroupsService {
+        mainUtilitiesSvc: IMainUtilitiesService;
 
-        constructor(private gatewaySvc: ISettingsUtilitiesUserGroupsGateway) { }
+        constructor(mainUtilitiesSvc: IMainUtilitiesService, private gatewaySvc: ISettingsUtilitiesUserGroupsGateway) {
+            this.mainUtilitiesSvc = mainUtilitiesSvc;
+        }
 
         getEquityHolderGroups = (): ng.IHttpPromise<IEquityHolderGroupDto[]> => {
             const p = this.gatewaySvc.getEquityHolderGroups();
@@ -26,6 +29,13 @@
             return p;
         }
 
+        saveEquityHolderGroup(userGroup: IEquityHolderGroupDto): ng.IPromise<ISaveResult> {
+            const p = userGroup.id === 0
+                ? this.gatewaySvc.createEquityHolderGroup(userGroup)
+                : this.gatewaySvc.updateEquityHolderGroup(userGroup);
+            return p;
+        }
+
     }
-    angular.module('settings.util').service('settingsUtilitiesUserGroupsService', ['settingsUtilitiesUserGroupsGatewayService',SettingsUtilitiesUserGroupsService]);
+    angular.module('settings.util').service('settingsUtilitiesUserGroupsService', ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsGatewayService',SettingsUtilitiesUserGroupsService]);
 }

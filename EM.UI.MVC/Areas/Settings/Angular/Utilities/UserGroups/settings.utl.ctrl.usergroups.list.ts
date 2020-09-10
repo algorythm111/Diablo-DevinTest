@@ -10,7 +10,7 @@
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.list.html',
             bindings: {}
         })
-    @Inject('utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state')
+    @Inject('settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state')
     export class SettingsUtilitiesUserGroupsList {
 
         pageName: string;
@@ -18,7 +18,6 @@
         callBackAfterDelete: () => void;
 
         constructor(
-            private mainUtilitiesSvc: IMainUtilitiesService,
             private userGroupSvc: ISettingsUtilitiesUserGroupsService,
             private uiAlertsService: IUiAlertsService,
             private $confirm: IConfirmFactory,
@@ -28,6 +27,7 @@
 
             this.pageName = 'User Groups';
 
+            this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = false;
             const userGroupsPromise = this.userGroupSvc.getEquityHolderGroups().then(result => {
                 result.data.forEach(d => {
                     const dt = new Date(d.creationDateTime);
@@ -35,7 +35,7 @@
                 });
                 return result.data;
             }).finally(() => {
-                this.mainUtilitiesSvc.isInitialized.intialized = true;
+                this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = true;
             });
 
             this.userGroupListView = {
@@ -80,8 +80,7 @@
             const userGroup = this.userGroupListView.selectedrows.length === 1 ? "User Group" : "User Groups";
             this.uiAlertsService.clearAlerts();
             this.$confirm({ text: `Deleting selected ${userGroup}. This will delete all the group members associated with this group. Continue?` }, { size: "sm" }).then(() => {
-                this.mainUtilitiesSvc.isInitialized.intialized = false;
-
+                this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = false;
                 const promises =
                     this.userGroupListView.selectedrows.map(
                         row => this.userGroupSvc.deleteEquityHolderGroup(row.id));
@@ -92,7 +91,7 @@
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.clearAndError(`Delete ${userGroup}.`, `Error deleting ${userGroup}`);
                 }).finally(() => {
-                    this.mainUtilitiesSvc.isInitialized.intialized = true;
+                    this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = true;
                 });
             });
         }
@@ -103,7 +102,6 @@
 
         private handleDeletes(results: ISaveResult[], numberOfRowsSelected: number, fn: () => void): void {
             const userGroup = numberOfRowsSelected === 1 ? "User Group" : "User Groups";
-
             let alert: IAlert;
             const successCount = results.filter(r => (r.successful)).length;
 

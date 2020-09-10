@@ -97,6 +97,9 @@ namespace EM.Entities.Repositories
             bool IsEquityHolderInCompany(int equityHolderId) => this.context.EMS_EQUITYHOLDERS
                 .Where(e => e.COMPANYID == companyId).Any(e => e.EQUITYHOLDERID == equityHolderId);
 
+            bool IsEquityHolderHeadDuplicate(int groupId, int equityHolderId) =>
+                this.context.EMS_EQUITYHOLDER_GROUPS.Any(e => e.ID != groupId && e.HEADEQUITYHOLDERID == equityHolderId);
+
             var result = new SaveResult();
 
             using (IDbTransaction tx = this.context.BeginTransaction())
@@ -111,6 +114,13 @@ namespace EM.Entities.Repositories
                     {
                         _logger.LogError("Cannot create equity holder group with head from another company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
                         result.Errors.Add("Head equity holder does not belong to this company.");
+                        return result;
+                    }
+
+                    if (IsEquityHolderHeadDuplicate(group.Id, group.HeadEquityHolderId))
+                    {
+                        _logger.LogError("Cannot create equity holder group with head already a group head for another group in the company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
+                        result.Errors.Add("Head equity holder is already a group head for another group. Group head should be unique within a company.");
                         return result;
                     }
 
@@ -132,7 +142,7 @@ namespace EM.Entities.Repositories
 
                     if (dbGroup == null)
                     {
-                        result.Errors.Add($"Cannot find an equity holder group with ID {group.Id}");
+                        result.Errors.Add($"Cannot find an equity holder group with for the group head {group.HeadEquityHolder.DisplayName}");
                         return result;
                     }
 
@@ -141,6 +151,13 @@ namespace EM.Entities.Repositories
                     {
                         _logger.LogError("Cannot change head equity holder to someone from another company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
                         result.Errors.Add("Head equity holder does not belong to this company.");
+                        return result;
+                    }
+
+                    if (IsEquityHolderHeadDuplicate(group.Id, group.HeadEquityHolderId))
+                    {
+                        _logger.LogError("Cannot update equity holder group with head already a group head for another group in the company: equityHolderId: {equityHolderId}, companyId: {companyId}", group.HeadEquityHolderId, companyId);
+                        result.Errors.Add("Head equity holder is already a group head for another group. Group head should be unique within a company.");
                         return result;
                     }
                 }
@@ -163,7 +180,7 @@ namespace EM.Entities.Repositories
                         {
                             _logger.LogError(ex, "Could not create equity holder group");
                         }
-                        result.Errors.Add($"Could not create equity holder group - {group}");
+                        result.Errors.Add($"Could not create equity holder group for the group head - {group.HeadEquityHolder.DisplayName}");
                         return result;
                     }
                 }
@@ -179,7 +196,7 @@ namespace EM.Entities.Repositories
                         {
                             _logger.LogError(ex, "Could not update equity holder group");
                         }
-                        result.Errors.Add($"Could not update equity holder group - {group}");
+                        result.Errors.Add($"Could not update equity holder group for the group head - {group.HeadEquityHolder.DisplayName}");
                         return result;
                     }
                 }
