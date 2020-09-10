@@ -136,12 +136,12 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedEquityHolders.bind(this),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows).then(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -353,12 +353,12 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedGrants.bind(this),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows).then(() => this.vm.callingLinkedGrantDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -445,6 +445,10 @@
                                 status: undefined,
                                 statusDate: undefined,
                                 entityId: undefined,
+                                eventType: undefined,
+                                eventDate: undefined,
+                                eventStatus: undefined,
+                                eventShares: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
@@ -487,6 +491,10 @@
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode')],
+                    eventType: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventType')],
+                    eventDate: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventDate')],
+                    eventStatus: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventStatus')],
+                    eventShares: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventShares')],
                     entityId: undefined,
                     envelopeId: undefined
                 };
@@ -580,12 +588,12 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedPlans.bind(this),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows).then(() => this.vm.callingLinkedPlansDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -601,6 +609,10 @@
                         { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                         { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
+                        { displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("eventType"), visible: true },
+                        { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
+                        { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
@@ -634,9 +646,24 @@
                                 statusDate: undefined,
                                 sequenceNumber: undefined,
                                 entityId: undefined,
+                                eventType: undefined,
+                                eventShares: undefined,
+                                eventStatus: undefined,
+                                eventDate: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
+                
+                this.vm.linkedPlans.columndefs.forEach(x => {
+                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES"].includes(x.displayName)){
+                        if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                            x.visible = true;
+                        } 
+                        else {
+                            x.visible = false;
+                        }
+                    }
+                });
 
                 this.configureVmWatch(this.vm.linkedPlans, this.vm.linkedPlans.actionlist);
             }
@@ -677,6 +704,10 @@
                     sequenceNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('sequenceNumber')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantPackageCode')],
+                    eventType: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventType')],
+                    eventDate: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate')],
+                    eventStatus: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus')],
+                    eventShares: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares')],
                     entityId: undefined,
                     envelopeId: undefined
                 };
@@ -735,12 +766,12 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedGrantPackageCodes.bind(this),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -754,6 +785,10 @@
                         { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
                         { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
+                        { displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("eventType"), visible: true },
+                        { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
+                        { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
                         { displayName: "PLAN", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
@@ -827,9 +862,24 @@
                                 status: undefined,
                                 statusDate: undefined,
                                 entityId: undefined,
+                                eventType: undefined,
+                                eventStatus: undefined,
+                                eventDate: undefined,
+                                eventShares: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
+                
+                this.vm.linkedGrantPackageCodes.columndefs.forEach(x => {
+                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES"].includes(x.displayName)){
+                        if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                            x.visible = true;
+                        } 
+                        else {
+                            x.visible = false;
+                        }
+                    }
+                });
 
                 this.configureVmWatch(this.vm.linkedGrantPackageCodes, this.vm.linkedGrantPackageCodes.actionlist);
             }
@@ -870,7 +920,11 @@
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')],
                     entityId: undefined,
-                    envelopeId: undefined
+                    envelopeId: undefined,
+                    eventType: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventType')],
+                    eventDate: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventDate')],
+                    eventStatus: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventStatus')],
+                    eventShares: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventShares')],
                 };
             }
 
@@ -927,12 +981,12 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedDistributionGroups.bind(this),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows).then(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement,
+                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],

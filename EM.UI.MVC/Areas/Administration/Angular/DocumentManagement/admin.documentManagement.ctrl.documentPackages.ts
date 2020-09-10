@@ -173,7 +173,7 @@
                         message: "Cloning " + this.vm.selectedPackages.length + " packages."
                     });
                     let packageCount = this.vm.selectedPackages.length;
-                    let promise = null;
+                    let promise : IPromise<util.interfaces.ISaveResult> = null;
 
                     this.vm.selectedPackages.forEach(x => {
                         if (promise === null) {
