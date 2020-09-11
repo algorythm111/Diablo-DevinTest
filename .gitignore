@@ -268,7 +268,6 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker
 
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
-/EM.UI.MVC/Scripts/Angular/modules/global/*.js
 
 
 # Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
