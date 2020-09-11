@@ -867,7 +867,7 @@ namespace EM.Entities.Repositories
 
                 if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
                 {
-                    result.Errors.Add("\"Shares Approved\" cannot be more then \"Shares Requested\"");
+                    result.Errors.Add("\"Shares Approved\" cannot be zero or less and more then \"Shares Requested\"");
                     valid = false;
                 }
 
