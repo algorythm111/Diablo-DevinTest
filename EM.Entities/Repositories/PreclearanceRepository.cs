@@ -861,19 +861,19 @@ namespace EM.Entities.Repositories
                 var preclearanceEndDate = entity.PRECLEARANCEENDDATE.HasValue ? entity.PRECLEARANCEENDDATE.Value : DateTime.Now;
                 if (request.ApprovedEndDate.Date < DateTime.Now.Date || request.ApprovedEndDate.Date > preclearanceEndDate.Date)
                 {
-                    result.Errors.Add("\"Approved End Date\" must be  greater or equal today and less or equal \"Preclearance End Date\"");
+                    result.Errors.Add("\"Approved End Date\" cannot be in the past or after the \"Requested End Date\"");
                     valid = false;
                 }
 
                 if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
                 {
-                    result.Errors.Add("\"Shares Approved\" must be greater then zero and less or equal \"Shares Requested\"");
+                    result.Errors.Add("\"Shares Approved\" cannot be more then \"Shares Requested\"");
                     valid = false;
                 }
 
                 if (request.ApproverComment?.Length > MAX_APPROVER_COMMENT_LENGTH)
                 {
-                    result.Errors.Add("\"Approved Comment\" length must be less or equal then " + MAX_APPROVER_COMMENT_LENGTH);
+                    result.Errors.Add("\"Approved Comment\" length cannot be more then " + MAX_APPROVER_COMMENT_LENGTH);
                     valid = false;
                 }
 
