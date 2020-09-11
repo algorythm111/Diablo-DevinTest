@@ -3,17 +3,25 @@ using System.Reflection;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Routing;
+using Certent.EM.Logging;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Security;
 using EM.Utilities.Extensions;
-using log4net;
+using NewRelic.Api.Agent;
+using Serilog;
 
 namespace EM.UI.MVC.Filters
 {
     public class TokenRequiredFilter : AuthorizeAttribute
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ILogger _logger;
 
+        public TokenRequiredFilter(ILogger logger)
+        {
+            _logger = logger.ForContext<TokenRequiredFilter>();
+        }
+
+        [Trace]
         protected override bool AuthorizeCore(HttpContextBase httpContext)
         {
             try
@@ -21,17 +29,21 @@ namespace EM.UI.MVC.Filters
                 var cookie = httpContext.RetrieveEncryptedCookie(CookieTypes.Access);
                 string accessToken = cookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
                 // either no token or it has expired!
-                log.Info("Access Token is " + accessToken);
+                using (_logger.CreateContext(cb => cb.WithPii()))
+                {
+                    _logger.Information("Access Token is {accessToken}", accessToken);
+                }
+
                 if (string.IsNullOrEmpty(accessToken))
                 {
-                    log.Info("No Acess Token");
+                    _logger.Information("No Acess Token");
                     var refreshCookie = httpContext.RetrieveEncryptedCookie(CookieTypes.Refresh);
                     string refreshToken = refreshCookie.ReadEncryptedCookieValue(CookieValues.RefreshToken);
                     // if the refresh token is gone too, a login will be required
                     if (string.IsNullOrEmpty(refreshToken)) return false;
 
                     // we DO have a refresh token. Go get a fresh token set. This will be written to our response so we can use these later.
-                    var generator = new TokenGenerator(httpContext);
+                    var generator = new TokenGenerator(httpContext, _logger);
                     var cookies = generator.RequestNewAccessToken(refreshToken);
 
                     foreach (var newCookie in cookies)
@@ -49,7 +61,7 @@ namespace EM.UI.MVC.Filters
                     var refreshCookie = httpContext.RetrieveEncryptedCookie(CookieTypes.Refresh);
                     string refreshToken = refreshCookie.ReadEncryptedCookieValue(CookieValues.RefreshToken);
 
-                    var generator = new TokenGenerator(httpContext);
+                    var generator = new TokenGenerator(httpContext, _logger);
                     var cookies = generator.RequestNewAccessToken(refreshToken);
 
                     foreach (var newCookie in cookies)
@@ -64,7 +76,7 @@ namespace EM.UI.MVC.Filters
             }
             catch (Exception ex)
             {
-                log.Warn("Unable to read MVC auth info. Session might be gone.",ex);
+                _logger.Warning(ex, "Unable to read MVC auth info. Session might be gone.");
                 return false;
             }
 
@@ -75,19 +87,20 @@ namespace EM.UI.MVC.Filters
             return true;
         }
 
+        [Trace]
         protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
         {
             try
             {
-                log.Info("Unauthorized Request");
+                _logger.Information("Unauthorized Request");
                 string actionName = filterContext.RouteData.Values["action"].ToString();
                 string controllerName = filterContext.RouteData.Values["controller"].ToString();
-                log.Warn("Missing token information, redirecting to login. Controller: " + controllerName + " Action: " + actionName);
+                _logger.Warning("Missing token information, redirecting to login. Controller: {controllerName} Action: {actionName}", controllerName, actionName);
 
             }
             catch (Exception ex)
             {
-                log.Error("Unauthorized request, redirecting to login",ex);
+                _logger.Error(ex, "Unauthorized request, redirecting to login");
             }
 
             filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new

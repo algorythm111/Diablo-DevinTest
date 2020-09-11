@@ -68,6 +68,7 @@ using EM.Services.Mappings.ToDTO.Notifications;
 using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO;
 using EM.Services.Mappings.ToDTO.Audits;
+using EM.Services.Mappings.ToDTO.Preclearance;
 
 namespace EM.Services.Mappings
 {
@@ -364,6 +365,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderLongShareDTOProfile());
                 config.AddProfile(new ToProfitInterestDTOProfile());
                 config.AddProfile(new ToPerformanceProfitInterestDTOProfile());
+                config.AddProfile(new ToPreclearanceRequestDTO());
 
 
                 // users
@@ -394,6 +396,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderDataShallowDTOProfile());
                 config.AddProfile(new ToParticipantAdvisorDTOProfile());
                 config.AddProfile(new ToTaxDistributionEntryDTOProfile());
+                config.AddProfile(new ToEquityHolderGroupDTOProfile());
+                config.AddProfile(new ToEquityHolderGroupMemberDTOProfile());
 
                 // securities
                 config.AddProfile(new ToStockSplitDTOProfile());
@@ -768,6 +772,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromEquityHolderBrokerDataDTOProfile());
                 config.AddProfile(new FromParticipantAdvisorDTOProfile());
                 config.AddProfile(new FromTaxDistributionEntryDTOProfile());
+                config.AddProfile(new FromEquityHolderGroupDTOProfile());
+                config.AddProfile(new FromEquityHolderGroupMemberDTOProfile());
 
                 // securities
                 config.AddProfile(new FromStockSplitDTOProfile());

@@ -307,7 +307,8 @@ namespace EM.Entities.Repositories
                 Section16BrokerSDS = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 2).Max(rs => rs.CSRFACILITATESSDSEXERCISE),
                 Section16BrokerNonSDS = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 2).Max(rs => rs.CSRFACILITATESNONSDSEXERCISE),
 
-                StcBufferAmmount = b.STCBUFFERAMOUNT
+                StcBufferAmmount = b.STCBUFFERAMOUNT,
+                RequireSamePaymentMethod = b.REQUIRESAMEPAYMENTMETHOD
             }).ToList();
 
             var brokers = new List<CompanyBrokerSettings>();
@@ -363,7 +364,8 @@ namespace EM.Entities.Repositories
                     LimitPriceChange = GetLimitPriceChange(entity.Id.ToInt()),
                     BrokerFees = GetTransactionFees(entity.Id.ToDecimal()),
                     CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(entity.Id.ToInt(), tierType.TIERTYPEID.ToInt()),
-                    StcBufferAmount = entity.StcBufferAmmount.HasValue ? (int?)entity.StcBufferAmmount.ToInt() : null
+                    StcBufferAmount = entity.StcBufferAmmount.HasValue ? (int?)entity.StcBufferAmmount.ToInt() : null,
+                    RequireSamePaymentMethod = "Y".Equals(entity.RequireSamePaymentMethod, StringComparison.OrdinalIgnoreCase)
                 };
                 brokers.Add(broker);
             }

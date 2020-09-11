@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class CertificateRepresentationPackageCreateValidator : PackageBaseValidator<CertificateRepresentationPackage>, ICertificateRepresentationPackageCreateValidator
     {
-        public CertificateRepresentationPackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
+        public CertificateRepresentationPackageCreateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Documents).NotEmpty();

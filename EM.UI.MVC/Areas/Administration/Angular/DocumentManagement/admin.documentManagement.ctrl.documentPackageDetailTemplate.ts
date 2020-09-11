@@ -45,11 +45,11 @@
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
-                participantListGridOptions: selectorDirectives.IGridOptions,
-                grantListGridOptions: selectorDirectives.IGridOptions,
-                planListGridOptions: selectorDirectives.IGridOptions,
-                grantPackageCodeGridOptions: selectorDirectives.IGridOptions,
-                securityListGridOptions: selectorDirectives.IGridOptions,
+                participantListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                grantListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                planListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                grantPackageCodeGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                securityListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
 
                 selectedRows: recipients.ILink[],
                 loading: boolean,
@@ -227,7 +227,8 @@
                             { field: "equityHolder.equityHolderCompanyInfo.status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
                             { field: "equityHolder.equityHolderCompanyInfo.terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
-                        ]
+                        ],
+                        data: null
                     },
                     grantListGridOptions: {
                         columnDefs: [
@@ -238,7 +239,8 @@
                             { field: "grant.grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
                             { field: "grant.grantStatus", displayName: "GRANT STATUS", enableColumnMenu: false, cellEditableCondition: false, },
                             { field: "grant.planName", displayName: "PLAN", enableColumnMenu: false, cellEditableCondition: false },
-                        ]
+                        ],
+                        data: null
                     },
                     planListGridOptions: {
                         columnDefs: [
@@ -246,13 +248,15 @@
                             { field: 'plan.sequenceNumber', displayName: 'ID #', type: 'number', enableColumnMenu: false, cellEditableCondition: false },
                             { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false },
                             { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false },
-                        ]
+                        ],
+                        data: null
                     },
                     grantPackageCodeGridOptions: {
                         columnDefs: [
                             { field: "grantPackageCode.value", displayName: "GRANT PACKAGE CODE", enableColumnMenu: false },
                             { field: "grantPackageCode.description", displayName: "GRANT PACKAGE CODE DESCRIPTION", enableColumnMenu: false }
-                        ]
+                        ],
+                        data: null
                     },
                     securityListGridOptions: {
                         columnDefs: [
@@ -260,7 +264,8 @@
                             { field: "security.securityName", displayName: "SECURITY NAME", enableColumnMenu: false },
                             { field: "security.tickerSymbol", displayName: "TICKER SYMBOL", enableColumnMenu: false },
                             { field: "security.dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
-                        ]
+                        ],
+                        data: null
                     },
                     selectedRows: [],
                     loading: true,
@@ -420,7 +425,7 @@
                                 this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurities) {
-                        this.docMgmtSvc.getLinkedSecurities(this.vm.package.id) 
+                        this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
                                 this.vm.hasDocumentAttachments = true,
@@ -469,6 +474,7 @@
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
                                 this.vm.package.recipients.splice(index, 1);
+                                this.updateRecipientsIndex();
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
@@ -476,6 +482,7 @@
                     }
                     else {
                         this.vm.package.recipients.splice(index, 1);
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -493,7 +500,7 @@
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
-                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;     
+                        this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
 
                         //set signer defaults
                         this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
@@ -558,6 +565,8 @@
                         this.vm.hasDocumentAttachments = true;
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
                     }
+
+                    this.updateRecipientsIndex();
                 });
 
                 confirmResult.finally(() => {
@@ -608,6 +617,7 @@
                                     };
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
+                                    this.updateRecipientsIndex();
                                 });
                             });
                         }
@@ -706,6 +716,7 @@
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
                         }
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -871,7 +882,7 @@
                                     },
                                     entityId: value.id,
                                     id: null,
-                                    type: value.awardType === admin.grants.AwardType.ISO ? recipients.RecipientLinkType.StockOption : recipients.RecipientLinkType.RsAward
+                                    type: this.getGrantTypeLinkType(value.awardType)
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
                             }
@@ -956,8 +967,8 @@
                     size: 'bulk-edit',
                     resolve: {
                         packageId: this.vm.package.id,
-                        packageType: () => { 
-                            return this.vm.package.packageType 
+                        packageType: () => {
+                            return this.vm.package.packageType
                         }
                     }
                 });
@@ -1015,8 +1026,8 @@
                     size: 'bulk-edit',
                     resolve: {
                         packageId: this.vm.package.id,
-                        packageType: () => { 
-                            return this.vm.package.packageType 
+                        packageType: () => {
+                            return this.vm.package.packageType
                         }
                     }
                 });
@@ -1083,10 +1094,11 @@
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
                     this.addGrantPackageCodeModal();
-                } 
+                }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
                 }
+                this.updateRecipientsIndex();
             }
 
             private deleteSelectedRows() {
@@ -1126,6 +1138,7 @@
                             if (placeHolderSigner) {
                                 var index = this.vm.package.recipients.indexOf(placeHolderSigner);
                                 this.vm.package.recipients.splice(index, 1);
+                                this.updateRecipientsIndex();
                             }
                         }
 
@@ -1244,11 +1257,15 @@
                     value.documentIndex = number;
                     number = number + 1;
                 });
+            }
 
-                // Assign recipient index for each recipient
-                number = 1;
-                this.vm.package.recipients.forEach(r => {
-                    r.recipientIndex = number++;
+            private updateRecipientsIndex() {
+                let indexValue = 1;
+                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
+                    r.recipientIndex = indexValue++;
+                });
+                this.vm.package.recipients.filter(x => x.role === admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
+                    r.recipientIndex = indexValue++;
                 });
             }
 
@@ -1356,6 +1373,51 @@
                 //go to package details page
                 this.$window.location.pathname = 'em/Administration/DocumentManagement/DocumentPackageDetails/' + packageId;
             }
+
+            private getRecipientIndex(index: number): number {
+                return this.vm.package.recipients[index].recipientIndex;
+            }
+
+            private getGrantTypeLinkType(grantType: admin.grants.AwardType) {
+                switch (grantType) {
+                    case admin.grants.AwardType.CSAR:
+                    case admin.grants.AwardType.ISO:
+                    case admin.grants.AwardType.ISONQSO:
+                    case admin.grants.AwardType.NQSO:
+                    case admin.grants.AwardType.PNQ:
+                    case admin.grants.AwardType.SSAR:
+                        return recipients.RecipientLinkType.StockOption;
+
+                    case admin.grants.AwardType.CPSU:
+                    case admin.grants.AwardType.CPSUB:
+                    case admin.grants.AwardType.CPSUM:
+                    case admin.grants.AwardType.CRSU:
+                    case admin.grants.AwardType.DSU:
+                    case admin.grants.AwardType.PIU:
+                    case admin.grants.AwardType.PSS:
+                    case admin.grants.AwardType.PSSB:
+                    case admin.grants.AwardType.PSSM:
+                    case admin.grants.AwardType.PSU:
+                    case admin.grants.AwardType.PSUB:
+                    case admin.grants.AwardType.PSUM:
+                    case admin.grants.AwardType.RS:
+                    case admin.grants.AwardType.RSA:
+                    case admin.grants.AwardType.RSU:
+                    case admin.grants.AwardType.RSP:
+                    case admin.grants.AwardType.UKA:
+                    case admin.grants.AwardType.UKU:
+                    case admin.grants.AwardType.PSA:
+                        return recipients.RecipientLinkType.RsAward;
+
+                    // Not sure what these are, and source AwardType.cs
+                    // indicates they might be dead.
+                    case admin.grants.AwardType.SEC:
+                    case admin.grants.AwardType.SAR:
+                    case admin.grants.AwardType.OPTIONSARONLY:
+                    default:
+                        return null;
+                }
+            };
         }
     })();
 }

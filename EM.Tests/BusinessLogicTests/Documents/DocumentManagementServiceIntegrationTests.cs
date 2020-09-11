@@ -1,12 +1,12 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.Utilities.Extensions;
 using FluentAssertions;
 using Newtonsoft.Json;
@@ -14,10 +14,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
+    [Trait("TestCategory", "IntegrationTest")]
     public class DocumentManagementServiceIntegrationTests : BaseTest
     {
         const int companyId = 153323;
@@ -516,6 +519,72 @@ namespace EM.Tests.BusinessLogicTests.Documents
             vendorTags.Should().HaveCount(14);
             vendorTags.Should().ContainKey("SIGNATURE_1");
             vendorTags.Should().ContainKey("SIGNATURE");
+        }
+
+        [Fact]
+        public async Task ExerciseReleaseEnvelope()
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            int companyId = 153323;
+            int userId = 4240838;
+            int roleId = 2;
+            int exerciseId = 5642763;
+
+            ISaveResult result = await this.DocumentManagementService.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
+        }
+
+        [Fact]
+        public void DocumentLibraryList()
+        {
+            int companyId = 152120;
+            int page = 1;
+            int pageSize = 100;
+
+            //var d = this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>(), new SortDTO(), page, pageSize);
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>(){ "4" } }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.Category).FormatCamelCase(), new List<string>(){ "4" } }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName).FormatCamelCase(), new List<string>(){ "4" } }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ "4" } }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.PackageName).FormatCamelCase(), new List<string>(){ "4" } }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.PackageType).FormatCamelCase(), new List<string>(){ PackageType.Signature.ToString()} }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>(){ "4" } }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus).FormatCamelCase(), new List<string>(){ EnvelopeStatus.Completed.ToString() } }
+            }, new SortDTO(), page, pageSize);
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            {
+                { nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate).FormatCamelCase(), new List<string>(){ DateTime.Now.ToString()} }
+            }, new SortDTO(), page, pageSize);
         }
 
         private List<PackageDTO> GetPackageDTOs()

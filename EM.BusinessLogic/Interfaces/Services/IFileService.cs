@@ -8,6 +8,6 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IFileService
     {
-        (byte[] content, string fileName, string contentType) GetOrCompressContent(List<(byte[] content, string fileName, string contentType)> files);
+        (byte[] content, string fileName, string contentType) GetOrCompressContent(int companyId, List<(byte[] content, string fileName, string contentType)> files);
     }
 }
