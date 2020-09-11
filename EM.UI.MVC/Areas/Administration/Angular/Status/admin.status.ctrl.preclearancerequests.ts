@@ -242,6 +242,18 @@
                 item.shouldDeny = item.status === 'Denied';
                 newData.push(item);
             });
+            newData.sort(function(a, b) {
+                var statusAVal = a.status === 'Pending' ? 1 : 0;
+                var statusBVal = b.status === 'Pending' ? 1 : 0;
+
+                var preclearancEndDateValA = Date.parse(a.preclearancEndDate) || 0;
+                var preclearancEndDateValB = Date.parse(b.preclearancEndDate) || 0;
+
+                var sortValA = statusAVal.toString() + preclearancEndDateValA.toString();
+                var sortValB = statusBVal.toString() + preclearancEndDateValB.toString();
+
+                return sortValB.localeCompare(sortValA);
+            });
             return newData;
         }
 
