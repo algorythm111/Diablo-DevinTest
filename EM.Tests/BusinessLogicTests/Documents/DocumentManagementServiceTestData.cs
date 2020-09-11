@@ -2668,8 +2668,43 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
                     yield return new object[] { data };
                 }
+
                 int id = 0;
                 yield return SimpleFilter_Decimal<LinkedPlanRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), v => new LinkedPlanRecipientEnvelopeQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() });
+            }
+
+            public static IEnumerable<object[]> FilterLinkedDataForExerciseAgreement()
+            {
+                foreach (FilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery> data in GetCommonFilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery>(i => new ExerciseAcceptanceLinkedExerciseRecipientQuery() { GrantQuery = new GrantQuery() { Id = i } }))
+                {
+                    var now = DateTime.Now;
+                    data.Data.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
+                    data.Expected.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
+                    yield return new object[] { data };
+                }
+
+                foreach (FilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery> data in GetCommonGrantFilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery>())
+                {
+                    var now = DateTime.Now;
+                    data.Data.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
+                    data.Expected.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
+                    yield return new object[] { data };
+                }
+
+                int id = 0;
+                yield return SimpleFilter_Decimal<ExerciseAcceptanceLinkedExerciseRecipientQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), v => new ExerciseAcceptanceLinkedExerciseRecipientQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery(), PackageEnvelope = new PackageEnvelopeQuery() });
             }
 
             public static IEnumerable<object[]> SortLinkedData()
@@ -3021,6 +3056,37 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     var now = DateTime.Now;
                     data.Data.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
                     data.Expected.ForEach(d => d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now });
+                    yield return new object[] { data };
+                }
+            }
+
+            public static IEnumerable<object[]> FilterLinkedDataForExerciseAgreement()
+            {
+                foreach (FilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery> data in GetCommonFilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery>(i => new ExerciseAcceptanceLinkedExerciseRecipientQuery() { GrantQuery = new GrantQuery() { Id = i }, PackageEnvelope = new PackageEnvelopeQuery() }))
+                {
+                    var now = DateTime.Now;
+                    data.Data.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
+                    data.Expected.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
+                    yield return new object[] { data };
+                }
+
+                foreach (FilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery> data in GetCommonGrantFilterData<ExerciseAcceptanceLinkedExerciseRecipientQuery>())
+                {
+                    var now = DateTime.Now;
+                    data.Data.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
+                    data.Expected.ForEach(d => {
+                        d.GrantQuery = d.GrantQuery ?? new GrantQuery() { GrantDate = now };
+                        d.PackageEnvelope = d.PackageEnvelope ?? new PackageEnvelopeQuery();
+                    });
                     yield return new object[] { data };
                 }
             }

@@ -1220,55 +1220,118 @@ namespace EM.BusinessLogic.Services
             Expression<Func<LinkedPackageRecipientQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
             Expression<Func<GrantQuery, RecipientLinkType, GrantStatus?>> grantStatusSelector = this.GrantStatusSelector();
+            List<LinkedPlanEnvelopeDTO> dtos = new List<LinkedPlanEnvelopeDTO>();
+            int filterCount = 0;
 
-            (int filterCount, List<LinkedPlanDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
-                p => new LinkedPlanDtoQuery
-                {
-                    EquityHolderCode = p.EquityHolder.EquityHolderCode,
-                    FirstName = p.EquityHolder.FirstName,
-                    LastName = p.EquityHolder.LastName,
-                    MiddleName = p.EquityHolder.MiddleName,
-                    GrantId = p.GrantQuery.Id,
-                    GrantNumber = p.GrantQuery.GrantNumber,
-                    GrantType = p.GrantQuery.GrantType,
-                    GrantDate = p.GrantQuery.GrantDate,
-                    PlanName = p.GrantQuery.PlanName,
-                    GrantStatus = grantStatusSelector.Invoke(p.GrantQuery, p.PackageRecipientLink != null ? p.PackageRecipientLink.LinkType : p.PackageEnvelopeRecipientLink.LinkType).Value,
-                    PlanId = p.PlanQuery.Id,
-                    PlanSequenceNumber = p.PlanQuery.SequenceNumber,
-                    Status = envelopeStatusSelector.Invoke(p),
-                    StatusDate = envelopeStatusDateSelector.Invoke(p),
-                    EnvelopeSequenceNumber = p.PackageEnvelope == null ? null : (int?)p.PackageEnvelope.SequenceNumber,
-                    GrantPackageCode = p.GrantQuery.GrantPackageCode,
-                    LinkType = p.PackageRecipientLink != null ? p.PackageRecipientLink.LinkType : p.PackageEnvelopeRecipientLink.LinkType,
-                    EnvelopeId = p.PackageEnvelope == null ? null : (int?)p.PackageEnvelope.Id
-                },
-                this.GetLinkedPlanSortAndFilter(filters, sortDTO, p => envelopeStatusSelector.Invoke(p), p => envelopeStatusDateSelector.Invoke(p)),
-                page,
-                pageSize);
-
-            var dtos = awardLinks.Select(l => new LinkedPlanEnvelopeDTO()
+            if (package.PackageType == PackageType.ExerciseAgreement)
             {
-                EnvelopeId = l.EnvelopeId,
-                GrantPackageCode = l.GrantPackageCode,
-                LinkType = l.LinkType.ToString(),
-                DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
-                EquityHolderCode = l.EquityHolderCode,
-                FirstName = l.FirstName,
-                LastName = l.LastName,
-                MiddleName = l.MiddleName,
-                Status = l.Status.ToString(),
-                StatusDate = l.StatusDate,
-                GrantDate = l.GrantDate,
-                EntityId = l.GrantId,
-                GrantNumber = l.GrantNumber,
-                GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
-                GrantStatus = l.GrantStatus.ToString(),
-                SequenceNumber = l.PlanSequenceNumber,
-                PlanName = l.PlanName,
-                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null
-            })
-                .ToList();
+                Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, LinkedPlanDtoQuery>> selector = arq => new LinkedPlanDtoQuery()
+                {
+                    EquityHolderCode = arq.EquityHolder.EquityHolderCode,
+                    FirstName = arq.EquityHolder.FirstName,
+                    LastName = arq.EquityHolder.LastName,
+                    MiddleName = arq.EquityHolder.MiddleName,
+                    GrantId = arq.GrantQuery.Id,
+                    GrantNumber = arq.GrantQuery.GrantNumber,
+                    GrantType = arq.GrantQuery.GrantType,
+                    GrantDate = arq.GrantQuery.GrantDate,
+                    GrantPackageCode = arq.GrantQuery.GrantPackageCode,
+                    PlanName = arq.GrantQuery.PlanName,
+                    PlanId = arq.GrantQuery.PlanId,
+                    GrantStatus = grantStatusSelector.Invoke(arq.GrantQuery, arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType).Value,
+                    Status = envelopeStatusSelector.Invoke(arq),
+                    StatusDate = envelopeStatusDateSelector.Invoke(arq),
+                    EventType = arq.StockOptionExerciseQuery.TransactionTypeString,
+                    EventStatus = arq.StockOptionExerciseQuery.Status,
+                    EventDate = arq.StockOptionExerciseQuery.ExerciseDate,
+                    EventShares = arq.StockOptionExerciseQuery.SharesExercised,
+                    EventSequenceNumber = arq.StockOptionExerciseQuery.ExerciseSequenceNo,
+                    EnvelopeSequenceNumber = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.SequenceNumber,
+                    LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType,
+                    EnvelopeId = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.Id
+                };
+                var filtersAndSort = this.GetExerciseAcceptanceLinkedPlanSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g));
+                (int count, List<LinkedPlanDtoQuery> awardLinks) = _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId,
+                                            selector, filtersAndSort, page, pageSize);
+
+                filterCount = count;
+                dtos = awardLinks.Select(l => new LinkedPlanEnvelopeDTO()
+                {
+                    EnvelopeId = l.EnvelopeId,
+                    EntityId = l.GrantId,
+                    GrantNumber = l.GrantNumber,
+                    DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                    EquityHolderCode = l.EquityHolderCode,
+                    FirstName = l.FirstName,
+                    LastName = l.LastName,
+                    MiddleName = l.MiddleName,
+                    Status = l.Status.ToString(),
+                    StatusDate = l.StatusDate,
+                    GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
+                    GrantDate = l.GrantDate,
+                    GrantPackageCode = l.GrantPackageCode,
+                    PlanName = l.PlanName,
+                    PlanId = l.PlanId,
+                    GrantStatus = l.GrantStatus.ToString(),
+                    EventType = l.EventType,
+                    EventStatus = l.EventStatus,
+                    EventDate = l.EventDate,
+                    EventShares = l.EventShares,
+                    EventSequenceNumber = l.EventSequenceNumber,
+                    EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null,
+                    LinkType = l.LinkType.ToString()
+                }).ToList();
+            }
+            else
+            {
+                (int count, List<LinkedPlanDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                    p => new LinkedPlanDtoQuery
+                    {
+                        EquityHolderCode = p.EquityHolder.EquityHolderCode,
+                        FirstName = p.EquityHolder.FirstName,
+                        LastName = p.EquityHolder.LastName,
+                        MiddleName = p.EquityHolder.MiddleName,
+                        GrantId = p.GrantQuery.Id,
+                        GrantNumber = p.GrantQuery.GrantNumber,
+                        GrantType = p.GrantQuery.GrantType,
+                        GrantDate = p.GrantQuery.GrantDate,
+                        PlanName = p.GrantQuery.PlanName,
+                        GrantStatus = grantStatusSelector.Invoke(p.GrantQuery, p.PackageRecipientLink != null ? p.PackageRecipientLink.LinkType : p.PackageEnvelopeRecipientLink.LinkType).Value,
+                        PlanId = p.PlanQuery.Id,
+                        PlanSequenceNumber = p.PlanQuery.SequenceNumber,
+                        Status = envelopeStatusSelector.Invoke(p),
+                        StatusDate = envelopeStatusDateSelector.Invoke(p),
+                        EnvelopeSequenceNumber = p.PackageEnvelope == null ? null : (int?)p.PackageEnvelope.SequenceNumber,
+                        GrantPackageCode = p.GrantQuery.GrantPackageCode,
+                        LinkType = p.PackageRecipientLink != null ? p.PackageRecipientLink.LinkType : p.PackageEnvelopeRecipientLink.LinkType,
+                        EnvelopeId = p.PackageEnvelope == null ? null : (int?)p.PackageEnvelope.Id
+                    },
+                    this.GetLinkedPlanSortAndFilter(filters, sortDTO, p => envelopeStatusSelector.Invoke(p), p => envelopeStatusDateSelector.Invoke(p)),
+                    page,
+                    pageSize);
+                filterCount = count;
+                dtos = awardLinks.Select(l => new LinkedPlanEnvelopeDTO()
+                {
+                    EnvelopeId = l.EnvelopeId,
+                    GrantPackageCode = l.GrantPackageCode,
+                    LinkType = l.LinkType.ToString(),
+                    DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                    EquityHolderCode = l.EquityHolderCode,
+                    FirstName = l.FirstName,
+                    LastName = l.LastName,
+                    MiddleName = l.MiddleName,
+                    Status = l.Status.ToString(),
+                    StatusDate = l.StatusDate,
+                    GrantDate = l.GrantDate,
+                    EntityId = l.GrantId,
+                    GrantNumber = l.GrantNumber,
+                    GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
+                    GrantStatus = l.GrantStatus.ToString(),
+                    SequenceNumber = l.PlanSequenceNumber,
+                    PlanName = l.PlanName,
+                    EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null
+                }).ToList();
+            }
 
             return (dtos, filterCount);
         }
@@ -1285,14 +1348,17 @@ namespace EM.BusinessLogic.Services
             {
                 return (null, 0);
             }
-
+            
+            var grantStatusSelector = this.GrantStatusSelector();
             Expression<Func<LinkedPackageRecipientQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
             Expression<Func<LinkedPackageRecipientQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
-            var grantStatusSelector = this.GrantStatusSelector();
+            List<LinkedGrantPackageCodeEnvelopeDTO> dtos = new List<LinkedGrantPackageCodeEnvelopeDTO>();
+            int filterCount = 0;
 
-            (int filterCount, List<LinkedGrantPackageCodeDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
-                arq => new LinkedGrantPackageCodeDtoQuery()
+            if (package.PackageType == PackageType.ExerciseAgreement)
+            {
+                Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, LinkedGrantPackageCodeDtoQuery>> selector = arq => new LinkedGrantPackageCodeDtoQuery()
                 {
                     EquityHolderCode = arq.EquityHolder.EquityHolderCode,
                     FirstName = arq.EquityHolder.FirstName,
@@ -1307,35 +1373,93 @@ namespace EM.BusinessLogic.Services
                     GrantStatus = grantStatusSelector.Invoke(arq.GrantQuery, arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType).Value,
                     Status = envelopeStatusSelector.Invoke(arq),
                     StatusDate = envelopeStatusDateSelector.Invoke(arq),
+                    EventType = arq.StockOptionExerciseQuery.TransactionTypeString,
+                    EventStatus = arq.StockOptionExerciseQuery.Status,
+                    EventDate = arq.StockOptionExerciseQuery.ExerciseDate,
+                    EventShares = arq.StockOptionExerciseQuery.SharesExercised,
+                    EventSequenceNumber = arq.StockOptionExerciseQuery.ExerciseSequenceNo,
                     EnvelopeSequenceNumber = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.SequenceNumber,
                     LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType,
                     EnvelopeId = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.Id
-                },
-                this.GetLinkedPackageCodesSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g)),
-                page,
-                pageSize);
+                };
+                var filtersAndSort = this.GetExerciseAcceptanceLinkedPackageCodesSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g));
+                (int count, List<LinkedGrantPackageCodeDtoQuery> awardLinks) = _documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId,
+                                            selector, filtersAndSort, page, pageSize);
 
-            var dtos = awardLinks.Select(l => new LinkedGrantPackageCodeEnvelopeDTO()
+                filterCount = count;
+                dtos = awardLinks.Select(l => new LinkedGrantPackageCodeEnvelopeDTO()
+                {
+                    EnvelopeId = l.EnvelopeId,
+                    EntityId = l.GrantId,
+                    GrantNumber = l.GrantNumber,
+                    DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                    EquityHolderCode = l.EquityHolderCode,
+                    FirstName = l.FirstName,
+                    LastName = l.LastName,
+                    MiddleName = l.MiddleName,
+                    Status = l.Status.ToString(),
+                    StatusDate = l.StatusDate,
+                    GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
+                    GrantDate = l.GrantDate,
+                    GrantPackageCode = l.GrantPackageCode,
+                    PlanName = l.PlanName,
+                    GrantStatus = l.GrantStatus.ToString(),
+                    EventType = l.EventType,
+                    EventStatus = l.EventStatus,
+                    EventDate = l.EventDate,
+                    EventShares = l.EventShares,
+                    EventSequenceNumber = l.EventSequenceNumber,
+                    EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null,
+                    LinkType = l.LinkType.ToString()
+                }).ToList();
+            }
+            else
             {
-                EnvelopeId = l.EnvelopeId,
-                EntityId = l.GrantId,
-                GrantNumber = l.GrantNumber,
-                DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
-                EquityHolderCode = l.EquityHolderCode,
-                FirstName = l.FirstName,
-                LastName = l.LastName,
-                MiddleName = l.MiddleName,
-                Status = l.Status.ToString(),
-                StatusDate = l.StatusDate,
-                GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
-                GrantDate = l.GrantDate,
-                GrantPackageCode = l.GrantPackageCode,
-                PlanName = l.PlanName,
-                GrantStatus = l.GrantStatus.ToString(),
-                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null,
-                LinkType = l.LinkType.ToString()
-            })
-                .ToList();
+                (int count, List<LinkedGrantPackageCodeDtoQuery> awardLinks) = _documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    arq => new LinkedGrantPackageCodeDtoQuery()
+                    {
+                        EquityHolderCode = arq.EquityHolder.EquityHolderCode,
+                        FirstName = arq.EquityHolder.FirstName,
+                        LastName = arq.EquityHolder.LastName,
+                        MiddleName = arq.EquityHolder.MiddleName,
+                        GrantId = arq.GrantQuery.Id,
+                        GrantNumber = arq.GrantQuery.GrantNumber,
+                        GrantType = arq.GrantQuery.GrantType,
+                        GrantDate = arq.GrantQuery.GrantDate,
+                        GrantPackageCode = arq.GrantQuery.GrantPackageCode,
+                        PlanName = arq.GrantQuery.PlanName,
+                        GrantStatus = grantStatusSelector.Invoke(arq.GrantQuery, arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType).Value,
+                        Status = envelopeStatusSelector.Invoke(arq),
+                        StatusDate = envelopeStatusDateSelector.Invoke(arq),
+                        EnvelopeSequenceNumber = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.SequenceNumber,
+                        LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType,
+                        EnvelopeId = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.Id
+                    },
+                    this.GetLinkedPackageCodesSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g)),
+                    page,
+                    pageSize);
+                filterCount = count;
+                dtos = awardLinks.Select(l => new LinkedGrantPackageCodeEnvelopeDTO()
+                {
+                    EnvelopeId = l.EnvelopeId,
+                    EntityId = l.GrantId,
+                    GrantNumber = l.GrantNumber,
+                    DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                    EquityHolderCode = l.EquityHolderCode,
+                    FirstName = l.FirstName,
+                    LastName = l.LastName,
+                    MiddleName = l.MiddleName,
+                    Status = l.Status.ToString(),
+                    StatusDate = l.StatusDate,
+                    GrantType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
+                    GrantDate = l.GrantDate,
+                    GrantPackageCode = l.GrantPackageCode,
+                    PlanName = l.PlanName,
+                    GrantStatus = l.GrantStatus.ToString(),
+                    EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null,
+                    LinkType = l.LinkType.ToString()
+                }).ToList();
+            }
 
             return (dtos, filterCount);
         }
@@ -1715,8 +1839,8 @@ namespace EM.BusinessLogic.Services
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter = q => q.Where(l => l.StockOptionExerciseQuery.Id == exerciseId)
                   .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2); // priortize non-released, then released but not voided, then voided);
 
-            List<ReleaseLinkedExerciseRecipientQuery> links = exerciseAgreementType == "Plan" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter) :
-                exerciseAgreementType == "Grant Package Code" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId, selector, sortAndFilter) :
+            List<ReleaseLinkedExerciseRecipientQuery> links = exerciseAgreementType == "Plan" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter, 1, int.MaxValue).envelopes :
+                exerciseAgreementType == "Grant Package Code" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId, selector, sortAndFilter, 1, int.MaxValue).envelopes :
                 throw new NotImplementedException($"Exercise agreement type ({exerciseAgreementType}) is not implemented.");
 
             if (!links.Any())
@@ -3149,6 +3273,24 @@ namespace EM.BusinessLogic.Services
             };
         }
 
+        private Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> GetExerciseAcceptanceLinkedPlanSortAndFilter(Dictionary<string, List<string>> filterDictionary, SortDTO sortDto,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        {
+            return q =>
+            {
+                IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery> qF = q;
+                qF = qF.Where(x => x.PackageEnvelope != null);
+        
+                foreach (Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>> filter in this.GetExerciseAcceptanceLinkedPlansFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
+                {
+                    qF = qF.Where(filter);
+                }
+
+                return this.GetExerciseAcceptanceLinkedPlansSort(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF);
+            };
+        }
+
         private List<Expression<Func<LinkedPlanRecipientEnvelopeQuery, bool>>> GetLinkedPlansFilters(Dictionary<string, List<string>> filter,
             Expression<Func<LinkedPlanRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<LinkedPlanRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
@@ -3173,7 +3315,34 @@ namespace EM.BusinessLogic.Services
                     yield return commonFilter;
                 }
             }
+        } 
+        
+        private List<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>>> GetExerciseAcceptanceLinkedPlansFilters(Dictionary<string, List<string>> filter,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        {
+            return GetFilters().ToList();
+            IEnumerable<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>>> GetFilters()
+            {
+                if (filter == null)
+                {
+                    yield break;
+                }
+
+                if (this.TryGetFilterValue(filter, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), out List<string> sequenceNumbers) &&
+                    sequenceNumbers.Any() &&
+                    int.TryParse(sequenceNumbers.First(), out int sequenceNumber))
+                {
+                    yield return q => q.PlanQuery.SequenceNumber == sequenceNumber;
+                }
+
+                foreach (Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>> commonFilter in this.GetLinkedGrantsFilters<ExerciseAcceptanceLinkedExerciseRecipientQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector))
+                {
+                    yield return commonFilter;
+                }
+            }
         }
+
 
         private Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> GetLinkedPlansSort(SortDTO sortDto,
             Expression<Func<LinkedPlanRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
@@ -3190,6 +3359,29 @@ namespace EM.BusinessLogic.Services
             }
 
             Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> commonSort = this.GetLinkedGrantsSort<LinkedPlanRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
+            if (commonSort != null)
+            {
+                return commonSort;
+            }
+
+            return q => q.OrderBy(a => a.GrantQuery.GrantDate);
+        }
+        
+        private Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> GetExerciseAcceptanceLinkedPlansSort(SortDTO sortDto,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        {
+            if (sortDto == null)
+            {
+                return q => q.OrderBy(a => a.GrantQuery.GrantDate);
+            }
+
+            if (sortDto.SortColumn == nameof(LinkedPlanEnvelopeDTO.SequenceNumber).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(a => a.PlanQuery.SequenceNumber) : q.OrderBy(a => a.PlanQuery.SequenceNumber);
+            }
+
+            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> commonSort = this.GetLinkedGrantsSort<ExerciseAcceptanceLinkedExerciseRecipientQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
             if (commonSort != null)
             {
                 return commonSort;
@@ -3215,12 +3407,39 @@ namespace EM.BusinessLogic.Services
             };
         }
 
+        private Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> GetExerciseAcceptanceLinkedPackageCodesSortAndFilter(Dictionary<string, List<string>> filterDictionary,
+         SortDTO sortDto,
+         Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
+         Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        {
+            return q =>
+            {
+                IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery> qF = q;
+                qF = qF.Where(x => x.PackageEnvelope != null);
+
+                foreach (Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>> filter in this.GetExerciseAcceptanceLinkedGrantPackageCodesFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
+                {
+                    qF = qF.Where(filter);
+                }
+
+                return this.GetExerciseAcceptanceLinkedGrantPackageCodesSort(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF);
+            };
+        }
+
         private List<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, bool>>> GetLinkedGrantPackageCodesFilters(Dictionary<string, List<string>> filter,
             Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             return this.GetLinkedGrantsFilters<LinkedGrantPackageCodeRecipientEnvelopeQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector).ToList();
+        } 
+        
+        private List<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>>> GetExerciseAcceptanceLinkedGrantPackageCodesFilters(Dictionary<string, List<string>> filter,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        {
+            return this.GetLinkedGrantsFilters<ExerciseAcceptanceLinkedExerciseRecipientQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector).ToList();
         }
+
 
         private Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> GetLinkedGrantPackageCodesSort(SortDTO sortDto,
             Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
@@ -3228,6 +3447,14 @@ namespace EM.BusinessLogic.Services
         {
             return this.GetLinkedGrantsSort<LinkedGrantPackageCodeRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
         }
+        
+        private Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> GetExerciseAcceptanceLinkedGrantPackageCodesSort(SortDTO sortDto,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        {
+            return this.GetLinkedGrantsSort<ExerciseAcceptanceLinkedExerciseRecipientQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
+        }
+
 
         private Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> GetLinkedDistributionGroupEnvelopeSortAndFilter(Dictionary<string, List<string>> filters,
             SortDTO sortDTO,
@@ -4286,6 +4513,11 @@ namespace EM.BusinessLogic.Services
             public GrantStatus GrantStatus { get; set; }
             public string GrantType { get; set; }
             public string PlanName { get; set; }
+            public string EventType { get; set; }
+            public string EventStatus { get; set; }
+            public DateTime? EventDate { get; set; }
+            public int EventShares { get; set; }
+            public int EventSequenceNumber { get; set; }
         }
 
         internal class LinkedPlanDtoQuery : LinkedAwardDtoQuery
