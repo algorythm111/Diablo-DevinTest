@@ -58,6 +58,7 @@
 
     export interface IEquityHolderCompanyInfo {
         title: string;
-        relationShip: string;
+        relationship: string;
+        status: string;
     }
 }

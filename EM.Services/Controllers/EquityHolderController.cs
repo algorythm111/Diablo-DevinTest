@@ -2291,11 +2291,12 @@ namespace EM.Services.Controllers
         /// Update an existing equity holder group
         /// </summary>
         /// <param name="updatedGroupDto"></param>
+        /// <param name="equityHolderGroupId"></param>
         /// <returns></returns>
         [HttpPut]
         [Route("groups/{equityHolderGroupId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage UpdateEquityHolderGroup(EquityHolderGroupDTO updatedGroupDto)
+        public HttpResponseMessage UpdateEquityHolderGroup(EquityHolderGroupDTO updatedGroupDto, int equityHolderGroupId)
         {
             if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
             {
