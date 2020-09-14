@@ -1933,9 +1933,9 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        public List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyId, List<int> documentIds)
+        public List<(byte[] data, string fileName, string contentType)> GetDocumentContents(int companyId, List<int> documentIds)
         {
-            var data = _documentManagementRepository.GetEnvelopeDocuments(companyId, documentIds, d => new
+            var data = _documentManagementRepository.GetCompanyDocuments(companyId, documentIds, d => new
             {
                 d.PackageEnvelopeQuery.SequenceNumber,
                 d.SignedDoc.Data,
@@ -1954,6 +1954,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetEnvelopeDocuments(companyId, envelopeId, d => new
             {
                 Id = d.Id,
+                DocId = d.SignedDoc.Id,
                 Category = d.SignedDoc.Category,
                 Name = d.SignedDoc.Title,
                 Prefix = d.SignedDoc.Prefix,
@@ -1962,6 +1963,7 @@ namespace EM.BusinessLogic.Services
                 .Select(d => new EnvelopeDocumentDTO()
                 {
                     Id = d.Id,
+                    DocId = d.DocId,
                     Category = d.Category,
                     DocumentCode = $"{d.Prefix}{d.DocNumber:00000000}",
                     Name = d.Name

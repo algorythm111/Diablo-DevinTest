@@ -923,7 +923,7 @@ namespace EM.Entities.Repositories
             Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
             Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetDocumentEnvelopeQuerySelector();
-            Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> documentQuerySelector = this.GetDocumentEnvelopeDocumentQuerySelector();
+            Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> documentQuerySelector = this.GetEnvelopeDocumentEnvelopeDocumentQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
             Expression<Func<DOCUMENT_PACKAGE_DOCUMENT, PackageDocumentQuery>> packageDocumentQuerySelector = this.GetDocumentPackageDocumentQuerySelector();
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> packageRecipientLinkSelector = this.GetPackageRecipientLinkSelector(null);
@@ -966,7 +966,7 @@ namespace EM.Entities.Repositories
                 };
 
             IQueryable<EquityHolderDataContainer> equityHolders = _equityHolderQueryFactory.GetEquityHolderDataContainers(companyId);
-            
+
             // DevNote: Need to pass a variable to linq query so that it creates a proper sql query. Using constant results in invalid identifier.
             bool f = false;
 
@@ -997,11 +997,11 @@ namespace EM.Entities.Repositories
                     equals new { RecipientLinkType = RecipientLinkType.StockOption, ENTITYLINKID = so.GRANTID } into soGroup
                 from so in soGroup.DefaultIfEmpty()
 
-                // Dummy join for query compilation
+                    // Dummy join for query compilation
                 join prl in this.context.DOCUMENT_PKG_RCPT_LINKS on true equals f into prlGroup
                 from prl in prlGroup.DefaultIfEmpty()
 
-                // Dummy join for query compilation
+                    // Dummy join for query compilation
                 join pd in this.context.DOCUMENT_PACKAGE_DOCUMENTS on true equals f into pdGroup
                 from pd in pdGroup.DefaultIfEmpty()
 
@@ -1060,25 +1060,25 @@ namespace EM.Entities.Repositories
 
                  from doc in rl.RecipientLink.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS
 
-                // Dummy join for query compilation
+                     // Dummy join for query compilation
                  join er in this.context.DOCUMENT_ENVELOPE_RECIPIENTS on true equals f into erGroup
                  from er in erGroup.DefaultIfEmpty()
 
-                // Dummy join for query compilation
+                     // Dummy join for query compilation
                  join ded in this.context.DOCUMENT_ENVELOPE_DOCUMENTS on true equals f into dedGroup
                  from ded in dedGroup.DefaultIfEmpty()
 
-                // Dummy join for query compilation
+                     // Dummy join for query compilation
                  join derl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS on true equals f into derlGroup
                  from derl in derlGroup.DefaultIfEmpty()
 
-                // Dummy join for query compilation
+                     // Dummy join for query compilation
                  join cc in this.context.COMPANY_CONTACT on true equals f into ccGroup
                  from cc in ccGroup.DefaultIfEmpty()
                  join ccEqh in equityHolders on true equals f into ccEqhGroup
                  from ccEqh in ccEqhGroup.DefaultIfEmpty()
 
-                // Dummy join for query compilation
+                     // Dummy join for query compilation
                  join exer in this.context.BS__EMS_STOCK_OPTION_EXERCISES on true equals f into exerGroup
                  from exer in exerGroup.DefaultIfEmpty()
 
@@ -2149,15 +2149,20 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        public List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
+        public List<T> GetCompanyDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             return this.context.DOCUMENT_ENVELOPES
+                .AsExpandable()
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
-                .Where(d => documentIds.Contains((int)d.DOCUMENTENVELOPEDOCUMENTID))
-                .Select(this.GetDocumentEnvelopeDocumentQuerySelector())
-                .AsExpandable()
+                .Where(d => documentIds.Contains((int)d.SIGNEDDOCID))
+                .Select(this.GetEnvelopeDocumentEnvelopeDocumentQuerySelector())
                 .Select(selector)
+                .Union(this.context.DOCUMENT_PACKAGE_DOCUMENTS
+                    .Where(d => d.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                    .Where(d => documentIds.Contains((int)d.DOCID))
+                    .Select(this.GetPackageDocumentEnvelopeDocumentQuerySelector())
+                    .Select(selector))
                 .ToList();
         }
 
@@ -2168,7 +2173,7 @@ namespace EM.Entities.Repositories
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
                 .OrderBy(e => e.DOCUMENTINDEX)
-                .Select(this.GetDocumentEnvelopeDocumentQuerySelector())
+                .Select(this.GetEnvelopeDocumentEnvelopeDocumentQuerySelector())
                 .AsExpandable()
                 .Select(selector)
                 .ToList();
@@ -2981,7 +2986,7 @@ namespace EM.Entities.Repositories
                     });
         }
 
-        private Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> GetDocumentEnvelopeDocumentQuerySelector()
+        private Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> GetEnvelopeDocumentEnvelopeDocumentQuerySelector()
         {
             var envSelector = this.GetDocumentEnvelopeQuerySelector();
             var docQuerySelector = this.GetDocumentQuerySelector();
@@ -2990,6 +2995,18 @@ namespace EM.Entities.Repositories
                 Id = (int)d.DOCUMENTENVELOPEDOCUMENTID,
                 PackageEnvelopeQuery = envSelector.Invoke(d.DOCUMENT_ENVELOPE),
                 SignedDoc = docQuerySelector.Invoke(d.EMS_PARTICIPANT_DOCUMENT_Signed)
+            };
+        }
+
+        private Expression<Func<DOCUMENT_PACKAGE_DOCUMENT, PackageEnvelopeDocumentQuery>> GetPackageDocumentEnvelopeDocumentQuerySelector()
+        {
+            var envSelector = this.GetDocumentEnvelopeQuerySelector();
+            var docQuerySelector = this.GetDocumentQuerySelector();
+            return d => d == null ? null : new PackageEnvelopeDocumentQuery()
+            {
+                Id = (int)d.DOCUMENTPACKAGEID,
+                PackageEnvelopeQuery = envSelector.Invoke(null),
+                SignedDoc = docQuerySelector.Invoke(d.EMS_PARTICIPANT_DOCUMENT)
             };
         }
 

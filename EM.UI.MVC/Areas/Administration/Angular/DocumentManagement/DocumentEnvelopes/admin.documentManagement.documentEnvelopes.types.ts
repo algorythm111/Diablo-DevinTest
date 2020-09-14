@@ -140,6 +140,7 @@
 
     export interface IEnvelopeDocumentDto {
         id: number;
+        docId: number;
         name: string;
         documentCode: string;
         category: string;
