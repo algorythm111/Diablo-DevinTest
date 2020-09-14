@@ -255,6 +255,13 @@
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="raValueAtVest" id="raValueAtVest" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.raValueAtVest" />
+                            <label class="control-label" for="raValueAtVest">Value at Vest</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="raCurrentMarketPrice" id="raCurrentMarketPrice" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.raCurrentMarketPrice" />
                             <label class="control-label" for="raCurrentMarketPrice">Current Market Price</label>
@@ -389,6 +396,13 @@
                             <input type="checkbox" name="paUnvested" id="paUnvested" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paUnvested" />
                             <label class="control-label" for="paUnvested">Unvested</label>
+                        </div>
+                    </div>    
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="paValueAtVest" id="paValueAtVest" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paValueAtVest" />
+                            <label class="control-label" for="paVestedValue">Value at Vest</label>
                         </div>
                     </div>
                     <div class="form form-group">
