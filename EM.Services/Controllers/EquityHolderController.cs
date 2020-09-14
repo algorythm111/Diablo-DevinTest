@@ -585,7 +585,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetExerciseableOptions(int equityHolderId)
         {
             var options = _awardRepository.GetStockOptionsForEquityHolder(SessionVars.CompanyID, equityHolderId);
-            bool is10b51Eligible = _equityHolderRepository.GetLatestAsOf10b51(equityHolderId, SessionVars.CompanyID, new DateTime()).Value;
+            bool is10b51Eligible = _equityHolderRepository.GetLatestAsOf10b51(equityHolderId, SessionVars.CompanyID, DateTime.Now).Value;
 
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var item in options)

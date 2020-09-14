@@ -5514,7 +5514,7 @@ namespace EM.Entities.Repositories
                 }
                 eqh.EquityHolderInfo.CompensationSource = entity.CompensationSource ?? "--None--";
                 eqh.EquityHolderInfo.Is10b51 = entity.Is10b51 == "Y";
-                var lastIs10b51 = GetLatestAsOf10b51(eqh.Id, eqh.CompanyId, new DateTime());
+                var lastIs10b51 = GetLatestAsOf10b51(eqh.Id, eqh.CompanyId, DateTime.Now);
                 if (lastIs10b51 != null)
                 {
                     eqh.EquityHolderInfo.Is10b51AsOf = lastIs10b51.AsOfDate;
