@@ -256,6 +256,7 @@ namespace EM.Entities.Repositories
                         PAUnvestedValue = string.Equals(raw.PPT_PC_PAUNVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAVested = string.Equals(raw.PPT_PC_PAVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAVestedValue = string.Equals(raw.PPT_PC_PAVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PAValueAtVest = string.Equals(raw.PPT_PC_PAVALUEATVEST ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PANetShares = string.Equals(raw.PPT_PC_PANETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PANetShareValues = string.Equals(raw.PPT_PC_PANETSHAREVALUES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PASharesWithheldForTaxes = string.Equals(raw.PPT_PC_PASHARESWTHELDFTAXES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -275,6 +276,7 @@ namespace EM.Entities.Repositories
                         RAUnvested = string.Equals(raw.PPT_PC_RA_UNVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RAReleasable = string.Equals(raw.PPT_PC_RA_RELEASABLE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RADeferredVested = string.Equals(raw.PPT_PC_RA_DEFERREDVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RAValueAtVest = string.Equals(raw.PPT_PC_RA_VALUEATVEST ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RACurrentMarketPrice = string.Equals(raw.PPT_PC_RA_CURMKPRICE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RAVestedValue = string.Equals(raw.PPT_PC_RA_VESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RAUnvestedValue = string.Equals(raw.PPT_PC_RA_UNVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2283,6 +2285,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_RA_UNVESTED = pc.RAUnvested ? "Y" : "N";
             entity.PPT_PC_RA_RELEASABLE = pc.RAReleasable ? "Y" : "N";
             entity.PPT_PC_RA_DEFERREDVESTED = pc.RADeferredVested ? "Y" : "N";
+            entity.PPT_PC_RA_VALUEATVEST = pc.RAValueAtVest ? "Y" : "N";
             entity.PPT_PC_RA_CURMKPRICE = pc.RACurrentMarketPrice ? "Y" : "N";
             entity.PPT_PC_RA_VESTEDVAL = pc.RAVestedValue ? "Y" : "N";
             entity.PPT_PC_RA_UNVESTEDVAL = pc.RAUnvestedValue ? "Y" : "N";
@@ -2304,6 +2307,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PARELEASED = pc.PAReleased ? "Y" : "N";
             entity.PPT_PC_PACANCELLED = pc.PACancelled ? "Y" : "N";
             entity.PPT_PC_PAUNVESTED = pc.PAUnvested ? "Y" : "N";
+            entity.PPT_PC_PAVALUEATVEST = pc.PAValueAtVest ? "Y" : "N";
             entity.PPT_PC_PARELEASABLE = pc.PAReleasable ? "Y" : "N";
             entity.PPT_PC_PADEFERREDVESTED = pc.PADeferredVested ? "Y" : "N";
             entity.PPT_PC_PACURRENTMARKETPRICE = pc.PACurrentMarketPrice ? "Y" : "N";
@@ -2655,6 +2659,7 @@ namespace EM.Entities.Repositories
                 RAUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RAReleasable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_RELEASABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RADeferredVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_DEFERREDVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RAValueAtVest = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_VALUEATVEST, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RACurrentMarketPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_CURMKPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RAVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_VESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RAUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_UNVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2676,6 +2681,7 @@ namespace EM.Entities.Repositories
                 PAReleased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PARELEASED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PACancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PACANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAUNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PAValueAtVest = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVALUEATVEST, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAReleasable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PARELEASABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PADeferredVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PADEFERREDVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PACurrentMarketPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PACURRENTMARKETPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
