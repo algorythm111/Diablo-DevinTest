@@ -397,13 +397,6 @@
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paUnvested" />
                             <label class="control-label" for="paUnvested">Unvested</label>
                         </div>
-                    </div>    
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="paValueAtVest" id="paValueAtVest" element-modifier="inputValModifier"
-                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paValueAtVest" />
-                            <label class="control-label" for="paVestedValue">Value at Vest</label>
-                        </div>
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
@@ -417,6 +410,13 @@
                             <input type="checkbox" name="paDeferredVested" id="paDeferredVested" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paDeferredVested" />
                             <label class="control-label" for="paDeferredVested">Deferred Vested</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="paValueAtVest" id="paValueAtVest" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paValueAtVest" />
+                            <label class="control-label" for="paVestedValue">Value at Vest</label>
                         </div>
                     </div>
                     <div class="form form-group">
