@@ -255,7 +255,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                       Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                    .ReturnsForAnyArgs(recipients);
-        
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 PackageDetailDTO package = uut.ClonePackage(packageId, companyId);
@@ -13335,7 +13335,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var result = uut.GetDocumentLibraryList(companyId, null, sortData.SortDTO, page, pageSize);
 
                 // Assert
-                sorter(sortData.Data.AsQueryable()).Should().BeEquivalentTo(sortData.Expecation, c => c.WithStrictOrdering());
+                sorter(sortData.Data.AsQueryable())
+                    .Should()
+                    .BeEquivalentTo(sortData.Expecation.Where(x => x.DocumentLibraryEnvelopeDocumentQuery != null || 
+                        x.PackageQuery.PackageType == PackageType.StandAlone), c => c.WithStrictOrdering());
             }
 
             [Theory]
