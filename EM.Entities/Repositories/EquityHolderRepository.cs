@@ -1186,7 +1186,7 @@ namespace EM.Entities.Repositories
                 .Where(x =>
                     x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId &&
                     x.EMS_EQUITYHOLDER.COMPANYID == companyId &&
-                    x.ASOFDATE >= asOfDate)
+                    x.ASOFDATE <= asOfDate)
                 .OrderByDescending(x => x.ASOFDATE)
                 .Select(x => new
                 {
