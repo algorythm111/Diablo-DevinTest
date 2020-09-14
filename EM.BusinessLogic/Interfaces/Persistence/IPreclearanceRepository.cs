@@ -21,10 +21,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> CreatePreclearanceRequestsAsync(CreatePreclearanceRequests model
             , decimal equityHolderId, decimal companyId);
 
-        List<PreclearanceRequest> GetCompanyPreclearanceRequests(int companyId);
+        List<PreclearanceRequestCompany> GetCompanyPreclearanceRequests(int companyId);
         List<PptStockOptionsPreclearanceRequest> GetEquityHolderPreclearanceRequestsForStockOptions(int companyId, int equityHolderId);
         List<PptSharesPreclearanceRequest> GetEquityHolderPreclearanceRequestsForShares(int companyId, int equityHolderId);
         Task<ISaveResult> ProcessPreclearanceRequestAsync(int preclearanceId, ProcessPreclearanceRequestModel model, int companyId);
         PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId);
+        Task<List<PreclearanceRequest>> GetPreclearanceRequestsByGrantIdAsync(int grantId, int equityholderId, int companyId);
+        Task<ISaveResult> PreclearanceRequestsCalculateRemaining(PreclearanceRequestsCalculateRemaining model, int equityholderId, int companyId);
+        bool PreclearanceFeatureEnabledForParticipant(decimal companyId, decimal? equityholderId = null);
     }
 }
