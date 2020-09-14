@@ -40,6 +40,7 @@
         public bool RAUnvested { get; set; }
         public bool RAReleasable { get; set; }
         public bool RADeferredVested { get; set; }
+        public bool RAValueAtVest { get; set; }
         public bool RACurrentMarketPrice { get; set; }
         public bool RAVestedValue { get; set; }
         public bool RAUnvestedValue { get; set; }
@@ -61,6 +62,7 @@
         public bool PAReleased { get; set; }
         public bool PACancelled { get; set; }
         public bool PAUnvested { get; set; }
+        public bool PAValueAtVest { get; set; }
         public bool PAReleasable { get; set; }
         public bool PADeferredVested { get; set; }
         public bool PACurrentMarketPrice { get; set; }

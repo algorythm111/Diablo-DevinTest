@@ -324,6 +324,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_RA_DEFERREDVESTED { get; set; }
+        
+        [StringLength(1)]
+        public string PPT_PC_RA_VALUEATVEST { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_RA_CURMKPRICE { get; set; }
@@ -420,6 +423,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAUNVESTED { get; set; }
+        
+        [StringLength(1)]
+        public string PPT_PC_PAVALUEATVEST { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PARELEASABLE { get; set; }

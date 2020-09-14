@@ -212,6 +212,54 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             }
         }
 
+        [Fact]
+        [Trait("Category", "UnitTest")]
+        public void GetUniqueAsOfDates_UniqueDates()
+        {
+            var validDate1 = new DateTime(2020, 1, 1);
+            var validDate2 = new DateTime(2020, 2, 3);
+            var invalidDate = new DateTime(1776, 7, 4); // Murica!
+
+            var eqHolder = new EquityHolder
+            {
+                EquityHolderInfo = new EquityHolderInfo()
+                {
+                    AnnualSalaryAsOf = validDate1,
+                    Is10b51AsOf = validDate2,
+                    HomeCountryAsOf = invalidDate
+                },
+                EquityHolderCompanyInfo = new EquityHolderCompanyInfo()
+                {
+                    StatusAsOf = validDate1,
+                    RelationshipAsOf = validDate2,
+                    TerminationTypeAsOf = invalidDate
+                }
+            };
+
+            var actual = eqHolder.GetUniqueAsOfDates();
+
+            Assert.Equal(2, actual.Count);
+            Assert.Contains(validDate1, actual);
+            Assert.Contains(validDate2, actual);
+            Assert.DoesNotContain(invalidDate, actual);
+        }
+
+        [Fact]
+        [Trait("Category", "UnitTest")]
+        public void GetUniqueAsOfDates_Empty()
+        {
+            var eqHolder = new EquityHolder
+            {
+                EquityHolderInfo = new EquityHolderInfo(),
+                EquityHolderCompanyInfo = new EquityHolderCompanyInfo()
+            };
+
+            var actual = eqHolder.GetUniqueAsOfDates();
+
+            Assert.Single(actual);
+            Assert.Equal(DateTime.Today, actual[0]);
+        }
+
         //[Fact]
         //public void GetORacleSpTest()
         //{

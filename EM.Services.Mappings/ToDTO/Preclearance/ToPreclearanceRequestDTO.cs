@@ -19,7 +19,7 @@ namespace EM.Services.Mappings.ToDTO.Preclearance
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<PreclearanceRequest, PreclearanceRequestDTO>();
+            Mapper.CreateMap<PreclearanceRequestCompany, PreclearanceRequestCompanyDTO>();
         }
     }
 }

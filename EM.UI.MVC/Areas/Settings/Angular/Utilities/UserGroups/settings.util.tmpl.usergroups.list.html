@@ -1,11 +1,8 @@
-﻿    <div class="tabbedList" ui-view="main">
-        <list-page name="{{$ctrl.pageName}}"
-                   datasourcepromise="$ctrl.userGroupListView.datasourcepromise"
-                   actionlist="$ctrl.userGroupListView.actionlist"
-                   columndefs="$ctrl.userGroupListView.columndefs"
-                   selectedrows="$ctrl.userGroupListView.selectedrows"
-                   refreshAfterDelFn="$ctrl.userGroupListView.refreshAfterDelFn(theDirFn)"
-                   onclickfunc="$ctrl.userGroupListView.onclickfunc">
-        </list-page>
-    </div>
-
+﻿<list-page name="{{$ctrl.pageName}}"
+           datasourcepromise="$ctrl.userGroupListView.datasourcepromise"
+           actionlist="$ctrl.userGroupListView.actionlist"
+           columndefs="$ctrl.userGroupListView.columndefs"
+           selectedrows="$ctrl.userGroupListView.selectedrows"
+           refreshAfterDelFn="$ctrl.userGroupListView.refreshAfterDelFn(theDirFn)"
+           onclickfunc="$ctrl.userGroupListView.onclickfunc">
+</list-page>

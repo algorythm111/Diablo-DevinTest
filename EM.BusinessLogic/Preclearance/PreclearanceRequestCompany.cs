@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.DTO.Preclearance
+namespace EM.BusinessLogic.Preclearance
 {
-    public class PreclearanceRequestDTO
+    public class PreclearanceRequestCompany
     {
         public int PreclearanceId { get; set; }
         public int? EquityHolderId { get; set; }

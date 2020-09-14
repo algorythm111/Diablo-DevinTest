@@ -46,12 +46,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("preclearancerequests")]
-        [ResponseType(typeof(MetaData<List<PreclearanceRequestDTO>>))]
+        [ResponseType(typeof(MetaData<List<PreclearanceRequestCompanyDTO>>))]
         public HttpResponseMessage GetPreclearanceRequests()
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            List <PreclearanceRequest> preclearanceRequests = _preclearanceRepository.GetCompanyPreclearanceRequests(companyId);
-            var dtos = Mapper.Map<List<PreclearanceRequestDTO>>(preclearanceRequests);
+            List<PreclearanceRequestCompany> preclearanceRequests = _preclearanceRepository.GetCompanyPreclearanceRequests(companyId);
+            var dtos = Mapper.Map<List<PreclearanceRequestCompanyDTO>>(preclearanceRequests);
             HttpResponseMessage response = Request.CreateResponseMessage(dtos);
             return response;
         }

@@ -3,26 +3,24 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Preclearance.Enums;
 
 namespace EM.BusinessLogic.Preclearance
 {
     public class PreclearanceRequest
     {
-        public int PreclearanceId { get; set; }
-        public int? EquityHolderId { get; set; }
-        public string EquityHolderCode { get; set; }
-        public string ParticipantName { get; set; }
-        public string Title { get; set; }
-        public int? GrantId { get; set; }
-        public int? LotId { get; set; }
-        public string SecurityType { get; set; }
-        public decimal? Price { get; set; }
-        public decimal? SharesRequested { get; set; }
-        public DateTime? PreclearancEndDate { get; set; }
-        public string Status { get; set; }
-        public decimal? SharesApproved { get; set; }
-        public string ApproverComments { get; set; }
-        public DateTime? ApprovedEndDate { get; set; }
+        public decimal? PreclearanceId { get; set; }
+        public PreclearanceRequestStatus Status { get; set; }
+        public decimal? RequestedShares { get; set; }
+        public decimal? ApprovedShares { get; set; }
+        public decimal? RemainingShares { get; set; }
+        public DateTime? ApprovalEndDate { get; set; }
+        public string ApprovalComment { get; set; }
+        public decimal? GrantId { get; set; }
+        public decimal? EquityholderId { get; set; }
+        public decimal? LotId { get; set; }
+        public DateTime? TransactByDate { get; set; }
         public DateTime? CreateDate { get; set; }
+        public DateTime? PreclearanceEndDate { get; set; }
     }
 }

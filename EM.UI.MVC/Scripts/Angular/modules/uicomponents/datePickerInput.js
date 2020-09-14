@@ -40,6 +40,8 @@
                 focusOut: "&?",
                 validationMin: '=?',
                 validationMax: '=?',
+                minDate: '=?',
+                maxDate: '=?',
                 noButton: '=?', // optional, default to false, to hide the dropdown button, suggested using this for disabled/readonly field.
                 customClass: '=?', // optional, default to "", use custom class by passing class name
                 restrictYearFormat: '=?',

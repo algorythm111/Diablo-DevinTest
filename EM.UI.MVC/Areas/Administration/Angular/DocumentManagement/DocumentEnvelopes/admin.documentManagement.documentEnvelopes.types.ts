@@ -221,6 +221,10 @@
         grantStatus: string;
         grantType: string;
         planName: string;
+        eventType: string;
+        eventStatus: string;
+        eventDate: string | Date;
+        eventShares: number;
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
@@ -230,6 +234,10 @@
         grantStatus: string[];
         grantType: string[];
         planName: string[];
+        eventType: string[];
+        eventStatus: string[];
+        eventDate: string[];
+        eventShares: number[];
     }
 
     export interface ILinkedPlanSummaryDto extends ILinkedGrantSummaryDto {

@@ -257,6 +257,7 @@
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="Common\DateSensitiveStrongPrimitive.cs" />
     <Compile Include="Communications\ActivationNoticeOptions.cs" />
     <Compile Include="Communications\ActivationNoticeRecipients.cs" />
     <Compile Include="Communications\AutomatedNotificationConfiguration.cs" />
@@ -607,6 +608,7 @@
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestAttestationMessagePptResponse.cs" />
+    <Compile Include="Preclearance\GetPreclearanceRequestsByGrantIdResponse.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestsPptResponse.cs" />
     <Compile Include="Preclearance\CreatePreclearanceRequest.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestsForSharesPptResponse.cs" />
@@ -617,6 +619,8 @@
     <Compile Include="Preclearance\PptSharesPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptStockOptionsPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PreclearanceRequest.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestsCalculateRemaining.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestCompany.cs" />
     <Compile Include="Preclearance\PreclearanceGrant.cs" />
     <Compile Include="Preclearance\Enums\PreclearanceRequestStatus.cs" />
     <Compile Include="Preclearance\PreclearanceLot.cs" />
