@@ -1937,7 +1937,7 @@ namespace EM.BusinessLogic.Services
         {
             var data = _documentManagementRepository.GetCompanyDocuments(companyId, documentIds, d => new
             {
-                d.PackageEnvelopeQuery.SequenceNumber,
+                SequenceNumber = (int?)d.PackageEnvelopeQuery.SequenceNumber,
                 d.SignedDoc.Data,
                 d.SignedDoc.Title,
                 d.SignedDoc.ContentType,
@@ -1946,7 +1946,10 @@ namespace EM.BusinessLogic.Services
                 d.SignedDoc.FileName,
             });
 
-            return data.Select(d => (d.Data, $"{envelopeCodePrefix}-{d.SequenceNumber}-{d.Prefix}-{d.Code}-{d.Title}{Path.GetExtension(d.FileName)}", d.ContentType)).ToList();
+            return data.Select(d => (d.Data, d.SequenceNumber.HasValue ?
+                $"{envelopeCodePrefix}-{d.SequenceNumber}-{d.Prefix}-{d.Code}-{d.Title}{Path.GetExtension(d.FileName)}" :
+                $"{d.Prefix}-{d.Code}-{d.Title}{Path.GetExtension(d.FileName)}",
+            d.ContentType)).ToList();
         }
 
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
