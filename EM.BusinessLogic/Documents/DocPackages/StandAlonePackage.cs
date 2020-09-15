@@ -12,13 +12,13 @@ namespace EM.BusinessLogic.Documents.DocPackages
 {
     public class StandAlonePackage : PackageBase
     {
-        public override PackageType Type { get; }
+        public override PackageType Type { get; } = PackageType.StandAlone;
         public DateTimeOffset? EffectiveDate { get; set; }
 
         public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {
             documentManagementService.AttachPackageFiles(Documents, files);
-           return documentManagementService.CreatePackage(this, userId, companyId);
+            return documentManagementService.CreatePackage(this, userId, companyId);
         }
 
         public override ISaveResult Update(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
