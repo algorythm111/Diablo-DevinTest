@@ -52,7 +52,7 @@
                         { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
                         { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
                         { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
-                        { displayName: "EFFECTIVE DATE", field: "effectiveDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                        { displayName: "EFFECTIVE DATE", field: "effectiveDate", type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: "LINKED TYPE", field: "linkedTypeDetails.description", visible: true, filter: { type: "select" } }
                     ],
                     detailRelativeUrl: "/em/Administration/DocumentManagement/DocumentPackageDetails/",

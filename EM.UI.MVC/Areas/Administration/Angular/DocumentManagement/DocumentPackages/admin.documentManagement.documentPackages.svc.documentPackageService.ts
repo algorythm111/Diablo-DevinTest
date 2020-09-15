@@ -40,7 +40,7 @@
                 }).catch(e => defer.reject(e));
                 return defer.promise;
             }
-            
+
             clonePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
                 return this.gateway.clonePackage(id);
             }
@@ -55,6 +55,7 @@
                 packageDto.linkedTypeDetails = packageDto.linkedType == null ? null : this.recipientEnumDetailLookup.RecepientDynamicTypeLookup[packageDto.linkedType];
                 packageDto.packageTypeDetails = packageDto.packageType == null ? null : this.enumDetailLookup.PackageTypeLookup[packageDto.packageType];
                 packageDto.statusDetails = packageDto.status == null ? null : this.enumDetailLookup.PackageStatusLookup[packageDto.status];
+                packageDto.effectiveDate = packageDto.effectiveDate == null ? null : new Date(packageDto.effectiveDate);
             }
         }
     })();
