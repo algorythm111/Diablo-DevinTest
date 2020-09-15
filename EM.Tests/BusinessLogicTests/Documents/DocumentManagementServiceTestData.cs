@@ -5352,7 +5352,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                         {
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.CompanyContact },
-                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                     })
@@ -5363,7 +5363,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                         {
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.CompanyContact },
-                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                     }))
@@ -5373,7 +5373,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                         {
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.EquityHolder },
-                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                     }))
@@ -5393,7 +5393,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                         {
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.Exercise },
-                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                     }))
@@ -5403,7 +5403,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                         {
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.RsAward },
-                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                     }))
@@ -5423,7 +5423,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                         {
                             EnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.StockOption },
-                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                            EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                     }))
@@ -5505,7 +5505,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                             {
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s }, Id = 1 }
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s, Id = 1 } }
                             },
                             PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                         });
@@ -5515,7 +5515,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery()
                             {
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s }, Id = 1 }
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Category = s, Id = 1 } }
                             },
                             PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }
                         });
@@ -5525,37 +5525,37 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery() { DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "def", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "def", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "def", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "def", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                         },
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery() { DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } } ,
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "abc", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Prefix = "ABC", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>() { "b" } } },
@@ -5566,37 +5566,37 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } } ,
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } } ,
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                         },
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery= new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery= new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } } ,
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>() { "1" } } },
@@ -5607,33 +5607,33 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new  DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new  DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new  DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
 
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone } },
                         },
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } } ,
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
 
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } } ,
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }},
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>() { "abc00000001" } } },
@@ -5644,23 +5644,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } } ,
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
 
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "abc", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone } },
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "ABC", Code = 2, Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone } },
                             new DocumentLibraryDocumentQuery() { DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 }, Id = 1 } },
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Prefix = "def", Code = 1 , Id = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone } },
                         },
                         Expected = new List<DocumentLibraryDocumentQuery>()
@@ -5675,7 +5675,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                             {
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s }, Id = 1 }
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s, Id = 1 } }
                             },
                             PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                         });
@@ -5684,7 +5684,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery()
                             {
-                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s }, Id = 1 }
+                                PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Title = s, Id = 1 } }
                             },
                             PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }
                         });
@@ -5695,13 +5695,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
                                 PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Id = 1 } } } ,
@@ -5710,7 +5710,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "2" } } },
@@ -5721,13 +5721,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
                                 PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Id = 1 } } } ,
@@ -5736,13 +5736,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "en" } } },
@@ -5753,13 +5753,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
                                 PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Id = 1 } } },
@@ -5768,13 +5768,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery=new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery=new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery=new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-" } } },
@@ -5785,13 +5785,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
                                 PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Id = 1 } } } ,
@@ -5800,7 +5800,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "env-3" } } },
@@ -5811,13 +5811,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
                                 PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Id = 1 } } } ,
@@ -5826,7 +5826,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Expected = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                         },
                         Filter = new Dictionary<string, List<string>>() { { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>() { "ENV-3" } } },
@@ -5837,13 +5837,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Data = new List<DocumentLibraryDocumentQuery>()
                         {
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 1 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } } ,
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 2 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }},
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery(){
-                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ Id = 1 } },
+                                EnvelopeQuery = new PackageEnvelopeQuery(){SequenceNumber = 3 }, EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery(){ SignedDoc = new DocumentQuery(){Id  = 1 } } },
                                 PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature } },
                             new DocumentLibraryDocumentQuery(){ DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery(){
                                 PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery(){ Id = 1 } } } ,
@@ -5862,7 +5862,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                             {
                                 EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatus = s },
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } } 
                             },
                             PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                         }))
@@ -5876,7 +5876,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                             {
                                 EnvelopeQuery = new PackageEnvelopeQuery() { EnvelopeStatusLastModDateTime = s },
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                             },
                             PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.Signature }
                         }, $"Filter {++id} - "))
@@ -5890,7 +5890,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             PackageQuery = new DocumentPackageQuery() { Name = s , PackageType = PackageType.Signature},
                             DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                             {
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                             }
                         });
 
@@ -5900,7 +5900,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             PackageQuery = new DocumentPackageQuery() { PackageType = s },
                             DocumentLibraryEnvelopeDocumentQuery = new DocumentLibraryEnvelopeDocumentQuery()
                             {
-                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { Id = 1 }
+                                EnvelopeDocumentQuery = new PackageEnvelopeDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                             }
                         }))
                     {
@@ -6452,7 +6452,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeCode = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? $"ENV-{envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.SequenceNumber}" : null,
                         EnvelopeStatus = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatus : EnvelopeStatus.Uploaded,
                         EnvelopeStatusDate = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime : envelopeDocumentListQuery.PackageQuery.EffectiveDate,
-                        Id = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery?.EnvelopeDocumentQuery.Id ?? envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.Id,
+                        Id = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery?.EnvelopeDocumentQuery.SignedDoc.Id ?? envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Id,
                         PackageName = envelopeDocumentListQuery.PackageQuery.Name,
                         PackageType = envelopeDocumentListQuery.PackageQuery.PackageType,
                         RecipientLinkType = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery?.EnvelopeRecipientLink.LinkType ?? envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType,

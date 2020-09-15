@@ -1071,7 +1071,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -1795,7 +1795,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -3331,7 +3331,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -5096,7 +5096,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -5742,7 +5742,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -7506,7 +7506,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -8132,7 +8132,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -9753,7 +9753,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedCompanyContactData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -10301,7 +10301,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedCompanyContactRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
