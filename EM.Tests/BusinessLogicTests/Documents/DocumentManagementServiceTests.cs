@@ -609,7 +609,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedEquityHolderData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedEquityHolder(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
