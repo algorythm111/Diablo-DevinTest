@@ -14,6 +14,7 @@ using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -342,7 +343,7 @@ namespace EM.Entities.Repositories
             {
                 item.SecurityType = string.IsNullOrEmpty(item.SecurityType)
                     ? (string)null
-                    : _securityEnumTranslator.TranslateSecurityType(item.SecurityType).ToString();
+                    : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(item.SecurityType.ToLower()); 
                 item.Status = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(item.Status).ToString();
             }
 
