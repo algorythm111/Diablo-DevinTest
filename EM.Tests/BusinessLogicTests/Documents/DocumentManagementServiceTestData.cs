@@ -222,10 +222,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
         public static IEnumerable<object[]> SelectLinkedEquityHolderData()
         {
             var nowOffset = DateTimeOffset.Now;
-            var now = DateTime.Now;
 
-            yield return data(PackageType.Distribution, now.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Released, now.AddDays(-1));
-            yield return data(PackageType.Distribution, now.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Released, nowOffset.AddDays(-1));
+            yield return data(PackageType.Distribution, nowOffset.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
 
             // If invalid package recipient, envelope should be invalid
             yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
@@ -244,7 +243,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, nowOffset.AddDays(-3), EnvelopeStatus.WaitingForOthers, nowOffset.AddDays(-3));
 
             object[] data(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -263,10 +262,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
         public static IEnumerable<object[]> SelectLinkedCompanyContactData()
         {
             var nowOffset = DateTimeOffset.Now;
-            var now = DateTime.Now;
 
-            yield return data(PackageType.Distribution, now.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Released, now.AddDays(-1));
-            yield return data(PackageType.Distribution, now.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Released, nowOffset.AddDays(-1));
+            yield return data(PackageType.Distribution, nowOffset.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
 
             // If invalid package recipient, envelope should be invalid
             yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, EnvelopeStatus.Pending, null);
@@ -285,7 +283,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, nowOffset.AddDays(-3), EnvelopeStatus.WaitingForOthers, nowOffset.AddDays(-3));
 
             object[] data(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -304,10 +302,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
         public static IEnumerable<object[]> SelectLinkedGrantData()
         {
             var nowOffset = DateTimeOffset.Now;
-            var now = DateTime.Now;
 
-            yield return data(PackageType.Distribution, now.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Released, now.AddDays(-1), GrantStatus.Active);
-            yield return data(PackageType.Distribution, now.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(-1), false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Released, nowOffset.AddDays(-1), GrantStatus.Active);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(1), true, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
 
             // If invalid package recipient, envelope should be invalid
             yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
@@ -320,13 +317,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.Signature, null, false, true, true, RecipientAuth.Portal, null, RecipientAuth.None, RecipientRole.Signer, "A", 1, null, EnvelopeStatus.Pending, null, GrantStatus.Active);
 
             // Envelope status should trump derived status
-            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, now.AddDays(-2), EnvelopeStatus.WaitingForOthers, now.AddDays(-2), GrantStatus.Active);
-            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.EmailTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, now.AddDays(-2), EnvelopeStatus.WaitingForOthers, now.AddDays(-2), GrantStatus.Active);
-            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.SmsTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, now.AddDays(-2), EnvelopeStatus.WaitingForOthers, now.AddDays(-2), GrantStatus.Active);
-            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, now.AddDays(-2), EnvelopeStatus.WaitingForOthers, now.AddDays(-2), GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, nowOffset.AddDays(-2), EnvelopeStatus.WaitingForOthers, nowOffset.AddDays(-2), GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.EmailTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, nowOffset.AddDays(-2), EnvelopeStatus.WaitingForOthers, nowOffset.AddDays(-2), GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.SmsTwoFactor, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, nowOffset.AddDays(-2), EnvelopeStatus.WaitingForOthers, nowOffset.AddDays(-2), GrantStatus.Active);
+            yield return data(PackageType.Signature, null, true, false, false, RecipientAuth.None, EnvelopeStatus.WaitingForOthers, null, RecipientRole.Signer, "A", 1, nowOffset.AddDays(-2), EnvelopeStatus.WaitingForOthers, nowOffset.AddDays(-2), GrantStatus.Active);
 
             object[] data(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -349,10 +346,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
         public static IEnumerable<object[]> SelectReleaseLinkedEquityHolderRecipientData()
         {
             var nowOffset = DateTimeOffset.Now;
-            var now = DateTime.Now;
 
-            yield return data(PackageType.Distribution, now.AddDays(-1), false, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
-            yield return data(PackageType.Distribution, now.AddDays(1), false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(-1), false, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(1), false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
 
             // Linked equity holder must be portal regardless of default auth with valid email
             yield return data(PackageType.Signature, null, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, false);
@@ -375,7 +371,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
 
             object[] data(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -392,10 +388,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
         public static IEnumerable<object[]> SelectReleaseLinkedCompanyContactRecipientData()
         {
             var nowOffset = DateTimeOffset.Now;
-            var now = DateTime.Now;
 
-            yield return data(PackageType.Distribution, now.AddDays(-1), false, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
-            yield return data(PackageType.Distribution, now.AddDays(1), false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(-1), false, true, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
+            yield return data(PackageType.Distribution, nowOffset.AddDays(1), false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, true);
 
             // Linked company contact is valid if auth type is valid
             yield return data(PackageType.Signature, null, false, false, RecipientAuth.Portal, null, null, RecipientRole.Signer, null, false);
@@ -435,7 +430,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
 
             object[] data(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -989,7 +984,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalErrors = 40,
                     TotalReleased = 50,
                     TotalVoided = 60,
-                    EffectiveDate = DateTime.Now.AddDays(1),
+                    EffectiveDate = DateTimeOffset.Now.AddDays(1),
                     Id = 5,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 20,
@@ -1007,7 +1002,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalErrors = 40,
                     TotalReleased = 50,
                     TotalVoided = 60,
-                    EffectiveDate = DateTime.Now.AddDays(-1),
+                    EffectiveDate = DateTimeOffset.Now.AddDays(-1),
                     Id = 6,
                     LastModDateTime = DateTime.Now.AddMinutes(-1),
                     LastModUserId = 21,
@@ -1112,7 +1107,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             public static IEnumerable<object[]> SignatureSelectorData() => GetDocumentPackageSelectorData(PackageType.Signature);
             public static IEnumerable<object[]> FilterData()
             {
-                DateTime now = DateTime.Now;
+                DateTimeOffset now = DateTimeOffset.Now;
                 yield return new object[]
                 {
                     new FilterData<PackageDtoQuery>()
@@ -2087,7 +2082,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     MiddleName = "the middle name",
                     RelationshipToCompany = "E",
                     Status = EnvelopeStatus.Completed,
-                    StatusDate = DateTime.Now.AddDays(-10),
+                    StatusDate = DateTimeOffset.Now.AddDays(-10),
                     Subsidiary = "the sub",
                     TerminationDate = DateTime.Now.AddDays(10),
                     EnvelopeSequenceNumber = 15,
@@ -2110,7 +2105,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     MiddleName = "the middle name",
                     RelationshipToCompany = "E",
                     Status = EnvelopeStatus.Completed,
-                    StatusDate = DateTime.Now.AddDays(-10),
+                    StatusDate = DateTimeOffset.Now.AddDays(-10),
                     Subsidiary = "the sub",
                     TerminationDate = DateTime.Now.AddDays(10),
                     EnvelopeSequenceNumber = null,
@@ -2201,7 +2196,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         LastName = "the last name",
                         MiddleName = "the middle name",
                         Status = EnvelopeStatus.Completed,
-                        StatusDate = DateTime.Now.AddDays(-10),
+                        StatusDate = DateTimeOffset.Now.AddDays(-10),
                         GrantDate = DateTime.Now.AddDays(-20),
                         GrantId = 4,
                         GrantNumber = "award number 1",
@@ -2224,7 +2219,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         LastName = "the last name",
                         MiddleName = "the middle name",
                         Status = EnvelopeStatus.Completed,
-                        StatusDate = DateTime.Now.AddDays(-10),
+                        StatusDate = DateTimeOffset.Now.AddDays(-10),
                         GrantDate = DateTime.Now.AddDays(-20),
                         GrantId = 4,
                         GrantNumber = "award number 1",
@@ -2245,7 +2240,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastName = "the last name",
                     MiddleName = "the middle name",
                     Status = EnvelopeStatus.Completed,
-                    StatusDate = DateTime.Now.AddDays(-10),
+                    StatusDate = DateTimeOffset.Now.AddDays(-10),
                     GrantDate = DateTime.Now.AddDays(-20),
                     GrantId = 4,
                     GrantNumber = "award number 1",
@@ -2294,7 +2289,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             public static IEnumerable<object[]> FilterData()
             {
-                DateTime now = DateTime.Now;
+                DateTimeOffset now = DateTimeOffset.Now;
                 yield return new object[]
                 {
                     new FilterData<EnvelopeEvent>()
@@ -2329,7 +2324,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             public static IEnumerable<object[]> FilterReleaseLinkedRecipientData()
             {
-                DateTime now = DateTime.Now;
+                DateTimeOffset now = DateTimeOffset.Now;
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
                 IEnumerable<(List<LinkedEquityHolderEnvelopeDTO>, List<LinkedEquityHolderRecipientEnvelopeQuery>, List<LinkedEquityHolderRecipientEnvelopeQuery>)> GetDataCollection()
@@ -2474,6 +2469,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             public static IEnumerable<object[]> FilterReleaseLinkedRecipientData()
             {
                 DateTime now = DateTime.Now;
+                DateTimeOffset nowOffset = DateTimeOffset.Now;
                 var grantEnumTranslator = new AwardEnumTranslator();
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
@@ -2538,7 +2534,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             PackageEnvelope = d.envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                             {
                                 EnvelopeStatus = d.envelopeStatus.Value,
-                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                EnvelopeStatusLastModDateTime = nowOffset.AddDays(-2),
                                 SequenceNumber = 5643
                             } : null,
                             PackageEnvelopeRecipient = d.envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
@@ -2586,7 +2582,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             PackageEnvelope = er.envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                             {
                                 EnvelopeStatus = er.envelopeStatus.Value,
-                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                EnvelopeStatusLastModDateTime = nowOffset.AddDays(-2),
                                 SequenceNumber = 5643
                             } : null,
                             PackageEnvelopeRecipient = er.envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
@@ -2765,7 +2761,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         LastName = "the last name",
                         MiddleName = "the middle name",
                         Status = EnvelopeStatus.Completed,
-                        StatusDate = DateTime.Now.AddDays(-10),
+                        StatusDate = DateTimeOffset.Now.AddDays(-10),
                         GrantDate = DateTime.Now.AddDays(-20),
                         GrantId = 4,
                         GrantNumber = "award number 1",
@@ -2790,7 +2786,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         LastName = "the last name",
                         MiddleName = "the middle name",
                         Status = EnvelopeStatus.Completed,
-                        StatusDate = DateTime.Now.AddDays(-10),
+                        StatusDate = DateTimeOffset.Now.AddDays(-10),
                         GrantDate = DateTime.Now.AddDays(-20),
                         GrantId = 4,
                         GrantNumber = "award number 1",
@@ -2813,7 +2809,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LastName = "the last name",
                     MiddleName = "the middle name",
                     Status = EnvelopeStatus.Completed,
-                    StatusDate = DateTime.Now.AddDays(-10),
+                    StatusDate = DateTimeOffset.Now.AddDays(-10),
                     GrantDate = DateTime.Now.AddDays(-20),
                     GrantId = 4,
                     GrantNumber = "award number 1",
@@ -2866,6 +2862,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             public static IEnumerable<object[]> FilterReleaseLinkedRecipientData()
             {
                 DateTime now = DateTime.Now;
+                DateTimeOffset nowOffset = DateTimeOffset.Now;
                 return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
 
                 IEnumerable<(List<LinkedPlanEnvelopeDTO>, List<LinkedPlanRecipientEnvelopeQuery>, List<LinkedPlanRecipientEnvelopeQuery>)> GetDataCollection()
@@ -2928,7 +2925,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             PackageEnvelope = d.envelopeStatus.HasValue ? new PackageEnvelopeQuery()
                             {
                                 EnvelopeStatus = d.envelopeStatus.Value,
-                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                EnvelopeStatusLastModDateTime = nowOffset.AddDays(-2),
                                 SequenceNumber = 5643
                             } : null,
                             PackageEnvelopeRecipient = d.envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
@@ -3116,7 +3113,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         LastName = "the last name",
                         MiddleName = "the middle name",
                         Status = EnvelopeStatus.Completed,
-                        StatusDate = DateTime.Now.AddDays(-10),
+                        StatusDate = DateTimeOffset.Now.AddDays(-10),
                         GrantDate = DateTime.Now.AddDays(-20),
                         GrantId = 4,
                         GrantNumber = "award number 1",
@@ -6299,7 +6296,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            EffectiveDate = DateTimeOffset.Now.AddDays(-7)
                         },
                         CompanyContact = new CompanyContactQuery()
                         {
@@ -6327,7 +6325,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            EffectiveDate = DateTimeOffset.Now.AddDays(-7)
                         },
                         CompanyContact = new CompanyContactQuery()
                         {
@@ -6355,7 +6354,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            EffectiveDate = DateTimeOffset.Now.AddDays(-7)
                         },
                         EquityHolder = new EquityHolderQuery()
                         {
@@ -6379,7 +6379,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            EffectiveDate = DateTimeOffset.Now.AddDays(-7)
                         },
                         Exercise = new StockOptionExerciseQuery()
                         {
@@ -6403,7 +6404,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            EffectiveDate = DateTimeOffset.Now.AddDays(-7)
                         },
                         RsAward = new GrantQuery()
                         {
@@ -6427,7 +6429,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         PackageQuery = new DocumentPackageQuery()
                         {
                             Name = "pack name",
-                            PackageType = PackageType.CertificateRepresentation
+                            PackageType = PackageType.CertificateRepresentation,
+                            EffectiveDate = DateTimeOffset.Now.AddDays(-7)
                         },
                         StockOption = new GrantQuery()
                         {
@@ -6447,8 +6450,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             $"{envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Prefix}{envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Code:00000000}",
                         DocumentFriendlyName = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery?.EnvelopeDocumentQuery.SignedDoc.Title ?? envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Title,
                         EnvelopeCode = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? $"ENV-{envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.SequenceNumber}" : null,
-                        EnvelopeStatus = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatus : (EnvelopeStatus?)null,
-                        EnvelopeStatusDate = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime : (DateTimeOffset?)null,
+                        EnvelopeStatus = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatus : EnvelopeStatus.Uploaded,
+                        EnvelopeStatusDate = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime : envelopeDocumentListQuery.PackageQuery.EffectiveDate,
                         Id = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery?.EnvelopeDocumentQuery.Id ?? envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.Id,
                         PackageName = envelopeDocumentListQuery.PackageQuery.Name,
                         PackageType = envelopeDocumentListQuery.PackageQuery.PackageType,
@@ -6474,7 +6477,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             PackageStatus packageStatus;
             if (packageQuery.EffectiveDate.HasValue)
             {
-                packageStatus = packageQuery.EffectiveDate >= DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released;
+                packageStatus = packageQuery.EffectiveDate >= DateTimeOffset.Now ? PackageStatus.PendingRelease : PackageStatus.Released;
             }
             else
             {
@@ -6530,6 +6533,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
         }
 
         private static string SerializeDateTime(DateTime dateTime)
+        {
+            return JsonConvert.DeserializeObject<string>(JsonConvert.SerializeObject(dateTime));
+        }
+        private static string SerializeDateTime(DateTimeOffset dateTime)
         {
             return JsonConvert.DeserializeObject<string>(JsonConvert.SerializeObject(dateTime));
         }
@@ -6682,7 +6689,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             where T : LinkedPackageRecipientQuery, new()
         {
             int id = 0;
-            DateTime now = DateTime.Now;
+            DateTimeOffset now = DateTimeOffset.Now;
 
             // Entity ID
             {

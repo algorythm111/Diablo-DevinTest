@@ -71,18 +71,15 @@
         documentCode: string;
         documentFriendlyName: string;
         recipientLinkType: documentManagement.recipients.RecipientLinkType;
-        recipientLinkTypeDetail: IEnumDetail<documentManagement.recipients.RecipientLinkType>;
         attachedIdentifier: string;
-        attachedTo: string;
         envelopeId: number;
         packageId: number;
         packageType: documentManagement.documentPackages.PackageType;
-        packageTypeDetail: IEnumDetail<documentManagement.documentPackages.PackageType>;
         packageName: string;
         envelopeCode: string;
         envelopeStatus: documentManagement.documentEnvelopes.EnvelopeStatus;
-        envelopeStatusDetail: IEnumDetail<documentManagement.documentEnvelopes.EnvelopeStatus>;
-        envelopeStatusDate: string | Date;
+        envelopeStatusDate: string;
+        effectiveDate: string;
     }
 
     export interface IEnvelopeDocumentLibraryFilter {

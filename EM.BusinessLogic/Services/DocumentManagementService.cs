@@ -472,6 +472,7 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId)
         {
+            package.EffectiveDate = DateTimeOffset.Now;
             return ValidateWrapper(package, userId, companyId, _standAloneCreateValidator.Validate, CreatePackage, () =>
             {
                 return _documentManagementRepository.SaveTransaction(() =>
@@ -1410,7 +1411,7 @@ namespace EM.BusinessLogic.Services
             {
                 return (null, 0);
             }
-            
+
             var grantStatusSelector = this.GrantStatusSelector();
             Expression<Func<LinkedPackageRecipientQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
             Expression<Func<LinkedPackageRecipientQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
@@ -2283,12 +2284,12 @@ namespace EM.BusinessLogic.Services
                 d.DocumentLibraryEnvelopeDocumentQuery != null ? stringConcat.Invoke(envelopeCodePrefix, stringConcat.Invoke("-", numberFormatter.Invoke(d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.SequenceNumber, null))) :
                 null;
 
-            Expression<Func<DocumentLibraryDocumentQuery, EnvelopeStatus?>> envelopeStatusSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                (EnvelopeStatus?)null :
+            Expression<Func<DocumentLibraryDocumentQuery, EnvelopeStatus>> envelopeStatusSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
+                EnvelopeStatus.Uploaded :
                 d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatus;
 
             Expression<Func<DocumentLibraryDocumentQuery, DateTimeOffset?>> envelopeStatusDateSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                (DateTimeOffset?)null :
+                (DateTimeOffset?)d.PackageQuery.EffectiveDate :
                 d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime;
 
             (int count, List<EnvelopeDocumentLibraryDtoQuery> data) = _documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
@@ -2425,7 +2426,7 @@ namespace EM.BusinessLogic.Services
                 if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus), out List<string> envelopeStatus) && envelopeStatus.Any())
                 {
                     IEnumerable<EnvelopeStatus> status = envelopeStatus.Select(es => _envelopeStatusLookup.Value[es.ToUpper()]);
-                    yield return d => envelopeStatusSelector.Invoke(d).HasValue && status.Contains(envelopeStatusSelector.Invoke(d).Value);
+                    yield return d => status.Contains(envelopeStatusSelector.Invoke(d));
                 }
                 if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate), out List<string> envelopeStatusDates) && this.TryParseDateFilter(envelopeStatusDates, out DateTimeOffset start, out DateTimeOffset end))
                 {
@@ -3414,7 +3415,7 @@ namespace EM.BusinessLogic.Services
             {
                 IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery> qF = q;
                 qF = qF.Where(x => x.PackageEnvelope != null);
-        
+
                 foreach (Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>> filter in this.GetExerciseAcceptanceLinkedPlansFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     qF = qF.Where(filter);
@@ -3448,8 +3449,8 @@ namespace EM.BusinessLogic.Services
                     yield return commonFilter;
                 }
             }
-        } 
-        
+        }
+
         private List<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>>> GetExerciseAcceptanceLinkedPlansFilters(Dictionary<string, List<string>> filter,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
@@ -3499,7 +3500,7 @@ namespace EM.BusinessLogic.Services
 
             return q => q.OrderBy(a => a.GrantQuery.GrantDate);
         }
-        
+
         private Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> GetExerciseAcceptanceLinkedPlansSort(SortDTO sortDto,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
@@ -3564,8 +3565,8 @@ namespace EM.BusinessLogic.Services
             Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
         {
             return this.GetLinkedGrantsFilters<LinkedGrantPackageCodeRecipientEnvelopeQuery>(filter, envelopeStatusSelector, envelopeStatusDateSelector).ToList();
-        } 
-        
+        }
+
         private List<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>>> GetExerciseAcceptanceLinkedGrantPackageCodesFilters(Dictionary<string, List<string>> filter,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
@@ -3580,7 +3581,7 @@ namespace EM.BusinessLogic.Services
         {
             return this.GetLinkedGrantsSort<LinkedGrantPackageCodeRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
         }
-        
+
         private Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> GetExerciseAcceptanceLinkedGrantPackageCodesSort(SortDTO sortDto,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector)
@@ -4750,8 +4751,8 @@ namespace EM.BusinessLogic.Services
             public string EnvelopeCode { get; set; }
             public EnvelopeStatus? EnvelopeStatus { get; set; }
             public DateTimeOffset? EnvelopeStatusDate { get; set; }
-            public int? EnvelopeId { get; internal set; }
-            public int PackageId { get; internal set; }
+            public int? EnvelopeId { get; set; }
+            public int PackageId { get; set; }
         }
 
         private class Validator<T>

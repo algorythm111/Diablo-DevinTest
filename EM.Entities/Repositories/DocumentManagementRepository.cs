@@ -2927,6 +2927,7 @@ namespace EM.Entities.Repositories
                 TotalEnvelopes = p.DOCUMENT_ENVELOPES.Count(),
                 TotalVoided = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Voided),
                 PackageType = pt,
+                EffectiveDate = p is DocumentPackageStandAlone ? (p as DocumentPackageStandAlone).EFFECTIVEDATE : null
             };
         }
 

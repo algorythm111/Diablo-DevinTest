@@ -47,12 +47,6 @@
 
             getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
                 var promise = this.gateway.getDocumentLibraryList(pageSize, page, filter, sort);
-                promise.then(r => r.data.forEach(d => {
-                    d.envelopeStatusDetail = this.envelopeDetailLookup.envelopeStatus[d.envelopeStatus];
-                    d.packageTypeDetail = this.enumDetailLookup.PackageTypeLookup[d.packageType];
-                    d.recipientLinkTypeDetail = this.recipientEnumDetailLookup.RecipientLinkType[d.recipientLinkType];
-                    d.attachedTo = d.recipientLinkTypeDetail.description + ": " + d.attachedIdentifier;
-                }));
                 return promise;
             }
 

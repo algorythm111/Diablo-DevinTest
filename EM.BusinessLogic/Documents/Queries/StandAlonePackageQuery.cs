@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class StandAlonePackageQuery : DocumentPackageQuery
     {
-        public DateTime? EffectiveDate { get; set; }
+        public DateTimeOffset? EffectiveDate { get; set; }
     }
 }

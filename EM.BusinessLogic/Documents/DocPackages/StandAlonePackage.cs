@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Documents.DocPackages
     public class StandAlonePackage : PackageBase
     {
         public override PackageType Type { get; }
-        public DateTime? EffectiveDate { get; set; }
+        public DateTimeOffset? EffectiveDate { get; set; }
 
         public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {

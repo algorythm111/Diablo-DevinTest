@@ -1376,7 +1376,12 @@
 
             private exit() {
                 //go back to list page
-                this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+                if (this.existingPackage?.packageType == documentPackages.PackageType.StandAlone) {
+                    this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentLibrary';
+                }
+                else {
+                    this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+                }
             }
 
             private redirect(packageId: number) {
