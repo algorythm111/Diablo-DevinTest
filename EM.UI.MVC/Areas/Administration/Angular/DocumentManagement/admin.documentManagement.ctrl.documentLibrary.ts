@@ -28,6 +28,7 @@
             envelopeCode: string;
             envelopeStatus: string;
             envelopeStatusDate: Date;
+            packageTypeEnum: documentPackages.PackageType;
         }
 
         class DocumentLibraryController implements ng.IController {
@@ -92,12 +93,15 @@
                             active: false
                         },
                         onclickfunc: e => {
-                            // Not using ui.router because this page is under a ui view 
-                            $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + e.packageId + "#/EnvelopeDetail?envelopeId=" + e.envelopeId;
+                            if (e.packageTypeEnum === documentPackages.PackageType.StandAlone) {
+                                $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + e.packageId + "#/DocumentPackageDetail/SummaryDetail";
+                            }
+                            else {
+                                // Not using ui.router because this page is under a ui view 
+                                $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + e.packageId + "#/EnvelopeDetail?envelopeId=" + e.envelopeId;
+                            }
                         },
                         datatransformer: (data: documentPackages.IEnvelopeDocumentLibraryDto[]): IEnvelopeDocumentLibraryDtoVm[] => data.map(d => {
-                            console.log("jah");
-                            console.dir(d);
                             let vm: IEnvelopeDocumentLibraryDtoVm = {
                                 attachedTo: this.contactInfoDetailLookup.RecipientLinkType[d.recipientLinkType].description + ": " + d.attachedIdentifier,
                                 category: d.category,
@@ -111,6 +115,7 @@
                                 packageId: d.packageId,
                                 packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
                                 packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType].description,
+                                packageTypeEnum: d.packageType,
                             };
 
                             return vm;

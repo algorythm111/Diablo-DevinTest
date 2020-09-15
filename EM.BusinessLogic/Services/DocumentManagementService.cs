@@ -2240,8 +2240,8 @@ namespace EM.BusinessLogic.Services
             Expression<Func<string, string, string>> stringConcat = _persistenceHelper.CreateStringConcatenator();
 
             Expression<Func<DocumentLibraryDocumentQuery, int>> idSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.Id :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeDocumentQuery.Id;
+                d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Id :
+                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeDocumentQuery.SignedDoc.Id;
 
             Expression<Func<DocumentLibraryDocumentQuery, string>> categorySelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
                 d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Category :

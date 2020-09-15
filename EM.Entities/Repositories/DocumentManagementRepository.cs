@@ -2156,19 +2156,24 @@ namespace EM.Entities.Repositories
 
         public List<T> GetCompanyDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
-            return this.context.DOCUMENT_ENVELOPES
+            var envelopeDocs = this.context.DOCUMENT_ENVELOPES
                 .AsExpandable()
                 .Where(e => e.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS)
                 .Where(d => documentIds.Contains((int)d.SIGNEDDOCID))
-                .Select(this.GetEnvelopeDocumentEnvelopeDocumentQuerySelector())
-                .Select(selector)
-                .Union(this.context.DOCUMENT_PACKAGE_DOCUMENTS
-                    .Where(d => d.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                    .Where(d => documentIds.Contains((int)d.DOCID))
-                    .Select(this.GetPackageDocumentEnvelopeDocumentQuerySelector())
-                    .Select(selector))
-                .ToList();
+                .Select(this.GetEnvelopeDocumentEnvelopeDocumentQuerySelector());
+
+            bool f = false;
+            Expression<Func<DOCUMENT_PACKAGE_DOCUMENT, DOCUMENT_ENVELOPE, PackageEnvelopeDocumentQuery>> packageDocSelector = this.GetPackageDocumentEnvelopeDocumentQuerySelector();
+            var packageDocs = this.context.DOCUMENT_PACKAGE_DOCUMENTS
+                .AsExpandable()
+                .Where(d => d.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(d => documentIds.Contains((int)d.DOCID))
+                .GroupJoin(this.context.DOCUMENT_ENVELOPES.Where(e => f), d => true, d => f, (d, e) => packageDocSelector.Invoke(d, e.FirstOrDefault()));
+
+            var query = packageDocs.Concat(envelopeDocs);
+
+            return query.Select(selector).ToList();
         }
 
         public List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
@@ -3004,14 +3009,14 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private Expression<Func<DOCUMENT_PACKAGE_DOCUMENT, PackageEnvelopeDocumentQuery>> GetPackageDocumentEnvelopeDocumentQuerySelector()
+        private Expression<Func<DOCUMENT_PACKAGE_DOCUMENT, DOCUMENT_ENVELOPE, PackageEnvelopeDocumentQuery>> GetPackageDocumentEnvelopeDocumentQuerySelector()
         {
             var envSelector = this.GetDocumentEnvelopeQuerySelector();
             var docQuerySelector = this.GetDocumentQuerySelector();
-            return d => d == null ? null : new PackageEnvelopeDocumentQuery()
+            return (d, e) => d == null ? null : new PackageEnvelopeDocumentQuery()
             {
                 Id = (int)d.DOCUMENTPACKAGEID,
-                PackageEnvelopeQuery = envSelector.Invoke(null),
+                PackageEnvelopeQuery = envSelector.Invoke(e),
                 SignedDoc = docQuerySelector.Invoke(d.EMS_PARTICIPANT_DOCUMENT)
             };
         }
