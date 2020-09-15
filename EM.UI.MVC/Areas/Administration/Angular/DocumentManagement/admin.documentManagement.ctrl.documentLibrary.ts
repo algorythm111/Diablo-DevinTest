@@ -17,7 +17,8 @@
 
         class DocumentLibraryController implements ng.IController {
             vm: {
-                listVm: Pick<uic.types.IListPageViewModel<documentPackages.IEnvelopeDocumentLibraryDto>, 'actionlist' | 'columndefs' | 'datapager' | 'serverfilterpromise' | 'spinnerstatus' | 'selectedrows' | 'onclickfunc'>
+                listVm: Pick<uic.types.IListPageViewModel<documentPackages.IEnvelopeDocumentLibraryDto>,
+                'actionlist' | 'columndefs' |'datapager' | 'serverfilterpromise' | 'spinnerstatus' | 'selectedrows' | 'onclickcolfunc'>
             }
 
             constructor($q: ng.IQService,
@@ -53,15 +54,31 @@
                             },
                         ],
                         columndefs: [
-                            { displayName: "DOCUMENT CODE", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentCode').name, type: "string" },
-                            { displayName: "CATEGORY", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name, type: "string" },
-                            { displayName: "DOCUMENT NAME", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentFriendlyName').name, type: "string" },
-                            { displayName: "ATTACHED TO", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name, type: "string" },
-                            { displayName: "PACKAGE TYPE", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageTypeDetail').chain('description').name, type: "string", filter: { type: "select" } },
-                            { displayName: "PACKAGE NAME", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageName').name, type: "string" },
-                            { displayName: "ENVELOPE CODE", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name, type: "string" },
-                            { displayName: "ENVELOPE STATUS", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDetail').chain('description').name, type: "string", filter: { type: "select" } },
-                            { displayName: "STATUS DATE", name: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDate').name, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                            { displayName: "DOCUMENT CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentCode').name, type: "string", onClick: true },
+                            { displayName: "CATEGORY", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name, type: "string", onClick: true },
+                            { displayName: "DOCUMENT NAME", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentFriendlyName').name, type: "string", onClick: true },
+                            { displayName: "ATTACHED TO", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name, type: "string", onClick: true },
+                            { displayName: "PACKAGE TYPE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageTypeDetail').chain('description').name, type: "string", filter: { type: "select" }, onClick: true },
+                            { displayName: "PACKAGE NAME", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageName').name, type: "string", onClick: true },
+                            { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name, type: "string", onClick: true },
+                            { displayName: "ENVELOPE STATUS", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDetail').chain('description').name, type: "string", filter: { type: "select" }, onClick: true },
+                            { displayName: "STATUS DATE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDate').name, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', onClick: true },
+                            {
+                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('download').name, displayName: "DOWNLOAD", width: 120,
+                                onClick: true,
+                                cellTemplate: "<div class='left-buffer-lg actions-column'>" +
+                                    "<i class='fa fa-download fa-2x' aria-hidden='true''></i>" +
+                                    "</div>",
+                                filteringDisabled: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('view').name, displayName: "VIEW", width: 110,
+                                onClick: true,
+                                cellTemplate: "<div class='left-buffer actions-column'>" +
+                                    "<i class='fa fa-eye fa-2x' aria-hidden='true'></i>" +
+                                    "</div>",
+                                filteringDisabled: true
+                            }
                         ],
                         datapager: this.datapager.bind(this),
                         selectedrows: [],
@@ -69,9 +86,27 @@
                         spinnerstatus: {
                             active: false
                         },
-                        onclickfunc: e => {
-                            $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/"+e.packageId+"#/EnvelopeDetail?envelopeId=" + e.envelopeId;
-                        },
+                        onclickcolfunc: (row, col) => {
+                            if (col === 'download') {
+                                this.documentEnvelopeService.getDocumentsContent([row.id])
+                                    .then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]));
+                            } else if (col === 'view') {
+                                documentEnvelopeService.getDocumentsContent([row.id])
+                                    .then(d => {
+                                        let file = new Blob([d.data], { type: "application/pdf" });
+                                        if ($window.navigator && $window.navigator.msSaveOrOpenBlob) {
+                                            let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                            $window.navigator.msSaveOrOpenBlob(file, fileName);
+                                        }
+                                        else {
+                                            var url = URL.createObjectURL(file);
+                                            $window.open(url, "__blank");
+                                        }
+                                    });
+                            } else {
+                                $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + row.packageId + "#/EnvelopeDetail?envelopeId=" + row.envelopeId;
+                            }
+                        }
                     }
                 };
 

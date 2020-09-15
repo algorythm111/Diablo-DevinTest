@@ -181,7 +181,8 @@
                             quickView: e => documentEnvelopeService.getDocumentsContent([e.id]).then(d => {
                                 let file = new Blob([d.data], { type: "application/pdf" });
                                 if ($window.navigator && $window.navigator.msSaveOrOpenBlob) {
-                                    $window.navigator.msSaveOrOpenBlob(file);
+                                    let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                    $window.navigator.msSaveOrOpenBlob(file, fileName);
                                 }
                                 else {
                                     var url = URL.createObjectURL(file);
