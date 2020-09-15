@@ -5383,7 +5383,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery()
                         {
                             PackageRecipientLinkQuery = new PackageRecipientLinkQuery() { LinkType = RecipientLinkType.EquityHolder },
-                            PackageDocumentQuery = new PackageDocumentQuery() { Id = 1 }
+                            PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }
                     }))
@@ -5413,7 +5413,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery()
                         {
                             PackageRecipientLinkQuery = new PackageRecipientLinkQuery() { LinkType = RecipientLinkType.RsAward },
-                            PackageDocumentQuery = new PackageDocumentQuery() { Id = 1 }
+                            PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }
                     }))
@@ -5433,7 +5433,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentLibraryPackageDocumentQuery = new DocumentLibraryPackageDocumentQuery()
                         {
                             PackageRecipientLinkQuery = new PackageRecipientLinkQuery() { LinkType = RecipientLinkType.StockOption },
-                            PackageDocumentQuery = new PackageDocumentQuery() { Id = 1 }
+                            PackageDocumentQuery = new PackageDocumentQuery() { SignedDoc = new DocumentQuery() { Id = 1 } }
                         },
                         PackageQuery = new DocumentPackageQuery() { PackageType = PackageType.StandAlone }
                     }))

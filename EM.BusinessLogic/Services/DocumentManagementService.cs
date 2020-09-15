@@ -20,6 +20,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
@@ -2982,14 +2983,8 @@ namespace EM.BusinessLogic.Services
                 {
                     yield return dto => dto.TotalErrors == error;
                 }
-                if (filter.TryGetValue(nameof(PackageDTO.EffectiveDate).FormatCamelCase(), out List<string> effctiveDates) && effctiveDates.Any())
+                if (filter.TryGetValue(nameof(PackageDTO.EffectiveDate).FormatCamelCase(), out List<string> effctiveDates) && this.TryParseDateFilter(effctiveDates, out DateTimeOffset start, out DateTimeOffset end))
                 {
-                    string startStr = effctiveDates.ElementAtOrDefault(0);
-                    string endStr = effctiveDates.ElementAtOrDefault(1);
-                    DateTime start, end;
-                    start = string.IsNullOrEmpty(startStr) ? DateTime.MinValue : DateTime.TryParse(startStr, out start) ? start : DateTime.MinValue;
-                    end = string.IsNullOrEmpty(endStr) ? DateTime.MaxValue : DateTime.TryParse(endStr, out end) ? end : DateTime.MaxValue;
-
                     yield return dto => start <= dto.EffectiveDate && dto.EffectiveDate <= end;
                 }
             }
