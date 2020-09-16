@@ -605,7 +605,7 @@
                     callingDataPager: this.callingLinkedPlanDataPager.bind(this),
                     columndefs: [
                         { displayName: "ENVELOPE CODE", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("envelopeCode"), visible: true, type: "numberStr" },
-                        { displayName: "PLAN ID", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("planId"), visible: true },
+                        { displayName: "PLAN ID", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("sequenceNumber"), visible: true },
                         { displayName: "PLAN", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("planName"), visible: true },
                         { displayName: "NAME", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("displayName"), visible: true },
                         { displayName: "PARTICIPANT ID", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("equityHolderCode"), visible: true },
