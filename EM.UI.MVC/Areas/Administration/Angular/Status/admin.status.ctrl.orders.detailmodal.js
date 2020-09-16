@@ -16,6 +16,17 @@
         me.advisor = {};
         me.reportRunning = false;
         me.hardCodedProceeds = "FROM ACCOUNT";
+        me.spinnerstatus = { active: false };
+
+        // column definitions to be passed into the list page directive
+        me.columnDefs = [
+            { field: 'id', displayName: 'FIX ORDER ID', visible: true },
+            { field: 'transactionDate', displayName: 'TRANSACTION DATE', cellFilter: 'date:"MM/dd/yyyy hh:mm:ss"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'orderType', displayName: 'ORDER TYPE', visible: true },
+            { field: 'price', displayName: 'PRICE', visible: true },
+            { field: 'brokerStatus', displayName: 'BROKER STATUS', visible: true },
+            { field: 'statusMessage', displayName: 'STATUS MESSAGE', visible: true },
+        ];
 
         // data cleanup for display
         if (me.order.form144Filed) {

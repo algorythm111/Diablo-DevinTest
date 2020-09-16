@@ -151,72 +151,16 @@
         Fix Order Details
     </div>
     <div class="card-body">
-        <div class="row">
-            <div class="col-sm-1">
-                <div class="form form-group">
-                    <label class="control-label" >FIX ORDER ID</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form form-group">
-                    <label class="control-label" >TRANSACTION DATE</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form form-group">
-                    <label class="control-label" >ORDER TYPE</label>
-                </div>
-            </div>
-            <div class="col-sm-1">
-                <div class="form form-group">
-                    <label class="control-label" >PRICE</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form form-group">
-                    <label class="control-label" >BROKER STATUS</label>
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="form form-group">
-                    <label class="control-label" >STATUS MESSAGE</label>
-                </div>
-            </div>
-        </div>
-
-        <div class="row" ng-repeat="fixOrder in ctrl.order.fixOrderDetails">
-
-            <div class="col-sm-1">
-                <div class="form form-group">
-                    <input type="text" class="form-control input-sm" ng-model="fixOrder.id" readonly/>
-                </div>
-            </div>   
-            <div class="col-sm-2">
-                <div class="form form-group">
-                    <input type="text" class="form-control input-sm" ng-model="fixOrder.transactionDate | date: 'MM/dd/yyyy'" readonly/>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form form-group">
-                    <input type="text" class="form-control input-sm" ng-model="fixOrder.orderType" readonly/>
-                </div>
-            </div>
-            <div class="col-sm-1">
-                <div class="form form-group">
-                    <input type="text" class="form-control input-sm" ng-model="fixOrder.price" readonly/>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form form-group">
-                    <input type="text" class="form-control input-sm" ng-model="fixOrder.brokerStatus" readonly/>
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="form form-group">
-                    <input type="text" class="form-control input-sm" ng-model="fixOrder.statusMessage" readonly/>
-                </div>
-            </div>
-        </div>
+        <list-page
+                   staticdata="ctrl.order.fixOrderDetails"
+                   columndefs="ctrl.columnDefs"
+                   hideHeader="'true'"
+                   spinnerstatus="ctrl.spinnerstatus"
+                   hideActionButtons="'true'"
+                   preventRowSelection="'true'"
+                   preventRowClick="'true'"
+                   enabledatepicker="'false'">
+        </list-page>
     </div>
 </div>
 
