@@ -331,6 +331,7 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageBaseValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageBaseValidator.cs" />
@@ -347,6 +348,7 @@
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\StandAlonePackageBaseValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\StandAlonePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\StandAlonePackageUpdateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
