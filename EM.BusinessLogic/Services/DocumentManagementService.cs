@@ -1252,7 +1252,7 @@ namespace EM.BusinessLogic.Services
                 };
                 var filtersAndSort = this.GetExerciseAcceptanceLinkedPlanSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g));
                 (int count, List<LinkedPlanDtoQuery> awardLinks) = _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId,
-                                            selector, filtersAndSort, page, pageSize);
+                                            selector, filtersAndSort, page, pageSize, packageId);
 
                 filterCount = count;
                 dtos = awardLinks.Select(l => new LinkedPlanEnvelopeDTO()
@@ -1384,7 +1384,7 @@ namespace EM.BusinessLogic.Services
                 };
                 var filtersAndSort = this.GetExerciseAcceptanceLinkedPackageCodesSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g));
                 (int count, List<LinkedGrantPackageCodeDtoQuery> awardLinks) = _documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId,
-                                            selector, filtersAndSort, page, pageSize);
+                                            selector, filtersAndSort, page, pageSize, packageId);
 
                 filterCount = count;
                 dtos = awardLinks.Select(l => new LinkedGrantPackageCodeEnvelopeDTO()
@@ -3281,7 +3281,7 @@ namespace EM.BusinessLogic.Services
             {
                 IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery> qF = q;
                 qF = qF.Where(x => x.PackageEnvelope != null);
-        
+                
                 foreach (Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, bool>> filter in this.GetExerciseAcceptanceLinkedPlansFilters(filterDictionary, envelopeStatusSelector, envelopeStatusDateSelector))
                 {
                     qF = qF.Where(filter);

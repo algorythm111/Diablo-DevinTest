@@ -4883,7 +4883,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(),
                     page,
-                    pageSize)
+                    pageSize,
+                    packageId)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
@@ -4979,7 +4980,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(),
                     page,
-                    pageSize)
+                    pageSize,
+                    packageId)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
@@ -5075,7 +5077,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(),
                     page,
-                    pageSize)
+                    pageSize,
+                    packageId)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
@@ -5449,7 +5452,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedPlanDtoQuery>>>(),
                     Arg.Do<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(f => filterFunc = f),
                     page,
-                    pageSize)
+                    pageSize,
+                    packageId)
                     .Returns((0, new List<DocumentManagementService.LinkedPlanDtoQuery>()));
 
                 documentManagementRepository.GetSharesBalanceSelector(Arg.Any<DateTime>()).Returns((g, rl) => 1);
@@ -7292,7 +7296,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(),
                     page,
-                    pageSize)
+                    pageSize,
+                    packageId)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
@@ -7388,7 +7393,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
                     Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(),
                     page,
-                    pageSize)
+                    pageSize,
+                    packageId)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
@@ -7485,7 +7491,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                          Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
                          Arg.Any<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(),
                          page,
-                         pageSize)
+                         pageSize,
+                         packageId)
                          .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
 
                 // Close approximation of PLSQL's regex matching
@@ -7839,7 +7846,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, DocumentManagementService.LinkedGrantPackageCodeDtoQuery>>>(),
                     Arg.Do<Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>>>(f => filterFunc = f),
                     page,
-                    pageSize)
+                    pageSize,
+                    packageId)
                     .Returns((0, new List<DocumentManagementService.LinkedGrantPackageCodeDtoQuery>()));
 
                 documentManagementRepository.GetSharesBalanceSelector(Arg.Any<DateTime>()).Returns((g, rl) => 1);
