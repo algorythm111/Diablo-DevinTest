@@ -828,7 +828,7 @@ namespace EM.Entities.Functions
         }
 
         [DbFunction("CodeFirstDatabaseSchema", "F_CONCAT")]
-        internal static string F_CONCAT(string first, string second)
+        public static string F_CONCAT(string first, string second)
         {
             throw new NotImplementedException();
         }
