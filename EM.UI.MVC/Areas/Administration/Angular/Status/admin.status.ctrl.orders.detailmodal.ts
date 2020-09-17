@@ -16,7 +16,6 @@
         me.advisor = {};
         me.reportRunning = false;
         me.hardCodedProceeds = "FROM ACCOUNT";
-        me.spinnerstatus = { active: false };
 
         // column definitions to be passed into the list page directive
         me.columnDefs = [
