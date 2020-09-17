@@ -472,6 +472,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.cashAccrued.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.preclearancerequests.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
