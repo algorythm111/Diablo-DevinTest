@@ -255,7 +255,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                       Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                       Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                    .ReturnsForAnyArgs(recipients);
-        
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 PackageDetailDTO package = uut.ClonePackage(packageId, companyId);
@@ -609,7 +609,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedEquityHolderData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedEquityHolder(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -1071,7 +1071,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -1795,7 +1795,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -3331,7 +3331,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -5096,7 +5096,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -5742,7 +5742,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -7506,7 +7506,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedGrantData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -8132,7 +8132,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedEquityHolderRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -9753,7 +9753,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectLinkedCompanyContactData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal void Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool invalidStaticRecipients,
                 bool phoneValid,
                 bool emailValid,
@@ -10301,7 +10301,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.SelectReleaseLinkedCompanyContactRecipientData), MemberType = typeof(DocumentManagementServiceTestData))]
             internal async Task Should_SelectLinkedData(PackageType packageType,
-                DateTime? effectiveDate,
+                DateTimeOffset? effectiveDate,
                 bool phoneValid,
                 bool emailValid,
                 RecipientAuth linkedAuth,
@@ -13666,13 +13666,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_Filter_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
-            internal void Should_Filter(FilterData<EnvelopeDocumentListQuery> filterData)
+            internal void Should_Filter(FilterData<DocumentLibraryDocumentQuery> filterData)
             {
                 // Arrange
                 int companyId = 123;
                 int page = 100;
                 int pageSize = 45;
-                Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>> filter = null;
+                Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> filter = null;
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
@@ -13680,9 +13680,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
                 persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
 
-                documentManagementRepository.GetDocumentLibraryList(companyId,
-                    Arg.Any<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(f => filter = f),
+                documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
+                    Arg.Any<Expression<Func<DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>>>(f => filter = f),
                     page,
                     pageSize)
                 .Returns((0, new List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>()));
@@ -13697,13 +13697,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_Sort_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
-            public void Should_Sort(SortData<EnvelopeDocumentListQuery> sortData)
+            public void Should_Sort(SortData<DocumentLibraryDocumentQuery> sortData)
             {
                 // Arrange
                 int companyId = 123;
                 int page = 100;
                 int pageSize = 45;
-                Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>> sorter = null;
+                Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> sorter = null;
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
@@ -13711,9 +13711,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
                 persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
 
-                documentManagementRepository.GetDocumentLibraryList(companyId,
-                    Arg.Any<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
-                    Arg.Do<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(f => sorter = f),
+                documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
+                    Arg.Any<Expression<Func<DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(),
+                    Arg.Do<Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>>>(f => sorter = f),
                     page,
                     pageSize)
                 .Returns((0, new List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>()));
@@ -13723,18 +13723,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var result = uut.GetDocumentLibraryList(companyId, null, sortData.SortDTO, page, pageSize);
 
                 // Assert
-                sorter(sortData.Data.AsQueryable()).Should().BeEquivalentTo(sortData.Expecation, c => c.WithStrictOrdering());
+                sorter(sortData.Data.AsQueryable())
+                    .Should()
+                    .BeEquivalentTo(sortData.Expecation.Where(x => x.DocumentLibraryEnvelopeDocumentQuery != null || 
+                        x.PackageQuery.PackageType == PackageType.StandAlone), c => c.WithStrictOrdering());
             }
 
             [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.GetDocumentLibraryList.Should_SelectData_Data), MemberType = typeof(DocumentManagementServiceTestData.GetDocumentLibraryList))]
-            internal void Should_SelectData(EnvelopeDocumentListQuery data, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery expected)
+            internal void Should_SelectData(DocumentLibraryDocumentQuery data, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery expected)
             {
                 // Arrange
                 int companyId = 123;
                 int page = 100;
                 int pageSize = 45;
-                Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery> selector = null;
+                Func<DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery> selector = null;
 
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
@@ -13742,9 +13745,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 persistenceHelper.CreateNumberFormatter().Returns((i, f) => i.ToString(f));
                 persistenceHelper.CreateStringConcatenator().Returns((s1, s2) => s1 + s2);
 
-                documentManagementRepository.GetDocumentLibraryList(companyId,
-                    Arg.Do<Expression<Func<EnvelopeDocumentListQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(f => selector = f.Compile()),
-                    Arg.Any<Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>>>(),
+                documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
+                    Arg.Do<Expression<Func<DocumentLibraryDocumentQuery, DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>>>(f => selector = f.Compile()),
+                    Arg.Any<Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>>>(),
                     page,
                     pageSize)
                 .Returns((0, new List<DocumentManagementService.EnvelopeDocumentLibraryDtoQuery>()));
@@ -13773,6 +13776,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
             ISignaturePackageUpdateValidator signatureUpdateValidator = null,
+            IStandAlonePackageCreateValidator standAlonePackageCreateValidator = null,
+            IStandAlonePackageUpdateValidator standAlonePackageUpdateValidator = null,
             IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
             IAwardEnumTranslator awardEnumTranslator = null,
             IUserManagementRepository userManagementRepository = null,
@@ -13796,6 +13801,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,
                 signatureUpdateValidator,
+                standAlonePackageCreateValidator,
+                standAlonePackageUpdateValidator,
                 equityHolderEnumTranslator,
                 awardEnumTranslator,
                 userManagementRepository,

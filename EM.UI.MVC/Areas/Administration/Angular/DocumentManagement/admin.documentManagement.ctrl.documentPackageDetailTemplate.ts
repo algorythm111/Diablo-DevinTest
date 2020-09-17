@@ -18,8 +18,11 @@
             "$q",
             "admin.documentManagement.documentPackages.documentPackageService",
             "uiGridConstants",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants)
+            "$stateParams",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions,
+                existingPackage, $q, documentPackageService, uiGridConstants, $stateParams) =>
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage,
+                    docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants, $stateParams)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -56,7 +59,7 @@
                 isPackageReleased: boolean
             }
             selection: {
-                packageTypeSelectedOption: string,
+                packageTypeSelectedOption: documentPackages.PackageType,
             }
             actions: {
                 deleteDocument: (file: IDocument) => void,
@@ -101,7 +104,8 @@
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
                 private documentPackageService: documentPackages.IDocumentPackageService,
-                uiGridConstants: IUIGridConstants) {
+                uiGridConstants: IUIGridConstants,
+                private $stateParams: { packageType: documentPackages.PackageType }) {
 
                 uiAlertsService.clearAlerts();
 
@@ -138,20 +142,20 @@
                 };
 
                 this.selection = {
-                    packageTypeSelectedOption: admin.documentManagement.documentPackages.PackageType.Distribution,
+                    packageTypeSelectedOption: $stateParams.packageType ? $stateParams.packageType : admin.documentManagement.documentPackages.PackageType.Distribution,
                 };
 
                 this.vm = {
                     acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
                     mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
-                    hasDocumentAttachments: false,
-                    hasSigners: false,
+                    hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
+                    hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
                     addLinkDesriptionMessage: "Package documents will be distributed to each participant associated linked.",
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
                     documentsSection: {},
-                    signatureWorkflowSection: { open: false, show: false },
+                    signatureWorkflowSection: { open: false, show: $stateParams?.packageType !== undefined && $stateParams?.packageType !== null && $stateParams?.packageType !== documentPackages.PackageType.Distribution },
                     documentLinkingSection: {},
                     documentsSortableOptions: {
                         handle: '.documentManagement-myHandle',
@@ -348,7 +352,6 @@
                             this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.Distribution
                         });
                 }
-
             }
 
             private initiateExistingPackage() {
@@ -750,12 +753,12 @@
                 this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder');
             };
 
-            private returnPristinePackage(type, onInit): documentPackages.IPackageDetailDto {
+            private returnPristinePackage(type: documentPackages.PackageType, onInit: boolean): documentPackages.IPackageDetailDto {
                 if (!onInit) {
                     this.validationService.setFormPristine(this.vm.newPackageForm);
                 }
                 return {
-                    name: "",
+                    name: type === documentPackages.PackageType.StandAlone ? "StandAlone" : "",
                     description: "",
                     effectiveDate: null,
                     packageType: type,
@@ -769,12 +772,15 @@
                 };
             }
 
-            private addEquityHolderDocumentLinkModal() {
+            private addEquityHolderDocumentLinkModal(maxCount: number) {
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addEquityHolderDocumentLinks.html',
                     controller: 'adminDocMgmtAddEquityHolderLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
+                    resolve: {
+                        maxCount: maxCount
+                    }
                 });
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
@@ -831,12 +837,15 @@
                 });
             }
 
-            private addGrantLinkModal() {
+            private addGrantLinkModal(maxCount: number) {
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantLinks.html',
                     controller: 'adminDocMgmtAddGrantLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
+                    resolve: {
+                        maxCount: maxCount
+                    }
                 });
 
                 modalInstance.result.then((result) => {
@@ -1083,11 +1092,12 @@
 
             private addLinks() {
                 this.uiAlertsService.clearAlerts();
+                let maxCount = this.vm.package.packageType === documentPackages.PackageType.StandAlone ? 1 : null;
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
-                    this.addEquityHolderDocumentLinkModal();
+                    this.addEquityHolderDocumentLinkModal(maxCount);
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Grants) {
-                    this.addGrantLinkModal();
+                    this.addGrantLinkModal(maxCount);
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
                     this.addPlanLinkModal();
@@ -1366,7 +1376,12 @@
 
             private exit() {
                 //go back to list page
-                this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+                if (this.existingPackage?.packageType == documentPackages.PackageType.StandAlone) {
+                    this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentLibrary';
+                }
+                else {
+                    this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+                }
             }
 
             private redirect(packageId: number) {

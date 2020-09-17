@@ -38,6 +38,10 @@
                     description: "Waiting For Others",
                     enum: EnvelopeStatus.WaitingForOthers
                 },
+                [EnvelopeStatus.Uploaded]: {
+                    description: "Uploaded",
+                    enum: EnvelopeStatus.Uploaded
+                },
             },
             envelopeRecipientStatus: {
                 [EnvelopeRecipientStatus.Completed]: {

@@ -1,7 +1,7 @@
 ﻿<treasure-overlay-spinner active="ctrl.vm.loading">
     <div class="container static-header-view-container ng-scope">
         <div class="row" id="packageCreationId" ng-form="ctrl.vm.newPackageForm" role="form">
-            <div class="card card-default">
+            <div class="card card-default" ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
                 <div class="card-heading">
                     <div class="row">
                         <div class="col-sm-8">Document Package</div>
@@ -67,7 +67,8 @@
                         <div class="row-spacer"></div>
                         <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.documentSection.html'"></ng-include>
                         <div class="row-spacer"></div>
-                        <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.recipientsSection.html'"></ng-include>
+                        <ng-include ng-if="ctrl.vm.package.packageType !== 'StandAlone'"
+                                    src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.recipientsSection.html'"></ng-include>
                         <div class="row-spacer"></div>
                         <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.packageLinksSection.html'"></ng-include>
                     </uib-accordion>
