@@ -238,7 +238,7 @@
                             item.disabled = vm.selectedTransactions.length === 0;
                             break;
                         case "DELETE SELECTED":
-                            item.disabled = vm.selectedTransactions.length === 0 || vm.selectedTransactions.some(elem => elem.deleteFlag);
+                            item.disabled = vm.selectedTransactions.length === 0 || vm.selectedTransactions.some(function (elem) { return elem.deleteFlag; });
                             break;
                     }
                 });
