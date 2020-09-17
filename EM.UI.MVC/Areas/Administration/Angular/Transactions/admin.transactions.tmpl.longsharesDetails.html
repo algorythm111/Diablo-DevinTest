@@ -162,9 +162,9 @@
                                             <!-- Sales Restriction Type -->
                                             <div class="form-group col-sm-3">
                                                 <label for="saleRestrictType" class="form-label">SALES RESTRICTION TYPE</label>
-                                                <select class="form-control input-sm" ng-model="ctrl.longsharesdetail.salerestrictiontype" id="newTaxItemId" required
-                                                        ng-options="item as item.name for item in ctrl.saleRestrictTypeList"
-                                                        element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd" readonly></select>
+
+                                                <input type="text" name="lsStatus" id="saleRestrictType" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.salerestrictiontype" />
                                             </div>
 
                                             <!-- Sales Restriction Date -->
