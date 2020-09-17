@@ -38,7 +38,7 @@
                 }
             })
             .state("DocumentPackageDetail.Template", {
-                url: "/TemplateDetail",
+                url: "/TemplateDetail?packageType",
                 views: {
                     "packageDetailView@DocumentPackageDetail": {
                         templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html',

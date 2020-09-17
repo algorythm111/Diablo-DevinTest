@@ -1,10 +1,12 @@
-﻿using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.BusinessLogic.Documents.Links
 {
     public class SeedCapitalIssueLink : LinkBase
     {
         public decimal SeedCapitalIssuanceId { get; set; }
+        public override RecipientLinkType RecipientLinkType { get; } = RecipientLinkType.SeedCapitalIssue;
 
         public override decimal AddNew(IDocumentManagementService documentManagementService, decimal recipientId, decimal userId)
         {

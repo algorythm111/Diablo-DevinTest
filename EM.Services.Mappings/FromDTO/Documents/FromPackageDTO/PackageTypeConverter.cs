@@ -20,7 +20,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
                 throw new InvalidOperationException($"Property \"{nameof(source.PackageType)}\" must not be null or whitespace.");
             }
             var packageType = source.PackageType.EnumParse<PackageType>();
-            switch(packageType)
+            switch (packageType)
             {
                 case PackageType.Distribution:
                     return Mapper.Map<DistributionPackage>(source);
@@ -34,6 +34,8 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
                     return Mapper.Map<SeedCapitalAcceptancePackage>(source);
                 case PackageType.Signature:
                     return Mapper.Map<SignaturePackage>(source);
+                case PackageType.StandAlone:
+                    return Mapper.Map<StandAlonePackage>(source);
                 default:
                     throw new NotImplementedException();
             }

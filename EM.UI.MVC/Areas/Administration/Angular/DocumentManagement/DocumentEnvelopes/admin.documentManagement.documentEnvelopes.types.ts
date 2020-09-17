@@ -1,5 +1,6 @@
 ﻿namespace admin.documentManagement.documentEnvelopes {
     export const enum EnvelopeStatus {
+        Uploaded = "Uploaded",
         Invalid = "Invalid",
         Pending = "Pending",
         Processing = "Processing",
@@ -140,6 +141,7 @@
 
     export interface IEnvelopeDocumentDto {
         id: number;
+        docId: number;
         name: string;
         documentCode: string;
         category: string;

@@ -48,6 +48,11 @@ namespace EM.Entities.Documents.Configurations
                 x.ToTable("DOCUMENT_PACKAGE");
                 x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.Signature).HasColumnType("int");
             });
+            Map<DocumentPackageStandAlone>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)PackageType.StandAlone).HasColumnType("int");
+            });
         }
     }
 }

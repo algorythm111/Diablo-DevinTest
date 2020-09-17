@@ -21,21 +21,26 @@
         priority: number
     }
 
-    export interface IListPageViewModel<T> {
+    export interface IListPageViewModel<T> extends IListPageDataViewModel<T, T> {
+
+    }
+
+    export interface IListPageDataViewModel<TDATA, TVM> {
         name: string;
-        datapager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) => ng.IHttpPromise<T>;
+        datapager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) => ng.IHttpPromise<TDATA[]>;
         actionlist: ICallbackAction[];
         columndefs: IListPageColumnDefinition[];
         detailrelativeurl: string;
-        selectedrows: T[];
+        selectedrows: TVM[];
         spinnerstatus: { active: boolean; };
         serverfilterpromise: ng.IPromise<IListPageServerFilter[]>;
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
-        onclickfunc: (entity: T) => void;
-        datasourcepromise: ng.IPromise<T[]>;
+        onclickfunc: (entity: TVM) => void;
+        datasourcepromise: ng.IPromise<TDATA[]>;
         enablecheckboxremoved: boolean;
         hideheader: boolean;
+        datatransformer: (data: TDATA[]) => TVM[];
     }
 
     export interface IListPageGridViewModel<TData, TGridData> extends IListPageViewModel<TData> {
