@@ -33,8 +33,8 @@
 
         class DocumentLibraryController implements ng.IController {
             vm: {
-                listVm: Pick<uic.types.IListPageViewModel<documentPackages.IEnvelopeDocumentLibraryDto>,
-                'actionlist' | 'columndefs' |'datapager' | 'serverfilterpromise' | 'spinnerstatus' | 'selectedrows' | 'onclickcolfunc'>
+                listVm: Pick<uic.types.IListPageDataViewModel<documentPackages.IEnvelopeDocumentLibraryDto, IEnvelopeDocumentLibraryDtoVm>,
+                'actionlist' | 'columndefs' |'datapager' | 'serverfilterpromise' | 'spinnerstatus' | 'selectedrows' | 'datatransformer' | 'onclickcolfunc'>
             }
 
             constructor($q: ng.IQService,
@@ -80,13 +80,13 @@
                             { displayName: "CATEGORY", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name, type: "string", onClick: true },
                             { displayName: "DOCUMENT NAME", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentFriendlyName').name, type: "string", onClick: true },
                             { displayName: "ATTACHED TO", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name, type: "string", onClick: true },
-                            { displayName: "PACKAGE TYPE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageTypeDetail').chain('description').name, type: "string", filter: { type: "select" }, onClick: true },
+                            { displayName: "PACKAGE TYPE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageType').name, type: "string", filter: { type: "select" }, onClick: true },
                             { displayName: "PACKAGE NAME", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageName').name, type: "string", onClick: true },
                             { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name, type: "string", onClick: true },
-                            { displayName: "ENVELOPE STATUS", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDetail').chain('description').name, type: "string", filter: { type: "select" }, onClick: true },
+                            { displayName: "ENVELOPE STATUS", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatus').name, type: "string", filter: { type: "select" }, onClick: true },
                             { displayName: "STATUS DATE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDate').name, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', onClick: true },
                             {
-                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('download').name, displayName: "DOWNLOAD", width: 120,
+                                field: "download", displayName: "DOWNLOAD", width: 120,
                                 onClick: true,
                                 cellTemplate: "<div class='left-buffer-lg actions-column'>" +
                                     "<i class='fa fa-download fa-2x' aria-hidden='true''></i>" +
@@ -94,7 +94,7 @@
                                 filteringDisabled: true
                             },
                             {
-                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('view').name, displayName: "VIEW", width: 110,
+                                field: "view", displayName: "VIEW", width: 110,
                                 onClick: true,
                                 cellTemplate: "<div class='left-buffer actions-column'>" +
                                     "<i class='fa fa-eye fa-2x' aria-hidden='true'></i>" +
@@ -107,15 +107,6 @@
                         serverfilterpromise: filterPromise.promise,
                         spinnerstatus: {
                             active: false
-                        },
-                        onclickfunc: e => {
-                            if (e.packageTypeEnum === documentPackages.PackageType.StandAlone) {
-                                $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + e.packageId + "#/DocumentPackageDetail/SummaryDetail";
-                            }
-                            else {
-                                // Not using ui.router because this page is under a ui view 
-                                $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + e.packageId + "#/EnvelopeDetail?envelopeId=" + e.envelopeId;
-                            }
                         },
                         datatransformer: (data: documentPackages.IEnvelopeDocumentLibraryDto[]): IEnvelopeDocumentLibraryDtoVm[] => data.map(d => {
                             let vm: IEnvelopeDocumentLibraryDtoVm = {
@@ -132,6 +123,7 @@
                                 packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
                                 packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType].description,
                                 packageTypeEnum: d.packageType,
+                                
                             };
 
                             return vm;
@@ -154,7 +146,13 @@
                                         }
                                     });
                             } else {
-                                $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + row.packageId + "#/EnvelopeDetail?envelopeId=" + row.envelopeId;
+                                if (row.packageTypeEnum === documentPackages.PackageType.StandAlone) {
+                                    $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + row.packageId + "#/DocumentPackageDetail/SummaryDetail";
+                                }
+                                else {
+                                    // Not using ui.router because this page is under a ui view 
+                                    $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + row.packageId + "#/EnvelopeDetail?envelopeId=" + row.envelopeId;
+                                }                            
                             }
                         }
                     }

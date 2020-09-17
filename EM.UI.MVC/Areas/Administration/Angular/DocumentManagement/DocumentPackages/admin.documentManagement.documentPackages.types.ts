@@ -80,10 +80,6 @@
         envelopeStatus: documentManagement.documentEnvelopes.EnvelopeStatus;
         envelopeStatusDate: string;
         effectiveDate: string;
-        envelopeStatusDetail: IEnumDetail<documentManagement.documentEnvelopes.EnvelopeStatus>;
-        envelopeStatusDate: string | Date;
-        download: string;
-        view: string;
     }
 
     export interface IEnvelopeDocumentLibraryFilter {
