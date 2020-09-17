@@ -48,12 +48,31 @@ namespace EM.Entities.Repositories
             {
                 return new SaveResult()
                 {
-                    Warnings = new List<string> { "Lot for RS WHTC event not found or lot is not in 'Created' state" }
+                    Warnings = new List<string> { "Lot for RS event not found or lot is not in 'Created' state" }
                 };
             }
 
+            decimal newLotShares;
+            switch (rsLotData.TaxPaymentMethod)
+            {
+                case TaxPaymentMethod.FromSaleProceeds:
+                case TaxPaymentMethod.SellToCover:
+                case TaxPaymentMethod.SellAll:
+                    return new SaveResult()
+                    {
+                        Warnings = new List<string> { "STC and PROCEEDS RS Event lots cannot be recalculated" }
+                    };
+
+                case TaxPaymentMethod.WithholdToCover:
+                    newLotShares = Math.Max(0, rsLotData.RsEventSharesTaxed - rsLotData.RsEventSharesWithheldForTax + rsLotData.DeuShares);
+                    break;
+
+                default:
+                    newLotShares = Math.Max(0, rsLotData.RsEventSharesTaxed + rsLotData.DeuShares);
+                    break;
+            }
+
             var result = new SaveResult();
-            decimal newLotShares = Math.Max(0, rsLotData.RsEventSharesTaxed.GetValueOrDefault() - rsLotData.RsEventSharesWithheldForTax.GetValueOrDefault());
 
             rsLotData.Lot.NUMBEROFSHARES = newLotShares;
             result.RecordsChanged += this.dbContext.SaveChanges();
@@ -63,33 +82,34 @@ namespace EM.Entities.Repositories
 
         public virtual RsLotRecalcData GetRsLotInformation(decimal rsEventId)
         {
-            string whtcTpm = this.taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
             string createdLotStatus = this.lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
-
-            var rsQry = this.dbContext.EMS_RS_TAXABLE_EVENTS
-                .AsNoTracking()
-                .Where(rs => rs.TAXPAYMENTMETHOD == whtcTpm)
-                .Select(rs => new
-                {
-                    rs.RSTAXABLEEVENTID,
-                    rs.SHARESTAXED,
-                    rs.SHARESWITHHELDFORTAXES
-                });
-
-            return this.dbContext.EMS_LONG_SHARES_LOTS
+            var lotData = this.dbContext.EMS_LONG_SHARES_LOTS
                 .Where(l => l.RSTAXABLEEVENTID == rsEventId && l.STATUS == createdLotStatus)
                 .Join(
-                    rsQry,
+                    this.dbContext.EMS_RS_TAXABLE_EVENTS.AsNoTracking(),
                     lot => lot.RSTAXABLEEVENTID.Value,
                     rs => rs.RSTAXABLEEVENTID,
                     (lot, rs) => new RsLotRecalcData
                     {
                         Lot = lot,
-                        RsEventSharesTaxed = rs.SHARESTAXED,
-                        RsEventSharesWithheldForTax = rs.SHARESWITHHELDFORTAXES
+                        RsEventSharesTaxed = rs.SHARESTAXED ?? 0,
+                        RsEventSharesWithheldForTax = rs.SHARESWITHHELDFORTAXES ?? 0,
+                        DeuShares = rs.DESHARESTAXED ?? 0,
+                        TaxPaymentMethodRaw = rs.TAXPAYMENTMETHOD
                     }
                 )
                 .FirstOrDefault();
+
+            if (lotData == null)
+            {
+                return null;
+            }
+
+            lotData.TaxPaymentMethod = string.IsNullOrEmpty(lotData.TaxPaymentMethodRaw) ?
+                TaxPaymentMethod.Undefined :
+                this.taxEnumTranslator.TranslateTaxPaymentMethod(lotData.TaxPaymentMethodRaw);
+
+            return lotData;
         }
 
         public void UpdateLotStatus(decimal lotId, LotStatus lotStatus)
@@ -104,7 +124,10 @@ namespace EM.Entities.Repositories
     public class RsLotRecalcData
     {
         public EMS_LONG_SHARES_LOT Lot { get; set; }
-        public decimal? RsEventSharesTaxed { get; set; }
-        public decimal? RsEventSharesWithheldForTax { get; set; }
+        public decimal RsEventSharesTaxed { get; set; }
+        public decimal RsEventSharesWithheldForTax { get; set; }
+        public decimal DeuShares { get; set; }
+        public string TaxPaymentMethodRaw { get; set; }
+        public TaxPaymentMethod TaxPaymentMethod { get; set; }
     }
 }
