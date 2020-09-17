@@ -620,6 +620,7 @@
     <Compile Include="Preclearance\PptPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptSharesPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptStockOptionsPreclearanceRequest.cs" />
+    <Compile Include="Preclearance\PreclearanceAttestionRequest.cs" />
     <Compile Include="Preclearance\PreclearanceRequest.cs" />
     <Compile Include="Preclearance\PreclearanceRequestsCalculateRemaining.cs" />
     <Compile Include="Preclearance\PreclearanceRequestCompany.cs" />
