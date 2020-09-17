@@ -25,7 +25,7 @@
             vm.disabledBtnClass = "disabled-btn";
         }
         currentContext.set("ADMINISTRATION.DISPOSITIONS.DISPOSITIONDETAIL");
-        
+
         if ($localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
             vm.showIcon = true;
@@ -75,7 +75,7 @@
         if (angular.isNumber(Number(dispositionId)) && dispositionId > 0) {
             // is getting detail
             vm.esppDispositionService.initDispositionDetail(dispositionId);
-        } else 
+        } else
         {
             vm.esppDispositionService.esppDispositionDetail.equityHolder = vm.participant;
             vm.esppDispositionService.esppDispositionDetail.dispositionType = "Sale";
@@ -84,7 +84,7 @@
         }
 
         vm.validateDispositionDt = function () {
-            
+
             $timeout(function () {
                 if(angular.isDate(vm.esppDispositionService.esppDispositionDetail.dispositionDate))
                 {
@@ -96,12 +96,12 @@
                     alert.message = "loading disposition lots...";
                     uiAlertsService.addNewAlert(alert);
                 }
-                });
+            });
         }
-  
+
 
         vm.getDispositionLots = function () {
-           if (dispositionId === "") {
+            if (dispositionId === "") {
                 dispositionId = 0;
             }
 
@@ -111,12 +111,12 @@
             promise.then(function (result) {
                 vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots = result;
                 vm.calculateOICGandTotals();
-               vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots.forEach(function (lot) {
-                   lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares;
+                vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots.forEach(function (lot) {
+                    lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares;
 
-                   if (lot.sharesAvailableToSell > 0 && vm.isNewDisposition) {
-                       vm.sharesToSell = sharesToSell + lot.sharesAvailableToSell;
-                   }
+                    if (lot.sharesAvailableToSell > 0 && vm.isNewDisposition) {
+                        vm.sharesToSell = sharesToSell + lot.sharesAvailableToSell;
+                    }
                 });
             });
             promise.finally(function () {
@@ -134,22 +134,22 @@
 
         vm.updateTotalFees = function() {
             var totFees = 0;
-             
-                if (!isNaN(vm.esppDispositionService.esppDispositionDetail.brokerFees)) {
-                    totFees += vm.esppDispositionService.esppDispositionDetail.brokerFees;
-                }
-                if (!isNaN(vm.esppDispositionService.esppDispositionDetail.commission)) {
-                    totFees += vm.esppDispositionService.esppDispositionDetail.commission;
-                }
-                if (!isNaN(vm.esppDispositionService.esppDispositionDetail.secFee)) {
-                    totFees += vm.esppDispositionService.esppDispositionDetail.secFee;
-                }
-                if (!isNaN(vm.esppDispositionService.esppDispositionDetail.shippingAndHandling)) {
-                    totFees += vm.esppDispositionService.esppDispositionDetail.shippingAndHandling;
-                }
-                if (!isNaN(vm.esppDispositionService.esppDispositionDetail.transactionFees)) {
-                    totFees += vm.esppDispositionService.esppDispositionDetail.transactionFees;
-                }
+
+            if (!isNaN(vm.esppDispositionService.esppDispositionDetail.brokerFees)) {
+                totFees += vm.esppDispositionService.esppDispositionDetail.brokerFees;
+            }
+            if (!isNaN(vm.esppDispositionService.esppDispositionDetail.commission)) {
+                totFees += vm.esppDispositionService.esppDispositionDetail.commission;
+            }
+            if (!isNaN(vm.esppDispositionService.esppDispositionDetail.secFee)) {
+                totFees += vm.esppDispositionService.esppDispositionDetail.secFee;
+            }
+            if (!isNaN(vm.esppDispositionService.esppDispositionDetail.shippingAndHandling)) {
+                totFees += vm.esppDispositionService.esppDispositionDetail.shippingAndHandling;
+            }
+            if (!isNaN(vm.esppDispositionService.esppDispositionDetail.transactionFees)) {
+                totFees += vm.esppDispositionService.esppDispositionDetail.transactionFees;
+            }
             vm.esppDispositionService.esppDispositionDetail.totalFees = round(totFees, 2);
         }
 
@@ -181,39 +181,39 @@
                     else
                         qd_dd = 'QD';
                 }
-            else
+                else
                     if (dispoType === "Sale" || dispoType === "Gift - Not to Spouse" || dispoType === "Other Disposition") {
-                    if (flag423 === 'N')
-                        qd_dd = 'NQ';
-                    else {
-                        var grantYr = gDate.getFullYear();
-                        gDate.setFullYear(grantYr + 2);
+                        if (flag423 === 'N')
+                            qd_dd = 'NQ';
+                        else {
+                            var grantYr = gDate.getFullYear();
+                            gDate.setFullYear(grantYr + 2);
 
-                        var purchYr = pDate.getFullYear();
-                        pDate.setFullYear(purchYr + 1);
+                            var purchYr = pDate.getFullYear();
+                            pDate.setFullYear(purchYr + 1);
 
-                        var dateC = (gDate > pDate ? gDate : pDate);
+                            var dateC = (gDate > pDate ? gDate : pDate);
 
-                        qd_dd = (dispoDate <= dateC ? 'DD' : 'QD');
+                            qd_dd = (dispoDate <= dateC ? 'DD' : 'QD');
+                        }
                     }
-            }
-             return qd_dd;
+            return qd_dd;
         }
 
 
-      vm.recalculateOICGandTotals = function (purchaselotId) {
-                    for (var i = 0; i <  vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots.length; i++) {
-                        var lot = vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots[i];
+        vm.recalculateOICGandTotals = function (purchaselotId) {
+            for (var i = 0; i <  vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots.length; i++) {
+                var lot = vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots[i];
 
-                        if (lot.purchaseLotId == purchaselotId) {
-                           lot.taxPrice =  vm.getTaxPrice(lot);
-                           lot.ordinaryIncome = vm.getOI(lot);
-                           lot.capitalGain = vm.getCG(lot);
-                           lot.taxTreatment = vm.get_QD_DD(lot);
-                        }
-                    }
-                    vm.esppDispositionService.calculateTotals();
-      }
+                if (lot.purchaseLotId == purchaselotId) {
+                    lot.taxPrice =  vm.getTaxPrice(lot);
+                    lot.ordinaryIncome = vm.getOI(lot);
+                    lot.capitalGain = vm.getCG(lot);
+                    lot.taxTreatment = vm.get_QD_DD(lot);
+                }
+            }
+            vm.esppDispositionService.calculateTotals();
+        }
 
         vm.restrictDecimal = function (event) {
             if (event.which < 48 || event.which > 57) {
@@ -231,25 +231,25 @@
             if (dispoType === "Certification" || dispoType === "Transfer to Other Broker" || dispoType === "Transfer to Non-ESPP Account" || dispoType === "Other Transfer")
                 qd_dd = "TR";
             else
-            if (dispoType === "Other Qualifying Disposition" || dispoType === "Transfer to Spouse" || dispoType === "QDRO Transfer" || dispoType === "Transfer to Estate") {
-                if (flag423 === 'N')
-                    qd_dd = 'NQ';
-                else
-                    qd_dd = 'QD';
-            }
-            else
-            if (dispoType === "Sale" || dispoType === "Gift - Not to Spouse" || dispoType === "Other Disposition") {
-                if (flag423 === 'N')
-                    qd_dd = 'NQ';
-                else {
-                    var grantYr = gDate.getFullYear();
-                    gDate.setFullYear(grantYr + 2);
-                    var purchYr = pDate.getFullYear();
-                    pDate.setFullYear(purchYr + 1);
-                    var dateC = (gDate > pDate ? gDate : pDate);
-                    qd_dd = (dispoDate <= dateC ? 'DD' : 'QD');
+                if (dispoType === "Other Qualifying Disposition" || dispoType === "Transfer to Spouse" || dispoType === "QDRO Transfer" || dispoType === "Transfer to Estate") {
+                    if (flag423 === 'N')
+                        qd_dd = 'NQ';
+                    else
+                        qd_dd = 'QD';
                 }
-            }
+                else
+                    if (dispoType === "Sale" || dispoType === "Gift - Not to Spouse" || dispoType === "Other Disposition") {
+                        if (flag423 === 'N')
+                            qd_dd = 'NQ';
+                        else {
+                            var grantYr = gDate.getFullYear();
+                            gDate.setFullYear(grantYr + 2);
+                            var purchYr = pDate.getFullYear();
+                            pDate.setFullYear(purchYr + 1);
+                            var dateC = (gDate > pDate ? gDate : pDate);
+                            qd_dd = (dispoDate <= dateC ? 'DD' : 'QD');
+                        }
+                    }
             return qd_dd;
         }
 
@@ -257,29 +257,23 @@
 
         vm.getTaxPrice = function(purchaseLot) {
             var priceA, priceB;
-            var dec;
-          if (purchaseLot.taxTreatment != 'QD')
+            if (purchaseLot.taxTreatment != 'QD')
                 purchaseLot.taxPrice = purchaseLot.purchaseDateFMV - purchaseLot.purchasePrice;
             else {
                 priceA = vm.esppDispositionService.esppDispositionDetail.dispositionPrice - purchaseLot.purchasePrice;
                 priceB = purchaseLot.grantDateFMV * purchaseLot.discountRate;
 
                 purchaseLot.taxPrice = (priceA < priceB ? priceA : priceB);
-          }
+            }
             if (!isNaN(purchaseLot.lotShares)) {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell - purchaseLot.lotShares;
-                dec = vm.getdecimalplaces(purchaseLot.lotShares);
-                purchaseLot.sharesAvailableToSell = round(purchaseLot.sharesAvailableToSell, dec);
             } else {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell; }
-          
+
 
             return purchaseLot.taxPrice > 0 ? purchaseLot.taxPrice : 0;
         }
 
-        vm.getdecimalplaces = function (a) {
-            return (a != Math.floor(a)) ? (a.toString()).split('.')[1].length : 0;
-        }
 
         vm.getOI = function (purchaseLot) {
             if (purchaseLot.lotShares == 0)
@@ -304,7 +298,7 @@
                 return purchaseLot.capitalGain = "";
 
             purchaseLot.capitalGain = (purchaseLot.lotShares * vm.esppDispositionService.esppDispositionDetail.dispositionPrice) - ((purchaseLot.lotShares * purchaseLot.purchasePrice) + purchaseLot.ordinaryIncome);
-            
+
             return purchaseLot.capitalGain;
         }
 
@@ -388,7 +382,7 @@
         vm.createDisposition = function () {
             var promise = vm.esppDispositionService.createEsppDisposition(vm.esppDispositionService.esppDispositionDetail);
             promise.then(function result(resp) {
-               var alert = {};
+                var alert = {};
 
                 alert.message = "Disposition created successfully";
                 vm.isNewPlan = false;
@@ -449,7 +443,7 @@
         }
 
         vm.exit = function () {
-                window.location.href = '../Index';
+            window.location.href = '../Index';
         }
 
         function hasNoId() {
@@ -511,7 +505,7 @@
             }
             vm.isParticipantSelected = true;
             vm.esppDispositionService.esppDispositionDetail.equityHolder = vm.participant;
-            if (!isNaN(vm.esppDispositionService.esppDispositionDetail.dispositionDate)){vm.validateDispositionDt();}
+            if (!isNaN(vm.esppDispositionService.esppDispositionDetail.dispositionDate)){vm.validateDispositionDt(); }
             vm.disabledBtnClass = "";
         };
 
@@ -521,7 +515,7 @@
             vm.isParticipantEditable = false;
             vm.disposition.equityholder.equityHolderId = vm.storage["participant_id"];
             var equityHolderPromise = vm.esppDispostionService.getParticipant(vm.disposition.equityholder.equityHolderId);
-            
+
             $q.all([equityHolderPromise])
                 .then(function (results) {
                     vm.loading = false;
@@ -533,7 +527,7 @@
             delete vm.storage["participant_id"];
         }
 
-        
+
         vm.startEditingParticipant = function () {
             vm.isParticipantEditable = true;
         }
@@ -559,9 +553,9 @@
             vm.participantSearchName = vm.lastSearchedName;
             vm.isOnFocus = false;
             $timeout(function () {
-                    vm.loadingparticipant = false;
-                    vm.noparticipantFound = false;
-                },
+                vm.loadingparticipant = false;
+                vm.noparticipantFound = false;
+            },
                 500);
         }
 
