@@ -1,8 +1,8 @@
-﻿(function() {
+﻿(function () {
     'use strict';
     angular.module("admin.status").controller("statusOrderModalController", modalCtrl);
 
-    modalCtrl.$inject = ["statusGateway","$q", "$uibModalInstance","profileState","order", "$location", "$http"];
+    modalCtrl.$inject = ["statusGateway", "$q", "$uibModalInstance", "profileState", "order", "$location", "$http"];
     function modalCtrl(statusGateway, $q, $uibModalInstance, profileState, order, $location, $http) {
         var me = this;
         me.statusGateway = statusGateway;
@@ -20,12 +20,12 @@
 
         // column definitions to be passed into the list page directive
         me.columnDefs = [
-            { field: 'id', displayName: 'FIX ORDER ID', visible: true },
-            { field: 'transactionDate', displayName: 'TRANSACTION DATE', cellFilter: 'date:"MM/dd/yyyy hh:mm:ss"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'orderType', displayName: 'ORDER TYPE', visible: true },
-            { field: 'price', displayName: 'PRICE', visible: true },
-            { field: 'brokerStatus', displayName: 'BROKER STATUS', visible: true },
-            { field: 'statusMessage', displayName: 'STATUS MESSAGE', visible: true },
+            { field: 'id', displayName: 'FIX ORDER ID', width: 120, enableColumnMoving: false },
+            { field: 'transactionDate', displayName: 'TRANSACTION DATE', cellFilter: 'date:"MM/dd/yyyy hh:mm:ss"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', width: 200, enableColumnMoving: false},
+            { field: 'orderType', displayName: 'ORDER TYPE', filter: { type: 'select' }, width: 200, enableColumnMoving: false},
+            { field: 'price', displayName: 'PRICE', width: 140, enableColumnMoving: false},
+            { field: 'brokerStatus', displayName: 'BROKER STATUS', width: 200, enableColumnMoving: false},
+            { field: 'statusMessage', displayName: 'STATUS MESSAGE', cellTooltip: true, enableColumnMoving: false},
         ];
 
         // data cleanup for display
@@ -50,7 +50,7 @@
         if (me.order.brokerId) {
             var brokerPromise = me.statusGateway.getBroker(me.order.brokerId);
             dataPromises.push(brokerPromise);
-            brokerPromise.then(function(result) {
+            brokerPromise.then(function (result) {
                 me.broker = result;
             });
         }
@@ -59,7 +59,7 @@
         if (me.order.exerciseId) {
             var exerPromise = me.statusGateway.getExerciseForOrder(me.order.exerciseId);
             dataPromises.push(exerPromise);
-            exerPromise.then(function(result) {
+            exerPromise.then(function (result) {
                 me.exercise = result;
             });
         }
@@ -68,7 +68,7 @@
         if (me.order.advisorId) {
             var advPromise = me.statusGateway.getAdvisor(me.order.advisorId);
             dataPromises.push(advPromise);
-            advPromise.then(function(result) {
+            advPromise.then(function (result) {
                 me.advisor = result;
             });
         }
@@ -95,7 +95,7 @@
             me.initialized = true;
         } else {
             $q.all(dataPromises)
-                .then(function() {
+                .then(function () {
                     me.initialized = true;
                 });
         }
@@ -121,10 +121,10 @@
             var host = $location.host();
             var standardReportURL = protocol + "://" + host + "/em/Reports/StandardV1";
             $http.post(standardReportURL, filters)
-                    .success(function (data, textStatus, jqXhr) {
-                        me.reportRunning = false;
-                        me.createPopupWindow(data);
-                    });
+                .success(function (data, textStatus, jqXhr) {
+                    me.reportRunning = false;
+                    me.createPopupWindow(data);
+                });
         }
         me.createPopupWindow = function (data) {
             //var ua = window.navigator.userAgent;
