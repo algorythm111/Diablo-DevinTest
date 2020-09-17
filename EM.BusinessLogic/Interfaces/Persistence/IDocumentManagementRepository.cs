@@ -45,11 +45,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewPackage(CertificateRepresentationPackage package, decimal userId);
         decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal AddNewPackage(SignaturePackage package, decimal userId);
+        decimal AddNewPackage(StandAlonePackage package, decimal userId);
         decimal UpdatePackage(DistributionPackage package, decimal userId);
         decimal UpdatePackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal UpdatePackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
         decimal UpdatePackage(CertificateRepresentationPackage package, decimal userId);
         decimal UpdatePackage(SignaturePackage package, decimal userId);
+        decimal UpdatePackage(StandAlonePackage package, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
@@ -131,12 +133,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
             int page,
-            int pageSize);
+            int pageSize,
+            int packageId = 0);
         (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
             int page,
-            int pageSize);
+            int pageSize,
+            int packageId = 0);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,
@@ -164,10 +168,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
         T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
-        List<T> GetEnvelopeDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
-        (int count, List<T> data) GetDocumentLibraryList<T>(int companyId,
-            Expression<Func<EnvelopeDocumentListQuery, T>> selector,
-            Func<IQueryable<EnvelopeDocumentListQuery>, IQueryable<EnvelopeDocumentListQuery>> filterAndSort,
+        List<T> GetCompanyDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
+        (int count, List<T> data) GetEnvelopeDocumentLibraryList<T>(int companyId,
+            Expression<Func<DocumentLibraryDocumentQuery, T>> selector,
+            Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> filterAndSort,
             int page,
             int pageSize);
         bool EquityholderLinkExists(int companyId, int packageId);

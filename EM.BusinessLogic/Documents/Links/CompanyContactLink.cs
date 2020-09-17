@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Interfaces.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,8 @@ namespace EM.BusinessLogic.Documents.Links
     public class CompanyContactLink : LinkBase
     {
         public decimal CompanyContactId { get; set; }
+        public override RecipientLinkType RecipientLinkType { get; } = RecipientLinkType.CompanyContact;
+
         public override decimal AddNew(IDocumentManagementService documentManagementService, decimal recipientId, decimal userId)
         {
             return documentManagementService.AddNewLink(this, recipientId, userId);

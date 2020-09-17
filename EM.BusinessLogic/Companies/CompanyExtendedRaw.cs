@@ -75,6 +75,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PAVALATGRANT { get; set; }
         public string PPT_PC_PAVESTED { get; set; }
         public string PPT_PC_PAVESTEDVAL { get; set; }
+        public string PPT_PC_PAVALUEATVEST { get; set; }
         public string PPT_PC_PANETSHARES { get; set; }
         public string PPT_PC_PANETSHAREVALUES { get; set; }
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
@@ -94,6 +95,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_RA_UNVESTED { get; set; }
         public string PPT_PC_RA_RELEASABLE { get; set; }
         public string PPT_PC_RA_DEFERREDVESTED { get; set; }
+        public string PPT_PC_RA_VALUEATVEST { get; set; }
         public string PPT_PC_RA_CURMKPRICE { get; set; }
         public string PPT_PC_RA_VESTEDVAL { get; set; }
         public string PPT_PC_RA_UNVESTEDVAL { get; set; }

@@ -257,7 +257,7 @@
 
         vm.getTaxPrice = function(purchaseLot) {
             var priceA, priceB;
-            var conversionMath;
+            var dec;
           if (purchaseLot.taxTreatment != 'QD')
                 purchaseLot.taxPrice = purchaseLot.purchaseDateFMV - purchaseLot.purchasePrice;
             else {
@@ -267,9 +267,9 @@
                 purchaseLot.taxPrice = (priceA < priceB ? priceA : priceB);
           }
             if (!isNaN(purchaseLot.lotShares)) {
-                conversionMath = vm.getdecimalplaces(purchaseLot.initialSharesAvailableToSell);
-                conversionMath = vm.getConversionfactor(conversionMath);
-                purchaseLot.sharesAvailableToSell = ((purchaseLot.initialSharesAvailableToSell * conversionMath) - (purchaseLot.lotShares * conversionMath)) / conversionMath;
+                purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell - purchaseLot.lotShares;
+                dec = vm.getdecimalplaces(purchaseLot.lotShares);
+                purchaseLot.sharesAvailableToSell = round(purchaseLot.sharesAvailableToSell, dec);
             } else {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell; }
           
@@ -280,14 +280,8 @@
         vm.getdecimalplaces = function (a) {
             return (a != Math.floor(a)) ? (a.toString()).split('.')[1].length : 0;
         }
-        vm.getConversionfactor = function (a) {
-            text = "1"
-            for (i = 0; i < a; i++) {
-                text += "0";
-            }
-            return Number(text);
-        }
-        vm.getOI = function(purchaseLot) {
+
+        vm.getOI = function (purchaseLot) {
             if (purchaseLot.lotShares == 0)
                 return 0;
 

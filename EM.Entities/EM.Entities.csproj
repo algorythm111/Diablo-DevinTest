@@ -437,6 +437,7 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkRsAward_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkPlan_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkOption_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageStandAlone_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_MESSAGE_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_RCPT_LINK_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_EVENT_Configuration.cs" />
@@ -469,6 +470,7 @@
     <Compile Include="Documents\DocumentPackageRecipientLinkRsAward.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkPlan.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkStockOption.cs" />
+    <Compile Include="Documents\DocumentPackageStandAlone.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_MESSAGE.cs" />

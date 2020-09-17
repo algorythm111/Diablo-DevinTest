@@ -20,13 +20,15 @@ interface IUiAlertsService {
     alerts: any[];
     addNew: (event: string, eventItem: string, errorMessage: string) => void;
     addNewAlert: (alert: IAlert) => void;
-    createErrorAlert: (response: string | { status: number } | { data: { errors: any[] } }) => void;
+    createErrorAlert: (response: string | { status: number } | { data: { errors: string[] } }) => void;
     clearAlerts: () => void;
     createSavingAlert: () => void;
     createSavedAlert: () => void;
-    clearAndError: (eventItem: any, errorMsg: string) => void;
+    clearAndError: (eventItem: string, errorMsg: string) => void;
+    clearAndErrors: (eventItem: string, errorMsg: string[]) => void;
     clearAndSaving: () => void;
-    clearAndSuccess: (eventItem: any) => void;
+    clearAndSuccess: (eventItem: string) => void;
+    createWarningAlerts: (warningList: string[]) => void;
 }
 
 interface IAlert {

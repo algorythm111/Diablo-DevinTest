@@ -552,7 +552,7 @@ namespace EM.Entities.Repositories
             var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
             var nodes = data.Select(a => new AuditTabCount
             {
-                NodeId = Convert.ToInt16(a.NODEID),
+                NodeId = Convert.ToInt32(a.NODEID),
                 Count = 0,
                 Name = a.NAME,
                 TableName = a.TABLENAME,
@@ -562,7 +562,7 @@ namespace EM.Entities.Repositories
             nodes.ForEach(node =>
             {
                 Log.Info($"GetOpenTabCount - start counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
-                node.Count = GetAuditTableRecordsCount(nodeId, Convert.ToInt16(node.NodeId), companyId, filters); 
+                node.Count = GetAuditTableRecordsCount(nodeId, node.NodeId, companyId, filters); 
                 Log.Info($"GetOpenTabCount - table name - {node.TableName}, count - {node.Count}");
                 Log.Info($"GetOpenTabCount - end counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
             });

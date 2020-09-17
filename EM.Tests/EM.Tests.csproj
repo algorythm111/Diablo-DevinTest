@@ -394,6 +394,8 @@
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
+    <Compile Include="BusinessLogicTests\DocPackages\Validation\StandAlonePackageUpdateValidatorTests.cs" />
+    <Compile Include="BusinessLogicTests\DocPackages\Validation\StandAlonePackageCreateValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTestData.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTests.cs" />

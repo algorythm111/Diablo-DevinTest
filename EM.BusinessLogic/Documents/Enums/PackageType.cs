@@ -7,6 +7,7 @@
         GrantAcceptance,
         CertificateRepresentation,
         SeedCapitalAcceptance,
-        Signature
+        Signature,
+        StandAlone
     }
 }

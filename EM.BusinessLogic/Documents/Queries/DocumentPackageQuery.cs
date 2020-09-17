@@ -22,5 +22,6 @@ namespace EM.BusinessLogic.Documents.Queries
         public int TotalVoided { get; set; }
         public RecipientDynamicType? LinkedType { get; set; }
         public PackageType PackageType { get;  set; }
+        public DateTimeOffset? EffectiveDate { get; set; }
     }
 }

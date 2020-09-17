@@ -529,12 +529,14 @@ namespace EM.Tests.RepositoryTests
         public class GetLatestAsOf10b51
         {
             [Theory]
-            [InlineData(1999, true, true)]      // matches all
-            [InlineData(1999, false, false)]
-            [InlineData(2020, true, true)]      // matches latest
-            [InlineData(2020, false, false)]
-            [InlineData(2030, true, false)]     // no match b/c future
-            [InlineData(2030, false, false)]
+            [InlineData(1999, true, false)]     // no match b/c too far in the past - return 'N'
+            [InlineData(1999, false, false)]    // no match b/c too far in the past - return 'N'
+            [InlineData(2015, true, false)]     // match previous 'N' b/c not latest
+            [InlineData(2015, false, false)]    // match previous 'N' b/c not latest
+            [InlineData(2020, true, true)]      // match latest 'Y'
+            [InlineData(2020, false, false)]    // match latest 'N'
+            [InlineData(2030, true, true)]      // match latest 'Y' in the future
+            [InlineData(2030, false, false)]    // match latest 'N' in the future
             public void HandleAsOfDates(int asOfYear, bool latestValue, bool expected)
             {
                 DateTime asOfDate = new DateTime(asOfYear, 1, 1);
@@ -574,7 +576,7 @@ namespace EM.Tests.RepositoryTests
                 var actual = uut.GetLatestAsOf10b51(eqHolderId, companyId, asOfDate);
 
                 Assert.Equal(expected, actual.Value);
-                Assert.True(actual.AsOfDate >= asOfDate);
+                Assert.True(actual.AsOfDate <= asOfDate);
             }
         }
 
