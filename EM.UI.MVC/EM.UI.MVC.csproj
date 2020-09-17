@@ -698,7 +698,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.exerapprovals.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.hrpcintegrations.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.integrations.errormodal.js" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.orders.detailmodal.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.orders.detailmodal.ts" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.s16eventlog.filingmodal.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.errormodal.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.uploadstatus.datamodal.js" />

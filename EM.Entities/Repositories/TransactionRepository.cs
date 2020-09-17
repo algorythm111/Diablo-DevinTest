@@ -4315,7 +4315,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.ORDERID == orderId);
 
-            var order = QueryOrders(predicate, orderId);
+            var order = QueryOrders(predicate);
             return order.FirstOrDefault();
         }
 
