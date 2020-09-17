@@ -355,6 +355,7 @@
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
+    <Compile Include="Documents\Enums\ErrorMessages.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
     <Compile Include="Documents\Enums\RecipientStatus.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeEvent.cs" />

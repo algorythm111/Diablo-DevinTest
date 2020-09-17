@@ -1911,7 +1911,7 @@ namespace EM.BusinessLogic.Services
 
             if (!links.Any())
             {
-                saveResult.Errors.Add("No packages reference this exercise. Cannot release envelope");
+                saveResult.Errors.Add(Documents.Enums.ErrorMessages.NoPackageFound.ToString());
                 return Task.FromResult(saveResult as ISaveResult);
             }
             else if (links.GroupBy(l => l.PackageId).Skip(1).Any())
