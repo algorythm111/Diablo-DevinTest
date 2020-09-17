@@ -6,405 +6,394 @@
 </div>
 
 <div class="modal-body" ng-form="userSendNotificationForm">
-<treasure-overlay-spinner active="!ctrl.initialized">
-    <div class="card card-default">
-        <div class="card-heading">
-            General Information
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="destinationAccountNumber">ACCOUNT NUMBER</label>
-                        <input type="text" class="form-control input-sm" name="destinationAccountNumber" id="destinationAccountNumber" ng-model="ctrl.order.destinationAccountNumber" readonly />
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="ticker">TICKER</label>
-                        <input type="text" class="form-control input-sm" name="ticker" id="ticker" ng-model="ctrl.order.ticker" readonly />
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="brokerNameAtOrder1">BROKERAGE FIRM</label>
-                        <input type="text" class="form-control input-sm" name="brokerNameAtOrder1" id="brokerNameAtOrder1" ng-model="ctrl.order.brokerNameAtOrder" readonly />
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="branchNumber">BRANCH ID</label>
-                        <input type="text" class="form-control input-sm" name="branchNumber" id="branchNumber" ng-model="ctrl.broker.branchNumber" readonly />
-                    </div>
-                </div>
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="card card-default">
+            <div class="card-heading">
+                General Information
             </div>
-            <div class="row">
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="advisorNameAtOrder">FINANCIAL ADVISOR</label>
-                        <input type="text" class="form-control input-sm" name="advisorNameAtOrder" id="advisorNameAtOrder" ng-model="ctrl.order.advisorNameAtOrder" readonly/>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="destinationAccountNumber">ACCOUNT NUMBER</label>
+                            <input type="text" class="form-control input-sm" name="destinationAccountNumber" id="destinationAccountNumber" ng-model="ctrl.order.destinationAccountNumber" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="ticker">TICKER</label>
+                            <input type="text" class="form-control input-sm" name="ticker" id="ticker" ng-model="ctrl.order.ticker" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="brokerNameAtOrder1">BROKERAGE FIRM</label>
+                            <input type="text" class="form-control input-sm" name="brokerNameAtOrder1" id="brokerNameAtOrder1" ng-model="ctrl.order.brokerNameAtOrder" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="branchNumber">BRANCH ID</label>
+                            <input type="text" class="form-control input-sm" name="branchNumber" id="branchNumber" ng-model="ctrl.broker.branchNumber" readonly />
+                        </div>
                     </div>
                 </div>
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="phoneNumber">ADVISOR'S PHONE NUMBER</label>
-                        <input type="text" class="form-control input-sm" name="phoneNumber" id="phoneNumber" ng-model="ctrl.advisor.phoneNumber" readonly/>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="advisorNameAtOrder">FINANCIAL ADVISOR</label>
+                            <input type="text" class="form-control input-sm" name="advisorNameAtOrder" id="advisorNameAtOrder" ng-model="ctrl.order.advisorNameAtOrder" readonly />
+                        </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- order info -->
-<div class="card card-default">
-    <div class="card-heading">
-        Order Information
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderSequenceNumber">ORDER SEQUENCE NUMBER</label>
-                    <input type="text" class="form-control input-sm" name="orderSequenceNumber" id="orderSequenceNumber" ng-model="ctrl.order.orderSequenceNumber" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="brokerOrderId">BROKER'S ORDER NUMBER</label>
-                    <input type="text" class="form-control input-sm" name="brokerOrderId" id="brokerOrderId" ng-model="ctrl.order.brokerOrderId" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderActionType1">ORDER TYPE</label>
-                    <input type="text" class="form-control input-sm" name="orderActionType1" id="orderActionType1" ng-model="ctrl.order.orderActionType" readonly/>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form-group">
-                    <label class="form-label"></label>
-                    <button type="button" ng-if="!ctrl.reportRunning" class="btn btn-primary" name="orderActivityReport" id="orderActivityReport" ng-click="ctrl.runOrderActivityReport()">VIEW ORDER ACTIVITY</button>
-                    <span ng-if="ctrl.reportRunning" class="input-group-addon grants-input-btn">
-                        <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
-                    </span>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="phoneNumber">ADVISOR'S PHONE NUMBER</label>
+                            <input type="text" class="form-control input-sm" name="phoneNumber" id="phoneNumber" ng-model="ctrl.advisor.phoneNumber" readonly />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="requestedShares1">SHARES IN ORDER</label>
-                    <input type="text" class="form-control input-sm" name="requestedShares1" id="requestedShares1" ng-model="ctrl.order.requestedShares" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="filledPrice">SALE PRICE</label>
-                    <input type="text" class="form-control input-sm" name="filledPrice" id="filledPrice" ng-model="ctrl.order.filledPrice" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="form144Filed">FORM 144 FILED</label>
-                    <input type="text" class="form-control input-sm" name="form144Filed" id="form144Filed" ng-model="ctrl.order.form144Filed" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="form10B51Filed">10B5-1 TRANSACTION</label>
-                    <input type="text" class="form-control input-sm" name="form10B51Filed" id="form10B51Filed" ng-model="ctrl.order.form10B51Filed" readonly />
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderActionType3">LIMIT ORDER TYPE</label>
-                    <input type="text" class="form-control input-sm" name="orderActionType3" id="orderActionType3" ng-model="ctrl.order.orderActionType" readonly/>
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="requestedLimitPrice">LIMIT PRICE REQUESTED</label>
-                    <input type="text" class="form-control input-sm" name="requestedLimitPrice" id="requestedLimitPrice" ng-model="ctrl.order.requestedLimitPrice" readonly/>
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderExpiration">LIMIT ORDER EXPIRATION DATE</label>
-                    <input type="text" class="form-control input-sm" name="orderExpiration" id="orderExpiration" ng-model="ctrl.order.orderExpiration" readonly/>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderStatus">ORDER STATUS</label>
-                    <input type="text" class="form-control input-sm" name="orderStatus" id="orderStatus" ng-model="ctrl.order.orderStatus" readonly/>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="card card-default" ng-if="ctrl.order.fixOrderDetails.length >0">
-    <div class="card-heading">
-        Fix Order Details
-    </div>
-    <div>
-        <list-page class="stackedList"
-                   staticdata="ctrl.order.fixOrderDetails"
-                   columndefs="ctrl.columnDefs"
-                   hideHeader="'true'"
-                   spinnerstatus="ctrl.spinnerstatus"
-                   hideActionButtons="'true'"
-                   preventRowSelection="'true'"
-                   preventRowClick="'true'"
-                   enabledatepicker="'false'">
-        </list-page>
-    </div>
-</div>
 
+        <!-- order info -->
+        <div class="card card-default">
+            <div class="card-heading">
+                Order Information
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderSequenceNumber">ORDER SEQUENCE NUMBER</label>
+                            <input type="text" class="form-control input-sm" name="orderSequenceNumber" id="orderSequenceNumber" ng-model="ctrl.order.orderSequenceNumber" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="brokerOrderId">BROKER'S ORDER NUMBER</label>
+                            <input type="text" class="form-control input-sm" name="brokerOrderId" id="brokerOrderId" ng-model="ctrl.order.brokerOrderId" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderActionType1">ORDER TYPE</label>
+                            <input type="text" class="form-control input-sm" name="orderActionType1" id="orderActionType1" ng-model="ctrl.order.orderActionType" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="requestedShares1">SHARES IN ORDER</label>
+                            <input type="text" class="form-control input-sm" name="requestedShares1" id="requestedShares1" ng-model="ctrl.order.requestedShares" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="filledPrice">SALE PRICE</label>
+                            <input type="text" class="form-control input-sm" name="filledPrice" id="filledPrice" ng-model="ctrl.order.filledPrice" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="form144Filed">FORM 144 FILED</label>
+                            <input type="text" class="form-control input-sm" name="form144Filed" id="form144Filed" ng-model="ctrl.order.form144Filed" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="form10B51Filed">10B5-1 TRANSACTION</label>
+                            <input type="text" class="form-control input-sm" name="form10B51Filed" id="form10B51Filed" ng-model="ctrl.order.form10B51Filed" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderActionType3">LIMIT ORDER TYPE</label>
+                            <input type="text" class="form-control input-sm" name="orderActionType3" id="orderActionType3" ng-model="ctrl.order.orderActionType" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="requestedLimitPrice">LIMIT PRICE REQUESTED</label>
+                            <input type="text" class="form-control input-sm" name="requestedLimitPrice" id="requestedLimitPrice" ng-model="ctrl.order.requestedLimitPrice" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderExpiration">LIMIT ORDER EXPIRATION DATE</label>
+                            <input type="text" class="form-control input-sm" name="orderExpiration" id="orderExpiration" ng-model="ctrl.order.orderExpiration" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderStatus">ORDER STATUS</label>
+                            <input type="text" class="form-control input-sm" name="orderStatus" id="orderStatus" ng-model="ctrl.order.orderStatus" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
+        <!-- Fix Order Details list -->
+        <div class="card card-default" ng-if="ctrl.order.fixOrderDetails.length >0">
+            <div class="card-heading">
+                Fix Order Details
+            </div>
+            <div>
+                <list-page class="stackedList"
+                           staticdata="ctrl.order.fixOrderDetails"
+                           columndefs="ctrl.columnDefs"
+                           hideHeader="'true'"
+                           spinnerstatus="ctrl.spinnerstatus"
+                           hideActionButtons="'true'"
+                           preventRowSelection="'true'"
+                           preventRowClick="'true'"
+                           enabledatepicker="'false'">
+                </list-page>
+            </div>
+        </div>
 
-    <!-- Grant Info -->
-<div class="card card-default">
-    <div class="card-heading">
-        Grant Information
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="awardNumber">GRANT NUMBER</label>
-                    <input type="text" class="form-control input-sm" name="awardNumber" id="awardNumber" ng-model="ctrl.grant.grantNumberWithPrefixAndSuffix" readonly />
-                </div>
+        <!-- Grant Info -->
+        <div class="card card-default">
+            <div class="card-heading">
+                Grant Information
             </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="grantDate">GRANT DATE</label>
-                    <input type="text" class="form-control input-sm" name="grantDate" id="grantDate" ng-model="ctrl.grant.grantDate" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="awardType">GRANT TYPE</label>
-                    <input type="text" class="form-control input-sm" name="awardType" id="awardType" ng-model="ctrl.grant.awardType" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="grantPrice">GRANT PRICE</label>
-                    <input type="text" class="form-control input-sm" name="grantPrice" id="grantPrice" ng-model="ctrl.grant.grantPrice" readonly />
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-    
-    <!-- Exercise Info -->
-<div class="card card-default">
-    <div class="card-heading">
-        Exercise Information
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="exercisedShares">EXERCISED SHARES</label>
-                    <input type="text" class="form-control input-sm" name="exercisedShares" id="exercisedShares" ng-model="ctrl.order.exercisedShares" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="exerciseDate">EXERCISE DATE</label>
-                    <input type="text" class="form-control input-sm" name="exerciseDate" id="exerciseDate" ng-model="ctrl.order.exerciseDate" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="exerciseSequenceNumber">EXERCISE SEQUENCE NUMBER</label>
-                    <input type="text" class="form-control input-sm" name="exerciseSequenceNumber" id="exerciseSequenceNumber" ng-model="ctrl.order.exerciseSequenceNumber" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="clientExerciseId">CLIENT EXERCISE ID</label>
-                    <input type="text" class="form-control input-sm" name="clientExerciseId" id="clientExerciseId" ng-model="ctrl.order.clientExerciseId" readonly />
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="awardNumber">GRANT NUMBER</label>
+                            <input type="text" class="form-control input-sm" name="awardNumber" id="awardNumber" ng-model="ctrl.grant.grantNumberWithPrefixAndSuffix" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="grantDate">GRANT DATE</label>
+                            <input type="text" class="form-control input-sm" name="grantDate" id="grantDate" ng-model="ctrl.grant.grantDate" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="awardType">GRANT TYPE</label>
+                            <input type="text" class="form-control input-sm" name="awardType" id="awardType" ng-model="ctrl.grant.awardType" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="grantPrice">GRANT PRICE</label>
+                            <input type="text" class="form-control input-sm" name="grantPrice" id="grantPrice" ng-model="ctrl.grant.grantPrice" readonly />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="exerciseStatus">EXERCISE STATUS</label>
-                    <input type="text" class="form-control input-sm" name="exerciseStatus" id="exerciseStatus" ng-model="ctrl.exercise.exerciseStatus" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="hardCoded1">SHARE PROCEEDS</label>
-                    <input type="text" class="form-control input-sm" name="hardCoded1" id="hardCoded1" ng-model="ctrl.hardCodedProceeds" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="hardCoded2">CASH PROCEEDS</label>
-                    <input type="text" class="form-control input-sm" name="hardCoded2" id="hardCoded2" ng-model="ctrl.hardCodedProceeds" readonly />
-                </div>
-            </div>
-        </div>
-    </div>
 
-</div>
-    
-    <!-- Audit Info -->
-<div class="card card-default">
-    <div class="card-heading">
-        Audit Information
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="companyName">COMPANY NAME</label>
-                    <input type="text" class="form-control input-sm" name="companyName" id="companyName" ng-model="ctrl.profileState.companyName" readonly />
-                </div>
+        <!-- Exercise Info -->
+        <div class="card card-default">
+            <div class="card-heading">
+                Exercise Information
             </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="participantName">EQUITYHOLDER NAME</label>
-                    <input type="text" class="form-control input-sm" name="participantName" id="participantName" ng-model="ctrl.order.participantName" readonly />
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="exercisedShares">EXERCISED SHARES</label>
+                            <input type="text" class="form-control input-sm" name="exercisedShares" id="exercisedShares" ng-model="ctrl.order.exercisedShares" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="exerciseDate">EXERCISE DATE</label>
+                            <input type="text" class="form-control input-sm" name="exerciseDate" id="exerciseDate" ng-model="ctrl.order.exerciseDate" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="exerciseSequenceNumber">EXERCISE SEQUENCE NUMBER</label>
+                            <input type="text" class="form-control input-sm" name="exerciseSequenceNumber" id="exerciseSequenceNumber" ng-model="ctrl.order.exerciseSequenceNumber" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="clientExerciseId">CLIENT EXERCISE ID</label>
+                            <input type="text" class="form-control input-sm" name="clientExerciseId" id="clientExerciseId" ng-model="ctrl.order.clientExerciseId" readonly />
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="brokerNameAtOrder2">BROKER NAME</label>
-                    <input type="text" class="form-control input-sm" name="brokerNameAtOrder2" id="brokerNameAtOrder2" ng-model="ctrl.order.brokerNameAtOrder" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="advisorNameAtOrder2">ADVISOR NAME</label>
-                    <input type="text" class="form-control input-sm" name="advisorNameAtOrder2" id="advisorNameAtOrder2" ng-model="ctrl.order.advisorNameAtOrder" readonly />
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="professionalDesignation">ADVISOR PROFESSIONAL DESIGNATION ID</label>
-                    <input type="text" class="form-control input-sm" name="professionalDesignation" id="professionalDesignation" ng-model="ctrl.advisor.professionalDesignation" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="awardPaymentMethod">GRANT PRICE PAYMENT METHOD</label>
-                    <input type="text" class="form-control input-sm" name="awardPaymentMethod" id="awardPaymentMethod" ng-model="ctrl.order.awardPaymentMethod" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="taxPaymentMethod">TAX PAYMENT METHOD</label>
-                    <input type="text" class="form-control input-sm" name="taxPaymentMethod" id="taxPaymentMethod" ng-model="ctrl.order.taxPaymentMethod" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="shareElectionMethod">SHARE ELECTION</label>
-                    <input type="text" class="form-control input-sm" name="shareElectionMethod" id="shareElectionMethod" ng-model="ctrl.order.shareElectionMethod" readonly />
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="exerciseStatus">EXERCISE STATUS</label>
+                            <input type="text" class="form-control input-sm" name="exerciseStatus" id="exerciseStatus" ng-model="ctrl.exercise.exerciseStatus" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="hardCoded1">SHARE PROCEEDS</label>
+                            <input type="text" class="form-control input-sm" name="hardCoded1" id="hardCoded1" ng-model="ctrl.hardCodedProceeds" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="hardCoded2">CASH PROCEEDS</label>
+                            <input type="text" class="form-control input-sm" name="hardCoded2" id="hardCoded2" ng-model="ctrl.hardCodedProceeds" readonly />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="firstElectedSaveUserId">FIRST ELECTED USER ID</label>
-                    <input type="text" class="form-control input-sm" name="firstElectedSaveUserId" id="firstElectedSaveUserId" ng-model="ctrl.order.firstElectedSaveUserId" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="firstElectedSaveRoleId">FIRST ELECTED ROLE ID</label>
-                    <input type="text" class="form-control input-sm" name="firstElectedSaveRoleId" id="firstElectedSaveRoleId" ng-model="ctrl.order.firstElectedSaveRoleId" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="firstElectedSaveDate">FIRST ELECTED SAVE DATE</label>
-                    <input type="text" class="form-control input-sm" name="firstElectedSaveDate" id="firstElectedSaveDate" ng-model="ctrl.order.firstElectedSaveDate" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderActionType2">ACTION</label>
-                    <input type="text" class="form-control input-sm" name="orderActionType2" id="orderActionType2" ng-model="ctrl.order.orderActionType" readonly />
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="lastUpdate">LAST UPDATED</label>
-                    <input type="text" class="form-control input-sm" name="lastUpdate" id="lastUpdate" ng-model="ctrl.order.lastUpdate" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="brokerStatus">BROKER STATUS</label>
-                    <input type="text" class="form-control input-sm" name="brokerStatus" id="brokerStatus" ng-model="ctrl.order.brokerStatus" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="statusMessage">BROKER MESSAGE</label>
-                    <input type="text" class="form-control input-sm" name="statusMessage" id="statusMessage" ng-model="ctrl.order.statusMessage" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="fixOrderId">FIX ORDER NUMBER</label>
-                    <input type="text" class="form-control input-sm" name="fixOrderId" id="fixOrderId" ng-model="ctrl.order.fixOrderId" readonly />
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="firstElectedSaveDate2">ORDER ELECTION DATE</label>
-                    <input type="text" class="form-control input-sm" name="firstElectedSaveDate2" id="firstElectedSaveDate2" ng-model="ctrl.order.firstElectedSaveDate" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderActionType4">CURRENT ORDER ELECTION</label>
-                    <input type="text" class="form-control input-sm" name="orderActionType4" id="orderActionType4" ng-model="ctrl.order.orderActionType" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="lastOrderStatusUpdate">ORDER CHANGE DATE</label>
-                    <input type="text" class="form-control input-sm" name="lastOrderStatusUpdate" id="lastOrderStatusUpdate" ng-model="ctrl.order.lastOrderStatusUpdate" readonly />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="requestedShares2">REQUESTED SHARES</label>
-                    <input type="text" class="form-control input-sm" name="requestedShares2" id="requestedShares2" ng-model="ctrl.order.requestedShares" readonly />
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="orderComments">ORDER COMMENTS</label>
-                    <input type="text" class="form-control input-sm" name="orderComments" id="orderComments" ng-model="ctrl.order.orderComments" readonly />
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 
-</treasure-overlay-spinner>
+        <!-- Audit Info -->
+        <div class="card card-default">
+            <div class="card-heading">
+                Audit Information
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="companyName">COMPANY NAME</label>
+                            <input type="text" class="form-control input-sm" name="companyName" id="companyName" ng-model="ctrl.profileState.companyName" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="participantName">EQUITYHOLDER NAME</label>
+                            <input type="text" class="form-control input-sm" name="participantName" id="participantName" ng-model="ctrl.order.participantName" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="brokerNameAtOrder2">BROKER NAME</label>
+                            <input type="text" class="form-control input-sm" name="brokerNameAtOrder2" id="brokerNameAtOrder2" ng-model="ctrl.order.brokerNameAtOrder" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="advisorNameAtOrder2">ADVISOR NAME</label>
+                            <input type="text" class="form-control input-sm" name="advisorNameAtOrder2" id="advisorNameAtOrder2" ng-model="ctrl.order.advisorNameAtOrder" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="professionalDesignation">ADVISOR PROFESSIONAL DESIGNATION ID</label>
+                            <input type="text" class="form-control input-sm" name="professionalDesignation" id="professionalDesignation" ng-model="ctrl.advisor.professionalDesignation" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="awardPaymentMethod">GRANT PRICE PAYMENT METHOD</label>
+                            <input type="text" class="form-control input-sm" name="awardPaymentMethod" id="awardPaymentMethod" ng-model="ctrl.order.awardPaymentMethod" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="taxPaymentMethod">TAX PAYMENT METHOD</label>
+                            <input type="text" class="form-control input-sm" name="taxPaymentMethod" id="taxPaymentMethod" ng-model="ctrl.order.taxPaymentMethod" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="shareElectionMethod">SHARE ELECTION</label>
+                            <input type="text" class="form-control input-sm" name="shareElectionMethod" id="shareElectionMethod" ng-model="ctrl.order.shareElectionMethod" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="firstElectedSaveUserId">FIRST ELECTED USER ID</label>
+                            <input type="text" class="form-control input-sm" name="firstElectedSaveUserId" id="firstElectedSaveUserId" ng-model="ctrl.order.firstElectedSaveUserId" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="firstElectedSaveRoleId">FIRST ELECTED ROLE ID</label>
+                            <input type="text" class="form-control input-sm" name="firstElectedSaveRoleId" id="firstElectedSaveRoleId" ng-model="ctrl.order.firstElectedSaveRoleId" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="firstElectedSaveDate">FIRST ELECTED SAVE DATE</label>
+                            <input type="text" class="form-control input-sm" name="firstElectedSaveDate" id="firstElectedSaveDate" ng-model="ctrl.order.firstElectedSaveDate" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderActionType2">ACTION</label>
+                            <input type="text" class="form-control input-sm" name="orderActionType2" id="orderActionType2" ng-model="ctrl.order.orderActionType" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="lastUpdate">LAST UPDATED</label>
+                            <input type="text" class="form-control input-sm" name="lastUpdate" id="lastUpdate" ng-model="ctrl.order.lastUpdate" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="brokerStatus">BROKER STATUS</label>
+                            <input type="text" class="form-control input-sm" name="brokerStatus" id="brokerStatus" ng-model="ctrl.order.brokerStatus" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="statusMessage">BROKER MESSAGE</label>
+                            <input type="text" class="form-control input-sm" name="statusMessage" id="statusMessage" ng-model="ctrl.order.statusMessage" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="fixOrderId">FIX ORDER NUMBER</label>
+                            <input type="text" class="form-control input-sm" name="fixOrderId" id="fixOrderId" ng-model="ctrl.order.fixOrderId" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="firstElectedSaveDate2">ORDER ELECTION DATE</label>
+                            <input type="text" class="form-control input-sm" name="firstElectedSaveDate2" id="firstElectedSaveDate2" ng-model="ctrl.order.firstElectedSaveDate" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderActionType4">CURRENT ORDER ELECTION</label>
+                            <input type="text" class="form-control input-sm" name="orderActionType4" id="orderActionType4" ng-model="ctrl.order.orderActionType" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="lastOrderStatusUpdate">ORDER CHANGE DATE</label>
+                            <input type="text" class="form-control input-sm" name="lastOrderStatusUpdate" id="lastOrderStatusUpdate" ng-model="ctrl.order.lastOrderStatusUpdate" readonly />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="requestedShares2">REQUESTED SHARES</label>
+                            <input type="text" class="form-control input-sm" name="requestedShares2" id="requestedShares2" ng-model="ctrl.order.requestedShares" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="orderComments">ORDER COMMENTS</label>
+                            <input type="text" class="form-control input-sm" name="orderComments" id="orderComments" ng-model="ctrl.order.orderComments" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
 </div>
 
 <div class="modal-footer">
