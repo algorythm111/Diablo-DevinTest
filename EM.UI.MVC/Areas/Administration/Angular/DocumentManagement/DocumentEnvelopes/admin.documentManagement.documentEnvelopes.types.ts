@@ -221,11 +221,13 @@
         grantPackageCode: string;
         grantStatus: string;
         grantType: string;
+        planId: number;
         planName: string;
         eventType: string;
         eventStatus: string;
         eventDate: string | Date;
         eventShares: number;
+        eventSequenceNumber: number;
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
@@ -234,11 +236,13 @@
         grantPackageCode: string[];
         grantStatus: string[];
         grantType: string[];
+        planId: number;
         planName: string[];
         eventType: string[];
         eventStatus: string[];
         eventDate: string[];
         eventShares: number[];
+        eventSequenceNumber: number[];
     }
 
     export interface ILinkedPlanSummaryDto extends ILinkedGrantSummaryDto {

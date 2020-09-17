@@ -1965,7 +1965,8 @@ namespace EM.Entities.Repositories
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
             int page,
-            int pageSize)
+            int pageSize,
+            int packageId = 0)
         {
             Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
@@ -1983,6 +1984,7 @@ namespace EM.Entities.Repositories
             var packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                            .Where(erl => packageId > 0 ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
                             .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
                                 erl => erl.ENTITYLINKID,
                                 e => e.EXERCISEID,
@@ -1991,6 +1993,7 @@ namespace EM.Entities.Repositories
             var packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .Where(prl => packageId > 0 ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
                 .OfType<DocumentPackageRecipientLinkPlan>()
                 .SelectMany(p => p.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_OPTION_GRANT
                     .SelectMany(g => g.BS__EMS_STOCK_OPTION_EXERCISE
@@ -2031,7 +2034,8 @@ namespace EM.Entities.Repositories
             Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
             Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
             int page,
-            int pageSize)
+            int pageSize,
+            int packageId = 0)
         {
             Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
             Expression<Func<EquityHolderDataContainer, EquityHolderQuery>> equityHolderQuerySelector = this.GetEquityHolderQuerySelector();
@@ -2049,6 +2053,7 @@ namespace EM.Entities.Repositories
             var packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                            .Where(erl => packageId > 0 ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
                             .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
                                 erl => erl.ENTITYLINKID,
                                 e => e.EXERCISEID,
@@ -2057,6 +2062,7 @@ namespace EM.Entities.Repositories
             var packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .Where(prl => packageId > 0 ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
                 .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                 .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
                     prl => prl.GRANTPACKAGECODEID,

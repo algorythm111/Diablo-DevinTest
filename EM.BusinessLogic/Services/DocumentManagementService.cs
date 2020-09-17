@@ -1302,6 +1302,7 @@ namespace EM.BusinessLogic.Services
                     GrantPackageCode = arq.GrantQuery.GrantPackageCode,
                     PlanName = arq.GrantQuery.PlanName,
                     PlanId = arq.GrantQuery.PlanId,
+                    PlanSequenceNumber = arq.PlanQuery.SequenceNumber,
                     GrantStatus = grantStatusSelector.Invoke(arq.GrantQuery, arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType).Value,
                     Status = envelopeStatusSelector.Invoke(arq),
                     StatusDate = envelopeStatusDateSelector.Invoke(arq),
@@ -1316,7 +1317,7 @@ namespace EM.BusinessLogic.Services
                 };
                 var filtersAndSort = this.GetExerciseAcceptanceLinkedPlanSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g));
                 (int count, List<LinkedPlanDtoQuery> awardLinks) = _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId,
-                                            selector, filtersAndSort, page, pageSize);
+                                            selector, filtersAndSort, page, pageSize, packageId);
 
                 filterCount = count;
                 dtos = awardLinks.Select(l => new LinkedPlanEnvelopeDTO()
@@ -1336,6 +1337,7 @@ namespace EM.BusinessLogic.Services
                     GrantPackageCode = l.GrantPackageCode,
                     PlanName = l.PlanName,
                     PlanId = l.PlanId,
+                    SequenceNumber = l.PlanSequenceNumber,
                     GrantStatus = l.GrantStatus.ToString(),
                     EventType = l.EventType,
                     EventStatus = l.EventStatus,
@@ -1448,7 +1450,7 @@ namespace EM.BusinessLogic.Services
                 };
                 var filtersAndSort = this.GetExerciseAcceptanceLinkedPackageCodesSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g));
                 (int count, List<LinkedGrantPackageCodeDtoQuery> awardLinks) = _documentManagementRepository.GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes(companyId,
-                                            selector, filtersAndSort, page, pageSize);
+                                            selector, filtersAndSort, page, pageSize, packageId);
 
                 filterCount = count;
                 dtos = awardLinks.Select(l => new LinkedGrantPackageCodeEnvelopeDTO()

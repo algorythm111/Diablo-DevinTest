@@ -441,6 +441,7 @@
                                 grantPackageCode: undefined,
                                 grantStatus: undefined,
                                 grantType: [e.grantType],
+                                planId: undefined,
                                 planName: undefined,
                                 status: undefined,
                                 statusDate: undefined,
@@ -449,6 +450,7 @@
                                 eventDate: undefined,
                                 eventStatus: undefined,
                                 eventShares: undefined,
+                                eventSequenceNumber: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
@@ -488,6 +490,7 @@
                     grantNumber: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantNumber')],
                     grantStatus: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantStatus')],
                     grantType: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantType')],
+                    planId: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('planId')],
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode')],
@@ -495,6 +498,7 @@
                     eventDate: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventDate')],
                     eventStatus: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventStatus')],
                     eventShares: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventShares')],
+                    eventSequenceNumber: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventSequenceNumber')],
                     entityId: undefined,
                     envelopeId: undefined
                 };
@@ -613,6 +617,7 @@
                         { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
                         { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
+                        { displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventSequenceNumber'), visible: true },
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
@@ -641,6 +646,7 @@
                                 grantPackageCode: undefined,
                                 grantStatus: undefined,
                                 grantType: undefined,
+                                planId: undefined,
                                 planName: undefined,
                                 status: undefined,
                                 statusDate: undefined,
@@ -650,18 +656,23 @@
                                 eventShares: undefined,
                                 eventStatus: undefined,
                                 eventDate: undefined,
+                                eventSequenceNumber: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
                 
                 this.vm.linkedPlans.columndefs.forEach(x => {
-                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES"].includes(x.displayName)){
+                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES", "EXERCISE SEQUENCE NUMBER"].includes(x.displayName)){
                         if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
                             x.visible = true;
                         } 
                         else {
                             x.visible = false;
                         }
+                    }
+                    
+                    if (x.displayName === "PLAN ID" && this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                        x.visible = false;
                     }
                 });
 
@@ -700,6 +711,7 @@
                     grantNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantNumber')],
                     grantStatus: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantStatus')],
                     grantType: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantType')],
+                    planId: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('planId')],
                     planName: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('planName')],
                     sequenceNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('sequenceNumber')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('envelopeCode')],
@@ -708,6 +720,7 @@
                     eventDate: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate')],
                     eventStatus: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus')],
                     eventShares: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares')],
+                    eventSequenceNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventSequenceNumber')],
                     entityId: undefined,
                     envelopeId: undefined
                 };
@@ -789,6 +802,7 @@
                         { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
                         { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
+                        { displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventSequenceNumber'), visible: true },
                         { displayName: "PLAN", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
@@ -858,6 +872,7 @@
                                 grantPackageCode: undefined,
                                 grantStatus: undefined,
                                 grantType: [e.grantType],
+                                planId: undefined,
                                 planName: undefined,
                                 status: undefined,
                                 statusDate: undefined,
@@ -866,6 +881,7 @@
                                 eventStatus: undefined,
                                 eventDate: undefined,
                                 eventShares: undefined,
+                                eventSequenceNumber: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
@@ -878,6 +894,10 @@
                         else {
                             x.visible = false;
                         }
+                    }
+
+                    if (x.displayName === "GRANT PACKAGE CODE" && this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                        x.visible = false;
                     }
                 });
 
@@ -916,6 +936,7 @@
                     grantNumber: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantNumber')],
                     grantStatus: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantStatus')],
                     grantType: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantType')],
+                    planId: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('planId')],
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')],
@@ -925,6 +946,7 @@
                     eventDate: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventDate')],
                     eventStatus: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventStatus')],
                     eventShares: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventShares')],
+                    eventSequenceNumber: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventSequenceNumber')],
                 };
             }
 
