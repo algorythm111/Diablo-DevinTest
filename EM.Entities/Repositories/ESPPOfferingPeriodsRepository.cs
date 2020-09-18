@@ -3524,7 +3524,7 @@ namespace EM.Entities.Repositories
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
                 ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS,
                 ESPPSaleRestrictionEnabled = x.ESPP_SALE_RESTRICTION_ENABLED,
-                ESPPSaleRestrictionTerminationEnabled = x.ESPP_SALE_RESTRICTION_TERMINATION_ENABLED,
+                ESPPSaleRestrictionTerminationEnabled = x.ESPP_RESTRICTION_TERM_ENABLED,
                 ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
                 ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
                 ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
@@ -5177,7 +5177,7 @@ namespace EM.Entities.Repositories
             var esppSaleRestrictionEnabled = offeringPeriod.ESPPSaleRestriction != null && offeringPeriod.ESPPSaleRestriction.Enabled;
             var esppSaleRestrictionTerminationEnabled = esppSaleRestrictionEnabled && offeringPeriod.ESPPSaleRestriction.TerminationEnabled;
             entity.ESPP_SALE_RESTRICTION_ENABLED = esppSaleRestrictionEnabled ? "Y" : "N";
-            entity.ESPP_SALE_RESTRICTION_TERMINATION_ENABLED = esppSaleRestrictionTerminationEnabled ? "Y" : "N";
+            entity.ESPP_RESTRICTION_TERM_ENABLED = esppSaleRestrictionTerminationEnabled ? "Y" : "N";
             if (esppSaleRestrictionEnabled)
             {
                 entity.ESPP_SALE_RESTRICTION_DAYS = offeringPeriod.ESPPSaleRestriction.Days;

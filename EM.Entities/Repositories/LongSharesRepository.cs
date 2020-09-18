@@ -3288,7 +3288,7 @@ namespace EM.Entities.Repositories
                     e.ESPP_PURCHASE_PERIOD.AVAILABLESALEDATE,
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID,
-                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_SALE_RESTRICTION_TERMINATION_ENABLED
+                    ESPP_SALE_RESTRICTION_TERMINATION_ENABLED = e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_RESTRICTION_TERM_ENABLED
                 });
 
             var preclearanceRequestApprevedStatusStr = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(BusinessLogic.Preclearance.Enums.PreclearanceRequestStatus.Approved);
