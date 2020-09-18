@@ -2440,7 +2440,7 @@ namespace EM.Entities.Repositories
         private bool GetEsppTradeRestrictionAvailable(int companyId, DateTime? availableForSaleDate)
         {
             var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableEsppTradeRestrictions, companyId);
-            var available = featureEnabled.Enabled && availableForSaleDate.HasValue && availableForSaleDate.Value >= DateTime.Now.Date;
+            var available = featureEnabled.Enabled && availableForSaleDate.HasValue && availableForSaleDate.Value.Date > DateTime.Now.Date;
             return available;
         }
 
