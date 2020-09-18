@@ -160,6 +160,16 @@
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY.DETAILS');
             }
         });
+
+        //Preclearance Attestation routing
+        $stateProvider.state("PreclearanceAttestation", {
+            url: "/PreclearanceAttestation",
+            templateUrl: "/EM/Areas/Administration/Angular/Communications/PreclearanceAttestation/admin.comms.tmpl.preclearanceAttestation.main.html",
+            controller: "PreclearanceAttestationCtrl as ctrl",
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION');
+            }
+        });
     }
 
 })();
