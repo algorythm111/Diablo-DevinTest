@@ -3287,7 +3287,8 @@ namespace EM.Entities.Repositories
                     e.ESPP_PURCHASE_PERIOD.PURCHASEPERIODNUM,
                     e.ESPP_PURCHASE_PERIOD.AVAILABLESALEDATE,
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
-                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID,
+                    ESPP_SALE_RESTRICTION_TERMINATION_ENABLED = e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_RESTRICTION_TERM_ENABLED
                 });
 
             var preclearanceRequestApprevedStatusStr = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(BusinessLogic.Preclearance.Enums.PreclearanceRequestStatus.Approved);
@@ -3319,6 +3320,7 @@ namespace EM.Entities.Repositories
                     {
                         lot,
                         lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        lot.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                         lot.BS__EMS_SECURITIES.SECURITYNAME,
                         exercise = exer,
                         grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
@@ -3337,7 +3339,10 @@ namespace EM.Entities.Repositories
                         x.grant,
                         op = espp == null ? null : espp.OFFERINGPERIODNUM,
                         pp = espp == null ? null : espp.PURCHASEPERIODNUM,
-                        availableSaleDate = espp == null ? null : espp.AVAILABLESALEDATE,
+                        availableSaleDate = espp == null ? null : (espp.AVAILABLESALEDATE.HasValue 
+                            && espp.ESPP_SALE_RESTRICTION_TERMINATION_ENABLED == "Y")
+                            ? OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, DateTime.Now) 
+                            : espp.AVAILABLESALEDATE,
                         offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
                     }
                 )
@@ -3382,7 +3387,7 @@ namespace EM.Entities.Repositories
                                 : "",
                         OfferingPeriodNum = x.op,
                         PurchasePeriodNum = x.pp,
-                        AvailableSaleDate = x.availableSaleDate,
+                        AvailableSaleDate = x.availableSaleDate, // equityholderTerminationDate
                         OfferingPeriodId = x.offeringPeriodId,
                         GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
                         GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
