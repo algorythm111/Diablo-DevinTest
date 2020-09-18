@@ -213,7 +213,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("Category", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetUniqueAsOfDates_UniqueDates()
         {
             var validDate1 = new DateTime(2020, 1, 1);
@@ -245,7 +245,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("Category", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetUniqueAsOfDates_Empty()
         {
             var eqHolder = new EquityHolder

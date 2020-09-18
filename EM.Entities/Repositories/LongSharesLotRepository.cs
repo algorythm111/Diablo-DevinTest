@@ -48,45 +48,24 @@ namespace EM.Entities.Repositories
             {
                 return new SaveResult()
                 {
-                    Warnings = new List<string> { "Lot for RS event not found or lot is not in 'Created' state" }
+                    Warnings = new List<string> { "Lot for RS event with WHTC tax payment not found or lot is not in 'Created' state" }
                 };
             }
 
-            decimal newLotShares;
-            switch (rsLotData.TaxPaymentMethod)
-            {
-                case TaxPaymentMethod.FromSaleProceeds:
-                case TaxPaymentMethod.SellToCover:
-                case TaxPaymentMethod.SellAll:
-                    return new SaveResult()
-                    {
-                        Warnings = new List<string> { "STC and PROCEEDS RS Event lots cannot be recalculated" }
-                    };
-
-                case TaxPaymentMethod.WithholdToCover:
-                    newLotShares = Math.Max(0, rsLotData.RsEventSharesTaxed - rsLotData.RsEventSharesWithheldForTax + rsLotData.DeuShares);
-                    break;
-
-                default:
-                    newLotShares = Math.Max(0, rsLotData.RsEventSharesTaxed + rsLotData.DeuShares);
-                    break;
-            }
-
+            rsLotData.Lot.NUMBEROFSHARES = rsLotData.RsEventSharesTaxed - rsLotData.RsEventSharesWithheldForTax + rsLotData.DeuShares;
             var result = new SaveResult();
-
-            rsLotData.Lot.NUMBEROFSHARES = newLotShares;
             result.RecordsChanged += this.dbContext.SaveChanges();
-
             return result;
         }
 
         public virtual RsLotRecalcData GetRsLotInformation(decimal rsEventId)
         {
             string createdLotStatus = this.lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
-            var lotData = this.dbContext.EMS_LONG_SHARES_LOTS
+            string whtcTpm = this.taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
+            return this.dbContext.EMS_LONG_SHARES_LOTS
                 .Where(l => l.RSTAXABLEEVENTID == rsEventId && l.STATUS == createdLotStatus)
                 .Join(
-                    this.dbContext.EMS_RS_TAXABLE_EVENTS.AsNoTracking(),
+                    this.dbContext.EMS_RS_TAXABLE_EVENTS.AsNoTracking().Where(te => te.TAXPAYMENTMETHOD == whtcTpm),
                     lot => lot.RSTAXABLEEVENTID.Value,
                     rs => rs.RSTAXABLEEVENTID,
                     (lot, rs) => new RsLotRecalcData
@@ -94,22 +73,10 @@ namespace EM.Entities.Repositories
                         Lot = lot,
                         RsEventSharesTaxed = rs.SHARESTAXED ?? 0,
                         RsEventSharesWithheldForTax = rs.SHARESWITHHELDFORTAXES ?? 0,
-                        DeuShares = rs.DESHARESTAXED ?? 0,
-                        TaxPaymentMethodRaw = rs.TAXPAYMENTMETHOD
+                        DeuShares = rs.DESHARESTAXED ?? 0
                     }
                 )
                 .FirstOrDefault();
-
-            if (lotData == null)
-            {
-                return null;
-            }
-
-            lotData.TaxPaymentMethod = string.IsNullOrEmpty(lotData.TaxPaymentMethodRaw) ?
-                TaxPaymentMethod.Undefined :
-                this.taxEnumTranslator.TranslateTaxPaymentMethod(lotData.TaxPaymentMethodRaw);
-
-            return lotData;
         }
 
         public void UpdateLotStatus(decimal lotId, LotStatus lotStatus)
@@ -127,7 +94,5 @@ namespace EM.Entities.Repositories
         public decimal RsEventSharesTaxed { get; set; }
         public decimal RsEventSharesWithheldForTax { get; set; }
         public decimal DeuShares { get; set; }
-        public string TaxPaymentMethodRaw { get; set; }
-        public TaxPaymentMethod TaxPaymentMethod { get; set; }
     }
 }
