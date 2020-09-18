@@ -35,6 +35,10 @@
                 [PackageType.Signature]: {
                     description: "Document Signature Package",
                     enum: PackageType.Signature
+                },
+                [PackageType.StandAlone]: {
+                    description: "Stand Alone",
+                    enum: PackageType.StandAlone
                 }
             }
         }

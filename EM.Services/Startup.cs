@@ -349,6 +349,8 @@ namespace EM.Services
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
+            collection.AddScoped<IStandAlonePackageCreateValidator, StandAlonePackageCreateValidator>();
+            collection.AddScoped<IStandAlonePackageUpdateValidator, StandAlonePackageUpdateValidator>();
             collection.AddSingleton<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();

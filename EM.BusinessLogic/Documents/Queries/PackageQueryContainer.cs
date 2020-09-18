@@ -15,5 +15,6 @@ namespace EM.BusinessLogic.Documents.Queries
         public Expression<Func<CertificateRepresentationPackageQuery, T>> CertificateRepresentationSelector { get; set; }
         public Expression<Func<DocumentPackageQuery, T>> SeedCapitalSelector { get; set; }
         public Expression<Func<DocumentPackageQuery, T>> SignatureSelector { get; set; }
+        public Expression<Func<StandAlonePackageQuery, T>> StandAloneSelector { get; set; }
     }
 }

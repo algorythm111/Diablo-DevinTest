@@ -32,6 +32,8 @@ namespace EM.Services.Controllers
         private readonly IFeatureRepository _featureRepository;
         private readonly IDocumentManagementService _documentManagementService;
 
+        private const string PreclearanceFeatureNotAvailable = "PreclearanceFeatureNotAvailable";
+
         /// <summary>
         /// Default ctor with DI
         /// </summary>
@@ -371,7 +373,7 @@ namespace EM.Services.Controllers
 
             var result = featureEnabled
                 ? _preclearanceRepository.GetPreclearanceSharesForSale(companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID)
-                : new GetPreclearanceSharesForSaleResult() { ErrorMessage = "PreclearanceFeatureNotAvailable" };
+                : new GetPreclearanceSharesForSaleResult() { ErrorMessage = PreclearanceFeatureNotAvailable };
 
             HttpResponseMessage response = Request.CreateResponse(new GetPreclearanceSharesForSalePptResponse
             {
@@ -397,7 +399,7 @@ namespace EM.Services.Controllers
 
             var result = featureEnabled
                 ? _preclearanceRepository.GetPreclearanceStockOptionsForSale(companyId, SessionVars.ProxyEquityHolderID)
-                : new GetPreclearanceStockOptionsForSaleResult() { ErrorMessage = "PreclearanceFeatureNotAvailable" };
+                : new GetPreclearanceStockOptionsForSaleResult() { ErrorMessage = PreclearanceFeatureNotAvailable };
 
             HttpResponseMessage response = Request.CreateResponse(new GetPreclearanceStockOptionsForSalePptResponse
             {
@@ -473,7 +475,7 @@ namespace EM.Services.Controllers
             }
             else
             {
-                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+                result.ErrorMessage = PreclearanceFeatureNotAvailable;
             }
 
             HttpResponseMessage response = Request.CreateResponse(result);
@@ -503,7 +505,7 @@ namespace EM.Services.Controllers
             }
             else
             {
-                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+                result.ErrorMessage = PreclearanceFeatureNotAvailable;
             }
 
             HttpResponseMessage response = Request.CreateResponse(result);
@@ -531,11 +533,71 @@ namespace EM.Services.Controllers
             }
             else
             {
-                result.ErrorMessage = "PreclearanceFeatureNotAvailable";
+                result.ErrorMessage = PreclearanceFeatureNotAvailable;
             }
 
             HttpResponseMessage response = Request.CreateResponse(result);
             return response;
+        }
+
+        /// <summary>
+        /// Get Preclearance Requests by Grant Id
+        /// </summary>
+        /// <param name="grantId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("preclearanceRequestsByGrantId/{grantId}")]
+        public async Task<HttpResponseMessage> GetPreclearanceRequestsByGrantId(int grantId)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            int equityHolderId = SessionVars.ProxyEquityHolderID > 0 ? SessionVars.ProxyEquityHolderID : SessionVars.EquityHolderID;
+
+            var featureEnabled = _preclearanceRepository.PreclearanceFeatureEnabledForParticipant(companyId, equityHolderId);
+
+            var result = new GetPreclearanceRequestsByGrantIdResponse();
+
+            if (featureEnabled)
+            {
+                result.PreclearanceRequests = await _preclearanceRepository.GetPreclearanceRequestsByGrantIdAsync(grantId, equityHolderId, companyId);
+            }
+            else
+            {
+                result.ErrorMessage = PreclearanceFeatureNotAvailable;
+            }
+
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Calculate remaining shares for UTX exercise
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("preclearanceRequestsCalculateRemaining")]
+        public async Task<HttpResponseMessage> PreclearanceRequestsCalculateRemaining(PreclearanceRequestsCalculateRemaining model)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            int equityHolderId = SessionVars.ProxyEquityHolderID > 0 ? SessionVars.ProxyEquityHolderID : SessionVars.EquityHolderID;
+
+            var featureEnabled = _preclearanceRepository.PreclearanceFeatureEnabledForParticipant(companyId, equityHolderId);
+
+            ISaveResult result;
+
+            if (featureEnabled)
+            {
+                result = await _preclearanceRepository.PreclearanceRequestsCalculateRemaining(model, equityHolderId, companyId);
+            }
+            else
+            {
+                result = new SaveResult
+                {
+                    Errors = new List<string> {PreclearanceFeatureNotAvailable}
+                };
+            }
+
+            return Request.CreateResponse(result);
         }
 
         #endregion

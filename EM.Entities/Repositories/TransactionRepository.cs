@@ -765,7 +765,8 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code
+                TAXITEMCODE = code,
+                ISDELETED = "N"
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
@@ -4315,11 +4316,11 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.ORDERID == orderId);
 
-            var order = QueryOrders(predicate, orderId);
+            var order = QueryOrders(predicate);
             return order.FirstOrDefault();
         }
 
-        private List<Order> QueryOrders(Expression<Func<EMS_ORDER, bool>> predicate, int? orderId = null)
+        private List<Order> QueryOrders(Expression<Func<EMS_ORDER, bool>> predicate)
         {
             var entities = context.EMS_ORDERS.AsExpandable().Where(predicate).Select(x => new
             {
@@ -4507,7 +4508,7 @@ namespace EM.Entities.Repositories
                     x.FIXMESSAGETYPE,
                     x.PRICE,
                     x.STATUSMESSAGE
-                });
+                }).OrderBy(x => x.FIXORDERID);
                 foreach (var fixOrder in fixOrderDetails.ToList())
                 {
                     var fixOrderDetail = new FixOrder();
@@ -4516,7 +4517,7 @@ namespace EM.Entities.Repositories
                     fixOrderDetail.BrokerStatus = fixOrder.BROKERSTATUS;
                     fixOrderDetail.OrderType = transactionTranslator.TranslateOrderType(fixOrder.FIXMESSAGETYPE);
                     fixOrderDetail.Price = fixOrder.PRICE;
-                    fixOrderDetail.StatusMessage = fixOrder.BROKERSTATUS;
+                    fixOrderDetail.StatusMessage = fixOrder.STATUSMESSAGE;
                     order.FixOrderDetails.Add(fixOrderDetail);
                 }
                 orders.Add(order);

@@ -1,5 +1,6 @@
 ﻿namespace admin.documentManagement.documentEnvelopes {
     export const enum EnvelopeStatus {
+        Uploaded = "Uploaded",
         Invalid = "Invalid",
         Pending = "Pending",
         Processing = "Processing",
@@ -140,6 +141,7 @@
 
     export interface IEnvelopeDocumentDto {
         id: number;
+        docId: number;
         name: string;
         documentCode: string;
         category: string;
@@ -219,7 +221,13 @@
         grantPackageCode: string;
         grantStatus: string;
         grantType: string;
+        planId: number;
         planName: string;
+        eventType: string;
+        eventStatus: string;
+        eventDate: string | Date;
+        eventShares: number;
+        eventSequenceNumber: number;
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
@@ -228,7 +236,13 @@
         grantPackageCode: string[];
         grantStatus: string[];
         grantType: string[];
+        planId: number;
         planName: string[];
+        eventType: string[];
+        eventStatus: string[];
+        eventDate: string[];
+        eventShares: number[];
+        eventSequenceNumber: number[];
     }
 
     export interface ILinkedPlanSummaryDto extends ILinkedGrantSummaryDto {

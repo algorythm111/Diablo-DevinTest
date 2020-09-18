@@ -19,6 +19,7 @@ namespace EM.Entities.Preclearance
         public decimal? SHARESREQUESTED { get; set; }
         public DateTime? TRANSACTBYDATE { get; set; }
         public decimal? SHARESAPPROVED { get; set; }
+        public decimal? SHARESREMAINING { get; set; }
         public string STATUS { get; set; }
         public string APPROVERCOMMENTS { get; set; }
         public DateTime? CREATEDATE { get; set; }

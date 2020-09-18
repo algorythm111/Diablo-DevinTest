@@ -14,11 +14,13 @@ using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Preclearance.Enums;
+using EM.DTO.Preclearance;
 using EM.Entities.Preclearance;
 using EM.Entities.Enums;
 
@@ -136,9 +138,22 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public bool PreclearanceFeatureEnabledForParticipant(decimal companyId)
+        public bool PreclearanceFeatureEnabledForParticipant(decimal companyId, decimal? equityholderId = null)
         {
-            return _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, (int)companyId).Enabled;
+            var companyFeatureEnabled = _featureRepository
+                .IsFeatureEnabled(FeatureCode.EnablePreClearance, (int) companyId).Enabled;
+
+            var equityholderFeatureEnabled = true;
+            if (equityholderId.HasValue)
+            {
+                var equityholderFeature = context.EMS_EQUITYHOLDERS
+                    .Where(o => o.COMPANYID == companyId && o.EQUITYHOLDERID == equityholderId)
+                    .Select(o => o.PRECLEARANCEREQD).FirstOrDefault();
+
+                equityholderFeatureEnabled = equityholderFeature != null ? equityholderFeature == "Y" : false;
+            }
+
+            return companyFeatureEnabled && equityholderFeatureEnabled;
         }
 
         public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
@@ -220,7 +235,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public List<PreclearanceRequest> GetCompanyPreclearanceRequests(int companyId)
+        public List<PreclearanceRequestCompany> GetCompanyPreclearanceRequests(int companyId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
@@ -303,7 +318,7 @@ namespace EM.Entities.Repositories
                 );
 
             var result = query
-                .Select(x => new PreclearanceRequest()
+                .Select(x => new PreclearanceRequestCompany()
                 {
                     PreclearanceId = (int)x.preclearanceRequest.PRECLEARANCEID,
                     EquityHolderId = (int?)x.preclearanceRequest.EQUITYHOLDERID,
@@ -328,7 +343,7 @@ namespace EM.Entities.Repositories
             {
                 item.SecurityType = string.IsNullOrEmpty(item.SecurityType)
                     ? (string)null
-                    : _securityEnumTranslator.TranslateSecurityType(item.SecurityType).ToString();
+                    : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(item.SecurityType.ToLower()); 
                 item.Status = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(item.Status).ToString();
             }
 
@@ -370,13 +385,13 @@ namespace EM.Entities.Repositories
 
             if (model.IsApproved)
             {
-                entity.SHARESAPPROVED = model.SharesApproved;
+                entity.SHARESREMAINING = entity.SHARESAPPROVED = model.SharesApproved;
                 entity.APPROVEDENDDATE = model.ApprovedEndDate.Date;
                 entity.STATUS = PreclearanceRequestStatusApprovedStr;
             }
             else
             {
-                entity.SHARESAPPROVED = 0;
+                entity.SHARESREMAINING = entity.SHARESAPPROVED = 0;
                 entity.APPROVEDENDDATE = null;
                 entity.APPROVERCOMMENTS = null;
                 entity.STATUS = PreclearanceRequestStatusDeniedStr;
@@ -427,6 +442,7 @@ namespace EM.Entities.Repositories
                     Status = x.preclearanceRequest.STATUS,
                     SharesGranted = x.grant.SHARESGRANTED,
                     RequestedShares = x.preclearanceRequest.SHARESREQUESTED,
+                    RequestedEndDate = x.preclearanceRequest.PRECLEARANCEENDDATE,
                     ApprovedShares = x.preclearanceRequest.SHARESAPPROVED,
                     ApprovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
                     ApprovalEndDate = x.preclearanceRequest.APPROVEDENDDATE,
@@ -500,6 +516,7 @@ namespace EM.Entities.Repositories
                         PreclearanceId = (int?)x.preclearanceRequest.PRECLEARANCEID,
                         Status = x.preclearanceRequest.STATUS,
                         RequestedShares = x.preclearanceRequest.SHARESREQUESTED,
+                        RequestedEndDate = x.preclearanceRequest.PRECLEARANCEENDDATE,
                         ApprovedShares = x.preclearanceRequest.SHARESAPPROVED,
                         ApprovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
                         ApprovalEndDate = x.preclearanceRequest.APPROVEDENDDATE,
@@ -552,6 +569,83 @@ namespace EM.Entities.Repositories
                 DocumentTitle = entity.doc.DOCTITLE,
                 DocumentId = entity.msg.DOCID
             };
+        }
+
+        public async Task<List<PreclearanceRequest>> GetPreclearanceRequestsByGrantIdAsync(int grantId, int equityholderId, int companyId)
+        {
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId, equityholderId))
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} Preclearance feature disabled for CompanyId {companyId}");
+                throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
+            }
+
+            var query = await context.PRECLEARANCE_REQUESTS.Where(o => o.GRANTID == grantId && o.EQUITYHOLDERID == equityholderId).ToListAsync();
+
+            var dtos = query.Select(o => new PreclearanceRequest
+            {
+                PreclearanceId = o.PRECLEARANCEID,
+                GrantId = o.GRANTID,
+                LotId = o.LOTID,
+                ApprovalComment = o.APPROVERCOMMENTS,
+                ApprovalEndDate = o.APPROVEDENDDATE,
+                ApprovedShares = o.SHARESAPPROVED,
+                CreateDate = o.CREATEDATE,
+                EquityholderId = o.EQUITYHOLDERID,
+                PreclearanceEndDate = o.PRECLEARANCEENDDATE,
+                RemainingShares = o.SHARESREMAINING,
+                RequestedShares = o.SHARESREQUESTED,
+                Status = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(o.STATUS),
+                TransactByDate = o.TRANSACTBYDATE
+            }).ToList();
+
+            return dtos;
+        }
+
+        public async Task<ISaveResult> PreclearanceRequestsCalculateRemaining(PreclearanceRequestsCalculateRemaining model, int equityholderId, int companyId)
+        {
+            var result = new SaveResult();
+
+            if (model == null)
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} invalid request for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return result;
+            }
+
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId, equityholderId))
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} Preclearance feature disabled for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return result;
+            }
+
+            var approvedStatus = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Approved);
+
+            var entities = await context.PRECLEARANCE_REQUESTS.Where(o => o.GRANTID == model.GrantId 
+                && o.EQUITYHOLDERID == equityholderId
+                && o.APPROVEDENDDATE.HasValue && o.SHARESREMAINING.HasValue && o.SHARESREMAINING > 0
+                && DbFunctions.TruncateTime(o.APPROVEDENDDATE) >= DbFunctions.TruncateTime(DateTime.Now)
+                && o.STATUS == approvedStatus).OrderBy(o => o.APPROVEDENDDATE).ToListAsync();
+
+            if (entities.Select(o => o.SHARESREMAINING.Value).Sum() < model.SharesExercised)
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} shares exercised more than remaining available for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return result;
+            }
+
+            var sharesExercised = model.SharesExercised;
+
+            while (sharesExercised > 0)
+            {
+                var entity = entities.FirstOrDefault(o => o.SHARESREMAINING > 0);
+                sharesExercised -= entity.SHARESREMAINING.Value;
+                entity.SHARESREMAINING = sharesExercised >= 0 ? 0 : sharesExercised * -1;
+            }
+
+            result.RecordsChanged += await _dbContext.SaveChangesAsync();
+
+            return result;
         }
 
         #endregion
@@ -859,19 +953,19 @@ namespace EM.Entities.Repositories
                 var preclearanceEndDate = entity.PRECLEARANCEENDDATE.HasValue ? entity.PRECLEARANCEENDDATE.Value : DateTime.Now;
                 if (request.ApprovedEndDate.Date < DateTime.Now.Date || request.ApprovedEndDate.Date > preclearanceEndDate.Date)
                 {
-                    result.Errors.Add("\"Approved End Date\" must be  greater or equal today and less or equal \"Preclearance End Date\"");
+                    result.Errors.Add("\"Approved End Date\" cannot be in the past or after the \"Requested End Date\"");
                     valid = false;
                 }
 
                 if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
                 {
-                    result.Errors.Add("\"Shares Approved\" must be greater then zero and less or equal \"Shares Requested\"");
+                    result.Errors.Add("\"Shares Approved\" cannot be zero or less and more then \"Shares Requested\"");
                     valid = false;
                 }
 
                 if (request.ApproverComment?.Length > MAX_APPROVER_COMMENT_LENGTH)
                 {
-                    result.Errors.Add("\"Approved Comment\" length must be less or equal then " + MAX_APPROVER_COMMENT_LENGTH);
+                    result.Errors.Add("\"Approved Comment\" length cannot be more then " + MAX_APPROVER_COMMENT_LENGTH);
                     valid = false;
                 }
 

@@ -103,7 +103,7 @@
             { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
             { field: 'title', displayName: 'TITLE', visible: false, filter: { type: 'select' } },
             { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true, enableSorting: false },
-            { field: 'securityType', displayName: 'SECURITY TYPE', visible: false, filter: { type: 'select' } },
+            { field: 'securityType', displayName: 'TYPE/SOURCE', visible: false, filter: { type: 'select' } },
             { field: 'status', displayName: 'REQUEST STATUS', visible: true, filter: { type: 'select' } },
             {
                 field: 'preclearancEndDate',
@@ -241,6 +241,18 @@
                 item.shouldApprove = item.status === 'Approved';
                 item.shouldDeny = item.status === 'Denied';
                 newData.push(item);
+            });
+            newData.sort(function(a, b) {
+                var statusAVal = a.status === 'Pending' ? 1 : 0;
+                var statusBVal = b.status === 'Pending' ? 1 : 0;
+
+                var preclearancEndDateValA = Date.parse(a.preclearancEndDate) || 0;
+                var preclearancEndDateValB = Date.parse(b.preclearancEndDate) || 0;
+
+                var sortValA = statusAVal.toString() + preclearancEndDateValA.toString();
+                var sortValB = statusBVal.toString() + preclearancEndDateValB.toString();
+
+                return sortValB.localeCompare(sortValA);
             });
             return newData;
         }

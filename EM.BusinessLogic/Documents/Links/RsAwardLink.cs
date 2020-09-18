@@ -1,10 +1,12 @@
-﻿using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.BusinessLogic.Documents.Links
 {
     public class RsAwardLink : LinkBase
     {
         public decimal RsAwardId { get; set; }
+        public override RecipientLinkType RecipientLinkType { get; } = RecipientLinkType.RsAward;
 
         public override decimal AddNew(IDocumentManagementService documentManagementService, decimal recipientId, decimal userId)
         {

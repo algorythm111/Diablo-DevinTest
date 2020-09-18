@@ -48,45 +48,32 @@ namespace EM.Entities.Repositories
             {
                 return new SaveResult()
                 {
-                    Warnings = new List<string> { "Lot for RS WHTC event not found or lot is not in 'Created' state" }
+                    Warnings = new List<string> { "Lot for RS event with WHTC tax payment not found or lot is not in 'Created' state" }
                 };
             }
 
+            rsLotData.Lot.NUMBEROFSHARES = rsLotData.RsEventSharesTaxed - rsLotData.RsEventSharesWithheldForTax + rsLotData.DeuShares;
             var result = new SaveResult();
-            decimal newLotShares = Math.Max(0, rsLotData.RsEventSharesTaxed.GetValueOrDefault() - rsLotData.RsEventSharesWithheldForTax.GetValueOrDefault());
-
-            rsLotData.Lot.NUMBEROFSHARES = newLotShares;
             result.RecordsChanged += this.dbContext.SaveChanges();
-
             return result;
         }
 
         public virtual RsLotRecalcData GetRsLotInformation(decimal rsEventId)
         {
-            string whtcTpm = this.taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
             string createdLotStatus = this.lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
-
-            var rsQry = this.dbContext.EMS_RS_TAXABLE_EVENTS
-                .AsNoTracking()
-                .Where(rs => rs.TAXPAYMENTMETHOD == whtcTpm)
-                .Select(rs => new
-                {
-                    rs.RSTAXABLEEVENTID,
-                    rs.SHARESTAXED,
-                    rs.SHARESWITHHELDFORTAXES
-                });
-
+            string whtcTpm = this.taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
             return this.dbContext.EMS_LONG_SHARES_LOTS
                 .Where(l => l.RSTAXABLEEVENTID == rsEventId && l.STATUS == createdLotStatus)
                 .Join(
-                    rsQry,
+                    this.dbContext.EMS_RS_TAXABLE_EVENTS.AsNoTracking().Where(te => te.TAXPAYMENTMETHOD == whtcTpm),
                     lot => lot.RSTAXABLEEVENTID.Value,
                     rs => rs.RSTAXABLEEVENTID,
                     (lot, rs) => new RsLotRecalcData
                     {
                         Lot = lot,
-                        RsEventSharesTaxed = rs.SHARESTAXED,
-                        RsEventSharesWithheldForTax = rs.SHARESWITHHELDFORTAXES
+                        RsEventSharesTaxed = rs.SHARESTAXED ?? 0,
+                        RsEventSharesWithheldForTax = rs.SHARESWITHHELDFORTAXES ?? 0,
+                        DeuShares = rs.DESHARESTAXED ?? 0
                     }
                 )
                 .FirstOrDefault();
@@ -104,7 +91,8 @@ namespace EM.Entities.Repositories
     public class RsLotRecalcData
     {
         public EMS_LONG_SHARES_LOT Lot { get; set; }
-        public decimal? RsEventSharesTaxed { get; set; }
-        public decimal? RsEventSharesWithheldForTax { get; set; }
+        public decimal RsEventSharesTaxed { get; set; }
+        public decimal RsEventSharesWithheldForTax { get; set; }
+        public decimal DeuShares { get; set; }
     }
 }

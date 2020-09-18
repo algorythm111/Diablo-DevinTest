@@ -383,6 +383,8 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.preclearancerequests.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.details.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
     <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
@@ -698,7 +700,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.exerapprovals.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.hrpcintegrations.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.integrations.errormodal.js" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.orders.detailmodal.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.orders.detailmodal.ts" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.s16eventlog.filingmodal.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.errormodal.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.uploadstatus.datamodal.js" />
@@ -1230,6 +1232,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
+    <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
@@ -1641,7 +1644,9 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsService.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.usergroups.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.details.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
@@ -3103,6 +3108,7 @@
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.createContact.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.types.ts" />
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
+    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

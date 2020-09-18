@@ -585,7 +585,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetExerciseableOptions(int equityHolderId)
         {
             var options = _awardRepository.GetStockOptionsForEquityHolder(SessionVars.CompanyID, equityHolderId);
-            bool is10b51Eligible = _equityHolderRepository.GetLatestAsOf10b51(equityHolderId, SessionVars.CompanyID, new DateTime()).Value;
+            bool is10b51Eligible = _equityHolderRepository.GetLatestAsOf10b51(equityHolderId, SessionVars.CompanyID, DateTime.Now).Value;
 
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var item in options)
@@ -2291,11 +2291,12 @@ namespace EM.Services.Controllers
         /// Update an existing equity holder group
         /// </summary>
         /// <param name="updatedGroupDto"></param>
+        /// <param name="equityHolderGroupId"></param>
         /// <returns></returns>
         [HttpPut]
         [Route("groups/{equityHolderGroupId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage UpdateEquityHolderGroup(EquityHolderGroupDTO updatedGroupDto)
+        public HttpResponseMessage UpdateEquityHolderGroup(EquityHolderGroupDTO updatedGroupDto, int equityHolderGroupId)
         {
             if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
             {

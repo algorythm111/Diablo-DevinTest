@@ -322,6 +322,7 @@
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="Documents\DocPackages\CertificateRepresentationPackage.cs" />
+    <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageCreateValidator.cs" />
@@ -333,6 +334,9 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageBaseValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageBaseValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageDeleteValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\GrantAcceptancePackageCreateValidator.cs" />
@@ -347,11 +351,15 @@
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\StandAlonePackageBaseValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\StandAlonePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\StandAlonePackageUpdateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
+    <Compile Include="Documents\Enums\ErrorMessages.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
     <Compile Include="Documents\Enums\RecipientStatus.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeEvent.cs" />
@@ -400,7 +408,9 @@
     <Compile Include="Documents\Links\Validation\SecurityLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\SeedCapitalIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\StockOptionLinkValidator.cs" />
-    <Compile Include="Documents\Queries\EnvelopeDocumentListQuery.cs" />
+    <Compile Include="Documents\Queries\PackageDocumentQuery.cs" />
+    <Compile Include="Documents\Queries\StandAlonePackageQuery.cs" />
+    <Compile Include="Documents\Queries\DocumentLibraryDocumentQuery.cs" />
     <Compile Include="Documents\Queries\ExerciseAcceptanceLinkedExerciseRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedDistributionGroupEnvelopeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeDocumentQuery.cs" />
@@ -606,6 +616,7 @@
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestAttestationMessagePptResponse.cs" />
+    <Compile Include="Preclearance\GetPreclearanceRequestsByGrantIdResponse.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestsPptResponse.cs" />
     <Compile Include="Preclearance\CreatePreclearanceRequest.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestsForSharesPptResponse.cs" />
@@ -616,6 +627,8 @@
     <Compile Include="Preclearance\PptSharesPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptStockOptionsPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PreclearanceRequest.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestsCalculateRemaining.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestCompany.cs" />
     <Compile Include="Preclearance\PreclearanceGrant.cs" />
     <Compile Include="Preclearance\Enums\PreclearanceRequestStatus.cs" />
     <Compile Include="Preclearance\PreclearanceLot.cs" />
