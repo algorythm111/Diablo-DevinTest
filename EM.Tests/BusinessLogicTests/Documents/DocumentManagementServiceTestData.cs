@@ -369,7 +369,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.ExerciseAgreement, null, true, true, RecipientAuth.None, EnvelopeStatus.Declined, RecipientAuth.None, RecipientRole.CarbonCopy, nowOffset.AddDays(-1), false);
             yield return data(PackageType.GrantAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Error, RecipientAuth.Portal, RecipientRole.Reviewer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.CertificateRepresentation, null, true, true, RecipientAuth.EmailTwoFactor, EnvelopeStatus.Pending, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), false);
-            yield return data(PackageType.SeedCapitalAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Processing, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
+            yield return data(PackageType.SeedCapitalAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Created, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Released, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Voided, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
@@ -429,7 +429,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             yield return data(PackageType.ExerciseAgreement, null, true, true, RecipientAuth.None, EnvelopeStatus.Declined, RecipientAuth.None, RecipientRole.CarbonCopy, nowOffset.AddDays(-1), true);
             yield return data(PackageType.GrantAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Error, RecipientAuth.Portal, RecipientRole.Reviewer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.CertificateRepresentation, null, true, true, RecipientAuth.EmailTwoFactor, EnvelopeStatus.Pending, RecipientAuth.SmsTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
-            yield return data(PackageType.SeedCapitalAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Processing, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
+            yield return data(PackageType.SeedCapitalAcceptance, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Created, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Released, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.Voided, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
             yield return data(PackageType.Signature, null, true, true, RecipientAuth.Portal, EnvelopeStatus.WaitingForOthers, RecipientAuth.EmailTwoFactor, RecipientRole.Signer, nowOffset.AddDays(-1), true);
@@ -6337,7 +6337,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Error} },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Invalid } },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Pending } },
-                            new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Processing } },
+                            new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Created } },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Released } },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Voided } },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.WaitingForOthers } },
@@ -6358,7 +6358,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Error}            },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Invalid }         },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Pending }         },
-                            new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Processing }      },
+                            new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Created }      },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Released }        },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.Voided }          },
                             new T(){PackageEnvelope = new PackageEnvelopeQuery(){ EnvelopeStatus = EnvelopeStatus.WaitingForOthers }},

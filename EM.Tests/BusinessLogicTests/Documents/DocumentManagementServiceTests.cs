@@ -26,6 +26,7 @@ using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
@@ -2107,7 +2108,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [InlineData(EnvelopeStatus.Completed)]
             [InlineData(EnvelopeStatus.Declined)]
             [InlineData(EnvelopeStatus.Error)]
-            [InlineData(EnvelopeStatus.Processing)]
+            [InlineData(EnvelopeStatus.Created)]
             [InlineData(EnvelopeStatus.Released)]
             [InlineData(EnvelopeStatus.Voided)]
             [InlineData(EnvelopeStatus.WaitingForOthers)]
@@ -2503,8 +2504,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
                 var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
-                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
-                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
+                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery()
                 {
                     IsValid = true,
@@ -2658,12 +2659,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope1);
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope2);
 
@@ -2748,11 +2749,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(2).CreateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>(), userId);
 
@@ -3733,7 +3734,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [InlineData(EnvelopeStatus.Completed)]
             [InlineData(EnvelopeStatus.Declined)]
             [InlineData(EnvelopeStatus.Error)]
-            [InlineData(EnvelopeStatus.Processing)]
+            [InlineData(EnvelopeStatus.Created)]
             [InlineData(EnvelopeStatus.Released)]
             [InlineData(EnvelopeStatus.Voided)]
             [InlineData(EnvelopeStatus.WaitingForOthers)]
@@ -4134,8 +4135,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
                 var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
-                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
-                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
+                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
                 {
                     IsValid = true,
@@ -4293,12 +4294,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope1);
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope2);
 
@@ -4383,11 +4384,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(2).CreateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>(), userId);
 
@@ -5949,7 +5950,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [InlineData(EnvelopeStatus.Completed)]
             [InlineData(EnvelopeStatus.Declined)]
             [InlineData(EnvelopeStatus.Error)]
-            [InlineData(EnvelopeStatus.Processing)]
+            [InlineData(EnvelopeStatus.Created)]
             [InlineData(EnvelopeStatus.Released)]
             [InlineData(EnvelopeStatus.Voided)]
             [InlineData(EnvelopeStatus.WaitingForOthers)]
@@ -6350,8 +6351,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
                 var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
-                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
-                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
+                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
                 {
                     IsValid = true,
@@ -6509,12 +6510,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope1);
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope2);
 
@@ -6599,11 +6600,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(2).CreateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>(), userId);
 
@@ -8146,7 +8147,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [InlineData(EnvelopeStatus.Completed)]
             [InlineData(EnvelopeStatus.Declined)]
             [InlineData(EnvelopeStatus.Error)]
-            [InlineData(EnvelopeStatus.Processing)]
+            [InlineData(EnvelopeStatus.Created)]
             [InlineData(EnvelopeStatus.Released)]
             [InlineData(EnvelopeStatus.Voided)]
             [InlineData(EnvelopeStatus.WaitingForOthers)]
@@ -8547,8 +8548,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
                 var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
-                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
-                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
+                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
                 {
                     IsValid = true,
@@ -8706,12 +8707,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope1);
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope2);
 
@@ -8796,11 +8797,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(2).CreateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>(), userId);
 
@@ -10297,7 +10298,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             [InlineData(EnvelopeStatus.Completed)]
             [InlineData(EnvelopeStatus.Declined)]
             [InlineData(EnvelopeStatus.Error)]
-            [InlineData(EnvelopeStatus.Processing)]
+            [InlineData(EnvelopeStatus.Created)]
             [InlineData(EnvelopeStatus.Released)]
             [InlineData(EnvelopeStatus.Voided)]
             [InlineData(EnvelopeStatus.WaitingForOthers)]
@@ -10693,8 +10694,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
                 var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
-                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
-                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Processing, ExternalId = null, VendorUrl = null };
+                var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
+                var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
                 {
                     IsValid = true,
@@ -10848,12 +10849,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope1);
                 documentManagementRepository.CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId)
                     .Returns(envelope2);
 
@@ -10938,11 +10939,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release1.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(1).CreateEnvelope(
                     packageId,
-                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Processing),
+                    Arg.Is<Envelope>(e => e.ReleaseId == release2.Id && e.Status == EnvelopeStatus.Created),
                     userId);
                 documentManagementRepository.Received(2).CreateEnvelope(Arg.Any<int>(), Arg.Any<Envelope>(), userId);
 
@@ -13391,7 +13392,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
             IPersistenceHelper persistenceHelper = null,
             IEnvironmentService environmentService = null,
-            ICompanyRepository companyRepository = null)
+            ICompanyRepository companyRepository = null,
+            INotificationRepository notificationRepository = null,
+            ILogger<DocumentManagementService> logger = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -13414,7 +13417,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 docMgmtEnvelopeService,
                 persistenceHelper,
                 environmentService,
-                companyRepository);
+                companyRepository,
+                notificationRepository,
+                logger);
         }
     }
 }

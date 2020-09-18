@@ -45,7 +45,7 @@ namespace EM.Entities.DataAccess.Interfaces
             Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, T>> equityHolderSelector,
             Expression<Func<NOTIFICATION_QUEUE, BS__EMS_OPTION_GRANT, T>> grantSelector,
             Expression<Func<NOTIFICATION_QUEUE, EMS_RS_AWARD, T>> rsAwardSelector) where T : class;
-        IQueryable<decimal> GetQueueRecordFeatureIds(decimal queueId);
+        IQueryable<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId);
         decimal? GetTypeTemplateId(decimal partnerId, string typeCode);
         bool QueueIdExists(decimal id, decimal companyId);
 

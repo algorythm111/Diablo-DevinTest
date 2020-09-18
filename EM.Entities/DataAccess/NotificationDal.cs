@@ -245,11 +245,11 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        public IQueryable<decimal> GetQueueRecordFeatureIds(decimal queueId)
+        public IQueryable<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId)
         {
-            return _context.NOTIFICATION_QUEUE
-                .Where(x => x.QUEUEID == queueId)
-                .SelectMany(x => x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS)
+            return _context.NOTIFICATION_TYPE_TEMPLATES
+                .Where(x => x.TYPETEMPLATEID == typeTemplateId)
+                .SelectMany(x => x.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS)
                 .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
                 .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value);
         }

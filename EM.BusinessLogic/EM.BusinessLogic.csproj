@@ -67,6 +67,9 @@
     <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -346,6 +349,7 @@
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
+    <Compile Include="Documents\Enums\EnvelopeEventStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
@@ -414,6 +418,7 @@
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPlanRecipientEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />
+    <Compile Include="Documents\Envelopes\UnprocessedEnvelopeEvent.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeEventQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeRecipientLinkQuery.cs" />
