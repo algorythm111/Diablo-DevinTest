@@ -3062,8 +3062,8 @@ namespace EM.Entities.Repositories
                     transactions = x.qry.Transactions,
 
                     lotstatus = null,
-                    salerestrictiontype = null,
-                    salerestrictiondate = null,
+                    salerestrictiontype = x.qry.Lot.ACQUISITIONSOURCE == "ESPP" ? "ESPP Sale Restriction" : null,
+                    salerestrictiondate = x.qry.AvailableSaleDate,
 
                     availableSaleDate = x.qry.AvailableSaleDate,
 
