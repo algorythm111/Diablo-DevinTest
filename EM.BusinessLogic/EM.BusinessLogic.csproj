@@ -355,6 +355,7 @@
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
+    <Compile Include="Documents\Enums\ErrorMessages.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
     <Compile Include="Documents\Enums\RecipientStatus.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeEvent.cs" />
@@ -620,6 +621,7 @@
     <Compile Include="Preclearance\PptPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptSharesPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptStockOptionsPreclearanceRequest.cs" />
+    <Compile Include="Preclearance\PreclearanceAttestionRequest.cs" />
     <Compile Include="Preclearance\PreclearanceRequest.cs" />
     <Compile Include="Preclearance\PreclearanceRequestsCalculateRemaining.cs" />
     <Compile Include="Preclearance\PreclearanceRequestCompany.cs" />

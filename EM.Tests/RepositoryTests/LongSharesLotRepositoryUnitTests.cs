@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Taxes.Enums;
 using EM.Entities;
 using EM.Entities.Repositories;
 using NSubstitute;
@@ -22,15 +23,13 @@ namespace EM.Tests.RepositoryTests
         {
             int companyId = 1;
             int rsEventId = 1;
-            decimal rsSharesReleased = 100;
-            decimal rsSharesTaxed = 20;
-            decimal netSharesNew = 80; // total Shares - taxed = 100 - 20 = 80
 
             var rsLotData = new RsLotRecalcData
             {
                 Lot = new Entities.LongShares.EMS_LONG_SHARES_LOT(),
-                RsEventSharesTaxed = rsSharesReleased,
-                RsEventSharesWithheldForTax = rsSharesTaxed
+                RsEventSharesTaxed = 100,
+                RsEventSharesWithheldForTax = 50,
+                DeuShares = 20,
             };
 
             var dbSub = Substitute.For<IOracleContext>();
@@ -55,7 +54,7 @@ namespace EM.Tests.RepositoryTests
             uut.Received(1).GetRsLotInformation(rsEventId);
             dbSub.Received(1).SaveChanges();
 
-            Assert.Equal(netSharesNew, rsLotData.Lot.NUMBEROFSHARES);
+            Assert.Equal(70, rsLotData.Lot.NUMBEROFSHARES);
         }
 
         [Fact]
