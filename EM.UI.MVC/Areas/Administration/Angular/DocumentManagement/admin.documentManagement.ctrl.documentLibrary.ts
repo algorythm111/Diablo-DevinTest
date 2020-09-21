@@ -27,7 +27,7 @@
             packageName: string;
             envelopeCode: string;
             envelopeStatus: string;
-            envelopeStatusDate: Date;
+            envelopeStatusDate: string;
             packageTypeEnum: documentPackages.PackageType;
         }
 
@@ -117,7 +117,7 @@
                                 envelopeCode: d.packageType === documentPackages.PackageType.StandAlone ? null : d.envelopeCode,
                                 envelopeId: d.envelopeId,
                                 envelopeStatus: this.envelopeEnumDetailLookup.envelopeStatus[d.envelopeStatus].description,
-                                envelopeStatusDate: d.envelopeStatusDate ? new Date(d.envelopeStatusDate) : null,
+                                envelopeStatusDate: d.envelopeStatusDate,
                                 id: d.id,
                                 packageId: d.packageId,
                                 packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
