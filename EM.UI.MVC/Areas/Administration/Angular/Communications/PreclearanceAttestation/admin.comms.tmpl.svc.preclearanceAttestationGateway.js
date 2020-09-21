@@ -21,7 +21,7 @@
         }
 
         me.saveAttesationInfo = function (preclearanceAttestationInfo) {
-            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/preclearance/updatepreclearanceattestation',);
+            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/preclearance/updatepreclearanceattestation');
             return brokerResource.update({
                 AttestationMessage: preclearanceAttestationInfo.message,
                 documentId: preclearanceAttestationInfo.documentid

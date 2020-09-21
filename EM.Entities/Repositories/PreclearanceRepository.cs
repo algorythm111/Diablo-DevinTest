@@ -605,13 +605,21 @@ namespace EM.Entities.Repositories
                 )
                 .FirstOrDefault(e => e.msg.COMPANYID == companyId);
 
-            return new PreclearanceRequestAttestationMessage()
+            if (entity != null)
             {
-                MessageId = entity.msg.MESSAGEID,
-                Message = entity.msg.ATTESTATION_MESSAGE,
-                DocumentTitle = entity.doc.DOCTITLE,
-                DocumentId = entity.msg.DOCID
-            };
+                return new PreclearanceRequestAttestationMessage()
+                {
+                    MessageId = entity.msg.MESSAGEID,
+                    Message = entity.msg.ATTESTATION_MESSAGE,
+                    DocumentTitle = entity.doc.DOCTITLE,
+                    DocumentId = entity.msg.DOCID
+                };
+            }
+            else
+            {
+                return new PreclearanceRequestAttestationMessage();
+            }
+            
         }
 
         public List<Document> GetPreclearanceAttestationDocumentList(int companyId, string type, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null)
