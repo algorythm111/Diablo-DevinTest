@@ -81,6 +81,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
         public string PPT_PC_PO_NETSHARES { get; set; }
         public string PPT_PC_PO_NETSHARESVALUE { get; set; }
+        public string PPT_PC_PA_DEFERRRD_VESTED_VALUE { get; set; }
 
         public string PPT_PC_RA_ACTION { get; set; }
         public string PPT_PC_RA_GRANTNUM { get; set; }
@@ -103,6 +104,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_RA_NETSHAREVALUES { get; set; }
         public string PPT_PC_RA_SHARESWTHELDFTAXES { get; set; }
         public string PPT_PC_RA_TOTAL { get; set; }
+        public string PPT_PC_RA_DEFERRRD_VESTED_VALUE { get; set; }
 
 
         public string PPT_PC_SOACTION { get; set; }

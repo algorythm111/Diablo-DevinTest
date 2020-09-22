@@ -324,7 +324,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_RA_DEFERREDVESTED { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_RA_VALUEATVEST { get; set; }
 
@@ -349,6 +349,8 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_RA_TOTAL { get; set; }
 
+        [StringLength(1)]
+        public string PPT_PC_RA_DEFERRRD_VESTED_VALUE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
@@ -387,7 +389,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAACTION { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_PAGRANTNUM { get; set; }
 
@@ -396,7 +398,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAGRANTTYPE { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
 
@@ -423,7 +425,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAUNVESTED { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_PAVALUEATVEST { get; set; }
 
@@ -455,6 +457,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
         [StringLength(1)]
         public string PPT_PC_PATOTAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PA_DEFERRRD_VESTED_VALUE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
