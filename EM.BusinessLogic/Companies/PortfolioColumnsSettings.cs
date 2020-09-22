@@ -48,6 +48,7 @@
         public bool RANetShareValues { get; set; }
         public bool RASharesWithheldForTaxes { get; set; }
         public bool RATotal { get; set; }
+        public bool RADeferredVestedValue { get; set; }
 
         //Performance Awards Columns
         public bool PAAction { get; set; }
@@ -72,6 +73,7 @@
         public bool PANetShareValues { get; set; }
         public bool PASharesWithheldForTaxes { get; set; }
         public bool PATotal { get; set; }
+        public bool PADeferredVestedValue { get; set; }
 
         //Convertible Debt Columns
         public bool CDAction { get; set; }

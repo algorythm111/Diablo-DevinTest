@@ -309,6 +309,13 @@
                             <label class="control-label" for="raTotal">Total</label>
                         </div>
                     </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="raDeferredVestedValue" id="raDeferredVestedValue" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.raDeferredVestedValue" />
+                            <label class="control-label" for="raDeferredVestedValue">Deferred Vested Value</label>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Performance Awards Columns -->
@@ -466,6 +473,13 @@
                             <input type="checkbox" name="paTotal" id="paTotal" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paTotal" />
                             <label class="control-label" for="paTotal">Total</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="paDeferredVestedValue" id="paDeferredVestedValue" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paDeferredVestedValue" />
+                            <label class="control-label" for="paDeferredVestedValue">Deferred Vested Value</label>
                         </div>
                     </div>
                 </div>
