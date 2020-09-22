@@ -350,7 +350,7 @@ namespace EM.Entities.Companies
         public string PPT_PC_RA_TOTAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_RA_DEFERRRD_VESTED_VALUE { get; set; }
+        public string PPT_PC_RA_DEFERRED_VESTED_VAL { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
@@ -459,7 +459,7 @@ namespace EM.Entities.Companies
         public string PPT_PC_PATOTAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_PA_DEFERRRD_VESTED_VALUE { get; set; }
+        public string PPT_PC_PA_DEFERRED_VESTED_VAL { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
