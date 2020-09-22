@@ -117,7 +117,7 @@
                                 envelopeCode: d.packageType === documentPackages.PackageType.StandAlone ? null : d.envelopeCode,
                                 envelopeId: d.envelopeId,
                                 envelopeStatus: this.envelopeEnumDetailLookup.envelopeStatus[d.envelopeStatus].description,
-                                envelopeStatusDate: d.envelopeStatusDate,
+                                envelopeStatusDate: d.envelopeStatusDate ? moment(d.envelopeStatusDate).format('MM/DD/YYYY') : null,
                                 id: d.id,
                                 packageId: d.packageId,
                                 packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
