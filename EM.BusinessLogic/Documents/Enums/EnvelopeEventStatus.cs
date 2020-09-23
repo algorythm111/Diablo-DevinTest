@@ -3,7 +3,7 @@
     public enum EnvelopeEventStatus
     {
         Received = 1,
-        Processing,
+        InProgress,
         Processed
     }
 }

@@ -2426,8 +2426,7 @@ namespace EM.BusinessLogic.Services
                 if (envelopeStatus == EnvelopeStatus.WaitingForOthers)
                 {
                     #region Check if all non carbon copy actions are complete
-                    if (!recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy
-                        && (x.RecipientStatus == RecipientStatus.Pending || x.RecipientStatus == RecipientStatus.Released || x.RecipientStatus != RecipientStatus.Viewed)))
+                    if (recipients.All(x => x.RecipientRole == RecipientRole.CarbonCopy || x.RecipientStatus == RecipientStatus.Completed))
                     {
                         envelopeStatus = EnvelopeStatus.Processing;
                     }

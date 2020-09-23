@@ -1554,7 +1554,7 @@ namespace EM.Entities.Repositories
                 .Select(x => x.DOCUMENT_ENVELOPE)
                 .Distinct()
                 .Except(context.DOCUMENT_ENVELOPE_EVENTS
-                    .Where(x => x.EnvelopeEventStatus == EnvelopeEventStatus.Processing || (x.EnvelopeEventStatus == EnvelopeEventStatus.Received && x.TIMESTAMP >= delay))
+                    .Where(x => x.EnvelopeEventStatus == EnvelopeEventStatus.InProgress || (x.EnvelopeEventStatus == EnvelopeEventStatus.Received && x.TIMESTAMP >= delay))
                     .Select(x => x.DOCUMENT_ENVELOPE))
                 .SelectMany(x => x.DOCUMENT_ENVELOPE_EVENTS
                     .Where(y => y.EnvelopeEventStatus == EnvelopeEventStatus.Received))
@@ -1563,7 +1563,7 @@ namespace EM.Entities.Repositories
             foreach (var envelopeEvent in events)
             {
                 //This is a pseudo lock to prevent collisions
-                envelopeEvent.EnvelopeEventStatus = EnvelopeEventStatus.Processing;
+                envelopeEvent.EnvelopeEventStatus = EnvelopeEventStatus.InProgress;
             }
             context.SaveChanges();
 
