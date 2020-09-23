@@ -2444,9 +2444,9 @@ namespace EM.BusinessLogic.Services
                         if (recipientsBelowCurrentPendingSignOrder.Any()
                             && !recipientsBelowCurrentPendingSignOrder.Any(x => x.RecipientStatus != RecipientStatus.Completed && x.RecipientRole != RecipientRole.CarbonCopy))
                         {
-                            //TODO: Fix Exception this throws!
                             ReleaseEnvlopeRecipients(
                                    companyId.Value,
+                                   _documentManagementRepository.GetPackageTypeByEnvelopeId(documentEnvelopeId),
                                    recipients.Where(x => x.SignOrder == currentPendingSignOrder.Value && x.RecipientStatus == RecipientStatus.Pending).ToList(),
                                    null,
                                    null);
@@ -2984,7 +2984,7 @@ namespace EM.BusinessLogic.Services
                         TimeStamp = DateTimeOffset.Now
                     }, companyId, userId, roleId);
 
-                    ReleaseEnvlopeRecipients(companyId, recipients.Where(r => r.SignOrder == recipients.Min(r1 => r1.SignOrder)).ToList(), userId, roleId);
+                    ReleaseEnvlopeRecipients(companyId, package.PackageType, recipients.Where(r => r.SignOrder == recipients.Min(r1 => r1.SignOrder)).ToList(), userId, roleId);
 
                     return new List<decimal>() { envelope.Id };
                 });
@@ -4542,23 +4542,31 @@ namespace EM.BusinessLogic.Services
                         EnvelopeStatus.Invalid;
         }
 
-        private void ReleaseEnvlopeRecipients(decimal companyId, List<EnvelopeRecipient> recipients, decimal? userId, decimal? roleId)
+        private void ReleaseEnvlopeRecipients(decimal companyId, PackageType packageType, List<EnvelopeRecipient> recipients, decimal? userId, decimal? roleId)
         {
             if (recipients == null) throw new ArgumentNullException(nameof(recipients));
             var toNotify = new List<(Notifications.Enums.NotificationTypeCode notificationTypeCode, Notifications.Enums.NotificationQueueType notificationQueueType, decimal entityId)>();
             bool portal;
             Notifications.Enums.NotificationTypeCode typeCode;
             bool viewer;
-            var packageTypes = new Dictionary<decimal, PackageType>();
-            foreach (var envelopeId in recipients.Select(x => x.EnvelopeId).Distinct())
-            {
-                packageTypes.Add(envelopeId, _documentManagementRepository.GetPackageTypeByEnvelopeId(envelopeId));
-            }
             foreach (var recipient in recipients)
             {
+                this.CreateEnvelopeEvent(recipient.EnvelopeId, new EnvelopeEvent()
+                {
+                    CompanyId = companyId,
+                    EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                    EnvelopeId = recipient.EnvelopeId,
+                    EnvelopeRecipientId = recipient.Id,
+                    EventType = EnvelopeEventType.Released,
+                    IsValid = true,
+                    NotificationQueueId = null,
+                    PerformedBy = null,
+                    TimeStamp = DateTimeOffset.Now
+                }, companyId, userId, roleId);
+
                 _documentManagementRepository.UpdateEnvelopeRecipientStatus(recipient.Id, companyId, RecipientStatus.Released);
 
-                if (packageTypes[recipient.EnvelopeId] != PackageType.ExerciseAgreement)
+                if (packageType != PackageType.ExerciseAgreement)
                 {
                     portal = recipient.RecipientAuth == RecipientAuth.Portal;
                     viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
@@ -4570,10 +4578,6 @@ namespace EM.BusinessLogic.Services
             if (toNotify.Any())
             {
                 EnvelopeRecipient recipient;
-                var message = new Lazy<string>(() =>
-                {
-                    return _documentManagementRepository.GetEnvelopeMessage(EnvelopeMessageType.NotificationQueueError).FirstOrDefault();
-                });
                 foreach (var (entityId, queueid, successful) in _notificationRepository.QueueNotification(companyId, toNotify, true))
                 {
                     recipient = recipients.Single(x => x.Id == entityId);
@@ -4602,7 +4606,6 @@ namespace EM.BusinessLogic.Services
                             EnvelopeRecipientId = entityId,
                             EventType = EnvelopeEventType.RecipientError,
                             IsValid = true,
-                            Message = message.Value,
                             MessageType = EnvelopeMessageType.NotificationQueueError,
                             PerformedBy = null,
                             TimeStamp = DateTimeOffset.Now
