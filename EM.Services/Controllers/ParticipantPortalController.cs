@@ -620,7 +620,7 @@ namespace EM.Services.Controllers
         /// <summary>
         ///  update envelope recipient status 
         /// </summary>
-        /// <param name="EnvelopeRecipientStatusDto"></param>
+        /// <param name="dto"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("updateenveloperecipientstatus")]
