@@ -21,10 +21,11 @@
             "$stateParams",
             "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
             "downloadFileSvc",
+            "quickViewFileSvc",
             ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions,
-                existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc) =>
+                existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc, quickViewFileSvc) =>
                 new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage,
-                    docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc)
+                    docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc, quickViewFileSvc)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -111,7 +112,8 @@
                 uiGridConstants: IUIGridConstants,
                 private $stateParams: { packageType: documentPackages.PackageType },
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                private downloadFileSvc: util.interfaces.IDownloadService) {
+                private downloadFileSvc: util.interfaces.IDownloadService,
+                private quickViewFileSvc: util.interfaces.IQuickViewService) {
 
                 uiAlertsService.clearAlerts();
 
@@ -1454,24 +1456,11 @@
                 if (doc.id) {
                     this.documentEnvelopeService.getDocumentsContent([doc.id])
                         .then(d => {
-                            let file = new Blob([d.data], { type: "application/pdf" });
-                            if (this.$window.navigator && this.$window.navigator.msSaveOrOpenBlob) {
-                                let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                                this.$window.navigator.msSaveOrOpenBlob(file, fileName);
-                            }
-                            else {
-                                var url = URL.createObjectURL(file);
-                                this.$window.open(url, "__blank")
-                            }
+                            let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                            this.quickViewFileSvc.quickViewFile(d.data, fileName);
                         });
                 } else {
-                    if (this.$window.navigator && this.$window.navigator.msSaveOrOpenBlob) {
-                        this.$window.navigator.msSaveOrOpenBlob(doc.fileData, doc.fileName);
-                    }
-                    else {
-                        var url = URL.createObjectURL(doc.fileData);
-                        this.$window.open(url, "__blank")
-                    }
+                    this.quickViewFileSvc.quickViewFile(doc.fileData, doc.fileName, true);
                 }
             }
 

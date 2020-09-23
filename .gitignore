@@ -266,6 +266,9 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker
 # Settings - Utilities - Foreign Exchange Rates
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
 
+# Util area
+/EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
+
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
 
