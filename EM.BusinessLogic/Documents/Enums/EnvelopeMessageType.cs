@@ -3,5 +3,6 @@
     public enum EnvelopeMessageType
     {
         UnknownError = 1,
+        NotificationQueueError
     }
 }

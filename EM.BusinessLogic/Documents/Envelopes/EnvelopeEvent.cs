@@ -16,5 +16,6 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public decimal? EnvelopeRecipientId { get; set; }
         public DateTimeOffset? TimeStamp { get; set; }
         public string UserMessage { get; set; }
+        public EnvelopeEventStatus? EnvelopeEventStatus { get; set; }
     }
 }

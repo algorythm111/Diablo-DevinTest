@@ -20,12 +20,14 @@ namespace EM.Entities.DataAccess.Interfaces
         IQueryable<NOTIFICATION_CONFIG> GetCompanyNotificationConfiguration(decimal companyId);
         IQueryable<decimal> GetCompanyNotificationTypeTemplates(string code, decimal companyId);
         IQueryable<NOTIFICATION_CONFIG_NAME> GetDefaultNotificationConfiguration();
-        IQueryable<decimal> GetDefaultNotificationTypeTemplates(string code);
+        IQueryable<decimal> GetDefaultNotificationTypeTemplateIds(string code);
+        IQueryable<NOTIFICATION_TYPE_TEMPLATE> GetDefaultNotificationTypeTemplates(string code);
         IQueryable<decimal> GetEntityAssociatedNotificationTypIds(string code, decimal entityId, NotificationQueueType notificationQueueType);
         IQueryable<decimal> GetFeatureIdsFromNotificationTypeCode(string code);
         IQueryable<T> GetNonDocumentEnvelopeRecipientQueueData<T>(decimal companyId, Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, T>> equityHolderSelector) where T : class;
         NOTIFICATION_AUTOMATION GetNotificationAutomationById(decimal notificationAutomationId);
         IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled();
+        IQueryable<NOTIFICATION_AUTOMATION> GetNotificationAutomations(decimal companyId, string typeCode);
         IEnumerable<decimal> GetNotificationAutomationEnabledCompanies(decimal typeTemplateId);
         IQueryable<decimal> GetNotificationEntityTokens(decimal entityId, NotificationQueueType notificationQueueType, decimal[] typeIdFilter);
         IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId);
@@ -43,7 +45,7 @@ namespace EM.Entities.DataAccess.Interfaces
             Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, T>> equityHolderSelector,
             Expression<Func<NOTIFICATION_QUEUE, BS__EMS_OPTION_GRANT, T>> grantSelector,
             Expression<Func<NOTIFICATION_QUEUE, EMS_RS_AWARD, T>> rsAwardSelector) where T : class;
-        IQueryable<decimal> GetQueueRecordFeatureIds(decimal queueId);
+        IQueryable<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId);
         decimal? GetTypeTemplateId(decimal partnerId, string typeCode);
         bool QueueIdExists(decimal id, decimal companyId);
 

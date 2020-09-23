@@ -82,7 +82,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task<ISaveResult> ReleaseDistributionGroupEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
-        Task ProcessEnvelopeWebhookAsync(string requestBody);
+        void ProcessEnvelopeWebhook(string requestBody);
+        void ProcessEnvelopeEvents();
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
         List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId,
