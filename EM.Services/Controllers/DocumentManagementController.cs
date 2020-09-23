@@ -19,6 +19,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
@@ -635,13 +636,15 @@ namespace EM.Services.Controllers
         public HttpResponseMessage EnvelopeStatusWebhook(string signature)
         {
             var body = Request.Content.ReadAsStringAsync().Result;
+            if (_logger.IsEnabled(LogLevel.Debug)) _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}, Signature: {Signature}): {Body}",
+                Request?.RequestUri?.AbsoluteUri ?? "null", UrlEncoder.Default.Encode(signature ?? "null"), body ?? "null");
             var auhtorized = _documentManagementService.AuthorizeRequest(new (string, string)[] { (signature, null) }, body);
             if (auhtorized)
             {
                 _documentManagementService.ProcessEnvelopeWebhook(body);
                 return Request.CreateResponse(HttpStatusCode.OK);
             }
-            _logger.LogWarning("Unauthorized {RequestUriLabel}: {AbsoluteUri}", nameof(Request.RequestUri), Request.RequestUri?.AbsoluteUri ?? "null");
+            _logger.LogWarning("Unauthorized (Request URI: {AbsoluteUri})", Request?.RequestUri?.AbsoluteUri ?? "null");
             return Request.CreateResponse(HttpStatusCode.Unauthorized);
         }
 

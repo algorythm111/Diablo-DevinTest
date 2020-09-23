@@ -200,6 +200,7 @@ namespace EM.Entities.Repositories
             NOTIFICATION_TYPE_TEMPLATE typeTemplate;
             Partner typeTemplatePartner;
             decimal? companyDedicatedFixbroker;
+            var scheduleIds = Enumerable.Empty<decimal>();
             var typeCode = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
             var automations = _notificationDal.GetNotificationAutomations(companyId, typeCode).ToList();
             var count = automations.Count();
@@ -222,9 +223,31 @@ namespace EM.Entities.Repositories
                     return false;
                 }
                 typeTemplate = defaultTypeTemplates[0];
-                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+
                 var id = _companyRepository.GetCompanyById(companyId.ToInt()).DedicatedFixBrokerId;
                 companyDedicatedFixbroker = id <= 0 ? (decimal?)null : id;
+
+                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+                if (typeTemplatePartner != null)
+                {
+                    var partnerScheduleIds = _notificationDal.GetPartnerNotificationSchedulesIdsForTypeTemplateIds(typeTemplatePartner.Id);
+                    if (partnerScheduleIds.ContainsKey(typeTemplate.TYPETEMPLATEID))
+                    {
+                        scheduleIds = partnerScheduleIds[typeTemplate.TYPETEMPLATEID];
+                    }
+                    foreach (var scheduleId in scheduleIds)
+                    {
+                        var scheduleNextRunTime = _notificationDal.FEmsGetScheduledTime_FirstOrDefault(scheduleId);
+                        if (scheduleNextRunTime.HasValue && (!nextRunTime.HasValue || nextRunTime.Value > scheduleNextRunTime.Value))
+                        {
+                            nextRunTime = scheduleNextRunTime;
+                        }
+                    }
+                }
+                if (!nextRunTime.HasValue)
+                {
+                    nextRunTime = DateTime.Now; //Default
+                }
             }
             else
             {
@@ -237,8 +260,6 @@ namespace EM.Entities.Repositories
                 companyDedicatedFixbroker = automations[0].BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER;
 
                 _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
-
-                var scheduleIds = Enumerable.Empty<decimal>();
                 if (automations[0].NOTIFICATION_SCHEDULE != null && automations[0].NOTIFICATION_SCHEDULE.Any())
                 {
                     scheduleIds = automations[0].NOTIFICATION_SCHEDULE.Select(x => x.SCHEDULEID);
@@ -697,9 +718,9 @@ namespace EM.Entities.Repositories
                 AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, entity.EquityHolderId, entity.CompanyId.Value);
 
                 #region Merge overrides into replacement dictionary
-                if (string.IsNullOrWhiteSpace(entity.FirstName)) AddOrUpdate(replacementDictionary, nameof(entity.FirstName), entity.FirstName);
-                if (string.IsNullOrWhiteSpace(entity.LastName)) AddOrUpdate(replacementDictionary, nameof(entity.LastName), entity.LastName);
-                if (string.IsNullOrWhiteSpace(entity.Phone)) AddOrUpdate(replacementDictionary, nameof(entity.Phone), entity.Phone);
+                if (!string.IsNullOrWhiteSpace(entity.FirstName)) AddOrUpdate(replacementDictionary, nameof(entity.FirstName), entity.FirstName);
+                if (!string.IsNullOrWhiteSpace(entity.LastName)) AddOrUpdate(replacementDictionary, nameof(entity.LastName), entity.LastName);
+                if (!string.IsNullOrWhiteSpace(entity.Phone)) AddOrUpdate(replacementDictionary, nameof(entity.Phone), entity.Phone);
                 #endregion
 
                 var emailTemplate = new EmailTemplate()

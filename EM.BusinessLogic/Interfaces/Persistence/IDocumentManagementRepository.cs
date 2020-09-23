@@ -70,7 +70,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter);
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
-        IQueryable<PackageType> GetPackageTypeByEnvelopeId(decimal envelopeId);
+        PackageType GetPackageTypeByEnvelopeId(decimal envelopeId);
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         bool EnvelopeExists(decimal id, decimal companyId);

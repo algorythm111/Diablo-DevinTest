@@ -721,12 +721,14 @@ namespace EM.Entities.Repositories
             return package;
         }
 
-        public IQueryable<PackageType> GetPackageTypeByEnvelopeId(decimal envelopeId)
+        public PackageType GetPackageTypeByEnvelopeId(decimal envelopeId)
         {
-            return context.DOCUMENT_ENVELOPES
+            var package = context.DOCUMENT_ENVELOPES
                 .AsNoTracking()
                 .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
-                .Select(x => x.DOCUMENT_PACKAGE.PackageType);
+                .Select(x => x.DOCUMENT_PACKAGE)
+                .Single();
+            return package.PackageType;
         }
 
         public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
@@ -1356,7 +1358,7 @@ namespace EM.Entities.Repositories
                         ROLEID = roleId,
                         USERID = userId,
                         USER_MESSAGE = envelopeEvent.UserMessage,
-                        EnvelopeEventStatus = EnvelopeEventStatus.Received
+                        EnvelopeEventStatus = envelopeEvent.EnvelopeEventStatus.HasValue ? envelopeEvent.EnvelopeEventStatus.Value : EnvelopeEventStatus.Received
                     });
                     context.SaveChanges();
                     result.CreatedIds.Add(id.ToInt());
