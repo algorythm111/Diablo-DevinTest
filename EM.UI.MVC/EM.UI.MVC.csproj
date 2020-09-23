@@ -476,6 +476,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.cashAccrued.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.contact.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
@@ -676,7 +678,6 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.history.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.list.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.contact.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employment.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.tax.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.dir.list.js" />
@@ -684,7 +685,6 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.bulkEdit.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.closingStatementView.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.history.html" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.module.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.svc.changeTracker.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.trustedHtml.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppintegrations.newexportfilter.js" />

@@ -3821,6 +3821,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 entity.OFFICEPHONE = address.Phone;
+                entity.CELLPHONE = address.CellPhone;
             }
         }
 
@@ -3975,6 +3976,7 @@ namespace EM.Entities.Repositories
                         .Select(y => y.DESCRIPTION).FirstOrDefault();
                 address.Phone = entity.OFFICEPHONE;
                 address.Fax = entity.FAXPHONE;
+                address.CellPhone = entity.CELLPHONE;
                 address.AddressType = addressType;
                 addresses.Add(address);
             }
@@ -4007,6 +4009,7 @@ namespace EM.Entities.Repositories
             address.EQUITYHOLDERID = equityHolderId;
             address.OFFICEPHONE = model.Phone;
             address.FAXPHONE = model.Fax;
+            address.CELLPHONE = model.CellPhone;
             address.LOCATIONTYPECODE = addressCode;
 
             return address;
