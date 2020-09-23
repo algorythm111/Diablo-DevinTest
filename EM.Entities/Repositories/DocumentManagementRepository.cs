@@ -1548,7 +1548,7 @@ namespace EM.Entities.Repositories
 
         public IEnumerable<UnprocessedEnvelopeEvent> LockUnprocessedEnvelopeEvents()
         {
-            var delay = DateTimeOffset.Now.AddMinutes(-2);
+            var delay = DateTimeOffset.Now.AddSeconds(-30);
             var events = context.DOCUMENT_ENVELOPE_EVENTS
                 .Where(x => x.EnvelopeEventStatus == EnvelopeEventStatus.Received)
                 .Select(x => x.DOCUMENT_ENVELOPE)
