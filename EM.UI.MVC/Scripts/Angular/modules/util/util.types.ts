@@ -34,4 +34,8 @@
 	export interface IDownloadService {
 		downloadFile: (data: any, filename: string, contentType: string, isMergeTypeFromGrantPage?: boolean) => void;
 	}
+
+	export interface IQuickViewService {
+		quickViewFile: (data: any, filename: string, isFileType?: boolean) => void;
+	}
 }
