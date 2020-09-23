@@ -37,6 +37,7 @@
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
         onclickfunc: (entity: TVM) => void;
+        onclickcolfunc: (row: TVM, column: string) => void;
         datasourcepromise: ng.IPromise<TDATA[]>;
         enablecheckboxremoved: boolean;
         hideheader: boolean;
@@ -79,6 +80,7 @@
         editableCellTemplate?: string,
         enableCellEditOnFocus?: true,
         defaultSort?: uic.types.IDefaultSort,
+        onClick?: boolean
     }
 
     export interface IListPageServerFilter {
