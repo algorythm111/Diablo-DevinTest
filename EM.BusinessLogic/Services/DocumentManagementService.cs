@@ -66,7 +66,6 @@ namespace EM.BusinessLogic.Services
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
         private readonly ISignaturePackageUpdateValidator _signatureUpdateValidator;
         private readonly IStandAlonePackageCreateValidator _standAloneCreateValidator;
-        private readonly IStandAlonePackageUpdateValidator _standAloneUpdateValidator;
         private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
         private readonly LazyEnumLookup<RecipientLinkType> _recipientLinkType = new LazyEnumLookup<RecipientLinkType>();
         private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
@@ -109,7 +108,6 @@ namespace EM.BusinessLogic.Services
             ISignaturePackageCreateValidator signatureCreateValidator,
             ISignaturePackageUpdateValidator signatureUpdateValidator,
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator,
-            IStandAlonePackageUpdateValidator standAlonePackageUpdateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
             IUserManagementRepository userManagementRepository,
@@ -129,7 +127,6 @@ namespace EM.BusinessLogic.Services
             _certificateRepresentationPackageCreateValidator = certificateRepresentationPackageCreateValidator;
             _certificateRepresentationPackageUpdateValidator = certificateRepresentationPackageUpdateValidator;
             _standAloneCreateValidator = standAlonePackageCreateValidator;
-            _standAloneUpdateValidator = standAlonePackageUpdateValidator;
             _packageDeleteValidator = packageDeleteValidator;
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
@@ -1026,42 +1023,6 @@ namespace EM.BusinessLogic.Services
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdatePackage(StandAlonePackage package, decimal userId, decimal companyId)
-        {
-            return ValidateWrapper(package, userId, companyId, _standAloneUpdateValidator.Validate, UpdatePackage, () =>
-            {
-                return _documentManagementRepository.SaveTransaction(() =>
-                {
-                    var UpdatedIds = new List<decimal>();
-                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
-                    foreach (Document doc in package.Documents ?? new Document[0])
-                    {
-                        if (doc.Id > 0)
-                        {
-                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
-                        }
-                        else
-                        {
-                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
-                        }
-                    }
-
-                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
-                    {
-                        if (r.Id > 0)
-                        {
-                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
-                        }
-                        else
-                        {
-                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
-                        }
-                    }
-
-                    return UpdatedIds;
-                });
-            });
-        }
         #endregion
 
         #region envelope
