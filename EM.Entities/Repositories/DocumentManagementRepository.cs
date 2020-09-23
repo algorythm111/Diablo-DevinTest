@@ -2523,11 +2523,6 @@ namespace EM.Entities.Repositories
             existing.SIGNEDDOCID = envelopeDocument.SignedDocId;
             this.context.SaveChanges();
         }
-
-        public IQueryable<string> GetEnvelopeMessage(EnvelopeMessageType messageType)
-        {
-            return context.DOCUMENT_ENVELOPE_MESSAGES.Where(x => x.EnvelopeMessageType == messageType).Select(x => x.MESSAGE);
-        }
         #endregion
 
         public decimal? GetExercisePackageCodeId(decimal companyId, string value)
