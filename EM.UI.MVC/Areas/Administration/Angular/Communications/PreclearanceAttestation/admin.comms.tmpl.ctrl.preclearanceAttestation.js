@@ -41,9 +41,15 @@
             uiAlertsService.addNewAlert(alert);
             uiAlertsService.clearAlerts();
             var postPromise = me.gateway.saveAttesationInfo(me.preclearanceAttestationModel);
-            postPromise.then(function () {
-                alert.type = 'success';
-                alert.message = 'Attestation Information has been saved successfully.';
+            postPromise.then(function (result) {
+                if (result.errors.length > 0) {
+                    alert.type = 'danger';
+                    alert.message = result.errors[0];
+                }
+                else {
+                    alert.type = 'success';
+                    alert.message = 'Attestation Information has been saved successfully.';
+                }
                 uiAlertsService.addNewAlert(alert);
             });
         }

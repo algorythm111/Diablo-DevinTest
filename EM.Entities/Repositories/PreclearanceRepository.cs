@@ -212,31 +212,63 @@ namespace EM.Entities.Repositories
 
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                //Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for Company {companyId}");
                 result.AddError(PRECLEARANCE_FEATURE_DISABLED);
                 return result;
             }
-            var entities = await _dbContext.EMS_ATTESTATION_MESSAGES.Where(o => o.COMPANYID == companyId).ToListAsync();
+            var entities = await context.EMS_ATTESTATION_MESSAGES.Where(o => o.COMPANYID == companyId).ToListAsync();
+            // make sure no duplicate company attestation record exists
+            if (entities.Count() > 0)
+            {
 
-            if (entities == null)
+                result.AddError("Duplicate Company code. This must be unique.");
+                return result;
+            }
+            else if (entities == null)
             {
                 Log.Warn($"Preclearances Attestion not found for company {companyId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(PRECLEARANCE_ATTESTION_INVALID_REQUEST);
                 return errorResult;
             }
-
-            foreach (var entity in entities)
+            else if (entities.Count() == 0)
             {
-                entity.ATTESTATION_MESSAGE = model.AttestationMessage;
-                entity.DOCID = model.documentId;
-                entity.CATEGORY = "Preclearance";
+                ISequence seqEmsAttstMsgPk = this.context.GetSequence("SEQ_EMS_ATTST_MSG_PK");
+                var entry = context.EMS_ATTESTATION_MESSAGES.Add(
+                    new EMS_ATTESTATION_MESSAGE
+                    {
+                        MESSAGEID = seqEmsAttstMsgPk.GetNextVal(),
+                        CATEGORY = "PRECLEARANCE",
+                        COMPANYID = companyId.ToInt(),
+                        ATTESTATION_MESSAGE = model.AttestationMessage,
+                        DOCID = model.documentId
+                    }
+                );
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    result.CreatedIds.Add(entry.MESSAGEID.ToInt());
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Failed to save Attestation for Company: " + companyId, ex);
+                    result.Errors.Add("Database error during save operation.");
+                    return result;
+                }
             }
+            else
+            {
+                foreach (var entity in entities)
+                {
+                    entity.ATTESTATION_MESSAGE = model.AttestationMessage;
+                    entity.DOCID = model.documentId;
+                    entity.CATEGORY = "PRECLEARANCE";
+                }
 
-            result.RecordsChanged += await _dbContext.SaveChangesAsync();
-
+                result.RecordsChanged += await context.SaveChangesAsync();
+            }
             return result;
-
         }
 
         public async Task<ISaveResult> CreatePreclearanceRequestsAsync(CreatePreclearanceRequests model, decimal equityHolderId, decimal companyId)
@@ -609,7 +641,7 @@ namespace EM.Entities.Repositories
             {
                 return new PreclearanceRequestAttestationMessage()
                 {
-                    MessageId = entity.msg.MESSAGEID,
+                    MessageId = entity.msg.MESSAGEID.ToInt(),
                     Message = entity.msg.ATTESTATION_MESSAGE,
                     DocumentTitle = entity.doc.DOCTITLE,
                     DocumentId = entity.msg.DOCID
