@@ -102,7 +102,7 @@
         me.columnDefs = [
             { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
             { field: 'title', displayName: 'TITLE', visible: false, filter: { type: 'select' } },
-            { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true, enableSorting: false },
+            { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: false, enableSorting: false },
             { field: 'securityType', displayName: 'TYPE/SOURCE', visible: false, filter: { type: 'select' } },
             { field: 'status', displayName: 'REQUEST STATUS', visible: true, filter: { type: 'select' } },
             {
@@ -121,7 +121,7 @@
                 visible: true,
                 type: 'number',
                 cellClass: 'grid-align-number-right',
-                headerCellClass: 'grid-align-number-right-header',
+                headerCellClass: 'grid-align-number-left-header',
                 cellFilter: me.formatShareNumber()
             },
             { 
@@ -129,9 +129,11 @@
                 displayName: 'PRICE',
                 visible: true,
                 type: 'number',
-                cellClass: 'grid-align-number-right',
-                headerCellClass: 'grid-align-number-right-header',
-                cellFilter: me.formatShareNumber()
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-left-header',
+                cellFilter: me.formatShareNumber(),
+                minWidth: '62',
+                maxWidth: '62'
             },
             {
                 field: 'shouldApprove',
@@ -147,8 +149,10 @@
                         <label for="{{row.uid}}-approve">
                         </label>
                     </div>`,
-                cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-right-18',
+                minWidth: '85',
+                maxWidth: '85'
             },
             {
                 field: 'shouldDeny',
@@ -164,8 +168,10 @@
                         <label for="{{row.uid}}-deny">
                         </label>
                     </div>`,
-                cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-right-18',
+                minWidth: '62',
+                maxWidth: '62'
             },
             {
                 field: 'approvedEndDate',
