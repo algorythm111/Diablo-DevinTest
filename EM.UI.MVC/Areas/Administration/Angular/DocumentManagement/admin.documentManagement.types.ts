@@ -7,13 +7,16 @@
         fileData: any,
         useMergeTags: boolean,
         documentIndex: number,
-        size: number
+        size: number,
+        contentType?: string,
+        id?: number
     }
 
     interface IFile {
         size: number,
         name: string,
         lastModified: number,
+        type: string
     }
 
     interface IAddSignerResult {

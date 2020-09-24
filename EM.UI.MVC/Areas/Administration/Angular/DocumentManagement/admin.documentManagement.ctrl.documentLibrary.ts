@@ -10,10 +10,11 @@
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
             "downloadFileSvc",
+            "quickViewFileSvc",
             "$window",
             "$scope",
-            ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, $window, $scope) =>
-                new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, $window, $scope)]);
+            ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope) =>
+                new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope)]);
 
         interface IEnvelopeDocumentLibraryDtoVm {
             id: number;
@@ -44,6 +45,7 @@
                 private contactInfoDetailLookup: recipients.IEnumDetailsProvider,
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
+                private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private $window: ng.IWindowService,
                 $scope: ng.IScope) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTLIBRARY");
@@ -135,15 +137,8 @@
                             } else if (col === 'view') {
                                 documentEnvelopeService.getDocumentsContent([row.id])
                                     .then(d => {
-                                        let file = new Blob([d.data], { type: "application/pdf" });
-                                        if ($window.navigator && $window.navigator.msSaveOrOpenBlob) {
-                                            let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                                            $window.navigator.msSaveOrOpenBlob(file, fileName);
-                                        }
-                                        else {
-                                            var url = URL.createObjectURL(file);
-                                            $window.open(url, "__blank");
-                                        }
+                                        let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                        this.quickViewFileSvc.quickViewFile(d.data, fileName);
                                     });
                             } else {
                                 if (row.packageTypeEnum === documentPackages.PackageType.StandAlone) {

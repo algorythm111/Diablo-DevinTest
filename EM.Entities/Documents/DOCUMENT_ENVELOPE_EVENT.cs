@@ -18,6 +18,7 @@ namespace EM.Entities.Documents
         public decimal? USERID { get; set; }
         public decimal? ROLEID { get; set; }
         public string USER_MESSAGE { get; set; }
+        public EnvelopeEventStatus EnvelopeEventStatus { get; set; }
 
         public virtual BS__EMS_ROLE BS__EMS_ROLE { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
