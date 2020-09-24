@@ -1048,18 +1048,16 @@ namespace EM.Entities.Repositories
                 companyId,
                 equityHolderId).FirstOrDefault();
 
-            if (sharesOutstanding <= 0 || !IsEquityHolderEsppEligible(equityHolder.EQUITYHOLDERID)) {
-                message = "Equity holder does not have shares outstanding and/or is not ESPP eligible";
-                return false;
+            if (sharesOutstanding > 0 || IsEquityHolderEsppEligible(equityHolder)) {
+                return true;
             }
 
-            return true;
+            message = "Equity holder does not have shares outstanding and/or is not ESPP eligible";
+            return false;
         }
 
-        private bool IsEquityHolderEsppEligible(decimal equityHolderId)
+        private bool IsEquityHolderEsppEligible(EMS_EQUITYHOLDER equityHolder)
         {
-            var equityHolder = context.EMS_EQUITYHOLDERS.Find(equityHolderId);
-
             if (equityHolder == null) {
                 return false;
             }
