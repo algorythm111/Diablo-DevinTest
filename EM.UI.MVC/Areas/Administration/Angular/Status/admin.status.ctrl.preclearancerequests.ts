@@ -121,7 +121,7 @@
                 visible: true,
                 type: 'number',
                 cellClass: 'grid-align-number-right',
-                headerCellClass: 'grid-align-number-right-header',
+                headerCellClass: 'grid-align-number-left-header',
                 cellFilter: me.formatShareNumber()
             },
             { 
@@ -129,9 +129,10 @@
                 displayName: 'PRICE',
                 visible: true,
                 type: 'number',
-                cellClass: 'grid-align-number-right',
-                headerCellClass: 'grid-align-number-right-header',
-                cellFilter: me.formatShareNumber()
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-left-header',
+                cellFilter: me.formatShareNumber(),
+                width: '62',
             },
             {
                 field: 'shouldApprove',
@@ -147,8 +148,9 @@
                         <label for="{{row.uid}}-approve">
                         </label>
                     </div>`,
-                cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-right-18',
+                width: '85'
             },
             {
                 field: 'shouldDeny',
@@ -164,8 +166,9 @@
                         <label for="{{row.uid}}-deny">
                         </label>
                     </div>`,
-                cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-right-18',
+                width: '62'
             },
             {
                 field: 'approvedEndDate',
