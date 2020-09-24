@@ -1048,9 +1048,7 @@ namespace EM.Entities.Repositories
                 companyId,
                 equityHolderId).FirstOrDefault();
 
-            var isEsppEligible = IsEquityHolderEsppEligible(equityHolder.EQUITYHOLDERID);
-
-            if (sharesOutstanding <= 0 || !isEsppEligible) {
+            if (sharesOutstanding <= 0 || !IsEquityHolderEsppEligible(equityHolder.EQUITYHOLDERID)) {
                 message = "Equity holder does not have shares outstanding and/or is not ESPP eligible";
                 return false;
             }
