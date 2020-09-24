@@ -18,6 +18,7 @@ using EM.Entities.Notifications;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
+using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -310,7 +311,7 @@ namespace EM.Entities.Repositories
             var queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
             result.RecordsChanged = context.SaveChanges();
 
-            ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait();
+            BackgroundJob.Enqueue(() => ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait());
 
             return result;
         }
