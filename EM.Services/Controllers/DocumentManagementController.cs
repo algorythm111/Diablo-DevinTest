@@ -12,12 +12,14 @@ using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
@@ -31,18 +33,20 @@ namespace EM.Services.Controllers
     [RoutePrefix("documentmanagement")]
     public class DocumentManagementController : BaseController
     {
-        private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IDocumentManagementService _documentManagementService;
         private readonly IFileService _fileService;
+        private readonly ILogger<DocumentManagementController> _logger;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
         public DocumentManagementController(IDocumentManagementService documentManagementService,
-            IFileService fileService)
+            IFileService fileService,
+            ILogger<DocumentManagementController> logger)
         {
             _documentManagementService = documentManagementService;
             _fileService = fileService;
+            _logger = logger;
         }
 
         /// <summary>
@@ -629,17 +633,19 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("webhook")]
-        public async Task<HttpResponseMessage> EnvelopeStatusWebhook(string signature)
+        public HttpResponseMessage EnvelopeStatusWebhook(string signature)
         {
-            var body = await Request.Content.ReadAsStringAsync();
+            var body = Request.Content.ReadAsStringAsync().Result;
+            if (_logger.IsEnabled(LogLevel.Debug)) _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}, Signature: {Signature}): {Body}",
+                Request?.RequestUri?.AbsoluteUri ?? "null", UrlEncoder.Default.Encode(signature ?? "null"), body ?? "null");
             var auhtorized = _documentManagementService.AuthorizeRequest(new (string, string)[] { (signature, null) }, body);
             if (auhtorized)
             {
-                await _documentManagementService.ProcessEnvelopeWebhookAsync(body);
-                return Request.CreateResponse(System.Net.HttpStatusCode.OK);
+                _documentManagementService.ProcessEnvelopeWebhook(body);
+                return Request.CreateResponse(HttpStatusCode.OK);
             }
-            _log.Warn($"Unauthorized {nameof(Request.RequestUri)}: {Request.RequestUri?.AbsoluteUri ?? "null"}");
-            return Request.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
+            _logger.LogWarning("Unauthorized (Request URI: {AbsoluteUri})", Request?.RequestUri?.AbsoluteUri ?? "null");
+            return Request.CreateResponse(HttpStatusCode.Unauthorized);
         }
 
         /// <summary>

@@ -28,6 +28,7 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using Hangfire.Logging.LogProviders;
 using LinqKit;
+using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -50,21 +51,22 @@ namespace EM.Entities.Repositories
 {
     public class DocumentManagementRepository : SessionInfoRepository, IDocumentManagementRepository
     {
-        private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
         private readonly LookUpCategoryTranslator _lookUpCategoryTranslator;
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
+        private readonly ILogger<DocumentManagementRepository> _logger;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
             ICommunicationRepository communicationRepository,
-            IEquityHolderQueryFactory equityHolderQueryFactory) :
+            IEquityHolderQueryFactory equityHolderQueryFactory,
+            ILogger<DocumentManagementRepository> logger) :
             base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
             _communicationRepository = communicationRepository;
             _equityHolderQueryFactory = equityHolderQueryFactory;
+            _logger = logger;
         }
 
         #region link
@@ -719,6 +721,16 @@ namespace EM.Entities.Repositories
             return package;
         }
 
+        public PackageType GetPackageTypeByEnvelopeId(decimal envelopeId)
+        {
+            var package = context.DOCUMENT_ENVELOPES
+                .AsNoTracking()
+                .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
+                .Select(x => x.DOCUMENT_PACKAGE)
+                .Single();
+            return package.PackageType;
+        }
+
         public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             IDocumentPackageQueryContainer<T> queryContainer,
             List<Expression<Func<T, bool>>> filters,
@@ -1325,7 +1337,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             if (envelopeEvent == null)
             {
-                _log.Error($"{nameof(AddNewEnvelopeEvent)} failed, value cannot be null. Parameter name: {nameof(envelopeEvent)}.");
+                _logger.LogError("Value cannot be null (Parameter Name: {ParameterName}).", nameof(envelopeEvent));
                 result.Errors.Add("Error during save operation");
             }
             else
@@ -1345,14 +1357,15 @@ namespace EM.Entities.Repositories
                         TIMESTAMP = envelopeEvent.TimeStamp ?? DateTimeOffset.Now,
                         ROLEID = roleId,
                         USERID = userId,
-                        USER_MESSAGE = envelopeEvent.UserMessage
+                        USER_MESSAGE = envelopeEvent.UserMessage,
+                        EnvelopeEventStatus = envelopeEvent.EnvelopeEventStatus.HasValue ? envelopeEvent.EnvelopeEventStatus.Value : EnvelopeEventStatus.Received
                     });
                     context.SaveChanges();
                     result.CreatedIds.Add(id.ToInt());
                 }
                 catch (Exception ex)
                 {
-                    _log.Error($"{nameof(AddNewEnvelopeEvent)} failed", ex);
+                    _logger.LogError(ex, "Unexpected exception.");
                     result.Errors.Add("Error during save operation");
                 }
             }
@@ -1370,6 +1383,23 @@ namespace EM.Entities.Repositories
             return context.DOCUMENT_ENVELOPE_RECIPIENTS.Any(x => x.DOCUMENTENVELOPERECIPIENTID == recipientId
                 && x.DOCUMENTENVELOPEID == envelopeId
                 && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
+        }
+
+        public (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId)
+        {
+            var entity = context.DOCUMENT_ENVELOPES
+                .Include(e => e.DOCUMENT_PACKAGE)
+                .FirstOrDefault(x => x.DOCUMENTENVELOPEID == envelopeId);
+            if (entity == null) return (null, null);
+            return (new Envelope()
+            {
+                ExternalId = entity.EXTERNALID,
+                Id = entity.DOCUMENTENVELOPEID.ToInt(),
+                PackageId = entity.DOCUMENTPACKAGEID.ToInt(),
+                ReleaseId = entity.DOCUMENTPACKAGERELEASEID.ToInt(),
+                Status = entity.EnvelopeStatus,
+                VendorUrl = entity.VENDORURL
+            }, entity.DOCUMENT_PACKAGE.COMPANYID);
         }
 
         public (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId)
@@ -1514,6 +1544,44 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Select(selector)
                 .ToList();
+        }
+
+        public IEnumerable<UnprocessedEnvelopeEvent> LockUnprocessedEnvelopeEvents()
+        {
+            var delay = DateTimeOffset.Now.AddSeconds(-30);
+            var events = context.DOCUMENT_ENVELOPE_EVENTS
+                .Where(x => x.EnvelopeEventStatus == EnvelopeEventStatus.Received)
+                .Select(x => x.DOCUMENT_ENVELOPE)
+                .Distinct()
+                .Except(context.DOCUMENT_ENVELOPE_EVENTS
+                    .Where(x => x.EnvelopeEventStatus == EnvelopeEventStatus.InProgress || (x.EnvelopeEventStatus == EnvelopeEventStatus.Received && x.TIMESTAMP >= delay))
+                    .Select(x => x.DOCUMENT_ENVELOPE))
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_EVENTS
+                    .Where(y => y.EnvelopeEventStatus == EnvelopeEventStatus.Received))
+                .ToList();
+
+            foreach (var envelopeEvent in events)
+            {
+                //This is a pseudo lock to prevent collisions
+                envelopeEvent.EnvelopeEventStatus = EnvelopeEventStatus.InProgress;
+            }
+            context.SaveChanges();
+
+            return events.Select(x => new UnprocessedEnvelopeEvent()
+            {
+                DocumentEnvelopeEventId = x.DOCUMENTENVELOPEEVENTID,
+                DocumentEnvelopeId = x.DOCUMENTENVELOPEID,
+                EnvelopeEventType = x.EnvelopeEventType,
+                EnvelopeRecipientId = x.DOCUMENTENVELOPERECIPIENTID,
+                TimeStamp = x.TIMESTAMP
+            });
+        }
+
+        public void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus)
+        {
+            var entity = context.DOCUMENT_ENVELOPE_EVENTS.Single(x => x.DOCUMENTENVELOPEEVENTID == envelopeEventId);
+            entity.EnvelopeEventStatus = envelopeEventStatus;
+            context.SaveChanges();
         }
 
         public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopes<T>(int companyId,
@@ -2528,7 +2596,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    _log.Error("Save transaction failed", ex);
+                    _logger.LogError(ex, "Unexpected exception.");
                     result.Errors.Add("Error during save operation");
                 }
             }
@@ -2551,7 +2619,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    _log.Error("Save transaction failed", ex);
+                    _logger.LogError(ex, "Unexpected exception.");
                     result.Errors.Add("Error during save operation");
                 }
             }

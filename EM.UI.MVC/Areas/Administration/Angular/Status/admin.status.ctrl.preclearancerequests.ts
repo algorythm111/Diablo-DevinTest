@@ -296,6 +296,11 @@
                     row.entity.sharesApproved = null;
                     row.entity.approverComments = null;
                 }
+                else {
+                    row.entity.approvedEndDate = new Date(row.entity.preclearancEndDate);
+                    row.entity.sharesApproved = row.entity.sharesRequested;
+                    row.entity.approverComments = null;
+                }
                 me.appScopeProvider.toggleRowSelection(row, $event);
             },
             onDenyClick: function(row, $event) {

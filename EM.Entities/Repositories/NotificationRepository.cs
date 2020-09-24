@@ -18,7 +18,9 @@ using EM.Entities.Notifications;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
+using Hangfire;
 using LinqKit;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -27,11 +29,9 @@ using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
+using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using EM.BusinessLogic.ESPP.Enums;
-using EM.Entities.ESPP;
 
 namespace EM.Entities.Repositories
 {
@@ -47,14 +47,14 @@ namespace EM.Entities.Repositories
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly ISendgrid _sendgrid;
         private readonly ITokenStoreRepository _tokenStore;
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private Lazy<Dictionary<NotificationQueueState, decimal>> _notificationQueueStateIds;
+        private readonly ILogger<NotificationRepository> _logger;
 
         public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository,
-            NotificationEnumTranslator notificationEnumTranslator)
+            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger)
             : base(databaseContext)
         {
             _companyRepository = companyRepository;
@@ -75,6 +75,7 @@ namespace EM.Entities.Repositories
                 }
                 return stateIds;
             }, true);
+            _logger = logger;
         }
 
         public ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
@@ -84,14 +85,14 @@ namespace EM.Entities.Repositories
             {
                 foreach (var equityHolderId in equityHolderIds)
                 {
-                    int queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Queued, isManual, sendAfter);
+                    QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Queued, isManual, sendAfter);
                 }
 
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
             {
-                log.Error("Unable to queue notifications", ex);
+                _logger.LogError(ex, "Unable to queue notifications");
                 result.AddError("Unable to queue notifications");
             }
             return result;
@@ -105,7 +106,7 @@ namespace EM.Entities.Repositories
             {
                 if (partner == null)
                 {
-                    log.Error("Notification requires partner not to be null.");
+                    _logger.LogError("Notification requires partner not to be null.");
                     result.AddError("Notification requires partner not to be null.");
                     return result;
                 }
@@ -114,7 +115,8 @@ namespace EM.Entities.Repositories
                 decimal? typeTemplateId = _notificationDal.GetTypeTemplateId(partner.Id, _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode));
                 if (!typeTemplateId.HasValue)
                 {
-                    log.Info($"PartnerId {partner.Id} notification type template not found. {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} Notification will not be sent.");
+                    _logger.LogWarning("PartnerId {PartnerId} notification type template not found. {NotificationTypeCode} Notification will not be sent.",
+                        partner.Id, Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode));
                     return result;
                 }
 
@@ -124,35 +126,192 @@ namespace EM.Entities.Repositories
                 {
                     if (!_partnerIntegrationRepository.HasPartnerRelationShip(participantData.companyId.ToInt(), partner.Id))
                     {
-                        log.Warn($"CompanyId {participantData.companyId} does not have relationship with partnerId {partner.Id}. {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} Notification will not be sent.");
+                        _logger.LogWarning("CompanyId {CompanyId} does not have relationship with partnerId {PartnerId}. {NotificationTypeCode} Notification will not be sent.",
+                            participantData.companyId, partner.Id, Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode));
                         continue;
                     }
                     if(!automationEnabledCompanies.Contains(participantData.companyId))
                     {
-                        log.Info($"Automation for notification type code {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} is not enabled for company ID {participantData.companyId}. Notification will not be sent.");
+                        _logger.LogWarning("Automation for notification type code {NotificationTypeCode} is not enabled for company ID {CompanyId}. Notification will not be sent.",
+                            Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode), participantData.companyId);
                         continue;
                     }
                     
                     // Call QueueNotifications
-                    int queueId = QueueNewNotification(typeTemplateId.Value, NotificationQueueType.EquityHolderId, participantData.equityHolderId, NotificationQueueState.Queued, isManual, DateTime.Now);
+                    var queueId = QueueNewNotification(typeTemplateId.Value, NotificationQueueType.EquityHolderId, participantData.equityHolderId, NotificationQueueState.Queued, isManual, DateTime.Now);
                 }
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
             {
-                log.Error("Unable to queue notifications", ex);
+                _logger.LogError(ex, "Unable to queue notifications");
                 result.AddError("Unable to queue notifications");
             }
             return result;
         }
 
+        public IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotification(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities, bool useDefaultIfAutomationNotFound)
+        {
+            var cache = new Dictionary<NotificationTypeCode, (decimal? typeTemplateId, DateTime? sendAfter, bool successfull)>();
+            (decimal? typeTemplateId, DateTime? sendAfter, bool successfull) cacheEntry;
+            decimal queueId;
+            var result = new List<(decimal entityId, decimal? queueid, bool successful)>();
+            bool successful;
+            foreach (var (notificationTypeCode, notificationQueueType, entityId) in entities)
+            {
+                try
+                {
+                    if (!cache.ContainsKey(notificationTypeCode))
+                    {
+                        successful = TryGetCompanyTypeTemplateIdAndNextScheduledRunTime(
+                            companyId,
+                            notificationTypeCode,
+                            useDefaultIfAutomationNotFound,
+                            out decimal? typeTemplateId,
+                            out DateTime? nextRunTime);
+                        cache.Add(notificationTypeCode, (typeTemplateId, nextRunTime, successful));
+                    }
+
+                    cacheEntry = cache[notificationTypeCode];
+                    if (!cacheEntry.successfull)
+                    {
+                        result.Add((entityId, null, false));
+                        continue;
+                    }
+
+                    queueId = QueueNewNotification(cacheEntry.typeTemplateId.Value, notificationQueueType, entityId, NotificationQueueState.Queued, false, cacheEntry.sendAfter);
+
+                    context.SaveChanges();
+                    result.Add((entityId, queueId, true));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Queue notification exception (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}, Queue Type: {NotificationQueueType}, Entity ID: {EntityId}).",
+                        companyId, notificationTypeCode, notificationQueueType, entityId);
+                    result.Add((entityId, null, false));
+                }
+            }
+            return result;
+        }
+
+        private bool TryGetCompanyTypeTemplateIdAndNextScheduledRunTime(decimal companyId, NotificationTypeCode notificationTypeCode, bool useDefaultIfAutomationNotFound, out decimal? typeTemplateId, out DateTime? nextRunTime)
+        {
+            typeTemplateId = null;
+            nextRunTime = null;
+            NOTIFICATION_TYPE_TEMPLATE typeTemplate;
+            Partner typeTemplatePartner;
+            decimal? companyDedicatedFixbroker;
+            var scheduleIds = Enumerable.Empty<decimal>();
+            var typeCode = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
+            var automations = _notificationDal.GetNotificationAutomations(companyId, typeCode).ToList();
+            var count = automations.Count();
+            if (count < 0 || count > 1)
+            {
+                _logger.LogError("Invalid notification automation (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                return false;
+            }
+            if (count == 0)
+            {
+                if (!useDefaultIfAutomationNotFound)
+                {
+                    _logger.LogError("Notification automation not found (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return false;
+                }
+                var defaultTypeTemplates = _notificationDal.GetDefaultNotificationTypeTemplates(typeCode).ToList();
+                if (defaultTypeTemplates.Count() != 1)
+                {
+                    _logger.LogError("Invalid default notification type template (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return false;
+                }
+                typeTemplate = defaultTypeTemplates[0];
+
+                var id = _companyRepository.GetCompanyById(companyId.ToInt()).DedicatedFixBrokerId;
+                companyDedicatedFixbroker = id <= 0 ? (decimal?)null : id;
+
+                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+                if (typeTemplatePartner != null)
+                {
+                    var partnerScheduleIds = _notificationDal.GetPartnerNotificationSchedulesIdsForTypeTemplateIds(typeTemplatePartner.Id);
+                    if (partnerScheduleIds.ContainsKey(typeTemplate.TYPETEMPLATEID))
+                    {
+                        scheduleIds = partnerScheduleIds[typeTemplate.TYPETEMPLATEID];
+                    }
+                    foreach (var scheduleId in scheduleIds)
+                    {
+                        var scheduleNextRunTime = _notificationDal.FEmsGetScheduledTime_FirstOrDefault(scheduleId);
+                        if (scheduleNextRunTime.HasValue && (!nextRunTime.HasValue || nextRunTime.Value > scheduleNextRunTime.Value))
+                        {
+                            nextRunTime = scheduleNextRunTime;
+                        }
+                    }
+                }
+                if (!nextRunTime.HasValue)
+                {
+                    nextRunTime = DateTime.Now; //Default
+                }
+            }
+            else
+            {
+                if (!"Y".Equals(automations[0].ENABLED, StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning("Notification automation disabled (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return false;
+                }
+                typeTemplate = automations[0].NOTIFICATION_TYPE_TEMPLATE;
+                companyDedicatedFixbroker = automations[0].BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER;
+
+                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+                if (automations[0].NOTIFICATION_SCHEDULE != null && automations[0].NOTIFICATION_SCHEDULE.Any())
+                {
+                    scheduleIds = automations[0].NOTIFICATION_SCHEDULE.Select(x => x.SCHEDULEID);
+                }
+                else if (typeTemplatePartner != null)
+                {
+                    var partnerScheduleIds = _notificationDal.GetPartnerNotificationSchedulesIdsForTypeTemplateIds(typeTemplatePartner.Id);
+                    if (partnerScheduleIds.ContainsKey(automations[0].TYPETEMPLATEID))
+                    {
+                        scheduleIds = partnerScheduleIds[automations[0].TYPETEMPLATEID];
+                    }
+                }
+
+                foreach (var scheduleId in scheduleIds)
+                {
+                    var scheduleNextRunTime = _notificationDal.FEmsGetScheduledTime_FirstOrDefault(scheduleId);
+                    if (scheduleNextRunTime.HasValue && (!nextRunTime.HasValue || nextRunTime.Value > scheduleNextRunTime.Value))
+                    {
+                        nextRunTime = scheduleNextRunTime;
+                    }
+                }
+                if (!nextRunTime.HasValue)
+                {
+                    _logger.LogError("Next run time not found. (Notification Automation ID: {NotificationAutomationId).", automations[0].NOTIFICATIONAUTOMATIONID);
+                    return false;
+                }
+            }
+
+            var featureIds = typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
+                typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                    .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
+                    .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).ToList();
+            foreach (var featureId in featureIds)
+            {
+                if (!IsFeatureEnabled(companyId, featureId, typeTemplatePartner, companyDedicatedFixbroker))
+                {
+                    _logger.LogWarning("The feature associated to the notification is disabled for the company (Company ID: {CompanyId}, Notification Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return false;
+                }
+            }
+            typeTemplateId = typeTemplate.TYPETEMPLATEID;
+            return true;
+        }
+        
         public ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = new SaveResult();
-            int queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
+            var queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
             result.RecordsChanged = context.SaveChanges();
 
-            ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait();
+            BackgroundJob.Enqueue(() => ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait());
 
             return result;
         }
@@ -180,7 +339,7 @@ namespace EM.Entities.Repositories
                     var placeholder = match.Groups[1].Value;
                     if (string.IsNullOrWhiteSpace(placeholder))
                     {
-                        log.Warn("Placeholder is null or white space.");
+                        _logger.LogWarning("Placeholder is null or white space.");
                     }
                     else
                     {
@@ -194,14 +353,14 @@ namespace EM.Entities.Repositories
                         }
                         if (string.IsNullOrWhiteSpace(key) || !data.ContainsKey(key))
                         {
-                            log.WarnFormat("Placeholder key not found (Key: {0}).", key ?? "null");
+                            _logger.LogWarning("Placeholder key not found (Key: {Key}).", key ?? "null");
                         }
                         else
                         {
                             var value = data[key];
                             if (string.IsNullOrWhiteSpace(value))
                             {
-                                log.InfoFormat("Value found for placeholder is null or white space (Key: {0}).", key ?? "null");
+                                _logger.LogWarning("Value found for placeholder is null or white space (Key: {Key}).", key ?? "null");
                             }
                             else
                             {
@@ -210,7 +369,7 @@ namespace EM.Entities.Repositories
                         }
                         if (defaultValue != null)
                         {
-                            log.InfoFormat("Default value used for placeholder replacement (Key: {0}, Default: {1}).", key ?? "null", defaultValue);
+                            _logger.LogInformation("Default value used for placeholder replacement (Key: {Key}, Default: {DefaultValue}).", key ?? "null", defaultValue);
                             return defaultValue;
                         }
                     }
@@ -227,7 +386,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        private int QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter)
+        private decimal QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter)
         {
             var queuestatus = context.NOTIFICATION_QUEUE_STATES.FirstOrDefault(x => x.QUEUESTATECODE == queueState.ToString());
 
@@ -250,7 +409,7 @@ namespace EM.Entities.Repositories
                 entity.SENDAFTER = sendAfter;
             }
             context.NOTIFICATION_QUEUE.Add(entity);
-            return entity.QUEUEID.ToInt();
+            return entity.QUEUEID;
         }
 
         private void AddReplacementDictionaryValuesForEquityHolder(Dictionary<string, string> dictionary, decimal? equityHolderId, decimal companyId)
@@ -265,7 +424,6 @@ namespace EM.Entities.Repositories
                 {
                     var equityHolder = _equityHolderRepository.FindById(equityHolderId.Value.ToInt(), companyId.ToInt(), DateTime.Today);
                     dictionary.Add(nameof(equityHolder.DateOfBirth), (equityHolder != null && equityHolder.DateOfBirth.HasValue) ? equityHolder.DateOfBirth.Value.ToString("d") : string.Empty);
-                    dictionary.Add(nameof(equityHolder.EmailAddress), equityHolder?.EmailAddress ?? string.Empty);
                     dictionary.Add(nameof(equityHolder.EquityHolderCode), equityHolder?.EquityHolderCode ?? string.Empty);
                     dictionary.Add(nameof(equityHolder.FirstName), equityHolder?.FirstName ?? string.Empty);
                     dictionary.Add(nameof(equityHolder.LastName), equityHolder?.LastName ?? string.Empty);
@@ -299,7 +457,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Unable to get participant info", ex);
+                    _logger.LogError(ex, "Unable to get participant info");
                 }
             }
         }
@@ -319,7 +477,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to get company info", ex);
+                _logger.LogError(ex, "Unable to get company info");
             }
         }
 
@@ -356,7 +514,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to get partner info", ex);
+                _logger.LogError(ex, "Unable to get partner info");
             }
         }
 
@@ -390,7 +548,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to get HEX token info", ex);
+                _logger.LogError(ex, "Unable to get HEX token info");
             }
         }
 
@@ -424,7 +582,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to get digit token info", ex);
+                _logger.LogError(ex, "Unable to get digit token info");
             }
         }
 
@@ -468,18 +626,26 @@ namespace EM.Entities.Repositories
 
             if (string.IsNullOrWhiteSpace(sendgridApiKey))
             {
-                log.Error("Schema properties not configured correctly for processing notification queue record");
+                _logger.LogError("Schema properties not configured correctly for processing notification queue record");
             }
 
             //Need this for double checking re-entrance before processing the item
             var processingStateId = _notificationQueueStateIds.Value[NotificationQueueState.Processing];
             var immediateStateId = _notificationQueueStateIds.Value[NotificationQueueState.Immediate];
 
-            IEnumerable<Task> tasks = queueIds.Select(q => ProcessNotificationQueueItemAsync(q, processingStateId, immediateStateId, sendgridApiKey, inSandboxMode));
+            var cache = new Dictionary<(decimal companyId, decimal typeTemplateId), (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary)>();
+
+            IEnumerable<Task> tasks = queueIds.Select(q => ProcessNotificationQueueItemAsync(q, processingStateId, immediateStateId, sendgridApiKey, inSandboxMode, cache));
             await Task.WhenAll(tasks);
         }
 
-        private async Task ProcessNotificationQueueItemAsync(decimal queueId, decimal notificationQueueStateIdProcessing, decimal notificationQueueStateIdImmediate, string sendgridApiKey, bool inSandboxMode)
+        private async Task ProcessNotificationQueueItemAsync(
+            decimal queueId,
+            decimal notificationQueueStateIdProcessing,
+            decimal notificationQueueStateIdImmediate,
+            string sendgridApiKey,
+            bool inSandboxMode,
+            Dictionary<(decimal companyId, decimal typeTemplateId), (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary)> cache)
         {
             try
             {
@@ -500,66 +666,63 @@ namespace EM.Entities.Repositories
 
                 if (entity == null)
                 {
-                    log.Warn($"Queue entity data not found (Queue ID: {queueId}).");
+                    _logger.LogWarning("Queue entity data not found (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
 
                 if (entity.QueueStateId != notificationQueueStateIdProcessing && entity.QueueStateId != notificationQueueStateIdImmediate)
                 {
-                    log.Warn($"Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {queueId}, State ID: {entity.QueueStateId}).");
+                    _logger.LogWarning("Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {QueueId}, State ID: {QueueStateId}).", queueId, entity.QueueStateId);
                     return;
                 }
 
                 if (!entity.CompanyId.HasValue)
                 {
-                    log.Warn($"Unable to determine the company ID from the queue record (Queue ID: {queueId}).");
+                    _logger.LogWarning("Unable to determine the company ID from the queue record (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
 
-                var featureIds = _notificationDal.GetQueueRecordFeatureIds(queueId);
-
-                Partner partner = null;
-                Partner typeTemplatePartner;
-                var typeTemplatePartners = new Dictionary<decimal, Partner>();
-                foreach (var featureId in featureIds)
+                #region Caching of company & partner level data across multiple queue records
+                if (!cache.ContainsKey((entity.CompanyId.Value, entity.TypeTemplateId)))
                 {
-                    if (!typeTemplatePartners.ContainsKey(entity.TypeTemplateId))
+                    _partnerIntegrationRepository.TryGetNotificationPartnerId(entity.TypeTemplateId, out Partner typeTemplatePartner);
+                    var featureIds = _notificationDal.GetTypeTemplateFeatureIds(entity.TypeTemplateId);
+                    bool enabled = true;
+                    foreach (var featureId in featureIds)
                     {
-                        var isPartnerTemplate = _partnerIntegrationRepository.TryGetNotificationPartnerId(entity.TypeTemplateId, out Partner tempPartner);
-                        typeTemplatePartners.Add(entity.TypeTemplateId, tempPartner);
-                    }
-                    typeTemplatePartner = typeTemplatePartners[entity.TypeTemplateId];
-                    if (typeTemplatePartner != null)
-                    {
-                        if (partner == null)
+                        if (!IsFeatureEnabled(entity.CompanyId.Value, featureId, typeTemplatePartner, entity.CompanyDedicatedFixBroker))
                         {
-                            partner = typeTemplatePartner;
-                        }
-                        else if (partner.Id != typeTemplatePartner.Id)
-                        {
-                            log.Warn($"More than one partner association found (Queue ID: {queueId}).");
-                            LogQueueItemProcessingFailure(queueId);
-                            return;
+                            enabled = false;
+                            break;
                         }
                     }
-                    if (!IsFeatureEnabled(entity.TypeTemplateId, featureId, entity.CompanyId.Value, entity.CompanyDedicatedFixBroker, typeTemplatePartner))
-                    {
-                        log.Warn($"The feature associated to the notification is disabled for the company (Queue ID: {queueId}).");
-                        LogQueueItemProcessingFailure(queueId);
-                        return;
-                    }
+                    var dictionary = typeTemplatePartner == null ? null : _partnerIntegrationRepository.GetPartnerDictionary(typeTemplatePartner.Id);
+                    cache.Add((entity.CompanyId.Value, entity.TypeTemplateId),
+                        (GetNotificationConfiguration(entity.CompanyId.Value, typeTemplatePartner?.Id, dictionary), enabled, dictionary));
+                }
+                (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary) = cache[(entity.CompanyId.Value, entity.TypeTemplateId)];
+                #endregion
+
+                if (!featureEnabled)
+                {
+                    _logger.LogWarning("The feature associated to the notification is disabled for the company (Company ID: {CompanyId}, Queue ID: {QueueId}).", entity.CompanyId.Value, queueId);
+                    LogQueueItemProcessingFailure(queueId);
                 }
 
-                var partnerDictionary = partner == null ? null : _partnerIntegrationRepository.GetPartnerDictionary(partner.Id);
-                var config = GetNotificationConfiguration(queueId, entity.CompanyId.Value, partnerDictionary);
-
                 Dictionary<string, string> replacementDictionary = new Dictionary<string, string>();
+                replacementDictionary.Add(nameof(entity.EmailAddress), entity.EmailAddress);
 
                 AddReplacementDictionaryValuesForCompany(replacementDictionary, entity.CompanyId.Value);
 
                 AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, entity.EquityHolderId, entity.CompanyId.Value);
+
+                #region Merge overrides into replacement dictionary
+                if (!string.IsNullOrWhiteSpace(entity.FirstName)) AddOrUpdate(replacementDictionary, nameof(entity.FirstName), entity.FirstName);
+                if (!string.IsNullOrWhiteSpace(entity.LastName)) AddOrUpdate(replacementDictionary, nameof(entity.LastName), entity.LastName);
+                if (!string.IsNullOrWhiteSpace(entity.Phone)) AddOrUpdate(replacementDictionary, nameof(entity.Phone), entity.Phone);
+                #endregion
 
                 var emailTemplate = new EmailTemplate()
                 {
@@ -587,44 +750,112 @@ namespace EM.Entities.Repositories
 
                 bool result = await _sendgrid.SendEmail(entity.EmailAddress, renderedEmail, certentIdentifierDictionary, sendgridApiKey, config.SenderEmail, config.SenderName, config.BccEmail, config.Headers);
 
-                if (result)
+                if (!result)
                 {
-                    LogEmailProviderAcceptance(queueId);
+                    _logger.LogWarning("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
+                    LogQueueItemProcessingFailure(queueId);
                     return;
-                }
-                else
-                {
-                    log.Warn($"Vendor send mail method returned a failure response (Queue ID: {queueId}).");
                 }
             }
             catch (Exception ex)
             {
-                log.Error($"Unable to process notification (Queue ID: {queueId}).", ex);
+                _logger.LogError(ex, "Unable to process notification (Queue ID: {QueueId}).", queueId);
+                LogQueueItemProcessingFailure(queueId);
+                return;
             }
-            //log failure to queue state 
-            LogQueueItemProcessingFailure(queueId);
+
+            LogEmailProviderAcceptance(queueId);
         }
 
-        private Configuration GetNotificationConfiguration(decimal queueId, decimal companyId, Dictionary<string, string> partnerDictionary)
+        private void AddOrUpdate<TKey, TValue>(IDictionary<TKey, TValue> dictionary, TKey key, TValue value)
         {
-            var config = new Configuration(queueId, _notificationDal.GetDefaultNotificationConfiguration().ToDictionary(x => x.NAME, x => x.DEFAULTVALUE));
+            if (dictionary == null) throw new ArgumentNullException(nameof(dictionary));
+            if (default(TKey) == null && key == null) throw new ArgumentNullException(nameof(key));
+            if (dictionary.ContainsKey(key))
+            {
+                dictionary[key] = value;
+            }
+            else
+            {
+                dictionary.Add(key, value);
+            }
+        }
+
+        private Configuration GetNotificationConfiguration(decimal companyId, decimal? partnerId, Dictionary<string, string> partnerDictionary)
+        {
+            var config = new Configuration();
+            List<string> warnings;
+            foreach (var nameValue in _notificationDal.GetDefaultNotificationConfiguration().ToDictionary(x => x.NAME, x => x.DEFAULTVALUE))
+            {
+                switch (nameValue.Key)
+                {
+                    case Configuration.KEY_BCC_EMAIL:
+                        if (!config.SetBccEmail(nameValue.Value)) _logger.LogWarning("Default notification BCC email configuration is invalid.");
+                        break;
+                    case Configuration.KEY_HEADERS:
+                        config.SetHeaders(nameValue.Value, out warnings);
+                        if (warnings.Any()) _logger.LogWarning("Default notification headers configuration warning(s): {Warnings}", string.Join(" ", warnings));
+                        break;
+                    case Configuration.KEY_DIGIT_TOKEN_TIME_TO_LIVE_MINUTES:
+                        if (!config.SetDigitTokenTimeToLiveMinutes(nameValue.Value)) _logger.LogWarning("Default notification digit token time to live (minutes) configuration is invalid.");
+                        break;
+                    case Configuration.KEY_HEXADECIMAL_TOKEN_TIME_TO_LIVE_MINUTES:
+                        if (!config.SetHexadecimalTokenTimeToLiveMinutes(nameValue.Value)) _logger.LogWarning("Default notification hexadecimal token time to live (minutes) configuration is invalid.");
+                        break;
+                    case Configuration.KEY_SENDER_EMAIL:
+                        config.SenderEmail = nameValue.Value;
+                        break;
+                    case Configuration.KEY_SENDER_NAME:
+                        config.SenderName = nameValue.Value;
+                        break;
+                    default:
+                        throw new NotImplementedException($"Unknown {nameof(NOTIFICATION_CONFIG_NAME)} (Value: {nameValue.Key ?? "null"})");
+                }
+            }
+
             if (partnerDictionary != null && partnerDictionary.Any())
             {
-                if (partnerDictionary.ContainsKey("OB_NotifBccEmail")) config.SetBccEmail(queueId, partnerDictionary["OB_NotifBccEmail"]);
-                if (partnerDictionary.ContainsKey("OB_NotifHeaders")) config.SetHeaders(queueId, partnerDictionary["OB_NotifHeaders"]);
+                if (partnerDictionary.ContainsKey("OB_NotifBccEmail"))
+                {
+                    if (!config.SetBccEmail(partnerDictionary["OB_NotifBccEmail"])) _logger.LogWarning("Partner notification BCC email configuration is invalid (Partner ID: {PartnerId}).", partnerId?.ToString() ?? "null");
+                }
+                if (partnerDictionary.ContainsKey("OB_NotifHeaders"))
+                {
+                    config.SetHeaders(partnerDictionary["OB_NotifHeaders"], out warnings);
+                    if (warnings.Any()) _logger.LogWarning("Partner notification headers configuration warning(s) (Partner ID: {PartnerId}): {Warnings}", partnerId?.ToString() ?? "null", string.Join(" ", warnings));
+                }
                 if (partnerDictionary.ContainsKey("OB_NotifSenderEmail")) config.SenderEmail = partnerDictionary["OB_NotifSenderEmail"];
                 if (partnerDictionary.ContainsKey("OB_NotifSenderName")) config.SenderName = partnerDictionary["OB_NotifSenderName"];
-                if (partnerDictionary.ContainsKey("OB_NotifTokenDigitTtlMinutes")) config.SetDigitTokenTimeToLiveMinutes(queueId, partnerDictionary["OB_NotifTokenDigitTtlMinutes"]);
-                if (partnerDictionary.ContainsKey("OB_NotifTokenHexTtlDays")) config.SetDigitTokenTimeToLiveMinutes(queueId, partnerDictionary["OB_NotifTokenHexTtlDays"]);
+                if (partnerDictionary.ContainsKey("OB_NotifTokenDigitTtlMinutes"))
+                {
+                    if (!config.SetDigitTokenTimeToLiveMinutes(partnerDictionary["OB_NotifTokenDigitTtlMinutes"])) _logger.LogWarning("Partner notification digit token time to live (minutes) configuration is invalid (Partner ID: {PartnerId}).", partnerId?.ToString() ?? "null");
+                }
+                if (partnerDictionary.ContainsKey("OB_NotifTokenHexTtlDays"))
+                {
+                    if (!config.SetHexadecimalTokenTimeToLiveMinutes(partnerDictionary["OB_NotifTokenHexTtlDays"])) _logger.LogWarning("Partner notification hexadecimal token time to live (minutes) configuration is invalid (Partner ID: {PartnerId}).", partnerId?.ToString() ?? "null");
+                }
             }
 
             var nameValues = _notificationDal.GetCompanyNotificationConfiguration(companyId).ToDictionary(x => x.NOTIFICATION_CONFIG_NAME.NAME, x => x.VALUE);
             if (nameValues != null && nameValues.Any())
             {
-                if (nameValues.ContainsKey(Configuration.KEY_BCC_EMAIL)) config.SetBccEmail(queueId, nameValues[Configuration.KEY_BCC_EMAIL]);
-                if (nameValues.ContainsKey(Configuration.KEY_DIGIT_TOKEN_TIME_TO_LIVE_MINUTES)) config.SetDigitTokenTimeToLiveMinutes(queueId, nameValues[Configuration.KEY_DIGIT_TOKEN_TIME_TO_LIVE_MINUTES]);
-                if (nameValues.ContainsKey(Configuration.KEY_HEADERS)) config.SetHeaders(queueId, nameValues[Configuration.KEY_HEADERS]);
-                if (nameValues.ContainsKey(Configuration.KEY_HEXADECIMAL_TOKEN_TIME_TO_LIVE_MINUTES)) config.SetDigitTokenTimeToLiveMinutes(queueId, nameValues[Configuration.KEY_HEXADECIMAL_TOKEN_TIME_TO_LIVE_MINUTES]);
+                if (nameValues.ContainsKey(Configuration.KEY_BCC_EMAIL))
+                {
+                    if (!config.SetBccEmail(nameValues[Configuration.KEY_BCC_EMAIL])) _logger.LogWarning("Company notification BCC email configuration is invalid (Company ID: {CompanyId}).", companyId);
+                }
+                if (nameValues.ContainsKey(Configuration.KEY_DIGIT_TOKEN_TIME_TO_LIVE_MINUTES))
+                {
+                    if (!config.SetDigitTokenTimeToLiveMinutes(nameValues[Configuration.KEY_DIGIT_TOKEN_TIME_TO_LIVE_MINUTES])) _logger.LogWarning("Company notification digit token time to live (minutes) configuration is invalid (Company ID: {CompanyId}).", companyId);
+                }
+                if (nameValues.ContainsKey(Configuration.KEY_HEADERS))
+                {
+                    config.SetHeaders(nameValues[Configuration.KEY_HEADERS], out warnings);
+                    if (warnings.Any()) _logger.LogWarning("Company notification headers configuration warning(s) (Company ID: {CompanyId}): {Warnings}", companyId, string.Join(" ", warnings));
+                }
+                if (nameValues.ContainsKey(Configuration.KEY_HEXADECIMAL_TOKEN_TIME_TO_LIVE_MINUTES))
+                {
+                    if (!config.SetHexadecimalTokenTimeToLiveMinutes(nameValues[Configuration.KEY_HEXADECIMAL_TOKEN_TIME_TO_LIVE_MINUTES])) _logger.LogWarning("Company notification hexadecimal token time to live (minutes) configuration is invalid (Company ID: {CompanyId}).", companyId);
+                }
                 if (nameValues.ContainsKey(Configuration.KEY_SENDER_EMAIL)) config.SenderEmail = nameValues[Configuration.KEY_SENDER_EMAIL];
                 if (nameValues.ContainsKey(Configuration.KEY_SENDER_NAME)) config.SenderName = nameValues[Configuration.KEY_SENDER_NAME];
             }
@@ -651,13 +882,13 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        log.Error($"Hangfire: Unable to queue notification items (Company ID: {companyId}, Type Template ID: {typeTemplateId})", ex);
+                        _logger.LogError(ex, "Hangfire: Unable to queue notification items (Company ID: {CompanyId}, Type Template ID: {TypeTemplateId})", companyId, typeTemplateId);
                     }
                 }
             }
             catch (Exception ex)
             {
-                log.Error("Hangfire: Unable to queue notification items", ex);
+                _logger.LogError(ex, "Hangfire: Unable to queue notification items");
             }
         }
 
@@ -684,9 +915,9 @@ namespace EM.Entities.Repositories
                         .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).ToList();
                 foreach (var featureId in featureIds)
                 {
-                    if (!IsFeatureEnabled(entity.TYPETEMPLATEID, featureId, entity.COMPANYID, entity.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER, typeTemplatePartner))
+                    if (!IsFeatureEnabled(entity.COMPANYID, featureId, typeTemplatePartner, entity.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER))
                     {
-                        log.Warn($"Feature is disabled. Notification automation skipped (Notification Automation ID: {entity.NOTIFICATIONAUTOMATIONID}).");
+                        _logger.LogWarning("Feature is disabled. Notification automation skipped (Notification Automation ID: {NotificationAutomationId}).", entity.NOTIFICATIONAUTOMATIONID);
                         continue;
                     }
                 }
@@ -725,7 +956,7 @@ namespace EM.Entities.Repositories
                 }
                 if (!nextRunTime.HasValue)
                 {
-                    log.Warn($"Next run time not found. Notification automation skipped (Notification Automation ID: {entity.NOTIFICATIONAUTOMATIONID}).");
+                    _logger.LogWarning("Next run time not found. Notification automation skipped (Notification Automation ID: {NotificationAutomationId}).", entity.NOTIFICATIONAUTOMATIONID);
                     continue;
                 }
 
@@ -810,51 +1041,20 @@ namespace EM.Entities.Repositories
                 message = "Residential postal code is null or white space";
                 return false;
             }
-
-            var sharesOutstanding = context.Database
-                .SqlQuery<decimal>("select pkg_notification.f_get_shares_outstanding(" +
-                                   "in_companyid => :companyId, " +
-                                   "in_equityholderid => :equityHolderId) from dual",
-                    companyId, equityHolderId)
-                .FirstOrDefault();
-
-            var isEsppEligible = IsEquityHolderEsppEligible(equityHolder.EQUITYHOLDERID);
-
-            if (sharesOutstanding <= 0 || !isEsppEligible) {
-                message = "Equity holder does not have shares outstanding and/or is not ESPP eligible";
+            var sharesOutstanding = context.Database.SqlQuery<decimal>(
+                "select pkg_notification.f_get_shares_outstanding(in_companyid => :companyId, in_equityholderid => :equityHolderId) from dual",
+                companyId,
+                equityHolderId).FirstOrDefault();
+            if (sharesOutstanding <= 0)
+            {
+                message = "Equity holder does not have shares outstanding";
                 return false;
             }
-
             return true;
         }
 
-        private bool IsEquityHolderEsppEligible(decimal equityHolderId)
+        private bool IsFeatureEnabled(decimal companyId, decimal? featureId, Partner partner, decimal? dedicatedFixBrokerId)
         {
-            var equityHolder = context.EMS_EQUITYHOLDERS.Find(equityHolderId);
-
-            if (equityHolder == null) {
-                return false;
-            }
-
-            var translator = new ESPPEnumTranslator();
-            int[] validEligibilityStatuses = {
-                                                 translator.TranslateEsppEligibilityStatus(ESPPEligibilityStatus.EligibleToEnroll),
-                                                 translator.TranslateEsppEligibilityStatus(ESPPEligibilityStatus.EligbleToEnrollAndMakeElections)
-                                             };
-
-            IQueryable<ESPP_ELIGIBILITY> esppEligibility = context.ESPP_ELIGIBILITIES
-                .AsNoTracking()
-                .Where(ee => equityHolder.EQUITYHOLDERCODE.Equals(ee.EQUITYHOLDERCODE) &&
-                             !ee.TERMINATIONDATE.HasValue &&
-                             validEligibilityStatuses.Any(status => ee.ELIGIBILITYSTATUS == status) &&
-                             ee.ESPP_ENROLLMENT_PERIOD.ENROLLMENTBEGINDATE <= DateTime.Now);
-
-            return esppEligibility.Any();
-        }
-        
-        private bool IsFeatureEnabled(decimal typeTemplateId, decimal? featureId, decimal companyId, decimal? dedicatedFixBrokerId, Partner typeTemplatePartner)
-        {
-            //var isPartnerTemplate = _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplateId, out partner);
             if (featureId.HasValue)
             {
                 var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value, companyId.ToInt());
@@ -864,31 +1064,31 @@ namespace EM.Entities.Repositories
 
                 if (!isFeatureEnabled)
                 {
-                    log.Warn($"Feature not enabled for company (Feature ID: {isFeatureEnabledResult.Feature.Id}, Company ID: {companyId}).");
+                    _logger.LogWarning("Feature not enabled for company (Feature ID: {FeatureId}, Company ID: {CompanyId}).", isFeatureEnabledResult.Feature.Id, companyId);
                     return false;
                 }
                 if (isFeatureEnabledResult.IsPartnerFeature)
                 {
-                    if (typeTemplatePartner == null)
+                    if (partner == null)
                     {
-                        log.Warn($"Feature is a partner feature but the notification type template is not associated to a partner (Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                        _logger.LogWarning("Feature is a partner feature but the notification type template is not associated to a partner (Feature ID: {FeatureId}, Company ID: {CompanyId}).", isFeatureEnabledResult.Feature.Id, companyId);
                         return false;
                     }
-                    if (!isFeatureEnabledResult.PartnerIds.Contains(typeTemplatePartner.Id))
+                    if (!isFeatureEnabledResult.PartnerIds.Contains(partner.Id))
                     {
-                        log.Warn($"The partner associated to the notification type template is not associated to the feature (Partner ID: {typeTemplatePartner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                        _logger.LogWarning("The partner associated to the notification type template is not associated to the feature (Partner ID: {PartnerId}, Feature ID: {FeatureId}, Company ID: {CompanyId}).", partner.Id, isFeatureEnabledResult.Feature.Id, companyId);
                         return false;
                     }
                     if (isFeatureEnabledResult.Feature.RequiresDedicatedFixBroker)
                     {
                         if (!dedicatedFixBrokerId.HasValue)
                         {
-                            log.Warn($"Company has no dedicated FIX broker configured which is required by the feature (Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                            _logger.LogWarning("Company has no dedicated FIX broker configured which is required by the feature (Feature ID: {FeatureId}, Company ID: {CompanyId}).", isFeatureEnabledResult.Feature.Id, companyId);
                             return false;
                         }
-                        if (dedicatedFixBrokerId.Value != typeTemplatePartner.CompanyId)
+                        if (dedicatedFixBrokerId.Value != partner.CompanyId)
                         {
-                            log.Warn($"Company's configured dedicated FIX broker does not match the partner (Partner ID: {typeTemplatePartner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                            _logger.LogWarning("Company's configured dedicated FIX broker does not match the partner (Partner ID: {PartnerId}, Feature ID: {FeatureId}, Company ID: {CompanyId}).", partner.Id, isFeatureEnabledResult.Feature.Id, companyId);
                             return false;
                         }
                     }
@@ -988,7 +1188,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Hangfire: Unable to Process Notification Queue Items", ex);
+                _logger.LogError(ex, "Hangfire: Unable to Process Notification Queue Items");
             }
         }
 
@@ -1016,7 +1216,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Hangfire: Unable Change QueueStatus Of Items as Ready to be processed", ex);
+                _logger.LogError(ex, "Hangfire: Unable Change QueueStatus Of Items as Ready to be processed");
             }
         }
 
@@ -1043,7 +1243,7 @@ namespace EM.Entities.Repositories
                                           TypeTemplateId = entity.NotificationTypeTemplate.TYPETEMPLATEID.ToInt()
                                       }));
             } else {
-                log.Warn($"Tried to access a feature flagged item for company ID '{companyId}'");
+                _logger.LogWarning("Tried to access a feature flagged item for company ID '{CompanyId}'", companyId);
             }
 
             return new AutomatedNotificationConfiguration {OnboardingNotifications = onboardingNotifications};
@@ -1091,7 +1291,7 @@ namespace EM.Entities.Repositories
             try {
                 result.RecordsChanged += context.SaveChanges();
             } catch (Exception exception) {
-                log.Error($"An error occurred saving changes to automated notification settings for company ID '{companyId}'", exception);
+                _logger.LogError(exception, "An error occurred saving changes to automated notification settings for company ID '{CompanyId}'", companyId);
                 result.Errors.Add("Failed to save notification settings");
                 result.CreatedIds.Clear();
             }
@@ -1148,7 +1348,7 @@ namespace EM.Entities.Repositories
                                 return result;
                             }
                             result.Collision = true;
-                            log.Warn($"Token collision (Token Store IDs: {string.Join(", ", matchedTokenIds.Select(x => x.ToString()))}).");
+                            _logger.LogWarning("Token collision (Token Store IDs: {TokenStoreIds}).", string.Join(", ", matchedTokenIds.Select(x => x.ToString())));
                         }
                     }
                 }
@@ -1203,7 +1403,7 @@ namespace EM.Entities.Repositories
                     typeTemplates = _notificationDal.GetPartnerNotificationTypeTemplates(code, partnerId.Value).ToList();
                     if (typeTemplates.Count <= 0)
                     {
-                        typeTemplates = _notificationDal.GetDefaultNotificationTypeTemplates(code).ToList();
+                        typeTemplates = _notificationDal.GetDefaultNotificationTypeTemplateIds(code).ToList();
                     }
                 }
             }
@@ -1244,7 +1444,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to log sandbox email", ex);
+                _logger.LogError(ex, "Unable to log sandbox email");
             }
         }
 
@@ -1637,57 +1837,18 @@ namespace EM.Entities.Repositories
                 HexadecimalTokenTimeToLiveMinutes = 43200; //Default
             }
 
-            public Configuration(decimal queueId, Dictionary<string,string> nameValues) : this()
+            public bool SetBccEmail(string bccEmail)
             {
-                foreach (var nameValue in nameValues)
-                {
-                    switch (nameValue.Key)
-                    {
-                        case KEY_BCC_EMAIL:
-                            SetBccEmail(queueId, nameValue.Value);
-                            break;
-                        case KEY_HEADERS:
-                            SetHeaders(queueId, nameValue.Value);
-                            break;
-                        case KEY_DIGIT_TOKEN_TIME_TO_LIVE_MINUTES:
-                            SetDigitTokenTimeToLiveMinutes(queueId, nameValue.Value);
-                            break;
-                        case KEY_HEXADECIMAL_TOKEN_TIME_TO_LIVE_MINUTES:
-                            SetHexadecimalTokenTimeToLiveMinutes(queueId, nameValue.Value);
-                            break;
-                        case KEY_SENDER_EMAIL:
-                            SenderEmail = nameValue.Value;
-                            break;
-                        case KEY_SENDER_NAME:
-                            SenderName = nameValue.Value;
-                            break;
-                        default:
-                            throw new NotImplementedException($"Unknown {nameof(NOTIFICATION_CONFIG_NAME)} (Value: {nameValue.Key ?? "null"})");
-                    }
-                }
-            }
-
-            public void SetBccEmail(decimal queueId, string bccEmail)
-            {
-                if (string.IsNullOrWhiteSpace(bccEmail))
-                {
-                    BccEmail = null;
-                    return;
-                }
-
+                if (string.IsNullOrWhiteSpace(bccEmail)) return true;
                 var emailValidator = new EmailAddressAttribute();
-                if (emailValidator.IsValid(bccEmail))
-                {
-                    BccEmail = bccEmail;
-                }
-                else
-                {
-                    log.Warn($"Notification BCC email address is not valid and will be omitted (Queue ID: {queueId}, BCC Email Address: {bccEmail}).");
-                }
+                if (!emailValidator.IsValid(bccEmail)) return false;
+                BccEmail = bccEmail;
+                return true;
             }
 
-            public void SetHeaders(decimal queueId, string jsonDictionary)
+            public void SetHeaders(string jsonDictionary, out List<string> warnings)
             {
+                warnings = new List<string>();
                 if (!string.IsNullOrWhiteSpace(jsonDictionary))
                 {
                     try
@@ -1695,19 +1856,19 @@ namespace EM.Entities.Repositories
                         var dictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonDictionary);
                         if (dictionary == null)
                         {
-                            log.Warn($"Invalid header name value pair, JSON deserialization resulted in a null object (Queue ID: {queueId}, JSON: {jsonDictionary}).");
+                            warnings.Add("JSON deserialization resulted in a null object.");
                             return;
                         }
                         foreach (var keyValue in dictionary)
                         {
                             if (string.IsNullOrWhiteSpace(keyValue.Key))
                             {
-                                log.Warn($"Invalid header name value pair, header name is null or white space (Queue ID: {queueId}, Header Value: {keyValue.Value ?? "null"}).");
+                                warnings.Add("Null or white space header name encountered.");
                                 continue;
                             }
                             if (string.IsNullOrWhiteSpace(keyValue.Value))
                             {
-                                log.Warn($"Invalid header name value pair, header value is null or white space (Queue ID: {queueId}, Header Name: {keyValue.Key}).");
+                                warnings.Add("Null or white space header value encountered.");
                                 continue;
                             }
                             if (Headers.ContainsKey(keyValue.Key))
@@ -1722,39 +1883,26 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        log.Error($"Invalid header name value pair, an exception occurred during JSON processing (Queue ID: {queueId}, JSON: {jsonDictionary}).", ex);
+                        throw new InvalidOperationException("Unexpected exception configuring notification headers from JSON", ex);
                     }
                 }
+                return;
             }
 
-            public void SetDigitTokenTimeToLiveMinutes(decimal queueId, string digitTokenTimeToLiveMinutes)
+            public bool SetDigitTokenTimeToLiveMinutes(string digitTokenTimeToLiveMinutes)
             {
-                if (!string.IsNullOrWhiteSpace(digitTokenTimeToLiveMinutes))
-                {
-                    if (int.TryParse(digitTokenTimeToLiveMinutes, out int result))
-                    {
-                        DigitTokenTimeToLiveMinutes = result;
-                    }
-                    else
-                    {
-                        log.Warn($"Invalid notification digit token time to live (minutes), default will be used (Queue ID: {queueId}, Token TTL: {digitTokenTimeToLiveMinutes}, Default: {DigitTokenTimeToLiveMinutes}).");
-                    }
-                }
+                if (string.IsNullOrWhiteSpace(digitTokenTimeToLiveMinutes)) return true;
+                if (!int.TryParse(digitTokenTimeToLiveMinutes, out int result)) return false;
+                DigitTokenTimeToLiveMinutes = result;
+                return true;
             }
 
-            public void SetHexadecimalTokenTimeToLiveMinutes(decimal queueId, string hexadecimalTokenTimeToLiveMinutes)
+            public bool SetHexadecimalTokenTimeToLiveMinutes(string hexadecimalTokenTimeToLiveMinutes)
             {
-                if (!string.IsNullOrWhiteSpace(hexadecimalTokenTimeToLiveMinutes))
-                {
-                    if (int.TryParse(hexadecimalTokenTimeToLiveMinutes, out int result))
-                    {
-                        HexadecimalTokenTimeToLiveMinutes = result;
-                    }
-                    else
-                    {
-                        log.Warn($"Invalid notification hexadecimal token time to live (minutes), default will be used (Queue ID: {queueId}, Token TTL: {hexadecimalTokenTimeToLiveMinutes}, Default: {HexadecimalTokenTimeToLiveMinutes}).");
-                    }
-                }
+                if (string.IsNullOrWhiteSpace(hexadecimalTokenTimeToLiveMinutes)) return true;
+                if (!int.TryParse(hexadecimalTokenTimeToLiveMinutes, out int result)) return false;
+                HexadecimalTokenTimeToLiveMinutes = result;
+                return true;
             }
         }
         #endregion
