@@ -311,7 +311,7 @@ namespace EM.Entities.Repositories
             var queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
             result.RecordsChanged = context.SaveChanges();
 
-            BackgroundJob.Enqueue(() => ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait());
+            BackgroundJob.Enqueue<INotificationRepository>(r => r.ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait());
 
             return result;
         }
