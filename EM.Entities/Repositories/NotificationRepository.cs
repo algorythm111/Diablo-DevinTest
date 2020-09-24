@@ -32,6 +32,8 @@ using System.Linq.Expressions;
 using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using EM.BusinessLogic.ESPP.Enums;
+using EM.Entities.ESPP;
 
 namespace EM.Entities.Repositories
 {
@@ -1045,12 +1047,41 @@ namespace EM.Entities.Repositories
                 "select pkg_notification.f_get_shares_outstanding(in_companyid => :companyId, in_equityholderid => :equityHolderId) from dual",
                 companyId,
                 equityHolderId).FirstOrDefault();
-            if (sharesOutstanding <= 0)
-            {
-                message = "Equity holder does not have shares outstanding";
+
+            var isEsppEligible = IsEquityHolderEsppEligible(equityHolder.EQUITYHOLDERID);
+
+            if (sharesOutstanding <= 0 || !isEsppEligible) {
+                message = "Equity holder does not have shares outstanding and/or is not ESPP eligible";
                 return false;
             }
+
             return true;
+        }
+
+        private bool IsEquityHolderEsppEligible(decimal equityHolderId)
+        {
+            var equityHolder = context.EMS_EQUITYHOLDERS.Find(equityHolderId);
+
+            if (equityHolder == null) {
+                return false;
+            }
+
+            var translator = new ESPPEnumTranslator();
+            int[] validEligibilityStatuses =
+            {
+                translator.TranslateEsppEligibilityStatus(ESPPEligibilityStatus.EligibleToEnroll),
+                translator.TranslateEsppEligibilityStatus(ESPPEligibilityStatus
+                    .EligbleToEnrollAndMakeElections)
+            };
+
+            IQueryable<ESPP_ELIGIBILITY> esppEligibility = context.ESPP_ELIGIBILITIES
+                .AsNoTracking()
+                .Where(ee => equityHolder.EQUITYHOLDERCODE.Equals(ee.EQUITYHOLDERCODE) &&
+                             !ee.TERMINATIONDATE.HasValue &&
+                             validEligibilityStatuses.Any(status => ee.ELIGIBILITYSTATUS == status) &&
+                             ee.ESPP_ENROLLMENT_PERIOD.ENROLLMENTBEGINDATE <= DateTime.Now);
+
+            return esppEligibility.Any();
         }
 
         private bool IsFeatureEnabled(decimal companyId, decimal? featureId, Partner partner, decimal? dedicatedFixBrokerId)
