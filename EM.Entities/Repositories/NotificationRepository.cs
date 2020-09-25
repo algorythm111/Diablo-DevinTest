@@ -1080,7 +1080,7 @@ namespace EM.Entities.Repositories
                 .Where(ee => equityHolder.EQUITYHOLDERCODE.Equals(ee.EQUITYHOLDERCODE) &&
                              !ee.TERMINATIONDATE.HasValue &&
                              validEligibilityStatuses.Any(status => ee.ELIGIBILITYSTATUS == status) &&
-                             ee.ESPP_ENROLLMENT_PERIOD.ENROLLMENTBEGINDATE <= DateTime.Now);
+                             ee.ESPP_ENROLLMENT_PERIOD.ENROLLMENTENDDATE >= DateTime.Now);
 
             return esppEligibility.Any();
         }
