@@ -32,6 +32,8 @@ using System.Linq.Expressions;
 using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using EM.BusinessLogic.ESPP.Enums;
+using EM.Entities.ESPP;
 
 namespace EM.Entities.Repositories
 {
@@ -311,7 +313,7 @@ namespace EM.Entities.Repositories
             var queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
             result.RecordsChanged = context.SaveChanges();
 
-            BackgroundJob.Enqueue(() => ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait());
+            BackgroundJob.Enqueue<INotificationRepository>(r => r.ProcessNotificationQueueItems(new List<decimal> { queueId }));
 
             return result;
         }
@@ -615,6 +617,11 @@ namespace EM.Entities.Repositories
             {
                 { "certentNotificationId", guid }
             };
+        }
+
+        public void ProcessNotificationQueueItems(List<decimal> queueIds)
+        {
+            ProcessNotificationQueueItemsAsync(queueIds).Wait();
         }
 
         public async Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds)
@@ -1045,12 +1052,37 @@ namespace EM.Entities.Repositories
                 "select pkg_notification.f_get_shares_outstanding(in_companyid => :companyId, in_equityholderid => :equityHolderId) from dual",
                 companyId,
                 equityHolderId).FirstOrDefault();
-            if (sharesOutstanding <= 0)
-            {
-                message = "Equity holder does not have shares outstanding";
+
+            if (sharesOutstanding > 0 || IsEquityHolderEsppEligible(equityHolder)) {
+                return true;
+            }
+
+            message = "Equity holder does not have shares outstanding and/or is not ESPP eligible";
+            return false;
+        }
+
+        private bool IsEquityHolderEsppEligible(EMS_EQUITYHOLDER equityHolder)
+        {
+            if (equityHolder == null) {
                 return false;
             }
-            return true;
+
+            var translator = new ESPPEnumTranslator();
+            int[] validEligibilityStatuses =
+            {
+                translator.TranslateEsppEligibilityStatus(ESPPEligibilityStatus.EligibleToEnroll),
+                translator.TranslateEsppEligibilityStatus(ESPPEligibilityStatus
+                    .EligbleToEnrollAndMakeElections)
+            };
+
+            IQueryable<ESPP_ELIGIBILITY> esppEligibility = context.ESPP_ELIGIBILITIES
+                .AsNoTracking()
+                .Where(ee => equityHolder.EQUITYHOLDERCODE.Equals(ee.EQUITYHOLDERCODE) &&
+                             !ee.TERMINATIONDATE.HasValue &&
+                             validEligibilityStatuses.Any(status => ee.ELIGIBILITYSTATUS == status) &&
+                             ee.ESPP_ENROLLMENT_PERIOD.ENROLLMENTENDDATE >= DateTime.Now);
+
+            return esppEligibility.Any();
         }
 
         private bool IsFeatureEnabled(decimal companyId, decimal? featureId, Partner partner, decimal? dedicatedFixBrokerId)

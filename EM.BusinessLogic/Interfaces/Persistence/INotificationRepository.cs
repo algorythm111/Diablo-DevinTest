@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId);
         void LogEmailProviderAcceptance(decimal queueId);
         void LogQueueItemProcessingFailure(decimal queueId);
+        void ProcessNotificationQueueItems(List<decimal> queueIds);
         Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds);
         void ProcessNotificationQueueItems();
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
