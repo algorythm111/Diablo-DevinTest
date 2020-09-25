@@ -12,14 +12,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface INotificationRepository
     {
         ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter);
-
         ISaveResult QueueNotifications(IEnumerable<(decimal companyId, decimal equityHolderId)> participantsInfo, Partner partner,
             NotificationTypeCode notificationTypeCode, bool isManual);
-
+        IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotification(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities, bool useDefaultIfAutomationNotFound);
         ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
         Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId);
         void LogEmailProviderAcceptance(decimal queueId);
         void LogQueueItemProcessingFailure(decimal queueId);
+        void ProcessNotificationQueueItems(List<decimal> queueIds);
         Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds);
         void ProcessNotificationQueueItems();
         void ChangeQueueStatusOfItemsReadyToBeProcessed();

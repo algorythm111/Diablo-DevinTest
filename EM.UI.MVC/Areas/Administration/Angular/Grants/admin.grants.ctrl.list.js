@@ -57,7 +57,7 @@
                 if (!item.grantPrice && item.awardType !== "PIU") {
                     item.grantPrice = item.marketPriceAtAward;
                 }
-                item.systemEntryDate = new Date(item.systemEntryDate);
+                //item.systemEntryDate = new Date(item.systemEntryDate);
                 newData.push(item);
             });
             return newData;

@@ -488,8 +488,18 @@
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="enableEsppSaleRestrictions" name="enableEsppSaleRestrictions"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled" />
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled" />
                                         <label class="control-label" for="enableEsppSaleRestrictions">ENABLE ESPP SALE RESTRICTIONS</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3" ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="enableEsppSaleRestrictionsTermination" name="enableEsppSaleRestrictionsTermination"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.terminationEnabled" />
+                                        <label class="control-label" for="enableEsppSaleRestrictionsTermination">REMOVE SALE RESTRICTION UPON TERMINATION</label>
                                     </div>
                                 </div>
                             </div>

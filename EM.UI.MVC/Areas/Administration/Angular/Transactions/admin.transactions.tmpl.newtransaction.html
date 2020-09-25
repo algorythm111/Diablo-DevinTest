@@ -521,7 +521,21 @@
                             </div>
                         </div>
                     </div>
-
+                    <div class="row" ng-if="ctrl.is10b51Eligible">
+                        <div class="col-sm-12">
+                            <p>
+                                This participant is enrolled in a 10b5-1 plan.
+                            </p>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="trade10b51" class="input-sm form-control" ng-model="ctrl.exercise.is10b51Trade" />
+                                    <label class="form-label" for="trade10b51">10b5-1 Exercise</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

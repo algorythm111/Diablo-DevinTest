@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Documents.Queries
         public int TotalErrors { get; set; }
         public int TotalReleased { get; set; }
         public RecipientDynamicType? LinkType { get; set; }
-        public DateTime? EffectiveDate { get; set; }
+        public DateTimeOffset? EffectiveDate { get; set; }
         public int TotalEnvelopeCount { get; set; }
         public bool? PublicToParticipantPortal { get; set; }
         public decimal Id { get; set; }

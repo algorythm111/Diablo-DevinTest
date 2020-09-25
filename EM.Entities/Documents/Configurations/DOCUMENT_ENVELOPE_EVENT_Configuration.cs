@@ -35,6 +35,7 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.ROLEID).HasPrecision(38, 0);
             Property(x => x.USERID).HasPrecision(38, 0);
             Property(x => x.USER_MESSAGE).IsUnicode(false).HasMaxLength(1000);
+            Property(x => x.EnvelopeEventStatus).HasColumnName("ENVELOPEEVENTSTATUSID");
         }
     }
 }

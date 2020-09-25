@@ -1,11 +1,10 @@
 
 (function () {
-  'use strict';
 
-  angular.module("admin.status").controller("editCommentController", headerControlFunction);
+  angular.module("admin.status").controller("editCommentController", editCommentControllerFunction);
 
-  headerControlFunction.$inject = ["$scope", "$uibModalInstance", "$q", "$window", "action", "selectedData", "modalAlertService"];
-  function headerControlFunction($scope, $uibModalInstance, $q, $window, action, selectedData, modalAlertService) {
+  editCommentControllerFunction.$inject = ["$scope", "$uibModalInstance", "$q", "$window", "action", "selectedData", "modalAlertService"];
+  function editCommentControllerFunction($scope, $uibModalInstance, $q, $window, action, selectedData, modalAlertService) {
     var vm = this;
     vm.initialized = false;
     vm.preclearance = selectedData;
@@ -35,11 +34,16 @@
     // initialize the modal
     vm.initModal();
 
+    vm.charactersRemaining = function() {
+      var remaining = vm.maxCommentLength - vm.preclearance.approverComments.length;
+      return remaining < 0 ? 0 : remaining;
+    }
+
     vm.save = function () {
       modalAlertService.clearAlerts();
       var comment = vm.preclearance.approverComments;
       if (comment && comment.length > vm.maxCommentLength) {
-        var alert = { type: 'danger', message: 'Invalid "Approver Comment"' };
+        var alert = { type: 'danger', message: '"Approved Comment" length must be less or equal then ' + vm.maxCommentLength };
         modalAlertService.addNewAlert(alert);
       } else {
         $uibModalInstance.close(vm.preclearance);

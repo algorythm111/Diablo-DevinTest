@@ -56,23 +56,23 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.0.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.1.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.0.0.1\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.1.0.1\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.0.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.1.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.0.0.1\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.1.0.1\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.0.0.1\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.1.0.1\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.21.0.0.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.21.1.0.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -378,11 +378,17 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
+    <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.svc.preclearanceAttestationGateway.js" />
+    <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.svc.preclearanceAttestationService.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.envelopeValidationResults.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.preclearancerequests.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.details.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
     <Content Include="Views\DocumentResult\DocumentSuccess.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
@@ -470,6 +476,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.cashAccrued.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.preclearancerequests.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.piuRepurchaseEventDetails.ts" />
@@ -679,7 +686,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.closingStatementView.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.history.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.module.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.svc.changeTracker.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.svc.changeTracker.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.trustedHtml.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppintegrations.newexportfilter.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppinterface.enabledisablefile.js" />
@@ -698,7 +705,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.exerapprovals.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.hrpcintegrations.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.integrations.errormodal.js" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.orders.detailmodal.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.orders.detailmodal.ts" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.s16eventlog.filingmodal.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.errormodal.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.uploadstatus.datamodal.js" />
@@ -769,7 +776,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.profile.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.profile.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.tax.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.newtransaction.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.newtransaction.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.order.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.route.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.details.html" />
@@ -1230,6 +1237,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
+    <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
@@ -1641,7 +1649,9 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsService.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.usergroups.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.details.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
@@ -3103,6 +3113,7 @@
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.createContact.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.types.ts" />
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
+    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -3387,6 +3398,7 @@
     <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Filters\CorsFilter.cs" />
     <Compile Include="Helpers\CorsHelper.cs" />
+    <Compile Include="Helpers\EmServicesHttpClient.cs" />
     <Compile Include="Helpers\HelpSystemHandler.cs" />
     <Compile Include="Helpers\LegacyRedirectHelper.cs" />
     <Compile Include="Helpers\NgRouteHelper.cs" />

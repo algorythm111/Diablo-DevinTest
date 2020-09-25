@@ -260,6 +260,10 @@
                     me.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf = new Date(result.equityHolderInfo.expatriateTaxStatusAsOf);
                 }
 
+                if (result.equityHolderInfo.is10b51) {
+                    me.equityHolder.equityHolderInfo.is10b51AsOf = new Date(result.equityHolderInfo.is10b51AsOf);
+                }
+
                 // set employment info dates (dates here are nullable, so we can check the existence of dates)
                 // this is a different logic and design from above, but result should be the same.
                 if (angular.isDefined(result.equityHolderCompanyInfo.titleAsOf)) {
@@ -678,6 +682,7 @@
             me.equityHolder.equityHolderInfo.securityHolderGroupAsOf = null;
             me.equityHolder.equityHolderInfo.securityHolderCategoryAsOf = null;
             me.equityHolder.equityHolderInfo.annualSalaryAsOf = null;
+            me.equityHolder.equityHolderInfo.is10b51AsOf = null;
             me.equityHolder.equityHolderCompanyInfo.relationshipAsOf = null;
             me.equityHolder.equityHolderCompanyInfo.hireDateAsOf = null;
             me.equityHolder.equityHolderCompanyInfo.terminationDateAsOf = null;
@@ -790,7 +795,8 @@
                     exerciseTaxTreatment: '',
                     expatriateTaxStatus: '',
                     homeCountry: '',
-                    hostCountry : ''
+                    hostCountry: '',
+                    is10b51: false
                 },
                 equityHolderCompanyInfo : {
                     relationship: 'Employee',
@@ -833,6 +839,5 @@
                 }
             };
         }
-
     };
 })();

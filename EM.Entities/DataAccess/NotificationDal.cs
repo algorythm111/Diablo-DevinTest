@@ -51,13 +51,21 @@ namespace EM.Entities.DataAccess
             return _context.NOTIFICATION_CONFIG_NAMES.AsQueryable();
         }
 
-        public IQueryable<decimal> GetDefaultNotificationTypeTemplates(string code)
+        public IQueryable<decimal> GetDefaultNotificationTypeTemplateIds(string code)
         {
             return _context.NOTIFICATION_TYPE_TEMPLATES.Where(x => x.TYPEDEFAULT != null
                     && x.TYPEDEFAULT.ToUpper() == "Y"
                     && x.NOTIFICATION_TYPE.TYPECODE != null
                     && x.NOTIFICATION_TYPE.TYPECODE == code)
                 .Select(x => x.TYPETEMPLATEID);
+        }
+
+        public IQueryable<NOTIFICATION_TYPE_TEMPLATE> GetDefaultNotificationTypeTemplates(string code)
+        {
+            return _context.NOTIFICATION_TYPE_TEMPLATES.Where(x => x.TYPEDEFAULT != null
+                    && x.TYPEDEFAULT.ToUpper() == "Y"
+                    && x.NOTIFICATION_TYPE.TYPECODE != null
+                    && x.NOTIFICATION_TYPE.TYPECODE == code);
         }
 
         public IQueryable<decimal> GetEntityAssociatedNotificationTypIds(string code, decimal entityId, NotificationQueueType notificationQueueType)
@@ -120,6 +128,17 @@ namespace EM.Entities.DataAccess
                 .Where(n => n.ENABLED != null && n.ENABLED == "Y")
                 .AsNoTracking()
                 .AsEnumerable();
+        }
+
+        public IQueryable<NOTIFICATION_AUTOMATION> GetNotificationAutomations(decimal companyId, string typeCode)
+        {
+            return _context.NOTIFICATION_AUTOMATIONS
+                .AsNoTracking()
+                .Include(n => n.BS__EMS_COMPANY)
+                .Include(n => n.NOTIFICATION_SCHEDULE)
+                .Include(n => n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS)
+                .Where(n => n.COMPANYID == companyId
+                    && n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == typeCode);
         }
 
         public IEnumerable<decimal> GetNotificationAutomationEnabledCompanies(decimal typeTemplateId)
@@ -226,11 +245,11 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        public IQueryable<decimal> GetQueueRecordFeatureIds(decimal queueId)
+        public IQueryable<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId)
         {
-            return _context.NOTIFICATION_QUEUE
-                .Where(x => x.QUEUEID == queueId)
-                .SelectMany(x => x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS)
+            return _context.NOTIFICATION_TYPE_TEMPLATES
+                .Where(x => x.TYPETEMPLATEID == typeTemplateId)
+                .SelectMany(x => x.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS)
                 .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
                 .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value);
         }

@@ -14,13 +14,19 @@ using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Preclearance.Enums;
+using EM.DTO.Preclearance;
 using EM.Entities.Preclearance;
 using EM.Entities.Enums;
+using EM.BusinessLogic.Communications;
+using EM.Entities.Equityholders;
+using EM.Utilities.Extensions;
+using EM.Entities.Views;
 
 namespace EM.Entities.Repositories
 {
@@ -39,6 +45,8 @@ namespace EM.Entities.Repositories
         public const string PRECLEARANCE_FEATURE_DISABLED = "PreclearanceFeatureDisabled";
         public const string PRECLEARANCE_INVALID_REQUEST = "PreclearanceInvalidRequest";
         public const string PRECLEARANCE_NOT_FOUND = "PreclearanceNotFound";
+        public const string PRECLEARANCE_ATTESTION_INVALID_REQUEST = "PreclearanceAttestionInvalidRequest";
+        public const int MAX_APPROVER_COMMENT_LENGTH = 300;
 
         #region Properties: Private
         private string PreclearanceRequestStatusPendingStr { 
@@ -134,9 +142,22 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public bool PreclearanceFeatureEnabledForParticipant(decimal companyId)
+        public bool PreclearanceFeatureEnabledForParticipant(decimal companyId, decimal? equityholderId = null)
         {
-            return _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, (int)companyId).Enabled;
+            var companyFeatureEnabled = _featureRepository
+                .IsFeatureEnabled(FeatureCode.EnablePreClearance, (int) companyId).Enabled;
+
+            var equityholderFeatureEnabled = true;
+            if (equityholderId.HasValue)
+            {
+                var equityholderFeature = context.EMS_EQUITYHOLDERS
+                    .Where(o => o.COMPANYID == companyId && o.EQUITYHOLDERID == equityholderId)
+                    .Select(o => o.PRECLEARANCEREQD).FirstOrDefault();
+
+                equityholderFeatureEnabled = equityholderFeature != null ? equityholderFeature == "Y" : false;
+            }
+
+            return companyFeatureEnabled && equityholderFeatureEnabled;
         }
 
         public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
@@ -179,6 +200,77 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public async Task<ISaveResult> ProcessPreclearanceAttestationRequestAsync(PreclearanceAttestionRequest model, decimal companyId)
+        {
+            var result = new SaveResult();
+
+            if(model == null)
+            {
+                result.AddError(PRECLEARANCE_ATTESTION_INVALID_REQUEST);
+                return result;
+            }
+
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for Company {companyId}");
+                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return result;
+            }
+            var entities = await context.EMS_ATTESTATION_MESSAGES.Where(o => o.COMPANYID == companyId).ToListAsync();
+            // make sure no duplicate company attestation record exists
+            if (entities.Count() > 0)
+            {
+
+                result.AddError("Duplicate Company code. This must be unique.");
+                return result;
+            }
+            else if (entities == null)
+            {
+                Log.Warn($"Preclearances Attestion not found for company {companyId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(PRECLEARANCE_ATTESTION_INVALID_REQUEST);
+                return errorResult;
+            }
+            else if (entities.Count() == 0)
+            {
+                ISequence seqEmsAttstMsgPk = this.context.GetSequence("SEQ_EMS_ATTST_MSG_PK");
+                var entry = context.EMS_ATTESTATION_MESSAGES.Add(
+                    new EMS_ATTESTATION_MESSAGE
+                    {
+                        MESSAGEID = seqEmsAttstMsgPk.GetNextVal(),
+                        CATEGORY = "PRECLEARANCE",
+                        COMPANYID = companyId.ToInt(),
+                        ATTESTATION_MESSAGE = model.AttestationMessage,
+                        DOCID = model.documentId
+                    }
+                );
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    result.CreatedIds.Add(entry.MESSAGEID.ToInt());
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Failed to save Attestation for Company: " + companyId, ex);
+                    result.Errors.Add("Database error during save operation.");
+                    return result;
+                }
+            }
+            else
+            {
+                foreach (var entity in entities)
+                {
+                    entity.ATTESTATION_MESSAGE = model.AttestationMessage;
+                    entity.DOCID = model.documentId;
+                    entity.CATEGORY = "PRECLEARANCE";
+                }
+
+                result.RecordsChanged += await context.SaveChangesAsync();
+            }
+            return result;
+        }
+
         public async Task<ISaveResult> CreatePreclearanceRequestsAsync(CreatePreclearanceRequests model, decimal equityHolderId, decimal companyId)
         {
             var result = new SaveResult();
@@ -218,7 +310,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public List<PreclearanceRequest> GetCompanyPreclearanceRequests(int companyId)
+        public List<PreclearanceRequestCompany> GetCompanyPreclearanceRequests(int companyId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
@@ -301,7 +393,7 @@ namespace EM.Entities.Repositories
                 );
 
             var result = query
-                .Select(x => new PreclearanceRequest()
+                .Select(x => new PreclearanceRequestCompany()
                 {
                     PreclearanceId = (int)x.preclearanceRequest.PRECLEARANCEID,
                     EquityHolderId = (int?)x.preclearanceRequest.EQUITYHOLDERID,
@@ -326,7 +418,7 @@ namespace EM.Entities.Repositories
             {
                 item.SecurityType = string.IsNullOrEmpty(item.SecurityType)
                     ? (string)null
-                    : _securityEnumTranslator.TranslateSecurityType(item.SecurityType).ToString();
+                    : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(item.SecurityType.ToLower()); 
                 item.Status = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(item.Status).ToString();
             }
 
@@ -368,13 +460,13 @@ namespace EM.Entities.Repositories
 
             if (model.IsApproved)
             {
-                entity.SHARESAPPROVED = model.SharesApproved;
+                entity.SHARESREMAINING = entity.SHARESAPPROVED = model.SharesApproved;
                 entity.APPROVEDENDDATE = model.ApprovedEndDate.Date;
                 entity.STATUS = PreclearanceRequestStatusApprovedStr;
             }
             else
             {
-                entity.SHARESAPPROVED = 0;
+                entity.SHARESREMAINING = entity.SHARESAPPROVED = 0;
                 entity.APPROVEDENDDATE = null;
                 entity.APPROVERCOMMENTS = null;
                 entity.STATUS = PreclearanceRequestStatusDeniedStr;
@@ -425,6 +517,7 @@ namespace EM.Entities.Repositories
                     Status = x.preclearanceRequest.STATUS,
                     SharesGranted = x.grant.SHARESGRANTED,
                     RequestedShares = x.preclearanceRequest.SHARESREQUESTED,
+                    RequestedEndDate = x.preclearanceRequest.PRECLEARANCEENDDATE,
                     ApprovedShares = x.preclearanceRequest.SHARESAPPROVED,
                     ApprovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
                     ApprovalEndDate = x.preclearanceRequest.APPROVEDENDDATE,
@@ -498,6 +591,7 @@ namespace EM.Entities.Repositories
                         PreclearanceId = (int?)x.preclearanceRequest.PRECLEARANCEID,
                         Status = x.preclearanceRequest.STATUS,
                         RequestedShares = x.preclearanceRequest.SHARESREQUESTED,
+                        RequestedEndDate = x.preclearanceRequest.PRECLEARANCEENDDATE,
                         ApprovedShares = x.preclearanceRequest.SHARESAPPROVED,
                         ApprovalComment = x.preclearanceRequest.APPROVERCOMMENTS,
                         ApprovalEndDate = x.preclearanceRequest.APPROVEDENDDATE,
@@ -543,13 +637,238 @@ namespace EM.Entities.Repositories
                 )
                 .FirstOrDefault(e => e.msg.COMPANYID == companyId);
 
-            return new PreclearanceRequestAttestationMessage()
+            if (entity != null)
             {
-                MessageId = entity.msg.MESSAGEID,
-                Message = entity.msg.ATTESTATION_MESSAGE,
-                DocumentTitle = entity.doc.DOCTITLE,
-                DocumentId = entity.msg.DOCID
-            };
+                return new PreclearanceRequestAttestationMessage()
+                {
+                    MessageId = entity.msg.MESSAGEID.ToInt(),
+                    Message = entity.msg.ATTESTATION_MESSAGE,
+                    DocumentTitle = entity.doc.DOCTITLE,
+                    DocumentId = entity.msg.DOCID
+                };
+            }
+            else
+            {
+                return new PreclearanceRequestAttestationMessage();
+            }
+            
+        }
+
+        public List<Document> GetPreclearanceAttestationDocumentList(int companyId, string type, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null)
+        {
+            return QueryDocuments(companyId, type, null, linkedTo, linkDescription, documentName, notDeleted, sourceId);
+        }
+
+        private List<Document> QueryDocuments(int companyId, string type = null, int? docId = null, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
+        {
+            var docPredicate = PredicateBuilder.True<EMS_PARTICIPANT_DOCUMENT>()
+                                                        .And(x => x.COMPANYID == companyId).And(y => y.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX == "PATT");
+            if (!String.IsNullOrEmpty(type)) docPredicate = docPredicate.And(x => x.TYPE == type);
+            if (notDeleted) docPredicate = docPredicate.And(x => x.DELETEDFLAG != "Y");
+            if (docId.HasValue) docPredicate = docPredicate.And(x => x.DOCID == docId);
+            if (!string.IsNullOrEmpty(documentName)) docPredicate = docPredicate.And(x => x.DOCTITLE.ToLower().Contains(documentName));
+
+            var docLinkPredicate = PredicateBuilder.True<V_EMS_P_DOC_LINK>()
+                                                            .And(x => x.COMPANYID == companyId);
+
+            if (!string.IsNullOrEmpty(linkedTo) && !linkedTo.Equals("A"))
+            {
+                docLinkPredicate = docLinkPredicate.And(x => x.SOURCETYPE == linkedTo);
+            }
+
+            if (!string.IsNullOrEmpty(linkDescription))
+            {
+
+                docLinkPredicate = docLinkPredicate.And(x => x.SOURCETYPE_DISP.ToLower().Contains(linkDescription.ToLower()) || x.SOURCENAME.ToLower().Contains(linkDescription.ToLower()));
+            }
+
+            if (sourceId.HasValue)
+            {
+                docLinkPredicate = docLinkPredicate.And(x => x.SOURCEID == sourceId);
+            }
+
+
+            if (!string.IsNullOrEmpty(linkedTo) && !linkedTo.Equals("A") || !string.IsNullOrEmpty(linkDescription) ||
+                sourceId.HasValue)
+            {
+                var docIds = context.V_EMS_P_DOC_LINK.AsExpandable().Where(docLinkPredicate).Select(x => x.DOCID);
+                docPredicate = docPredicate.And(x => docIds.Contains(x.DOCID));
+            }
+
+            var entities = context.EMS_PARTICIPANT_DOCUMENTS.AsExpandable().Where(docPredicate).Select(d => new
+            {
+                Id = d.DOCID,
+                Type = d.TYPE,
+                CompanyId = d.COMPANYID,
+                DocumentNumber = d.DOCNUMBER,
+                DocumentName = d.DOCTITLE,
+                DocumentDescription = d.DESCR,
+                FileName = d.FILENAME,
+                AsOfDate = d.ASOFDATE,
+                LastModifiedDate = d.LASTMODDATETIME,
+                CategoryId = d.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORYID,
+                Prefix = d.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
+                Category = d.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                PublicFlag = d.PUBLICFLAG,
+                AcceptanceRequired = d.ACCEPTANCEREQUIRED,
+                MergeTypeDoc = d.MERGETYPEDOCUMENT,
+                Links = context.V_EMS_P_DOC_LINK.Where(x => x.DOCID == d.DOCID && x.COMPANYID == companyId)
+            });
+
+            var materializedEntites = entities.ToList();
+
+            var documents = new List<Document>();
+            foreach (var entity in materializedEntites)
+            {
+                var doc = new Document();
+                doc.Id = Convert.ToInt32(entity.Id);
+                doc.DocumentCode = $"{entity.Prefix}{entity.DocumentNumber:00000000}";
+                doc.Type = entity.Type;
+                doc.CompanyId = Convert.ToInt32(entity.CompanyId);
+                doc.DocumentName = entity.DocumentName;
+                doc.DocumentDescription = entity.DocumentDescription;
+                doc.FileName = entity.FileName;
+                if (docId != null)
+                {
+                    var docData = viewGrantPackage
+                        ? !optionType.HasValue ? context.EMS_GRANT_DOCUMENTS.FirstOrDefault() :
+                        context.EMS_GRANT_DOCUMENTS.FirstOrDefault(a =>
+                            a.GRANTID == grantId && a.DOCID == doc.Id && optionType.Value || a.RSAWARDID == grantId && a.DOCID == doc.Id && !optionType.Value)
+                        : null;
+
+                    if (docData == null)
+                    {
+                        doc.DocumentData = context.EMS_PARTICIPANT_DOCUMENT_FILES.FirstOrDefault(x => x.DOCID == doc.Id)
+                            ?.DOCUMENT;
+                        doc.GrantPackageDocument = false;
+                    }
+
+                    if (docData != null && viewGrantPackage)
+                    {
+                        doc.DocumentData = docData.DOCUMENT;
+                        doc.GrantPackageDocument = true;
+                        doc.FileName = docData.FILENAME;
+                    }
+
+                }
+                doc.PublicFlag = entity.PublicFlag == "Y";
+                doc.AcceptanceRequired = entity.AcceptanceRequired == "Y";
+                doc.MergeTypeDocument = entity.MergeTypeDoc == "Y";
+                doc.EffectiveDate = entity.AsOfDate;
+                doc.LastModified = entity.LastModifiedDate;
+                doc.Category = new DocumentCategory
+                {
+                    Id = entity.CategoryId.ToInt(),
+                    Category = entity.Category,
+                    Prefix = entity.Prefix
+                };
+                foreach (var link in entity.Links)
+                {
+                    if (link.SOURCETYPE.ToLower() == "grantpackage")
+                    {
+                        var value = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == link.SOURCEID).Select(x => new
+                        {
+                            CODENAME = x.VALUE
+                        }).FirstOrDefault();
+                        doc.Links.Add(new DocumentLink
+                        {
+                            Id = link.SOURCEID.ToInt(),
+                            Type = link.SOURCETYPE,
+                            Name = value.CODENAME,
+                            Description = link.SOURCETYPE_DISP
+                        });
+                    }
+                    else
+                    {
+
+                        doc.Links.Add(new DocumentLink
+                        {
+                            Id = link.SOURCEID.ToInt(),
+                            Type = link.SOURCETYPE,
+                            Name = link.SOURCENAME,
+                            Description = link.SOURCETYPE_DISP
+                        });
+                    }
+                }
+                documents.Add(doc);
+            }
+            return documents;
+        }
+        public async Task<List<PreclearanceRequest>> GetPreclearanceRequestsByGrantIdAsync(int grantId, int equityholderId, int companyId)
+        {
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId, equityholderId))
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} Preclearance feature disabled for CompanyId {companyId}");
+                throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
+            }
+
+            var query = await context.PRECLEARANCE_REQUESTS.Where(o => o.GRANTID == grantId && o.EQUITYHOLDERID == equityholderId).ToListAsync();
+
+            var dtos = query.Select(o => new PreclearanceRequest
+            {
+                PreclearanceId = o.PRECLEARANCEID,
+                GrantId = o.GRANTID,
+                LotId = o.LOTID,
+                ApprovalComment = o.APPROVERCOMMENTS,
+                ApprovalEndDate = o.APPROVEDENDDATE,
+                ApprovedShares = o.SHARESAPPROVED,
+                CreateDate = o.CREATEDATE,
+                EquityholderId = o.EQUITYHOLDERID,
+                PreclearanceEndDate = o.PRECLEARANCEENDDATE,
+                RemainingShares = o.SHARESREMAINING,
+                RequestedShares = o.SHARESREQUESTED,
+                Status = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(o.STATUS),
+                TransactByDate = o.TRANSACTBYDATE
+            }).ToList();
+
+            return dtos;
+        }
+
+        public async Task<ISaveResult> PreclearanceRequestsCalculateRemaining(PreclearanceRequestsCalculateRemaining model, int equityholderId, int companyId)
+        {
+            var result = new SaveResult();
+
+            if (model == null)
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} invalid request for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return result;
+            }
+
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId, equityholderId))
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} Preclearance feature disabled for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return result;
+            }
+
+            var approvedStatus = _preclearanceEnumTranslator.TranslatePreclearanceRequestStatus(PreclearanceRequestStatus.Approved);
+
+            var entities = await context.PRECLEARANCE_REQUESTS.Where(o => o.GRANTID == model.GrantId 
+                && o.EQUITYHOLDERID == equityholderId
+                && o.APPROVEDENDDATE.HasValue && o.SHARESREMAINING.HasValue && o.SHARESREMAINING > 0
+                && DbFunctions.TruncateTime(o.APPROVEDENDDATE) >= DbFunctions.TruncateTime(DateTime.Now)
+                && o.STATUS == approvedStatus).OrderBy(o => o.APPROVEDENDDATE).ToListAsync();
+
+            if (entities.Select(o => o.SHARESREMAINING.Value).Sum() < model.SharesExercised)
+            {
+                Log.Warn($"{nameof(PreclearanceRequestsCalculateRemaining)} shares exercised more than remaining available for CompanyId {companyId}");
+                result.AddError(PRECLEARANCE_INVALID_REQUEST);
+                return result;
+            }
+
+            var sharesExercised = model.SharesExercised;
+
+            while (sharesExercised > 0)
+            {
+                var entity = entities.FirstOrDefault(o => o.SHARESREMAINING > 0);
+                sharesExercised -= entity.SHARESREMAINING.Value;
+                entity.SHARESREMAINING = sharesExercised >= 0 ? 0 : sharesExercised * -1;
+            }
+
+            result.RecordsChanged += await _dbContext.SaveChangesAsync();
+
+            return result;
         }
 
         #endregion
@@ -847,7 +1166,7 @@ namespace EM.Entities.Repositories
 
             if (entity.STATUS != PreclearanceRequestStatusPendingStr)
             {
-                result.Errors.Add(" Preclearance Request cannot be processed due status");
+                result.Errors.Add("Preclearance Request cannot be processed due status");
                 valid = false;
             }
 
@@ -857,19 +1176,19 @@ namespace EM.Entities.Repositories
                 var preclearanceEndDate = entity.PRECLEARANCEENDDATE.HasValue ? entity.PRECLEARANCEENDDATE.Value : DateTime.Now;
                 if (request.ApprovedEndDate.Date < DateTime.Now.Date || request.ApprovedEndDate.Date > preclearanceEndDate.Date)
                 {
-                    result.Errors.Add("Invalid \"Approved End Date\"");
+                    result.Errors.Add("\"Approved End Date\" cannot be in the past or after the \"Requested End Date\"");
                     valid = false;
                 }
 
                 if (request.SharesApproved <= 0 || request.SharesApproved > entity.SHARESREQUESTED)
                 {
-                    result.Errors.Add("Invalid \"Shares Approved\"");
+                    result.Errors.Add("\"Shares Approved\" cannot be zero or less and more then \"Shares Requested\"");
                     valid = false;
                 }
 
-                if (request.ApproverComment?.Length > 300)
+                if (request.ApproverComment?.Length > MAX_APPROVER_COMMENT_LENGTH)
                 {
-                    result.Errors.Add("\"Approved End Date\" must be Greater or Equal Current Date");
+                    result.Errors.Add("\"Approved Comment\" length cannot be more then " + MAX_APPROVER_COMMENT_LENGTH);
                     valid = false;
                 }
 

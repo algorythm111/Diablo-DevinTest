@@ -56,6 +56,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<DateSensitivePrimitive> GetAnnualSalaryHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetTaxEntityCodeHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetExperienceGroupHistory(int equityHolderId, int companyId);
+        DateSensitiveStrongPrimitive<bool> GetLatestAsOf10b51(int equityHolderId, int companyId, DateTime asOfDate);
         List<Address> GetResidenceAddressHistory(int equityHolderId, int companyId);
         List<Address> GetBusinessAddressHistory(int equityHolderId, int companyId);
         List<CompensationEntry> GetCompensationHistory(int equityHolderId, int companyId);

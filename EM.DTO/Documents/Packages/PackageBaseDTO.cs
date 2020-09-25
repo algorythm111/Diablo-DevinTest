@@ -15,7 +15,7 @@ namespace EM.DTO.Documents
         public string PackageType { get; set; }
         public DateTime LastModDateTime { get; set; }
         public int LastModUserId { get; set; }
-        public DateTime? EffectiveDate { get; set; }
+        public DateTimeOffset? EffectiveDate { get; set; }
         public string Status { get; set; }
         public bool? PublicToParticipantPortal { get; set; }
     }

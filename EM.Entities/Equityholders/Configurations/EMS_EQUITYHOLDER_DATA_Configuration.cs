@@ -97,6 +97,10 @@ namespace EM.Entities.Equityholders.Configurations
                 Property(e => e.FLAG_PARTSRECORD)
                 .IsFixedLength()
                 .IsUnicode(false);
+
+                Property(e => e.FLAG10B51)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }

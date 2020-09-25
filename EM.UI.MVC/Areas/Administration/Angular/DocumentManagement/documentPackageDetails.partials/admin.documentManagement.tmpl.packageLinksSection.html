@@ -6,7 +6,7 @@
         </span>
     </uib-accordion-heading>
     <div class="card-body">
-        <div class="row">
+        <div class="row" ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
             <div class="col-sm-8">
                 <span class="form form-group card-body-element-pad">
                     Does the documents need to be attached? (grants, plan, etc.)
@@ -24,14 +24,16 @@
 
         <div ng-if="ctrl.vm.hasDocumentAttachments">
             <hr class="documentManagement-divider" />
-            <div ng-if="ctrl.vm.addLinkDesriptionMessage" class="row">
-                <div class="col-sm-8"><div class="documentManagement-display-inline-block-left-pad"><span class="icon icon-med icon-circle-loop"></span></div><div class="documentManagement-display-inline-block">{{ctrl.vm.addLinkDesriptionMessage}}</div></div>
+            <div ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
+                <div ng-if="ctrl.vm.addLinkDesriptionMessage " class="row">
+                    <div class="col-sm-8"><div class="documentManagement-display-inline-block-left-pad"><span class="icon icon-med icon-circle-loop"></span></div><div class="documentManagement-display-inline-block">{{ctrl.vm.addLinkDesriptionMessage}}</div></div>
+                </div>
+                <hr />
             </div>
-            <hr />
             <div class="row">
                 <div class="col-sm-8">
                     <div class="card-body-element-pad">
-                        <button class="btn btn-primary btn-sm" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
+                        <button class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.selectedRows.length === 0 || ctrl.existingPackage.packageType === 'StandAlone'" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -40,15 +42,15 @@
                         <div class="form form-group documentManagement-display-inline-block">
                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
                                     ng-model="ctrl.vm.attachmentType"
-                                    ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "
+                                    ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners: ctrl.vm.package.packageType"
                                     element-modifier="inputValModifier"
                                     ng-disabled="ctrl.vm.newPlaceHolderSigner.links.length > 0 ||
-                                        (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution') ||
+                                        (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution' && ctrl.vm.package.packageType !== 'StandAlone' ) ||
                                         ctrl.vm.isPackageReleased"
                                     ng-change=""></select>
                         </div>
                         <div class="card-body-element-pad documentManagement-display-inline-block">
-                            <button class="btn btn-primary btn-sm" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>
+                            <button class="btn btn-primary btn-sm" ng-disabled="ctrl.existingPackage.packageType === 'StandAlone'" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>
                         </div>
                     </div>
                 </div>

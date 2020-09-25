@@ -4,6 +4,12 @@
 
     headerControlFunction.$inject = ["$scope", "statusGateway", "uiAlertsService", "$q", "$state", "$uibModal", "$localStorage", "$location"];
     function headerControlFunction($scope, statusGateway, uiAlertsService, $q,$state,  $uibModal, $localStorage, $location) {
+        var currentDate = new Date();
+        currentDate.setHours(0);
+        currentDate.setMinutes(0);
+        currentDate.setSeconds(0);
+        currentDate.setMilliseconds(0);
+
         var me = this;
         me.gateway = statusGateway;
         me.spinner = {
@@ -72,9 +78,7 @@
                         $state.reload();
                     } else if (resp && resp.errors) {
                         resp.errors.forEach(function (error) {
-                            alert.type = 'danger';
-                            alert.message = error;
-                            uiAlertsService.addNewAlert(alert);
+                            uiAlertsService.addNewAlert({ type: 'danger', message: error });
                         });
                     }
                 },
@@ -99,7 +103,7 @@
             { field: 'participantName', displayName: 'PARTICIPANT', visible: true },
             { field: 'title', displayName: 'TITLE', visible: false, filter: { type: 'select' } },
             { field: 'grantLotId', displayName: 'GRANT/LOT ID', visible: true, enableSorting: false },
-            { field: 'securityType', displayName: 'SECURITY TYPE', visible: false, filter: { type: 'select' } },
+            { field: 'securityType', displayName: 'TYPE/SOURCE', visible: false, filter: { type: 'select' } },
             { field: 'status', displayName: 'REQUEST STATUS', visible: true, filter: { type: 'select' } },
             {
                 field: 'preclearancEndDate',
@@ -117,7 +121,7 @@
                 visible: true,
                 type: 'number',
                 cellClass: 'grid-align-number-right',
-                headerCellClass: 'grid-align-number-right-header',
+                headerCellClass: 'grid-align-number-left-header',
                 cellFilter: me.formatShareNumber()
             },
             { 
@@ -125,9 +129,10 @@
                 displayName: 'PRICE',
                 visible: true,
                 type: 'number',
-                cellClass: 'grid-align-number-right',
-                headerCellClass: 'grid-align-number-right-header',
-                cellFilter: me.formatShareNumber()
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-left-header',
+                cellFilter: me.formatShareNumber(),
+                width: '62',
             },
             {
                 field: 'shouldApprove',
@@ -143,8 +148,9 @@
                         <label for="{{row.uid}}-approve">
                         </label>
                     </div>`,
-                cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-right-18',
+                width: '85'
             },
             {
                 field: 'shouldDeny',
@@ -160,8 +166,9 @@
                         <label for="{{row.uid}}-deny">
                         </label>
                     </div>`,
-                cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                cellClass: 'grid-align-number-right-18',
+                headerCellClass: 'grid-align-number-right-18',
+                width: '62'
             },
             {
                 field: 'approvedEndDate',
@@ -170,12 +177,15 @@
                 enableCellEdit: true,
                 cellTemplate: `
                     <div class="form form-group" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px">
-                        <date-picker-input input-id="{{row.uid}}-deny" input-name="{{row.uid}}-deny"
+                        <date-picker-input input-id="{{row.uid}}-approvedEndDate" input-name="{{row.uid}}-approvedEndDate"
                             date-model="row.entity.approvedEndDate"
-                            is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
+                            is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove"
+                            validation-min="grid.appScope.getMinApproveEndDate(row)"
+                            validation-max="grid.appScope.getMaxApproveEndDate(row)"
+                            min-date="grid.appScope.getMinApproveEndDate(row)"
+                            max-date="grid.appScope.getMaxApproveEndDate(row)"
+                            no-button="true">
                         </date-picker-input>
-                        <label for="{{row.uid}}-deny">
-                        </label>
                     </div>
                 `,
                 minHeight: 60,
@@ -190,13 +200,13 @@
                 enableSorting: false,
                 cellTemplate: `
                     <div class="input input-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
-                        <input id="{{row.uid}}-deny"
+                        <input id="{{row.uid}}-sharesApproved"
                             class="form-control"
                             type="number"
                             ng-model="row.entity.sharesApproved"
-                            ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove">
-                        <label for="{{row.uid}}-deny">
-                        </label>
+                            ng-disabled="row.entity.status !== 'Pending' || !row.entity.shouldApprove"
+                            ng-min="0"
+                            ng-max="row.entity.sharesRequested">
                     </div>`,
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
@@ -234,6 +244,18 @@
                 item.shouldApprove = item.status === 'Approved';
                 item.shouldDeny = item.status === 'Denied';
                 newData.push(item);
+            });
+            newData.sort(function(a, b) {
+                var statusAVal = a.status === 'Pending' ? 1 : 0;
+                var statusBVal = b.status === 'Pending' ? 1 : 0;
+
+                var preclearancEndDateValA = Date.parse(a.preclearancEndDate) || 0;
+                var preclearancEndDateValB = Date.parse(b.preclearancEndDate) || 0;
+
+                var sortValA = statusAVal.toString() + preclearancEndDateValA.toString();
+                var sortValB = statusBVal.toString() + preclearancEndDateValB.toString();
+
+                return sortValB.localeCompare(sortValA);
             });
             return newData;
         }
@@ -277,6 +299,11 @@
                     row.entity.sharesApproved = null;
                     row.entity.approverComments = null;
                 }
+                else {
+                    row.entity.approvedEndDate = new Date(row.entity.preclearancEndDate);
+                    row.entity.sharesApproved = row.entity.sharesRequested;
+                    row.entity.approverComments = null;
+                }
                 me.appScopeProvider.toggleRowSelection(row, $event);
             },
             onDenyClick: function(row, $event) {
@@ -292,6 +319,20 @@
             rowIsSelected: function(row) {
                 var selected = $scope.selectedEvents.indexOf(row.entity) > -1;
                 return selected;
+            },
+            getMinApproveEndDate: function(row) {
+                return currentDate.toISOString().substr(0, 10);
+            },
+            getMaxApproveEndDate: function(row) {
+                if (!row.hasOwnProperty('_maxApproveEndDate')) {
+                    var preclearanceEndDateRaw = row && row.entity.preclearancEndDate;
+                    if (preclearanceEndDateRaw) {
+                        var dateVal = Date.parse(preclearanceEndDateRaw);
+                        var maxApproveEndDate = isNaN(dateVal) ? currentDate : new Date(dateVal);
+                        row._maxApproveEndDate = maxApproveEndDate.toISOString().substr(0, 10);
+                    }
+                }
+                return row._maxApproveEndDate;
             }
         }
     }

@@ -18,8 +18,14 @@
             "$q",
             "admin.documentManagement.documentPackages.documentPackageService",
             "uiGridConstants",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants)
+            "$stateParams",
+            "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
+            "downloadFileSvc",
+            "quickViewFileSvc",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions,
+                existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc, quickViewFileSvc) =>
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage,
+                    docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc, quickViewFileSvc)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -56,7 +62,7 @@
                 isPackageReleased: boolean
             }
             selection: {
-                packageTypeSelectedOption: string,
+                packageTypeSelectedOption: documentPackages.PackageType,
             }
             actions: {
                 deleteDocument: (file: IDocument) => void,
@@ -82,6 +88,8 @@
                 deleteSelectedRows: () => void,
                 clearLinks: () => void,
                 initiateExistingPackage: () => void,
+                download: (doc: IDocument) => void,
+                quickView: (doc: IDocument) => void
             }
 
             constructor(private $scope: any,
@@ -101,7 +109,11 @@
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
                 private documentPackageService: documentPackages.IDocumentPackageService,
-                uiGridConstants: IUIGridConstants) {
+                uiGridConstants: IUIGridConstants,
+                private $stateParams: { packageType: documentPackages.PackageType },
+                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                private downloadFileSvc: util.interfaces.IDownloadService,
+                private quickViewFileSvc: util.interfaces.IQuickViewService) {
 
                 uiAlertsService.clearAlerts();
 
@@ -135,23 +147,25 @@
                     deleteSelectedRows: this.deleteSelectedRows.bind(this),
                     clearLinks: this.clearLinks.bind(this),
                     initiateExistingPackage: this.initiateExistingPackage.bind(this),
+                    download: this.download.bind(this),
+                    quickView: this.quickView.bind(this),
                 };
 
                 this.selection = {
-                    packageTypeSelectedOption: admin.documentManagement.documentPackages.PackageType.Distribution,
+                    packageTypeSelectedOption: $stateParams.packageType ? $stateParams.packageType : admin.documentManagement.documentPackages.PackageType.Distribution,
                 };
 
                 this.vm = {
                     acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
                     mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
-                    hasDocumentAttachments: false,
-                    hasSigners: false,
+                    hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
+                    hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
                     addLinkDesriptionMessage: "Package documents will be distributed to each participant associated linked.",
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
                     documentsSection: {},
-                    signatureWorkflowSection: { open: false, show: false },
+                    signatureWorkflowSection: { open: false, show: $stateParams?.packageType !== undefined && $stateParams?.packageType !== null && $stateParams?.packageType !== documentPackages.PackageType.Distribution },
                     documentLinkingSection: {},
                     documentsSortableOptions: {
                         handle: '.documentManagement-myHandle',
@@ -288,7 +302,7 @@
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, size: files[i].size };
+                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, size: files[i].size, contentType: files[i].type };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
                                 mergeTypesAlert = true;
@@ -329,10 +343,8 @@
                     this.vm.categoryOptions = result.data.categories;
                 });
 
-                setActions(this.vm.actionList);
-
                 if (existingPackage === null) {
-                    console.log("new package");
+                    setActions(this.vm.actionList);
                     this.vm.loading = false;
                 }
                 else {
@@ -345,10 +357,10 @@
                     $q.all([packagePromise, packageSummaryPromise])
                         .finally(() => {
                             this.actions.initiateExistingPackage();
-                            this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.Distribution
+                            this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.Distribution;
+                            setActions(this.vm.actionList);
                         });
                 }
-
             }
 
             private initiateExistingPackage() {
@@ -367,6 +379,26 @@
                             this.vm.package.setSigningOrder = true;
                         }
                     });
+                }
+
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
+                    this.vm.actionList = [
+                        {
+                            displayName: "NEW DOCUMENT",
+                            action: this.newStandAlonePackage.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "DELETE DOCUMENT",
+                            action: this.deleteStandAlonePackage.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "EXIT",
+                            action: this.exit.bind(this),
+                            disabled: false
+                        }
+                    ]
                 }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
@@ -564,6 +596,11 @@
                         this.vm.hasSigners = false;
                         this.vm.hasDocumentAttachments = true;
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
+                    } 
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.StandAlone) {
+                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.package.effectiveDate = new Date();
+                        this.vm.hasDocumentAttachments = true;
                     }
 
                     this.updateRecipientsIndex();
@@ -750,12 +787,12 @@
                 this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder');
             };
 
-            private returnPristinePackage(type, onInit): documentPackages.IPackageDetailDto {
+            private returnPristinePackage(type: documentPackages.PackageType, onInit: boolean): documentPackages.IPackageDetailDto {
                 if (!onInit) {
                     this.validationService.setFormPristine(this.vm.newPackageForm);
                 }
                 return {
-                    name: "",
+                    name: type === documentPackages.PackageType.StandAlone ? "StandAlone" : "",
                     description: "",
                     effectiveDate: null,
                     packageType: type,
@@ -769,12 +806,15 @@
                 };
             }
 
-            private addEquityHolderDocumentLinkModal() {
+            private addEquityHolderDocumentLinkModal(maxCount: number) {
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addEquityHolderDocumentLinks.html',
                     controller: 'adminDocMgmtAddEquityHolderLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
+                    resolve: {
+                        maxCount: maxCount
+                    }
                 });
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
@@ -831,12 +871,15 @@
                 });
             }
 
-            private addGrantLinkModal() {
+            private addGrantLinkModal(maxCount: number) {
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantLinks.html',
                     controller: 'adminDocMgmtAddGrantLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
+                    resolve: {
+                        maxCount: maxCount
+                    }
                 });
 
                 modalInstance.result.then((result) => {
@@ -1083,11 +1126,12 @@
 
             private addLinks() {
                 this.uiAlertsService.clearAlerts();
+                let maxCount = this.vm.package.packageType === documentPackages.PackageType.StandAlone ? 1 : null;
                 if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
-                    this.addEquityHolderDocumentLinkModal();
+                    this.addEquityHolderDocumentLinkModal(maxCount);
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Grants) {
-                    this.addGrantLinkModal();
+                    this.addGrantLinkModal(maxCount);
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
                     this.addPlanLinkModal();
@@ -1352,6 +1396,31 @@
                 }
             }
 
+            private newStandAlonePackage() {
+                // Not using ui.router because this page is under a ui view 
+                this.$window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/#/DocumentPackageDetail/TemplateDetail?packageType=" + documentPackages.PackageType.StandAlone;
+            }
+
+            private deleteStandAlonePackage() {
+                this.vm.loading = true;
+                this.documentPackageService.deletePackage(this.vm.package.id)
+                    .then(results => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "success",
+                            message: "Package deleted successfully."
+                        });
+                    })
+                    .catch(err => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    })
+                    .finally(() => {
+                        this.vm.loading = false;
+                        this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentLibrary';
+                    })
+            }
+
             private saveAndExit(isExit: boolean) {
                 this.saveChanges().then((result) => {
                     if (result.successful) {
@@ -1366,7 +1435,33 @@
 
             private exit() {
                 //go back to list page
-                this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+                if (this.existingPackage?.packageType == documentPackages.PackageType.StandAlone) {
+                    this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentLibrary';
+                }
+                else {
+                    this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
+                }
+            }
+
+            private download(doc: IDocument) {
+                if (doc.id) {
+                    this.documentEnvelopeService.getDocumentsContent([doc.id])
+                        .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]));
+                } else {
+                    this.downloadFileSvc.downloadFile(doc.fileData, doc.fileName, doc.contentType);
+                }
+            }
+
+            private quickView(doc: IDocument) {
+                if (doc.id) {
+                    this.documentEnvelopeService.getDocumentsContent([doc.id])
+                        .then(d => {
+                            let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                            this.quickViewFileSvc.quickViewFile(d.data, fileName);
+                        });
+                } else {
+                    this.quickViewFileSvc.quickViewFile(doc.fileData, doc.fileName, true);
+                }
             }
 
             private redirect(packageId: number) {

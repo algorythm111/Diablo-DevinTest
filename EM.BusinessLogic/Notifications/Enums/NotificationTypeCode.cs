@@ -2,6 +2,10 @@
 {
     public enum NotificationTypeCode
     {
+        DocMgmtSignerExternal,
+        DocMgmtSignerPortal,
+        DocMgmtViewerExternal,
+        DocMgmtViewerPortal,
         OnBoardingIntro,
         OnBoardingTwoFactorAuth,
         OptionsExpiring14Days,
