@@ -313,7 +313,7 @@ namespace EM.Entities.Repositories
             var queueId = QueueNewNotification(typeTemplateId, NotificationQueueType.EquityHolderId, equityHolderId, NotificationQueueState.Immediate, isManual, sendAfter);
             result.RecordsChanged = context.SaveChanges();
 
-            BackgroundJob.Enqueue<INotificationRepository>(r => r.ProcessNotificationQueueItemsAsync(new List<decimal> { queueId }).Wait());
+            BackgroundJob.Enqueue<INotificationRepository>(r => r.ProcessNotificationQueueItems(new List<decimal> { queueId }));
 
             return result;
         }
@@ -617,6 +617,11 @@ namespace EM.Entities.Repositories
             {
                 { "certentNotificationId", guid }
             };
+        }
+
+        public void ProcessNotificationQueueItems(List<decimal> queueIds)
+        {
+            ProcessNotificationQueueItemsAsync(queueIds).Wait();
         }
 
         public async Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds)
