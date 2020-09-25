@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
@@ -30,28 +32,19 @@ namespace EM.UI.MVC.Helpers
             _token = bearerToken;
         }
 
-        private async Task<MetaData<T>> ReadResponse<T>(HttpResponseMessage response) where T : class
-        {
-            string result = await response.Content.ReadAsStringAsync();
-            if (response.StatusCode != HttpStatusCode.OK) return new MetaData<T> { StatusCode = response.StatusCode };
-            var rehydrated = JsonConvert.DeserializeObject<MetaData<T>>(result);
-            rehydrated.StatusCode = response.StatusCode;
-            return rehydrated;
-        }
-
         public async Task<MetaData<T>> PostDataAsync<T>(string route, List<KeyValuePair<string, string>> queryStringParams = null,
             List<KeyValuePair<string, string>> postValues = null, CancellationToken cancelToken = new CancellationToken()) where T : class
         {
             if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
 
-            var client = BuildClient();
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            var postContent = new FormUrlEncodedContent(postValues ?? new List<KeyValuePair<string, string>>());
-            var response = await client.PostAsync(queriedRoute, postContent, cancelToken);
-            if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
-
-            var result = await ReadResponse<T>(response);
-            return result;
+            using (var postContent = new FormUrlEncodedContent(postValues ?? new List<KeyValuePair<string, string>>()))
+            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Post, this._baseURL, queriedRoute, this._token, postContent, cancelToken).ConfigureAwait(false))
+            {
+                if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
+                var result = await EmServicesHttpClient.ReadResponseStreamAsync<T>(response).ConfigureAwait(false);
+                return result;
+            }
         }
 
         public async Task<MetaData<T>> PutDataAsync<T>(string route, List<KeyValuePair<string, string>> queryStringParams = null,
@@ -59,14 +52,14 @@ namespace EM.UI.MVC.Helpers
         {
             if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
 
-            var client = BuildClient();
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            var putContent = new FormUrlEncodedContent(putValues ?? new List<KeyValuePair<string, string>>());
-            var response = await client.PutAsync(queriedRoute, putContent, cancelToken);
-            if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
-
-            var result = await ReadResponse<T>(response);
-            return result;
+            using (var putContent = new FormUrlEncodedContent(putValues ?? new List<KeyValuePair<string, string>>()))
+            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Put, this._baseURL, queriedRoute, this._token, putContent, cancelToken).ConfigureAwait(false))
+            {
+                if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
+                var result = await EmServicesHttpClient.ReadResponseStreamAsync<T>(response).ConfigureAwait(false);
+                return result;
+            }
         }
 
         public async Task<MetaData<T>> GetDataAsync<T>(string route, List<KeyValuePair<string, string>> queryStringParams = null, 
@@ -74,25 +67,30 @@ namespace EM.UI.MVC.Helpers
         {
             if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
 
-            var client = BuildClient();
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            var response = await client.GetAsync(queriedRoute, cancelToken);
-            if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
-
-            var result = await ReadResponse<T>(response);
-            return result;
+            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Get, this._baseURL, queriedRoute, this._token, null, cancelToken).ConfigureAwait(false))
+            {
+                if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
+                var result = await EmServicesHttpClient.ReadResponseStreamAsync<T>(response).ConfigureAwait(false);
+                return result;
+            }
         }
 
         public T PostData<T>(string route, List<KeyValuePair<string, string>> queryStringParams,
             List<KeyValuePair<string, string>> postValues, out HttpStatusCode statusCode) 
         {
-            var client = BuildClient();
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            var postContent = new FormUrlEncodedContent(postValues ?? new List<KeyValuePair<string, string>>());
-            var response = client.PostAsync(queriedRoute, postContent);
-            string result = response.Result.Content.ReadAsStringAsync().Result;
-            statusCode = response.Result.StatusCode;
-            return JsonConvert.DeserializeObject<T>(result);
+            using (var postContent = new FormUrlEncodedContent(postValues ?? new List<KeyValuePair<string, string>>()))
+            {
+                var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Post, this._baseURL, queriedRoute, this._token, postContent).ConfigureAwait(false);
+                using (var response = respTask.GetAwaiter().GetResult())
+                {
+                    var resultTask = EmServicesHttpClient.ReadResponseStreamNoMetaDataAsync<T>(response).ConfigureAwait(false);
+                    (T result, HttpStatusCode code) = resultTask.GetAwaiter().GetResult();
+                    statusCode = code;
+                    return result;
+                }
+            }
         }
 
         public TOut SharpPost<TOut>(string resource, string dto)
@@ -114,23 +112,31 @@ namespace EM.UI.MVC.Helpers
         public T PutData<T>(string route, List<KeyValuePair<string, string>> queryStringParams, List<KeyValuePair<string, string>> putValues,
             out HttpStatusCode statusCode) 
         {
-            var client = BuildClient();
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            var putContent = new FormUrlEncodedContent(putValues ?? new List<KeyValuePair<string, string>>());
-            var response = client.PutAsync(queriedRoute, putContent);
-            string result = response.Result.Content.ReadAsStringAsync().Result;
-            statusCode = response.Result.StatusCode;
-            return JsonConvert.DeserializeObject<T>(result);
+            using (var putContent = new FormUrlEncodedContent(putValues ?? new List<KeyValuePair<string, string>>()))
+            {
+                var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Put, this._baseURL, queriedRoute, this._token, putContent).ConfigureAwait(false);
+                using (var response = respTask.GetAwaiter().GetResult())
+                {
+                    var resultTask = EmServicesHttpClient.ReadResponseStreamNoMetaDataAsync<T>(response).ConfigureAwait(false);
+                    (T result, HttpStatusCode code) = resultTask.GetAwaiter().GetResult();
+                    statusCode = code;
+                    return result;
+                }
+            }
         }
 
         public T GetData<T>(string route, List<KeyValuePair<string, string>> queryStringParams, out HttpStatusCode statusCode)
         {
-            var client = BuildClient();
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            var response = client.GetAsync(queriedRoute);
-            string result = response.Result.Content.ReadAsStringAsync().Result;
-            statusCode = response.Result.StatusCode;
-            return JsonConvert.DeserializeObject<T>(result);
+            var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Get, this._baseURL, queriedRoute, this._token, null).ConfigureAwait(false);
+            using (var response = respTask.GetAwaiter().GetResult())
+            {
+                var resultTask = EmServicesHttpClient.ReadResponseStreamNoMetaDataAsync<T>(response).ConfigureAwait(false);
+                (T result, HttpStatusCode code) = resultTask.GetAwaiter().GetResult();
+                statusCode = code;
+                return result;
+            }
         }
 
 
@@ -192,24 +198,6 @@ namespace EM.UI.MVC.Helpers
             return statusCode;
         }
 
-        private string CreateAuthHeader(string token)
-        {
-            return "Bearer " + token;
-        }
-
-        private HttpClient BuildClient()
-        {
-            var client = new HttpClient {BaseAddress = new Uri(_baseURL)};
-            client.DefaultRequestHeaders.Accept.Clear();
-            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            if (!string.IsNullOrEmpty(_token))
-            {
-                client.DefaultRequestHeaders.Add("Authorization", CreateAuthHeader(_token));
-            }
-            return client;
-        }
-
-
         private string BuildQueryString(List<KeyValuePair<string, string>> queryStringParams)
         {
             if (queryStringParams == null) return "";
@@ -222,6 +210,5 @@ namespace EM.UI.MVC.Helpers
 
             return "?" + query;
         }
-
     }
 }

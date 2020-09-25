@@ -7,6 +7,8 @@ namespace EM.UI.MVC.Helpers
 {
     public class VersionHelper
     {
+        private static string cachedVersionInfo = null;
+
         private readonly API _api;
 
         public VersionHelper(API api)
@@ -16,21 +18,29 @@ namespace EM.UI.MVC.Helpers
 
         public string GetVersionInfo()
         {
-            string versionInfo = "";
+            if (!string.IsNullOrEmpty(cachedVersionInfo))
+            {
+                return cachedVersionInfo;
+            }
+
             HttpStatusCode code;
             var data = _api.GetData<string>("home/getversioninfo",null, out code);
             if (data == null) return "";
-            versionInfo = string.Format(" -- BE: {0}", data);
-            return versionInfo;
+            cachedVersionInfo = string.Format(" -- BE: {0}", data);
+            return cachedVersionInfo;
         }
 
         public async Task<string> GetVersionInfoAsync(CancellationToken cancelToken = new CancellationToken())
         {
-            string versionInfo = "";
+            if (!string.IsNullOrEmpty(cachedVersionInfo))
+            {
+                return cachedVersionInfo;
+            }
+
             var data = await _api.GetDataAsync<string>("home/getversioninfo", cancelToken: cancelToken);
             if (data.Data == null) return "";
-            versionInfo = string.Format(" -- BE: {0}", data.Data);                     
-            return versionInfo;
+            cachedVersionInfo = string.Format(" -- BE: {0}", data.Data);
+            return cachedVersionInfo;
         }
     }
 }

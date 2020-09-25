@@ -3387,6 +3387,7 @@
     <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Filters\CorsFilter.cs" />
     <Compile Include="Helpers\CorsHelper.cs" />
+    <Compile Include="Helpers\EmServicesHttpClient.cs" />
     <Compile Include="Helpers\HelpSystemHandler.cs" />
     <Compile Include="Helpers\LegacyRedirectHelper.cs" />
     <Compile Include="Helpers\NgRouteHelper.cs" />
