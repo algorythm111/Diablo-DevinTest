@@ -73,7 +73,7 @@
                     }
 
                     if (isOption) {
-                        item.disabled = availableShares <= 0 || item.vestDate < this.cancellation.cancellationDate;
+                        item.disabled = availableShares <= 0;
                     } else {
                         item.disabled = item.processed || item.vestDate < this.cancellation.cancellationDate || (this.cancellation.repurchaseLatestDate !== null && item.vestDate <= this.cancellation.repurchaseLatestDate);
                     }
