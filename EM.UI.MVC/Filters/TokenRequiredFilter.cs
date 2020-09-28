@@ -7,7 +7,9 @@ using Certent.EM.Logging;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Security;
 using EM.Utilities.Extensions;
+using Microsoft.Extensions.Hosting;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json;
 using Serilog;
 
 namespace EM.UI.MVC.Filters
@@ -95,8 +97,18 @@ namespace EM.UI.MVC.Filters
                 _logger.Information("Unauthorized Request");
                 string actionName = filterContext.RouteData.Values["action"].ToString();
                 string controllerName = filterContext.RouteData.Values["controller"].ToString();
-                _logger.Warning("Missing token information, redirecting to login. Controller: {controllerName} Action: {actionName}", controllerName, actionName);
 
+                var requestInfo = new
+                {
+                    RequestUrl = filterContext.HttpContext.Request.Url,
+                    filterContext.HttpContext.Request.QueryString,
+                    filterContext.HttpContext.Request.UserAgent,
+                    HostName = filterContext.HttpContext.Request.UserHostName,
+                    HostAddress = filterContext.HttpContext.Request.UserHostAddress
+                };
+
+                _logger.Debug("[TOKENREQUIREDFILTER] Missing token information. Incoming request info : {requestInfo}", requestInfo);
+                _logger.Warning("Missing token information, redirecting to login. Controller: {controllerName} Action: {actionName}", controllerName, actionName);
             }
             catch (Exception ex)
             {
