@@ -38,7 +38,7 @@
                             <div class="form form-group" for="groupMemberManagement">
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" name="groupMemberManagement" id="groupMemberManagement" ng-model="$ctrl.userGroup.groupMemberManagementEnabled" 
-                                           ng-change="$ctrl.onChangeGroupMemberManagement()" element-modifier="inputValModifier" />
+                                           ng-change="$ctrl.onChangeGroupMemberManagement()" element-modifier="inputValModifier" ng-disabled="!$ctrl.userGroup.headEquityHolder.displayName" />
                                     <label class="form-label" for="groupMemberManagement">GROUP MEMBER MANAGEMENT</label>
                                 </div>
                             </div>
