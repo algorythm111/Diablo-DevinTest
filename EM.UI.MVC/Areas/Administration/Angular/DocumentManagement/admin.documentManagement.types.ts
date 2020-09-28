@@ -7,7 +7,7 @@
         fileData: any,
         useMergeTags: boolean,
         documentIndex: number,
-        size: number,
+        contentLength: number,
         contentType?: string,
         id?: number
     }

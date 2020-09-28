@@ -361,6 +361,7 @@ namespace EM.BusinessLogic.Services
                     foreach (var document in matching)
                     {
                         document.ContentType = file.ContentType;
+                        document.ContentLength = file.ContentLength;
                         document.Data = buffer;
                     }
                 }

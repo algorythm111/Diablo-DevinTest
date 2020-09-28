@@ -18,6 +18,7 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
+using Serilog;
 
 namespace EM.Services.Controllers
 {
@@ -30,7 +31,7 @@ namespace EM.Services.Controllers
         private static readonly log4net.ILog log =
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        private readonly ISiteRepository _siteRepository;
+        private readonly ISiteRepository _siteRepository;        
         private readonly IUserRepository _userRepository;
         private readonly IPathProvider _pathProvider;
 
@@ -41,10 +42,11 @@ namespace EM.Services.Controllers
         /// <param name="userRepository"></param>
         /// <param name="pathProvider"></param>
         public HomeController(ISiteRepository siteRepository, IUserRepository userRepository, IPathProvider pathProvider)
+            :base(Log.Logger.ForContext<HomeController>())
         {
             _pathProvider = pathProvider;
             _userRepository = userRepository;
-            _siteRepository = siteRepository;
+            _siteRepository = siteRepository;            
         }
 
 
@@ -91,8 +93,13 @@ namespace EM.Services.Controllers
         [HttpGet]
         public HttpResponseMessage GetVersionInfo()
         {
+            _logger.Debug("Starting GetVersionInfo. Executing _siteRepository.GetVersionInfo()");
             string versionInfo = _siteRepository.GetVersionInfo();
+            
+            _logger.Debug("Creating response : versionInfo is {versionInfo}", versionInfo);
             var response = Request.CreateResponseMessage(versionInfo);
+
+            _logger.Debug("GetVersionInfo. Response : {response}", response);
             return response;
         }
 

@@ -297,23 +297,23 @@
                     var mergeTypesAlert = false;
                     var invalidFileAlert = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
-                        documentsAggregateSize = documentsAggregateSize + value.size;
+                        documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, size: files[i].size, contentType: files[i].type };
+                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, contentLength: files[i].size, contentType: files[i].type };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
                                 mergeTypesAlert = true;
                             }
-                            documentsAggregateSize = documentsAggregateSize + newFile.size;
+                            documentsAggregateSize = documentsAggregateSize + newFile.contentLength;
                             //restricting to 20MB i.e. 20000000 in KB
                             if (documentsAggregateSize <= 20000000) {
                                 this.vm.package.documents.push(newFile);
                             } else {
                                 exceededLimitAlert = true;
-                                documentsAggregateSize = documentsAggregateSize - newFile.size;
+                                documentsAggregateSize = documentsAggregateSize - newFile.contentLength;
                             }
                         }
                         else {
@@ -867,6 +867,7 @@
                             }
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -931,6 +932,7 @@
                             }
                         });
                         this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -996,6 +998,7 @@
                             }
                         });
                         this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
 
@@ -1056,6 +1059,7 @@
                             }
                         });
                         this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
 
@@ -1120,6 +1124,7 @@
                             }
                         });
                         this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -1142,7 +1147,6 @@
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
                 }
-                this.updateRecipientsIndex();
             }
 
             private deleteSelectedRows() {
