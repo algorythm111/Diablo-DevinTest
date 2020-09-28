@@ -32,56 +32,82 @@ namespace EM.UI.MVC.Controllers
         [HttpGet]
         public async Task<ViewResult> Login(string community, CancellationToken cancelToken)
         {
-            _logger.Debug("Intializing login sequence");
-            CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
-            var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
-            if (sourceToken.IsCancellationRequested) return View("legacyLogin");
-
-            // nuke all cookies on login page. you will be forced to login.
-            Response.ClearCookies(Request);
-
-            // invalidate any cached user sessions since we're changing something
-            var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);
-            if (bearerCookie != null)
+            try
             {
-                var bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
-                UserCache.InvalidateUserSessionCache(bearerToken);
+                _logger.Debug("Intializing login sequence");
+                CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
+                var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
+                if (sourceToken.IsCancellationRequested)
+                {
+                    _logger.Debug("[LOGIN] Redirecting to legacy login");
+                    return View("legacyLogin");
+                }
+
+                // nuke all cookies on login page. you will be forced to login.
+                _logger.Debug("[LOGIN] Clearing cookies");
+                Response.ClearCookies(Request);
+
+                // invalidate any cached user sessions since we're changing something
+                _logger.Debug("[LOGIN] Retrieving encrypted cookie");
+                var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);
+                if (bearerCookie != null)
+                {
+                    _logger.Debug("[LOGIN] Cookie is not null. Getting bearer token");
+                    var bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
+                    _logger.Debug("[LOGIN] Invalidating User Session Cache");
+                    UserCache.InvalidateUserSessionCache(bearerToken);
+                }
+
+                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+                var helper = new VersionHelper(api, _logger);
+                LoginUserViewModel model = new LoginUserViewModel();
+                _logger.Debug("[LOGIN] Getting version info");
+                var versionTask = helper.GetVersionInfoAsync(sourceToken.Token).ConfigureAwait(false);
+
+                var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
+                _logger.Debug("[LOGIN] FE Version is {feVersion}", feVersion);
+                if (string.IsNullOrEmpty(feVersion)) feVersion = "";
+                string backendVersion = await versionTask;
+                _logger.Debug("[LOGIN] Backend Version is {backendVersion}", backendVersion);
+                if (string.IsNullOrEmpty(backendVersion))
+                {
+                    _logger.Debug("[LOGIN] Backend Version empty. Redirecting to ServerError");
+                    return View("ServerError");
+                }
+
+                string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
+                _logger.Debug("[LOGIN] VersionInfo is {displayVersion}", displayVersion);
+                model.VersionInfo = displayVersion;
+
+                // we need to see if we should use the "sys" look or the "new" look for the login sequence. 
+                // after the login, the database will handle if the UX is turned on/off for a role/company
+                _logger.Debug("[LOGIN] Checking ShouldUseNewLook");
+                var useNewLook = await ShouldUseNewLook();
+
+                _logger.Debug("[LOGIN] useNewLook is {useNewLook}", useNewLook);
+                if (useNewLook)
+                {
+                    _logger.Debug("[LOGIN] returning SignIn view");
+                    return View("SignIn", model);
+                }
+
+                _logger.Debug("Loading login page");
+
+                var cssHelper = new CustomCSSHelper(api);
+                _logger.Debug("[LOGIN] Getting customCSS");
+                var cssTask = cssHelper.GetCustomCSSAsync(sourceToken.Token).ConfigureAwait(false);
+                model.CustomCSS = await cssTask ?? new List<string>();
+
+                if (!string.IsNullOrEmpty(community)) model.CommunityReturnURL = community;
+
+                _logger.Debug("Login page has loaded");
+                return View("legacyLogin", model);
             }
-
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var helper = new VersionHelper(api);
-            LoginUserViewModel model = new LoginUserViewModel();
-            var versionTask = helper.GetVersionInfoAsync(sourceToken.Token).ConfigureAwait(false);
-
-            var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
-            if (string.IsNullOrEmpty(feVersion)) feVersion = "";
-            string backendVersion = await versionTask;
-            if (string.IsNullOrEmpty(backendVersion))
+            catch (Exception ex)
             {
-                return View("ServerError");
+                _logger.Error("[LOGIN] Failed to return Login!" , ex);
+                throw ex;
             }
-
-            string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
-            model.VersionInfo = displayVersion;
-
-            // we need to see if we should use the "sys" look or the "new" look for the login sequence. 
-            // after the login, the database will handle if the UX is turned on/off for a role/company
-            var useNewLook = await ShouldUseNewLook();
-            if (useNewLook)
-            {
-                return View("SignIn", model);
-            }
-
-            _logger.Debug("Loading login page");
-
-            var cssHelper = new CustomCSSHelper(api);
-            var cssTask = cssHelper.GetCustomCSSAsync(sourceToken.Token).ConfigureAwait(false);
-            model.CustomCSS = await cssTask ?? new List<string>();
-            if (!string.IsNullOrEmpty(community)) model.CommunityReturnURL = community;
-
-            _logger.Debug("Login page has loaded");
-            return View("legacyLogin", model);
-
         }
 
         [HttpPost]
@@ -267,7 +293,7 @@ namespace EM.UI.MVC.Controllers
         {
             LoginUserViewModel newModel = new LoginUserViewModel();
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var helper = new VersionHelper(api);
+            var helper = new VersionHelper(api, _logger);
 
             var backendVersion = await helper.GetVersionInfoAsync();
             var useNewLook = await ShouldUseNewLook();
