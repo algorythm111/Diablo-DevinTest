@@ -211,7 +211,7 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 *.js.map
 
 # Help Files
-/EM.UI.MVC/help*
+#/EM.UI.MVC/help*
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.contactService.js
