@@ -48,6 +48,7 @@
         createdBy?: IUserDto;
         lastModDateTime?: string | Date;
         groupMembers: IEquityHolderGroupMemberDto[];
+        groupMemberManagementEnabled: boolean;
     }
 
     export interface IUserGroupDetailsParams extends ng.ui.IStateParamsService {
