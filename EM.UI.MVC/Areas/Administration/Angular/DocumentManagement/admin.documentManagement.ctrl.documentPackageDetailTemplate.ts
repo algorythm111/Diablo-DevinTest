@@ -867,6 +867,7 @@
                             }
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -931,6 +932,7 @@
                             }
                         });
                         this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -996,6 +998,7 @@
                             }
                         });
                         this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
 
@@ -1056,6 +1059,7 @@
                             }
                         });
                         this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
 
@@ -1120,6 +1124,7 @@
                             }
                         });
                         this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -1142,7 +1147,6 @@
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
                 }
-                this.updateRecipientsIndex();
             }
 
             private deleteSelectedRows() {
