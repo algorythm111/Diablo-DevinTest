@@ -33,7 +33,7 @@
             <div class="row">
                 <div class="col-sm-8">
                     <div class="card-body-element-pad">
-                        <button class="btn btn-primary btn-sm" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
+                        <button class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.selectedRows.length === 0 || ctrl.existingPackage.packageType === 'StandAlone'" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -50,7 +50,7 @@
                                     ng-change=""></select>
                         </div>
                         <div class="card-body-element-pad documentManagement-display-inline-block">
-                            <button class="btn btn-primary btn-sm" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>
+                            <button class="btn btn-primary btn-sm" ng-disabled="ctrl.existingPackage.packageType === 'StandAlone'" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>
                         </div>
                     </div>
                 </div>

@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Preclearance.Enums;
+using EM.DTO.Documents.Envelopes;
 
 namespace EM.Services.Controllers
 {
@@ -613,6 +614,20 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> ReleaseEnvelopeForExercise(int exerciseId)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseEnvelopeForExercise(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, exerciseId);
+            return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        ///  update envelope recipient status 
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("updateenveloperecipientstatus")]
+        public async Task<HttpResponseMessage> UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
+        {
+            //THIS method will be implemented by Jody in #WI 57035
+            ISaveResult saveResult = new SaveResult();
             return Request.CreateResponse(saveResult);
         }
         #endregion

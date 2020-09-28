@@ -14,6 +14,8 @@ using System.Collections.Generic;
 using System.Web.Http.Results;
 using EM.Utilities.Extensions;
 using EM.Entities.Helpers;
+using log4net.Core;
+using Serilog;
 
 namespace EM.Services.Controllers
 {   
@@ -24,7 +26,8 @@ namespace EM.Services.Controllers
     public abstract class BaseController : ApiController
     {
         private SessionValues _sessionValues = null;
-    
+        protected readonly Serilog.ILogger _logger;
+
         ///<summary>
         /// Do not put anything action specific in the ctor as it won't be found
         /// Note: [BaseAuthentication] attribute are enforced as global filters in WebApiConfig.cs
@@ -32,6 +35,15 @@ namespace EM.Services.Controllers
         protected BaseController()
         {
 
+        }
+
+        ///<summary>
+        /// Do not put anything action specific in the ctor as it won't be found
+        /// Note: [BaseAuthentication] attribute are enforced as global filters in WebApiConfig.cs
+        /// </summary>
+        protected BaseController(Serilog.ILogger logger = null)
+        {
+            _logger = logger ?? Log.Logger.ForContext<BaseController>();
         }
         /// <summary>
         /// Dynamically load session values for the currently logged in user on demand.

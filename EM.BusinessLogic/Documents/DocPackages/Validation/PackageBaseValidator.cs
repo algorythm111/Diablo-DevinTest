@@ -29,7 +29,9 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 GrantSelector = GetDocumentPackagesQuery(PackageType.GrantAcceptance),
                 CertificateRepresentationSelector = GetCertificateRepresentationQuery(),
                 SeedCapitalSelector = GetDocumentPackagesQuery(PackageType.SeedCapitalAcceptance),
-                SignatureSelector = GetDocumentPackagesQuery(PackageType.Signature)
+                SignatureSelector = GetDocumentPackagesQuery(PackageType.Signature),
+                StandAloneSelector = GetStandAlonePackageQuery()
+
             };
 
             RuleFor(x => x.Name).NotEmpty();
@@ -198,5 +200,27 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             };
         }
 
+        private Expression<Func<StandAlonePackageQuery, PackageDtoQuery>> GetStandAlonePackageQuery()
+        {
+            return p => new PackageDtoQuery()
+            {
+                CompanyId = (int)p.CompanyId,
+                Description = p.Description,
+                EffectiveDate = p.EffectiveDate,
+                Id = p.Id,
+                LastModDateTime = p.LastModDateTime,
+                LastModUserId = p.LastModUserId,
+                LinkType = p.LinkedType,
+                Name = p.Name,
+                PackageType = PackageType.StandAlone,
+                // Status should always be released, but if we let them adjust in the future, want to be prepared
+                Status = p.EffectiveDate != null ? (p.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) : PackageStatus.PendingRelease,
+                TotalCompleted = p.TotalCompleted,
+                TotalErrors = p.TotalErrors,
+                TotalReleased = p.TotalReleased,
+                TotalEnvelopeCount = p.TotalEnvelopes,
+                PublicToParticipantPortal = null
+            };
+        }
     }
 }

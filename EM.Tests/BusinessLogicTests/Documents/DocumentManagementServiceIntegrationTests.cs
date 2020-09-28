@@ -602,6 +602,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }, new SortDTO(), page, pageSize);
         }
 
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ProcessEnvelopeEventsTest()
+        {
+            this.DocumentManagementService.ProcessEnvelopeEvents();
+        }
+
         private List<PackageDTO> GetPackageDTOs()
         {
             return JsonConvert.DeserializeObject<List<PackageDTO>>(File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json")));
