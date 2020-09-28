@@ -7,5 +7,6 @@ namespace EM.Entities.Results
         public int BankingEventsProcessed { get; set; }
         public int PerformanceNqVestingEventProcessed { get; set; }
         public int EventsProcessed { get; set; }
+        public int PiuPerformanceTrueUpEventProcessed { get; set; }
     }
 }
