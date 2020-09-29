@@ -601,7 +601,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vestingschedules.edit.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vestingschedules.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.grantees.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.header.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.header.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.isodd.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.overrides.js" />

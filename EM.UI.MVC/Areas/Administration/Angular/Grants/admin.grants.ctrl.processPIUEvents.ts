@@ -10,10 +10,11 @@
         enum PiuEventType {
             PiuDistribution = 0,
             PiuBanking = 1,
-            PiuPerformanceCash = 2,
-            PiuPerformanceStock = 3,
-            Piu83b = 4,
-            PiuRepurchase = 5
+            PiuPerformanceTrueup = 2,
+            PiuPerformanceCash = 3,
+            PiuPerformanceStock = 4,
+            Piu83b = 5,
+            PiuRepurchase = 6
         }
 
         interface IProcessEventsFilters {
@@ -157,7 +158,7 @@
                     grantTypes: ['PIU'],
                     repurchaseDate: this.todayDate,
                     piuEventDate: this.todayDate
-            }
+                }
 
                 this.processInterimSelectedAward = {
                     eventsFilters: this.processEventsFilters,
@@ -293,6 +294,25 @@
                         { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
                         { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 }
                     ];
+                } else if ([this.piuEventType.PiuPerformanceTrueup].indexOf(this.grantService.selectedEventType) >= 0) { // PIU Performance True Up
+
+                    columns = [
+                        { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
+                        { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
+                        { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'relationship', displayName: 'RELATIONSHIP', visible: false, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+                        { field: 'equityholderStatus', displayName: 'PARTICIPANT STATUS', visible: false, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 },
+                        { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                        { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: false, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
+                        { field: 'sharesGranted', displayName: 'TARGET SHARES AWARDED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'eventTargetShares', displayName: 'TARGET SHARES SCHEDULED TO VEST', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'performanceFactor', displayName: "PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: "number" },
+                        { field: 'cancelledShares', displayName: 'NO. OF SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'incrementalShares', displayName: "NO. OF INCREMENTAL SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: this.grantService.formatShareNumber() },
+                        { field: 'sharesToEarn', displayName: "NO. OF SHARES TO BE EARNED AND VESTING", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.grantService.formatShareNumber() },
+                    ];
                 }
 
                 this.gridOptions.columnDefs = columns;
@@ -356,6 +376,8 @@
                     this.isPerformanceFactorDisabled = this.grantService.selectedEventType !== PiuEventType.PiuBanking;
                     this.processEventsFilters.performanceFactor = null;
 
+                } else if (this.grantService.selectedEventType === PiuEventType.PiuPerformanceTrueup) {
+                    this.processEventsFilters.performanceModel = 2;
                 } else {
                     this.processEventsFilters.performanceModel = null;
                     this.isPerfModelSelectDisabled = false;
@@ -504,7 +526,7 @@
                 }
 
                 this.grantService.isInitialized.intialized = false;
-                
+
                 this.isViewClicked = true;
 
                 this.uiAlertsService.clearAlerts();
@@ -602,7 +624,8 @@
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if ([PiuEventType.PiuBanking, PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
+                }
+                else if ([PiuEventType.PiuBanking, PiuEventType.PiuPerformanceCash, PiuEventType.PiuPerformanceStock].indexOf(this.grantService.selectedEventType) >= 0) {
                     this.processEventsFilters.vestBeginDate = this.processEventsFilters.vestDateStart;
                     this.processEventsFilters.vestEndDate = this.processEventsFilters.vestDateEnd;
                     this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;
@@ -637,7 +660,31 @@
                     getPromise.finally(() => {
                         this.grantService.isInitialized.intialized = true;
                     });
-                } else if (this.grantService.selectedEventType === PiuEventType.PiuRepurchase) {
+                }
+                else if ([PiuEventType.PiuPerformanceTrueup].indexOf(this.grantService.selectedEventType) >= 0) {
+                    this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;
+                    this.processEventsFilters.performanceEventType = this.grantService.selectedEventType;
+                    const processPerfAwardFilters = JSON.stringify(this.processEventsFilters);
+                    const getPromise = this.grantService.getRecordsForPerfPiuEvents(processPerfAwardFilters);
+                    getPromise.then(result => {
+                        const modifiedRecords = this.constructErrorMessages(result.awards);
+                        this.grantService.processPerformanceAward = result;
+                        this.totalRecords = result.awards.length;
+                        this.noRecordsFound = result.awards.length === 0;
+                        this.showRecords = result.awards.length > 0;
+                        this.isFilterDisabled = this.showRecords;
+                        this.gridOptions.data = modifiedRecords;
+                        this.uiAlertsService.clearAlerts();
+                    });
+                    getPromise.catch(error => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(error);
+                    });
+                    getPromise.finally(() => {
+                        this.grantService.isInitialized.intialized = true;
+                    });
+                }
+                else if (this.grantService.selectedEventType === PiuEventType.PiuRepurchase) {
                     this.processInterimSelectedAward.overrideRepurchasePrice = null;
                     this.processInterimSelectedAward.repurchaseDate = new Date(
                         this.processEventsFilters.repurchaseDate.getFullYear(),

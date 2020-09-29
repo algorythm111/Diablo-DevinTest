@@ -33,6 +33,9 @@ namespace EM.BusinessLogic.Transactions
                 case PiuEventType.PIUPerformanceStock:
                     awardFilters.PerformanceEventType = Enums.PerformanceEventType.VestWithRelease;
                     break;
+                case PiuEventType.PIUPerformanceTrueup:
+                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.PIUPerfTrueUp;
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }

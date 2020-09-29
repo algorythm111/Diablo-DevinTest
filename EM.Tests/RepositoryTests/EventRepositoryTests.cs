@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using Xunit;
+using System.Collections.Generic;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -244,6 +245,25 @@ namespace EM.Tests.RepositoryTests
                 PerformanceModel = PerformanceAwardType.Banking,
                 PerformanceFactor = 120
             };
+            var processPerformanceAwards = EventRepository.GetPerformanceAwards(companyId, userId, perfAwardFilters);
+            Assert.NotNull(processPerformanceAwards);
+            Assert.NotNull(processPerformanceAwards.Awards);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPerformanceBankingAwardsForPerformanceTrueUpPIUTest()
+        {
+            var companyId = 150878; //QA-Test 8
+            var userId = 139135;
+            List<AwardType> awardTypes = new List<AwardType>();
+            awardTypes.Add(AwardType.PIU);
+            var perfAwardFilters = new ProcessPerfAwardFilters
+            {
+                PerformanceEventType = PerformanceEventType.PIUPerfTrueUp,
+                PerformanceModel = PerformanceAwardType.Banking
+            };
+            perfAwardFilters.GrantTypes = awardTypes;
             var processPerformanceAwards = EventRepository.GetPerformanceAwards(companyId, userId, perfAwardFilters);
             Assert.NotNull(processPerformanceAwards);
             Assert.NotNull(processPerformanceAwards.Awards);
