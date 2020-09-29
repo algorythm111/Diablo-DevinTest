@@ -79,9 +79,8 @@ namespace EM.BusinessLogic.Transactions
                         this.EquityHolderId, this.Id, this.TaxPaymentMethod, this.AwardPaymentMethod, this.ExerciseStatus);
                     if (shouldCreate && lotResult != null)
                     {
-                        // capture lot creation messages
+                        // capture lot creation error messages
                         saveResult.Warnings.AddRange(lotResult.Errors);
-                        saveResult.Warnings.AddRange(lotResult.Warnings);
                     }
 
                     return saveResult;
