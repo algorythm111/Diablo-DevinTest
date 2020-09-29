@@ -82,7 +82,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
-        public Envelope GetEnvelope(decimal companyId, decimal envelopeId);
+        Envelope GetEnvelope(decimal companyId, decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId);
         void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status);
