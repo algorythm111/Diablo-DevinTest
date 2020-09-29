@@ -251,6 +251,9 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.route.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpService.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.ctrl.performanceTrueUpMain.js
 
 # Status page TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
