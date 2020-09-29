@@ -4,13 +4,16 @@ using System.Linq;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
+using EM.Utilities.Extensions;
 using FluentValidation.Results;
 
 namespace EM.BusinessLogic.Transactions
@@ -59,8 +62,8 @@ namespace EM.BusinessLogic.Transactions
         /// Creates a new exercise
         /// </summary>
         /// <returns></returns>
-        public ISaveResult CreateExercise(
-            ITransactionRepository repo, ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo, int companyId, int userId, int roleId)
+        public ISaveResult CreateExercise(ITransactionRepository repo, ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo,
+            ILongSharesRepository lsRepo, int companyId, int userId, int roleId)
         {
             var errFac = new ResultErrorFactory();
             if (IsValid)
@@ -72,6 +75,14 @@ namespace EM.BusinessLogic.Transactions
                     if (!saveResult.Successful) return saveResult;
 
                     Id = saveResult.CreatedIds.First();
+                    (bool shouldCreate, ISaveResult lotResult) = TryCreateExerciseLot(lsRepo, companyId, roleId,
+                        this.EquityHolderId, this.Id, this.TaxPaymentMethod, this.AwardPaymentMethod, this.ExerciseStatus);
+                    if (shouldCreate && lotResult != null)
+                    {
+                        // capture lot creation messages
+                        saveResult.Warnings.AddRange(lotResult.Errors);
+                        saveResult.Warnings.AddRange(lotResult.Warnings);
+                    }
 
                     return saveResult;
                 }
@@ -82,7 +93,7 @@ namespace EM.BusinessLogic.Transactions
             var result = Validate(valRepo, eqHolderRepo);
             if (result.IsValid)
             {
-                var saveResult = CreateExercise(repo, valRepo, eqHolderRepo, companyId, userId, roleId);
+                var saveResult = CreateExercise(repo, valRepo, eqHolderRepo, lsRepo, companyId, userId, roleId);
                 return saveResult;
             }
             return errFac.GetErrorResult(result);
@@ -96,5 +107,41 @@ namespace EM.BusinessLogic.Transactions
             return result;
         }
 
+        public (bool shouldCreateLot, ISaveResult lotResult) TryCreateExerciseLot(ILongSharesRepository lsRepo, int companyId, int roleId, int equityHolderId, int exerciseId,
+            TaxPaymentMethod taxPm, AwardPaymentMethod grantPm, ExerciseStatus exerciseStatus)
+        {
+            if (roleId != (int)RoleEnum.NewAdvisor)
+            {
+                return (false, null);
+            }
+
+            bool exerciseLotEligible;
+            switch (exerciseStatus)
+            {
+                case ExerciseStatus.Transacted:
+                    exerciseLotEligible = taxPm != TaxPaymentMethod.WithholdToCover && grantPm != AwardPaymentMethod.WithholdToCover;
+                    break;
+
+                case ExerciseStatus.Settled:
+                    exerciseLotEligible = true;
+                    break;
+
+                default:
+                    exerciseLotEligible = false;
+                    break;
+            }
+            if (!exerciseLotEligible)
+            {
+                return (false, null);
+            }
+
+            LotSource optExercisLotSrc = LotSource.OptionExercise;
+            if (!lsRepo.EquityHolderCreateLotEligible(companyId, equityHolderId, optExercisLotSrc))
+            {
+                return (false, null);
+            }
+
+            return (true, lsRepo.CreateLot(companyId, equityHolderId, exerciseId, optExercisLotSrc.ToString()));
+        }
     }
 }

@@ -8,6 +8,6 @@ namespace EM.DTO.Awards
         public override string AwardType => "ISO"; // enum
         public bool TaxAsNQSO { get; set; }
         public bool RelatedISOSplitGrantPresent { get; set; }
-        public List<ISODisqualifyingDispositionDTO> ISODisqualifyingDispositions { get; set; } 
+        public List<ISODisqualifyingDispositionDTO> ISODisqualifyingDispositions { get; set; }
     }
 }

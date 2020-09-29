@@ -124,10 +124,14 @@
                 const activeGrants = [];
                 const grants = result.data;
                 vm.is10b51Eligible = false;
+                vm.canCreateLot = false;
                 grants.forEach(function (grant) {
                     activeGrants.push(grant);
                     if (grant.is10b51Eligible === true) {
                         vm.is10b51Eligible = true;
+                    }
+                    if (grant.canCreateLot === true) {
+                        vm.canCreateLot = true;
                     }
                 });
 
@@ -202,13 +206,25 @@
                 if (!angular.isUndefined(maxElectDate)) {
                     maxElectDate.setDate(maxElectDate.getDate() + 30);
                 }
+                const confirmMessages: string[] = [];
+
+                const exerStatus = vm.exercise && vm.exercise.exerciseStatus;
+                const isWhtc = vm.exercise && vm.exercise.awardPaymentMethod === "Withhold to Cover" && vm.exercise.taxPaymentMethod === "Withhold to Cover"
+                const willCreateLot = (exerStatus === "transacted" && !isWhtc) || exerStatus === "settled";
+                if (vm.canCreateLot && willCreateLot) {
+                    confirmMessages.push("Share lots will be created and will be sent to the broker for allocation to participants’ accounts.");
+                }
+
                 if (vm.exercise &&
                     vm.exercise.take83bElection &&
                     vm.exercise.electionDateFor83b &&
                     vm.exercise.electionDateFor83b > maxElectDate) {
-                    $confirm({ text: "A Section 83(b) election must be made within 30 days of the grant date." },
-                            { size: "sm" })
-                        .then(function() {
+                    confirmMessages.push("A Section 83(b) election must be made within 30 days of the grant date.");
+                }
+
+                if (confirmMessages.length > 0) {
+                    $confirm({ text: confirmMessages.join(" ") }, { size: "sm" })
+                        .then(function () {
                             vm.saveExercise();
                         });
                 } else {

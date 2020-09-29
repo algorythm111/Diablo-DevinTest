@@ -33,7 +33,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, testRole.ToInt(), testCompany.ToInt());
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository, PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>()) { ControllerContext = context };
+            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
+                PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
+                LongSharesRepository) { ControllerContext = context };
 
             var response = controller.GetEquityholders(10, 1, DateTime.Now, null);
             var result = response.Content.ReadAsAsync<MetaData<List<EquityHolderDTO>>>().Result;
@@ -58,7 +60,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, testRole.ToInt(), companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository, PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>()) { ControllerContext = context };
+            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
+                PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
+                LongSharesRepository) { ControllerContext = context };
 
             var result = controller.GetEquityholder(equityHolderId, asOfDate);
             var equityHolder = result.Content.ReadAsAsync<EquityHolderDTO>().Result;
@@ -105,7 +109,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, testRole.ToInt(), testCompany.ToInt());
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository, PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>()) { ControllerContext = context };
+            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
+                PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
+                LongSharesRepository) { ControllerContext = context };
             // this guy has null values in fields where you wouldn't normally expect it in Oracle
             var result = controller.GetEquityholder(541953, DateTime.Now);
             var data = result.Content.ReadAsAsync<EquityHolderDTO>().Result;
@@ -128,7 +134,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, testRole.ToInt(), greenDotCompany);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository, PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>()) { ControllerContext = context };
+            var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
+                PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
+                LongSharesRepository) { ControllerContext = context };
             // go fetch greg from ABCC
             var result = controller.GetEquityholder(equityHolderId, DateTime.Now);
             var data = result.Content.ReadAsAsync<EquityHolderDTO>().Result;
