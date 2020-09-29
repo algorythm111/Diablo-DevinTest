@@ -1385,6 +1385,22 @@ namespace EM.Entities.Repositories
                 && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
         }
 
+        public Envelope GetEnvelope(decimal companyId, decimal envelopeId)
+        {
+            var entity = context.DOCUMENT_ENVELOPES
+                .FirstOrDefault(x => x.DOCUMENT_PACKAGE.COMPANYID == companyId && x.DOCUMENTENVELOPEID == envelopeId);
+            if (entity == null) return null;
+            return new Envelope()
+            {
+                ExternalId = entity.EXTERNALID,
+                Id = entity.DOCUMENTENVELOPEID.ToInt(),
+                PackageId = entity.DOCUMENTPACKAGEID.ToInt(),
+                ReleaseId = entity.DOCUMENTPACKAGERELEASEID.ToInt(),
+                Status = entity.EnvelopeStatus,
+                VendorUrl = entity.VENDORURL
+            };
+        }
+
         public (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId)
         {
             var entity = context.DOCUMENT_ENVELOPES
@@ -1426,6 +1442,39 @@ namespace EM.Entities.Repositories
                 .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
                 .LeftJoin(context.DOCUMENT_ENVELOPE_RCPT_LINKS
                         .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID == envelopeId),
+                    r => r.DOCUMENTENVELOPERECIPIENTID,
+                    l => l.DOCUMENTENVELOPERECIPIENTID,
+                    (r, l) => new { recipient = r, link = l })
+                .AsEnumerable();
+            foreach (var entity in entities)
+            {
+                yield return new EnvelopeRecipient()
+                {
+                    Email = entity.recipient.EMAIL,
+                    EntityId = entity.link?.ENTITYLINKID.ToInt(),
+                    EnvelopeId = entity.recipient.DOCUMENTENVELOPEID.ToInt(),
+                    ExternalId = entity.recipient.EXTERNALID,
+                    FirstName = entity.recipient.FIRSTNAME,
+                    Id = entity.recipient.DOCUMENTENVELOPERECIPIENTID.ToInt(),
+                    LastName = entity.recipient.LASTNAME,
+                    RecipientAuth = entity.recipient.RecipientAuth,
+                    RecipientIndex = entity.recipient.RECIPIENTINDEX.ToInt(),
+                    RecipientLinkType = entity.link?.RecipientLinkType,
+                    RecipientRole = entity.recipient.RecipientRole,
+                    RecipientStatus = entity.recipient.RecipientStatus,
+                    RecipientType = entity.recipient.RecipientType,
+                    SignOrder = entity.recipient.SIGNORDER.ToInt(),
+                    SmsPhone = entity.recipient.SMSPHONE
+                };
+            }
+        }
+
+        public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId)
+        {
+            var entities = context.DOCUMENT_ENVELOPE_RECIPIENTS
+                .Where(x => x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId && x.DOCUMENTENVELOPERECIPIENTID == envelopeRecipientId)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .LeftJoin(context.DOCUMENT_ENVELOPE_RCPT_LINKS,
                     r => r.DOCUMENTENVELOPERECIPIENTID,
                     l => l.DOCUMENTENVELOPERECIPIENTID,
                     (r, l) => new { recipient = r, link = l })
