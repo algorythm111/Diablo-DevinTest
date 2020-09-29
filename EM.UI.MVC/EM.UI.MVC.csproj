@@ -387,6 +387,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.preclearancerequests.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.tmpl.performanceTrueUp.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.details.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
@@ -763,7 +764,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newtransaction.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.details.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.ts" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.header.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.header.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.list.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.module.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.piuTaxDistribution.ts" />
@@ -778,7 +779,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.tax.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.newtransaction.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.order.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.route.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.details.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.equitytransactions.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.equitytransactionsdetailbase.html" />
@@ -1237,6 +1238,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.ctrl.performanceTrueUpMain.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpService.ts" />
     <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
