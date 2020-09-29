@@ -51,6 +51,9 @@
                             <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.CAPCONTROLS') > -1 && headerCtrl.IsCapTableAnalyticsCompany === true">
                                 <a role="tab" ui-sref="Transactions.CapControls" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">Cap Table Analytics</a>
                             </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.PERFORMANCETRUEUPEVENTS') > -1 && headerCtrl.showPIUTab === true">
+                                <a role="tab" ui-sref="Transactions.PerformanceTrueUpEvents" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">PIU Performance True-Up Events</a>
+                            </li>
                         </ul>
 
                     </div>
