@@ -59,6 +59,7 @@
         public bool PAPlan { get; set; }
         public bool PAGranted { get; set; }
         public bool PAEarnableShares { get; set; }
+        public bool PAEarnableSharesValue { get; set; }
         public bool PAVested { get; set; }
         public bool PAReleased { get; set; }
         public bool PACancelled { get; set; }
@@ -115,6 +116,7 @@
         public bool POPlan { get; set; }
         public bool POGranted { get; set; }
         public bool POEarnableShares { get; set; }
+        public bool POEarnableSharesValue { get; set; }
         public bool POVestedExercisable { get; set; }
         public bool POExcercised { get; set; }
         public bool POExcercisePending { get; set; }

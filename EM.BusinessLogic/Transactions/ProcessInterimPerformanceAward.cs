@@ -51,6 +51,9 @@ namespace EM.BusinessLogic.Transactions
                 case PiuEventType.PIUPerformanceStock:
                     eventType = PerformanceEventType.VestWithRelease;
                     break;
+                case PiuEventType.PIUPerformanceTrueup:
+                    eventType = PerformanceEventType.PIUPerfTrueUp;
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(performanceEventType), performanceEventType, null);
             }

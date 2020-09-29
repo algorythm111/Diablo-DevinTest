@@ -43,7 +43,7 @@ namespace EM.Entities.Accounting
         public DateTime? SEENBYPARTICIPANT { get; set; }
 
         public DateTime? DATEPERFORMANCEFACTORAPPLIED { get; set; }
-
+        public DateTime? DATEPERFORMANCETRUEUPPROCESSED { get; set; }
         public decimal CASHDEU { get; set; }
         public decimal CASHDEUINTEREST { get; set; }
 
