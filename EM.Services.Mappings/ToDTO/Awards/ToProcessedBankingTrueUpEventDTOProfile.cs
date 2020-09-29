@@ -11,7 +11,7 @@ namespace EM.Services.Mappings.ToDTO.Awards
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<ProcessedPerformanceTrueUpEvent, ProcessedBankingTrueUpEventDTO>();
+            Mapper.CreateMap<ProcessedPerformanceTrueUpEvent, ProcessedPerformanceTrueUpEventDTO>();
         }
     }
 }

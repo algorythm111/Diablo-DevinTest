@@ -94,7 +94,8 @@
     <Compile Include="Awards\PIUDTO.cs" />
     <Compile Include="Awards\PPIUDTO.cs" />
     <Compile Include="Awards\ProcessedBankingEventDTO.cs" />
-    <Compile Include="Awards\ProcessedBankingTrueUpEventDTO.cs" />
+    <Compile Include="Awards\ProcessedPerformanceTrueUpEventDTO.cs" />
+    <Compile Include="Awards\ProcessedEventDTO.cs" />
     <Compile Include="Awards\ProfitInterestDTO.cs" />
     <Compile Include="Awards\RestrictedAwardRepurchaseDTO.cs" />
     <Compile Include="Awards\VestingTemplateOptionDTO.cs" />

@@ -3169,11 +3169,11 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("performanceTrueUpEvents")]
-        [ResponseType(typeof(List<ProcessedBankingTrueUpEventDTO>))]
+        [ResponseType(typeof(List<ProcessedPerformanceTrueUpEventDTO>))]
         public HttpResponseMessage GetProcessedTrueUpEvents()
         {
             var processedTrueUpEvents = _awardRepository.GetProcessedTrueUpEvents(SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<ProcessedBankingTrueUpEventDTO>>(processedTrueUpEvents);
+            var dtos = Mapper.Map<List<ProcessedPerformanceTrueUpEventDTO>>(processedTrueUpEvents);
             return Request.CreateResponseMessage(dtos);
         }
 

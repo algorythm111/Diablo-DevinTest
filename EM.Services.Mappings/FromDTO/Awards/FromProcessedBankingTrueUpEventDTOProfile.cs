@@ -11,7 +11,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<ProcessedBankingTrueUpEventDTO, ProcessedPerformanceTrueUpEvent>().ForMember(dest => dest.AwardType,
+            Mapper.CreateMap<ProcessedPerformanceTrueUpEventDTO, ProcessedPerformanceTrueUpEvent>().ForMember(dest => dest.AwardType,
                 src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapAwardType(x.AwardType)));
         }
     }
