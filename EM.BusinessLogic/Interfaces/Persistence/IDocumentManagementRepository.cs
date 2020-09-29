@@ -82,6 +82,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
+        Envelope GetEnvelope(decimal companyId, decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId);
         void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status);
@@ -92,6 +93,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="envelopeId"></param>
         /// <returns></returns>
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
+        IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId);
         /// <summary>
         /// Get recipients for envelope in company. To be used when envelope id comes from 
         /// external source.

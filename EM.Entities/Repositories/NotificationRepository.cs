@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -12,6 +13,7 @@ using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
+using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
@@ -29,11 +31,8 @@ using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using EM.BusinessLogic.ESPP.Enums;
-using EM.Entities.ESPP;
 
 namespace EM.Entities.Repositories
 {
