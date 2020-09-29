@@ -123,7 +123,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<ProcessedBankingEvent> GetProcessedBankingCycles(int companyId);
         ISaveBankingResetResult ResetPerformanceBankingEvent(int companyId, int userId, List<ProcessedBankingEvent> processedBankingEvents);
-        List<ProcessedBankingTrueUpEvent> GetProcessedTrueUpEvents(int companyId);
+        List<ProcessedPerformanceTrueUpEvent> GetProcessedTrueUpEvents(int companyId);
         ISaveResult ResetTrueUpEvent(int companyId, int userId, List<int> vestingScheduleIds);
 
         ISaveResult ResetPnqVestedEvents(int companyId, int userId, List<int> pnqIds);

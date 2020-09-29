@@ -8596,7 +8596,7 @@ namespace EM.Entities.Repositories
 
         #region reset banking true up event for performance banking records
 
-        public List<ProcessedBankingTrueUpEvent> GetProcessedTrueUpEvents(int companyId)
+        public List<ProcessedPerformanceTrueUpEvent> GetProcessedTrueUpEvents(int companyId)
         {
             var bankingTrueUpEvents = from award in context.EMS_RS_AWARDS
                                       join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
@@ -8624,14 +8624,14 @@ namespace EM.Entities.Repositories
                                           DeletedFlag = segment.DATEPERFORMANCETRUEUPPROCESSED != null && segment.DATEPERFORMANCEFACTORAPPLIED == null
                                       };
 
-            var trueUpEvents = new List<ProcessedBankingTrueUpEvent>();
+            var trueUpEvents = new List<ProcessedPerformanceTrueUpEvent>();
 
             var entities = bankingTrueUpEvents.ToList();
             var awardTranslator = new AwardEnumTranslator();
             entities.ForEach(entity =>
             {
                 var awardType = awardTranslator.TranslateAwardType(entity.AwardType);
-                var trueUpEvent = new ProcessedBankingTrueUpEvent
+                var trueUpEvent = new ProcessedPerformanceTrueUpEvent
                 {
                     Id = entity.Id,
                     AwardId = entity.AwardId,
