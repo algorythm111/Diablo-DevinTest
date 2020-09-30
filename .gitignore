@@ -215,7 +215,10 @@ EM.Services/EM.Services.XML
 *.js.map
 
 # Help Files
-/EM.UI.MVC/help*
+/EM.UI.MVC/help/*
+/EM.UI.MVC/help_baml/*
+/EM.UI.MVC/help_espp/*
+/EM.UI.MVC/help_sec16/*
 
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js
