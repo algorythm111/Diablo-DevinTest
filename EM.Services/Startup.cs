@@ -220,6 +220,8 @@ namespace EM.Services
 
             var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 
+            collection.AddHttpClient();
+
             // logging
             collection.AddLogging(options =>
             {
