@@ -56,6 +56,7 @@
         me.enableAuditUI = false;
         me.showPIU = false;
         me.foreignExchangeRateEnabled = false;
+        me.capTableAnalyticsEnabled = false;
         me.esppTradeRestrictionsEnabled = false;
         me.preClearanceEnabled = false;
         me.exerciseAgreementType = "";
@@ -113,6 +114,7 @@
             me.preClearanceEnabled = false;
             me.enableStatisticalVolatality = false;
             me.foreignExchangeRateEnabled = false;
+            me.capTableAnalyticsEnabled = false;
             me.esppTradeRestrictionsEnabled = false;
             me.exerciseAgreementType = "";
             me.utxEnabled = false;
@@ -202,6 +204,7 @@
                     me.preClearanceEnabled = result.preClearanceEnabled;
                     me.enableStatisticalVolatality = result.enableStatisticalVolatality;
                     me.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
+                    me.capTableAnalyticsEnabled = result.capTableAnalyticsEnabled;
                     me.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                     me.exerciseAgreementType = result.exerciseAgreementType;
                     me.utxEnabled = result.utxEnabled;
@@ -272,6 +275,7 @@
             me.preClearanceEnabled = me.storage["preClearanceEnabled"];
             me.enableStatisticalVolatality = me.storage["enableStatisticalVolatality"];
             me.foreignExchangeRateEnabled = me.storage["foreignExchangeRateEnabled"];
+            me.capTableAnalyticsEnabled = me.storage["capTableAnalyticsEnabled"];
             me.esppTradeRestrictionsEnabled = me.storage["esppTradeRestrictionsEnabled"];
             me.exerciseAgreementType = me.storage["exerciseAgreementType"];
             me.utxEnabled = me.storage["utxEnabled"];
@@ -334,6 +338,7 @@
             me.storage["preClearanceEnabled"] = me.preClearanceEnabled;
             me.storage["enableStatisticalVolatality"] = me.enableStatisticalVolatality;
             me.storage["foreignExchangeRateEnabled"] = me.foreignExchangeRateEnabled;
+            me.storage["capTableAnalyticsEnabled"] = me.capTableAnalyticsEnabled;
             me.storage["esppTradeRestrictionsEnabled"] = me.esppTradeRestrictionsEnabled;
             me.storage["exerciseAgreementType"] = me.exerciseAgreementType;
             me.storage["utxEnabled"] = me.utxEnabled;
