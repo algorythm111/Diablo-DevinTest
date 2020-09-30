@@ -1,11 +1,11 @@
-﻿using System;
+﻿using EM.Utilities.Extensions;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Web;
-using EM.Utilities.Extensions;
-using Newtonsoft.Json;
 
 namespace EM.Tests.Helpers
 {
@@ -77,11 +77,14 @@ namespace EM.Tests.Helpers
 
         private HttpClient BuildClient(string bearerToken)
         {
-            var client = new HttpClient { BaseAddress = new Uri(_baseURL) };
-            client.DefaultRequestHeaders.Accept.Clear();
-            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            client.DefaultRequestHeaders.Add("Authorization", CreateAuthHeader(bearerToken));
-            return client;
+            var httpClient = HttpClientFactory.Create();
+            httpClient.BaseAddress = new Uri(_baseURL);
+            
+            httpClient.DefaultRequestHeaders.Accept.Clear();
+            httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            httpClient.DefaultRequestHeaders.Add("Authorization", CreateAuthHeader(bearerToken));
+
+            return httpClient;
         }
 
         private string BuildQueryString(IDictionary<string, string> queryStringParams)
