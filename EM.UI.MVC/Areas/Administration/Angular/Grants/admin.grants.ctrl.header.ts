@@ -1107,12 +1107,17 @@
                         alert.message = "Minimum Performance Factor must be less than Maximum Performance Factor.";
                     }
                 }
+                else if (grantType === 'PIU' && me.grantService.isPerformanceTrueupProcessed) {
+                    if (grant.piuPerformanceTrueUpProcessedDate < me.grantService.grantLastVestDate) {
+                        alert.message = "Performance True Up processed date must be greater than or equal to vest date of the award."
+                    }
+                }
                 else if (grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') {
 
                     if (grant.marketPriceAtAward <= 0 || grant.marketPriceAtAward >= 999999) {
                         alert.message = "Market Price must be greater than 0 and less than 999999.";
                     }
-                }
+                }                
 
                 if (alert.message.length === 0 && grant.awardComment.length > 250) {
 

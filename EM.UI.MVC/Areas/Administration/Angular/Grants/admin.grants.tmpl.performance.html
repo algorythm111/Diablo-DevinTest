@@ -52,6 +52,17 @@
                                            element-modifier="inputValModifier" ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.minimumPerformanceFactor > 0" ng-model="ctrl.grantService.grant.maximumPerformanceFactor" ng-readonly="ctrl.grantService.grant.awardType === 'PNQ'" />
                                 </div>
                             </div>
+
+                            <!-- Performance True Up processed -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                                <div class="form form-group">
+                                    <label class="control-label" for="perfTrueUpProcessed">PERFORMANCE TRUE-UP PROCESSED DATE</label>
+                                    <date-picker-input input-id="perfTrueUpProcessed" input-name="perfTrueUpProcessed"
+                                                       date-model="ctrl.grantService.grant.piuPerformanceTrueUpProcessedDate"
+                                                       is-disabled="!ctrl.grantService.isPerformanceTrueupProcessed"
+                                                       is-required="ctrl.grantService.isPerformanceTrueupProcessed"></date-picker-input>
+                                </div>
+                            </div>
                         </div>
                         <div class="row">
                             <!-- Target Shares Granted -->
