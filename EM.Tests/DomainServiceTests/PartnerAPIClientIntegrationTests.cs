@@ -35,24 +35,24 @@ namespace EM.Tests.DomainServiceTests
             var reed = "REED";
             var invalid = "1XXX";
 
-            using (var httpClient = new HttpClient())
-            {
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                var logger = Substitute.For<ILog<PartnerAPIClient>>();
-                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
-                var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
+            var httpClient = HttpClientFactory.Create();
+            
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            var logger = Substitute.For<ILog<PartnerAPIClient>>();
+            var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
+            var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
 
-                Assert.NotNull(res);
-                Assert.Equal(2, res.Count);
-                Assert.True(res.ContainsKey(apple));
-                Assert.True(res.ContainsKey(reed));
-                var appleQuote = res[apple];
-                var reedQuote = res[reed];
-                Assert.NotNull(appleQuote);
-                Assert.True(appleQuote.LastPrice.GetValueOrDefault() > 0);
-                Assert.NotNull(reedQuote);
-                Assert.True(reedQuote.LastPrice.GetValueOrDefault() > 0);
-            }
+            Assert.NotNull(res);
+            Assert.Equal(2, res.Count);
+            Assert.True(res.ContainsKey(apple));
+            Assert.True(res.ContainsKey(reed));
+            var appleQuote = res[apple];
+            var reedQuote = res[reed];
+            Assert.NotNull(appleQuote);
+            Assert.True(appleQuote.LastPrice.GetValueOrDefault() > 0);
+            Assert.NotNull(reedQuote);
+            Assert.True(reedQuote.LastPrice.GetValueOrDefault() > 0);
+            
         }
 
         [Fact]
@@ -84,16 +84,15 @@ namespace EM.Tests.DomainServiceTests
                 }
             };
 
-            using (var httpClient = new HttpClient())
-            {
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                var logger = Substitute.For<ILog<PartnerAPIClient>>();
-                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
-                var res = await partnerApi.SendRSSaleRequestAsync(rsSaleRequest).ConfigureAwait(false);
+            var httpClient = HttpClientFactory.Create();
 
-                Assert.NotNull(res);
-                Assert.NotEmpty(res);
-            }
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            var logger = Substitute.For<ILog<PartnerAPIClient>>();
+            var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
+            var res = await partnerApi.SendRSSaleRequestAsync(rsSaleRequest).ConfigureAwait(false);
+
+            Assert.NotNull(res);
+            Assert.NotEmpty(res);
         }
     }
 }
