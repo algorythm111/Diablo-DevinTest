@@ -12,6 +12,7 @@ namespace EM.DTO.Equityholders
         public int? CreatedByUserId { get; set; }
         public DateTime LastModDateTime { get; set; }
         public int? LastModUserId { get; set; }
+        public bool GroupMemberManagementEnabled { get; set; }
         public EquityHolderDTO HeadEquityHolder { get; set; }
         public UserDTO CreatedBy { get; set; }
         public UserDTO LastModifiedBy { get; set; }

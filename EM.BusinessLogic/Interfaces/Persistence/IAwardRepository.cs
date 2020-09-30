@@ -123,6 +123,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<ProcessedBankingEvent> GetProcessedBankingCycles(int companyId);
         ISaveBankingResetResult ResetPerformanceBankingEvent(int companyId, int userId, List<ProcessedBankingEvent> processedBankingEvents);
+        List<ProcessedPerformanceTrueUpEvent> GetProcessedTrueUpEvents(int companyId);
+        ISaveResult ResetTrueUpEvent(int companyId, int userId, List<int> vestingScheduleIds);
+
         ISaveResult ResetPnqVestedEvents(int companyId, int userId, List<int> pnqIds);
 
         //decimal GetIsoGrantPrice(EquityHolder equityHolder, int planId, int companyId, DateTime asOfDate, decimal isoGrantPrice);

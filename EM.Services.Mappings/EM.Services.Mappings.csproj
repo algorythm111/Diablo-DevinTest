@@ -104,6 +104,7 @@
     <Compile Include="FromDTO\Awards\FromPNQDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPPIUDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromProcessedBankingTrueUpEventDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromProfitInterestDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSSBDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSSMDTOProfile.cs" />
@@ -440,6 +441,7 @@
     <Compile Include="ToDTO\Awards\ToPNQDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPPIUDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToProcessedBankingTrueUpEventDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToProfitInterestDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSBDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSMDTOProfile.cs" />

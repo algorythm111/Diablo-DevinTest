@@ -357,6 +357,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceCycleParameterDTOProfile());
                 config.AddProfile(new ToVestingTemplateOptionDTOProfile());
                 config.AddProfile(new ToProcessedBankingEventDTOProfile());
+                config.AddProfile(new ToProcessedBankingTrueUpEventDTOProfile());
                 config.AddProfile(new ToGeneralCodesDTOProfile());
                 config.AddProfile(new ToBrokerDataDTOProfile());
                 config.AddProfile(new ToEquityHolderOptionDTOProfile());
@@ -749,6 +750,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromVestingTemplateSegmentDTOProfile());
                 config.AddProfile(new FromVestingTemplateDTOProfile());
                 config.AddProfile(new FromProcessedBankingEventDTOProfile());
+                config.AddProfile(new FromProcessedBankingTrueUpEventDTOProfile());
                 config.AddProfile(new FromGeneralCodesDTOProfile());
                 config.AddProfile(new FromBrokerDataDTOProfile());
                 config.AddProfile(new FromCancellationSegmentDTOProfile());
