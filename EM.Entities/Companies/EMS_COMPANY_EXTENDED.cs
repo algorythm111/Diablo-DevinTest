@@ -324,7 +324,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_RA_DEFERREDVESTED { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_RA_VALUEATVEST { get; set; }
 
@@ -349,6 +349,8 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PC_RA_TOTAL { get; set; }
 
+        [StringLength(1)]
+        public string PPT_PC_RA_DEFERRED_VESTED_VAL { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
@@ -387,7 +389,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAACTION { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_PAGRANTNUM { get; set; }
 
@@ -396,7 +398,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAGRANTTYPE { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
 
@@ -413,6 +415,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAEARNABLESHARES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PAEARNABLESHARESVALUE { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PAVESTED { get; set; }
 
         [StringLength(1)]
@@ -423,7 +428,7 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PAUNVESTED { get; set; }
-        
+
         [StringLength(1)]
         public string PPT_PC_PAVALUEATVEST { get; set; }
 
@@ -457,6 +462,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PATOTAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PA_DEFERRED_VESTED_VAL { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
 
@@ -486,6 +494,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PO_EARNABLESHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_EARNABLESHARESVALUE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PO_VESTED { get; set; }

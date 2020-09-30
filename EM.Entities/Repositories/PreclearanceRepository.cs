@@ -23,6 +23,10 @@ using EM.BusinessLogic.Preclearance.Enums;
 using EM.DTO.Preclearance;
 using EM.Entities.Preclearance;
 using EM.Entities.Enums;
+using EM.BusinessLogic.Communications;
+using EM.Entities.Equityholders;
+using EM.Utilities.Extensions;
+using EM.Entities.Views;
 
 namespace EM.Entities.Repositories
 {
@@ -41,7 +45,7 @@ namespace EM.Entities.Repositories
         public const string PRECLEARANCE_FEATURE_DISABLED = "PreclearanceFeatureDisabled";
         public const string PRECLEARANCE_INVALID_REQUEST = "PreclearanceInvalidRequest";
         public const string PRECLEARANCE_NOT_FOUND = "PreclearanceNotFound";
-
+        public const string PRECLEARANCE_ATTESTION_INVALID_REQUEST = "PreclearanceAttestionInvalidRequest";
         public const int MAX_APPROVER_COMMENT_LENGTH = 300;
 
         #region Properties: Private
@@ -193,6 +197,84 @@ namespace EM.Entities.Repositories
 
             result.RecordsChanged += await _dbContext.SaveChangesAsync();
 
+            return result;
+        }
+
+        public async Task<ISaveResult> ProcessPreclearanceAttestationRequestAsync(PreclearanceAttestionRequest model, decimal companyId)
+        {
+            var result = new SaveResult();
+
+            if(model == null)
+            {
+                result.AddError(PRECLEARANCE_ATTESTION_INVALID_REQUEST);
+                return result;
+            }
+
+            if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for Company {companyId}");
+                result.AddError(PRECLEARANCE_FEATURE_DISABLED);
+                return result;
+            }
+            var entities = await context.EMS_ATTESTATION_MESSAGES.Where(o => o.COMPANYID == companyId).ToListAsync();
+            // make sure no duplicate company attestation record exists
+           
+            if (entities == null)
+            {
+                Log.Warn($"Preclearances Attestion not found for company {companyId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(PRECLEARANCE_ATTESTION_INVALID_REQUEST);
+                return errorResult;
+            }
+            
+            //Inserting a new company if no record exist.
+            if (entities.Count() == 0)
+            {
+                ISequence seqEmsAttstMsgPk = this.context.GetSequence("SEQ_EMS_ATTST_MSG_PK");
+                var entry = context.EMS_ATTESTATION_MESSAGES.Add(
+                    new EMS_ATTESTATION_MESSAGE
+                    {
+                        MESSAGEID = seqEmsAttstMsgPk.GetNextVal(),
+                        CATEGORY = "PRECLEARANCE",
+                        COMPANYID = companyId.ToInt(),
+                        ATTESTATION_MESSAGE = model.AttestationMessage,
+                        DOCID = model.documentId
+                    }
+                );
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    result.CreatedIds.Add(entry.MESSAGEID.ToInt());
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Failed to save Attestation for Company: " + companyId, ex);
+                    result.Errors.Add("Database error during save operation.");
+                    return result;
+                }
+            }
+            
+            //Check if a company record already exist.
+            if (entities.Count() > 1)
+            {
+
+                result.AddError("Duplicate Company code. This must be unique.");
+                return result;
+            }
+
+            //if only one company is found then update the company record
+            if (entities.Count() == 1)
+            {
+                foreach (var entity in entities)
+                {
+                    entity.ATTESTATION_MESSAGE = model.AttestationMessage;
+                    entity.DOCID = model.documentId;
+                    entity.CATEGORY = "PRECLEARANCE";
+                }
+
+                result.RecordsChanged += await context.SaveChangesAsync();
+            }
             return result;
         }
 
@@ -562,15 +644,163 @@ namespace EM.Entities.Repositories
                 )
                 .FirstOrDefault(e => e.msg.COMPANYID == companyId);
 
-            return new PreclearanceRequestAttestationMessage()
+            if (entity != null)
             {
-                MessageId = entity.msg.MESSAGEID,
-                Message = entity.msg.ATTESTATION_MESSAGE,
-                DocumentTitle = entity.doc.DOCTITLE,
-                DocumentId = entity.msg.DOCID
-            };
+                return new PreclearanceRequestAttestationMessage()
+                {
+                    MessageId = entity.msg.MESSAGEID.ToInt(),
+                    Message = entity.msg.ATTESTATION_MESSAGE,
+                    DocumentTitle = entity.doc.DOCTITLE,
+                    DocumentId = entity.msg.DOCID
+                };
+            }
+            else
+            {
+                return new PreclearanceRequestAttestationMessage();
+            }
+            
         }
 
+        public List<Document> GetPreclearanceAttestationDocumentList(int companyId, string type, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null)
+        {
+            return QueryDocuments(companyId, type, null, linkedTo, linkDescription, documentName, notDeleted, sourceId);
+        }
+
+        private List<Document> QueryDocuments(int companyId, string type = null, int? docId = null, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
+        {
+            var docPredicate = PredicateBuilder.True<EMS_PARTICIPANT_DOCUMENT>()
+                                                        .And(x => x.COMPANYID == companyId).And(y => y.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX == "PATT");
+            if (!String.IsNullOrEmpty(type)) docPredicate = docPredicate.And(x => x.TYPE == type);
+            if (notDeleted) docPredicate = docPredicate.And(x => x.DELETEDFLAG != "Y");
+            if (docId.HasValue) docPredicate = docPredicate.And(x => x.DOCID == docId);
+            if (!string.IsNullOrEmpty(documentName)) docPredicate = docPredicate.And(x => x.DOCTITLE.ToLower().Contains(documentName));
+
+            var docLinkPredicate = PredicateBuilder.True<V_EMS_P_DOC_LINK>()
+                                                            .And(x => x.COMPANYID == companyId);
+
+            if (!string.IsNullOrEmpty(linkedTo) && !linkedTo.Equals("A"))
+            {
+                docLinkPredicate = docLinkPredicate.And(x => x.SOURCETYPE == linkedTo);
+            }
+
+            if (!string.IsNullOrEmpty(linkDescription))
+            {
+
+                docLinkPredicate = docLinkPredicate.And(x => x.SOURCETYPE_DISP.ToLower().Contains(linkDescription.ToLower()) || x.SOURCENAME.ToLower().Contains(linkDescription.ToLower()));
+            }
+
+            if (sourceId.HasValue)
+            {
+                docLinkPredicate = docLinkPredicate.And(x => x.SOURCEID == sourceId);
+            }
+
+
+            if (!string.IsNullOrEmpty(linkedTo) && !linkedTo.Equals("A") || !string.IsNullOrEmpty(linkDescription) ||
+                sourceId.HasValue)
+            {
+                var docIds = context.V_EMS_P_DOC_LINK.AsExpandable().Where(docLinkPredicate).Select(x => x.DOCID);
+                docPredicate = docPredicate.And(x => docIds.Contains(x.DOCID));
+            }
+
+            var entities = context.EMS_PARTICIPANT_DOCUMENTS.AsExpandable().Where(docPredicate).Select(d => new
+            {
+                Id = d.DOCID,
+                Type = d.TYPE,
+                CompanyId = d.COMPANYID,
+                DocumentNumber = d.DOCNUMBER,
+                DocumentName = d.DOCTITLE,
+                DocumentDescription = d.DESCR,
+                FileName = d.FILENAME,
+                AsOfDate = d.ASOFDATE,
+                LastModifiedDate = d.LASTMODDATETIME,
+                CategoryId = d.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORYID,
+                Prefix = d.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
+                Category = d.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                PublicFlag = d.PUBLICFLAG,
+                AcceptanceRequired = d.ACCEPTANCEREQUIRED,
+                MergeTypeDoc = d.MERGETYPEDOCUMENT,
+                Links = context.V_EMS_P_DOC_LINK.Where(x => x.DOCID == d.DOCID && x.COMPANYID == companyId)
+            });
+
+            var materializedEntites = entities.ToList();
+
+            var documents = new List<Document>();
+            foreach (var entity in materializedEntites)
+            {
+                var doc = new Document();
+                doc.Id = Convert.ToInt32(entity.Id);
+                doc.DocumentCode = $"{entity.Prefix}{entity.DocumentNumber:00000000}";
+                doc.Type = entity.Type;
+                doc.CompanyId = Convert.ToInt32(entity.CompanyId);
+                doc.DocumentName = entity.DocumentName;
+                doc.DocumentDescription = entity.DocumentDescription;
+                doc.FileName = entity.FileName;
+                if (docId != null)
+                {
+                    var docData = viewGrantPackage
+                        ? !optionType.HasValue ? context.EMS_GRANT_DOCUMENTS.FirstOrDefault() :
+                        context.EMS_GRANT_DOCUMENTS.FirstOrDefault(a =>
+                            a.GRANTID == grantId && a.DOCID == doc.Id && optionType.Value || a.RSAWARDID == grantId && a.DOCID == doc.Id && !optionType.Value)
+                        : null;
+
+                    if (docData == null)
+                    {
+                        doc.DocumentData = context.EMS_PARTICIPANT_DOCUMENT_FILES.FirstOrDefault(x => x.DOCID == doc.Id)
+                            ?.DOCUMENT;
+                        doc.GrantPackageDocument = false;
+                    }
+
+                    if (docData != null && viewGrantPackage)
+                    {
+                        doc.DocumentData = docData.DOCUMENT;
+                        doc.GrantPackageDocument = true;
+                        doc.FileName = docData.FILENAME;
+                    }
+
+                }
+                doc.PublicFlag = entity.PublicFlag == "Y";
+                doc.AcceptanceRequired = entity.AcceptanceRequired == "Y";
+                doc.MergeTypeDocument = entity.MergeTypeDoc == "Y";
+                doc.EffectiveDate = entity.AsOfDate;
+                doc.LastModified = entity.LastModifiedDate;
+                doc.Category = new DocumentCategory
+                {
+                    Id = entity.CategoryId.ToInt(),
+                    Category = entity.Category,
+                    Prefix = entity.Prefix
+                };
+                foreach (var link in entity.Links)
+                {
+                    if (link.SOURCETYPE.ToLower() == "grantpackage")
+                    {
+                        var value = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == link.SOURCEID).Select(x => new
+                        {
+                            CODENAME = x.VALUE
+                        }).FirstOrDefault();
+                        doc.Links.Add(new DocumentLink
+                        {
+                            Id = link.SOURCEID.ToInt(),
+                            Type = link.SOURCETYPE,
+                            Name = value.CODENAME,
+                            Description = link.SOURCETYPE_DISP
+                        });
+                    }
+                    else
+                    {
+
+                        doc.Links.Add(new DocumentLink
+                        {
+                            Id = link.SOURCEID.ToInt(),
+                            Type = link.SOURCETYPE,
+                            Name = link.SOURCENAME,
+                            Description = link.SOURCETYPE_DISP
+                        });
+                    }
+                }
+                documents.Add(doc);
+            }
+            return documents;
+        }
         public async Task<List<PreclearanceRequest>> GetPreclearanceRequestsByGrantIdAsync(int grantId, int equityholderId, int companyId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId, equityholderId))

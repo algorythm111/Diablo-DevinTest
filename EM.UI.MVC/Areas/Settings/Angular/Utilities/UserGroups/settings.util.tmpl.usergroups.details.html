@@ -34,20 +34,29 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="clearfix"></div>
-                        <div class="col-sm-10 top-buffer20">
-                            <div class="form from-group" for="groupMembers">
-                                <label class="control-label" for="groupHead">GROUP MEMBERS</label>
-                                <ul class="list-group bounded-height" id="groupMembers" element-modifier="inputValModifier">
-                                    <li ng-repeat="member in $ctrl.userGroup.groupMembers track by $index"
-                                        class="list-group-item"
-                                        ng-click="$ctrl.selectAvailableGroupMembers(member, $event)"
-                                        ng-class="{active:$ctrl.currentAvailableMemberIndex(member) > -1}">
-                                        {{member.equityHolder.displayName}}
-                                    </li>
-                                </ul>
+                        <div class="col-sm-12">
+                            <div class="form form-group" for="groupMemberManagement">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" name="groupMemberManagement" id="groupMemberManagement" ng-model="$ctrl.userGroup.groupMemberManagementEnabled" 
+                                           ng-change="$ctrl.onChangeGroupMemberManagement()" element-modifier="inputValModifier" ng-disabled="!$ctrl.userGroup.headEquityHolder.displayName" />
+                                    <label class="form-label" for="groupMemberManagement">GROUP MEMBER MANAGEMENT</label>
+                                </div>
                             </div>
                         </div>
+                            <div class="clearfix"></div>
+                            <div class="col-sm-10 top-buffer20">
+                                <div class="form from-group" for="groupMembers">
+                                    <label class="control-label" for="groupHead">GROUP MEMBERS</label>
+                                    <ul class="list-group bounded-height" id="groupMembers" element-modifier="inputValModifier">
+                                        <li ng-repeat="member in $ctrl.userGroup.groupMembers track by $index"
+                                            class="list-group-item"
+                                            ng-click="$ctrl.selectAvailableGroupMembers(member, $event)"
+                                            ng-class="{active:$ctrl.currentAvailableMemberIndex(member) > -1}">
+                                            {{member.equityHolder.displayName}}
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
                             <div class="col-sm-2 top-buffer20">
                                 <div class="row text-center">
                                     <button class="btn btn-default" ng-disabled="$ctrl.currentAvailableMembers.length === 0" ng-click="$ctrl.removeSelectedGroupMembers()">
@@ -60,8 +69,8 @@
                                     </button>
                                 </div>
                             </div>
+                        </div>
                     </div>
-                </div>
             </div>
         </div>
         <div class="col-sm-8">

@@ -80,18 +80,10 @@
 
 
                     if (item.disabled) {
-                        if (!cancel && !apply) {
-                            item.vested = availableShares;
-                        } else if (cancel && !apply) {
-                            item.vested = availableShares;
-                        } else if (!cancel && apply) {
-                            item.vested = availableShares;
-                        }
                         item.cancelShares = 0;
                         item.continueToVest = 0;
                         item.cancellationReason = null;
                     } else {
-                        item.vested = 0;
                         if (!cancel && !apply) {
                             item.cancelShares = 0;
                             item.continueToVest = availableShares;
@@ -104,7 +96,15 @@
                         }
                     }
 
-                    item.unvested = item.disabled ? 0 : availableShares;
+                    if (item.vestDate < this.cancellation.cancellationDate) {
+                        item.vested = item.shares - item.cancelledShares;
+                        item.unvested = 0;
+                    }
+                    else {
+                        item.vested = 0;
+                        item.unvested = item.shares - item.cancelledShares;
+                    }
+                    
                     if (item.unvested < 0 || item.unvested + item.continueToVest === 0) {
                         item.disabled = true;
                     }

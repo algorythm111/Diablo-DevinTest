@@ -241,6 +241,7 @@ namespace EM.Entities.Repositories
                         PAAction = string.Equals(raw.PPT_PC_PAACTION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAValueAtGrantPerShare = string.Equals(raw.PPT_PC_PAVALUEATGRANTPERSHARE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAEarnableShares = string.Equals(raw.PPT_PC_PAEARNABLESHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PAEarnableSharesValue = string.Equals(raw.PPT_PC_PAEARNABLESHARESVALUE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PACurrentMarketPrice = string.Equals(raw.PPT_PC_PACURRENTMARKETPRICE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PATotal = string.Equals(raw.PPT_PC_PATOTAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PACancelled = string.Equals(raw.PPT_PC_PACANCELLED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -262,6 +263,7 @@ namespace EM.Entities.Repositories
                         PASharesWithheldForTaxes = string.Equals(raw.PPT_PC_PASHARESWTHELDFTAXES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PONetShares = string.Equals(raw.PPT_PC_PO_NETSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PONetSharesValue = string.Equals(raw.PPT_PC_PO_NETSHARESVALUE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PADeferredVestedValue = string.Equals(raw.PPT_PC_PA_DEFERRED_VESTED_VAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                         RAAction = string.Equals(raw.PPT_PC_RA_ACTION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RAGrantNumber = string.Equals(raw.PPT_PC_RA_GRANTNUM ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -284,6 +286,7 @@ namespace EM.Entities.Repositories
                         RANetShareValues = string.Equals(raw.PPT_PC_RA_NETSHAREVALUES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RASharesWithheldForTaxes = string.Equals(raw.PPT_PC_RA_SHARESWTHELDFTAXES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         RATotal = string.Equals(raw.PPT_PC_RA_TOTAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        RADeferredVestedValue = string.Equals(raw.PPT_PC_RA_DEFERRED_VESTED_VAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                         SOAction = string.Equals(raw.PPT_PC_SOACTION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         SOCancelled = string.Equals(raw.PPT_PC_SOCANCELLED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -847,6 +850,12 @@ namespace EM.Entities.Repositories
         {
             var preClearanceFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
             return preClearanceFeature.Enabled;
+        }
+
+        public bool IsCapTableAnalyticsEnabled(int companyId)
+        {
+            var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId);
+            return feature.Enabled;
         }
 
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
@@ -2293,6 +2302,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_RA_NETSHAREVALUES = pc.RANetShareValues ? "Y" : "N";
             entity.PPT_PC_RA_SHARESWTHELDFTAXES = pc.RASharesWithheldForTaxes ? "Y" : "N";
             entity.PPT_PC_RA_TOTAL = pc.RATotal ? "Y" : "N";
+            entity.PPT_PC_RA_DEFERRED_VESTED_VAL = pc.RADeferredVestedValue ? "Y" : "N";
 
             // performance award
             entity.PPT_PC_PAACTION = pc.PAAction ? "Y" : "N";
@@ -2303,6 +2313,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PAPLAN = pc.PAPlan ? "Y" : "N";
             entity.PPT_PC_PAGRANTED = pc.PAGranted ? "Y" : "N";
             entity.PPT_PC_PAEARNABLESHARES = pc.PAEarnableShares ? "Y" : "N";
+            entity.PPT_PC_PAEARNABLESHARESVALUE = pc.PAEarnableSharesValue ? "Y" : "N";
             entity.PPT_PC_PAVESTED = pc.PAVested ? "Y" : "N";
             entity.PPT_PC_PARELEASED = pc.PAReleased ? "Y" : "N";
             entity.PPT_PC_PACANCELLED = pc.PACancelled ? "Y" : "N";
@@ -2317,6 +2328,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PANETSHAREVALUES = pc.PANetShareValues ? "Y" : "N";
             entity.PPT_PC_PASHARESWTHELDFTAXES = pc.PASharesWithheldForTaxes ? "Y" : "N";
             entity.PPT_PC_PATOTAL = pc.PATotal ? "Y" : "N";
+            entity.PPT_PC_PA_DEFERRED_VESTED_VAL = pc.PADeferredVestedValue ? "Y" : "N";
             // convertible debt
             entity.PPT_PC_CD_ACTION = pc.CDAction ? "Y" : "N";
             entity.PPT_PC_CD_ID = pc.CDId ? "Y" : "N";
@@ -2358,6 +2370,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PO_PLAN = pc.POPlan ? "Y" : "N";
             entity.PPT_PC_PO_GRANTED = pc.POGranted ? "Y" : "N";
             entity.PPT_PC_PO_EARNABLESHARES = pc.POEarnableShares ? "Y" : "N";
+            entity.PPT_PC_PO_EARNABLESHARESVALUE = pc.POEarnableSharesValue ? "Y" : "N";
             entity.PPT_PC_PO_VESTED = pc.POVestedExercisable ? "Y" : "N";
             entity.PPT_PC_PO_EXCERCISED = pc.POExcercised ? "Y" : "N";
             entity.PPT_PC_PO_EXCERCISEPENDING = pc.POExcercisePending ? "Y" : "N";
@@ -2667,6 +2680,7 @@ namespace EM.Entities.Repositories
                 RANetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_NETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RASharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RATotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_TOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+                RADeferredVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RA_DEFERRED_VESTED_VAL, "Y", StringComparison.InvariantCultureIgnoreCase),
 
                 //PerformanceAwards
                 PAAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2677,6 +2691,7 @@ namespace EM.Entities.Repositories
                 PAPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAPLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAEARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PAEarnableSharesValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAEARNABLESHARESVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAReleased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PARELEASED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PACancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PACANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2691,6 +2706,7 @@ namespace EM.Entities.Repositories
                 PANetShareValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PANETSHAREVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PASharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PASHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PATotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PATOTAL, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PADeferredVestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PA_DEFERRED_VESTED_VAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 // Convertible Debt
                 CDAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
                 CDId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_CD_ID, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2732,6 +2748,7 @@ namespace EM.Entities.Repositories
                 POPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_PLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POEarnableSharesValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EARNABLESHARESVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POVestedExercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POExcercised = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POExcercisePending = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISEPENDING, "Y", StringComparison.InvariantCultureIgnoreCase),

@@ -15,6 +15,9 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Features.Enums;
+using EM.DTO.Communications;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -72,5 +75,48 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+        /// <summary>
+        /// Update Preclearance Attestation Information
+        /// </summary>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("updatepreclearanceattestation")]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> ProcessPreclearanceAttestationRequest(PreclearanceAttestionRequest model)
+        {
+
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            ISaveResult result = await _preclearanceRepository.ProcessPreclearanceAttestationRequestAsync(model, companyId);
+
+            return Request.CreateResponse(result);
+        }
+
+        [HttpGet]
+        [Route("preclearanceRequestAttestationMessage")]
+        [ResponseType(typeof(GetPreclearanceRequestsForSharesPptResponse))]
+        public HttpResponseMessage GetPreclearanceRequestAttestationMessage()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var result = new GetPreclearanceRequestAttestationMessagePptResponse();
+
+            var msg = _preclearanceRepository.GetPreclearanceRequestAttestationMessage(companyId);
+            result.AttestationMessage = msg;
+
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
+        }
+
+        [HttpGet]
+        [Route("preclearancedocument")]
+        [ResponseType(typeof(MetaData<List<DocumentDTO>>))]
+        public HttpResponseMessage GetAllDocuments()
+        {
+            var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin
+                        || SessionVars.RoleID == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) ? "ESPP" : "LTIP";
+            var docs = _preclearanceRepository.GetPreclearanceAttestationDocumentList(SessionVars.CompanyID, type);
+            var dto = Mapper.Map<List<DocumentDTO>>(docs);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
     }
 }

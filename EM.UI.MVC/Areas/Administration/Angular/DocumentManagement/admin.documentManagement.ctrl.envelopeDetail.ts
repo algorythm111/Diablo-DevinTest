@@ -8,10 +8,11 @@
                 "uiGridConstants",
                 "$q",
                 "downloadFileSvc",
+                "quickViewFileSvc",
                 "$window",
                 "$scope",
-                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window, $scope) =>
-                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, $window, $scope)
+                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, quickViewFileSvc, $window, $scope) =>
+                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, quickViewFileSvc, $window, $scope)
             ]);
 
         interface IEnvelopeStateParams {
@@ -46,6 +47,7 @@
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService,
                 downloadFileSvc: util.interfaces.IDownloadService,
+                private quickViewFileSvc: util.interfaces.IQuickViewService,
                 $window: ng.IWindowService,
                 $scope: ng.IScope) {
 
@@ -179,14 +181,8 @@
                         appscopeprovider: {
                             download: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
                             quickView: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => {
-                                let file = new Blob([d.data], { type: "application/pdf" });
-                                if ($window.navigator && $window.navigator.msSaveOrOpenBlob) {
-                                    $window.navigator.msSaveOrOpenBlob(file);
-                                }
-                                else {
-                                    var url = URL.createObjectURL(file);
-                                    $window.open(url, "__blank")
-                                }
+                                let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                this.quickViewFileSvc.quickViewFile(d.data, fileName);                                                              
                             }),
                         }
                     },

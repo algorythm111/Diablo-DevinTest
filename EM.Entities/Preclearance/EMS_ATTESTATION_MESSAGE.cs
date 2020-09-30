@@ -12,10 +12,10 @@ namespace EM.Entities.Preclearance
     public class EMS_ATTESTATION_MESSAGE
     {
         [Key]
-        public int MESSAGEID { get; set; }
+        public decimal MESSAGEID { get; set; }
         public int COMPANYID { get; set; }
         public int DOCID { get; set; }
-        public string CATAGORY { get; set; }
+        public string CATEGORY { get; set; }
         [StringLength(500)]
         public string ATTESTATION_MESSAGE { get; set; }
     }

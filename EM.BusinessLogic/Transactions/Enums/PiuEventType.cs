@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Transactions.Enums
         PIUDistribution,
         [Description("PIU Banking")]
         PIUBanking,
+        [Description("PIU Banking- Performance True-Up")]
+        PIUPerformanceTrueup,
         [Description("PIU Performance - Cash")]
         PIUPerformanceCash,
         [Description("PIU Performance - Stock")]

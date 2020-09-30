@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Preclearance.Enums;
+using EM.DTO.Documents.Envelopes;
 
 namespace EM.Services.Controllers
 {
@@ -613,6 +614,27 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> ReleaseEnvelopeForExercise(int exerciseId)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseEnvelopeForExercise(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, exerciseId);
+            return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        ///  update envelope recipient status 
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("updateenveloperecipientstatus")]
+        public HttpResponseMessage UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
+        {
+            var status =
+                dto.SigningResult == SigningResult.decline ? BusinessLogic.Documents.Enums.RecipientStatus.Declined :
+                (dto.SigningResult == SigningResult.error ? BusinessLogic.Documents.Enums.RecipientStatus.Error :
+                (dto.SigningResult == SigningResult.success ? BusinessLogic.Documents.Enums.RecipientStatus.Completed :
+                (dto.SigningResult == SigningResult.viewed ? BusinessLogic.Documents.Enums.RecipientStatus.Viewed :
+                (BusinessLogic.Documents.Enums.RecipientStatus?)null)));
+            ISaveResult saveResult = status.HasValue ? 
+                _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID) :
+                new SaveResult();
             return Request.CreateResponse(saveResult);
         }
         #endregion

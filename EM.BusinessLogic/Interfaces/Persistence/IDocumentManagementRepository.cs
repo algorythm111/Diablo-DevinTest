@@ -9,8 +9,6 @@ using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
-using EM.BusinessLogic.Services;
-using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -72,6 +70,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter);
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
+        PackageType GetPackageTypeByEnvelopeId(decimal envelopeId);
         void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         bool EnvelopeExists(decimal id, decimal companyId);
@@ -79,8 +78,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId);
         (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId, decimal envelopeId, Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter, int page, int pageSize);
         List<T> GetEnvelopeEvents<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeEventQuery, T>> selector);
+        IEnumerable<UnprocessedEnvelopeEvent> LockUnprocessedEnvelopeEvents();
+        void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
+        Envelope GetEnvelope(decimal companyId, decimal envelopeId);
+        (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId);
         void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status);
         void UpdateEnvelopeRecipientStatus(decimal id, decimal companyId, RecipientStatus status);
@@ -90,6 +93,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="envelopeId"></param>
         /// <returns></returns>
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
+        IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId);
         /// <summary>
         /// Get recipients for envelope in company. To be used when envelope id comes from 
         /// external source.

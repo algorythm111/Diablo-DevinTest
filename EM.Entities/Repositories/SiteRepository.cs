@@ -19,21 +19,36 @@ using EM.Entities.Results;
 using EM.Entities.Companies;
 using System.Configuration;
 using EM.BusinessLogic.Features.Enums;
+using Serilog;
 
 namespace EM.Entities.Repositories
 {
     public class SiteRepository : SessionInfoRepository, ISiteRepository
     {
         private readonly IUserRepository _userRepository;
-        private readonly IFeatureRepository _featureRepository;
+        private readonly IFeatureRepository _featureRepository;        
         private static readonly log4net.ILog Log =
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+        private ILogger _logger;
+
+        private ILogger Logger
+        { 
+            get
+            {
+                if (_logger == null)
+                {
+                    _logger = Serilog.Log.Logger.ForContext<SiteRepository>();
+                }
+                return _logger;
+            }
+        }
 
         public SiteRepository(IOracleContext databaseContext, IUserRepository userRepository, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _userRepository = userRepository;
-            _featureRepository = featureRepository;
+            _featureRepository = featureRepository;            
         }
 
         public List<string> GetAccessibleMenus(int roleId, int companyId)
@@ -741,9 +756,22 @@ namespace EM.Entities.Repositories
 
         public string GetVersionInfo()
         {
-            var appVersion = context.EMS_APP_VERSIONS.FirstOrDefault(a => a.RECTYPE == "B"
-                && a.INSTALL_DATE == context.EMS_APP_VERSIONS.Where(c => c.RECTYPE == "B" && !c.RELEASE_VERSION.ToUpper().Contains("AHMODS")).Max(b => b.INSTALL_DATE));
-            return appVersion == null ? string.Empty : appVersion.RELEASE_VERSION;
+            try
+            {
+                Logger.Debug("Getting Version info");
+                var appVersion = context.EMS_APP_VERSIONS.FirstOrDefault(a => a.RECTYPE == "B"
+                    && a.INSTALL_DATE == context.EMS_APP_VERSIONS.Where(c => c.RECTYPE == "B" && !c.RELEASE_VERSION.ToUpper().Contains("AHMODS")).Max(b => b.INSTALL_DATE));
+
+                var result = appVersion == null ? string.Empty : appVersion.RELEASE_VERSION; ;
+                Logger.Debug("Retrieved version info {result}", result);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "Failed to get version info!");
+                throw;
+            }
         }
 
         public IEnumerable<int> GetCustomCSSIds(string suid = "", int companyId = 0)

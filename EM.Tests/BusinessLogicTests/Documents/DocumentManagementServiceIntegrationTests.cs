@@ -602,6 +602,22 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }, new SortDTO(), page, pageSize);
         }
 
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ProcessEnvelopeEventsTest()
+        {
+            this.DocumentManagementService.ProcessEnvelopeEvents();
+        }
+
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ProcessEnvelopeRecipientStatusTest()
+        {
+            this.DocumentManagementService.ProcessEnvelopeRecipientStatus(153323, 1000043, RecipientStatus.Viewed, 4102891, 2);
+        }
+        
         private List<PackageDTO> GetPackageDTOs()
         {
             return JsonConvert.DeserializeObject<List<PackageDTO>>(File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json")));
