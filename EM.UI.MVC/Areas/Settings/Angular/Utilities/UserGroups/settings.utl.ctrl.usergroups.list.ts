@@ -30,8 +30,11 @@
             this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = false;
             const userGroupsPromise = this.userGroupSvc.getEquityHolderGroups().then(result => {
                 result.data.forEach(d => {
-                    const dt = new Date(d.creationDateTime);
+                    let dt = new Date(d.creationDateTime);
                     d.creationDateTime = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+
+                    dt = new Date(d.lastModDateTime);
+                    d.lastModDateTime = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
                 });
                 return result.data;
             }).finally(() => {
@@ -58,7 +61,7 @@
                     },
                     { displayName: 'GROUP CREATION DATE', field: nameof<IEquityHolderGroupDto>('creationDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     { displayName: 'CREATED BY (SOA)', field: nameOfChain<IEquityHolderGroupDto>().prop('createdBy').chain('loginId').name, visible: true },
-                    { displayName: 'GRANT LAST MODIFIED', field: nameof<IEquityHolderGroupDto>('lastModDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy hh:mm:ss a'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: 'GROUP LAST MODIFIED', field: nameof<IEquityHolderGroupDto>('lastModDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 ],
                 selectedrows: [],
                 refreshAfterDelFn: this.callRefreshAfterDelFn,
