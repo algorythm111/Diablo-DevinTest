@@ -87,10 +87,14 @@
 
             this.callBackForReload = null;
 
-            this.$scope.$watch(()=>this.$scope.userGroupDetailFrom.$valid, (value: boolean) => {
-                if (!angular.isUndefined(value))
-                    this.validationContext.userGroupDetailFrom = value;
-            });
+            this.$scope.$watch(() => {
+                if (this.$scope && this.$scope.userGroupDetailFrom) return this.$scope.userGroupDetailFrom.$valid;
+                return null;
+            },
+                (value: boolean) => {
+                    if (!angular.isUndefined(value))
+                        this.validationContext.userGroupDetailFrom = value;
+                });
 
             this.$scope.$on('manualValidation',
                 () => { this.validationService.setFormDirty(this.$scope.userGroupDetailFrom) });
