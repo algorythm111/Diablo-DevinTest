@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.DTO.Awards
 {
@@ -12,5 +8,6 @@ namespace EM.DTO.Awards
         public string PiuVestingType { get; set; }
         public string PiuDistributionMethod { get; set;  }
         public bool PIUREQ100PCTVESTING { get; set; }
+        public DateTime? PiuPerformanceTrueUpProcessedDate { get; set; }
     }
 }
