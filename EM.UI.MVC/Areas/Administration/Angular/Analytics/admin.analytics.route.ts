@@ -20,6 +20,24 @@ namespace admin.analytics {
         }
       });
 
+      $stateProvider.state('NewOutcomeScenario', {
+        url: '/NewScenario',
+        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
+        controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
+        onEnter: function () {
+          currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+        }
+      });
+
+      $stateProvider.state('EditOutcomeScenario', {
+        url: '/Scenario/:id',
+        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
+        controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
+        onEnter: function () {
+          currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+        }
+      });
+
     }
   })();
 }

@@ -11,5 +11,12 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         {
             return View();
         }
+
+        [Route("OutcomeScenario")]
+        public ActionResult NewOutcomeScenario()
+        {
+            return View("OutcomeScenario");
+        }
+
     }
 }

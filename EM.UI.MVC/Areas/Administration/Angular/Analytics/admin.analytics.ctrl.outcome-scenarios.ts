@@ -33,7 +33,7 @@
       vm.dataTransformer = function(d) { return d; }
 
       vm.newScenario = function() {
-        window.location.href = "/em/Administration/Analytics/OutcomeScenario";
+        window.location.href = "/em/Administration/Analytics/OutcomeScenario#/NewScenario";
       }
     }
   })();

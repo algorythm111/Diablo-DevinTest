@@ -379,7 +379,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.outcome-scenarios.tmpl.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.outcome-scenario-detail.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.svc.preclearanceAttestationGateway.js" />
@@ -442,6 +442,8 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.outcome-scenario-detail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.outcome-scenarios.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
@@ -3127,6 +3129,7 @@
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
     <Content Include="Areas\Administration\Views\Analytics\Index.cshtml" />
+    <Content Include="Areas\Administration\Views\Analytics\OutcomeScenario.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
