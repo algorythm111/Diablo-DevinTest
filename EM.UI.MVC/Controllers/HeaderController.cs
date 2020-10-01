@@ -440,6 +440,16 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index"
             };
 
+            var analytics = new NavigationLinkViewModel
+            {
+                Caption = "ANALYTICS",
+                SortOrder = 4,
+                IsVisible = whiteList.Contains("ADMINISTRATION.ANALYTICS"),
+                Area = "Administration",
+                Controller = "Analytics",
+                Action = "Index"
+            };
+
             administration.SubLinks.Add(participants);
             administration.SubLinks.Add(esppOfferingPeriods);
             administration.SubLinks.Add(grants);
@@ -452,6 +462,7 @@ namespace EM.UI.MVC.Controllers
             administration.SubLinks.Add(esppNotifications);
             administration.SubLinks.Add(providerList);
             administration.SubLinks.Add(documentManagement);
+            administration.SubLinks.Add(analytics);
             //administration.SubLinks.Add(transferStatus);
 
             // Reports

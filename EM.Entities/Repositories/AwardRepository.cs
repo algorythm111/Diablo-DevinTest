@@ -4329,8 +4329,24 @@ namespace EM.Entities.Repositories
                 result.CreatedIds.Add(entity.RSAWARDID.ToInt());
                 model.Id = result.CreatedIds.First();
 
-                // save award labels
-                var existingLabels =
+                //update performance True Up processed date in vesting schedule segment. This date will be set only for PIU Performance banking awards       
+                if (model is IPerformanceProfitInterest piuPerformanceModel && piuPerformanceModel.PiuPerformanceTrueUpProcessedDate != null)
+                  {
+                    var vestingScheduleSegment = (from award in context.EMS_RS_AWARDS
+                                                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
+                                                    where award.RSAWARDID == entity.RSAWARDID
+                                                    && segment.VESTINGSCHEDULEID == entity.VESTINGSCHEDULEID
+                                                    && segment.DATEPERFORMANCETRUEUPPROCESSED != null
+                                                    select new { segment }).FirstOrDefault();
+                    
+                    if (vestingScheduleSegment != null)
+                    {
+                      vestingScheduleSegment.segment.DATEPERFORMANCETRUEUPPROCESSED = piuPerformanceModel.PiuPerformanceTrueUpProcessedDate;
+                    }
+                  };
+
+                        // save award labels
+                        var existingLabels =
                     context.EMS_AWARD_LABELS.Where(x => x.GRANTORAWARDID == entity.RSAWARDID && x.AWARDTYPE == "R");
                 context.EMS_AWARD_LABELS.RemoveRange(existingLabels);
                 foreach (var label in model.AwardLabels)
@@ -5652,7 +5668,8 @@ namespace EM.Entities.Repositories
                 PiuVestingType = x.PIUVESTINGTYPE,
                 PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                 PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
-                GrantPrice = x.GRANTPRICE
+                GrantPrice = x.GRANTPRICE,
+                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).FirstOrDefault().DATEPERFORMANCETRUEUPPROCESSED
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -5774,6 +5791,7 @@ namespace EM.Entities.Repositories
                     ((IProfitInterest)award).PiuDistributionMethod =
                         planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
                     ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";
+                    ((IPerformanceProfitInterest)award).PiuPerformanceTrueUpProcessedDate = entity.PiuPerformanceTrueUpProcessedDate?.Date;
                 }
 
                 // performance specific items

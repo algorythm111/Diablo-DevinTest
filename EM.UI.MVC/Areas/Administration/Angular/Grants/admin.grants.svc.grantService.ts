@@ -53,6 +53,8 @@
             vm.piuPlanDistributionMethod = null;
             vm.showPIU = $localStorage.userProfileLocal.showPIU;
             vm.isPiuDistributionDisabled = false;
+            vm.isPerformanceTrueupProcessed = false;
+            vm.grantLastVestDate = null;
 
             //setting fixed options
             vm.awardOptions.grantTypes = [
@@ -374,6 +376,12 @@
                         });
                     }
                     vm.grant.accountingCreateDate = new Date(vm.grant.accountingCreateDate);
+                    if (vm.grant.piuPerformanceTrueUpProcessedDate) {
+                        vm.grant.piuPerformanceTrueUpProcessedDate = new Date(vm.grant.piuPerformanceTrueUpProcessedDate);
+                        vm.isPerformanceTrueupProcessed = true;
+                    } else {                        
+                        vm.isPerformanceTrueupProcessed = false;
+                    } 
                     vm.grant.grantDate = new Date(vm.grant.grantDate);
                     vm.grant.dividenEquivalentIsStockDeuAvailable = false;
                     if (vm.grant.grantActionStatusChangedByDate) {
@@ -631,6 +639,7 @@
                                     segment.datePerformanceFactorApplied = itemSegment.datePerformanceFactorApplied;
                                     segment.processed = itemSegment.processed;
                                     segment.noDeleteRequired = false;
+                                    vm.grantLastVestDate = segment.vestDate;
                                     vestingSchedule.vestingSegments.push(segment);
                                 });
                             }
