@@ -3186,7 +3186,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -4856,7 +4855,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -7299,7 +7297,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -9725,7 +9722,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -11893,7 +11889,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -12110,7 +12105,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new SaveResult());
 
                 documentManagementRepository.CreateEnvelopeRecipient(envelopeId, Arg.Is<EnvelopeRecipient>(er => er.EntityId == exerciseId && er.RecipientLinkType == RecipientLinkType.Exercise))
-                    .Returns(new EnvelopeRecipient());
+                    .Returns(new EnvelopeRecipient() { EnvelopeId = envelopeId });
 
                 documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelopeId, Arg.Any<EnvelopeDocument>(), Arg.Any<BusinessLogic.Documents.Document>())
                     .Returns(new EnvelopeDocument());
@@ -12219,7 +12214,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new SaveResult());
 
                 documentManagementRepository.CreateEnvelopeRecipient(envelopeId, Arg.Is<EnvelopeRecipient>(er => er.EntityId == exerciseId && er.RecipientLinkType == RecipientLinkType.Exercise))
-                    .Returns(new EnvelopeRecipient());
+                    .Returns(new EnvelopeRecipient() { EnvelopeId = envelopeId });
 
                 documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelopeId, Arg.Any<EnvelopeDocument>(), Arg.Any<BusinessLogic.Documents.Document>())
                     .Returns(new EnvelopeDocument());
