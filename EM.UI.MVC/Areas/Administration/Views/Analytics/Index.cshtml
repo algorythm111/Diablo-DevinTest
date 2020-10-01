@@ -1,0 +1,52 @@
+﻿@{
+    ViewBag.Title = "Cap Table Analytics";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="admin.analytics">
+    <div ng-controller="adminAnalyticsController as headerCtrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row title-bar">
+                <div class="col-sm-4 pull-left">
+                    <h1>
+                        <a style="color: gray">analytics</a>
+                    </h1>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ANALYTICS.[[TAB1]]') > -1" ng-cloak>
+                            <a href="#" role="tab" ui-sref="ExerciseApprovals" ui-sref-active="tab-title-active">[[ TAB NAME ]]</a>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container-fluid container-fluid-padded">
+
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <div ui-view></div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
