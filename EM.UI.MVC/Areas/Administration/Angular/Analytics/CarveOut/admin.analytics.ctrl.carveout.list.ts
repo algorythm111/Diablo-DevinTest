@@ -1,11 +1,8 @@
 ﻿(function () {
-    angular.module('admin.analytics').controller('adminCarveOutListController', ctrlFn);
+    angular.module('admin.analytics').controller('adminAnalyticsCarveOutListController', ctrlFn);
 
     ctrlFn.$inject = ["$q", "$state", "$scope", "analyticsSvc", "uiAlertsService", "$confirm"];
     function ctrlFn($q, $state, $scope, analyticsSvc, uiAlertsService, $confirm) {
-
-        currentContext.set("ADMINISTRATION.ANALYTICS");
-
         var me = this;
         me.pageName = "Management Carve-Out";
         me.datasourcepromise = analyticsSvc.getCarveOuts();

@@ -6,26 +6,26 @@
         routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
         function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
-      //set default state
+            //set default state
 
-      // default route
-      $urlRouterProvider.when("", "OutcomeScenarios");
+            // default route
+            $urlRouterProvider.when("", "OutcomeScenarios");
 
-      $stateProvider.state('OutcomeScenarios', {
-        url: '/OutcomeScenarios',
-        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenarios.tmpl.html',
-        controller: 'adminAnalyticsOutcomeScenariosController as ctrl',
-        onEnter: function () {
-          currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
-        }
-      });
+            $stateProvider.state('OutcomeScenarios', {
+                url: '/OutcomeScenarios',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenarios.tmpl.html',
+                controller: 'adminAnalyticsOutcomeScenariosController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+                }
+            });
 
             $stateProvider.state('CarveOuts', {
                 url: '/CarveOuts',
-                templateUrl: '/EM/Areas/Administration/Angular/Analitics/CarveOut/admin.analytics.tmpl.carveout.list.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.list.html',
                 controller: 'adminAnalyticsCarveOutListController as ctrl',
                 onEnter: function () {
-                    currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUT.LIST');
+                    currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
                 }
             });
 
@@ -38,7 +38,7 @@
                     }
                 },
                 onEnter: function () {
-                    currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUT.DETAILS');
+                    currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT.DETAILS');
                 }
             });
         }

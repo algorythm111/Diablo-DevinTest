@@ -15,6 +15,11 @@ namespace admin.analytics {
                 return promise;
             }
 
+            me.getCarveOut = function (id) {
+                var promise = me.analyticsGateway.getCarveOut(id);
+                return promise;
+            }
+
             me.createCarveOut = function (model) {
                 var promise = me.participantGateway.createCarveOut(model);
                 return promise;

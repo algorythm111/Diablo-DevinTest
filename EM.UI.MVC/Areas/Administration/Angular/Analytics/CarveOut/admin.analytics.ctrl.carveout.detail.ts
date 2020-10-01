@@ -7,7 +7,6 @@
     function ctrlFn(analyticsSvc, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal) {
         var vm = this;
         vm.analyticsSvc = analyticsSvc;
-        vm.valSvc = validationService;
         vm.warrantId = Number($stateParams.id);
         vm.warrant = {};
         uiAlertsService.clearAlerts();
@@ -145,9 +144,6 @@
             }
         });
 
-        $scope.$on("manualValidation", function (event, data) {
-            vm.valSvc.setFormDirty($scope.warrantDetailForm);
-        });
 
         function loadData() {
 
