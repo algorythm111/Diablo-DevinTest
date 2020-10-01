@@ -9,14 +9,14 @@ namespace admin.analytics {
       //set default state
 
       // default route
-      $urlRouterProvider.when("", "Analytics");
+      $urlRouterProvider.when("", "OutcomeScenarios");
 
-      $stateProvider.state('Analytics', {
-        url: '/Analytics',
-        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.tmpl.html',
-        controller: 'adminAnalyticsController as ctrl',
+      $stateProvider.state('OutcomeScenarios', {
+        url: '/OutcomeScenarios',
+        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenarios.tmpl.html',
+        controller: 'adminAnalyticsOutcomeScenariosController as ctrl',
         onEnter: function () {
-          currentContext.set('ADMINISTRATION.ANALYTICS');
+          currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
         }
       });
 

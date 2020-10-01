@@ -4,7 +4,7 @@
 }
 
 <div id="admin.analytics">
-    <div ng-controller="adminAnalyticsController as headerCtrl">
+    <div ng-controller="adminAnalyticsHeaderController as headerCtrl">
 
         <div class="container-fluid title-bar-container">
             <div class="row">
@@ -16,7 +16,7 @@
             <div class="row title-bar">
                 <div class="col-sm-4 pull-left">
                     <h1>
-                        <a style="color: gray">analytics</a>
+                        <a style="color: gray">Analytics</a>
                     </h1>
                 </div>
 
@@ -26,8 +26,16 @@
                 <div class="col-sm-12">
 
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ANALYTICS.[[TAB1]]') > -1" ng-cloak>
-                            <a href="#" role="tab" ui-sref="ExerciseApprovals" ui-sref-active="tab-title-active">[[ TAB NAME ]]</a>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS') > -1" ng-cloak>
+                            <a href="#" role="tab" ui-sref="OutcomeScenarios" ui-sref-active="tab-title-active">Outcome Scenarios</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ANALYTICS.WATERFALLANALYSIS') > -1" ng-cloak>
+                            <a href="#" role="tab" ui-sref="WaterfallAnalysis" ui-sref-active="tab-title-active">Waterfall Analysis</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT') > -1" ng-cloak>
+                            <a href="#" role="tab" ui-sref="ManagementCarveOut" ui-sref-active="tab-title-active">Management Carve-Out</a>
                         </li>
                     </ul>
 

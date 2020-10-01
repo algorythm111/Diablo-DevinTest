@@ -65,7 +65,9 @@ namespace EM.UI.MVC.Areas.Administration
                         .Include("~/Areas/Administration/Angular/ESPPNotifications/admin.esppNotifications.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/ESPPNotifications", "*.js", true)
                         .Include("~/Areas/Administration/Angular/ESPPProviders/admin.esppProviders.module.js")
-                .IncludeDirectory("~/Areas/Administration/Angular/ESPPProviders", "*.js", true));
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPProviders", "*.js", true)
+                    .Include("~/Areas/Administration/Angular/Analytics/admin.analytics.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Analytics", "*.js", true));
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Administration/css")
                 .IncludeDirectory("~/Areas/Administration/Content/", "*.css", true));
