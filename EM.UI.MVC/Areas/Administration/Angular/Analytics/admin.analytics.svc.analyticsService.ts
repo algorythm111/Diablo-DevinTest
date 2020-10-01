@@ -10,6 +10,8 @@ namespace admin.analytics {
       var me = this;
       me.analyticsGateway = analyticsGatewaySvc;
 
+      me.outcomeScenario = null;
+
     }
 
   })();

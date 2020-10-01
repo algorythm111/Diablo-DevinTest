@@ -1,0 +1,51 @@
+﻿@{
+    ViewBag.Title = "Outcome Scenario";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+
+<div id="admin.analytics">
+    <div ng-controller="adminAnalyticsOutcomeScenariosController as headerCtrl">
+
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar row static-first-row">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "Analytics")">Cap Table Analytic</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span ng-if="headerCtrl.isNew" class="ng-cloak">New Scenario</span>
+                        <span ng-if="!headerCtrl.isNew" class="ng-cloak">{{headerCtrl.analyticsSvc.outcomeScanario.displayName}}</span>
+                    </h1>
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right">
+                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+
+            </div>
+
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 part-detail-message-wrapper">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container static-header-view-container">
+            <treasure-overlay-spinner active="!headerCtrl.analyticsSvc.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+    </div>
+</div>
