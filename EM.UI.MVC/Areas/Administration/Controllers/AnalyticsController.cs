@@ -1,0 +1,22 @@
+﻿using System.Web.Mvc;
+
+namespace EM.UI.MVC.Areas.Administration.Controllers
+{
+    [RouteArea("Administration")]
+    [RoutePrefix("Analytics")]
+    public class AnalyticsController : Controller
+    {
+        [Route("Index")]
+        public ActionResult Index()
+        {
+            return View();
+        }
+
+        [Route("OutcomeScenario")]
+        public ActionResult NewOutcomeScenario()
+        {
+            return View("OutcomeScenario");
+        }
+
+    }
+}
