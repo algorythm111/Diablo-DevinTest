@@ -5,9 +5,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IFeatureRepository
     {
-        IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, int companyId);
-        IsFeatureEnabledResult IsFeatureEnabled(string featureCode, int companyId);
-        IsFeatureEnabledResult IsFeatureEnabled(int featureId, int companyId);
-        IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, int companyId);
+        IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId);
+        IsFeatureEnabledResult IsFeatureEnabled(string featureCode, decimal companyId);
+        IsFeatureEnabledResult IsFeatureEnabled(int featureId, decimal companyId);
+        IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, decimal companyId);
     }
 }

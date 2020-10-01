@@ -21,13 +21,13 @@ namespace EM.Entities.Repositories
             : base(databaseContext)
         { }
 
-        public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, int companyId)
+        public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId)
         {
             var translator = new FeatureCodeEnumTranslator();
             return IsFeatureEnabled(translator.TranslateFeatureCode(featureCode), companyId);
         }
 
-        public IsFeatureEnabledResult IsFeatureEnabled(string featureCode, int companyId)
+        public IsFeatureEnabledResult IsFeatureEnabled(string featureCode, decimal companyId)
         {
             if (string.IsNullOrWhiteSpace(featureCode))
             {
@@ -40,12 +40,12 @@ namespace EM.Entities.Repositories
             return IsFeatureEnabled(featurePredicate, companyId, featureCode);
         }
 
-        public IsFeatureEnabledResult IsFeatureEnabled(int featureId, int companyId)
+        public IsFeatureEnabledResult IsFeatureEnabled(int featureId, decimal companyId)
         {
             return IsFeatureEnabled((decimal)featureId, companyId);
         }
 
-        public IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, int companyId)
+        public IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, decimal companyId)
         {
             var featurePredicate = PredicateBuilder
                 .True<EMS_FEATURE>()
@@ -54,7 +54,7 @@ namespace EM.Entities.Repositories
         }
 
         private IsFeatureEnabledResult IsFeatureEnabled(Expression<Func<EMS_FEATURE, bool>> featurePredicate,
-            int companyId, string featureId)
+            decimal companyId, string featureId)
         {
             EMS_FEATURE entity = context.EMS_FEATURES
                 .AsExpandable()
