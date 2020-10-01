@@ -3135,6 +3135,7 @@
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
     <Content Include="Areas\Administration\Views\Analytics\Index.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\OutcomeScenario.cshtml" />
+    <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

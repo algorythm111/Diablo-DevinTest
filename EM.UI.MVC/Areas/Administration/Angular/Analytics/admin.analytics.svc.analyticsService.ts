@@ -10,6 +10,10 @@ namespace admin.analytics {
             var me = this;
             me.analyticsGateway = analyticsGatewaySvc;
 
+            me.isInitialized = {
+                initialized: false
+            };
+
             me.outcomeScenario = null;
 
             me.getCarveOuts = function () {

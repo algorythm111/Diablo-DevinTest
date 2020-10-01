@@ -47,18 +47,14 @@
                 }
             });
 
-            $stateProvider.state('CarveOuts.Details', {
-                url: '/Details/:id',
-                views: {
-                    "main@CarveOuts": {
-                        templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.detail.html',
-                        controller: 'adminAnalyticsCarveOutDetailController as ctrl'
-                    }
-                },
+            $stateProvider.state('NewCarveOut', {
+                url: '/NewCarveOut',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.detail.html',
+                controller: 'adminAnalyticsCarveOutDetailController as ctrl',
                 onEnter: function () {
-                    currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT.DETAILS');
+                    currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
                 }
             });
-        }
-    })();
+    }
+    }) ();
 }

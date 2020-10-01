@@ -9,21 +9,6 @@
         me.spinnerStatus = { active: true };
         me.selectedItems = [];
 
-        // action list to be passed into the list page directive
-        me.actionList = [
-            {
-                displayName: 'NEW CARVE-OUT',
-                action: me.createCarveOut,
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'DELETE SELECTED',
-                action: me.deleteCarveOut,
-                disabled: true,
-                safeForReadOnly: false
-            },
-        ];
-
         // column definitions to be passed into the list page directive
         me.columnDefs = [
             { field: 'carveOutName', displayName: 'CARVE-OUT NAME', visible: true },
@@ -43,7 +28,7 @@
         ];
 
         me.createCarveOut = function () {
-            $state.go("CarveOuts.Details");
+            window.location.href = "/em/Administration/Analytics/CarveOut#/NewCarveOut";
         }
 
         // delete selected Management Carve-Out(s)
@@ -114,7 +99,22 @@
             });
         }
 
-        $scope.$watch('ctrl.selectedItems', function (newValue, oldValue) {
+        // action list to be passed into the list page directive
+        me.actionList = [
+            {
+                displayName: 'NEW CARVE-OUT',
+                action: me.createCarveOut,
+                safeForReadOnly: false
+            },
+            {
+                displayName: 'DELETE SELECTED',
+                action: me.deleteCarveOut,
+                disabled: true,
+                safeForReadOnly: false
+            },
+        ];
+
+        $scope.$watch(() => me.selectedItems.length, function (newValue, oldValue) {
             me.actionList.forEach(function (item) {
                 if (item.displayName === 'DELETE SELECTED') {
                     item.disabled = newValue === 0;

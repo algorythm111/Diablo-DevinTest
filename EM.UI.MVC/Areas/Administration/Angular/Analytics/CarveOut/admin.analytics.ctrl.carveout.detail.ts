@@ -2,23 +2,19 @@
 
     angular.module("admin.analytics").controller("adminAnalyticsCarveOutDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["analyticsSvc", "$stateParams", "uiAlertsService", "$scope", "validationService", "$state", "$uibModal"];
+    ctrlFn.$inject = ["analyticsSvc", "$stateParams", "uiAlertsService", "$scope", "validationService", "$state", "$uibModal", "$localStorage"];
 
-    function ctrlFn(analyticsSvc, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal) {
+    function ctrlFn(analyticsSvc, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal, $localStorage) {
         var vm = this;
         vm.analyticsSvc = analyticsSvc;
-        vm.warrantId = Number($stateParams.id);
-        vm.warrant = {};
+        vm.carveOutId = Number($stateParams.id);
+        vm.isNew = !vm.carveOutId;
+        vm.carveOut = {};
+        vm.analyticsSvc.isInitialized.initialized = true;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+
         uiAlertsService.clearAlerts();
-
-        vm.validationContext = {
-            warrantDetailForm: true
-        }
-
-        vm.warrantDetail = { open: true };
-        vm.equityHolderDetail = { open: true };
-        vm.contactInfoDetail = { open: true };
-        if (vm.warrantId) {
+        if (vm.carveOutId) {
             loadData();
         }
 
@@ -31,68 +27,22 @@
         }
         
         vm.exit = function() {
-            $state.go("Analytics.CarveOut.List");
+            window.location.href = "/em/Administration/Analytics/Index#/ManagementCarveOut";
         }
 
         vm.persistCarveOut = function(shouldExit) {
-            var isValid = vm.validationContext.warrantDetailForm;
-            var alert;
-            if (vm.warrant.exerciseDate) {
-                if (vm.warrant.cancellationDate > vm.warrant.exerciseDate) {
-                    uiAlertsService.clearAlerts();
-                    vm.validationContext.persistTabErrors = true;
-                    alert = {};
-                    alert.type = "danger";
-                    alert.message = "Cancellation date cannot be after exercise date.";
-                    uiAlertsService.addNewAlert(alert);
-                    return;
-                }
-            }
-            if (vm.warrant.warrantStatus === "Cancelled"
-                && (vm.warrant.cancellationDate < vm.warrant.issueDate || vm.warrant.cancellationDate > vm.warrant.expirationDate)) {
-                uiAlertsService.clearAlerts();
-                vm.validationContext.persistTabErrors = true;
-                alert = {};
-                alert.type = "danger";
-                alert.message = "Cancellation date cannot be before the issue date or after the expiration date.";
-                uiAlertsService.addNewAlert(alert);
-                return;
-            }
-
-
-            if (isValid) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createSavingAlert();
-                vm.analyticsSvc.isInitialized.initialized = false;
-                var savePromise = vm.analyticsSvc.saveWarrant(vm.warrant, vm.warrantId);
-                savePromise.then(function() {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavedAlert();
-                    if (shouldExit) {
-                        vm.exit();
-                    }
-                });
-                savePromise.catch(function(response) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(response);
-                });
-                savePromise.finally(function () {
-                    vm.analyticsSvc.isInitialized.initialized = true;
-                });
-            } else {
-                uiAlertsService.clearAlerts();
-                vm.validationContext.persistTabErrors = true;
-                alert = {};
-                alert.type = "danger";
-                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
-                
-                uiAlertsService.addNewAlert(alert);
-                $scope.$broadcast("manualValidation", true);
-            }
-
+            if (shouldExit) vm.exit();
+        }
+        
+        vm.createEquity = function () {
+            console.log('createEquity');
+        }
+        
+        vm.deleteSelectedEquities = function() {
+            console.log('deleteEquity');
         }
 
-        vm.actionsList = [
+        vm.actions = [
             {
                 displayName: "Save",
                 action: vm.save,
@@ -103,67 +53,18 @@
                 action: vm.saveAndExit,
                 safeForReadOnly: false
             },
-        ];
-
-        var securitiesOptionPromise = vm.analyticsSvc.getSecurityList();
-        securitiesOptionPromise.then(function (result) {
-            vm.securities = result;
-        });
-        securitiesOptionPromise.catch(function () {
-            var alert = {
-                type: "danger",
-                message: "There was an error getting securities. Please try again."
-            }
-            uiAlertsService.clearAlerts();
-            uiAlertsService.addNewAlert(alert);
-        });
-        securitiesOptionPromise.finally(function () {
-            vm.analyticsSvc.isInitialized.initialized = true;
-        });
-        vm.statuses = [
             {
-                id: "Active",
-                label: "Active"
+                displayName: "Exit without Saving",
+                action: vm.exit
             },
-            {
-                id: "Inactive",
-                label: "Inactive",
-                disabled: true
-            },
-            {
-                id: "Cancelled",
-                label: "Cancelled"
-            }
         ];
-
-
-        // validation
-        $scope.$watch('warrantDetailForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                vm.validationContext.warrantDetailForm = value;
-            }
-        });
-
 
         function loadData() {
 
             vm.analyticsSvc.isInitialized.initialized = false;
-            var dataPromise = vm.analyticsSvc.getWarrant(vm.warrantId);
+            var dataPromise = vm.analyticsSvc.getCarveOut(vm.carveOutId);
             dataPromise.then(function (result) {
-                vm.warrant = result;
-                if (vm.warrant.expirationDate) {
-                    vm.warrant.expirationDate = new Date(vm.warrant.expirationDate);
-                }
-                if (vm.warrant.issueDate) {
-                    vm.warrant.issueDate = new Date(vm.warrant.issueDate);
-                }
-                if (vm.warrant.cancellationDate) {
-                    vm.warrant.cancellationDate = new Date(vm.warrant.cancellationDate);
-                }
-                if (vm.warrant.exerciseDate) {
-                    vm.warrant.exerciseDate = new Date(vm.warrant.exerciseDate);
-                    vm.warrant.warrantStatus = "Exercised";
-                }
+                vm.carveOut = result;
             });
             dataPromise.catch(function (response) {
                 uiAlertsService.createErrorAlert(response);
@@ -172,12 +73,5 @@
                 vm.analyticsSvc.isInitialized.initialized = true;
             });
         }
-
-        $scope.$watch(function() {
-                return vm.warrant;
-            },
-            function(newValue) {
-                vm.actionsList[2].disabled = vm.warrant.warrantStatus !== "Active";
-            });
     }
 })();{}

@@ -18,5 +18,10 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
             return View("OutcomeScenario");
         }
 
+        [Route("CarveOut")]
+        public ActionResult NewCarveOut()
+        {
+            return View("CarveOut");
+        }
     }
 }
