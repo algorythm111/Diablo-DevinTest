@@ -286,3 +286,6 @@ serilog.local.json
 # Administration Status
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.orders.detailmodal.js
+
+# Administration - Analytics
+/EM.UI.MVC/Areas/Administration/Angular/Analytics/**/*.js

@@ -378,6 +378,12 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.route.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.ctrl.carveout.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.tmpl.carveout.list.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.ctrl.carveout.detail.ts" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.tmpl.carveout.detail.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.svc.preclearanceAttestationGateway.js" />
@@ -3118,6 +3124,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.types.ts" />
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
+    <Content Include="Areas\Administration\Views\Analytics\Index.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -3354,6 +3361,7 @@
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
+    <Compile Include="Areas\Administration\Controllers\AnalyticsController.cs" />
     <Compile Include="Areas\Administration\Controllers\CommunicationsController.cs" />
     <Compile Include="Areas\Administration\Controllers\DocumentManagementController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPDispositionsController.cs" />
