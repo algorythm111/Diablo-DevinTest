@@ -10,9 +10,8 @@ namespace admin.analytics {
             var me = this;
             me.analyticsGateway = analyticsGatewaySvc;
 
-      me.outcomeScenario = null;
+            me.outcomeScenario = null;
 
-    }
             me.getCarveOuts = function () {
                 var promise = me.analyticsGateway.getCarveOuts();
                 return promise;
@@ -33,6 +32,5 @@ namespace admin.analytics {
                 return promise;
             }
         }
-
     })();
 }
