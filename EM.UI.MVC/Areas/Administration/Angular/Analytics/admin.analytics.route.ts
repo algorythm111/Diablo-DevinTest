@@ -20,28 +20,26 @@
                 }
             });
 
-      $stateProvider.state('NewOutcomeScenario', {
-        url: '/NewScenario',
-        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
-        controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
-        onEnter: function () {
-          currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
-        }
-      });
+            $stateProvider.state('NewOutcomeScenario', {
+                url: '/NewScenario',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
+                controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+                }
+            });
 
-      $stateProvider.state('EditOutcomeScenario', {
-        url: '/Scenario/:id',
-        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
-        controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
-        onEnter: function () {
-          currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
-        }
-      });
+            $stateProvider.state('EditOutcomeScenario', {
+                url: '/Scenario/:id',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
+                controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+                }
+            });
 
-    }
-  })();
-            $stateProvider.state('CarveOuts', {
-                url: '/CarveOuts',
+            $stateProvider.state('ManagementCarveOut', {
+                url: '/ManagementCarveOut',
                 templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.list.html',
                 controller: 'adminAnalyticsCarveOutListController as ctrl',
                 onEnter: function () {
