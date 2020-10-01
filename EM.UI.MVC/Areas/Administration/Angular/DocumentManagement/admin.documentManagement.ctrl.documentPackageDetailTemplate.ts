@@ -1194,6 +1194,13 @@
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                             if (placeHolderSigner) {
                                 var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                                if (this.vm.package.recipients[index].id) {
+                                    this.docMgmtSvc.deleteRecipient(this.vm.package.recipients[index].id, false)
+                                        .catch(err => {
+                                            this.uiAlertsService.clearAlerts();
+                                            this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting placeholder signer" });
+                                        });
+                                }
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
                             }
