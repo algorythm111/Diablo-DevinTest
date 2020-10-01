@@ -11925,8 +11925,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 6 },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert
@@ -11956,8 +11958,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 6 },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert
@@ -11987,8 +11991,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Released },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert
@@ -12018,8 +12024,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Released },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert

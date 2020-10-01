@@ -1,8 +1,9 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using System;
 
 namespace EM.BusinessLogic.Awards
 {
     public interface IPerformanceProfitInterest : IPerformanceAward
     {
+        DateTime? PiuPerformanceTrueUpProcessedDate { get; set; }
     }
 }

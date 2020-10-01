@@ -1871,11 +1871,13 @@ namespace EM.BusinessLogic.Services
             }
             else if (links.GroupBy(l => l.PackageId).Skip(1).Any())
             {
+                _logger.LogError("Multiple packages reference this exercise. Cannot release envelope (Exercise ID: {exerciseId}).", exerciseId);
                 saveResult.Errors.Add("Multiple packages reference this exercise. Cannot release envelope");
                 return Task.FromResult(saveResult as ISaveResult);
             }
             else if (links.Skip(1).Any(l => l.EnvelopeStatus != EnvelopeStatus.Voided))
             {
+                _logger.LogError("Exercise contains existing envelope and cannot be re-released (Exercise ID: {exerciseId}).", exerciseId);
                 saveResult.Errors.Add("Exercise contains existing envelope and cannot be re-released");
                 return Task.FromResult(saveResult as ISaveResult);
             }
