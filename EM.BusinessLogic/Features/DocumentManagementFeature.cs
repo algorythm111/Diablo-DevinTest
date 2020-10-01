@@ -1,6 +1,8 @@
-﻿using EM.BusinessLogic.Features.Enums;
+﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
+using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,7 +29,7 @@ namespace EM.BusinessLogic.Features
 
         public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
-            if (this.IsFeatureEnabled(companyId))
+            if (this.IsFeatureEnabled(companyId).enabled)
             {
                 return categories;
             }
@@ -36,18 +38,30 @@ namespace EM.BusinessLogic.Features
 
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
         {
-            if (this.IsFeatureEnabled(companyId))
+            if (this.IsFeatureEnabled(companyId).enabled)
             {
                 return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced, accessibleMenus);
             }
             return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus, accessibleMenus);
         }
 
-        private bool IsFeatureEnabled(int companyId)
+        public override IEnumerable<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
+        {
+            var (enabled, result) = this.IsFeatureEnabled(companyId);
+            if (!enabled)
+            {
+                var featureNotificationTypeIds = _featureFilterRepository.GetFeatureNotificationTypeIds(result.Feature.Id);
+                return notificationConfigurations
+                    .Where(x => !featureNotificationTypeIds.Contains(x.TypeId));
+            }
+            return base.FilterNotifications(companyId, notificationConfigurations);
+        }
+
+        private (bool enabled, IsFeatureEnabledResult result) IsFeatureEnabled(decimal companyId)
         {
             bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";
             IsFeatureEnabledResult documentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
-            return privateMarketFeature && documentManagementEnabled.Enabled;
+            return (privateMarketFeature && documentManagementEnabled.Enabled, documentManagementEnabled);
         }
     }
 }

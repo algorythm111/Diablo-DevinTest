@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Features.Interface;
+﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using System;
@@ -23,6 +24,10 @@ namespace EM.BusinessLogic.Features
         public virtual IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
             return categories;
+        }
+        public virtual IEnumerable<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
+        {
+            return notificationConfigurations;
         }
         protected IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(FeatureFilterKey featureFilterKey, IEnumerable<LookupCategoryDomain> categories)
         {
