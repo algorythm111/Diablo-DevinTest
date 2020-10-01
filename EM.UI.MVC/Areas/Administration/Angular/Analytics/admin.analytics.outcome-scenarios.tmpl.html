@@ -1,0 +1,11 @@
+﻿<div class="tabbedList" ng-if="ctrl.isLoaded">
+    <list-page name="{{::ctrl.pageName}}"
+        datapager="ctrl.dataPager"
+        actionlist="ctrl.actionList"
+        columndefs="ctrl.columnDefs"
+        datatransformer="ctrl.dataTransformer"
+        selectedrows="ctrl.selectedOutcomeScenarios"
+        totalavailablerows="ctrl.analyticsSvc.totalAvailableRows"
+        spinnerstatus="ctrl.analyticsSvc.isLoadingGrid">
+    </list-page>
+</div>

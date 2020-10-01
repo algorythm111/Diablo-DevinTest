@@ -378,6 +378,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.outcome-scenarios.tmpl.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.tmpl.html" />
@@ -445,7 +446,8 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.outcome-scenarios.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.analyticsGateway.ts" />

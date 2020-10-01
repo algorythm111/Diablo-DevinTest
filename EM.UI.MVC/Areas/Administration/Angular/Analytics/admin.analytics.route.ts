@@ -6,17 +6,19 @@
         routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
         function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
-            // default route
-            $urlRouterProvider.when("", "Analytics");
+      //set default state
 
-            $stateProvider.state('Analytics', {
-                url: '/Analytics',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.tmpl.html',
-                controller: 'adminAnalyticsController as ctrl',
-                onEnter: function () {
-                    currentContext.set('ADMINISTRATION.ANALYTICS');
-                }
-            });
+      // default route
+      $urlRouterProvider.when("", "OutcomeScenarios");
+
+      $stateProvider.state('OutcomeScenarios', {
+        url: '/OutcomeScenarios',
+        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenarios.tmpl.html',
+        controller: 'adminAnalyticsOutcomeScenariosController as ctrl',
+        onEnter: function () {
+          currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+        }
+      });
 
             $stateProvider.state('CarveOuts', {
                 url: '/CarveOuts',
