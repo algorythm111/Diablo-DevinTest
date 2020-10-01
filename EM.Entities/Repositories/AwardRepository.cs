@@ -5790,7 +5790,11 @@ namespace EM.Entities.Repositories
                     ((IProfitInterest)award).GrantPrice = entity.GrantPrice;
                     ((IProfitInterest)award).PiuDistributionMethod =
                         planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
-                    ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";
+                    ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";                    
+                }
+
+                if(award is IPerformanceProfitInterest)
+                {
                     ((IPerformanceProfitInterest)award).PiuPerformanceTrueUpProcessedDate = entity.PiuPerformanceTrueUpProcessedDate?.Date;
                 }
 
