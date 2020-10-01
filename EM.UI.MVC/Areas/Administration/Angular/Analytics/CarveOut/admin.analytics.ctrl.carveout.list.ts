@@ -1,14 +1,14 @@
 ﻿(function () {
     angular.module('admin.analytics').controller('adminCarveOutListController', ctrlFn);
 
-    ctrlFn.$inject = ["$q", "$state", "$scope", "analyticsService", "uiAlertsService", "$confirm"];
-    function ctrlFn($q, $state, $scope, analyticsService, uiAlertsService, $confirm) {
+    ctrlFn.$inject = ["$q", "$state", "$scope", "analyticsSvc", "uiAlertsService", "$confirm"];
+    function ctrlFn($q, $state, $scope, analyticsSvc, uiAlertsService, $confirm) {
 
         currentContext.set("ADMINISTRATION.ANALYTICS");
 
         var me = this;
         me.pageName = "Management Carve-Out";
-        me.datasourcepromise = analyticsService.getCarveOuts();
+        me.datasourcepromise = analyticsSvc.getCarveOuts();
         me.spinnerStatus = { active: true };
         me.selectedItems = [];
 
@@ -64,7 +64,7 @@
 
                 var promises = [];
                 me.selectedItems.forEach(function (item) {
-                    promises.push(analyticsService.deleteManagementCarveOut(item));
+                    promises.push(analyticsSvc.deleteCarveOut(item));
                 });
 
                 $q.all(promises).then(function (results) {

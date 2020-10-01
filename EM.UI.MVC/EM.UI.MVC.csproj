@@ -378,13 +378,11 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.route.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.ctrl.carveout.list.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.ctrl.carveout.detail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.tmpl.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.tmpl.carveout.list.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOuts\admin.analytics.tmpl.carveout.detail.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.list.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.detail.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.svc.preclearanceAttestationGateway.js" />

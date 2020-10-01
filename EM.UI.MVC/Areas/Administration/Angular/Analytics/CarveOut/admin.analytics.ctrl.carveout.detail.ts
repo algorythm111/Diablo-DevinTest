@@ -2,11 +2,11 @@
 
     angular.module("admin.analytics").controller("adminAnalyticsCarveOutDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["analyticsService", "$stateParams", "uiAlertsService", "$scope", "validationService", "$state", "$uibModal"];
+    ctrlFn.$inject = ["analyticsSvc", "$stateParams", "uiAlertsService", "$scope", "validationService", "$state", "$uibModal"];
 
-    function ctrlFn(analyticsService, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal) {
+    function ctrlFn(analyticsSvc, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal) {
         var vm = this;
-        vm.analyticsService = analyticsService;
+        vm.analyticsSvc = analyticsSvc;
         vm.valSvc = validationService;
         vm.warrantId = Number($stateParams.id);
         vm.warrant = {};
@@ -64,8 +64,8 @@
             if (isValid) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavingAlert();
-                vm.analyticsService.isInitialized.initialized = false;
-                var savePromise = vm.analyticsService.saveWarrant(vm.warrant, vm.warrantId);
+                vm.analyticsSvc.isInitialized.initialized = false;
+                var savePromise = vm.analyticsSvc.saveWarrant(vm.warrant, vm.warrantId);
                 savePromise.then(function() {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
@@ -78,7 +78,7 @@
                     uiAlertsService.createErrorAlert(response);
                 });
                 savePromise.finally(function () {
-                    vm.analyticsService.isInitialized.initialized = true;
+                    vm.analyticsSvc.isInitialized.initialized = true;
                 });
             } else {
                 uiAlertsService.clearAlerts();
@@ -106,7 +106,7 @@
             },
         ];
 
-        var securitiesOptionPromise = vm.analyticsService.getSecurityList();
+        var securitiesOptionPromise = vm.analyticsSvc.getSecurityList();
         securitiesOptionPromise.then(function (result) {
             vm.securities = result;
         });
@@ -119,7 +119,7 @@
             uiAlertsService.addNewAlert(alert);
         });
         securitiesOptionPromise.finally(function () {
-            vm.analyticsService.isInitialized.initialized = true;
+            vm.analyticsSvc.isInitialized.initialized = true;
         });
         vm.statuses = [
             {
@@ -151,8 +151,8 @@
 
         function loadData() {
 
-            vm.analyticsService.isInitialized.initialized = false;
-            var dataPromise = vm.analyticsService.getWarrant(vm.warrantId);
+            vm.analyticsSvc.isInitialized.initialized = false;
+            var dataPromise = vm.analyticsSvc.getWarrant(vm.warrantId);
             dataPromise.then(function (result) {
                 vm.warrant = result;
                 if (vm.warrant.expirationDate) {
@@ -173,7 +173,7 @@
                 uiAlertsService.createErrorAlert(response);
             });
             dataPromise.finally(function () {
-                vm.analyticsService.isInitialized.initialized = true;
+                vm.analyticsSvc.isInitialized.initialized = true;
             });
         }
 
