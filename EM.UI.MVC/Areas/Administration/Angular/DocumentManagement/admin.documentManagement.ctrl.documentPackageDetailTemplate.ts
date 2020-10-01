@@ -156,12 +156,12 @@
                 };
 
                 this.vm = {
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
-                    mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
+                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTML", "DOC", "DOCX", "PDF"],
+                    mergeTypes: ["htm", "html", "doc", "docx", "HTML", "DOC", "DOCX"],
                     hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
-                    addLinkDesriptionMessage: "Package documents will be distributed to each participant associated linked.",
+                    addLinkDesriptionMessage: "Package documents will be distributed to each linked participant.",
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
                     documentsSection: {},
@@ -366,6 +366,7 @@
             private initiateExistingPackage() {
                 this.selection.packageTypeSelectedOption = this.vm.package.packageType;
                 this.vm.isPackageReleased = this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released;
+                delete this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities];
 
                 if (this.vm.package.recipients.length > 0) {
                     this.vm.package.setSigningOrder = false;
@@ -420,6 +421,10 @@
                     this.vm.hasSigners = true;
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
                     this.vm.hasSigners = false;
+                    this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities] = {
+                        description: "Securities",
+                        enum: admin.documentManagement.recipients.AttachmentType.Securities
+                    }
                     this.vm.attachmentType = recipients.AttachmentType.Securities;
                 }
 
@@ -527,6 +532,7 @@
                     this.uiAlertsService.clearAlerts();
                     this.actions.clearLinks();
                     this.vm.signatureWorkflowSection.show = packageTypeSelectedOption !== admin.documentManagement.documentPackages.PackageType.Distribution;
+                    delete this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities];
 
                     if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                         //set package defaults
@@ -556,7 +562,7 @@
                         } else {
                             this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
                             this.vm.documentLinkingCardTitle = "PLANS";
-                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
+                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant";
                             dynamicType = recipients.RecipientDynamicType.LinkedPlans;
                         }
 
@@ -578,7 +584,6 @@
                             recipientIndex: 0
                         };
                         this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
@@ -589,9 +594,13 @@
                         this.vm.hasSigners = false;
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
-                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
+                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant.";
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
+                       this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities] = {
+                            description: "Securities",
+                            enum: admin.documentManagement.recipients.AttachmentType.Securities
+                        }
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
                         this.vm.hasDocumentAttachments = true;
@@ -1251,7 +1260,7 @@
                 else {
                     if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length > 0) {
                         let changeAccepted = false;
-                        var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
+                        var confirmResult = this.$confirm({ text: 'Remove all links?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
                             var deleteAll = true;
                             this.uiAlertsService.clearAlerts();
