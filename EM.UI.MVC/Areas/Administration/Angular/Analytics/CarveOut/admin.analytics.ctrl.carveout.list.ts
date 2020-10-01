@@ -40,7 +40,7 @@
 
                 var alert = {
                     type: 'info',
-                    message: 'Deleting ' + me.selectedItems.length + ' management Carve-Out(s)...'
+                    message: 'Deleting ' + me.selectedItems.length + ' Management Carve-Out(s)...'
                 }
                 uiAlertsService.addNewAlert(alert);
 
@@ -52,7 +52,7 @@
                 $q.all(promises).then(function (results) {
                     var successfulCount = 0;
                     var warningArray = [];
-                    var originalGrantIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
+                    var originalIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
                     results.forEach(function (result) {
                         if (result.successful) successfulCount++;
 
@@ -62,31 +62,28 @@
                                 warningArray.push(result.warnings[0]);
                             }
                             if (result.createdIds && result.createdIds[0] !== 0) {
-                                originalGrantIds.push(result.createdIds[0]);
+                                originalIds.push(result.createdIds[0]);
                             }
                         }
                     });
 
-                    if (originalGrantIds.length > 0) {
+                    if (originalIds.length > 0) {
                         alert.type = 'warning';
-                        alert.message = 'Unable to delete ' + originalGrantIds.length + ' grant(s).';
-                    } else if (successfulCount === $scope.selectedGrants.length) {
+                        alert.message = 'Unable to delete ' + originalIds.length + ' management carve-out(s).';
+                    } else if (successfulCount === $scope.selectedItems.length) {
                         alert.type = 'success';
-                        alert.message = 'Deleted ' + successfulCount + ' grant(s).';
+                        alert.message = 'Deleted ' + successfulCount + ' management carve-out(s).';
                     } else {
                         alert.type = 'danger';
-                        alert.message = 'Error deleting grant(s).';
+                        alert.message = 'Error deleting management carve-out(s).';
                     }
 
                     uiAlertsService.clearAlerts();
-
                     uiAlertsService.addNewAlert(alert);
 
                     if (warningArray.length > 0) {
                         uiAlertsService.createWarningAlerts(warningArray);
                     }
-
-                    me.callingDataPagerDirFn();
 
                     me.spinnerStatus.active = false;
 
@@ -94,7 +91,6 @@
                     uiAlertsService.clearAlerts(alert);
                     uiAlertsService.createErrorAlert(err);
                     me.spinnerStatus.active = false;
-
                 });
             });
         }
