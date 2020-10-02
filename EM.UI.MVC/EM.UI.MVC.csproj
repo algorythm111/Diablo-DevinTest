@@ -378,6 +378,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.list.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.detail.html" />
     <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.outcome-scenario-detail.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
@@ -3128,6 +3132,7 @@
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
     <Content Include="Areas\Administration\Views\Analytics\Index.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\OutcomeScenario.cshtml" />
+    <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

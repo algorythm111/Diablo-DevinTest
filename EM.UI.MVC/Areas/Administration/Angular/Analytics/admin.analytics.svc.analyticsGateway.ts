@@ -7,6 +7,7 @@ namespace admin.analytics {
     function svcFn($resource, gatewaySvc, $q) {
       var me = this;
 
+      // #region Outcome Scenarios
       me.getOutcomeScenarios = function () {
         var resourse = gatewaySvc.createResource('/EM/api/capTableAnalytics/OutcomeScenarios');
         return resourse.query().$promise;
@@ -23,6 +24,29 @@ namespace admin.analytics {
         var resourse = gatewaySvc.createResourceWithParams('/EM/api/capTableAnalytics/OutcomeScenarios', { id: scenarioId });
         return resourse.delete().$promise;
       }
+      // #endregion
+
+      //#region Carve Outs
+      me.getCarveOuts = function () {
+        var resourse = gatewaySvc.createResource('/EM/api/equityholders');
+        return resourse.query().$promise;
+      }
+
+      me.getCarveOut = function (carveOutId) {
+        var resourse = gatewaySvc.createResourceWithParams('/EM/api/equityholders', { id: carveOutId });
+        return resourse.query().$promise;
+      }
+
+      me.createCarveOut = function (carveOut) {
+        var resourse = gatewaySvc.createResource('/EM/api/equityholders');
+        return resourse.set(carveOut).$promise;
+      }
+
+      me.deleteCarveOut = function (carveOutId) {
+        var resourse = gatewaySvc.createResourceWithParams('/EM/api/equityholders', { id: carveOutId });
+        return resourse.delete().$promise;
+      }
+      //#endregion
 
     }
 

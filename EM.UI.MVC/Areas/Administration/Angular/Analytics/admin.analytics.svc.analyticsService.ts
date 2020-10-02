@@ -14,6 +14,7 @@ namespace admin.analytics {
         initialized: false
       };
 
+      // #region Outcome Scenarios
       me.getOutcomeScenarios = function () {
         // var promise = me.analyticsGateway.getOutcomeScenarios();
         var promise = Promise.resolve([]);
@@ -32,8 +33,29 @@ namespace admin.analytics {
         var promise = me.participantGateway.deleteOutcomeScenario(outcomeScenarioId);
         return promise;
       }
+      // #endregion
 
+      // #region Carve Outs
+      me.getCarveOuts = function () {
+        var promise = me.analyticsGateway.getCarveOuts();
+        return promise;
+      }
+
+      me.getCarveOut = function (id) {
+        var promise = me.analyticsGateway.getCarveOut(id);
+        return promise;
+      }
+
+      me.createCarveOut = function (model) {
+        var promise = me.participantGateway.createCarveOut(model);
+        return promise;
+      }
+
+      me.deleteCarveOut = function (carveOutId) {
+        var promise = me.participantGateway.deleteCarveOut(carveOutId);
+        return promise;
+      }
+      // #endregion
     }
-
   })();
 }
