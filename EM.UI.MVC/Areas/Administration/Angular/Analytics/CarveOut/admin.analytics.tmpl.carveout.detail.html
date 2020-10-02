@@ -1,11 +1,11 @@
-﻿<div class="container-fluid title-bar-container">
+﻿<div class="container-fluid">
     <div class="row">
         <!-- alerts -->
         <div class="col-sm-6 col-sm-offset-3">
             <form-alert class="borderless"></form-alert>
         </div>
     </div>
-</div><!-- End title bar -->
+</div><!-- End alert bar -->
 <div class="top-buffer">
     <div class="card">
         <div class="card-header">
@@ -31,7 +31,11 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label" for="payoutBasis">PAYOUT BASIS</label>
-                        <input type="text" ng-value="ctrl.carveOut.payoutBasis" class="form-control input-sm" id="payoutBasis" />
+                        <select class="form-control input-sm" id="payoutBasis"
+                                ng-model="ctrl.securitySvc.securityDetail.securityType"
+                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availablePayputBases"
+                                ng-change="ctrl.securitySvc.changeSecurityType(ctrl.securitySvc.securityDetail.securityType, '{{ctrl.securitySvc.securityDetail.securityType}}')">
+                        </select>
                     </div>
                 </div>
             </div>
@@ -39,7 +43,11 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label" for="carveOutBasis">CARVE OUT BASED ON</label>
-                        <input type="text" ng-value="ctrl.carveOut.basis" class="form-control input-sm" id="carveOutBasis" />
+                        <select class="form-control input-sm" id="carveOutBasis"
+                                ng-model="ctrl.securitySvc.securityDetail.securityType"
+                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availableCarveOutBases"
+                                ng-change="ctrl.securitySvc.changeSecurityType(ctrl.securitySvc.securityDetail.securityType, '{{ctrl.securitySvc.securityDetail.securityType}}')">
+                        </select>
                     </div>
                 </div>
                 <div class="col-sm-4" ng-if="ctrl.carveOut.basis == 'fixed amount'">
@@ -66,26 +74,32 @@
                 <div class="row" ng-if="ctrl.safeForReadOnly">
                     <div class="col-sm-2">
                         <div class="form-group">
-                            <label class="form-label" for="carveOutName">START DISTRIBUTABLE EQUITY</label>
-                            <input type="text" ng-value="ctrl.carveOut.name" class="form-control input-sm" id="carveOutName" />
+                            <label class="form-label" for="startDistributableEquity">START DISTRIBUTABLE EQUITY</label>
+                            <input type="text" ng-value="ctrl.carveOut.name" class="form-control input-sm" id="startDistributableEquity" />
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
-                            <label class="form-label" for="issueDate">END DISTRIBUTABLE EQUITY</label>
-                            <input type="text" ng-value="ctrl.carveOut.issueDate" class="form-control input-sm" id="issueDate" />
+                            <label class="form-label" for="endDistributableEquity">END DISTRIBUTABLE EQUITY</label>
+                            <input type="text" ng-value="ctrl.carveOut.issueDate" class="form-control input-sm" id="endDistributableEquity" />
                         </div>
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
-                            <label class="form-label" for="payoutBasis">($) WITHIN DISTRIBUTABLE EQUITY RANGE</label>
-                            <input type="text" ng-value="ctrl.carveOut.payoutBases" class="form-control input-sm" id="payoutBasis" />
+                            <label class="form-label" for="amountWithinDistributableEquityRange">($) WITHIN DISTRIBUTABLE EQUITY RANGE</label>
+                            <input type="text" ng-value="ctrl.carveOut.payoutBases" class="form-control input-sm" id="amountWithinDistributableEquityRange" />
                         </div>
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
-                            <label class="form-label" for="payoutBasis">END LIMIT REQUEIRED</label>
-                            <input type="text" ng-value="ctrl.carveOut.payoutBases" class="form-control input-sm" id="payoutBasis" />
+                            <label class="form-label" for="endLimitRequeired">END LIMIT REQUEIRED</label>
+                            <select name="endLimitRequeired"
+                                    id="endLimitRequeired"
+                                    class="form-control input-sm"
+                                    ng-model="ctrl.carveOut.endLimitRequeired"
+                                    element-modifier="inputValModifier"
+                                    ng-options="item.value as item.label for item in ctrl.YNValues">
+                            </select>
                         </div>
                     </div>
                     <div class="col-sm-2">
@@ -96,7 +110,6 @@
                     </div>
                     <div class="col-sm-2 col-sm-offset-10">
                         <div class="form form-group">
-                            <label></label>
                             <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="ctrl.selectedEquities.length === 0" ng-click="ctrl.deleteSelectedEquities()">
                                 DELETE SELECTED
                             </button>
@@ -104,7 +117,19 @@
                     </div>
                 </div>
             </div>
-            <!--<list-page></list-page>-->
+            <hr />
+            <div>
+                <list-page class="stackedList"
+                           staticdata="ctrl.carveOut.equityDetails"
+                           columndefs="ctrl.columnDefs"
+                           spinnerstatus="'false'"
+                           hideHeader="'true'"
+                           hideActionButtons="'true'"
+                           preventRowSelection="'true'"
+                           preventRowClick="'true'"
+                           enabledatepicker="'false'">
+                </list-page>
+            </div>
         </div>
     </div>
 </div>

@@ -16,6 +16,18 @@ namespace admin.analytics {
 
             me.outcomeScenario = null;
 
+            me.availablePayputBases = [
+                { value: "Enterprise Value", type: "EnterpriseValue" },
+                { value: "Distributable Equity", type: "DistributableEquity" },
+            ];
+
+            me.availableCarveOutBases = [
+                { value: "Fixed Amount ($)", type: "FixedAmount" },
+                { value: "Fixed Rate (%)", type: "FixedRate" },
+                { value: "Variable Amount ($)", type: "VariableAmount" },
+                { value: "Variable Rates (%)", type: "VariableRate" },
+            ];
+
             me.getCarveOuts = function () {
                 var promise = me.analyticsGateway.getCarveOuts();
                 return promise;
