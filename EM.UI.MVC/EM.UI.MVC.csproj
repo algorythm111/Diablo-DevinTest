@@ -378,7 +378,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.outcome-scenarios.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Analytics\admin.analytics.outcome-scenario-detail.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
@@ -444,7 +443,6 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.outcome-scenario-detail.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.outcome-scenarios.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.route.ts" />

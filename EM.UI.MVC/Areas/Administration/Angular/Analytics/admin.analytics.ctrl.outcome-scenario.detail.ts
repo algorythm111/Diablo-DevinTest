@@ -10,12 +10,13 @@
 
       uiAlertsService.clearAlerts();
 
+      vm.analyticsSvc = analyticsSvc;
       vm.scenarioId = Number($state.params.id);
       vm.outcomeScenario = null;
 
       vm.analyticsSvc.isInitialized.initialized = true;
 
-      vm.actions = [
+      vm.actionList = [
         {
           displayName: "Save",
           action: vm.save,

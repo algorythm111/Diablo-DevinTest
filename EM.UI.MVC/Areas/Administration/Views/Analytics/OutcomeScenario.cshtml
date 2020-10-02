@@ -5,7 +5,7 @@
 
 
 <div id="admin.analytics">
-    <div ng-controller="adminAnalyticsOutcomeScenariosController as headerCtrl">
+    <div ng-controller="adminAnalyticsOutcomeScenarioDetailController as headerCtrl">
 
         <div class="container-fluid title-bar-container" ng-cloak>
             <div class="row title-bar row static-first-row">
@@ -14,7 +14,7 @@
                         <a class="disabled-gray" href="@Url.Action("Index", "Analytics")">Cap Table Analytic</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
                         <span ng-if="headerCtrl.isNew" class="ng-cloak">New Scenario</span>
-                        <span ng-if="!headerCtrl.isNew" class="ng-cloak">{{headerCtrl.analyticsSvc.outcomeScanario.displayName}}</span>
+                        <span ng-if="!headerCtrl.isNew" class="ng-cloak">{{headerCtrl.outcomeScanario.displayName}}</span>
                     </h1>
                 </div>
 

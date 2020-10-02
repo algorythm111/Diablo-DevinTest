@@ -20,7 +20,8 @@ namespace admin.analytics {
         return promise;
       }
       me.getOutcomeScenario = function (outcomeScenarioId) {
-        var promise = me.analyticsGateway.getOutcomeScenario(outcomeScenarioId);
+        // var promise = me.analyticsGateway.getOutcomeScenario(outcomeScenarioId);
+        var promise = Promise.resolve({});
         return promise;
       }
       me.createOutcomeScenario = function (model) {
