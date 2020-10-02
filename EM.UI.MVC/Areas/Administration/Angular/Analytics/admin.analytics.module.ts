@@ -1,4 +1,4 @@
-namespace admin.analytics {
+﻿namespace admin.analytics {
   (function () {
     angular.module("admin.analytics",
       ["tokenmgmt"
