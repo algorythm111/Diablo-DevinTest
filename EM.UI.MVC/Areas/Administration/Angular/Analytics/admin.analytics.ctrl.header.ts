@@ -10,12 +10,8 @@ namespace admin.analytics {
       
       uiAlertsService.clearAlerts();
 
-      // TODO: Read from DB
-      vm.accessibleMenus = [
-        'ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS',
-        'ADMINISTRATION.ANALYTICS.WATERFALLANALYSIS',
-        'ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT'
-      ];
+      vm.localStorage = $localStorage["userProfileLocal"];
+      vm.accessibleMenus = vm.localStorage["accessibleMenus"];
     }
   })();
 

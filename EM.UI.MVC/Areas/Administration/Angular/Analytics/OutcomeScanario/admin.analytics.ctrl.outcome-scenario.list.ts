@@ -11,26 +11,28 @@
       uiAlertsService.clearAlerts();
 
       vm.isLoaded = true;
-
       vm.pageName = 'Outcome Scenarios';
+      vm.spinnerStatus = { active: true };
+      vm.selectedItems = [];
 
       vm.actionList = [
         {
           displayName: 'New Scenario',
-          action: function() { vm.newScenario() },
-          safeForReadOnly: false,
-          hide: vm.hideMenus
+          //TODO: Remove array function. (doesn't work now)
+          action: () => vm.newScenario(),
+          safeForReadOnly: false
         }
       ]
 
-      vm.columnDefs = [];
+      vm.columnDefs = [
+        { field: 'scenarioName', displayName: 'SCENARIO NAME', visible: true },
+        { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
+        { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
+        { field: 'ceratedBy', displayName: 'CREATED BY', visible: true },
+        { field: 'ceratedDate', displayName: 'CREATED DATE', visible: true },
+      ];
 
-      vm.selectedOutcomeScenarios = [];
-
-      // TODO: Implement
-      vm.dataPager = () => Promise.resolve([]);
-      // TODO: Implement
-      vm.dataTransformer = function(d) { return d; }
+      vm.datasourcepromise = analyticsSvc.getOutcomeScenarios();
 
       vm.newScenario = function() {
         window.location.href = "/em/Administration/Analytics/OutcomeScenario#/NewScenario";
