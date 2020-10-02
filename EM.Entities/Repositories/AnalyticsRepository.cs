@@ -12,24 +12,52 @@ namespace EM.Entities.Repositories
     public class AnalyticsRepository : SessionInfoRepository, IAnalyticsRepository
     {
         private readonly ReverseLookup _reverseLookup;
-        private readonly IXignite _xignite;
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        public AnalyticsRepository(IOracleContext databaseContext, IXignite xIgnite)
+        public AnalyticsRepository(IOracleContext databaseContext)
             : base(databaseContext)
         {
             _reverseLookup = new ReverseLookup(databaseContext);
-            _xignite = xIgnite;
         }
 
         public List<ManagementCarveOut> GetManagementCarveOuts(int companyId)
         {
-            return new List<ManagementCarveOut>();
+            return new List<ManagementCarveOut>() { 
+                new ManagementCarveOut() {
+                    CarveOutName = "Carve-Out Variable #1",
+                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.VariableAmount,
+                    TotalAllocated = 68.58m,
+                    CreatedBy = "ADMIN123",
+                    CreateDate = new DateTime(2019, 4, 1)
+                },
+                new ManagementCarveOut() {
+                    CarveOutName = "Carve-Out Fix #1",
+                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedAmount,
+                    TotalAllocated = 29.65m,
+                    CreatedBy = "ADMIN9876",
+                    CreateDate = new DateTime(2019, 9, 30)
+                },
+                new ManagementCarveOut() {
+                    CarveOutName = "Carve-Out Fix #2",
+                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
+                    TotalAllocated = 72.36m,
+                    CreatedBy = "CEO9998",
+                    CreateDate = new DateTime(2019, 3, 31)
+                },
+            };
         }
 
         public ManagementCarveOut GetManagementCarveOut(int managementCarveOutId)
         {
-            return new ManagementCarveOut();
+            return new ManagementCarveOut()
+            {
+                Id = managementCarveOutId,
+                CarveOutName = "Carve-Out Fix #2",
+                CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
+                TotalAllocated = 72.36m,
+                CreatedBy = "CEO9998",
+                CreateDate = new DateTime(2019, 31, 3)
+            };
         }
 
         public ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId)

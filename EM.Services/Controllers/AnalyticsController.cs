@@ -72,7 +72,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("carveout/{carveOutId:int}")]
+        [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage CreateCarveOut(ManagementCarveOutDTO model)
         {

@@ -45,7 +45,7 @@ namespace admin.analytics {
                 { value: "Fixed Amount ($)", type: "FixedAmount" },
                 { value: "Fixed Rate (%)", type: "FixedRate" },
                 { value: "Variable Amount ($)", type: "VariableAmount" },
-                { value: "Variable Rates (%)", type: "VariableRate" },
+                { value: "Variable Rates (%)", type: "VariableRates" },
             ];
 
             me.getCarveOuts = function () {

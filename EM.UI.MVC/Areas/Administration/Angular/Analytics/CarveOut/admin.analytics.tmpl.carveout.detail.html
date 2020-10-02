@@ -16,7 +16,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label" for="carveOutName">CARVE OUT NAME</label>
-                        <input type="text" ng-value="ctrl.carveOut.name" class="form-control input-sm" id="carveOutName" />
+                        <input type="text" ng-value="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -32,9 +32,8 @@
                     <div class="form-group">
                         <label class="form-label" for="payoutBasis">PAYOUT BASIS</label>
                         <select class="form-control input-sm" id="payoutBasis"
-                                ng-model="ctrl.securitySvc.securityDetail.securityType"
-                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availablePayoutBases"
-                                ng-change="ctrl.securitySvc.changeSecurityType(ctrl.securitySvc.securityDetail.securityType, '{{ctrl.securitySvc.securityDetail.securityType}}')">
+                                ng-model="ctrl.carveOut.payoutBasis"
+                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availablePayoutBases">
                         </select>
                     </div>
                 </div>
@@ -44,28 +43,22 @@
                     <div class="form-group">
                         <label class="form-label" for="carveOutBasis">CARVE OUT BASED ON</label>
                         <select class="form-control input-sm" id="carveOutBasis"
-                                ng-model="ctrl.securitySvc.securityDetail.securityType"
-                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availableCarveOutBases"
-                                ng-change="ctrl.securitySvc.changeSecurityType(ctrl.securitySvc.securityDetail.securityType, '{{ctrl.securitySvc.securityDetail.securityType}}')">
+                                ng-model="ctrl.carveOut.carveOutBasis"
+                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availableCarveOutBases">
                         </select>
                     </div>
                 </div>
-                <div class="col-sm-4" ng-if="ctrl.carveOut.basis == 'fixed amount'">
+                <div class="col-sm-4" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)' || ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)' ">
                     <div class="form-group">
-                        <label class="form-label" for="fixedAmount">FIXED AMOUNT ($)</label>
-                        <input type="text" ng-value="ctrl.carveOut.fixedAmount" class="form-control input-sm" id="fixedAmount" />
-                    </div>
-                </div>
-                <div class="col-sm-4" ng-if="ctrl.carveOut.basis == 'fixed rate'">
-                    <div class="form-group">
-                        <label class="form-label" for="fixedRate">FIXED RATE %</label>
-                        <input type="text" ng-value="ctrl.carveOut.fixedRate" class="form-control input-sm" id="fixedRate" />
+                        <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)'">FIXED AMOUNT ($)</label>
+                        <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)'">FIXED RATE %</label>
+                        <input type="text" ng-value="ctrl.carveOut.amount" class="form-control input-sm" id="amount" />
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="card">
+    <div class="card" ng-if="ctrl.carveOut.carveOutBasis == 'Variable Amount ($)' || ctrl.carveOut.carveOutBasis == 'Variable Rates (%)' ">
         <div class="card-header">
             Variable Distribution Equity Details
         </div>
@@ -75,28 +68,28 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="startDistributableEquity">START DISTRIBUTABLE EQUITY</label>
-                            <input type="text" ng-value="ctrl.carveOut.name" class="form-control input-sm" id="startDistributableEquity" />
+                            <input type="text" ng-model="ctrl.equityDetail.startEquity" class="form-control input-sm" id="startDistributableEquity" />
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="endDistributableEquity">END DISTRIBUTABLE EQUITY</label>
-                            <input type="text" ng-value="ctrl.carveOut.issueDate" class="form-control input-sm" id="endDistributableEquity" />
+                            <input type="text" ng-model="ctrl.equityDetail.endEquity" class="form-control input-sm" id="endDistributableEquity" />
                         </div>
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
                             <label class="form-label" for="amountWithinDistributableEquityRange">($) WITHIN DISTRIBUTABLE EQUITY RANGE</label>
-                            <input type="text" ng-value="ctrl.carveOut.payoutBases" class="form-control input-sm" id="amountWithinDistributableEquityRange" />
+                            <input type="text" ng-model="ctrl.equityDetail.range" class="form-control input-sm" id="amountWithinDistributableEquityRange" />
                         </div>
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
-                            <label class="form-label" for="endLimitRequeired">END LIMIT REQUEIRED</label>
+                            <label class="form-label" for="endLimitRequeired">END LIMIT REQUIRED</label>
                             <select name="endLimitRequeired"
                                     id="endLimitRequeired"
                                     class="form-control input-sm"
-                                    ng-model="ctrl.carveOut.endLimitRequeired"
+                                    ng-model="ctrl.equityDetail.endLimitRequired"
                                     element-modifier="inputValModifier"
                                     ng-options="item.value as item.label for item in ctrl.YNValues">
                             </select>

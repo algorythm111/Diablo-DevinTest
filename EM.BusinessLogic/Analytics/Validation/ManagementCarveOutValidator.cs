@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Awards.Validation
         public ManagementCarveOutValidator()
         {
             RuleFor(x => x.CarveOutName).Length(1, 60).Matches(@"^[0-9a-zA-Z ]+$");
+            RuleFor(x => x.TotalAllocated).InclusiveBetween(0, 100);
             RuleFor(x => x.IssueDate).NotEmpty();
             RuleForEach(x => x.EquityDetails).SetValidator(x => new EquityDetailValidator(x));
             RuleFor(x => x.EquityDetails).Must(Must)

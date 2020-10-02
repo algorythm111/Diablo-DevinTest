@@ -1,87 +1,122 @@
 ﻿namespace admin.analytics {
-    (function () {
 
-        angular.module("admin.analytics").controller("adminAnalyticsCarveOutDetailController", ctrlFn);
+    class AdminAnalyticsCarveOutDetailController {
 
-        ctrlFn.$inject = ["analyticsSvc", "$stateParams", "uiAlertsService", "$scope", "validationService", "$state", "$uibModal", "$localStorage"];
+        public carveOut: IManagementCarveOutSecurity;
+        public equityDetail: IEquityDetail;
 
-        function ctrlFn(analyticsSvc, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal, $localStorage) {
-            var vm = this;
-            vm.analyticsSvc = analyticsSvc;
-            vm.carveOutId = Number($stateParams.id);
-            vm.isNew = !vm.carveOutId;
-            vm.carveOut = {};
-            vm.analyticsSvc.isInitialized.initialized = true;
-            vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-            vm.YNValues = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];
+        public columnDefs: uiGrid.IColumnDef[] = [
+            { field: 'startEquity', displayName: 'START EQUITY', type: 'number' },
+            { field: 'endEquity', displayName: 'END EQUITY', type: 'number' },
+            { field: 'range', displayName: 'RANGE', type: 'number' },
+        ];
 
-            // column definitions to be passed into the list page directive
-            vm.columnDefs = [
-                { field: 'startEquity', displayName: 'START EQUITY', type: 'number' },
-                { field: 'endEquity', displayName: 'END EQUITY', type: 'number' },
-                { field: 'range', displayName: 'RANGE', type: 'number' },
-            ];
+        public actions = [
+            { displayName: "Save", action: () => this.save(), safeForReadOnly: false },
+            { displayName: "Save and Exit", action: () => this.saveAndExit(), safeForReadOnly: false },
+            { displayName: "Exit without Saving", action: () => this.exit() },
+        ];
 
+        public YNValues = [
+            { value: true, label: 'Yes' },
+            { value: false, label: 'No' }
+        ];
+
+        public get isNew() {
+            return !this.carveOutId;
+        }
+
+        public get safeForReadOnly() {
+            return this.$localStorage.userProfileLocal.securityLevel >= 2;
+        }
+
+        private carveOutId: number;
+
+        // Injection notation needed for proper minification
+        public static $inject: string[] = [
+            "analyticsSvc",
+            "$stateParams",
+            "uiAlertsService",
+            "$scope",
+            "validationService",
+            "$state",
+            "$uibModal",
+            "$localStorage"
+        ];
+
+        constructor(
+            private analyticsSvc,
+            private $stateParams,
+            private uiAlertsService,
+            private $scope,
+            private validationService,
+            private $state,
+            private $uibModal,
+            private $localStorage
+        ) {
+            this.carveOutId = Number($state.params.id);
+            analyticsSvc.isInitialized.initialized = true;
             uiAlertsService.clearAlerts();
-            if (vm.carveOutId) {
-                loadData();
-            }
 
-            vm.save = function () {
-                vm.persistCarveOut(false);
-            }
-
-            vm.saveAndExit = function () {
-                vm.persistCarveOut(true);
-            }
-
-            vm.exit = function () {
-                window.location.href = "/em/Administration/Analytics/Index#/ManagementCarveOut";
-            }
-
-            vm.persistCarveOut = function (shouldExit) {
-                if (shouldExit) vm.exit();
-            }
-
-            vm.createEquity = function () {
-                console.log('createEquity');
-            }
-
-            vm.deleteSelectedEquities = function () {
-                console.log('deleteEquity');
-            }
-
-            vm.actions = [
-                {
-                    displayName: "Save",
-                    action: vm.save,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Save and Exit",
-                    action: vm.saveAndExit,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Exit without Saving",
-                    action: vm.exit
-                },
-            ];
-
-            function loadData() {
-
-                vm.analyticsSvc.isInitialized.initialized = false;
-                var dataPromise = vm.analyticsSvc.getCarveOut(vm.carveOutId);
-                dataPromise.then(function (result) {
-                    vm.carveOut = result;
-                });
-                dataPromise.catch(function (response) {
-                    uiAlertsService.createErrorAlert(response);
-                });
-                dataPromise.finally(function () {
-                    vm.analyticsSvc.isInitialized.initialized = true;
-                });
+            if (!this.isNew) {
+                this.loadData();
             }
         }
-    })(); { }
+
+        public save() {
+            this.persistCarveOut(false);
+        }
+
+        public saveAndExit() {
+            this.persistCarveOut(true);
+        }
+
+        public exit() {
+            window.location.href = "/em/Administration/Analytics/Index#/ManagementCarveOut";
+        }
+
+        public createEquity() {
+            let equityDetails = this.carveOut.equityDetails || [];
+            equityDetails.push(Object.assign({}, this.equityDetail));
+            this.carveOut.equityDetails = equityDetails;
+        }
+
+        public deleteSelectedEquities() {
+            console.log('deleteEquity');
+        }
+
+        private persistCarveOut(shouldExit) {
+            this.analyticsSvc.isInitialized.initialized = false;
+
+            this.analyticsSvc.createCarveOut(this.carveOut)
+                .then(result => {
+                    alert(result);
+                    if (shouldExit) this.exit();
+                })
+                .catch(response => {
+                    this.uiAlertsService.createErrorAlert(response);
+                }).finally(x => {
+                    this.analyticsSvc.isInitialized.initialized = true;
+                });
+        }
+
+        private loadData() {
+            this.analyticsSvc.isInitialized.initialized = false;
+            var dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId);
+            dataPromise.then(result => {
+                this.carveOut = result;
+            });
+            dataPromise.catch(response => {
+                this.uiAlertsService.createErrorAlert(response);
+            });
+            dataPromise.finally(x => {
+                this.analyticsSvc.isInitialized.initialized = true;
+            });
+        }
+    }
+
+    (function () {
+        angular.module("admin.analytics")
+            .controller("AdminAnalyticsCarveOutDetailController", AdminAnalyticsCarveOutDetailController);
+    })();
 }

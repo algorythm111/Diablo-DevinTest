@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Analytics.Enums
         [Description("Variable Amount ($)")]
         VariableAmount,
 
-        [Description("Variable Rate ($)")]
+        [Description("Variable Rates ($)")]
         VariableRates
     }
 }
