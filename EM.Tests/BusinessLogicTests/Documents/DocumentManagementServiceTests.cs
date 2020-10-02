@@ -3513,7 +3513,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.StockOption.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
                 var rsData = new LinkedAwardRecipientEnvelopeQuery()
@@ -3575,7 +3576,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
 
@@ -5969,7 +5971,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.StockOption.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
                 var rsData = new LinkedPlanRecipientEnvelopeQuery()
@@ -6031,7 +6034,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
 
@@ -8406,7 +8410,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.StockOption.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
                 var rsData = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
@@ -8468,7 +8473,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
 
