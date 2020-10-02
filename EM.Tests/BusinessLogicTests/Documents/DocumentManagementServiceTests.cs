@@ -3400,6 +3400,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(new PackageDtoQuery()
                     {
@@ -3433,10 +3434,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
 
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = true
+                        }
+                    }
+                });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    companyRepository: companyRepository);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { dto });
 
                 // Assert
@@ -5876,10 +5890,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
 
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = true
+                        }
+                    }
+                });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    companyRepository: companyRepository);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { dto });
 
                 // Assert
@@ -8300,10 +8327,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
 
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = true
+                        }
+                    }
+                });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    companyRepository: companyRepository);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { dto });
 
                 // Assert
