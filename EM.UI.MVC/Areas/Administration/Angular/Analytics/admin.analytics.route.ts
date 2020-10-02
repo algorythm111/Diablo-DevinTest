@@ -13,7 +13,7 @@ namespace admin.analytics {
 
       $stateProvider.state('OutcomeScenarios', {
         url: '/OutcomeScenarios',
-        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenarios.tmpl.html',
+        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario.list.tmpl.html',
         controller: 'adminAnalyticsOutcomeScenariosController as ctrl',
         onEnter: function () {
           currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
@@ -22,7 +22,7 @@ namespace admin.analytics {
 
       $stateProvider.state('NewOutcomeScenario', {
         url: '/NewScenario',
-        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
+        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario.detail.tmpl.html',
         controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
         onEnter: function () {
           currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
@@ -31,7 +31,7 @@ namespace admin.analytics {
 
       $stateProvider.state('EditOutcomeScenario', {
         url: '/Scenario/:id',
-        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario-detail.tmpl.html',
+        templateUrl: '/EM/Areas/Administration/Angular/Analytics/admin.analytics.outcome-scenario.detail.tmpl.html',
         controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
         onEnter: function () {
           currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');

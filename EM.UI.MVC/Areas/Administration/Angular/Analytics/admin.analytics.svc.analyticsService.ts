@@ -10,7 +10,27 @@ namespace admin.analytics {
       var me = this;
       me.analyticsGateway = analyticsGatewaySvc;
 
-      me.outcomeScenario = null;
+      me.isInitialized = {
+        initialized: false
+      };
+
+      me.getOutcomeScenarios = function () {
+        // var promise = me.analyticsGateway.getOutcomeScenarios();
+        var promise = Promise.resolve([]);
+        return promise;
+      }
+      me.getOutcomeScenario = function (outcomeScenarioId) {
+        var promise = me.analyticsGateway.getOutcomeScenario(outcomeScenarioId);
+        return promise;
+      }
+      me.createOutcomeScenario = function (model) {
+        var promise = me.participantGateway.createOutcomeScenario(model);
+        return promise;
+      }
+      me.deleteOutcomeScenario = function (outcomeScenarioId) {
+        var promise = me.participantGateway.deleteOutcomeScenario(outcomeScenarioId);
+        return promise;
+      }
 
     }
 
