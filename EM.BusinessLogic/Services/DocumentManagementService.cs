@@ -4585,6 +4585,7 @@ namespace EM.BusinessLogic.Services
             Expression<Func<LinkedPackageRecipientQuery, bool>> general = this.GetLinkedRecipientValidator(package);
             return this.GetGrantRecipientValidations(companyId, package.PackageType)
                 .Select(v => v.Validation)
+                .DefaultIfEmpty(x => true)
                 .Aggregate((v1, v2) => v1.And(v2))
                 .And(x => general.Invoke(x));
         }
