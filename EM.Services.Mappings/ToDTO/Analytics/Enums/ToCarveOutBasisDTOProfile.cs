@@ -5,7 +5,7 @@ using EM.Utilities.Extensions;
 namespace EM.Services.Mappings.ToDTO.Analytics.Enums
 {
     /// <summary>
-    /// <see cref="CarveOutBasis"/> to string
+    /// <see cref="CarveOutBasis"/> to <see cref="string"/>
     /// </summary>
     public class ToCarveOutBasisDTOProfile : Profile
     {

@@ -5,7 +5,7 @@ using EM.Utilities.Extensions;
 namespace EM.Services.Mappings.ToDTO.Analytics.Enums
 {
     /// <summary>
-    /// <see cref="PayoutBasis"/> to string
+    /// <see cref="PayoutBasis"/> to <see cref="string"/>
     /// </summary>
     public class ToPayoutBasisDTOProfile : Profile
     {
