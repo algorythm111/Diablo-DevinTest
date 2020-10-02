@@ -11,6 +11,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.Entities.Awards;
@@ -3343,7 +3344,8 @@ namespace EM.Entities.Repositories
                     Id = (int)g.GRANTID,
                     PlanName = null,
                     GrantStatus = g.STATUS,
-                    PlanId = (int)g.STOCKOPTIONPLANID
+                    PlanId = (int)g.STOCKOPTIONPLANID,
+                    GrantActionSetup = (GrantActionSetup)g.GRANTACTIONSETUPCODE
                 };
             }
             return g => g == null ? null : new GrantQuery()
@@ -3356,7 +3358,8 @@ namespace EM.Entities.Repositories
                 Id = (int)g.GRANTID,
                 PlanName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 GrantStatus = g.STATUS,
-                PlanId = (int)g.STOCKOPTIONPLANID
+                PlanId = (int)g.STOCKOPTIONPLANID,
+                GrantActionSetup = (GrantActionSetup)g.GRANTACTIONSETUPCODE
             };
         }
 
@@ -3374,7 +3377,8 @@ namespace EM.Entities.Repositories
                     Id = (int)r.RSAWARDID,
                     PlanName = null,
                     GrantStatus = r.STATUS,
-                    PlanId = (int)r.STOCKOPTIONPLANID
+                    PlanId = (int)r.STOCKOPTIONPLANID,
+                    GrantActionSetup = (GrantActionSetup)r.GRANTACTIONSETUPCODE,
                 };
             }
             return r => r == null ? null : new GrantQuery()
@@ -3387,7 +3391,8 @@ namespace EM.Entities.Repositories
                 Id = (int)r.RSAWARDID,
                 PlanName = r.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 GrantStatus = r.STATUS,
-                PlanId = (int)r.STOCKOPTIONPLANID
+                PlanId = (int)r.STOCKOPTIONPLANID,
+                GrantActionSetup = (GrantActionSetup)r.GRANTACTIONSETUPCODE,
             };
         }
 
