@@ -69,6 +69,8 @@ using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO;
 using EM.Services.Mappings.ToDTO.Audits;
 using EM.Services.Mappings.ToDTO.Preclearance;
+using EM.Services.Mappings.ToDTO.Analytics;
+using EM.Services.Mappings.ToDTO.Analytics.Enums;
 
 namespace EM.Services.Mappings
 {
@@ -90,6 +92,12 @@ namespace EM.Services.Mappings
                 //
                 // wire up BO to DTO maps
                 //
+
+                // analytics
+                config.AddProfile(new ToCarveOutBasisDTOProfile());
+                config.AddProfile(new ToPayoutBasisDTOProfile());
+                config.AddProfile(new ToEquityDetailDTOProfile());
+                config.AddProfile(new ToManagementCarveOutDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -118,7 +126,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCountryRuleDTOProfile());
                 config.AddProfile(new ToLegalEntityDTOProfile());
 
-                //audits
+                // audits
                 config.AddProfile(new FromAuditJoinInfoDTOProfile());
                 config.AddProfile(new FromAuditParamDTOProfile());
 

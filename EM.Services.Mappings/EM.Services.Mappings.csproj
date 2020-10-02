@@ -387,6 +387,10 @@
     <Compile Include="ToDTO\Accounting\ToPerformanceFlagDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToStatisticalVolatilityRatePricingDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\Enums\ToCarveOutBasisDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\Enums\ToPayoutBasisDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToEquityDetailDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditTabCountDTOProfile.cs" />

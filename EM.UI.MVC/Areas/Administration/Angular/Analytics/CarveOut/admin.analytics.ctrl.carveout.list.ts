@@ -12,14 +12,13 @@
 
             // column definitions to be passed into the list page directive
             me.columnDefs = [
-                { field: 'carveOutName', displayName: 'CARVE-OUT NAME', visible: true },
-                { field: 'carveBasis', displayName: 'CARVE-OUT BASIS', visible: true },
-                { field: 'totalAllocated', displayName: 'TOTAL ALLOCATED %', visible: true },
-                { field: 'createdBy', displayName: 'CREATED BY', visible: true },
+                { field: 'carveOutName', displayName: 'CARVE-OUT NAME' },
+                { field: 'carveOutBasis', displayName: 'CARVE-OUT BASIS', filter: { type: 'select' } },
+                { field: 'totalAllocated', displayName: 'TOTAL ALLOCATED %', type: 'number' },
+                { field: 'createdBy', displayName: 'CREATED BY' },
                 {
                     field: 'createDate',
                     displayName: 'CREATE DATE',
-                    visible: true,
                     cellFilter: "date:'MM/dd/yyyy'",
                     filterCellFiltered: true,
                     type: 'date',

@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Analytics.Enums;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.ToDTO.Analytics.Enums
+{
+    /// <summary>
+    /// <see cref="PayoutBasis"/> to string
+    /// </summary>
+    public class ToPayoutBasisDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper Configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<PayoutBasis, string>().ConvertUsing(src => src.GetDescription());
+        }
+    }
+}
