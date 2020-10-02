@@ -12,6 +12,18 @@
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="form form-group">
+                                <label class="control-label" for="packageType">PACKAGE TYPE</label>
+                                <select name="packageType" id="packageTypes" class="input-sm form-control"
+                                        ng-model="ctrl.selection.packageTypeSelectedOption"
+                                        element-modifier="inputValModifier"
+                                        ng-options="value.enum as value.description for (key, value) in ctrl.docpackagesEnumDetailProvider.PackageTypeLookup | packageTypesFilter | orderBy:'description'"
+                                        ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
+                                        ng-disabled="ctrl.existingPackage !== null"
+                                        required></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form form-group">
                                 <label class="control-label" for="packageName">PACKAGE NAME</label>
                                 <input type="text"
                                        class="form-control input-sm"
@@ -21,18 +33,6 @@
                                        ng-disabled="ctrl.vm.isPackageReleased"
                                        element-modifier="inputValModifier"
                                        required />
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form form-group">
-                                <label class="control-label" for="packageType">PACKAGE TYPE</label>
-                                <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                        ng-model="ctrl.selection.packageTypeSelectedOption"
-                                        element-modifier="inputValModifier"
-                                        ng-options="value.enum as value.description for (key, value) in ctrl.docpackagesEnumDetailProvider.PackageTypeLookup | packageTypesFilter"
-                                        ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
-                                        ng-disabled="ctrl.existingPackage !== null"
-                                        required></select>
                             </div>
                         </div>
                     </div>
@@ -67,10 +67,10 @@
                         <div class="row-spacer"></div>
                         <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.documentSection.html'"></ng-include>
                         <div class="row-spacer"></div>
+                        <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.packageLinksSection.html'"></ng-include>
+                        <div class="row-spacer"></div>
                         <ng-include ng-if="ctrl.vm.package.packageType !== 'StandAlone'"
                                     src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.recipientsSection.html'"></ng-include>
-                        <div class="row-spacer"></div>
-                        <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.packageLinksSection.html'"></ng-include>
                     </uib-accordion>
                 </div>
 

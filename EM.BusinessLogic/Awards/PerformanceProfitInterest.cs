@@ -1,5 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Plans.Enums;
+﻿using EM.BusinessLogic.Plans.Enums;
+using System;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? GrantPrice { get; set; }
         public PiuVestingType PiuVestingType => PiuVestingType.PerformanceBased;
         public PiuDistributionMethod PiuDistributionMethod { get; set; }
-        public bool PiuReq100PctVesting { get; set; } 
+        public bool PiuReq100PctVesting { get; set; }
+        public DateTime? PiuPerformanceTrueUpProcessedDate { get; set; }
     }
 }

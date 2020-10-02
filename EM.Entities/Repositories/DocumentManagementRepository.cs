@@ -11,6 +11,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
@@ -55,18 +56,21 @@ namespace EM.Entities.Repositories
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private readonly ILogger<DocumentManagementRepository> _logger;
+        private readonly NotificationEnumTranslator _notificationEnumTranslator;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
             ICommunicationRepository communicationRepository,
             IEquityHolderQueryFactory equityHolderQueryFactory,
-            ILogger<DocumentManagementRepository> logger) :
+            ILogger<DocumentManagementRepository> logger,
+            NotificationEnumTranslator notificationEnumTranslator) :
             base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
             _communicationRepository = communicationRepository;
             _equityHolderQueryFactory = equityHolderQueryFactory;
             _logger = logger;
+            _notificationEnumTranslator = notificationEnumTranslator;
         }
 
         #region link
@@ -1652,7 +1656,8 @@ namespace EM.Entities.Repositories
             IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y");
+                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic);
 
             IQueryable<DocumentPackageRecipientLinkEquityHolder> packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
@@ -2571,6 +2576,24 @@ namespace EM.Entities.Repositories
             existing.EXTERNALID = envelopeDocument.ExternalId;
             existing.SIGNEDDOCID = envelopeDocument.SignedDocId;
             this.context.SaveChanges();
+        }
+
+        public bool AnyEnvelopeCompletedNotifications(decimal companyid, decimal envelopeId)
+        {
+            var codeExternal = _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.DocMgmtEnvelopeCompletedExternal);
+            var codePortal = _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.DocMgmtEnvelopeCompletedPortal);
+            return context.DOCUMENT_ENVELOPES
+                .Where(x => x.DOCUMENT_PACKAGE.COMPANYID == companyid && x.DOCUMENTENVELOPEID == envelopeId)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .Join(
+                    context.NOTIFICATION_QUEUE
+                        .Where(x => x.NotificationQueueType == NotificationQueueType.DocumentEnvelopeRecipientId
+                            && (x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == codeExternal 
+                            || x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == codePortal)),
+                    r => r.DOCUMENTENVELOPERECIPIENTID,
+                    q => q.ENTITYID,
+                    (r, q) => q)
+                .Any();
         }
         #endregion
 

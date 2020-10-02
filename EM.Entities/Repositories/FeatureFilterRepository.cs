@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.Entities.Helpers;
 using EM.Utilities;
 using System;
@@ -39,6 +40,15 @@ namespace EM.Entities.Repositories
                     f => f.REFERENCEID,
                     s => s.ROUTEID,
                     (f, s) => s.ROUTE)
+                .ToList();
+        }
+        
+        public List<decimal> GetFeatureNotificationTypeIds(decimal featureId)
+        {
+            return _oracleContext.NOTIFICATION_GROUPS
+                .Where(x => x.NotificationGroupType == NotificationGroupType.Feature && x.ENTITYID == featureId)
+                .SelectMany(x => x.NOTIFICATION_TYPE_GROUPS)
+                .Select(x => x.TYPEID)
                 .ToList();
         }
     }

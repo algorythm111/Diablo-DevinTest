@@ -947,6 +947,7 @@ namespace EM.Services.Controllers
             dto.ForeignExchangeRateEnabled = _companyRepo.IsForeignExchangeRateEnable(companyId);
             dto.EsppTradeRestrictionsEnabled = _companyRepo.IsEsppTradeRestrictionsEnabled(companyId);
             dto.EnableStatisticalVolatality = _companyRepo.EnabledStatisticalVolatality(companyId);
+            dto.CapTableAnalyticsEnabled = _companyRepo.IsCapTableAnalyticsEnabled(companyId) && _userRepo.IsCapTableAnalyticsEnabled(dto.UserId);
             dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
             dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
             return Request.CreateResponse(HttpStatusCode.OK, dto);

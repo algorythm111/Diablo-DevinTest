@@ -30,6 +30,10 @@ namespace EM.Entities.Equityholders.Configurations
 
             this.Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
+
+            this.Property(e => e.GROUPMEMBERMANAGEMENTENABLED)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }

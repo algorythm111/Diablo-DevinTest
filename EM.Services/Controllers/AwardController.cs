@@ -3161,6 +3161,37 @@ namespace EM.Services.Controllers
         }
         #endregion reset banking event for performance banking records
 
+        #region reset incremental true up event for piu performance banking records
+
+        /// <summary>
+        /// Get processed incremental true up events for the selected company
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("performanceTrueUpEvents")]
+        [ResponseType(typeof(List<ProcessedPerformanceTrueUpEventDTO>))]
+        public HttpResponseMessage GetProcessedTrueUpEvents()
+        {
+            var processedTrueUpEvents = _awardRepository.GetProcessedTrueUpEvents(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ProcessedPerformanceTrueUpEventDTO>>(processedTrueUpEvents);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Reset incremental true up event
+        /// </summary>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("performanceTrueUpEvents/reset")]
+        [ResponseType(typeof(SaveBankingResetResult))]
+        public HttpResponseMessage ResetTrueUpEvent(List<int> vestingScheduleIds)
+        {                   
+            var result = _awardRepository.ResetTrueUpEvent(SessionVars.CompanyID, SessionVars.UserID, vestingScheduleIds);
+            return ProcessResponse(result);
+        }
+        #endregion reset banking event for performance banking records
+
+
         #region pnq vesting events
         /// <summary>
         /// this function returns pnq vesting events

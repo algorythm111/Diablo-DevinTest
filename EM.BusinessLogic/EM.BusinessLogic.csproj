@@ -201,6 +201,8 @@
     <Compile Include="Awards\PIU.cs" />
     <Compile Include="Awards\PPIU.cs" />
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
+    <Compile Include="Awards\ProcessedEvent.cs" />
+    <Compile Include="Awards\ProcessedPerformanceTrueUpEvent.cs" />
     <Compile Include="Awards\ProfitInterest.cs" />
     <Compile Include="Awards\Queries\GrantQuery.cs" />
     <Compile Include="Awards\RestrictedAwardRepurchase.cs" />

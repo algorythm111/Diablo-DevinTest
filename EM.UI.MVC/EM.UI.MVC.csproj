@@ -378,6 +378,12 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.list.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.detail.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.outcome-scenario.detail.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.outcome-scenario.list.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.svc.preclearanceAttestationGateway.js" />
@@ -387,6 +393,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.preclearancerequests.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.voidReason.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.tmpl.performanceTrueUp.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.details.html" />
     <Content Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.tmpl.usergroups.list.html" />
@@ -439,6 +446,14 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.ctrl.outcome-scenario.detail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.route.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.analyticsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.analyticsService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.ctrl.outcome-scenario.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailContainer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.ts" />
@@ -476,6 +491,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.cashAccrued.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.contact.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.preclearancerequests.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.types.ts" />
@@ -677,7 +694,6 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.history.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.list.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.contact.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employment.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.tax.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.dir.list.js" />
@@ -685,7 +701,6 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.bulkEdit.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.closingStatementView.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.history.html" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.module.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.svc.changeTracker.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.trustedHtml.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppintegrations.newexportfilter.js" />
@@ -763,7 +778,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newtransaction.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.details.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.ts" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.header.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.header.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.list.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.module.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.piuTaxDistribution.ts" />
@@ -778,7 +793,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.tax.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.newtransaction.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.order.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.route.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.details.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.equitytransactions.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.equitytransactionsdetailbase.html" />
@@ -1237,6 +1252,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\Services\admin.part.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.ctrl.performanceTrueUpMain.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpService.ts" />
     <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
@@ -3114,6 +3132,9 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.types.ts" />
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />
+    <Content Include="Areas\Administration\Views\Analytics\Index.cshtml" />
+    <Content Include="Areas\Administration\Views\Analytics\OutcomeScenario.cshtml" />
+    <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -3350,6 +3371,7 @@
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
+    <Compile Include="Areas\Administration\Controllers\AnalyticsController.cs" />
     <Compile Include="Areas\Administration\Controllers\CommunicationsController.cs" />
     <Compile Include="Areas\Administration\Controllers\DocumentManagementController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPDispositionsController.cs" />
