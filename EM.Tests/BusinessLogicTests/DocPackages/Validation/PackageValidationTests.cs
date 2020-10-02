@@ -13,6 +13,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services;
 using EM.Tests.BusinessLogicTests.Documents;
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
@@ -298,13 +299,16 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
                ISignaturePackageCreateValidator signatureCreateValidator = null,
                ISignaturePackageUpdateValidator signatureUpdateValidator = null,
+               IStandAlonePackageCreateValidator standAlonePackageCreateValidator = null,
                IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
                IAwardEnumTranslator awardEnumTranslator = null,
                IUserManagementRepository userManagementRepository = null,
                IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
                IPersistenceHelper persistenceHelper = null,
                IEnvironmentService environmentService = null,
-               ICompanyRepository companyRepository = null)
+               ICompanyRepository companyRepository = null,
+               INotificationRepository notificationRepository = null,
+               ILogger<DocumentManagementService> logger = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -321,13 +325,16 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 seedCapitalAcceptanceCreateValidator,
                 signatureCreateValidator,
                 signatureUpdateValidator,
+                standAlonePackageCreateValidator,
                 equityHolderEnumTranslator,
                 awardEnumTranslator,
                 userManagementRepository,
                 docMgmtEnvelopeService,
                 persistenceHelper,
                 environmentService,
-                companyRepository);
+                companyRepository,
+                notificationRepository,
+                logger);
         }
     }
 }

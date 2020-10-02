@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.BusinessLogic.Documents.Links
 {
@@ -6,5 +7,6 @@ namespace EM.BusinessLogic.Documents.Links
     {
         decimal? Id { get; set; }
         decimal AddNew(IDocumentManagementService documentManagementService, decimal recipientId, decimal userId);
+        RecipientLinkType RecipientLinkType { get; }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.Entities.Results

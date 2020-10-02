@@ -152,6 +152,7 @@
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeDetailDTO.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeDocumentLibraryDTO.cs" />
+    <Compile Include="Documents\Envelopes\EnvelopeRecipientStatusDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedEnvelopeValidationDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedDistributionGroupEnvelopeDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
@@ -278,7 +279,7 @@
     <Compile Include="Notifications\NotificationTokenDTO.cs" />
     <Compile Include="Orders\SaleOrderType.cs" />
     <Compile Include="PartnerIntegration\PartnerDTO.cs" />
-    <Compile Include="Preclearance\PreclearanceRequestDTO.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestCompanyDTO.cs" />
     <Compile Include="Reports\BatchReportDTO.cs" />
     <Compile Include="Reports\BatchReportEntryDTO.cs" />
     <Compile Include="Reports\BatchReportQueueEntryDTO.cs" />

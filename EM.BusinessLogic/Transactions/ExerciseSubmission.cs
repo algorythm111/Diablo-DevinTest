@@ -53,12 +53,14 @@ namespace EM.BusinessLogic.Transactions
         public decimal SurrenderedShares { get; set; }
         public bool Take83bElection { get; set; }
         public DateTime? ElectionDateFor83b { get; set; }
+        public bool Is10b51Trade { get; set; }
 
         /// <summary>
         /// Creates a new exercise
         /// </summary>
         /// <returns></returns>
-        public ISaveResult CreateExercise(ITransactionRepository repo, ITransactionValidationRepository valRepo, int companyId, int userId, int roleId)
+        public ISaveResult CreateExercise(
+            ITransactionRepository repo, ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo, int companyId, int userId, int roleId)
         {
             var errFac = new ResultErrorFactory();
             if (IsValid)
@@ -77,18 +79,18 @@ namespace EM.BusinessLogic.Transactions
             }
 
             CompanyId = companyId;
-            var result = Validate(valRepo);
+            var result = Validate(valRepo, eqHolderRepo);
             if (result.IsValid)
             {
-                var saveResult = CreateExercise(repo, valRepo, companyId, userId, roleId);
+                var saveResult = CreateExercise(repo, valRepo, eqHolderRepo, companyId, userId, roleId);
                 return saveResult;
             }
             return errFac.GetErrorResult(result);
         }
 
-        public ValidationResult Validate(ITransactionValidationRepository valRepo)
+        public ValidationResult Validate(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo)
         {
-            var validator = new ExerciseSubmissionValidator(valRepo);
+            var validator = new ExerciseSubmissionValidator(valRepo, eqHolderRepo);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

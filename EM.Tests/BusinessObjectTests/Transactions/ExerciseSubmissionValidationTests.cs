@@ -35,7 +35,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
                 var exerDate = reload.OptionExpirationDate.AddDays(5);
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, exerDate);
-                var validator = new ExerciseSubmissionValidator(TransactionValidationRepository);
+                var validator = new ExerciseSubmissionValidator(TransactionValidationRepository, EquityHolderRepository);
                 var result = validator.Validate(sub);
                 Assert.False(result.IsValid);               
                 Assert.True(result.Errors.Any(x => x.ErrorMessage == "Exercise is not allowed because this grant expired prior to the Exercise Date."));
@@ -74,7 +74,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 var exerDate = reload.VestingStartDate.AddYears(5);
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, exerDate);
                 sub.SharesToExercise = 999999999;
-                var validator = new ExerciseSubmissionValidator(TransactionValidationRepository);
+                var validator = new ExerciseSubmissionValidator(TransactionValidationRepository, EquityHolderRepository);
                 var result = validator.Validate(sub);
                 Assert.False(result.IsValid);
                 Assert.True(result.Errors.Count == 1);

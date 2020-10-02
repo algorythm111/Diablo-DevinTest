@@ -346,7 +346,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository,TransactionValidationRepository,companyId,userId,roleId);
+                var result = sub.CreateExercise(TransactionRepository,TransactionValidationRepository,EquityHolderRepository,companyId, userId,roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -402,7 +402,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -458,7 +458,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -514,7 +514,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -573,7 +573,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -631,7 +631,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -686,7 +686,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             int exerciseId = 0;
             try
             {
-                var result = bo.CreateExercise(TransactionRepository, TransactionValidationRepository, companyId, userId, roleId);
+                var result = bo.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 

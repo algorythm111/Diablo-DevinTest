@@ -202,6 +202,7 @@
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToDistributionPackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\ToGrantAcceptancePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromPackageDTO\PackageTypeConverter.cs" />
+    <Compile Include="FromDTO\Documents\FromPackageDTO\ToStandAlonePackageProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\Profile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\RecipientTypeConverter.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToCompanyContactRecipientProfile.cs" />

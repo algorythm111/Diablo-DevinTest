@@ -42,6 +42,15 @@
             me.addNew("error", eventItem, errorMsg);
         }
 
+        me.clearAndErrors = function(eventItem, errorMsgs) {
+            me.clearAlerts();
+            if (errorMsgs.length > 0) {
+                errorMsgs.forEach(function(errorMsg) {
+                    me.addNew("error", eventItem, errorMsg);
+                });
+            }
+        }
+
         me.clearAndSuccess = function (eventItem) {
             me.clearAlerts();
             me.addNew("saved", eventItem);

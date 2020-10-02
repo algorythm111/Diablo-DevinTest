@@ -5,7 +5,8 @@
         GrantAcceptance = "GrantAcceptance",
         CertificateRepresentation = "CertificateRepresentation",
         SeedCapitalAcceptance = "SeedCapitalAcceptance",
-        Signature = "Signature"
+        Signature = "Signature",
+        StandAlone = "StandAlone",
     }
 
     const enum PackageStatus {

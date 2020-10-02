@@ -42,6 +42,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);
         ISaveResult DeleteDocument(int id, int companyId);
         ISaveResult DeleteRecipient(int id, bool removeAll, int companyId);
@@ -81,7 +82,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task<ISaveResult> ReleaseDistributionGroupEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
-        Task ProcessEnvelopeWebhookAsync(string requestBody);
+        void ProcessEnvelopeWebhook(string requestBody);
+        void ProcessEnvelopeEvents();
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
         List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId,
@@ -91,7 +93,7 @@ namespace EM.BusinessLogic.Interfaces.Services
             int pageSize);
         List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
         List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
-        List<(byte[] data, string fileName, string contentType)> GetEnvelopeDocumentsContents(int companyID, List<int> documentIds);
+        List<(byte[] data, string fileName, string contentType)> GetDocumentContents(int companyID, List<int> documentIds);
         List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
         List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes);
         List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities);

@@ -3,22 +3,31 @@
     import IListPageViewModel = uic.types.IListPageViewModel;
 
     type ListViewProps = 'datasourcepromise' | 'actionlist' | 'columndefs' | 'selectedrows' | 'refreshAfterDelFn' | 'onclickfunc';
-    export class SettingsUtilitiesUserGroups {
+
+    @Component('settings.util',
+        {
+            selector: 'settingsUtilitiesUserGroupsList',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.list.html',
+            bindings: {}
+        })
+    @Inject('settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', '$state')
+    export class SettingsUtilitiesUserGroupsList {
 
         pageName: string;
         userGroupListView: Pick<IListPageViewModel<IEquityHolderGroupDto>, ListViewProps>;
         callBackAfterDelete: () => void;
 
         constructor(
-            private mainUtilitiesSvc: IMainUtilitiesService,
             private userGroupSvc: ISettingsUtilitiesUserGroupsService,
             private uiAlertsService: IUiAlertsService,
             private $confirm: IConfirmFactory,
             private $q: ng.IQService,
-            private $scope: ISettingsUtilitiesUserGroupListScope) {
+            private $scope: ISettingsUtilitiesUserGroupListScope,
+            private $state: ng.ui.IStateService) {
 
             this.pageName = 'User Groups';
 
+            this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = false;
             const userGroupsPromise = this.userGroupSvc.getEquityHolderGroups().then(result => {
                 result.data.forEach(d => {
                     const dt = new Date(d.creationDateTime);
@@ -26,7 +35,7 @@
                 });
                 return result.data;
             }).finally(() => {
-                this.mainUtilitiesSvc.isInitialized.intialized = true;
+                this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = true;
             });
 
             this.userGroupListView = {
@@ -51,7 +60,7 @@
 
             this.$scope.$watch(() => this.userGroupListView.selectedrows.length, (newVal: number, oldVal: number) => {
                 if (newVal !== oldVal) {
-                    if (this.userGroupListView.actionlist.filter(a => a.displayName === 'DELETE SELECTED').length > 0) {
+                    if (this.userGroupListView.actionlist.some(a => a.displayName === 'DELETE SELECTED')) {
                         const action = this.userGroupListView.actionlist.find(a => a.displayName === 'DELETE SELECTED');
                         action.disabled = newVal === 0;
                     }
@@ -60,19 +69,18 @@
         }
 
         createNewUserGroup = (): void => {
-            this.$confirm({ text: `Create new user group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)?` }, { size: "sm" });
+            this.$state.go('UserGroups.List.Detail', {id: 0});
         }
 
-        goToUserGroupDetail = (id: number): void => {
-            this.$confirm({ text: `Update existing user group will be implemented in the work item# 54928 - (Diablo) As an SOA, I need the ability to assign participant user accounts to a grouping (create / edit)? - for id - ${id}` }, { size: "sm" });
+        goToUserGroupDetail = (equityHolderGroupId: number): void => {
+            this.$state.go('UserGroups.List.Detail', { id: equityHolderGroupId });
         }
 
         deleteSelectedUserGroups = (): void => {
             const userGroup = this.userGroupListView.selectedrows.length === 1 ? "User Group" : "User Groups";
             this.uiAlertsService.clearAlerts();
             this.$confirm({ text: `Deleting selected ${userGroup}. This will delete all the group members associated with this group. Continue?` }, { size: "sm" }).then(() => {
-                this.mainUtilitiesSvc.isInitialized.intialized = false;
-
+                this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = false;
                 const promises =
                     this.userGroupListView.selectedrows.map(
                         row => this.userGroupSvc.deleteEquityHolderGroup(row.id));
@@ -83,7 +91,7 @@
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.clearAndError(`Delete ${userGroup}.`, `Error deleting ${userGroup}`);
                 }).finally(() => {
-                    this.mainUtilitiesSvc.isInitialized.intialized = true;
+                    this.userGroupSvc.mainUtilitiesSvc.isInitialized.intialized = true;
                 });
             });
         }
@@ -94,9 +102,8 @@
 
         private handleDeletes(results: ISaveResult[], numberOfRowsSelected: number, fn: () => void): void {
             const userGroup = numberOfRowsSelected === 1 ? "User Group" : "User Groups";
-
             let alert: IAlert;
-            const successCount = results.filter(r => (r.successful === true)).length;
+            const successCount = results.filter(r => (r.successful)).length;
 
             if (successCount === numberOfRowsSelected) {
                 alert = {
@@ -116,13 +123,4 @@
             fn();
         }
     }
-
-    angular.module('settings.util').component('settingsUtilitiesUserGroups',
-        {
-            templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.list.html',
-            bindings: {
-
-            },
-            controller: ['utilitiesMainSvc', 'settingsUtilitiesUserGroupsService', 'uiAlertsService', '$confirm', '$q', '$scope', SettingsUtilitiesUserGroups]
-        });
 }

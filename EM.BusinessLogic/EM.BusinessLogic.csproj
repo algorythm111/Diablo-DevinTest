@@ -45,8 +45,8 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.0.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.0.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.1.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
@@ -66,6 +66,9 @@
     </Reference>
     <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -257,6 +260,7 @@
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="Common\DateSensitiveStrongPrimitive.cs" />
     <Compile Include="Communications\ActivationNoticeOptions.cs" />
     <Compile Include="Communications\ActivationNoticeRecipients.cs" />
     <Compile Include="Communications\AutomatedNotificationConfiguration.cs" />
@@ -318,6 +322,7 @@
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="Documents\DocPackages\CertificateRepresentationPackage.cs" />
+    <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageCreateValidator.cs" />
@@ -329,6 +334,8 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageBaseValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\IStandAlonePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageBaseValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageDeleteValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\GrantAcceptancePackageCreateValidator.cs" />
@@ -343,10 +350,14 @@
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\StandAlonePackageBaseValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\StandAlonePackageCreateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
+    <Compile Include="Documents\Enums\EnvelopeEventStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
+    <Compile Include="Documents\Enums\ErrorMessages.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
     <Compile Include="Documents\Enums\RecipientStatus.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeEvent.cs" />
@@ -395,7 +406,9 @@
     <Compile Include="Documents\Links\Validation\SecurityLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\SeedCapitalIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\StockOptionLinkValidator.cs" />
-    <Compile Include="Documents\Queries\EnvelopeDocumentListQuery.cs" />
+    <Compile Include="Documents\Queries\PackageDocumentQuery.cs" />
+    <Compile Include="Documents\Queries\StandAlonePackageQuery.cs" />
+    <Compile Include="Documents\Queries\DocumentLibraryDocumentQuery.cs" />
     <Compile Include="Documents\Queries\ExerciseAcceptanceLinkedExerciseRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedDistributionGroupEnvelopeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeDocumentQuery.cs" />
@@ -413,6 +426,7 @@
     <Compile Include="Documents\Queries\LinkedPackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedPlanRecipientEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\LookupRecipientLinkQuery.cs" />
+    <Compile Include="Documents\Envelopes\UnprocessedEnvelopeEvent.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeEventQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeRecipientLinkQuery.cs" />
@@ -600,6 +614,7 @@
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestAttestationMessagePptResponse.cs" />
+    <Compile Include="Preclearance\GetPreclearanceRequestsByGrantIdResponse.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestsPptResponse.cs" />
     <Compile Include="Preclearance\CreatePreclearanceRequest.cs" />
     <Compile Include="Preclearance\GetPreclearanceRequestsForSharesPptResponse.cs" />
@@ -609,7 +624,10 @@
     <Compile Include="Preclearance\PptPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptSharesPreclearanceRequest.cs" />
     <Compile Include="Preclearance\PptStockOptionsPreclearanceRequest.cs" />
+    <Compile Include="Preclearance\PreclearanceAttestionRequest.cs" />
     <Compile Include="Preclearance\PreclearanceRequest.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestsCalculateRemaining.cs" />
+    <Compile Include="Preclearance\PreclearanceRequestCompany.cs" />
     <Compile Include="Preclearance\PreclearanceGrant.cs" />
     <Compile Include="Preclearance\Enums\PreclearanceRequestStatus.cs" />
     <Compile Include="Preclearance\PreclearanceLot.cs" />

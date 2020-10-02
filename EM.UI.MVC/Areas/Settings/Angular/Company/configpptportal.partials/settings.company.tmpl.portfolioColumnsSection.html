@@ -255,6 +255,13 @@
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="raValueAtVest" id="raValueAtVest" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.raValueAtVest" />
+                            <label class="control-label" for="raValueAtVest">Value at Vest</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="raCurrentMarketPrice" id="raCurrentMarketPrice" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.raCurrentMarketPrice" />
                             <label class="control-label" for="raCurrentMarketPrice">Current Market Price</label>
@@ -300,6 +307,13 @@
                             <input type="checkbox" name="raTotal" id="raTotal" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.raTotal" />
                             <label class="control-label" for="raTotal">Total</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="raDeferredVestedValue" id="raDeferredVestedValue" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.raDeferredVestedValue" />
+                            <label class="control-label" for="raDeferredVestedValue">Deferred Vested Value</label>
                         </div>
                     </div>
                 </div>
@@ -407,6 +421,13 @@
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="paValueAtVest" id="paValueAtVest" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paValueAtVest" />
+                            <label class="control-label" for="paValueAtVest">Value at Vest</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="paCurrentMarketPrice" id="paCurrentMarketPrice" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paCurrentMarketPrice" />
                             <label class="control-label" for="paCurrentMarketPrice">Current Market Price </label>
@@ -452,6 +473,13 @@
                             <input type="checkbox" name="paTotal" id="paTotal" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paTotal" />
                             <label class="control-label" for="paTotal">Total</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="paDeferredVestedValue" id="paDeferredVestedValue" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paDeferredVestedValue" />
+                            <label class="control-label" for="paDeferredVestedValue">Deferred Vested Value</label>
                         </div>
                     </div>
                 </div>

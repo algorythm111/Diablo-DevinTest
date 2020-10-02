@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
@@ -10,7 +12,7 @@ namespace EM.BusinessLogic.Transactions.Validation
     public class ExerciseSubmissionValidator : AbstractValidator<ExerciseSubmission>
     {
         // see the "code" in option_exercise_process.aspx.vb starting at line 611
-        public ExerciseSubmissionValidator(ITransactionValidationRepository valRepo)
+        public ExerciseSubmissionValidator(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo)
         {
             RuleFor(x => x.SharesToExercise).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SalePrice).GreaterThanOrEqualTo(0);
@@ -23,6 +25,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x => x).Must(x => GrantNotExpired(valRepo, x)).WithMessage("Exercise is not allowed because this grant expired prior to the Exercise Date.");
             RuleFor(x => x).Must(x => ExercisableSharesNotExceeded(valRepo, x)).WithMessage("Exercisable shares exceeded");
             RuleFor(x => x).Must(x => LimitPriceAboveGrantPrice(valRepo,x)).WithMessage("Limit Price less than Grant Price");
+            RuleFor(x => x).Must(x => IsValid10b51TradeFlag(eqHolderRepo, x)).WithMessage("Equity holder is not 10b5-1 eligible");
             RuleFor(x => x).Must(x => EquityHolderNotInBlackout(valRepo, x)).WithMessage("Currently in Black Out");
 
             RuleFor(x => x.AwardPaymentMethod).Must(x =>
@@ -58,6 +61,11 @@ namespace EM.BusinessLogic.Transactions.Validation
 
         private bool EquityHolderNotInBlackout(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
         {
+            if (exer.Is10b51Trade)
+            {
+                return true;
+            }
+
             bool isBlackout =
                 valRepo.EquityHolderInBlackout(exer.AwardId, exer.EquityHolderId, exer.ExerciseDate ?? DateTime.Now.Date,
                     exer.AwardPaymentMethod, exer.TaxPaymentMethod, exer.ShareElectionMethod);
@@ -72,6 +80,16 @@ namespace EM.BusinessLogic.Transactions.Validation
             return true;
         }
 
+        private bool IsValid10b51TradeFlag(IEquityHolderRepository eqHolderRepo, ExerciseSubmission exer)
+        {
+            if (!exer.Is10b51Trade)
+            {
+                return true;
+            }
+
+            var latest10b51 = eqHolderRepo.GetLatestAsOf10b51(exer.EquityHolderId, exer.CompanyId, exer.ExerciseDate.GetValueOrDefault().Date);
+            return latest10b51.Value;
+        }
     }
 }
 

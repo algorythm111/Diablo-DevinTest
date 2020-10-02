@@ -150,6 +150,38 @@ namespace EM.Tests.RepositoryTests
             Assert.Null(result);
         }
 
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(true, true, null)]      // expired but also expiring today
+        [InlineData(false, true, null)]     // not expired but also expiring today
+        [InlineData(false, false, null)]    // not expired and not expiring today
+        [InlineData(true, false, OrderServiceConstProvider.OrderExpired)]   // expired in the past
+        public void CheckIfOrderCanBeCancelled_ExpireToday(bool hasExpired, bool expiringToday, string expectedError)
+        {
+            // arrange
+            var enumTrans = new TransactionEnumTranslator();
+            int expiringOffset = expiringToday ? 0 : 1;
+            int hasExpiredOffset = hasExpired ? 2 : 0;
+            var order = new Order()
+            {
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending
+                },
+                ACTION = OrderActionType.Market,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(expiringOffset)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(hasExpiredOffset);
+
+            // act
+            var uut = new OrderRepository(null, null, enumTrans, null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, RoleEnum.Employee);
+
+            // assert
+            Assert.Equal(expectedError, result);
+        }
+
         [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void CheckIfOrderCanBeCancelled_OrderNotFound()
