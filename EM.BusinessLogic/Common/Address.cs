@@ -50,7 +50,19 @@ namespace EM.BusinessLogic.Common
      
         protected bool Equals(Address other)
         {
-            return string.Equals(AddressLine1, other.AddressLine1) && string.Equals(AddressLine2, other.AddressLine2) && string.Equals(City, other.City) && string.Equals(AddressLine3, other.AddressLine3) && string.Equals(AddressLine4, other.AddressLine4) && string.Equals(State, other.State) && string.Equals(District, other.District) && string.Equals(PostalCode, other.PostalCode) && string.Equals(Country, other.Country) && string.Equals(Phone, other.Phone) && string.Equals(Fax, other.Fax) && AddressType == other.AddressType;
+            return string.Equals(AddressLine1, other.AddressLine1) && 
+                string.Equals(AddressLine2, other.AddressLine2) && 
+                string.Equals(City, other.City) && 
+                string.Equals(AddressLine3, other.AddressLine3) && 
+                string.Equals(AddressLine4, other.AddressLine4) && 
+                string.Equals(State, other.State) && 
+                string.Equals(District, other.District) && 
+                string.Equals(PostalCode, other.PostalCode) && 
+                string.Equals(Country, other.Country) && 
+                string.Equals(Phone, other.Phone) && 
+                string.Equals(Fax, other.Fax) && 
+                string.Equals(CellPhone, other.CellPhone) &&
+                AddressType == other.AddressType;
         }
 
         public override bool Equals(object obj)

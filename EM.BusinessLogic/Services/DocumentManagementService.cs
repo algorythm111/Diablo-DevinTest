@@ -14,6 +14,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.DTO.Common;
@@ -1032,14 +1033,7 @@ namespace EM.BusinessLogic.Services
             {
                 if (string.IsNullOrWhiteSpace(envelopeEvent.PerformedBy))
                 {
-                    if (envelopeEvent.EventType == EnvelopeEventType.RecipientApproved
-                        || envelopeEvent.EventType == EnvelopeEventType.RecipientDeclined
-                        || envelopeEvent.EventType == EnvelopeEventType.RecipientSigned
-                        || envelopeEvent.EventType == EnvelopeEventType.RecipientViewed)
-                    {
-                        //TODO: Set envelopeEvent.PerformedBy by getting the envelope recipient's full name
-                    }
-                    else if (userId.HasValue)
+                    if (userId.HasValue)
                     {
                         var user = _userManagementRepository.GetUser(userId.Value.ToInt());
                         envelopeEvent.PerformedBy = JoinFirstAndLastNames(user?.FirstName, user?.LastName) ?? user?.LoginId;
@@ -1877,11 +1871,13 @@ namespace EM.BusinessLogic.Services
             }
             else if (links.GroupBy(l => l.PackageId).Skip(1).Any())
             {
+                _logger.LogError("Multiple packages reference this exercise. Cannot release envelope (Exercise ID: {exerciseId}).", exerciseId);
                 saveResult.Errors.Add("Multiple packages reference this exercise. Cannot release envelope");
                 return Task.FromResult(saveResult as ISaveResult);
             }
             else if (links.Skip(1).Any(l => l.EnvelopeStatus != EnvelopeStatus.Voided))
             {
+                _logger.LogError("Exercise contains existing envelope and cannot be re-released (Exercise ID: {exerciseId}).", exerciseId);
                 saveResult.Errors.Add("Exercise contains existing envelope and cannot be re-released");
                 return Task.FromResult(saveResult as ISaveResult);
             }
@@ -2183,6 +2179,101 @@ namespace EM.BusinessLogic.Services
             return result?.Authorized ?? false;
         }
 
+        public ISaveResult ProcessEnvelopeRecipientStatus(decimal companyId, decimal envelopeRecipientId, RecipientStatus recipientStatus, decimal? userId, decimal? roleId)
+        {
+            var saveResult = new DocumentManagementSaveResult()
+            {
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
+                RecordsChanged = 0,
+                Warnings = new List<string>(),
+                Successful = true
+            };
+            try
+            {
+                if (!Enum.IsDefined(typeof(RecipientStatus), recipientStatus))
+                {
+                    _logger.LogError("Recipient status is not defined (Recipient ID: {EnvelopeRecipientId}, Status Integer Value: {StatusIntegerValue}).", envelopeRecipientId, (int)recipientStatus);
+                    saveResult.Errors.Add("Invalid document envelope recipient status");
+                    saveResult.Successful = false;
+                    return saveResult;
+                }
+                var eventType = EnvelopeEventTypeFromRecipientStatus(recipientStatus);
+                if (!eventType.HasValue)
+                {
+                    _logger.LogError("Unable to resolve envelope event type from recipient status (Recipient ID: {EnvelopeRecipientId}, Status: {RecipientStatus}).", envelopeRecipientId, recipientStatus);
+                    saveResult.Errors.Add("Invalid document envelope recipient status");
+                    saveResult.Successful = false;
+                    return saveResult;
+                }
+                var recipients = _documentManagementRepository.GetEnvelopeRecipientsByRecipientId(companyId, envelopeRecipientId).ToList();
+                if (!recipients.Any(x => x.Id == envelopeRecipientId))
+                {
+                    _logger.LogError("Document envelope recipient not found (ID: {EnvelopeRecipientId}).", envelopeRecipientId);
+                    saveResult.Errors.Add("Document envelope recipient not found");
+                    saveResult.Successful = false;
+                    return saveResult;
+                }
+                var envelopeIds = recipients.Select(x => x.EnvelopeId).Distinct().ToList();
+                if (envelopeIds.Count != 1)
+                {
+                    var logMessage = envelopeIds.Count < 1 ? "Document envelope ID not found for recipient (Recipient ID: {EnvelopeRecipientId})." :
+                        "More than one document envelope ID found for recipient (Recipient ID: {EnvelopeRecipientId}).";
+                    _logger.LogError(logMessage, envelopeRecipientId);
+                    saveResult.Errors.Add("Document envelope not found");
+                    saveResult.Successful = false;
+                    return saveResult;
+                }
+                var envelope = _documentManagementRepository.GetEnvelope(companyId, envelopeIds[0]);
+                if (envelope == null)
+                {
+                    _logger.LogError("Document envelope not found (ID: {EnvelopeId}, Recipient ID: {EnvelopeRecipientId}).", envelopeIds[0], envelopeRecipientId);
+                    saveResult.Errors.Add("Document envelope not found");
+                    saveResult.Successful = false;
+                    return saveResult;
+                }
+
+                var envelopeStatus = GetEnvelopeStatusFromEventType(eventType.Value) ?? envelope.Status;
+
+
+                var createEventResult = this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
+                {
+                    CompanyId = companyId,
+                    EnvelopeEventStatus = EnvelopeEventStatus.Received,
+                    EnvelopeId = envelope.Id,
+                    EnvelopeRecipientId = envelopeRecipientId,
+                    EventType = eventType.Value,
+                    IsValid = true,
+                    MessageType = null,
+                    NotificationQueueId = null,
+                    PerformedBy = null,
+                    UserMessage = null,
+                    TimeStamp = DateTimeOffset.Now
+                }, companyId, userId, roleId);
+                if (createEventResult.CreatedIds != null && createEventResult.CreatedIds.Any()) saveResult.CreatedIds.AddRange(createEventResult.CreatedIds);
+                if (createEventResult.Errors != null && createEventResult.Errors.Any()) saveResult.Errors.AddRange(createEventResult.Errors);
+                if (createEventResult.Messages != null && createEventResult.Messages.Any()) saveResult.Messages.AddRange(createEventResult.Messages);
+                saveResult.RecordsChanged += createEventResult.RecordsChanged;
+                saveResult.Successful = createEventResult.Successful;
+                if (createEventResult.Warnings != null && createEventResult.Warnings.Any()) saveResult.Warnings.AddRange(createEventResult.Warnings);
+
+                saveResult.RecordsChanged += UpdatedEnvelopeAndRecipientStatus(
+                    companyId,
+                    envelope,
+                    envelopeStatus,
+                    recipients,
+                    new Dictionary<decimal, RecipientStatus>() { { envelopeRecipientId, recipientStatus } });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected exception (Recipient ID: {EnvelopeRecipientId}).", envelopeRecipientId);
+                saveResult.Errors.Add("Error during save operation");
+                saveResult.Successful = false;
+            }
+            return saveResult;
+        }
+
         public void ProcessEnvelopeWebhook(string requestBody)
         {
             try
@@ -2308,11 +2399,10 @@ namespace EM.BusinessLogic.Services
                 }
 
                 var envelopeStatus = envelope.Status;
-
+                bool documentUpdateRequired = false;
+                var packageType = new Lazy<PackageType>(() => _documentManagementRepository.GetPackageTypeByEnvelopeId(documentEnvelopeId));
                 var recipients = _documentManagementRepository.GetEnvelopeRecipients(envelope.Id).ToList();
                 var recipientStatus = recipients.ToDictionary(x => (decimal)x.Id, x => x.RecipientStatus);
-
-                bool documentUpdateRequired = false;
                 EnvelopeStatus? tempEnvelopeStatus;
                 RecipientStatus? tempRecipientStatus;
 
@@ -2357,44 +2447,11 @@ namespace EM.BusinessLogic.Services
                 }
                 #endregion
 
-                #region Update recipient status (if required)
-                EnvelopeRecipient recipient;
-                foreach (var status in recipientStatus)
-                {
-                    recipient = recipients.Single(x => x.Id == status.Key);
-                    if (EnvelopeRecipientStatusUpdateRequired(recipient.RecipientStatus, status.Value))
-                    {
-                        _documentManagementRepository.UpdateEnvelopeRecipientStatus(status.Key, companyId.Value, status.Value);
-                        recipient.RecipientStatus = status.Value;
-                        if (recipient.RecipientRole == RecipientRole.CarbonCopy)
-                        {
-                            if (status.Value == RecipientStatus.Viewed || status.Value == RecipientStatus.Declined)
-                            {
-                                _documentManagementRepository.UpdateEnvelopeRecipientStatus(status.Key, companyId.Value, RecipientStatus.Completed);
-                                recipient.RecipientStatus = RecipientStatus.Completed;
-                            }
-                        }
-                        else
-                        {
-                            if (status.Value == RecipientStatus.Declined && EnvelopeStatusUpdateRequired(envelopeStatus, EnvelopeStatus.Declined))
-                            {
-                                envelopeStatus = EnvelopeStatus.Declined;
-                            }
-                        }
-                    }
-                }
-                #endregion
+                UpdatedEnvelopeAndRecipientStatus(companyId.Value, envelope, envelopeStatus, recipients, recipientStatus);
 
-                if (envelopeStatus == EnvelopeStatus.WaitingForOthers)
+                #region Check if there are any Pending recipients that need releasing
+                if (envelope.Status == EnvelopeStatus.WaitingForOthers)
                 {
-                    #region Check if all non carbon copy actions are complete
-                    if (recipients.All(x => x.RecipientRole == RecipientRole.CarbonCopy || x.RecipientStatus == RecipientStatus.Completed))
-                    {
-                        envelopeStatus = EnvelopeStatus.Processing;
-                    }
-                    #endregion
-
-                    #region Check if there are any Pending recipients that need releasing
                     var currentPendingSignOrder = recipients
                         .Where(x => x.RecipientStatus == RecipientStatus.Pending)
                         .Select(x => (int?)x.SignOrder)
@@ -2407,20 +2464,31 @@ namespace EM.BusinessLogic.Services
                         {
                             ReleaseEnvlopeRecipients(
                                    companyId.Value,
-                                   _documentManagementRepository.GetPackageTypeByEnvelopeId(documentEnvelopeId),
+                                   envelope.Id,
+                                   packageType.Value,
                                    recipients.Where(x => x.SignOrder == currentPendingSignOrder.Value && x.RecipientStatus == RecipientStatus.Pending).ToList(),
                                    null,
                                    null);
                         }
                     }
-                    #endregion
                 }
+                #endregion
 
-                #region Update envelope status (if required)
-                if (EnvelopeStatusUpdateRequired(envelope.Status, envelopeStatus))
+                #region Send completed notifications if needed
+                if (envelope.Status == EnvelopeStatus.Completed
+                    && recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy)
+                    && packageType.Value != PackageType.ExerciseAgreement
+                    && !_documentManagementRepository.AnyEnvelopeCompletedNotifications(companyId.Value, envelope.Id))
                 {
-                    _documentManagementRepository.UpdateEnvelopeStatus(envelope.Id, companyId.Value, envelopeStatus);
-                    envelope.Status = envelopeStatus;
+                    QueueEnvelopeRecipientNotification(
+                        companyId.Value,
+                        envelope.Id,
+                        recipients
+                            .Select(x => (
+                                (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeCompletedPortal : NotificationTypeCode.DocMgmtEnvelopeCompletedExternal),
+                                NotificationQueueType.DocumentEnvelopeRecipientId,
+                                (decimal)x.Id))
+                            .ToList());
                 }
                 #endregion
 
@@ -2541,6 +2609,47 @@ namespace EM.BusinessLogic.Services
             {
                 _logger.LogError(ex, "Unexpected exception (Document Envelope ID: {EnvelopeId}).", documentEnvelopeId);
             }
+        }
+
+        private int UpdatedEnvelopeAndRecipientStatus(decimal companyId, Envelope envelope, EnvelopeStatus envelopeStatus, List<EnvelopeRecipient> recipients, Dictionary<decimal, RecipientStatus> recipientStatus)
+        {
+            int recordsUpdated = 0;
+            foreach (var recipientId in recipientStatus.Keys)
+            {
+                var status = recipientStatus[recipientId];
+                var recipient = recipients.Single(x => x.Id == recipientId);
+                if (recipient.RecipientRole == RecipientRole.CarbonCopy && (status == RecipientStatus.Viewed || status == RecipientStatus.Declined))
+                {
+                    // A "Viewed" or "Declined" status for a carbon copy recipient should be considered "Complete"
+                    status = RecipientStatus.Completed;
+                }
+                if (EnvelopeRecipientStatusUpdateRequired(recipient.RecipientStatus, status))
+                {
+                    _documentManagementRepository.UpdateEnvelopeRecipientStatus(recipientId, companyId, status);
+                    recipient.RecipientStatus = status;
+                    recordsUpdated++;
+                    if (recipient.RecipientRole != RecipientRole.CarbonCopy && status == RecipientStatus.Declined)
+                    {
+                        // A non-carbon copy recipient was updated to "Declined" so the envelope should be updated to "Declined"
+                        envelopeStatus = EnvelopeStatus.Declined;
+                    }
+                }
+            }
+
+            if (envelopeStatus == EnvelopeStatus.WaitingForOthers && recipients.All(x => x.RecipientRole == RecipientRole.CarbonCopy || x.RecipientStatus == RecipientStatus.Completed))
+            {
+                // The envelope is "WaitingForOthers" and all non-carbon copy actions are complete so the envelope should be updated to "Processing"
+                envelopeStatus = EnvelopeStatus.Processing;
+            }
+
+            if (EnvelopeStatusUpdateRequired(envelope.Status, envelopeStatus))
+            {
+                _documentManagementRepository.UpdateEnvelopeStatus(envelope.Id, companyId, envelopeStatus);
+                recordsUpdated++;
+                envelope.Status = envelopeStatus;
+            }
+
+            return recordsUpdated;
         }
 
         public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId,
@@ -2912,7 +3021,7 @@ namespace EM.BusinessLogic.Services
 
                     recipients.Add(linkRecipient);
 
-                    var venderEnvelopeRequest = this.CreateVendorEnvelope(toSendDocs, recipients);
+                    var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients);
                     DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
                     envelope.Status = EnvelopeStatus.Released;
@@ -2945,7 +3054,7 @@ namespace EM.BusinessLogic.Services
                         TimeStamp = DateTimeOffset.Now
                     }, companyId, userId, roleId);
 
-                    ReleaseEnvlopeRecipients(companyId, package.PackageType, recipients.Where(r => r.SignOrder == recipients.Min(r1 => r1.SignOrder)).ToList(), userId, roleId);
+                    ReleaseEnvlopeRecipients(companyId, envelope.Id, package.PackageType, recipients.Where(r => r.SignOrder == recipients.Min(r1 => r1.SignOrder)).ToList(), userId, roleId);
 
                     return new List<decimal>() { envelope.Id };
                 });
@@ -2973,7 +3082,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        private DocLib.IEnvelope CreateVendorEnvelope(List<Document> documents, List<EnvelopeRecipient> recipients)
+        private DocLib.IEnvelope CreateVendorEnvelope(int releaseNumber, List<Document> documents, List<EnvelopeRecipient> recipients)
         {
             var baseUrl = _environmentService.GetEnvironmentUrl();
             return new DocLib.Models.Envelope()
@@ -2986,7 +3095,7 @@ namespace EM.BusinessLogic.Services
                     Index = d.DocumentIndex,
                     Name = d.Name
                 } as DocLib.IDocument).ToList(),
-                Name = Guid.NewGuid().ToString(),
+                Name = $"{envelopeCodePrefix}-{releaseNumber}",  
                 Recipients = recipients.Select(r => new DocLib.Models.Recipient()
                 {
                     Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? DocLib.Enums.RecipientAuth.EmailTwoFactor :
@@ -4503,20 +4612,21 @@ namespace EM.BusinessLogic.Services
                         EnvelopeStatus.Invalid;
         }
 
-        private void ReleaseEnvlopeRecipients(decimal companyId, PackageType packageType, List<EnvelopeRecipient> recipients, decimal? userId, decimal? roleId)
+        private void ReleaseEnvlopeRecipients(decimal companyId, decimal envelopeId, PackageType packageType, List<EnvelopeRecipient> recipients, decimal? userId, decimal? roleId)
         {
             if (recipients == null) throw new ArgumentNullException(nameof(recipients));
-            var toNotify = new List<(Notifications.Enums.NotificationTypeCode notificationTypeCode, Notifications.Enums.NotificationQueueType notificationQueueType, decimal entityId)>();
+            var toNotify = new List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)>();
             bool portal;
-            Notifications.Enums.NotificationTypeCode typeCode;
+            NotificationTypeCode typeCode;
             bool viewer;
             foreach (var recipient in recipients)
             {
-                this.CreateEnvelopeEvent(recipient.EnvelopeId, new EnvelopeEvent()
+                if (recipient.EnvelopeId != envelopeId) throw new InvalidOperationException($"The document envelope ID ({recipient.EnvelopeId}) associated to the recipient ({recipient.Id}) does not match given envelope ID ({envelopeId}).");
+                this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
                 {
                     CompanyId = companyId,
                     EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                    EnvelopeId = recipient.EnvelopeId,
+                    EnvelopeId = envelopeId,
                     EnvelopeRecipientId = recipient.Id,
                     EventType = EnvelopeEventType.Released,
                     IsValid = true,
@@ -4529,26 +4639,41 @@ namespace EM.BusinessLogic.Services
 
                 if (packageType != PackageType.ExerciseAgreement)
                 {
-                    portal = recipient.RecipientAuth == RecipientAuth.Portal;
-                    viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
-                    typeCode = portal ? (viewer ? Notifications.Enums.NotificationTypeCode.DocMgmtViewerPortal : Notifications.Enums.NotificationTypeCode.DocMgmtSignerPortal)
-                        : (viewer ? Notifications.Enums.NotificationTypeCode.DocMgmtViewerExternal : Notifications.Enums.NotificationTypeCode.DocMgmtSignerExternal);
-                    toNotify.Add((typeCode, Notifications.Enums.NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                    if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+                    {
+                        toNotify.Add((NotificationTypeCode.DocMgmtGrantAcceptSignerPortal, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                    }
+                    else
+                    {
+                        portal = recipient.RecipientAuth == RecipientAuth.Portal;
+                        viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
+                        typeCode = portal ? (viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSignerPortal)
+                            : (viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal);
+                        toNotify.Add((typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                    }
                 }
             }
-            if (toNotify.Any())
+            QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify, userId, roleId);
+        }
+
+        private void QueueEnvelopeRecipientNotification(
+            decimal companyId,
+            decimal envelopeId,
+            List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> notificationInfos,
+            decimal? userId = null,
+            decimal? roleId = null)
+        {
+            if (notificationInfos.Any())
             {
-                EnvelopeRecipient recipient;
-                foreach (var (entityId, queueid, successful) in _notificationRepository.QueueNotification(companyId, toNotify, true))
+                foreach (var (entityId, queueid, successful) in _notificationRepository.QueueNotification(companyId, notificationInfos, true))
                 {
-                    recipient = recipients.Single(x => x.Id == entityId);
                     if (successful)
                     {
-                        this.CreateEnvelopeEvent(recipient.EnvelopeId, new EnvelopeEvent()
+                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
                         {
                             CompanyId = companyId,
                             EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                            EnvelopeId = recipient.EnvelopeId,
+                            EnvelopeId = envelopeId,
                             EnvelopeRecipientId = entityId,
                             EventType = EnvelopeEventType.NotificationQueueIdCreated,
                             IsValid = true,
@@ -4559,11 +4684,11 @@ namespace EM.BusinessLogic.Services
                     }
                     else
                     {
-                        this.CreateEnvelopeEvent(recipient.EnvelopeId, new EnvelopeEvent()
+                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
                         {
                             CompanyId = companyId,
                             EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                            EnvelopeId = recipient.EnvelopeId,
+                            EnvelopeId = envelopeId,
                             EnvelopeRecipientId = entityId,
                             EventType = EnvelopeEventType.RecipientError,
                             IsValid = true,
@@ -4571,7 +4696,6 @@ namespace EM.BusinessLogic.Services
                             PerformedBy = null,
                             TimeStamp = DateTimeOffset.Now
                         }, companyId, userId, roleId);
-                        _documentManagementRepository.UpdateEnvelopeRecipientStatus(entityId, companyId, RecipientStatus.Error);
                     }
                 }
             }
@@ -4604,6 +4728,19 @@ namespace EM.BusinessLogic.Services
                 case DocLib.Enums.RecipientStatus.Error: return EnvelopeEventType.RecipientError;
                 case DocLib.Enums.RecipientStatus.Viewed: return EnvelopeEventType.RecipientViewed;
                 case DocLib.Enums.RecipientStatus.Released: return EnvelopeEventType.Released;
+                default: return null;
+            }
+        }
+
+        private EnvelopeEventType? EnvelopeEventTypeFromRecipientStatus(RecipientStatus status)
+        {
+            switch (status)
+            {
+                case RecipientStatus.Completed: return EnvelopeEventType.RecipientSigned;
+                case RecipientStatus.Declined: return EnvelopeEventType.RecipientDeclined;
+                case RecipientStatus.Error: return EnvelopeEventType.RecipientError;
+                case RecipientStatus.Viewed: return EnvelopeEventType.RecipientViewed;
+                case RecipientStatus.Released: return EnvelopeEventType.Released;
                 default: return null;
             }
         }
@@ -4669,7 +4806,7 @@ namespace EM.BusinessLogic.Services
                 case RecipientStatus.Error:
                     return currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined && currentStatus != RecipientStatus.Error;
                 case RecipientStatus.Released: return currentStatus == RecipientStatus.Pending;
-                case RecipientStatus.Viewed: return currentStatus == RecipientStatus.Pending || currentStatus == RecipientStatus.Released;
+                case RecipientStatus.Viewed: return currentStatus != RecipientStatus.Completed && currentStatus != RecipientStatus.Declined && currentStatus != RecipientStatus.Viewed;
                 default: return false;
             }
         }

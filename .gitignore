@@ -195,17 +195,19 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsService.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.equitytransactions.header.js
-EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
 
 # Participant files converted to TypeScript
-EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
-EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.piuTaxDistribution.js
-EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.piuTaxDistribution.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.interfaces.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantService.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.contact.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.module.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
-EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
 
 # Espp offer period area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
@@ -213,7 +215,11 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker
 *.js.map
 
 # Help Files
-#/EM.UI.MVC/help*
+/EM.UI.MVC/help/*
+/EM.UI.MVC/help_baml/*
+/EM.UI.MVC/help_espp/*
+/EM.UI.MVC/help_sec16/*
+
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.contactService.js
@@ -282,4 +288,10 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker
 # Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
 serilog.local.json
 /EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.js
-EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
+
+# Administration Status
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.orders.detailmodal.js
+
+# Administration - Analytics
+/EM.UI.MVC/Areas/Administration/Angular/Analytics/**/*.js

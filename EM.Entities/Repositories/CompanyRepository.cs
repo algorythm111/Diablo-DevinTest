@@ -852,6 +852,12 @@ namespace EM.Entities.Repositories
             return preClearanceFeature.Enabled;
         }
 
+        public bool IsCapTableAnalyticsEnabled(int companyId)
+        {
+            var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId);
+            return feature.Enabled;
+        }
+
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS

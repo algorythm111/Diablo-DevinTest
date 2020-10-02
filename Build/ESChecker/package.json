@@ -1,0 +1,15 @@
+{
+  "name": "eschecker",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:es-check": "es-check es5 dist/**/*.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "es-check": "^5.1.0"
+  }
+}

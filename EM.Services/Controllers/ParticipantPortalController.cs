@@ -624,10 +624,17 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("updateenveloperecipientstatus")]
-        public async Task<HttpResponseMessage> UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
+        public HttpResponseMessage UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
         {
-            //THIS method will be implemented by Jody in #WI 57035
-            ISaveResult saveResult = new SaveResult();
+            var status =
+                dto.SigningResult == SigningResult.decline ? BusinessLogic.Documents.Enums.RecipientStatus.Declined :
+                (dto.SigningResult == SigningResult.error ? BusinessLogic.Documents.Enums.RecipientStatus.Error :
+                (dto.SigningResult == SigningResult.success ? BusinessLogic.Documents.Enums.RecipientStatus.Completed :
+                (dto.SigningResult == SigningResult.viewed ? BusinessLogic.Documents.Enums.RecipientStatus.Viewed :
+                (BusinessLogic.Documents.Enums.RecipientStatus?)null)));
+            ISaveResult saveResult = status.HasValue ? 
+                _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID) :
+                new SaveResult();
             return Request.CreateResponse(saveResult);
         }
         #endregion

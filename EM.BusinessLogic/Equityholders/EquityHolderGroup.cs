@@ -26,6 +26,7 @@ namespace EM.BusinessLogic.Equityholders
         public EquityHolder HeadEquityHolder { get; set; }
         public User CreatedBy { get; set; }
         public User LastModifiedBy { get; set; }
+        public bool GroupMemberManagementEnabled { get; set; }
         public List<EquityHolderGroupMember> GroupMembers { get; set; }
 
         public ISaveResult Save(IEquityHolderGroupRepository equityHolderGroupRepository, int userId, int companyId)

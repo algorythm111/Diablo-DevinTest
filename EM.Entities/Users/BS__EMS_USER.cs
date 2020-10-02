@@ -78,6 +78,9 @@ namespace EM.Entities.Users
         [StringLength(1)]
         public string NEWDEVICELOGINCHALLENGE { get; set; }
 
+        [StringLength(1)]
+        public string ENABLECAPTABLEANALYTICS { get; set; }
+
         [MaxLength(256)]
         public byte[] PASSWORD { get; set; }
 

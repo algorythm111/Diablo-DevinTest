@@ -14,7 +14,7 @@
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/UserGroups/settings.util.tmpl.usergroups.details.html',
             bindings: {}
         })
-    @Inject('settingsUtilitiesUserGroupsService', 'uiAlertsService', '$q', '$scope', '$state', '$stateParams', 'validationService')
+    @Inject('settingsUtilitiesUserGroupsService', 'uiAlertsService', '$q', '$scope', '$state', '$stateParams', '$confirm', 'validationService')
     export class SettingsUtilitiesUserGroupsDetail {
 
         pageName: string;
@@ -36,6 +36,7 @@
             private $scope: ISettingsUtilitiesUserGroupDetailsScope,
             private $state: ng.ui.IStateService,
             private $stateParams: IUserGroupDetailsParams,
+            private $confirm: IConfirmFactory,
             private validationService: any) {
 
             this.pageName = 'User Groups';
@@ -86,10 +87,14 @@
 
             this.callBackForReload = null;
 
-            this.$scope.$watch(()=>this.$scope.userGroupDetailFrom.$valid, (value: boolean) => {
-                if (!angular.isUndefined(value))
-                    this.validationContext.userGroupDetailFrom = value;
-            });
+            this.$scope.$watch(() => {
+                if (this.$scope && this.$scope.userGroupDetailFrom) return this.$scope.userGroupDetailFrom.$valid;
+                return null;
+            },
+                (value: boolean) => {
+                    if (!angular.isUndefined(value))
+                        this.validationContext.userGroupDetailFrom = value;
+                });
 
             this.$scope.$on('manualValidation',
                 () => { this.validationService.setFormDirty(this.$scope.userGroupDetailFrom) });
@@ -138,8 +143,9 @@
                         id: this.equityHolderGroupId,
                         headEquityHolderId: headEquityHolder.id,
                         headEquityHolder: headEquityHolder,
-                        groupMembers: []
-                    };
+                        groupMembers: [],
+                        groupMemberManagementEnabled: false
+                };
                 } else {
                     const removalIndex = this.trackUserIds.indexOf(this.userGroup.headEquityHolderId);
                     if (removalIndex > -1) this.trackUserIds.splice(removalIndex, 1);
@@ -150,6 +156,8 @@
 
                 if (this.trackUserIds.indexOf(headEquityHolder.id) < 0)
                     this.trackUserIds.push(headEquityHolder.id);
+
+                this.userGroup.groupMemberManagementEnabled = false;
             }
             this.callBackForReload();
         }
@@ -217,6 +225,18 @@
             }
             this.previouslySelectedIndex = -1;
             this.callBackForReload();
+        }
+
+        onChangeGroupMemberManagement = (): void => {
+            if (this.userGroup.groupMemberManagementEnabled) {
+                const groupMemberManagementEnabledVerbiage =
+                    'By enabling this feature, the Group Head will be able to act on behalf of all Group Members within the participant portal. ' +
+                        'Therefore, the Group Head will be able to exercise awards, sell shares, update payment information and accept grants if applicable on behalf of any Group Member. ' +
+                        'Do you hereby confirm the Group Head may legally act on behalf of all Group Members ?';
+                this.$confirm({ title: 'Disclaimer', text: groupMemberManagementEnabledVerbiage, ok: 'Confirm' }, { size: 'sm' }).catch(() => {
+                    this.userGroup.groupMemberManagementEnabled = !this.userGroup.groupMemberManagementEnabled;
+                });
+            }
         }
 
         saveChanges = (): void => {

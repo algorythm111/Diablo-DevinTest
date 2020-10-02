@@ -19,7 +19,7 @@
             </div>
             <div class="col-sm-2">
                 <div class="pull-right card-body-element-pad">
-                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || ctrl.vm.package.packageType === 'ExerciseAgreement'">ADD SIGNER</button>
+                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || ctrl.vm.package.packageType === 'ExerciseAgreement'">ADD SIGNER(S)</button>
                 </div>
             </div>
         </div>
@@ -77,7 +77,6 @@
                             </div>
                             <div class="col-sm-4">
                                 <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
-                                <span class="icon icon-med icon-circle-loop pull-right" ng-if="signer.isPlaceHolderSigner"></span>
                             </div>
                         </div>
                         <div class="row">

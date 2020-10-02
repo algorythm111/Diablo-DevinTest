@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EM.DTO.Documents.Envelopes
+﻿namespace EM.DTO.Documents.Envelopes
 {
     public class EnvelopeRecipientStatusDTO
     {
@@ -17,6 +11,7 @@ namespace EM.DTO.Documents.Envelopes
         success,
         decline,
         error,
-        later
+        later,
+        viewed
     }
 }

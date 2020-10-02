@@ -16,6 +16,9 @@
                                        ng-model="ctrl.participantService.equityHolder.emailAddress" />
                             </div>
                         </div>
+                    </div>
+
+                    <div class="row">
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="raddressLine2">HOME PHONE</label>
@@ -23,6 +26,18 @@
                                        maxlength="50"
                                        ng-disabled="ctrl.particiantInfoDisabled"
                                        ng-model="ctrl.participantService.equityHolder.residentialAddress.phone" ng-change="ctrl.ctSvc.register('residentialAddress')" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="raddressLine2">HOME CELL PHONE</label>
+                                <input type="tel" class="form-control input-sm" 
+                                        id="rCellPhone" 
+                                        name="rCellPhone" 
+                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-model="ctrl.participantService.equityHolder.residentialAddress.cellPhone" 
+                                        ng-change="ctrl.ctSvc.register('residentialAddress')"
+                                        ui-us-phone-number-mask />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -35,10 +50,6 @@
 
                             </div>
                         </div>
-                    </div>
-
-                    <div class="row">
-                        <label></label>
                     </div>
                     <div class="row">
                         <div class="col-sm-6">
