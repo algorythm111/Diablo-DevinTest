@@ -1,4 +1,4 @@
-namespace admin.analytics {
+declare namespace admin.analytics {
 
     export interface IManagementCarveOut {
         id: number,
@@ -7,13 +7,13 @@ namespace admin.analytics {
         totalAllocated: number,
         createdBy: string,
         createDate: Date,
-        equityDetails: Array<IEquityDetail>
     }
 
     export interface IManagementCarveOutSecurity extends IManagementCarveOut {
         issueDate: Date,
         payoutBasis: PayoutBasis,
         amount: number
+        equityDetails: Array<IEquityDetail>
     }
 
     export interface IEquityDetail {
