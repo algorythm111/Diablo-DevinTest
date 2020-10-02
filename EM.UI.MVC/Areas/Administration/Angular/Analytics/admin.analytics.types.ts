@@ -20,7 +20,7 @@ namespace admin.analytics {
         startEquity: number,
         endEquity: number,
         range: number,
-        endLimitRequered: boolean
+        endLimitRequired: boolean
     }
 
     enum CarveOutBasis {

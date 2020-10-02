@@ -33,7 +33,7 @@
                         <label class="form-label" for="payoutBasis">PAYOUT BASIS</label>
                         <select class="form-control input-sm" id="payoutBasis"
                                 ng-model="ctrl.securitySvc.securityDetail.securityType"
-                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availablePayputBases"
+                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availablePayoutBases"
                                 ng-change="ctrl.securitySvc.changeSecurityType(ctrl.securitySvc.securityDetail.securityType, '{{ctrl.securitySvc.securityDetail.securityType}}')">
                         </select>
                     </div>
