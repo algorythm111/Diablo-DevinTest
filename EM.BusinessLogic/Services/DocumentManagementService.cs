@@ -4441,13 +4441,13 @@ namespace EM.BusinessLogic.Services
                         yield return new Validator<LinkedAwardRecipientEnvelopeQuery>()
                         {
                             Validation = x => false,
-                            ValidationMessage = x => "Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature"
+                            ValidationMessage = x => "Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                         };
                     }
                     yield return new Validator<LinkedAwardRecipientEnvelopeQuery>()
                     {
                         Validation = x => x.GrantQuery.GrantActionSetup != GrantActionSetup.None,
-                        ValidationMessage = x => @"Grant Action Setup is ""None"""
+                        ValidationMessage = x => @"Grant Action Setup is ""None""."
                     };
                 }
             }
