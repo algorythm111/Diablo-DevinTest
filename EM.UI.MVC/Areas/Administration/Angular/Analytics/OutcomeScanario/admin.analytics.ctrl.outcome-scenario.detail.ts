@@ -1,10 +1,26 @@
 ﻿namespace admin.analytics {
 
+  interface ScenarioAdjustment {
+    adjustmentName?: string;
+    adjustmentAmount?: any;
+  }
+
+  const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
+    { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
+    { adjustmentName: 'Debt Repayment', adjustmentAmount: 0 },
+    { adjustmentName: 'Broker Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Accounting Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Escrow Agent Fee\'s', adjustmentAmount: 0 },
+    { adjustmentName: 'Payment Agent Fee\'s', adjustmentAmount: 0 },
+    { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
+  ]
   class AdminAnalyticsOutcomeScenarioDetailController {
 
     scenarioId: number;
     outcomeScenario = null;
-    scenarioAdjustment: { adjustmentName: string, adjustmentAmount: any } = {} as any;
+    scenarioAdjustment: ScenarioAdjustment = {} as any;
     selectedScenarioAdjustments = [];
 
     actionList = [
@@ -39,7 +55,11 @@
           cellFilter: 'customCurrency : 2',
           type: 'number',
           cellClass: 'part-grid-align-number-right',
-          headerCellClass: 'grid-align-left'
+          headerCellClass: 'grid-align-left',
+          cellTemplate: `
+            <div class="ui-grid-cell-contents">
+              <span ng-style="{ 'color': row.entity.adjustmentAmount >= 0 ? 'blue' : 'red' }">{{row.entity.adjustmentAmount}}</span>
+            </div>`
         }
       ],
       data: []
@@ -48,7 +68,6 @@
     get addScenarioAdjustmentBtnDisabled() {
       return !this.scenarioAdjustment
         || !this.scenarioAdjustment.adjustmentName
-        || this.scenarioAdjustment.adjustmentAmount === undefined
     }
 
     constructor(
@@ -65,7 +84,7 @@
       this.scenarioId = Number($state.params.id);
 
       analyticsSvc.isInitialized.initialized = true;
-      this.scenarioAdjustmentsGridOptions.data = [];
+      this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
       uiAlertsService.clearAlerts();
     }
 
@@ -103,14 +122,24 @@
     public setScenarioAdjustment () {
       const val = this.scenarioAdjustment;
       this.uiAlertsService.clearAlerts();
+      let valid = true;
 
       if (!val) {
         this.uiAlertsService.createErrorAlert('Adjustment required');
-      } else if (val.adjustmentName === null) {
+        valid = false;
+      }
+      if (!val.adjustmentName) {
         this.uiAlertsService.createErrorAlert('Adjustment Name required');
-      } else if (val.adjustmentAmount < 0 || angular.isUndefined(val.adjustmentAmount)) {
-        this.uiAlertsService.createErrorAlert('Adjustment Amount must be 0 or greater');
-      } else {
+        valid = false;
+      } else if (val.adjustmentName.length > 55) {
+        this.uiAlertsService.createErrorAlert('Adjustment Name length maximum is 55 chars');
+        valid = false;
+      } 
+      if (angular.isUndefined(val.adjustmentAmount)) {
+        val.adjustmentAmount = 0;
+      }
+
+      if (valid) {
         this.scenarioAdjustmentsGridOptions.data.push(val);
         this.scenarioAdjustment = {} as any;
       }
