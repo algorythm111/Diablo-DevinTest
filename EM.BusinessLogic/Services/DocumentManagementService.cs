@@ -3021,7 +3021,7 @@ namespace EM.BusinessLogic.Services
 
                     recipients.Add(linkRecipient);
 
-                    var venderEnvelopeRequest = this.CreateVendorEnvelope(toSendDocs, recipients);
+                    var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients);
                     DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
                     envelope.Status = EnvelopeStatus.Released;
@@ -3082,7 +3082,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        private DocLib.IEnvelope CreateVendorEnvelope(List<Document> documents, List<EnvelopeRecipient> recipients)
+        private DocLib.IEnvelope CreateVendorEnvelope(int releaseNumber, List<Document> documents, List<EnvelopeRecipient> recipients)
         {
             var baseUrl = _environmentService.GetEnvironmentUrl();
             return new DocLib.Models.Envelope()
@@ -3095,7 +3095,7 @@ namespace EM.BusinessLogic.Services
                     Index = d.DocumentIndex,
                     Name = d.Name
                 } as DocLib.IDocument).ToList(),
-                Name = Guid.NewGuid().ToString(),
+                Name = $"{envelopeCodePrefix}-{releaseNumber}",  
                 Recipients = recipients.Select(r => new DocLib.Models.Recipient()
                 {
                     Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? DocLib.Enums.RecipientAuth.EmailTwoFactor :
