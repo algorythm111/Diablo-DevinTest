@@ -10,6 +10,13 @@
             me.spinnerStatus = { active: true };
             me.selectedItems = [];
 
+            me.transformer = function (data) {
+                data.forEach(function (item) {
+                    item.isCheckboxRemoved = item.totalAllocated > 0;
+                });
+                return data;
+            }
+
             // column definitions to be passed into the list page directive
             me.columnDefs = [
                 { field: 'carveOutName', displayName: 'CARVE-OUT NAME' },
