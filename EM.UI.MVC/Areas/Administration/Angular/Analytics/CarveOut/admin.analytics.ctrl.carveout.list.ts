@@ -5,10 +5,10 @@
         public pageName: string = "Management Carve-Out";
 
         public columnDefs = [
-            { field: 'carveOutName', displayName: 'CARVE-OUT NAME' },
-            { field: 'carveOutBasis', displayName: 'CARVE-OUT BASIS', filter: { type: 'select' } },
-            { field: 'totalAllocated', displayName: 'TOTAL ALLOCATED %', type: 'number' },
-            { field: 'createdBy', displayName: 'CREATED BY' },
+            { field: 'carveOutName', displayName: 'CARVE-OUT NAME', visible: true },
+            { field: 'carveOutBasis', displayName: 'CARVE-OUT BASIS', filter: { type: 'select' }, visible: true},
+            { field: 'totalAllocated', displayName: 'TOTAL ALLOCATED %', type: 'number', visible: true},
+            { field: 'createdBy', displayName: 'CREATED BY', visible: true },
             {
                 field: 'createDate',
                 displayName: 'CREATE DATE',
@@ -16,7 +16,8 @@
                 filterCellFiltered: true,
                 type: 'date',
                 cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                headerCellClass: 'grid-align-center',
+                visible: true
             },
         ];
 
