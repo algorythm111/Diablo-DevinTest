@@ -40,9 +40,9 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveouts")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
-        public HttpResponseMessage GetCarveOuts()
+        public HttpResponseMessage GetManagementCarveOutList()
         {
-            var accountingOptions = analyticsRepository.GetManagementCarveOuts(SessionVars.CompanyID);
+            var accountingOptions = analyticsRepository.GetManagementCarveOutList(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<ManagementCarveOutDTO>>(accountingOptions);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -57,7 +57,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveout/{carveOutId:int}")]
         [ResponseType(typeof(ManagementCarveOutDTO))]
-        public HttpResponseMessage GetCarveOut(int carveOutId)
+        public HttpResponseMessage GetManagementCarveOut(int carveOutId)
         {
             var security = analyticsRepository.GetManagementCarveOut(carveOutId);
             var dto = Mapper.Map<ManagementCarveOutDTO>(security);
@@ -74,7 +74,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage CreateCarveOut(ManagementCarveOutDTO model)
+        public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutDTO model)
         {
             var bo = Mapper.Map<ManagementCarveOut>(model);
             try
@@ -104,7 +104,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveout/{id}")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeleteCarveOut(int id)
+        public HttpResponseMessage DeleteManagementCarveOut(int id)
         {
             var result = analyticsRepository.DeleteManagementCarveOut(id, SessionVars.CompanyID);
             if (!result.Successful)

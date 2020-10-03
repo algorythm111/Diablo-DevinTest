@@ -8,6 +8,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId);
         ManagementCarveOut GetManagementCarveOut(int managementCarveOutId);
-        List<ManagementCarveOut> GetManagementCarveOuts(int companyId);
+        List<ManagementCarveOut> GetManagementCarveOutList(int companyId);
     }
 }

@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
             _reverseLookup = new ReverseLookup(databaseContext);
         }
 
-        public List<ManagementCarveOut> GetManagementCarveOuts(int companyId)
+        public List<ManagementCarveOut> GetManagementCarveOutList(int companyId)
         {
             return new List<ManagementCarveOut>() { 
                 new ManagementCarveOut() {
