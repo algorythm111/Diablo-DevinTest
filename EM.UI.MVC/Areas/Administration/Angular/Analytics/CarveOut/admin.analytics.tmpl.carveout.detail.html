@@ -12,117 +12,128 @@
             Carve-Out Details
         </div>
         <div class="card-body">
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <label class="form-label" for="carveOutName">CARVE OUT NAME</label>
-                        <input type="text" maxlength="60" ng-model="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
+            <div ng-form="forms.detailsForm">
+                <fieldset ng-disabled="!ctrl.safeForReadOnly">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="form-label" for="carveOutName">CARVE OUT NAME</label>
+                                <input type="text" maxlength="60" ng-model="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="form-label" for="issueDate">ISSUE DATE</label>
+                                <date-picker-input input-id="issueDate"
+                                                   input-name="issueDate"
+                                                   date-model="ctrl.carveOut.issueDate">
+                                </date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="form-label" for="payoutBasis">PAYOUT BASIS</label>
+                                <select class="form-control input-sm" id="payoutBasis"
+                                        ng-model="ctrl.carveOut.payoutBasis"
+                                        ng-options="type.value as type.value for type in ctrl.analyticsSvc.availablePayoutBases">
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <label class="form-label" for="issueDate">ISSUE DATE</label>
-                        <date-picker-input input-id="issueDate"
-                                           input-name="issueDate"
-                                           date-model="ctrl.carveOut.issueDate">
-                        </date-picker-input>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="form-label" for="carveOutBasis">CARVE OUT BASED ON</label>
+                                <select class="form-control input-sm" id="carveOutBasis"
+                                        ng-model="ctrl.carveOut.carveOutBasis"
+                                        ng-options="type.value as type.value for type in ctrl.analyticsSvc.availableCarveOutBases">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)'">
+                                <label class="form-label" for="fixedAmount">FIXED AMOUNT ($)</label>
+                                <input type="number" min="0" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="fixedAmount" />
+                            </div>
+                            <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)' ">
+                                <label class="form-label" for="fixedRate">FIXED RATE (%)</label>
+                                <input type="number" min="0" max="100" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="fixedRate" />
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <label class="form-label" for="payoutBasis">PAYOUT BASIS</label>
-                        <select class="form-control input-sm" id="payoutBasis"
-                                ng-model="ctrl.carveOut.payoutBasis"
-                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availablePayoutBases">
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <label class="form-label" for="carveOutBasis">CARVE OUT BASED ON</label>
-                        <select class="form-control input-sm" id="carveOutBasis"
-                                ng-model="ctrl.carveOut.carveOutBasis"
-                                ng-options="type.value as type.value for type in ctrl.analyticsSvc.availableCarveOutBases">
-                        </select>
-                    </div>
-                </div>
-                <div class="col-sm-4" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)' || ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)' ">
-                    <div class="form-group">
-                        <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)'">FIXED AMOUNT ($)</label>
-                        <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)'">FIXED RATE %</label>
-                        <input type="number" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="amount" />
-                    </div>
-                </div>
+                </fieldset>
             </div>
         </div>
     </div>
-    <div class="card" ng-if="ctrl.carveOut.carveOutBasis == 'Variable Amount ($)' || ctrl.carveOut.carveOutBasis == 'Variable Rates (%)' ">
+    <div class="card" ng-if="ctrl.showDetails">
         <div class="card-header">
-            Variable Distribution Equity Details
+            {{ctrl.detailsTitle}}
         </div>
         <div class="card-body">
-            <div ng-form="forms.detailsForm">
-                <div class="row" ng-if="ctrl.safeForReadOnly">
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label class="form-label" for="startDistributableEquity">START DISTRIBUTABLE EQUITY</label>
-                            <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.startEquity" class="form-control input-sm" id="startDistributableEquity" />
+            <fieldset ng-if="ctrl.safeForReadOnly">
+                <div ng-form="forms.detailsForm">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="startDistributableEquity">{{ctrl.detailsStartEquityLabel}}</label>
+                                <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.startEquity" class="form-control input-sm" id="startDistributableEquity" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="endDistributableEquity">{{ctrl.detailsEndEquityLabel}}</label>
+                                <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.endEquity" class="form-control input-sm" id="endDistributableEquity" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="amountWithinDistributableEquityRange">{{ctrl.detailsRangeLabel}}</label>
+                                <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.range" class="form-control input-sm" id="amountWithinDistributableEquityRange" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="endLimitRequeired">END LIMIT REQUIRED</label>
+                                <select name="endLimitRequeired"
+                                        id="endLimitRequeired"
+                                        class="form-control input-sm"
+                                        ng-model="ctrl.equityDetail.endLimitRequired"
+                                        element-modifier="inputValModifier"
+                                        ng-options="item.value as item.label for item in ctrl.YNValues">
+                                </select>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label class="form-label" for="endDistributableEquity">END DISTRIBUTABLE EQUITY</label>
-                            <input type="number" min="0" max="999999999"  ng-model="ctrl.equityDetail.endEquity" class="form-control input-sm" id="endDistributableEquity" />
+                    <div class="row">
+                        <div class="col-sm-2 col-sm-offset-7">
+                            <div class="form form-group">
+                                <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="!ctrl.selectedItems.length" ng-click="ctrl.deleteSelectedEquities()">
+                                    DELETE SELECTED
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form-group">
-                            <label class="form-label" for="amountWithinDistributableEquityRange">($) WITHIN DISTRIBUTABLE EQUITY RANGE</label>
-                            <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.range" class="form-control input-sm" id="amountWithinDistributableEquityRange" />
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form-group">
-                            <label class="form-label" for="endLimitRequeired">END LIMIT REQUIRED</label>
-                            <select name="endLimitRequeired"
-                                    id="endLimitRequeired"
-                                    class="form-control input-sm"
-                                    ng-model="ctrl.equityDetail.endLimitRequired"
-                                    element-modifier="inputValModifier"
-                                    ng-options="item.value as item.label for item in ctrl.YNValues">
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-sm-2">
-                        <div class="form form-group">
-                            <label></label>
-                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createEquity()">ADD NEW</button>
-                        </div>
-                    </div>
-                    <div class="col-sm-2 col-sm-offset-10">
-                        <div class="form form-group">
-                            <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="ctrl.selectedEquities.length === 0" ng-click="ctrl.deleteSelectedEquities()">
-                                DELETE SELECTED
-                            </button>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createEquity()">ADD NEW</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <hr />
+                <hr />
+            </fieldset>
             <div>
-                <div ui-grid="ctrl.gridOptions" ui-grid-selection class="accounting-grid"></div>
-                <!--<list-page class="stackedList"
+                <!--<div ui-grid="ctrl.gridOptions" ui-grid-selection class="accounting-grid"></div>-->
+                <list-page class="stackedList"
                            staticdata="ctrl.carveOut.equityDetails"
+                           selectedrows="ctrl.selectedItems"
                            columndefs="ctrl.columnDefs"
-                           spinnerstatus="'false'"
+                           spinnerstatus="{active: false}"
                            hideHeader="'true'"
                            hideActionButtons="'true'"
                            preventRowSelection="'true'"
                            preventRowClick="'true'"
                            enabledatepicker="'false'">
-                </list-page>-->
+                </list-page>
             </div>
         </div>
     </div>

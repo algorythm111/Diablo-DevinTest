@@ -4,6 +4,12 @@
 
         public carveOut: IManagementCarveOutSecurity;
         public equityDetail: IEquityDetail;
+        public selectedItems = [];
+
+        public detailsTitle: string;
+        public detailsStartEquityLabel: string;
+        public detailsEndEquityLabel: string;
+        public detailsRangeLabel: string;
 
         public gridOptions = {
             columnDefs: [
@@ -11,12 +17,13 @@
                 { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
                 { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly },
             ],
+            data: {}
         }
 
         public columnDefs: uiGrid.IColumnDef[] = [
             { field: 'startEquity', displayName: 'START EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
             { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-            { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly},
+            { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly },
         ];
 
         public actions = [
@@ -26,8 +33,8 @@
         ];
 
         public YNValues = [
+            { value: false, label: 'No' },
             { value: true, label: 'Yes' },
-            { value: false, label: 'No' }
         ];
 
         public get isNew() {
@@ -54,9 +61,9 @@
 
         constructor(
             private analyticsSvc,
-            private $stateParams,
+            private $stateParams: ng.ui.IStateService,
             private uiAlertsService,
-            private $scope,
+            private $scope: ng.IScope,
             private validationService,
             private $state,
             private $uibModal,
@@ -80,8 +87,43 @@
                     issueDate: new Date(),
                     payoutBasis: PayoutBasis.DistributableEquity,
                     totalAllocated: 0,
-                }
+                };
+                this.equityDetail = {
+                    startEquity: null,
+                    endEquity: null,
+                    range: null,
+                    endLimitRequired: false
+                };
             }
+
+            $scope.$watchGroup([() => this.carveOut.payoutBasis, () => this.carveOut.carveOutBasis],
+                (newValues, oldValues, scope) => {
+                    let payoutBasis: PayoutBasis = newValues[0];
+                    let carveOutBasis: CarveOutBasis = newValues[1];
+                    switch (payoutBasis) {
+                        case PayoutBasis.EnterpriseValue:
+                            this.detailsTitle = "Variable Enterprise Value Details";
+                            this.detailsStartEquityLabel = "START ENTERPRISE VALUE";
+                            this.detailsEndEquityLabel = "END ENTERPRISE VALUE";
+                            this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
+                                "($) WITHIN ENTERPRISE VALUE RANGE" :
+                                "(%) WITHIN ENTERPRISE VALUE RANGE";
+                            break;
+                        case PayoutBasis.DistributableEquity:
+                            this.detailsTitle = "Variable Distributable Equity Details";
+                            this.detailsStartEquityLabel = "START DISTRIBUTABLE EQUITY DETAILS";
+                            this.detailsEndEquityLabel = "END DISTRIBUTABLE EQUITY DETAILS";
+                            this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
+                                "($) WITHIN DISTRIBUTABLE VALUE RANGE" :
+                                "(%) WITHIN DISTRIBUTABLE VALUE RANGE";
+                            break;
+                    }
+                });
+        }
+
+        get showDetails(): boolean {
+            return this.carveOut.carveOutBasis == CarveOutBasis.VariableAmount ||
+                this.carveOut.carveOutBasis == CarveOutBasis.VariableRates;
         }
 
         public save() {
