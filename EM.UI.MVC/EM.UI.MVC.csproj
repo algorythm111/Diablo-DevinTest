@@ -378,6 +378,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
+    <Content Include="Views\DocumentResult\DocumentErrorWithSession.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.list.html" />

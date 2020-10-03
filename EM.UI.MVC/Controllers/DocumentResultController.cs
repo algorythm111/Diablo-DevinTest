@@ -20,33 +20,89 @@ namespace EM.UI.MVC.Controllers
 {
     public class DocumentResultController : BaseController
     {
-
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult DocumentSuccess()
         {
-            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentSuccess");
+            if(UserSession.UserId != 0)
+            {        
+                return RedirectToAction("DocumentSuccessWithSession");
+            }
+            else
+            {
+                return View("DocumentSuccess");
+            }
         }
 
+        [HttpGet]
+        public ActionResult DocumentSuccessWithSession()
+        {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
+            return View("DocumentSuccessWithSession");
+        }
+
+
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult DocumentDecline()
         {
-            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentDecline");
+            if (UserSession.UserId !=0 )
+            {
+                return RedirectToAction("DocumentDeclineWithSession");
+            }
+            else
+            {
+                return View("DocumentDecline");
+            }
         }
 
+        [HttpGet]
+        public ActionResult DocumentDeclineWithSession()
+        {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
+            return View("DocumentDeclineWithSession");
+        }
+
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult DocumentLater()
         {
-            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentLater");
+            if (UserSession.UserId != 0)
+            {
+                return RedirectToAction("DocumentLaterWithSession");
+            }
+            else
+            {
+                return View("DocumentLater");
+            }
         }
 
         [HttpGet]
-        public ActionResult DocumentError()
+        public ActionResult DocumentLaterWithSession()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentError");
+            return View("DocumentLaterWithSession");
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public ActionResult DocumentError()
+        {
+            if (UserSession.UserId != 0)
+            {
+                return RedirectToAction("DocumentErrorWithSession");
+            }
+            else
+            {
+                return View("DocumentError");
+            }
+        }
+
+        [HttpGet]
+        public ActionResult DocumentErrorWithSession()
+        {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
+            return View("DocumentErrorWithSession");
         }
     }
 }
