@@ -16,7 +16,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label" for="carveOutName">CARVE OUT NAME</label>
-                        <input type="text" ng-model="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
+                        <input type="text" maxlength="60" ng-model="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -52,7 +52,7 @@
                     <div class="form-group">
                         <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)'">FIXED AMOUNT ($)</label>
                         <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)'">FIXED RATE %</label>
-                        <input type="text" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="amount" />
+                        <input type="number" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="amount" />
                     </div>
                 </div>
             </div>
@@ -68,19 +68,19 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="startDistributableEquity">START DISTRIBUTABLE EQUITY</label>
-                            <input type="text" ng-model="ctrl.equityDetail.startEquity" class="form-control input-sm" id="startDistributableEquity" />
+                            <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.startEquity" class="form-control input-sm" id="startDistributableEquity" />
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="endDistributableEquity">END DISTRIBUTABLE EQUITY</label>
-                            <input type="text" ng-model="ctrl.equityDetail.endEquity" class="form-control input-sm" id="endDistributableEquity" />
+                            <input type="number" min="0" max="999999999"  ng-model="ctrl.equityDetail.endEquity" class="form-control input-sm" id="endDistributableEquity" />
                         </div>
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
                             <label class="form-label" for="amountWithinDistributableEquityRange">($) WITHIN DISTRIBUTABLE EQUITY RANGE</label>
-                            <input type="text" ng-model="ctrl.equityDetail.range" class="form-control input-sm" id="amountWithinDistributableEquityRange" />
+                            <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.range" class="form-control input-sm" id="amountWithinDistributableEquityRange" />
                         </div>
                     </div>
                     <div class="col-sm-3">
