@@ -16,7 +16,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label" for="carveOutName">CARVE OUT NAME</label>
-                        <input type="text" ng-value="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
+                        <input type="text" ng-model="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -52,7 +52,7 @@
                     <div class="form-group">
                         <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)'">FIXED AMOUNT ($)</label>
                         <label class="form-label" for="amount" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)'">FIXED RATE %</label>
-                        <input type="text" ng-value="ctrl.carveOut.amount" class="form-control input-sm" id="amount" />
+                        <input type="text" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="amount" />
                     </div>
                 </div>
             </div>
@@ -112,7 +112,8 @@
             </div>
             <hr />
             <div>
-                <list-page class="stackedList"
+                <div ui-grid="ctrl.gridOptions" ui-grid-selection class="accounting-grid"></div>
+                <!--<list-page class="stackedList"
                            staticdata="ctrl.carveOut.equityDetails"
                            columndefs="ctrl.columnDefs"
                            spinnerstatus="'false'"
@@ -121,7 +122,7 @@
                            preventRowSelection="'true'"
                            preventRowClick="'true'"
                            enabledatepicker="'false'">
-                </list-page>
+                </list-page>-->
             </div>
         </div>
     </div>

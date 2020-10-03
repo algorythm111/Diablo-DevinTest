@@ -5,10 +5,18 @@
         public carveOut: IManagementCarveOutSecurity;
         public equityDetail: IEquityDetail;
 
+        public gridOptions = {
+            columnDefs: [
+                { field: 'startEquity', displayName: 'START EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
+                { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
+                { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly },
+            ],
+        }
+
         public columnDefs: uiGrid.IColumnDef[] = [
-            { field: 'startEquity', displayName: 'START EQUITY', type: 'number' },
-            { field: 'endEquity', displayName: 'END EQUITY', type: 'number' },
-            { field: 'range', displayName: 'RANGE', type: 'number' },
+            { field: 'startEquity', displayName: 'START EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
+            { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
+            { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly},
         ];
 
         public actions = [
@@ -60,6 +68,19 @@
 
             if (!this.isNew) {
                 this.loadData();
+            } else {
+                this.carveOut = {
+                    amount: 0,
+                    carveOutBasis: CarveOutBasis.FixedAmount,
+                    carveOutName: "",
+                    createDate: new Date(),
+                    createdBy: "",
+                    equityDetails: [],
+                    id: 0,
+                    issueDate: new Date(),
+                    payoutBasis: PayoutBasis.DistributableEquity,
+                    totalAllocated: 0,
+                }
             }
         }
 
@@ -79,6 +100,7 @@
             let equityDetails = this.carveOut.equityDetails || [];
             equityDetails.push(Object.assign({}, this.equityDetail));
             this.carveOut.equityDetails = equityDetails;
+            this.gridOptions.data = equityDetails;
         }
 
         public deleteSelectedEquities() {

@@ -71,6 +71,8 @@
     <Compile Include="FromDTO\Accounting\FromStatisticalVolatilityRateCalculationValuesDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromVolatilityRateDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\ReverseAccountingEnumMapping.cs" />
+    <Compile Include="FromDTO\Analytics\FromEquityDetailDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromManagementCarveOutDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
@@ -879,6 +881,8 @@
       <Name>EM.Utilities</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="FromDTO\Analytics\Enums\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

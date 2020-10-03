@@ -23,16 +23,16 @@ declare namespace admin.analytics {
         endLimitRequired: boolean
     }
 
-    enum CarveOutBasis {
-        FixedAmount,
-        FixedRate,
-        VariableAmount,
-        VariableRates
+    const enum CarveOutBasis {
+        FixedAmount = "Fixed Amount ($)",
+        FixedRate = "Fixed Rate (%)",
+        VariableAmount = "Variable Amount ($)",
+        VariableRates = "Variable Rates (%)"
     }
 
-    enum PayoutBasis {
-        EnterpriseValue,
-        DistributableEquity
+    const enum PayoutBasis {
+        EnterpriseValue = "Enterprise Value",
+        DistributableEquity = "Distributable Equity"
     }
 
 }
