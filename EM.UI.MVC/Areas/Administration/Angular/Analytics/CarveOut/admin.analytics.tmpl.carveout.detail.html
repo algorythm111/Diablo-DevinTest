@@ -73,13 +73,13 @@
             <fieldset ng-if="ctrl.safeForReadOnly">
                 <div ng-form="forms.detailsForm">
                     <div class="row">
-                        <div class="col-sm-3">
+                        <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label" for="startDistributableEquity">{{ctrl.detailsStartEquityLabel}}</label>
                                 <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.startEquity" class="form-control input-sm" id="startDistributableEquity" />
                             </div>
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label" for="endDistributableEquity">{{ctrl.detailsEndEquityLabel}}</label>
                                 <input type="number" min="0" max="999999999" ng-model="ctrl.equityDetail.endEquity" class="form-control input-sm" id="endDistributableEquity" />
@@ -103,18 +103,19 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <label class="form-label"></label>
+                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createEquity()">ADD NEW</button>
+                            </div>
+                        </div>
                     </div>
                     <div class="row">
-                        <div class="col-sm-2 col-sm-offset-7">
+                        <div class="col-sm-2 col-sm-offset-10">
                             <div class="form form-group">
                                 <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="!ctrl.selectedItems.length" ng-click="ctrl.deleteSelectedEquities()">
                                     DELETE SELECTED
                                 </button>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createEquity()">ADD NEW</button>
                             </div>
                         </div>
                     </div>

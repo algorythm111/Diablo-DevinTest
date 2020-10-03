@@ -77,7 +77,7 @@
                 this.loadData();
             } else {
                 this.carveOut = {
-                    amount: 0,
+                    amount: null,
                     carveOutBasis: CarveOutBasis.FixedAmount,
                     carveOutName: "",
                     createDate: new Date(),
@@ -111,8 +111,8 @@
                             break;
                         case PayoutBasis.DistributableEquity:
                             this.detailsTitle = "Variable Distributable Equity Details";
-                            this.detailsStartEquityLabel = "START DISTRIBUTABLE EQUITY DETAILS";
-                            this.detailsEndEquityLabel = "END DISTRIBUTABLE EQUITY DETAILS";
+                            this.detailsStartEquityLabel = "START DISTRIBUTABLE EQUITY";
+                            this.detailsEndEquityLabel = "END DISTRIBUTABLE EQUITY";
                             this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
                                 "($) WITHIN DISTRIBUTABLE VALUE RANGE" :
                                 "(%) WITHIN DISTRIBUTABLE VALUE RANGE";
