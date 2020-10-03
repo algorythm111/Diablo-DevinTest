@@ -1108,9 +1108,32 @@
                     }
                 }
                 else if (grantType === 'PIU' && me.grantService.isPerformanceTrueupProcessed) {
-                    if (grant.piuPerformanceTrueUpProcessedDate < me.grantService.grantLastVestDate) {
-                        alert.message = "Performance True Up processed date must be greater than or equal to vest date of the award."
+                    var repurchaseDate;
+                    var distributedDate;
+                    if (grant.repurchases) {
+                        grant.repurchases.forEach(function (item) {
+                            repurchaseDate = new Date(item.repurchaseDate);
+                        });
                     }
+
+                    if (grant.taxableEvents) {
+                        grant.taxableEvents.forEach(function (item) {
+                            distributedDate = new Date(item.processedEventDate);
+                        });
+                    }
+
+                    var message = '';
+                    if (grant.piuPerformanceTrueUpProcessedDate < me.grantService.grantLastVestDate) {
+                        message = "Performance True Up processed date must be greater than or equal to vest date " + me.grantService.grantLastVestDate.toLocaleDateString();
+                    }
+                    else if (repurchaseDate !== null && grant.piuPerformanceTrueUpProcessedDate > repurchaseDate) {
+                        message = 'Performance True Up processed date must be less than or equal to repurchase date ' + repurchaseDate.toLocaleDateString();
+                    }
+                    else if (distributedDate !== null && grant.piuPerformanceTrueUpProcessedDate > distributedDate) {
+                        message = 'Performance True Up processed date must be less than or equal to distribution date ' + distributedDate.toLocaleDateString();
+                    }
+
+                    alert.message = message;
                 }
                 else if (grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') {
 
