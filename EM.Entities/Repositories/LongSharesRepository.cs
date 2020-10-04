@@ -1787,7 +1787,7 @@ namespace EM.Entities.Repositories
                         return result;
                     }
 
-                    //// don't create lot if exercise was not created by employee, broker csr, or advisors
+                    // don't create lot if exercise was not created by employee, broker csr, or advisors
                     if (!TransactionRepository.RolesAllowedForLotCreation.Contains((RoleEnum)exerciseCreatedByRole.GetValueOrDefault()))
                     {
                         return result;
@@ -2917,6 +2917,35 @@ namespace EM.Entities.Repositories
             return enabled;
         }
 
+        public bool EquityHolderCreateLotEligible(decimal companyId, decimal equityHolderId, LotSource lotSource)
+        {
+            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+            {
+                return false;
+            }
+
+            var eqHolder = this.context.EMS_EQUITYHOLDERS.Find(equityHolderId);
+            if (eqHolder == null)
+            {
+                return false;
+            }
+
+            switch (lotSource)
+            {
+                case LotSource.OptionExercise:
+                    return !string.Equals("y", eqHolder.PROHIBITOPTIONLONGSHARES, StringComparison.OrdinalIgnoreCase);
+
+                case LotSource.RSRelease:
+                    return !string.Equals("y", eqHolder.PROHIBITRSLONGSHARES, StringComparison.OrdinalIgnoreCase);
+
+                case LotSource.ESPP:
+                    return !string.Equals("y", eqHolder.PROHIBITESPPLONGSHARES, StringComparison.OrdinalIgnoreCase);
+
+                default:
+                    return false;
+            }
+        }
+
         public virtual bool LongSharesAndUtxEnabledForParticipant(int companyId)
         {
             return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled &&
@@ -3773,11 +3802,10 @@ namespace EM.Entities.Repositories
                     // or exercise status not in ['T' (Transacted), 'S' (Settled)]
                     string[] allowedExerciseStatus = new string[]
                     {
-                    _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted),
-                    _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled)
+                        _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted),
+                        _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled)
                     };
-                    if (exerciseData.OptionTypeCode == "CSAR"
-                    || !allowedExerciseStatus.Contains(exerciseData.Status))
+                    if (exerciseData.OptionTypeCode == "CSAR" || !allowedExerciseStatus.Contains(exerciseData.Status))
                     {
                         continue;
                     }
