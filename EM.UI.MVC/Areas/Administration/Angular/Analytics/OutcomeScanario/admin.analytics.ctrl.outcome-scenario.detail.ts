@@ -13,6 +13,7 @@ const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
 ]
 class AdminAnalyticsOutcomeScenarioDetailController {
 
+  instanceId = Date.now();
   scenarioId: number;
   outcomeScenario: OutcomeScenario = {};
   scenarioAdjustment: ScenarioAdjustment = {};
@@ -81,7 +82,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
   }
 
   constructor(
-    private analyticsSvc,
+    public analyticsSvc,
     private analyticsGatewaySvc,
     private $scope,
     private $state,

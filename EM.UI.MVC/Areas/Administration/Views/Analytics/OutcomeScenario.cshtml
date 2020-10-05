@@ -14,18 +14,18 @@
                         <a class="disabled-gray" href="@Url.Action("Index", "Analytics")">Cap Table Analytic</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
                         <span ng-if="headerCtrl.isNew" class="ng-cloak">New Scenario</span>
-                        <span ng-if="!headerCtrl.isNew" class="ng-cloak">{{headerCtrl.outcomeScanario.displayName}}</span>
+                        <span ng-if="!headerCtrl.isNew" class="ng-cloak">{{headerCtrl.analyticsSvc.outcomeScenario.displayName}}</span>
                     </h1>
                 </div>
 
                 <!-- actions -->
                 <div class="col-sm-2 pull-right">
-                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                    <actions-dropdown action-list="headerCtrl.analyticsSvc.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
                 </div>
 
             </div>
 
-        </div><!-- End title bar -->
+        </div>
 
         <div class="row-spacer"></div>
         <div class="container static-header-view-container">
