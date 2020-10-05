@@ -675,7 +675,7 @@ namespace EM.Entities.Repositories
 
                 if (entity == null)
                 {
-                    _logger.LogWarning("Queue entity data not found (Queue ID: {QueueId}).", queueId);
+                    _logger.LogError("Queue entity data not found (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
@@ -688,7 +688,7 @@ namespace EM.Entities.Repositories
 
                 if (!entity.CompanyId.HasValue)
                 {
-                    _logger.LogWarning("Unable to determine the company ID from the queue record (Queue ID: {QueueId}).", queueId);
+                    _logger.LogError("Unable to determine the company ID from the queue record (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
@@ -746,6 +746,19 @@ namespace EM.Entities.Repositories
                 AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(config.HexadecimalTokenTimeToLiveMinutes), 3);
                 AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(config.DigitTokenTimeToLiveMinutes), 3);
 
+                #region Handle signing session link
+                if (placeHolders.Contains(nameof(entity.SigningSessionLink)))
+                {
+                    if (string.IsNullOrWhiteSpace(entity.SigningSessionLink))
+                    {
+                        _logger.LogError("Required replacement value for merge tag {MergeTagName} not found (Queue ID: {QueueId}).", nameof(entity.SigningSessionLink), queueId);
+                        LogQueueItemProcessingFailure(queueId);
+                        return;
+                    }
+                    AddOrUpdate(replacementDictionary, nameof(entity.SigningSessionLink), entity.SigningSessionLink);
+                }
+                #endregion
+
                 RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
 
                 Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
@@ -761,7 +774,7 @@ namespace EM.Entities.Repositories
 
                 if (!result)
                 {
-                    _logger.LogWarning("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
+                    _logger.LogError("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
@@ -1554,6 +1567,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1578,6 +1592,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1602,6 +1617,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1626,6 +1642,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = a.RSAWARDID,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1650,6 +1667,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = s.SECURITYISSUEID,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1674,6 +1692,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = s.ID,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1698,6 +1717,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1722,6 +1742,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1746,6 +1767,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1770,6 +1792,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1794,6 +1817,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = a.RSAWARDID,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1844,6 +1868,7 @@ namespace EM.Entities.Repositories
             public decimal? RsAwardid { get; set; }
             public decimal? SecurityIssueId { get; set; }
             public decimal? SeedCapitalSecurityIssueId { get; set; }
+            public string SigningSessionLink { get; set; }
             public string Subject { get; set; }
             public decimal TypeTemplateId { get; set; }
         }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.Plans.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,5 +18,6 @@ namespace EM.BusinessLogic.Awards.Queries
         public string GrantStatus { get; set; }
         public int PlanId { get; set; }
         public int? GrantPackageCodeId { get; set; }
+        public GrantActionSetup GrantActionSetup { get; set; }
     }
 }

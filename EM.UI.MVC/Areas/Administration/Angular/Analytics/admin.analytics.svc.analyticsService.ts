@@ -45,7 +45,7 @@ namespace admin.analytics {
                 { value: "Fixed Amount ($)", type: "FixedAmount" },
                 { value: "Fixed Rate (%)", type: "FixedRate" },
                 { value: "Variable Amount ($)", type: "VariableAmount" },
-                { value: "Variable Rates (%)", type: "VariableRate" },
+                { value: "Variable Rates (%)", type: "VariableRates" },
             ];
 
             me.getCarveOuts = function () {
@@ -59,12 +59,12 @@ namespace admin.analytics {
             }
 
             me.createCarveOut = function (model) {
-                var promise = me.participantGateway.createCarveOut(model);
+                var promise = me.analyticsGateway.createCarveOut(model);
                 return promise;
             }
 
             me.deleteCarveOut = function (carveOutId) {
-                var promise = me.participantGateway.deleteCarveOut(carveOutId);
+                var promise = me.analyticsGateway.deleteCarveOut(carveOutId);
                 return promise;
             }
             // #endregion
