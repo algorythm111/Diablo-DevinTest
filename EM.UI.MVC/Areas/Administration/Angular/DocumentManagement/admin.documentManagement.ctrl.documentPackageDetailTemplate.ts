@@ -156,8 +156,8 @@
                 };
 
                 this.vm = {
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTML", "DOC", "DOCX", "PDF"],
-                    mergeTypes: ["htm", "html", "doc", "docx", "HTML", "DOC", "DOCX"],
+                    acceptedTypes: ["doc", "docx", "pdf", "DOC", "DOCX", "PDF"],
+                    mergeTypes: ["doc", "docx", "DOC", "DOCX"],
                     hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
@@ -402,16 +402,18 @@
                     ]
                 }
 
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.hasSigners = true;
-                    let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
-                    if (distributionGroupSigner) {
-                        distributionGroupSigner.isDistributionGroupSigner = true;
-                        distributionGroupSigner.isPlaceHolderSigner = false;
-                        distributionGroupSigner.isParticipantContact = false;
+                    if (this.vm.package.recipients.length > 0) {
+                        let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
+                        if (distributionGroupSigner) {
+                            distributionGroupSigner.isDistributionGroupSigner = true;
+                            distributionGroupSigner.isPlaceHolderSigner = false;
+                            distributionGroupSigner.isParticipantContact = false;
 
-                        this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
-                            .then(p => (distributionGroupSigner.firstName = p.data.value));
+                            this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
+                                .then(p => (distributionGroupSigner.firstName = p.data.value));
+                        }
                     }
                 }
 

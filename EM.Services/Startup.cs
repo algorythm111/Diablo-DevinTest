@@ -362,6 +362,7 @@ namespace EM.Services
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
+            collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
