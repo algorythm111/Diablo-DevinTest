@@ -73,8 +73,8 @@ namespace EM.UI.MVC.Helpers
         {
             var url = new Uri(new Uri(baseUrl), route);
             var authHeader = string.IsNullOrEmpty(bearerToken) ? null : new AuthenticationHeaderValue("Bearer", bearerToken);
-            var request = new HttpRequestMessage(method, url);
-            
+            using (var request = new HttpRequestMessage(method, url))
+            {
                 if (authHeader != null)
                 {
                     request.Headers.Authorization = authHeader;
@@ -84,8 +84,8 @@ namespace EM.UI.MVC.Helpers
                     request.Content = requestContent;
                 }
                 return await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
-                    .ConfigureAwait(false);
-            
+                    .ConfigureAwait(false);    
+            }
         }
     }
 }

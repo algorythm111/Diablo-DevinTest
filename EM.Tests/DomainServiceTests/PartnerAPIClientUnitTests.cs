@@ -56,13 +56,15 @@ namespace EM.Tests.DomainServiceTests
             });
 
             var logger = Substitute.For<ILog<PartnerAPIClient>>();
-            var httpClient = HttpClientFactory.Create(httpMessageHandler);
-            
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
+            using (var httpClient = HttpClientFactory.Create(httpMessageHandler))
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
 
-            var ex = await Assert.ThrowsAsync<HttpRequestException>(() => partnerApi.GetTdaRealtimeQuote("", ""));
-            Assert.Equal("Response status code does not indicate success: 500 (Internal Server Error).", ex.Message);
+                var ex = await Assert.ThrowsAsync<HttpRequestException>(() => partnerApi.GetTdaRealtimeQuote("", ""));
+                Assert.Equal("Response status code does not indicate success: 500 (Internal Server Error).", ex.Message);
+            }
+            
             var allCalls = logger.ReceivedCalls();
             var logMsgs = allCalls
                 .SelectMany(c => c.GetArguments())
@@ -126,12 +128,13 @@ namespace EM.Tests.DomainServiceTests
 
             var logger = Substitute.For<ILog<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
-            var httpClient = HttpClientFactory.Create(httpMessageHandler);
-            
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
+            using (var httpClient = HttpClientFactory.Create(httpMessageHandler))
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
 
-            quote = await partnerApi.GetTdaRealtimeQuote("123hello", ticker);
+                quote = await partnerApi.GetTdaRealtimeQuote("123hello", ticker);
+            }
 
             Assert.NotNull(quote);
             Assert.True(quote.ContainsKey(ticker));
@@ -208,13 +211,13 @@ namespace EM.Tests.DomainServiceTests
             };
             var tokenCache = new ConcurrentDictionary<string, PartnerApiTokenCache>();
             tokenCache.AddOrUpdate(@"http://testlocalhost/v1/oauth2/token", tokenData, (x, y) => tokenData);
-            
-            var httpClient = HttpClientFactory.Create(httpMessageHandler);
-            
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var partnerApi = new PartnerAPIClient(httpClient, logger, tokenCache, partnerDictionary);
+            using (var httpClient = HttpClientFactory.Create(httpMessageHandler))
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var partnerApi = new PartnerAPIClient(httpClient, logger, tokenCache, partnerDictionary);
 
-            quote = await partnerApi.GetTdaRealtimeQuote("123hello", ticker);
+                quote = await partnerApi.GetTdaRealtimeQuote("123hello", ticker);    
+            }
             
             Assert.NotNull(quote);
             Assert.True(quote.ContainsKey(ticker));
@@ -290,13 +293,13 @@ namespace EM.Tests.DomainServiceTests
 
             var logger = Substitute.For<ILog<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
+            using (var httpClient = HttpClientFactory.Create(httpMessageHandler))
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
 
-            var httpClient = HttpClientFactory.Create(httpMessageHandler);
-            
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
-
-            quote = await partnerApi.GetTdaRealtimeQuote("123hello", ticker);
+                quote = await partnerApi.GetTdaRealtimeQuote("123hello", ticker);    
+            }
 
             Assert.NotNull(quote);
             Assert.True(quote.ContainsKey(ticker));
