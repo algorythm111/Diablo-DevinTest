@@ -2931,24 +2931,33 @@ namespace EM.Entities.Repositories
             accountingOptions.ExperienceGroups = experienceGroupList;
 
             var vestingYearsList = new List<Dictionary<decimal, string>>();
-            var vestingYearEntities = context.BS__EMS_VESTING_SCHEDULES.Where(x => x.COMPANYID == companyId).Distinct(x => x.VESTINGYEARS).Select(x => new
+
+
+            var vestingShedules = context.BS__EMS_VESTING_SCHEDULES.AsNoTracking()
+                                                                   .Where(_ => _.COMPANYID == companyId 
+                                                                            && _.VESTINGYEARS != null)
+                                                                   .GroupBy(_ => _.VESTINGYEARS)
+                                                                   .Select(_ => _.Key.Value);
+
+            var vestingTemplates = context.BS__EMS_VESTING_TEMPLATES.AsNoTracking()
+                                                                    .Where(_ => _.COMPANYID == companyId 
+                                                                        && _.VESTINGYEARS != null)
+                                                                    .GroupBy(_ => _.VESTINGYEARS)
+                                                                    .Select(_ => _.Key.Value);
+
+
+            var vestingYearEntities = vestingShedules.Union(vestingTemplates)
+                                                     .OrderBy(_ => _);
+
+            foreach (var vestingYear in vestingYearEntities)
             {
-                vestingYears = x.VESTINGYEARS
-            }).Union(context.BS__EMS_VESTING_TEMPLATES.Where(x => x.COMPANYID == companyId).Distinct(x => x.VESTINGYEARS).Select(x => new
-            {
-                vestingYears = x.VESTINGYEARS
-            })).OrderBy(x=> x.vestingYears);
-            foreach (var vestingYear in vestingYearEntities.ToList())
-            {
-                if (vestingYear.vestingYears != null)
-                {
-                    var item = new Dictionary<decimal, string>
+                var item = new Dictionary<decimal, string>
                     {
-                        {vestingYear.vestingYears.Value, vestingYear.vestingYears.ToString()}
+                        {vestingYear, vestingYear.ToString()}
                     };
-                    vestingYearsList.Add(item);
-                }
+                vestingYearsList.Add(item);
             }
+
             accountingOptions.VestingPeriods = vestingYearsList;
 
             var awardTypeList = new List<Dictionary<string, string>>();
