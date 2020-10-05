@@ -655,6 +655,10 @@
       <Project>{9bd3b3e1-9d99-4b56-b806-1708a76ef9eb}</Project>
       <Name>EM.Services</Name>
     </ProjectReference>
+    <ProjectReference Include="..\EM.UI.MVC\EM.UI.MVC.csproj">
+      <Project>{883cde04-b89a-4223-80c5-3315a91c29d1}</Project>
+      <Name>EM.UI.MVC</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
