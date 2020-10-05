@@ -25,10 +25,7 @@ namespace admin.analytics {
             private $localStorage,
             private roleEnum,
             private $state
-        ) {
-
-            console.log(Date.now());
-        }
+        ) { }
 
         // #region Outcome Scenarios
         getOutcomeScenarios = function () {

@@ -5,9 +5,9 @@
     //#region Inputs
     options: any;
     selectedrows: any;
-    selectionRowHeaderWidth?: number = 0;
-    enableRowSelection?: boolean = false;
-    enableSelectAll?: boolean = false
+    selectionRowHeaderWidth?: number = 80;
+    enableRowSelection?: boolean = true;
+    enableSelectAll?: boolean = true
     selectedRows: any[];
     higherFixedHeight?: any;
     saveChanges: Function;
@@ -31,17 +31,17 @@
 
       this.gridOptions.selectionRowHeaderWidth = this.selectionRowHeaderWidth;
       if (angular.isUndefined(this.selectionRowHeaderWidth)) {
-        this.gridOptions.selectionRowHeaderWidth = 0;
+        this.gridOptions.selectionRowHeaderWidth = 80;
       }
 
       this.gridOptions.enableRowSelection = this.enableRowSelection;
       if (angular.isUndefined(this.enableRowSelection)) {
-        this.gridOptions.enableRowSelection = false;
+        this.gridOptions.enableRowSelection = true;
       }
 
       this.gridOptions.enableSelectAll = this.enableSelectAll;
       if (angular.isUndefined(this.enableSelectAll)) {
-        this.gridOptions.enableSelectAll = false;
+        this.gridOptions.enableSelectAll = true;
       }
 
       if (angular.isUndefined(this.higherFixedHeight)) {
@@ -127,7 +127,7 @@
         const column = gridCols[i];
         if (column.filters[0].type === 'select') {
           const columnData = [];
-          grid.rows.forEach(function (row, index) {
+          grid.rows.forEach((row, index) => {
             const cellValue = grid.getCellDisplayValue(row, column);
             if (columnData.indexOf(cellValue) < 0) {
               columnData.push(grid.getCellDisplayValue(row, column));
@@ -181,9 +181,9 @@
         },
         scope: {
           options: "=options",
-          selectionRowHeaderWidth: "@?selectionrowheaderwidth", // optional, default 0
-          enableRowSelection: "@?enablerowselection", // optional, default false
-          enableSelectAll: "@?enableselectall", // optional, default false
+          selectionRowHeaderWidth: "@?selectionrowheaderwidth", // optional, default 80
+          enableRowSelection: "@?enablerowselection", // optional, default true
+          enableSelectAll: "@?enableselectall", // optional, default true
           selectedRows: "=selectedrows", // for delete selected
           higherFixedHeight: "=?higherfixedheight", // optional, higher fixed height
           saveChanges: "=?savechanges", // optional, using it to call save in-cell editing function
@@ -196,7 +196,13 @@
         controller: ["$scope", ScenarioAdjustmentSubList],
         controllerAs: 'vm',
         bindToController: true,
-        template: '<div ui-grid="vm.gridOptions" ui-grid-selection ui-grid-edit ui-grid-validate class="grant-grid" ng-class="{\'grant-grid-more-height\': vm.higherFixedHeight, \'grant-grid-lg\': vm.useExtraLargeHeight}"></div>'
+        template: `
+          <div ui-grid="vm.gridOptions"
+            ui-grid-selection
+            ui-grid-edit
+            ui-grid-validate>
+          </div>
+        `
       } as any
     }
   })()

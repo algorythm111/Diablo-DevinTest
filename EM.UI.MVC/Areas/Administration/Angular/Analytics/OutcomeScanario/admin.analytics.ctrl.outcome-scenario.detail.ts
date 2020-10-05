@@ -17,7 +17,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
   scenarioId: number;
   outcomeScenario: OutcomeScenario = {};
   scenarioAdjustment: ScenarioAdjustment = {};
-  selectedScenarioAdjustments: ScenarioAdjustment[];
+  selectedScenarioAdjustments: ScenarioAdjustment[] = [];
 
   actionList: any[] = [
     {
@@ -43,6 +43,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
   ];
 
   scenarioAdjustmentsGridOptions = {
+    showColumnFooter: true,
     columnDefs: [
       {
         field: 'adjustmentName',
@@ -57,15 +58,20 @@ class AdminAnalyticsOutcomeScenarioDetailController {
               {{row.entity.adjustmentName}}
             </span>
           </div>
+        `,
+        footerCellTemplate: `
+          <div>Total Adjustments<div>
         `
       },
       {
         field: 'adjustmentAmount',
         displayName: 'Adjustment Amount (+/-)',
         enableColumnMenu: false,
-        cellFilter: 'customCurrency : 2',
+        cellFilter: 'number : 2',
+        footerCellFilter: 'number : 2',
+        aggregationType: this.uiGridConstants.aggregationTypes.sum,
+        aggregationHideLabel: true,
         type: 'number',
-        cellClass: 'part-grid-align-number-right',
         headerCellClass: 'grid-align-left',
         cellTemplate: `
           <div class="ui-grid-cell-contents">
@@ -73,7 +79,9 @@ class AdminAnalyticsOutcomeScenarioDetailController {
               {{row.entity.adjustmentAmount}}
             </span>
           </div>
-        `
+        `,
+        footerCellTemplate: '<div class=\"ui-grid-cell-contents\" ng-style="{ \'color\': col.getAggregationValue() >= 0 ? \'#012169\' : \'#e31837\' }">'
+          + '<span>{{ col.getAggregationValue() }}</span></div>'
       }
     ],
     data: [] as ScenarioAdjustment[]
@@ -96,19 +104,6 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     return total;
   }
 
-  private get totalAdjustmentItem(): ScenarioAdjustment {
-    let totalItem: ScenarioAdjustment = null;
-    const data = this.scenarioAdjustmentsGridOptions.data;
-
-    for (let i = 0; i < data.length; i++) {
-      if (data[i].adjustmentId === -1) {
-        totalItem = data[i];
-        break;
-      }
-    }
-    return totalItem;
-  }
-
   constructor(
     public analyticsSvc: AdminAnalyticsService,
     private analyticsGatewaySvc: AnalyticsGatewayService,
@@ -118,6 +113,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     private $log,
     private $localStorage,
     private uiAlertsService,
+    private uiGridConstants,
     private $q
   ) {
     this.scenarioId = Number($state.params.id);
@@ -126,7 +122,6 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     uiAlertsService.clearAlerts();
 
     this.initOutcomeScenario();
-    this.setScenarioAdjustmentTotal();
 
     analyticsSvc.isInitialized.initialized = true;
   }
@@ -195,12 +190,18 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     if (valid) {
       this.scenarioAdjustmentsGridOptions.data.push(val);
       this.scenarioAdjustment = {};
-      this.setScenarioAdjustmentTotal();
     }
 
   }
 
-  deleteScenarioAdjustment() { }
+  deleteScenarioAdjustment() {
+    this.selectedScenarioAdjustments.forEach(i => {
+      const idx = this.scenarioAdjustmentsGridOptions.data.indexOf(i);
+      if (idx > -1) {
+        this.scenarioAdjustmentsGridOptions.data.splice(idx, 1);
+      }
+    });
+  }
 
   formatAdjustmentAmount() {
     if (angular.isNumber(this.scenarioAdjustment.adjustmentAmount)) {
@@ -267,26 +268,6 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     return valid;
   }
 
-  private setScenarioAdjustmentTotal() {
-
-    let totalItem = this.totalAdjustmentItem;
-    const data = this.scenarioAdjustmentsGridOptions.data;
-
-    if(totalItem === null) {
-      totalItem = {
-        adjustmentId: -1,
-        adjustmentName: 'Total Adjustments'
-      };
-    } else {
-      const idx = data.indexOf(totalItem);
-      data.splice(idx, 1, )
-    }
-
-    totalItem.adjustmentAmount = this.totalAdjustments;
-    data.push(totalItem);
-  
-  }
-
   //#endregion
 
 }
@@ -305,6 +286,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     "$log",
     "$localStorage",
     "uiAlertsService",
+    "uiGridConstants",
     "$q"
   ];
 
@@ -319,21 +301,21 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     $log,
     $localStorage,
     uiAlertsService,
+    uiGridConstants,
     $q
   ) {
-    return controller
-      ? controller
-      : controller = new AdminAnalyticsOutcomeScenarioDetailController(
-          analyticsSvc,
-          analyticsGatewaySvc,
-          $scope,
-          $state,
-          $uibModal,
-          $log,
-          $localStorage,
-          uiAlertsService,
-          $q
-        );
+    return controller ? controller : controller = new AdminAnalyticsOutcomeScenarioDetailController(
+        analyticsSvc,
+        analyticsGatewaySvc,
+        $scope,
+        $state,
+        $uibModal,
+        $log,
+        $localStorage,
+        uiAlertsService,
+        uiGridConstants,
+        $q
+      );
   }
 
 })();
