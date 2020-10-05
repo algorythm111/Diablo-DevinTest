@@ -1115,7 +1115,6 @@
                             repurchaseDate = new Date(item.repurchaseDate);
                         });
                     }
-
                     if (grant.taxableEvents) {
                         grant.taxableEvents.forEach(function (item) {
                             distributedDate = new Date(item.processedEventDate);
