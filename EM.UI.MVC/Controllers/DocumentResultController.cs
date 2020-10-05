@@ -15,38 +15,82 @@ using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Login;
 using EM.UI.MVC.Models.Session;
 using EM.Utilities.Extensions;
+using Microsoft.Owin.Security.Provider;
 using Newtonsoft.Json;
 namespace EM.UI.MVC.Controllers
 {
     public class DocumentResultController : BaseController
     {
-
+        // For Document Management Feature, there are external signers who don't have a login with EM. They need to see feedback after 
+        // they finished signing. Depending on whether they have  an active session we are redirecting to a different action which is 
+        // authorized. Same applies to DocumentDecline, DocumentLater, DocumentError actions below. 
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult DocumentSuccess()
         {
-            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentSuccess");
+            return Redirect("DocumentSuccessWithSession", "DocumentSuccess");
         }
 
+        [HttpGet]
+        public ActionResult DocumentSuccessWithSession()
+        {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
+            return View("DocumentSuccessWithSession");
+        }
+
+
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult DocumentDecline()
         {
-            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentDecline");
+            return Redirect("DocumentDeclineWithSession", "DocumentDecline");
         }
 
+        [HttpGet]
+        public ActionResult DocumentDeclineWithSession()
+        {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
+            return View("DocumentDeclineWithSession");
+        }
+
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult DocumentLater()
         {
-            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentLater");
+            return Redirect("DocumentLaterWithSession", "DocumentLater");
         }
 
         [HttpGet]
-        public ActionResult DocumentError()
+        public ActionResult DocumentLaterWithSession()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentError");
+            return View("DocumentLaterWithSession");
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public ActionResult DocumentError()
+        {
+            return Redirect("DocumentErrorWithSession", "DocumentError");
+        }
+
+        [HttpGet]
+        public ActionResult DocumentErrorWithSession()
+        {
+            ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
+            return View("DocumentErrorWithSession");
+        }
+
+        private ActionResult Redirect(string redirectAction, string redirectView)
+        {
+            if (UserSession.UserId != 0)
+            {
+                return RedirectToAction(redirectAction);
+            }
+            else
+            {
+                return View(redirectView);
+            }
         }
     }
 }

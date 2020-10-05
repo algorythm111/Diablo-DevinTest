@@ -77,6 +77,7 @@
         company: string;
         email: string;
         phone: string;
+        cellPhone: string;
         isActive: boolean;
         distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
         title: settings.utilities.lookups.services.ILookupValueDto;
