@@ -248,11 +248,15 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     }
 
     if (!this.outcomeScenario.name) {
-      errors.push('Scenario Name is required')
+      errors.push('Scenario Name is required');
     }
 
     if (!this.outcomeScenario.enterpriseValue || this.outcomeScenario.enterpriseValue < 0) {
-      errors.push('Enterprise Value must be positive')
+      errors.push('Enterprise Value must be positive');
+    }
+
+    if (this.outcomeScenario.enterpriseValue > -1 *this.totalAdjustments) {
+      errors.push('The negative amount of the Total Adjustments should not be greater than the positive amount of the Enterprise Value');
     }
 
     if (errors.length > 0) {
