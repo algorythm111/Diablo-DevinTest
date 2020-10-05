@@ -77,9 +77,9 @@
 
     onClick1(row) {
       if (angular.isDefined(this.onClickFunc)) {
-        var pathArray = window.location.pathname.split('/');
+        const pathArray = window.location.pathname.split('/');
         pathArray.pop();
-        var grantType = pathArray.pop();
+        const grantType = pathArray.pop();
         row.entity.grantType = grantType;
         this.onClickFunc()(row.entity);
       }
@@ -120,21 +120,21 @@
     onRowsRendered() {
 
       // load the possible values for select filters
-      var grid = this.grid;
-      var gridCols = grid.columns;
+      const grid = this.grid;
+      const gridCols = grid.columns;
 
-      for (var i = 1; i < gridCols.length; i++) {
-        var column = gridCols[i];
+      for (let i = 1; i < gridCols.length; i++) {
+        const column = gridCols[i];
         if (column.filters[0].type === 'select') {
-          var columnData = [];
+          const columnData = [];
           grid.rows.forEach(function (row, index) {
-            var cellValue = grid.getCellDisplayValue(row, column);
+            const cellValue = grid.getCellDisplayValue(row, column);
             if (columnData.indexOf(cellValue) < 0) {
               columnData.push(grid.getCellDisplayValue(row, column));
             }
           });
-          var selectOptions = [];
-          columnData.forEach(function (value, index) {
+          let selectOptions = [];
+          columnData.forEach((value, index) => {
             if (value) {
               selectOptions.push({
                 value: value,
@@ -149,7 +149,7 @@
             }
           }
 
-          column.filter.selectOptions = selectOptions.sort(function (a, b) {
+          column.filter.selectOptions = selectOptions.sort((a, b) => {
             if (a.label > b.label) {
               return 1;
             } else if (a.label < b.label) {

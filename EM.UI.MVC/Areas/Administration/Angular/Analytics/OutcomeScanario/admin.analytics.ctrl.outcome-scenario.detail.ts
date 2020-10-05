@@ -50,7 +50,10 @@ class AdminAnalyticsOutcomeScenarioDetailController {
         enableColumnMenu: false,
         cellTemplate: `
           <div class="ui-grid-cell-contents">
-            <span ng-style="{ 'color': row.entity.adjustmentAmount >= 0 ? '#012169' : '#e31837' }">
+            <span ng-if="row.entity.adjustmentId !== -1" ng-style="{ 'color': row.entity.adjustmentAmount >= 0 ? '#012169' : '#e31837' }">
+              {{row.entity.adjustmentName}}
+            </span>
+            <span ng-if="row.entity.adjustmentId === -1">
               {{row.entity.adjustmentName}}
             </span>
           </div>
@@ -73,12 +76,37 @@ class AdminAnalyticsOutcomeScenarioDetailController {
         `
       }
     ],
-    data: []
+    data: [] as ScenarioAdjustment[]
   }
 
   get addScenarioAdjustmentBtnDisabled() {
     return !this.scenarioAdjustment
       || !this.scenarioAdjustment.adjustmentName
+  }
+
+  private get totalAdjustments(): number {
+    let total = 0;
+    const data = this.scenarioAdjustmentsGridOptions.data;
+
+    for (let i = 0; i < data.length; i++) {
+      if (data[i].adjustmentId !== -1) {
+        total += data[i].adjustmentAmount;
+      }
+    }
+    return total;
+  }
+
+  private get totalAdjustmentItem(): ScenarioAdjustment {
+    let totalItem: ScenarioAdjustment = null;
+    const data = this.scenarioAdjustmentsGridOptions.data;
+
+    for (let i = 0; i < data.length; i++) {
+      if (data[i].adjustmentId === -1) {
+        totalItem = data[i];
+        break;
+      }
+    }
+    return totalItem;
   }
 
   constructor(
@@ -98,6 +126,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     uiAlertsService.clearAlerts();
 
     this.initOutcomeScenario();
+    this.setScenarioAdjustmentTotal();
 
     analyticsSvc.isInitialized.initialized = true;
   }
@@ -138,19 +167,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
   }
   //#endregion
 
-  private loadData() {
-    this.analyticsSvc.isInitialized.initialized = false;
-    var dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
-    dataPromise.then((result) => {
-      this.outcomeScenario = result;
-    });
-    dataPromise.catch((response) => {
-      this.uiAlertsService.createErrorAlert(response);
-    });
-    dataPromise.finally(() => {
-      this.analyticsSvc.isInitialized.initialized = true;
-    });
-  }
+  //#region Methods: Public
 
   setScenarioAdjustment () {
     const val = this.scenarioAdjustment;
@@ -178,6 +195,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     if (valid) {
       this.scenarioAdjustmentsGridOptions.data.push(val);
       this.scenarioAdjustment = {};
+      this.setScenarioAdjustmentTotal();
     }
 
   }
@@ -201,7 +219,25 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     return +val;
   }
 
-  validateScenario(): boolean {
+  //#endregion
+
+  //#region Methods: Private
+
+  private loadData() {
+    this.analyticsSvc.isInitialized.initialized = false;
+    var dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
+    dataPromise.then((result) => {
+      this.outcomeScenario = result;
+    });
+    dataPromise.catch((response) => {
+      this.uiAlertsService.createErrorAlert(response);
+    });
+    dataPromise.finally(() => {
+      this.analyticsSvc.isInitialized.initialized = true;
+    });
+  }
+
+  private validateScenario(): boolean {
     let valid = true;
     const errors: string[] = [];
     this.uiAlertsService.clearAlerts();
@@ -226,6 +262,28 @@ class AdminAnalyticsOutcomeScenarioDetailController {
 
     return valid;
   }
+
+  private setScenarioAdjustmentTotal() {
+
+    let totalItem = this.totalAdjustmentItem;
+    const data = this.scenarioAdjustmentsGridOptions.data;
+
+    if(totalItem === null) {
+      totalItem = {
+        adjustmentId: -1,
+        adjustmentName: 'Total Adjustments'
+      };
+    } else {
+      const idx = data.indexOf(totalItem);
+      data.splice(idx, 1, )
+    }
+
+    totalItem.adjustmentAmount = this.totalAdjustments;
+    data.push(totalItem);
+  
+  }
+
+  //#endregion
 
 }
 

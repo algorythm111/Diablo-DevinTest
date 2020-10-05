@@ -29,7 +29,11 @@
         <div class="col-sm-4">
           <div class="form-group">
             <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
-            <input type="number" ng-model="ctrl.outcomeScenario.enterpriseValue" class="form-control input-sm" id="enterpriseValue"
+            <input type="number"
+              ng-model="ctrl.outcomeScenario.enterpriseValue"
+              ng-disabled="!ctrl.outcomeScenario.name"
+              class="form-control input-sm"
+              id="enterpriseValue"
               min="0" ng-min="0" ng-blur="ctrl.formatEnterpriseValue()" />
           </div>
         </div>
@@ -47,23 +51,32 @@
           <div class="col-sm-3">
             <div class="form form-group">
               <label for="adjustmentName">Adjustment Name</label>
-              <input id="adjustmentName" ng-model="ctrl.scenarioAdjustment.adjustmentName" class="form-control input-sm text-right"
-                type="text" element-modifier="inputValModifier" maxlength="55" ng-maxlength="55"/>
+              <input id="adjustmentName"
+                ng-model="ctrl.scenarioAdjustment.adjustmentName"
+                class="form-control input-sm text-right"
+                type="text" element-modifier="inputValModifier"
+                maxlength="55" ng-maxlength="55"/>
             </div>
           </div>
         
           <div class="col-sm-3">
             <div class="form form-group">
               <label for="adjustmentAmount">Adjustment Amount (+/-)</label>
-              <input id="adjustmentAmount" ng-model="ctrl.scenarioAdjustment.adjustmentAmount" class="form-control input-sm text-right"
-                type="number" element-modifier="inputValModifier" format-numbers ng-blur="ctrl.formatAdjustmentAmount()" />
+              <input id="adjustmentAmount"
+                ng-model="ctrl.scenarioAdjustment.adjustmentAmount"
+                class="form-control input-sm text-right"
+                type="number"
+                element-modifier="inputValModifier"
+                ng-blur="ctrl.formatAdjustmentAmount()" />
             </div>
           </div>
         
           <div class="col-sm-2">
             <div class="form form-group">
               <label></label>
-              <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.setScenarioAdjustment()"
+              <button type="button"
+                class="form-control input-sm btn btn-primary"
+                ng-click="ctrl.setScenarioAdjustment()"
                 ng-disabled="ctrl.addScenarioAdjustmentBtnDisabled">Add</button>
             </div>
         </div>
