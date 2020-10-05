@@ -20,12 +20,14 @@
 
                 <!-- actions -->
                 <div class="col-sm-2 pull-right">
-                    <actions-dropdown action-list="headerCtrl.analyticsSvc.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
                 </div>
 
             </div>
 
         </div>
+
+        <p>Controller name: <span>{{ headerCtrl.name || 'Unknown' }}</span></p>
 
         <div class="row-spacer"></div>
         <div class="container static-header-view-container">

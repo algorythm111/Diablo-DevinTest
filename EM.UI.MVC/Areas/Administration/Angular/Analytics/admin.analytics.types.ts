@@ -1,5 +1,19 @@
 declare namespace admin.analytics {
 
+    export interface ScenarioAdjustment {
+        adjustmentId?: number;
+        adjustmentName?: string;
+        adjustmentAmount?: number;
+    }
+
+    export interface OutcomeScenario {
+        scenarioId?: number;
+        name?: string;
+        exitDate?: Date;
+        enterpriseValue?: number;
+        scenarioAdjustmentList?: ScenarioAdjustment[];
+    }
+
     export interface IManagementCarveOut {
         id: number,
         carveOutName: string,

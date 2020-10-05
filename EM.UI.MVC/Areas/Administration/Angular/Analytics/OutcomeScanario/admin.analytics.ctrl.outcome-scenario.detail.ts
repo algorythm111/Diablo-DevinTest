@@ -19,7 +19,7 @@ class AdminAnalyticsOutcomeScenarioDetailController {
   scenarioAdjustment: ScenarioAdjustment = {};
   selectedScenarioAdjustments: ScenarioAdjustment[];
 
-  actionList = [
+  actionList: any[] = [
     {
       displayName: "Save",
       action: () => this.save(),
@@ -82,8 +82,8 @@ class AdminAnalyticsOutcomeScenarioDetailController {
   }
 
   constructor(
-    public analyticsSvc,
-    private analyticsGatewaySvc,
+    public analyticsSvc: AdminAnalyticsService,
+    private analyticsGatewaySvc: AnalyticsGatewayService,
     private $scope,
     private $state,
     private $uibModal,
@@ -94,11 +94,12 @@ class AdminAnalyticsOutcomeScenarioDetailController {
   ) {
     this.scenarioId = Number($state.params.id);
 
-    analyticsSvc.isInitialized.initialized = true;
     this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
     uiAlertsService.clearAlerts();
 
     this.initOutcomeScenario();
+
+    analyticsSvc.isInitialized.initialized = true;
   }
 
   private initOutcomeScenario() {
@@ -230,10 +231,10 @@ class AdminAnalyticsOutcomeScenarioDetailController {
 
 (function () {
   angular.module("admin.analytics")
-    .controller("adminAnalyticsOutcomeScenarioDetailController", AdminAnalyticsOutcomeScenarioDetailController);
+    .controller("adminAnalyticsOutcomeScenarioDetailController", adminAnalyticsOutcomeScenarioDetailControllerFactory);
 
   //Injection notation needed for proper minification
-  AdminAnalyticsOutcomeScenarioDetailController.$inject = [
+  adminAnalyticsOutcomeScenarioDetailControllerFactory.$inject = [
     "analyticsSvc",
     "analyticsGatewaySvc",
     "$scope",
@@ -244,6 +245,34 @@ class AdminAnalyticsOutcomeScenarioDetailController {
     "uiAlertsService",
     "$q"
   ];
+
+  var controller: AdminAnalyticsOutcomeScenarioDetailController;
+
+  function adminAnalyticsOutcomeScenarioDetailControllerFactory(
+    analyticsSvc: AdminAnalyticsService,
+    analyticsGatewaySvc: AnalyticsGatewayService,
+    $scope,
+    $state,
+    $uibModal,
+    $log,
+    $localStorage,
+    uiAlertsService,
+    $q
+  ) {
+    return controller
+      ? controller
+      : controller = new AdminAnalyticsOutcomeScenarioDetailController(
+          analyticsSvc,
+          analyticsGatewaySvc,
+          $scope,
+          $state,
+          $uibModal,
+          $log,
+          $localStorage,
+          uiAlertsService,
+          $q
+        );
+  }
 
 })();
 
