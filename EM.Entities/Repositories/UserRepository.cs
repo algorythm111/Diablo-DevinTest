@@ -2137,7 +2137,7 @@ namespace EM.Entities.Repositories
 
                                 //send email
                                 status = _workflowRepository.SendEmail(u.Email, fromEmailAddress, subject, newBody, newBody,
-                                    null, 1, null, null, null);
+                                    null, 1, companyId, null, null);
 
                                 //check status
                                 if (!status.Equals("SUCCCESS"))
