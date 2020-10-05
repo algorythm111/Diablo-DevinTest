@@ -73,52 +73,13 @@
             analyticsSvc.isInitialized.initialized = true;
             uiAlertsService.clearAlerts();
 
-            if (!this.isNew) {
-                this.loadData();
+            if (this.isNew) {
+                this.initNewCarveOut();
             } else {
-                this.carveOut = {
-                    amount: null,
-                    carveOutBasis: CarveOutBasis.FixedAmount,
-                    carveOutName: "",
-                    createDate: new Date(),
-                    createdBy: "",
-                    equityDetails: [],
-                    id: 0,
-                    issueDate: new Date(),
-                    payoutBasis: PayoutBasis.DistributableEquity,
-                    totalAllocated: 0,
-                };
-                this.equityDetail = {
-                    startEquity: null,
-                    endEquity: null,
-                    range: null,
-                    endLimitRequired: false
-                };
+                this.loadData();
             }
 
-            $scope.$watchGroup([() => this.carveOut.payoutBasis, () => this.carveOut.carveOutBasis],
-                (newValues, oldValues, scope) => {
-                    let payoutBasis: PayoutBasis = newValues[0];
-                    let carveOutBasis: CarveOutBasis = newValues[1];
-                    switch (payoutBasis) {
-                        case PayoutBasis.EnterpriseValue:
-                            this.detailsTitle = "Variable Enterprise Value Details";
-                            this.detailsStartEquityLabel = "START ENTERPRISE VALUE";
-                            this.detailsEndEquityLabel = "END ENTERPRISE VALUE";
-                            this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
-                                "($) WITHIN ENTERPRISE VALUE RANGE" :
-                                "(%) WITHIN ENTERPRISE VALUE RANGE";
-                            break;
-                        case PayoutBasis.DistributableEquity:
-                            this.detailsTitle = "Variable Distributable Equity Details";
-                            this.detailsStartEquityLabel = "START DISTRIBUTABLE EQUITY";
-                            this.detailsEndEquityLabel = "END DISTRIBUTABLE EQUITY";
-                            this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
-                                "($) WITHIN DISTRIBUTABLE VALUE RANGE" :
-                                "(%) WITHIN DISTRIBUTABLE VALUE RANGE";
-                            break;
-                    }
-                });
+            this.updateLabelsBasedOnSelection();
         }
 
         get showDetails(): boolean {
@@ -149,6 +110,27 @@
             console.log('deleteEquity');
         }
 
+        private initNewCarveOut() {
+            this.carveOut = {
+                amount: null,
+                carveOutBasis: CarveOutBasis.FixedAmount,
+                carveOutName: "",
+                createDate: new Date(),
+                createdBy: "",
+                equityDetails: [],
+                id: 0,
+                issueDate: new Date(),
+                payoutBasis: PayoutBasis.DistributableEquity,
+                totalAllocated: 0,
+            };
+            this.equityDetail = {
+                startEquity: null,
+                endEquity: null,
+                range: null,
+                endLimitRequired: false
+            };
+        }
+
         private persistCarveOut(shouldExit) {
             this.analyticsSvc.isInitialized.initialized = false;
 
@@ -176,6 +158,32 @@
             dataPromise.finally(x => {
                 this.analyticsSvc.isInitialized.initialized = true;
             });
+        }
+
+        private updateLabelsBasedOnSelection() {
+            this.$scope.$watchGroup([() => this.carveOut.payoutBasis, () => this.carveOut.carveOutBasis],
+                (newValues, oldValues, scope) => {
+                    let payoutBasis: PayoutBasis = newValues[0];
+                    let carveOutBasis: CarveOutBasis = newValues[1];
+                    switch (payoutBasis) {
+                        case PayoutBasis.EnterpriseValue:
+                            this.detailsTitle = "Variable Enterprise Value Details";
+                            this.detailsStartEquityLabel = "START ENTERPRISE VALUE";
+                            this.detailsEndEquityLabel = "END ENTERPRISE VALUE";
+                            this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
+                                "($) WITHIN ENTERPRISE VALUE RANGE" :
+                                "(%) WITHIN ENTERPRISE VALUE RANGE";
+                            break;
+                        case PayoutBasis.DistributableEquity:
+                            this.detailsTitle = "Variable Distributable Equity Details";
+                            this.detailsStartEquityLabel = "START DISTRIBUTABLE EQUITY";
+                            this.detailsEndEquityLabel = "END DISTRIBUTABLE EQUITY";
+                            this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
+                                "($) WITHIN DISTRIBUTABLE VALUE RANGE" :
+                                "(%) WITHIN DISTRIBUTABLE VALUE RANGE";
+                            break;
+                    }
+                });
         }
     }
 

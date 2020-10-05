@@ -58,7 +58,7 @@
             });
         }
 
-        public transformer(data) {
+        public transformData(data) {
             data.forEach(function (item) {
                 item.isCheckboxRemoved = item.totalAllocated > 0;
             });
