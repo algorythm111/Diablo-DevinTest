@@ -18,11 +18,15 @@
       vm.actionList = [
         {
           displayName: 'New Scenario',
-          //TODO: Remove array function. (doesn't work now)
-          action: () => vm.newScenario(),
+          action: function () { vm.newScenario() },
+          safeForReadOnly: false
+        },
+        {
+          displayName: 'Fully Diluted Cap Table',
+          action: function () { vm.modalFullyDiluted()},
           safeForReadOnly: false
         }
-      ]
+      ];
 
       vm.columnDefs = [
         { field: 'scenarioName', displayName: 'SCENARIO NAME', visible: true },
@@ -36,7 +40,33 @@
 
       vm.newScenario = function() {
         window.location.href = "/em/Administration/Analytics/OutcomeScenario#/NewScenario";
-      }
+      };
+
+      vm.modalFullyDiluted = function() {
+        // new custom notification pop up
+        var uibModalInstance = $uibModal.open({
+          templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
+          controller: 'AdminAnalyticsReportModalController',
+          controllerAs: 'ctrl',
+          backdrop: 'static',
+          keyboard: false,
+          size: 'small',
+          resolve: {
+            title: function () {
+              return 'Fully Diluted Capitalization Table - Detail'
+            },
+            reportCode: function () {
+              return 'CapTbl_Details'
+            },
+            filterCodes: function() {
+              return ['ReportDateRange', 'ReportType'];
+            }
+          }
+        });
+
+        uibModalInstance.result.then(function (result) {
+        });
+      };
     }
   })();
 
