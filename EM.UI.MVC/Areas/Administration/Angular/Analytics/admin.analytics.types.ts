@@ -9,16 +9,18 @@ declare namespace admin.analytics {
         createDate: Date,
     }
 
-    export interface IManagementCarveOutSecurity extends IManagementCarveOut {
+    export interface IManagementCarveOutSecurity{
+        carveOutName: string,
         issueDate: Date,
         payoutBasis: PayoutBasis,
-        amount: number
-        equityDetails: Array<IEquityDetail>
+        carveOutBasis: CarveOutBasis,
+        amount: number,
+        details: Array<IEquityDetail>,
     }
 
     export interface IEquityDetail {
-        startEquity: number,
-        endEquity: number,
+        startValue: number,
+        endValue: number,
         range: number,
         endLimitRequired: boolean
     }

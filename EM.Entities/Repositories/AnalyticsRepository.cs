@@ -47,16 +47,18 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public ManagementCarveOut GetManagementCarveOut(int managementCarveOutId)
+        public ManagementCarveOutSecurity GetManagementCarveOut(int managementCarveOutId)
         {
-            return new ManagementCarveOut()
+            return new ManagementCarveOutSecurity()
             {
                 Id = managementCarveOutId,
                 CarveOutName = "Carve-Out Fix #2",
                 CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
-                TotalAllocated = 72.36m,
                 CreatedBy = "CEO9998",
-                CreateDate = new DateTime(2019, 31, 3)
+                CreateDate = new DateTime(2019, 31, 3),
+                Amount = 100,
+                IssueDate = new DateTime(2019, 31, 3),
+                PayoutBasis = BusinessLogic.Analytics.Enums.PayoutBasis.DistributableEquity
             };
         }
 

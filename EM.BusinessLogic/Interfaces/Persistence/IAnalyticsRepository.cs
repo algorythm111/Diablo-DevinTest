@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IAnalyticsRepository
     {
         ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId);
-        ManagementCarveOut GetManagementCarveOut(int managementCarveOutId);
+        ManagementCarveOutSecurity GetManagementCarveOut(int managementCarveOutId);
         List<ManagementCarveOut> GetManagementCarveOutList(int companyId);
     }
 }
