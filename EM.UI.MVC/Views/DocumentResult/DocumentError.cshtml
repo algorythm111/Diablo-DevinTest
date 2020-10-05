@@ -8,16 +8,9 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>Document Error</title>
+    <title>Signing Error</title>
 </head>
-<body onload="postFunction()">
-    <script>
-        function postFunction() {
-            var url = '@ViewBag.Url';
-            window.top.postMessage('error', url);
-        }
-    </script>
-    <div>
-    </div>
+<body>
+    There was a problem completing your document(s). Contact your administrator for assistance if this problem persists.
 </body>
 </html>
