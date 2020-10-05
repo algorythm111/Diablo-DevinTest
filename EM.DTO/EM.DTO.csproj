@@ -59,6 +59,8 @@
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPriceDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
+    <Compile Include="Analytics\EquityDetailDTO.cs" />
+    <Compile Include="Analytics\ManagementCarveOutDTO.cs" />
     <Compile Include="Audits\AuditJoinInfoDTO.cs" />
     <Compile Include="Audits\AuditParamDTO.cs" />
     <Compile Include="Audits\AuditNodeDTO.cs" />
