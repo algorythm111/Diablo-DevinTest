@@ -1,9 +1,9 @@
 ﻿namespace admin.analytics {
 
   class AdminAnalyticsOutcomeScenariosController {
-    isLoaded : boolean = true;
+    isLoaded: boolean = true;
     pageName: string = 'Outcome Scenarios';
-    spinnerStatus = { active: true };
+    spinnerStatus = {active: true};
     selectedItems = [];
 
     actionList = [
@@ -20,11 +20,11 @@
     ];
 
     columnDefs = [
-      { field: 'scenarioName', displayName: 'SCENARIO NAME', visible: true },
-      { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
-      { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
-      { field: 'ceratedBy', displayName: 'CREATED BY', visible: true },
-      { field: 'ceratedDate', displayName: 'CREATED DATE', visible: true },
+      {field: 'scenarioName', displayName: 'SCENARIO NAME', visible: true},
+      {field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true},
+      {field: 'exitDate', displayName: 'EXIT DATE', visible: true},
+      {field: 'ceratedBy', displayName: 'CREATED BY', visible: true},
+      {field: 'ceratedDate', displayName: 'CREATED DATE', visible: true},
     ];
 
     datasourcepromise = this.analyticsSvc.getOutcomeScenarios();
@@ -45,7 +45,7 @@
     }
 
     newScenario() {
-      window.location.href = "/em/Administration/Analytics/OutcomeScenario#/NewScenario";
+      window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
     };
 
     modalFullyDiluted() {
@@ -64,7 +64,7 @@
           reportCode: function () {
             return 'CapTbl_Details'
           },
-          filterCodes: function() {
+          filterCodes: function () {
             return ['ReportDateRange', 'ReportType'];
           }
         }
@@ -77,20 +77,20 @@
 
 
   (function () {
-    angular.module("admin.analytics")
-      .controller("adminAnalyticsOutcomeScenariosController", AdminAnalyticsOutcomeScenariosController);
+    angular.module('admin.analytics')
+      .controller('adminAnalyticsOutcomeScenariosController', AdminAnalyticsOutcomeScenariosController);
 
     //Injection notation needed for proper minification
     AdminAnalyticsOutcomeScenariosController.$inject = [
-      "analyticsSvc",
-      "analyticsGatewaySvc",
-      "$scope",
-      "$location",
-      "$uibModal",
-      "$log",
-      "$localStorage",
-      "uiAlertsService",
-      "$q"
+      'analyticsSvc',
+      'analyticsGatewaySvc',
+      '$scope',
+      '$location',
+      '$uibModal',
+      '$log',
+      '$localStorage',
+      'uiAlertsService',
+      '$q'
     ];
 
   })();
