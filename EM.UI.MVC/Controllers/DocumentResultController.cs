@@ -15,23 +15,20 @@ using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Login;
 using EM.UI.MVC.Models.Session;
 using EM.Utilities.Extensions;
+using Microsoft.Owin.Security.Provider;
 using Newtonsoft.Json;
 namespace EM.UI.MVC.Controllers
 {
     public class DocumentResultController : BaseController
     {
+        // For Document Management Feature, there are external signers who don't have a login with EM. They need to see feedback after 
+        // they finished signing. Depending on whether they have  an active session we are redirecting to a different action which is 
+        // authorized. Same applies to DocumentDecline, DocumentLater, DocumentError actions below. 
         [AllowAnonymous]
         [HttpGet]
         public ActionResult DocumentSuccess()
         {
-            if(UserSession.UserId != 0)
-            {        
-                return RedirectToAction("DocumentSuccessWithSession");
-            }
-            else
-            {
-                return View("DocumentSuccess");
-            }
+            return Redirect("DocumentSuccessWithSession", "DocumentSuccess");
         }
 
         [HttpGet]
@@ -46,14 +43,7 @@ namespace EM.UI.MVC.Controllers
         [HttpGet]
         public ActionResult DocumentDecline()
         {
-            if (UserSession.UserId !=0 )
-            {
-                return RedirectToAction("DocumentDeclineWithSession");
-            }
-            else
-            {
-                return View("DocumentDecline");
-            }
+            return Redirect("DocumentDeclineWithSession", "DocumentDecline");
         }
 
         [HttpGet]
@@ -67,14 +57,7 @@ namespace EM.UI.MVC.Controllers
         [HttpGet]
         public ActionResult DocumentLater()
         {
-            if (UserSession.UserId != 0)
-            {
-                return RedirectToAction("DocumentLaterWithSession");
-            }
-            else
-            {
-                return View("DocumentLater");
-            }
+            return Redirect("DocumentLaterWithSession", "DocumentLater");
         }
 
         [HttpGet]
@@ -88,14 +71,7 @@ namespace EM.UI.MVC.Controllers
         [HttpGet]
         public ActionResult DocumentError()
         {
-            if (UserSession.UserId != 0)
-            {
-                return RedirectToAction("DocumentErrorWithSession");
-            }
-            else
-            {
-                return View("DocumentError");
-            }
+            return Redirect("DocumentErrorWithSession", "DocumentError");
         }
 
         [HttpGet]
@@ -103,6 +79,18 @@ namespace EM.UI.MVC.Controllers
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
             return View("DocumentErrorWithSession");
+        }
+
+        private ActionResult Redirect(string redirectAction, string redirectView)
+        {
+            if (UserSession.UserId != 0)
+            {
+                return RedirectToAction(redirectAction);
+            }
+            else
+            {
+                return View(redirectView);
+            }
         }
     }
 }
