@@ -44,6 +44,7 @@
                         lastName: null,
                         participant: null,
                         phone: null,
+                        cellPhone: null,
                         title: null,
                         authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
                         isLinkedToPackageEnvelope: false
@@ -83,6 +84,7 @@
                         lastName: null,
                         participant: null,
                         phone: null,
+                        cellPhone: null,
                         title: null,
                         authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
                         isLinkedToPackageEnvelope: false
@@ -151,6 +153,7 @@
                         lastName: contactDto.lastName,
                         participant: eqh,
                         phone: contactDto.phone,
+                        cellPhone: contactDto.cellPhone,
                         title: jobTitles.find(jt => jt.id === contactDto.jobTitleId),
                         authType: this.enumDetailLookup.AuthenticationLookup[contactDto.authType].enum,
                         isLinkedToPackageEnvelope: contactDto.isLinkedToPackageEnvelope
@@ -167,6 +170,7 @@
                     companyName: contact.company,
                     email: contact.email,
                     phone: contact.phone,
+                    cellPhone: contact.cellPhone,
                     active: contact.isActive,
                     distributionGroupIds: contact.distributionGroups.map(dg => dg.id),
                     equityHolderId: contact.participant?.id,
