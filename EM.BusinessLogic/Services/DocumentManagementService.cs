@@ -4700,6 +4700,11 @@ namespace EM.BusinessLogic.Services
                         toNotify.Add((typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
                     }
                 }
+
+                if (packageType == PackageType.GrantAcceptance)
+                {
+                    _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value);
+                }
             }
             QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify, userId, roleId);
         }

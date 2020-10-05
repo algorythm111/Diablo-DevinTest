@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Queries;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -2499,6 +2500,34 @@ namespace EM.Entities.Repositories
             documentRecipient.RecipientStatus = recipient.RecipientStatus;
             documentRecipient.VENDORURL = recipient.VendorUrl;
             this.context.SaveChanges();
+        }
+
+        public void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType)
+        {
+            var awardTranslator = new AwardEnumTranslator();
+
+            if (recipientLinkType == RecipientLinkType.RsAward)
+            {
+                EMS_RS_AWARD award = this.context.EMS_RS_AWARDS.FirstOrDefault(r => r.COMPANYID == companyId && r.RSAWARDID == entityLinkId);
+                if (award == null)
+                {
+                    return;
+                }
+                award.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(GrantActionStatus.Pending);
+                award.SHOWPENDINGONPARTICIPANTPORTAL = "Y";
+                this.context.SaveChanges();
+            }
+            else if (recipientLinkType == RecipientLinkType.StockOption)
+            {
+                BS__EMS_OPTION_GRANT grant = this.context.BS__EMS_OPTION_GRANTS.FirstOrDefault(r => r.COMPANYID == companyId && r.GRANTID == entityLinkId);
+                if (grant == null)
+                {
+                    return;
+                }
+                grant.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(GrantActionStatus.Pending);
+                grant.SHOWPENDINGONPARTICIPANTPORTAL = "Y";
+                this.context.SaveChanges();
+            }
         }
 
         public decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null)
