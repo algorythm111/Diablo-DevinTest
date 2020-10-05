@@ -41,7 +41,7 @@
             $stateProvider.state('ManagementCarveOut', {
                 url: '/ManagementCarveOut',
                 templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.list.html',
-                controller: 'adminAnalyticsCarveOutListController as ctrl',
+                controller: 'AdminAnalyticsCarveOutListController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
                 }
@@ -50,7 +50,7 @@
             $stateProvider.state('NewCarveOut', {
                 url: '/NewCarveOut',
                 templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.detail.html',
-                controller: 'adminAnalyticsCarveOutDetailController as ctrl',
+                controller: 'AdminAnalyticsCarveOutDetailController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
                 }
