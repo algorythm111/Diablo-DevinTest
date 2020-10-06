@@ -21,7 +21,39 @@
     gridOptions: any;
     grid: any;
 
-    constructor(private $scope) {
+    get filterSelected() {
+      return (term, value, row, column) =>term == value;
+    }
+
+    get checkStart() {
+      return (term, value, row, column) => {
+        term = term.replace(/\\/g, "");
+        var now = moment(value);
+        if (!value) {
+          return false;
+        }
+        if (term) {
+          if (moment(term).isAfter(now, 'day')) return false;
+        }
+        return true;
+      }
+  }
+
+  get checkEnd() {
+    return (term, value, row, column) => {
+    term = term.replace(/\\/g, "");
+      var now = moment(value);
+      if (!value) {
+        return false;
+      }
+      if (term) {
+        if (moment(term).isBefore(now, 'day')) return false;;
+      }
+      return true;
+    }
+  }
+
+    constructor(private $scope, private uiGridConstants, ) {
       this.init();
     }
 
@@ -61,18 +93,79 @@
 
       }
 
-      if (this.onClickFunc) {
-        this.gridOptions.rowTemplate =
-          "<div ng-click=\"grid.appScope.onClick(row, $event)\" " +
-          "ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
-          "class=\"ui-grid-cell\"" +
-          "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader }\" " +
-          "ui-grid-cell >" +
-          "</div>";
-      }
+      this.initTemplates();
 
       // wire up the link to the detail page
       this.$scope.onClick = (row, $event) => this.onClick2(row, $event); 
+    }
+
+    initTemplates() {
+      if (this.onClickFunc) {
+        this.gridOptions.rowTemplate = `
+          <div ng-click=\"grid.appScope.onClick(row, $event)\"
+          ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\"
+          class=\"ui-grid-cell\"
+          ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader }\"
+          ui-grid-cell >
+          </div>
+        `;
+      }
+
+      if (this.gridOptions.allowRowClick) {
+        this.gridOptions.rowTemplate = `
+          <div ng-click=\"grid.appScope.onClick(row, $event)\" ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\"
+            class=\"ui-grid-cell\"
+            ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\"
+            ui-grid-cell >
+          </div>"
+        `;
+      }
+
+      if (this.gridOptions.allowCheckboxRemoval) {
+        this.gridOptions.rowTemplate = `
+          <div ng-click=\"grid.appScope.onClick(row, $event)\" ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\"
+            class=\"ui-grid-cell\"
+            ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\"
+            ui-grid-cell >
+          </div>
+        `;
+      }
+
+      this.gridOptions.columnDefs.forEach(function (columnDef) {
+        if (!columnDef.minWidth) {
+          columnDef.minWidth = 200;
+        }
+        columnDef.maxWidth = 10000;
+        columnDef.enableCellEdit = columnDef.enableCellEdit && this.safeForReadOnly;
+        if (!columnDef.cellTemplate && columnDef.enableCellEdit) {
+          columnDef
+            .cellTemplate = `
+              <div class=\"ui-grid-cell-contents ui-grid-cellNav \"ng-mouseenter=\"hover = true\" ng-mouseleave=\"hover = false\" title=\"TOOLTIP\"> {{COL_FIELD CUSTOM_FILTERS}}
+              <a class=\"btn btn-small\"  \"ng-mouseenter=\"hover = true\"  ng-style=\"hover ? {display: 'inline', color: '#e34700'} : {display: 'none'}\">
+              Edit"
+              </a>"
+              </div>
+          `;
+        }
+        if (columnDef.filter && columnDef.filter.type === 'select') {
+          columnDef.filter = {
+            type: this.uiGridConstants.filter.SELECT,
+            condition: this.filterSelected
+          }
+        }// if the column def is a date, add the specific date style filters
+        if (angular.isDefined(columnDef.type)) {
+          if (columnDef.type === 'date') {
+            columnDef.filterHeaderTemplate = `
+              <div class="ui-grid-filter-container"><input style="display:inline; width:45%" placeholder="From"
+               class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/>
+                <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input"
+                 type="text" ng-model="col.filters[1].term"/>
+              </div>
+            `,
+            columnDef.filters = [{ condition: this.checkStart }, { condition: this.checkEnd }];
+          }
+        }
+      });
     }
 
     onClick1(row) {
@@ -104,7 +197,9 @@
       );
 
       this.$scope.gridApi.edit.on.afterCellEdit(this.$scope,
-        (rowEntity, colDef, newValue, oldValue) => this.saveChanges(rowEntity, oldValue, colDef)
+        (rowEntity, colDef, newValue, oldValue) => this.saveChanges
+         ? this.saveChanges(rowEntity, oldValue, colDef)
+         : null
         );
 
       this.$scope.gridApi.core.on.rowsRendered(this.$scope, () => this.onRowsRendered());
@@ -167,8 +262,8 @@
   }
 
   (function () {
-    angular.module("admin.analytics").directive("scenarioAdjustmentSubList", dirFn);
-    dirFn.$inject = ["uiGridConstants", "$timeout"];
+    angular.module('admin.analytics').directive('scenarioAdjustmentSubList', dirFn);
+    dirFn.$inject = ['uiGridConstants', '$timeout'];
 
     function dirFn(uiGridConstants, $timeout) {
 
@@ -180,20 +275,20 @@
           }
         },
         scope: {
-          options: "=options",
-          selectionRowHeaderWidth: "@?selectionrowheaderwidth", // optional, default 80
-          enableRowSelection: "@?enablerowselection", // optional, default true
-          enableSelectAll: "@?enableselectall", // optional, default true
-          selectedRows: "=selectedrows", // for delete selected
-          higherFixedHeight: "=?higherfixedheight", // optional, higher fixed height
-          saveChanges: "=?savechanges", // optional, using it to call save in-cell editing function
+          options: '=options',
+          selectionRowHeaderWidth: '@?selectionrowheaderwidth', // optional, default 80
+          enableRowSelection: '@?enablerowselection', // optional, default true
+          enableSelectAll: '@?enableselectall', // optional, default true
+          selectedRows: '=selectedrows', // for delete selected
+          higherFixedHeight: '=?higherfixedheight', // optional, higher fixed height
+          saveChanges: '=?savechanges', // optional, using it to call save in-cell editing function
           onClickFunc: '&?onclickfunc', // function to call on row click. the row will be passed in as a parameter
           onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
           useExtraLargeHeight: '@?useextralargeheight', // optional, extra large height, which is greater than higherFixedHeight. This is a workaround since class="{{expression}}" binding is not working
           filteredRows: '=?filteredrows', //optional, used to pass back the filtered rows number
-          dirFunctionExporter: "=?dirfunctionexporter"
+          dirFunctionExporter: '=?dirfunctionexporter'
         },
-        controller: ["$scope", ScenarioAdjustmentSubList],
+        controller: ['$scope', 'uiGridConstants', ScenarioAdjustmentSubList],
         controllerAs: 'vm',
         bindToController: true,
         template: `
@@ -205,5 +300,6 @@
         `
       } as any
     }
-  })()
+  })();
+
 }
