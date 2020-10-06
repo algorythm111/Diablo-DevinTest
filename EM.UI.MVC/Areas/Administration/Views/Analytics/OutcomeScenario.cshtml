@@ -14,7 +14,7 @@
                         <a class="disabled-gray" href="@Url.Action("Index", "Analytics")">Cap Table Analytic</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
                         <span ng-if="headerCtrl.isNew" class="ng-cloak">New Scenario</span>
-                        <span ng-if="!headerCtrl.isNew" class="ng-cloak">{{headerCtrl.outcomeScanario.displayName}}</span>
+                        <span ng-if="!headerCtrl.isNew" class="ng-cloak">{{headerCtrl.analyticsSvc.outcomeScenario.displayName}}</span>
                     </h1>
                 </div>
 
@@ -25,14 +25,7 @@
 
             </div>
 
-            <div class="row static-third-row">
-                <!-- alerts -->
-                <div class="col-sm-6 col-sm-offset-3 part-detail-message-wrapper">
-                    <form-alert class="borderless"></form-alert>
-                </div>
-            </div>
-
-        </div><!-- End title bar -->
+        </div>
 
         <div class="row-spacer"></div>
         <div class="container static-header-view-container">
