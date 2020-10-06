@@ -56,11 +56,11 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("carveout/{carveOutId:int}")]
-        [ResponseType(typeof(ManagementCarveOutDTO))]
+        [ResponseType(typeof(ManagementCarveOutSecurityDTO))]
         public HttpResponseMessage GetManagementCarveOut(int carveOutId)
         {
             var security = analyticsRepository.GetManagementCarveOut(carveOutId);
-            var dto = Mapper.Map<ManagementCarveOutDTO>(security);
+            var dto = Mapper.Map<ManagementCarveOutSecurityDTO>(security);
             var response = Request.CreateResponseMessage(dto);
             return response;
         }
@@ -74,9 +74,9 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutDTO model)
+        public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutSecurityDTO model)
         {
-            var bo = Mapper.Map<ManagementCarveOut>(model);
+            var bo = Mapper.Map<ManagementCarveOutSecurity>(model);
             try
             {
                 // var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);

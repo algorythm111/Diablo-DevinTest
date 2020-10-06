@@ -5,7 +5,7 @@ using EM.DTO.Analytics;
 namespace EM.Services.Mappings.FromDTO.Analytics
 {
     /// <summary>
-    /// <see cref="EquityDetailDTO"/> to <see cref="EquityDetail"/>
+    /// <see cref="ManagementCarveOutDetailDTO"/> to <see cref="ManagementCarveOutDetail"/>
     /// </summary>
     public class FromEquityDetailDTOProfile : Profile
     {
@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Analytics
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<EquityDetailDTO, EquityDetail>();
+            Mapper.CreateMap<ManagementCarveOutDetailDTO, ManagementCarveOutDetail>();
         }
     }
 }
