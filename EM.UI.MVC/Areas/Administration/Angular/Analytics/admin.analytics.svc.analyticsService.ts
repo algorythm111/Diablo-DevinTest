@@ -21,29 +21,29 @@ namespace admin.analytics {
         constructor(
             private analyticsGatewaySvc,
             private gatewaySvc,
-            private $q,
+            private $q: ng.IQService,
             private $localStorage,
             private roleEnum,
-            private $state
+            private $state: ng.ui.IState,
         ) { }
 
         // #region Outcome Scenarios
         getOutcomeScenarios = function () {
-            // var promise = this.analyticsGateway.getOutcomeScenarios();
+            // var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
             var promise = Promise.resolve([]);
             return promise;
         }
         getOutcomeScenario = function (outcomeScenarioId) {
-            // var promise = this.analyticsGateway.getOutcomeScenario(outcomeScenarioId);
+            // var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             var promise = Promise.resolve({ outcomeScenarioId } as any);
             return promise;
         }
         createOutcomeScenario = function (model) {
-            var promise = this.participantGateway.createOutcomeScenario(model);
+            var promise = this.analyticsGatewaySvc.createOutcomeScenario(model);
             return promise;
         }
         deleteOutcomeScenario = function (outcomeScenarioId) {
-            var promise = this.participantGateway.deleteOutcomeScenario(outcomeScenarioId);
+            var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioId);
             return promise;
         }
         // #endregion
@@ -51,22 +51,22 @@ namespace admin.analytics {
         // #region Management Carve-Out
 
         getCarveOuts = function () {
-            var promise = this.analyticsGateway.getCarveOuts();
+            var promise = this.analyticsGatewaySvc.getCarveOuts();
             return promise;
         }
 
         getCarveOut = function (id) {
-            var promise = this.analyticsGateway.getCarveOut(id);
+            var promise = this.analyticsGatewaySvc.getCarveOut(id);
             return promise;
         }
 
         createCarveOut = function (model) {
-            var promise = this.analyticsGateway.createCarveOut(model);
+            var promise = this.analyticsGatewaySvc.createCarveOut(model);
             return promise;
         }
 
         deleteCarveOut = function (carveOutId) {
-            var promise = this.analyticsGateway.deleteCarveOut(carveOutId);
+            var promise = this.analyticsGatewaySvc.deleteCarveOut(carveOutId);
             return promise;
         }
         // #endregion
