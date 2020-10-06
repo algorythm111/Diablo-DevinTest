@@ -289,7 +289,7 @@
         errors.push('Enterprise Value must be positive');
       }
 
-      if (this.outcomeScenario.enterpriseValue > -1 *this.totalAdjustments) {
+      if (this.outcomeScenario.enterpriseValue < (-1 * this.totalAdjustments)) {
         errors.push('The negative amount of the Total Adjustments should not be greater than the positive amount of the Enterprise Value');
       }
 

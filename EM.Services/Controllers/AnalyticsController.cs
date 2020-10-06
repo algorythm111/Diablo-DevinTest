@@ -52,7 +52,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("outcomeScenarios")]
+        [Route("outcomeScenario")]
         [ResponseType(typeof(MetaData<List<OutcomeScenarioDTO>>))]
         public HttpResponseMessage GetOutcomeScenarioList()
         {
@@ -70,7 +70,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("outcomeScenarios/{scenarioId:decimal}")]
+        [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(OutcomeScenarioDTO))]
         public HttpResponseMessage GetOutcomeScenario(int scenarioId)
         {
@@ -120,7 +120,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPost]
+        [HttpPut]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage UpdateOutcomeScenariot(OutcomeScenarioDTO model, decimal scenarioId)

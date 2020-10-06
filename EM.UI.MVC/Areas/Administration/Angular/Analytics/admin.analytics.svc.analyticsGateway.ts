@@ -10,23 +10,23 @@ namespace admin.analytics {
 
         // #region Outcome Scenarios
         getOutcomeScenarios() {
-            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenarios');
+            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.query().$promise;
         }
         getOutcomeScenario(scenarioId: number) {
-            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenarios', { id: scenarioId });
+            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.query().$promise;
         }
         createOutcomeScenario(outcomeScenario: OutcomeScenario) {
-            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenarios');
+            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.set(outcomeScenario).$promise;
         }
         updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number) {
-            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenarios', { id: scenarioId });
+            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.set(outcomeScenario).$promise;
         }
         deleteOutcomeScenario(scenarioId: number) {
-            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenarios', { id: scenarioId });
+            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.delete().$promise;
         }
         // #endregion

@@ -60,7 +60,7 @@ namespace EM.Entities.Repositories
 
         public ISaveResult CreateOutcomeScenario(OutcomeScenario scenario, int companyId, int userId)
         {
-            var scenarioId = ++nextScenarioId;
+            var scenarioId = nextScenarioId++;
             scenario.ScenarioId = scenarioId;
             scenario.CompanyId = companyId;
             scenario.CreateDate = DateTime.Now.Date;
