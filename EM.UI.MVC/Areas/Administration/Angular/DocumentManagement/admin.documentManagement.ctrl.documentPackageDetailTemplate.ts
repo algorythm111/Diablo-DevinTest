@@ -326,13 +326,13 @@
                     if (mergeTypesAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "doc, docx, html, htm only are merge types."
+                            message: "doc, docx only are merge types."
                         });
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "Some files were not accepted.doc, docx, html, htm, pdf files only."
+                            message: "Some files were not accepted. Allowed file types: doc, docx, pdf files."
                         });
                     }
                     $scope.$apply();
@@ -404,16 +404,16 @@
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
-                    let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
-                    if (distributionGroupSigner) {
-                        distributionGroupSigner.isDistributionGroupSigner = true;
-                        distributionGroupSigner.isPlaceHolderSigner = false;
-                        distributionGroupSigner.isParticipantContact = false;
+                        let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
+                        if (distributionGroupSigner) {
+                            distributionGroupSigner.isDistributionGroupSigner = true;
+                            distributionGroupSigner.isPlaceHolderSigner = false;
+                            distributionGroupSigner.isParticipantContact = false;
 
-                        this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
-                            .then(p => (distributionGroupSigner.firstName = p.data.value));
+                            this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
+                                .then(p => (distributionGroupSigner.firstName = p.data.value));
+                        }
                     }
-                }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
