@@ -136,6 +136,7 @@ namespace settings.company.contacts {
                     lastModifiedDateVm: new Date(contact.lastModifiedDate),
                     lastName: contact.lastName,
                     phone: contact.phone,
+                    cellPhone: contact.cellPhone,
                     distributionGroups: this.$filter("orderBy")(contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)), dg => dg.value),
                     jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
                     distributionGroupsDisplay: null,

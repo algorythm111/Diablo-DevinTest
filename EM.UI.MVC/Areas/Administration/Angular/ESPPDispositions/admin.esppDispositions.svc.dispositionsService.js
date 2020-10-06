@@ -100,10 +100,21 @@
             var sumLotShares = 0;
             var sumOI = 0;
             var sumCG = 0;
+            var dec = 0;
+            var num = 0;
             for (var i = 0; i < me.esppDispositionDetail.dispositionPurchaseLots.length; i++) {
                 var lot = me.esppDispositionDetail.dispositionPurchaseLots[i];
                 if (!isNaN(lot.lotShares) && lot.lotShares != "") {
-                     sumLotShares += lot.lotShares;
+                    if (sumLotShares > 0) {
+                        num = sumLotShares;
+                    }
+                    else {
+                        num =  lot.lotShares;
+                    }
+                    dec = me.getdecimalplaces(num);
+                    sumLotShares += lot.lotShares;
+                    sumLotShares = round(sumLotShares, dec);
+                    sumLotShares = Number(sumLotShares);
                 }
                 if (!isNaN(lot.ordinaryIncome)) { sumOI += lot.ordinaryIncome; }
                 if (!isNaN(lot.capitalGain)) { sumCG += lot.capitalGain; }
@@ -112,7 +123,12 @@
             me.esppDispositionDetail.totalOrdinaryIncome = sumOI;
             me.esppDispositionDetail.totalCapitalGain = sumCG;
         }
-
-        
+        me.getdecimalplaces = function (a) {
+            return (a != Math.floor(a)) ? (a.toString()).split('.')[1].length : 0;
+        }
+        //round a number to fixed decimal places
+        function round(value, decimals) {
+            return Number(Math.round(value + 'e' + decimals) + 'e-' + decimals).toFixed(decimals);
+        }        
     }
 })();

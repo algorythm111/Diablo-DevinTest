@@ -1554,7 +1554,7 @@
                 if ((vm.dataPromise && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
                     var exportAllItem = _.find(vm.actionlist, { displayName: "EXPORT ALL" });
                     if (exportAllItem) {
-                        exportAllItem.disabled = newVal <= 0;
+                        exportAllItem.disabled = !newVal;
                     }
                 }
             });

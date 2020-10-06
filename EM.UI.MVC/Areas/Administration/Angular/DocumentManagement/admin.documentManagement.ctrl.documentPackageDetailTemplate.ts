@@ -402,8 +402,9 @@
                     ]
                 }
 
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.hasSigners = true;
+                    if (this.vm.package.recipients.length > 0) {
                         let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                         if (distributionGroupSigner) {
                             distributionGroupSigner.isDistributionGroupSigner = true;
@@ -414,6 +415,7 @@
                                 .then(p => (distributionGroupSigner.firstName = p.data.value));
                         }
                     }
+                }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
@@ -1194,6 +1196,13 @@
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                             if (placeHolderSigner) {
                                 var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                                if (this.vm.package.recipients[index].id) {
+                                    this.docMgmtSvc.deleteRecipient(this.vm.package.recipients[index].id, false)
+                                        .catch(err => {
+                                            this.uiAlertsService.clearAlerts();
+                                            this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting placeholder signer" });
+                                        });
+                                }
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
                             }

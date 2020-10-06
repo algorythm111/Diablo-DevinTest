@@ -2,6 +2,7 @@
 using Certent.EM.DocumentManagement.Abstractions;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
@@ -14,6 +15,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Users;
@@ -3186,7 +3188,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -3399,6 +3400,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 Expression<Func<LinkedAwardRecipientEnvelopeQuery, DocumentManagementService.ReleaseLinkedAwardRecipientQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(new PackageDtoQuery()
                     {
@@ -3432,10 +3434,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
 
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = true
+                        }
+                    }
+                });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    companyRepository: companyRepository);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantEnvelopeDTO>() { dto });
 
                 // Assert
@@ -3498,7 +3513,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.StockOption.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
                 var rsData = new LinkedAwardRecipientEnvelopeQuery()
@@ -3560,7 +3576,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
 
@@ -4856,7 +4873,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -5108,7 +5124,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ciSelector.Compile()(recipientQuery).IsValid.Should().Be(expected);
             }
 
-             [Theory]
+            [Theory]
             [MemberData(nameof(DocumentManagementServiceTestData.ValidateCompanyContactInfoRecipientsData), MemberType = typeof(DocumentManagementServiceTestData))]
             public void Should_ValidateCompanyContactInfoRecipientsForExerciseAgreement(CompanyContactRecipientQuery recipientQuery, bool expected)
             {
@@ -5876,10 +5892,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
 
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = true
+                        }
+                    }
+                });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    companyRepository: companyRepository);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId, new List<LinkedPlanEnvelopeDTO>() { dto });
 
                 // Assert
@@ -5942,7 +5971,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.StockOption.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
                 var rsData = new LinkedPlanRecipientEnvelopeQuery()
@@ -6004,7 +6034,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
 
@@ -7299,7 +7330,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -8301,10 +8331,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
 
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = true
+                        }
+                    }
+                });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
-                    awardEnumTranslator: awardEnumTranslator);
+                    awardEnumTranslator: awardEnumTranslator,
+                    companyRepository: companyRepository);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, new List<LinkedGrantPackageCodeEnvelopeDTO>() { dto });
 
                 // Assert
@@ -8367,7 +8410,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.StockOption.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
                 var rsData = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
@@ -8429,7 +8473,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         GrantType = RecipientLinkType.RsAward.ToString(),
                         GrantPackageCode = "grant pkg code",
                         Id = 54,
-                        PlanName = "plan name"
+                        PlanName = "plan name",
+                        GrantActionSetup = GrantActionSetup.AcceptanceRequested
                     }
                 };
 
@@ -9725,7 +9770,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -11893,7 +11937,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.MessageType.HasValue &&
                                     ee.MessageType.Value == EnvelopeMessageType.NotificationQueueError &&
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
-                            documentManagementRepository.Received(1).UpdateEnvelopeRecipientStatus(r.Id, companyId, RecipientStatus.Error);
                         });
                     }
                 });
@@ -11925,8 +11968,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 6 },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert
@@ -11956,8 +12001,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 6 },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert
@@ -11987,8 +12034,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Released },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert
@@ -12018,8 +12067,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new DocumentManagementService.ReleaseLinkedExerciseRecipientQuery(){PackageId = 5, EnvelopeStatus = EnvelopeStatus.Released },
                 }));
 
+                ILogger<DocumentManagementService> _logger = Substitute.For<ILogger<DocumentManagementService>>();
+
                 // Act
-                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository, logger: _logger);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
 
                 // Assert
@@ -12102,7 +12153,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new SaveResult());
 
                 documentManagementRepository.CreateEnvelopeRecipient(envelopeId, Arg.Is<EnvelopeRecipient>(er => er.EntityId == exerciseId && er.RecipientLinkType == RecipientLinkType.Exercise))
-                    .Returns(new EnvelopeRecipient());
+                    .Returns(new EnvelopeRecipient() { EnvelopeId = envelopeId });
 
                 documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelopeId, Arg.Any<EnvelopeDocument>(), Arg.Any<BusinessLogic.Documents.Document>())
                     .Returns(new EnvelopeDocument());
@@ -12211,7 +12262,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new SaveResult());
 
                 documentManagementRepository.CreateEnvelopeRecipient(envelopeId, Arg.Is<EnvelopeRecipient>(er => er.EntityId == exerciseId && er.RecipientLinkType == RecipientLinkType.Exercise))
-                    .Returns(new EnvelopeRecipient());
+                    .Returns(new EnvelopeRecipient() { EnvelopeId = envelopeId });
 
                 documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelopeId, Arg.Any<EnvelopeDocument>(), Arg.Any<BusinessLogic.Documents.Document>())
                     .Returns(new EnvelopeDocument());
@@ -12566,6 +12617,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>());
 
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, LinkedAwardRecipientEnvelopeQuery.GrantQuery.Id, LinkedAwardRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
@@ -12622,12 +12679,210 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery });
 
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, 0, RecipientLinkType.RsAward);
 
                 // Assert
                 res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Fact]
+            public void Should_Validate_GrantAcceptancePackage_RS()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedAwardRecipientEnvelopeQuery LinkedAwardRecipientEnvelopeQuery = new LinkedAwardRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5,
+                        GrantActionSetup = GrantActionSetup.None
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.RsAward,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, LinkedAwardRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedAwardRecipientEnvelopeQuery>() { LinkedAwardRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.GrantAcceptance
+                    });
+
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = false
+                        }
+                    }
+                });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, LinkedAwardRecipientEnvelopeQuery.GrantQuery.Id, LinkedAwardRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = @"Grant Action Setup is ""None""."
+                    },
+                });
+            }
+
+            [Fact]
+            public void Should_Validate_GrantAcceptancePackage_SO()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedAwardRecipientEnvelopeQuery LinkedAwardRecipientEnvelopeQuery = new LinkedAwardRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5,
+                        GrantActionSetup = GrantActionSetup.None
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+
+                documentManagementRepository.GetPackageLinkedAwardEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedAwardRecipientEnvelopeQuery, LinkedAwardRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedAwardRecipientEnvelopeQuery>() { LinkedAwardRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.GrantAcceptance
+                    });
+
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = false
+                        }
+                    }
+                });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedAwardEnvelopeValidations(companyId, packageId, LinkedAwardRecipientEnvelopeQuery.GrantQuery.Id, LinkedAwardRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = @"Grant Action Setup is ""None""."
+                    }
+                });
             }
 
             [Fact]
@@ -12708,6 +12963,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
@@ -12821,6 +13082,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
@@ -12885,6 +13152,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>());
 
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, LinkedPlanRecipientEnvelopeQuery.GrantQuery.Id, LinkedPlanRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
@@ -12941,12 +13214,211 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery });
 
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, 0, RecipientLinkType.StockOption);
 
                 // Assert
                 res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Fact]
+            public void Should_Validate_GrantAcceptancePackage_RS()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedPlanRecipientEnvelopeQuery LinkedPlanRecipientEnvelopeQuery = new LinkedPlanRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5,
+                        GrantActionSetup = GrantActionSetup.None
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.RsAward,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+
+                documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, LinkedPlanRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedPlanRecipientEnvelopeQuery>() { LinkedPlanRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.GrantAcceptance
+                    });
+
+                companyRepository.GetCompanyExtendedById(companyId)
+                    .Returns(new CompanyExtendedShallow()
+                    {
+                        ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                        {
+                            OtherSettings = new OtherSettings()
+                            {
+                                EnableGrantAcceptance = false
+                            }
+                        }
+                    });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, LinkedPlanRecipientEnvelopeQuery.GrantQuery.Id, LinkedPlanRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = @"Grant Action Setup is ""None""."
+                    }
+                });
+            }
+
+            [Fact]
+            public void Should_Validate_GrantAcceptancePackage_SO()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedPlanRecipientEnvelopeQuery LinkedPlanRecipientEnvelopeQuery = new LinkedPlanRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5,
+                        GrantActionSetup = GrantActionSetup.None
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+
+                documentManagementRepository.GetPackageLinkedPlanEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedPlanRecipientEnvelopeQuery, LinkedPlanRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedPlanRecipientEnvelopeQuery>() { LinkedPlanRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.GrantAcceptance
+                    });
+
+                companyRepository.GetCompanyExtendedById(companyId).Returns(new CompanyExtendedShallow()
+                {
+                    ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                    {
+                        OtherSettings = new OtherSettings()
+                        {
+                            EnableGrantAcceptance = false
+                        }
+                    }
+                });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, LinkedPlanRecipientEnvelopeQuery.GrantQuery.Id, LinkedPlanRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = @"Grant Action Setup is ""None""."
+                    }
+                });
             }
 
             [Fact]
@@ -13027,6 +13499,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
@@ -13141,6 +13619,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
 
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedPlanEnvelopeValidations(companyId, packageId, LinkedPlanRecipientEnvelopeQuery.GrantQuery.Id, LinkedPlanRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
@@ -13204,6 +13688,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>());
 
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, LinkedGrantPackageCodeRecipientEnvelopeQuery.GrantQuery.Id, LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
@@ -13260,12 +13750,212 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery });
 
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
+
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
                 List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, 0, RecipientLinkType.StockOption);
 
                 // Assert
                 res.Should().BeEquivalentTo(validationDTOs);
+            }
+
+            [Fact]
+            public void Should_Validate_GrantAcceptancePackage_RS()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedGrantPackageCodeRecipientEnvelopeQuery LinkedGrantPackageCodeRecipientEnvelopeQuery = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5,
+                        GrantActionSetup = GrantActionSetup.None
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.RsAward,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedGrantPackageCodeRecipientEnvelopeQuery>() { LinkedGrantPackageCodeRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.GrantAcceptance
+                    });
+
+                companyRepository.GetCompanyExtendedById(companyId)
+                    .Returns(new CompanyExtendedShallow()
+                    {
+                        ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                        {
+                            OtherSettings = new OtherSettings()
+                            {
+                                EnableGrantAcceptance = false
+                            }
+                        }
+                    });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, LinkedGrantPackageCodeRecipientEnvelopeQuery.GrantQuery.Id, LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = @"Grant Action Setup is ""None""."
+                    }
+                });
+            }
+
+            [Fact]
+            public void Should_Validate_GrantAcceptancePackage_SO()
+            {
+                // Arrange
+                int companyId = 20;
+                int packageId = 30;
+                LinkedGrantPackageCodeRecipientEnvelopeQuery LinkedGrantPackageCodeRecipientEnvelopeQuery = new LinkedGrantPackageCodeRecipientEnvelopeQuery()
+                {
+                    GrantQuery = new GrantQuery()
+                    {
+                        Id = 5,
+                        GrantActionSetup = GrantActionSetup.None
+                    },
+                    EquityHolder = new EquityHolderQuery()
+                    {
+                        Email = "valid@email.com",
+                        Id = 10,
+                        FirstName = "eqh firstName",
+                        LastName = "eqh lastname",
+                    },
+                    PackageRecipient = new PackageRecipientQuery()
+                    {
+                        AuthType = RecipientAuth.Portal,
+                        PackageRecipientId = 20,
+                        RecipientIndex = 30,
+                        RecipientRole = RecipientRole.Signer,
+                        RecipientType = RecipientType.Dynamic,
+                        SignOrder = 40
+                    },
+                    PackageRecipientLink = new PackageRecipientLinkQuery()
+                    {
+                        LinkType = RecipientLinkType.StockOption,
+                        PackageRecipientLinkId = 50
+                    }
+                };
+
+                IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
+
+                documentManagementRepository.GetPackageLinkedGrantPackageCodeEnvelopes(companyId, packageId,
+                    Arg.Any<Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    Arg.Any<Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>>>(),
+                    1, 1)
+                .Returns(ci => (1, new List<LinkedGrantPackageCodeRecipientEnvelopeQuery>() { LinkedGrantPackageCodeRecipientEnvelopeQuery }));
+
+                documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                    Arg.Any<Expression<Func<DyanamicPackageRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<EquityHolderRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
+                    Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
+                .Returns(new List<DocumentManagementService.RecipientQuery>());
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.GrantAcceptance
+                    });
+
+                companyRepository.GetCompanyExtendedById(companyId)
+                    .Returns(new CompanyExtendedShallow()
+                    {
+                        ParticipantPortalConfiguration = new ParticipantPortalConfiguration()
+                        {
+                            OtherSettings = new OtherSettings()
+                            {
+                                EnableGrantAcceptance = false
+                            }
+                        }
+                    });
+
+                // Act
+                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, companyRepository: companyRepository);
+                List<LinkedEnvelopeValidationDTO> res = uut.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, LinkedGrantPackageCodeRecipientEnvelopeQuery.GrantQuery.Id, LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipientLink.LinkType);
+
+                // Assert
+                res.Should().BeEquivalentTo(new List<LinkedEnvelopeValidationDTO>()
+                {
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                    },
+                    new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
+                        RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
+                        ValidationMessage = @"Grant Action Setup is ""None""."
+                    }
+                });
             }
 
             [Fact]
@@ -13346,6 +14036,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
@@ -13459,6 +14155,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Arg.Any<Expression<Func<CompanyContactRecipientQuery, DocumentManagementService.RecipientQuery>>>(),
                     Arg.Any<Func<IQueryable<DocumentManagementService.RecipientQuery>, IQueryable<DocumentManagementService.RecipientQuery>>>())
                 .Returns(new List<DocumentManagementService.RecipientQuery>() { recipientQuery1, recipientQuery2 });
+
+                documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                    .Returns(new PackageDtoQuery()
+                    {
+                        PackageType = PackageType.Signature
+                    });
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository);
@@ -13885,7 +14587,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 sorter(sortData.Data.AsQueryable())
                     .Should()
-                    .BeEquivalentTo(sortData.Expecation.Where(x => x.DocumentLibraryEnvelopeDocumentQuery != null || 
+                    .BeEquivalentTo(sortData.Expecation.Where(x => x.DocumentLibraryEnvelopeDocumentQuery != null ||
                         x.PackageQuery.PackageType == PackageType.StandAlone), c => c.WithStrictOrdering());
             }
 

@@ -215,7 +215,11 @@ EM.Services/EM.Services.XML
 *.js.map
 
 # Help Files
-#/EM.UI.MVC/help*
+/EM.UI.MVC/help/*
+/EM.UI.MVC/help_baml/*
+/EM.UI.MVC/help_espp/*
+/EM.UI.MVC/help_sec16/*
+
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.contactService.js
@@ -288,3 +292,7 @@ serilog.local.json
 # Administration Status
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.orders.detailmodal.js
+
+# Administration - Analytics
+/EM.UI.MVC/Areas/Administration/Angular/Analytics/**/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js

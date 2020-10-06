@@ -77,11 +77,19 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
-            var pleclearanceRequeestFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
+            var pleclearanceRequestFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
 
-            if (!pleclearanceRequeestFeature.Enabled)
+            if (!pleclearanceRequestFeature.Enabled)
             {
                 var itemToRemove = paths.SingleOrDefault(p => p == "ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS");
+                paths.Remove(itemToRemove);
+            }
+
+            var capTableAnalyticsFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId);
+
+            if (!capTableAnalyticsFeature.Enabled)
+            {
+                var itemToRemove = paths.SingleOrDefault(p => p == "ADMINISTRATION.ANALYTICS");
                 paths.Remove(itemToRemove);
             }
 

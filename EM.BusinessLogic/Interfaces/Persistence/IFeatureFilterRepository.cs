@@ -15,5 +15,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         List<string> GetFilteredLookupTableCategories(FeatureFilterKey filterKey);
         List<string> GetFilteredAccessibleMenus(FeatureFilterKey featureFilterKey);
+        List<decimal> GetFeatureNotificationTypeIds(decimal featureId);
     }
 }

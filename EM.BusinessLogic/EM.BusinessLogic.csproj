@@ -165,6 +165,12 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Analytics\Enums\PayoutBasis.cs" />
+    <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
+    <Compile Include="Analytics\EquityDetail.cs" />
+    <Compile Include="Analytics\ManagementCarveOut.cs" />
+    <Compile Include="Analytics\Validation\EquityDetailValidator.cs" />
+    <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
     <Compile Include="Audits\AuditParam.cs" />
     <Compile Include="Audits\AuditNode.cs" />
@@ -445,6 +451,7 @@
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
