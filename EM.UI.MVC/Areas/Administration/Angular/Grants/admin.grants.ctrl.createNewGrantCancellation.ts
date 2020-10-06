@@ -466,7 +466,7 @@
             //on cancellation change index
             vm.onCancellationChange = index => {
                 let segment = this.cancellation.vestingSegments[index];
-                segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancelShares || 0);
+                segment.continueToVest = segment.shares - segment.exercised - segment.cancelledShares - (segment.cancelShares || 0);
 
                 if (segment && (segment.cancelShares || 0) === 0) {
                     segment.cancellationReason = null;
@@ -475,7 +475,7 @@
 
                 setCancellationReason(segment);
 
-                segment.calculatedPercentage = this.calculateCancellationPercentage(segment.cancelShares, segment.unvested);
+                segment.calculatedPercentage = this.calculateCancellationPercentage(segment.cancelShares, segment.continueToVest + (segment.cancelShares || 0));
                 if (this.cancellation.deuCancellations && this.cancellation.deuCancellations.length > 0) {
                     this.cancelDeuBasedOnPercentage(index, segment.calculatedPercentage);
                 }
@@ -590,10 +590,10 @@
                     if (segment.cancelShares === 0) {
                         noAwardCancellationDates.push(segment.vestDate.toLocaleDateString());
                     }
-                    if (segment && !segment.disabled && (segment.cancelShares === undefined || (segment.cancelShares || 0) > (segment.unvested || 0))) {
+                    if (segment && !segment.disabled && (segment.cancelShares === undefined || (segment.cancelShares || 0) > ((segment.shares - segment.exercised - segment.cancelledShares) || 0))) {
                         errorMessage = {
                             title: 'Cancellation Vesting segment',
-                            msg: 'Cancel/Forfeit should be in the range of 0 and ' + segment.unvested + ' for the vest date - ' + segment.vestDate.toLocaleDateString() + '.'
+                            msg: 'Cancel/Forfeit should be in the range of 0 and ' + (segment.shares - segment.exercised - segment.cancelledShares) + ' for the vest date - ' + segment.vestDate.toLocaleDateString() + '.'
                         };
                         errorMessages.push(errorMessage);
                         cancelSegmentValid = false;
@@ -624,7 +624,7 @@
                             errorMessage = {
                                 title: 'DEU Cancellation Vesting segment',
                                 msg: 'For DEU record date - ' + deu.recordDate.toLocaleDateString() + '- Cancel/Forfeit should be in the range of 0 and ' + segment.unvested + ' for the vest date - ' + segment.vestDate.toLocaleDateString() + '.'
-                            };
+                             };
                             errorMessages.push(errorMessage);
                             cancelDeuSegmentValid = false;
                         }
