@@ -21,7 +21,7 @@
     };
 
     seedCapitalGateway.prototype.getSeedCapitalDetails = function(id) {
-        var resource = this.gateway.createResourceWithParams(this.apiUrlBase + "detail/:id", { id });
+        var resource = this.gateway.createResourceWithParams(this.apiUrlBase + "detail/:id", { id: id });
         return resource.query().$promise;
     };
 

@@ -27,7 +27,7 @@
             vm.shouldExitAfterOperation = shouldExit;
             uiAlertsService.clearAlerts();
             vm.settingsEsppParticipantPortalService.isInitialized.initialized = false;
-            let pp = vm.participantportal;
+            var pp = vm.participantportal;
             var promise = settingsEsppParticipantPortalService.updateEsppParticipantPortal(pp);
             promise.then(function result(resp) {
                 var alert = {};
