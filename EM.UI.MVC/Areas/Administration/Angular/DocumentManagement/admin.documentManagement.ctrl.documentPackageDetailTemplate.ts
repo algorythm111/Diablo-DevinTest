@@ -326,13 +326,13 @@
                     if (mergeTypesAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "doc, docx, html, htm only are merge types."
+                            message: "doc, docx only are merge types."
                         });
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "Some files were not accepted.doc, docx, html, htm, pdf files only."
+                            message: "Some files were not accepted. Allowed file types: doc, docx, pdf files."
                         });
                     }
                     $scope.$apply();
