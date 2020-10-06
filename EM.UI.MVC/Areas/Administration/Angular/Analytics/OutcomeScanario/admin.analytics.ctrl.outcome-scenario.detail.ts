@@ -156,18 +156,18 @@
     private initOutcomeScenario() {
       if (this.scenarioId) {
         this.loadData();
-      } else {
       }
     }
 
     // #region Actions
     save() {
-      console.log(this.outcomeScenarioDto);
       const valid = this.validateScenario();
       if (!valid) {
         return Promise.resolve(false);
       }
-      return Promise.resolve(true);
+      return this.scenarioId
+        ? this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId)
+        : this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto)
     }
 
     async saveAndExit() {
@@ -253,16 +253,18 @@
 
     private loadData() {
       this.analyticsSvc.isInitialized.initialized = false;
-      var dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
-      dataPromise.then((result) => {
+      const dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
+  
+      dataPromise.then(result => {
         this.outcomeScenario = result;
       });
-      dataPromise.catch((response) => {
+      dataPromise.catch(response => {
         this.uiAlertsService.createErrorAlert(response);
       });
-      dataPromise.finally(() => {
+      dataPromise.finally(_ => {
         this.analyticsSvc.isInitialized.initialized = true;
       });
+
     }
 
     private validateScenario(): boolean {
@@ -277,6 +279,10 @@
 
       if (!this.outcomeScenario.name) {
         errors.push('Scenario Name is required');
+      }
+
+      if (!this.outcomeScenario.exitDate) {
+        errors.push('Exit Date is required');
       }
 
       if (!this.outcomeScenario.enterpriseValue || this.outcomeScenario.enterpriseValue < 0) {

@@ -1,0 +1,27 @@
+﻿using FluentValidation;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Analytics.Validation
+{
+    public class OutcomeScenarioValidator : AbstractValidator<OutcomeScenario>
+    {
+        public OutcomeScenarioValidator(OutcomeScenario scenario)
+        {
+            RuleFor(x => x.Name).Length(55)
+                .WithMessage("\"Scenario Name\" maimum length 55 chars");
+
+            RuleFor(x => x.ExitDate).Empty()
+                .WithMessage("\"Exit Date\" is required");
+
+            RuleFor(x => x.EnterpriseValue).InclusiveBetween(0, 999999999)
+                .WithMessage("\"Enterprise Value\" must be positive and less than 999,999,999");
+
+            RuleFor(x => -1 * x.EnterpriseValue).LessThanOrEqualTo(x => x.TotalScenarioAdjustments)
+                .WithMessage("The negative amount of the Total Adjustments should not be greater than the positive amount of the \"Enterprise Value\"");
+        }
+    }
+}
