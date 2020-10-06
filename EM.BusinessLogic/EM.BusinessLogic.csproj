@@ -452,7 +452,7 @@
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
-    <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
