@@ -206,6 +206,7 @@
                                         this.vm.package.recipients[dropindex].signOrder = 1;
                                     }
                                 }
+                                this.updateRecipientsIndex();
                             }
 
                         }
@@ -796,6 +797,7 @@
 
             private orderSigners() {
                 this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder');
+                this.updateRecipientsIndex();
             };
 
             private returnPristinePackage(type: documentPackages.PackageType, onInit: boolean): documentPackages.IPackageDetailDto {
@@ -1327,7 +1329,7 @@
 
             private updateRecipientsIndex() {
                 let indexValue = 1;
-                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
+                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).sort((a, b) => { return a.signOrder - b.signOrder; }).forEach(r => {
                     r.recipientIndex = indexValue++;
                 });
                 this.vm.package.recipients.filter(x => x.role === admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
