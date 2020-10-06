@@ -2234,7 +2234,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EquityHolderGroupDTO>>))]
         public HttpResponseMessage GetEquityHolderGroups()
         {
-            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
             {
                 return Request.CreateResponse(403);
             }
@@ -2254,7 +2254,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(EquityHolderGroupDTO))]
         public HttpResponseMessage GetEquityHolderGroup(int equityHolderGroupId)
         {
-            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
             {
                 return Request.CreateResponse(403);
             }
@@ -2274,7 +2274,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage CreateEquityHolderGroup(EquityHolderGroupDTO newGroupDto)
         {
-            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
             {
                 return Request.CreateResponse(403);
             }
@@ -2298,7 +2298,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage UpdateEquityHolderGroup(EquityHolderGroupDTO updatedGroupDto, int equityHolderGroupId)
         {
-            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
             {
                 return Request.CreateResponse(403);
             }
@@ -2321,7 +2321,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage DeleteEquityHolderGroup(int equityHolderGroupId)
         {
-            if (!_featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, this.SessionVars.CompanyID).Enabled)
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
             {
                 return Request.CreateResponse(403);
             }
