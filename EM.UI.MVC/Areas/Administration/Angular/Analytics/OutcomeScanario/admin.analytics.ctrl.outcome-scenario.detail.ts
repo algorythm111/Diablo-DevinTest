@@ -162,8 +162,6 @@
       uiAlertsService.clearAlerts();
 
       this.initOutcomeScenario();
-
-      analyticsSvc.isInitialized.initialized = true;
     }
 
     // #region Actions
@@ -291,7 +289,7 @@
     }
 
     private loadData() {
-      this.analyticsSvc.isInitialized.initialized = false;
+      this.spinnerStatus.active = true;
       const dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
   
       dataPromise.then(result => {
@@ -301,7 +299,7 @@
         this.uiAlertsService.createErrorAlert(response);
       });
       dataPromise.finally(() => {
-        this.analyticsSvc.isInitialized.initialized = true;
+        this.spinnerStatus.active = false;
       });
 
     }
