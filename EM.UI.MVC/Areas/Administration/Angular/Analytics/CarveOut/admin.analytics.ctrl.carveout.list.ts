@@ -45,7 +45,7 @@
             private $q: IQService,
             private $state: ng.ui.IState,
             private $scope: ng.IScope,
-            private analyticsSvc: IAnalyticsGatewayService,
+            private analyticsSvc: AnalyticsGatewayService,
             private uiAlertsService: IUiAlertsService,
             private $confirm: IConfirmFactory,
         ) {

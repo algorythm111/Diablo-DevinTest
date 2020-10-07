@@ -1,15 +1,6 @@
 namespace admin.analytics {
 
-    export interface IAnalyticsGatewayService {
-        getOutcomeScenarios: () => ng.IPromise<any>;
-
-        getCarveOuts: () => ng.IPromise<IManagementCarveOut[]>;
-        getCarveOut: (carveOutId: number) => ng.IPromise<IManagementCarveOut>;
-        createCarveOut: (carveOut: IManagementCarveOutSecurity) => ng.IPromise<ISaveResult>;
-        deleteCarveOut: (carveOutId: number) => ng.IPromise<ISaveResult>;
-    }
-
-    export class AnalyticsGatewayService implements IAnalyticsGatewayService {
+    export class AnalyticsGatewayService {
 
         constructor(
             private $resource: ng.resource.IResourceService,
@@ -18,45 +9,49 @@ namespace admin.analytics {
         ) { }
 
         // #region Outcome Scenarios
-        getOutcomeScenarios() {
+        getOutcomeScenarios(): ng.IPromise<any> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.query().$promise;
         }
-        getOutcomeScenario(scenarioId: number) {
+
+        getOutcomeScenario(scenarioId: number): ng.IPromise<any> {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.query().$promise;
         }
-        createOutcomeScenario(outcomeScenario: OutcomeScenario) {
+
+        createOutcomeScenario(outcomeScenario: OutcomeScenario): ng.IPromise<ISaveResult> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.set(outcomeScenario).$promise;
         }
-        updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number) {
+
+        updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number): ng.IPromise<ISaveResult> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.set(outcomeScenario).$promise;
         }
-        deleteOutcomeScenario(scenarioId: number) {
+
+        deleteOutcomeScenario(scenarioId: number): ng.IPromise<ISaveResult> {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.delete().$promise;
         }
         // #endregion
 
         //#region Carve Outs
-        getCarveOuts() {
+        getCarveOuts(): ng.IPromise<IManagementCarveOut[]> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/carveouts');
             return resourse.query().$promise;
         }
 
-        getCarveOut(carveOutId: number) {
+        getCarveOut(carveOutId: number): ng.IPromise<IManagementCarveOut> {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/analytics/carveout/:id', { id: carveOutId });
             return resourse.query().$promise;
         }
 
-        createCarveOut(carveOut: IManagementCarveOutSecurity) {
+        createCarveOut(carveOut: IManagementCarveOutSecurity): ng.IPromise<ISaveResult> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/carveout');
             return resourse.set(carveOut).$promise;
         }
 
-        deleteCarveOut(carveOutId: number)) {
+        deleteCarveOut(carveOutId: number): ng.IPromise<ISaveResult> {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/carveout/:id', { id: carveOutId });
             return resourse.delete().$promise;
         }

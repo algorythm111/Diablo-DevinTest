@@ -150,7 +150,7 @@
             this.carveOutForm.carveOutName.$validate();
 
             if (this.carveOutForm.$invalid) {
-                this.uiAlertsService.createErrorAlert('nonono');
+                this.uiAlertsService.createErrorAlert('no-no-no');
                 return;
             }
 
