@@ -28,23 +28,23 @@ namespace admin.analytics {
         ) { }
 
         // #region Outcome Scenarios
-        getOutcomeScenarios(): Promise<OutcomeScenario[]> {
+        getOutcomeScenarios(): IPromise<OutcomeScenario[]> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
             return promise;
         }
-        getOutcomeScenario(outcomeScenarioId: number): Promise<OutcomeScenario> {
+        getOutcomeScenario(outcomeScenarioId: number): IPromise<OutcomeScenario> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             return promise;
         }
-        createOutcomeScenario(model: OutcomeScenario): Promise<ISaveResult> {
+        createOutcomeScenario(model: OutcomeScenario): IPromise<util.interfaces.ISaveResult> {
             var promise = this.analyticsGatewaySvc.createOutcomeScenario(model);
             return promise;
         }
-        updateOutcomeScenario(model: OutcomeScenario, scenarioId: number): Promise<ISaveResult> {
+        updateOutcomeScenario(model: OutcomeScenario, scenarioId: number): IPromise<util.interfaces.ISaveResult> {
             var promise = this.analyticsGatewaySvc.updateOutcomeScenario(model, scenarioId);
             return promise;
         }
-        deleteOutcomeScenario(outcomeScenarioId): Promise<ISaveResult> {
+        deleteOutcomeScenario(outcomeScenarioId): IPromise<util.interfaces.ISaveResult> {
             var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioId);
             return promise;
         }

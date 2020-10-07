@@ -4,13 +4,13 @@
 
         public pageName: string = "Management Carve-Out";
 
-        public columnDefs = [
-            { field: 'carveOutName', displayName: 'CARVE-OUT NAME', visible: true },
-            { field: 'carveOutBasis', displayName: 'CARVE-OUT BASIS', filter: { type: 'select' }, visible: true},
-            { field: 'totalAllocated', displayName: 'TOTAL ALLOCATED %', type: 'number', visible: true},
-            { field: 'createdBy', displayName: 'CREATED BY', visible: true },
+        public columnDefs: uiGrid.IColumnDef[] = [
+            { field: nameof<IManagementCarveOut>('carveOutName'), displayName: 'CARVE-OUT NAME', visible: true },
+            { field: nameof<IManagementCarveOut>('carveOutBasis'), displayName: 'CARVE-OUT BASIS', filter: { type: 'select' }, visible: true },
+            { field: nameof<IManagementCarveOut>('totalAllocated'), displayName: 'TOTAL ALLOCATED %', type: 'number', visible: true },
+            { field: nameof<IManagementCarveOut>('createdBy'), displayName: 'CREATED BY', visible: true },
             {
-                field: 'createDate',
+                field: nameof<IManagementCarveOut>('createDate'),
                 displayName: 'CREATE DATE',
                 cellFilter: "date:'MM/dd/yyyy'",
                 filterCellFiltered: true,
@@ -21,14 +21,14 @@
             },
         ];
 
-        public actionList = [
-            { displayName: 'NEW CARVE-OUT', action: this.createCarveOut, safeForReadOnly: false },
+        public actionList: uic.types.ICallbackAction[] = [
+            { displayName: 'NEW CARVE-OUT', action: this.createCarveOut, safeForReadOnly: false, disabled: false },
             { displayName: 'DELETE SELECTED', action: this.deleteCarveOut, disabled: true, safeForReadOnly: false },
         ];
 
         public spinnerStatus = { active: true };
 
-        public selectedItems = [];
+        public selectedItems = <IManagementCarveOut[]>[];
 
         public datasourcepromise = this.analyticsSvc.getCarveOuts();
 
@@ -42,12 +42,12 @@
         ];
 
         constructor(
-            private $q,
-            private $state,
-            private $scope,
-            private analyticsSvc,
-            private uiAlertsService,
-            private $confirm
+            private $q: IQService,
+            private $state: ng.ui.IState,
+            private $scope: ng.IScope,
+            private analyticsSvc: AnalyticsGatewayService,
+            private uiAlertsService: IUiAlertsService,
+            private $confirm: IConfirmFactory,
         ) {
             this.$scope.$watch(() => this.selectedItems.length, (newValue, oldValue) => {
                 this.actionList.forEach(function (item) {
@@ -65,11 +65,11 @@
             return data;
         }
 
-        public createCarveOut() {
+        public createCarveOut(): void {
             window.location.href = "/em/Administration/Analytics/CarveOut#/NewCarveOut";
         }
 
-        public deleteCarveOut() {
+        public deleteCarveOut(): void {
 
             this.$confirm({ text: 'Selected Management Carve-Out(s) will be deleted. This cannot be reversed.' }, { size: 'sm' }).then(function () {
                 this.uiAlertsService.clearAlerts();

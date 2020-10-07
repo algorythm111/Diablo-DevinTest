@@ -23,7 +23,7 @@ declare namespace admin.analytics {
         createDate: Date,
     }
 
-    export interface IManagementCarveOutSecurity{
+    export interface IManagementCarveOutSecurity {
         carveOutName: string,
         issueDate: Date,
         payoutBasis: PayoutBasis,
@@ -50,14 +50,4 @@ declare namespace admin.analytics {
         EnterpriseValue = "Enterprise Value",
         DistributableEquity = "Distributable Equity"
     }
-
-    export interface ISaveResult {
-        successful: boolean;
-        errors?: string[];
-        messages?: string[];
-        warnings?: string[];
-        recordsChanged?: number[];
-        createdIds?: number[];
-}
-
 }
