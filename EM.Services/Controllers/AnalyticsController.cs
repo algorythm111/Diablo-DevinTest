@@ -154,7 +154,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
-        [Route("carveout/{scenarioId:decimal}")]
+        [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage DeleteOutcomeScenario(int scenarioId)
         {

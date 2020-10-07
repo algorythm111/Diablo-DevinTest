@@ -7,6 +7,7 @@ namespace EM.DTO.Analytics
     {
         public DateTime CreateDate { get; set; }
         public DateTime IssueDate { get; set; }
+        public decimal Id { get; set; }
         public decimal Amount { get; set; }
         public decimal TotalAllocated { get; set; }
         public IList<ManagementCarveOutDetailDTO> EquityDetails { get; set; } = new List<ManagementCarveOutDetailDTO>();

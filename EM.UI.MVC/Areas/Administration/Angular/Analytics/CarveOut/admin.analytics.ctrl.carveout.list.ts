@@ -22,8 +22,8 @@
         ];
 
         public actionList: uic.types.ICallbackAction[] = [
-            { displayName: 'NEW CARVE-OUT', action: this.createCarveOut, safeForReadOnly: false, disabled: false },
-            { displayName: 'DELETE SELECTED', action: this.deleteCarveOut, disabled: true, safeForReadOnly: false },
+            { displayName: 'NEW CARVE-OUT', action: () => this.createCarveOut(), safeForReadOnly: false, disabled: false },
+            { displayName: 'DELETE SELECTED', action: () => this.deleteCarveOut(), disabled: true, safeForReadOnly: false },
         ];
 
         public spinnerStatus = { active: true };
@@ -33,34 +33,32 @@
         public datasourcepromise = this.analyticsSvc.getCarveOuts();
 
         public static $inject: string[] = [
+            "$confirm",
             "$q",
-            "$state",
             "$scope",
+            "$state",
             "analyticsSvc",
             "uiAlertsService",
-            "$confirm"
         ];
 
         constructor(
+            private $confirm: IConfirmFactory,
             private $q: IQService,
-            private $state: ng.ui.IState,
             private $scope: ng.IScope,
+            private $state: ng.ui.IState,
             private analyticsSvc: AnalyticsGatewayService,
             private uiAlertsService: IUiAlertsService,
-            private $confirm: IConfirmFactory,
         ) {
-            this.$scope.$watch(() => this.selectedItems.length, (newValue, oldValue) => {
-                this.actionList.forEach(function (item) {
-                    if (item.displayName === 'DELETE SELECTED') {
-                        item.disabled = newValue === 0;
-                    }
+            this.$scope.$watch(() => this.selectedItems.length,
+                (newValue, oldValue) => {
+                    this.actionList.filter(x => x.displayName === 'DELETE SELECTED')
+                        .forEach(item => item.disabled = newValue === 0);
                 });
-            });
         }
 
         public transformData(data) {
             data.forEach(function (item) {
-                item.isCheckboxRemoved = item.totalAllocated > 0;
+                //item.isCheckboxRemoved = item.totalAllocated > 0;
             });
             return data;
         }
@@ -71,65 +69,75 @@
 
         public deleteCarveOut(): void {
 
-            this.$confirm({ text: 'Selected Management Carve-Out(s) will be deleted. This cannot be reversed.' }, { size: 'sm' }).then(function () {
-                this.uiAlertsService.clearAlerts();
-                this.spinnerStatus.active = true;
+            let confirmData: IConfirmFactoryData = {
+                title: 'Delete Carve-Out',
+                text: 'Selected Management Carve-Out(s) will be deleted. This cannot be reversed.',
+            };
 
-                var alert = {
-                    type: 'info',
-                    message: 'Deleting ' + this.selectedItems.length + ' Management Carve-Out(s)...'
-                }
-                this.uiAlertsService.addNewAlert(alert);
+            let modalSettings: angular.ui.bootstrap.IModalSettings = {
+                size: 'sm',
+            };
 
-                var promises = [];
-                this.selectedItems.forEach(function (item) {
-                    promises.push(this.analyticsSvc.deleteCarveOut(item));
-                });
-
-                this.$q.all(promises).then(function (results) {
-                    var successfulCount = 0;
-                    var warningArray = [];
-                    var originalIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
-                    results.forEach(function (result) {
-                        if (result.successful) successfulCount++;
-
-                        if (result.successfulWithWarnings) {
-
-                            if (result.warnings.length === 1 && warningArray.indexOf(result.warnings[0]) === -1) {
-                                warningArray.push(result.warnings[0]);
-                            }
-                            if (result.createdIds && result.createdIds[0] !== 0) {
-                                originalIds.push(result.createdIds[0]);
-                            }
-                        }
-                    });
-
-                    if (originalIds.length > 0) {
-                        alert.type = 'warning';
-                        alert.message = 'Unable to delete ' + originalIds.length + ' management carve-out(s).';
-                    } else if (successfulCount === this.$scope.selectedItems.length) {
-                        alert.type = 'success';
-                        alert.message = 'Deleted ' + successfulCount + ' management carve-out(s).';
-                    } else {
-                        alert.type = 'danger';
-                        alert.message = 'Error deleting management carve-out(s).';
-                    }
-
+            this.$confirm(confirmData, modalSettings)
+                .then(() => {
                     this.uiAlertsService.clearAlerts();
+                    this.spinnerStatus.active = true;
+
+                    var alert: IAlert = {
+                        type: 'info',
+                        message: 'Deleting ' + this.selectedItems.length + ' Management Carve-Out(s)...'
+                    }
                     this.uiAlertsService.addNewAlert(alert);
 
-                    if (warningArray.length > 0) {
-                        this.uiAlertsService.createWarningAlerts(warningArray);
-                    }
+                    var promises = [];
+                    this.selectedItems.forEach(item => {
+                        promises.push(this.analyticsSvc.deleteCarveOut(item.id));
+                    });
 
-                    this.spinnerStatus.active = false;
+                    this.$q.all(promises).then(results => {
+                        var successfulCount = 0;
+                        var warningArray = [];
+                        var originalIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
+                        results.forEach(function (result) {
+                            if (result.successful) successfulCount++;
 
-                }, function (err) {
-                    this.uiAlertsService.clearAlerts(alert);
-                    this.uiAlertsService.createErrorAlert(err);
-                    this.spinnerStatus.active = false;
+                            if (result.successfulWithWarnings) {
+
+                                if (result.warnings.length === 1 && warningArray.indexOf(result.warnings[0]) === -1) {
+                                    warningArray.push(result.warnings[0]);
+                                }
+                                if (result.createdIds && result.createdIds[0] !== 0) {
+                                    originalIds.push(result.createdIds[0]);
+                                }
+                            }
+                        });
+
+                        if (originalIds.length > 0) {
+                            alert.type = 'warning';
+                            alert.message = 'Unable to delete ' + originalIds.length + ' management carve-out(s).';
+                        } else if (successfulCount === this.selectedItems.length) {
+                            alert.type = 'success';
+                            alert.message = 'Deleted ' + successfulCount + ' management carve-out(s).';
+                        } else {
+                            alert.type = 'danger';
+                            alert.message = 'Error deleting management carve-out(s).';
+                        }
+
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert(alert);
+
+                        if (warningArray.length > 0) {
+                            this.uiAlertsService.createWarningAlerts(warningArray);
+                        }
+
+                        this.spinnerStatus.active = false;
+
+                    }, err => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                        this.spinnerStatus.active = false;
+                    });
                 });
-            });
         }
     }
 
