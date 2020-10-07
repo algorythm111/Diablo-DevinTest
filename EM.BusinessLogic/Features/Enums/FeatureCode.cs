@@ -11,7 +11,7 @@
         EnableForeignExchangeRate,
         EnableEsppTradeRestrictions,
         EnablePreClearance,
-        InvestorView,
+        ParticipantUserGrouping,
         EnableCapTableAnalytics
     }
 }

@@ -501,6 +501,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.cashAccrued.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.contact.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.preclearancerequests.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.modal.editComment.ts" />
@@ -702,7 +703,6 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.compensation.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.history.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employment.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.tax.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.dir.list.js" />
