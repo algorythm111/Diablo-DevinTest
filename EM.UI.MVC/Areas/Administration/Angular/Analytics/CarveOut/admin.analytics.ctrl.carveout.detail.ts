@@ -34,6 +34,16 @@
             return !this.carveOutId;
         }
 
+        public get isVariable(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableAmount ||
+                this.carveOut.carveOutBasis === CarveOutBasis.VariableRates;
+        }
+
+        public get isRate(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableRates ||
+                this.carveOut.carveOutBasis === CarveOutBasis.FixedRate;
+        }
+
         public get safeForReadOnly(): boolean {
             return this.$localStorage.userProfileLocal.securityLevel >= 2;
         }
@@ -59,7 +69,7 @@
             private $state: ng.ui.IState,
             private $stateParams: ng.ui.IStateService,
             private $uibModal: ng.ui.bootstrap.IModalService,
-            private analyticsSvc,
+            private analyticsSvc: AdminAnalyticsService,
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
             private $timeout: ng.ITimeoutService,
@@ -77,11 +87,6 @@
 
             this.updateLabelsBasedOnSelection();
             this.datasourcepromise = Promise.resolve(this.carveOut.details);
-        }
-
-        get showDetails(): boolean {
-            return this.carveOut.carveOutBasis == CarveOutBasis.VariableAmount ||
-                this.carveOut.carveOutBasis == CarveOutBasis.VariableRates;
         }
 
         public save(): void {
@@ -150,7 +155,6 @@
          */
         private persistCarveOut(shouldExit: boolean): void {
             this.uiAlertsService.clearAlerts();
-
             this.validationService.setFormDirty(this.carveOutForm);
 
             if (this.carveOutForm.$invalid) {
@@ -170,7 +174,7 @@
                 .catch(response => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(response);
-                }).finally(x => {
+                }).finally(() => {
                     this.analyticsSvc.isInitialized.initialized = true;
                 });
         }
@@ -184,7 +188,7 @@
             dataPromise.catch(response => {
                 this.uiAlertsService.createErrorAlert(response);
             });
-            dataPromise.finally(x => {
+            dataPromise.finally(() => {
                 this.analyticsSvc.isInitialized.initialized = true;
             });
         }

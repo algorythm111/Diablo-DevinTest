@@ -105,7 +105,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card" ng-if="ctrl.showDetails">
+                    <div class="card" ng-if="ctrl.isVariable">
                         <div class="card-header">
                             {{ctrl.detailsTitle}}
                         </div>
@@ -134,7 +134,7 @@
                                             </div>
                                         </div>
                                         <div class="col-sm-3">
-                                            <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Variable Amount ($)'">
+                                            <div class="form-group" ng-if="!ctrl.isRate">
                                                 <label class="form-label" for="rangeAmount">{{ctrl.detailsRangeLabel}}</label>
                                                 <input class="form-control input-sm" id="rangeAmount"
                                                        type="number" min="0" max="999999999"
@@ -142,7 +142,7 @@
                                                        ng-model="ctrl.detail.range"
                                                        required />
                                             </div>
-                                            <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Variable Rates (%)'">
+                                            <div class="form-group" ng-if="ctrl.isRate">
                                                 <label class="form-label" for="rangeRate">{{ctrl.detailsRangeLabel}}</label>
                                                 <input class="form-control input-sm" id="rangeRate"
                                                        type="number" min="0" max="100"
