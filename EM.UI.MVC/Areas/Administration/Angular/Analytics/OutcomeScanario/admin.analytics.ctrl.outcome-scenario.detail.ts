@@ -119,6 +119,10 @@
       return this.$localStorage.userProfileLocal.securityLevel >= 2;
     }
 
+    get isNew() {
+      return Boolean(!this.scenarioId);
+    }
+
     private get totalAdjustments(): number {
       let total = 0;
       const data = this.scenarioAdjustmentsGridOptions.data;
@@ -158,8 +162,6 @@
       uiAlertsService.clearAlerts();
 
       this.initOutcomeScenario();
-
-      analyticsSvc.isInitialized.initialized = true;
     }
 
     // #region Actions
@@ -287,17 +289,17 @@
     }
 
     private loadData() {
-      this.analyticsSvc.isInitialized.initialized = false;
+      this.spinnerStatus.active = true;
       const dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
   
       dataPromise.then(result => {
-        this.outcomeScenario = result;
+        this.outcomeScenario = result.data;
       });
       dataPromise.catch(response => {
         this.uiAlertsService.createErrorAlert(response);
       });
       dataPromise.finally(() => {
-        this.analyticsSvc.isInitialized.initialized = true;
+        this.spinnerStatus.active = false;
       });
 
     }
@@ -371,10 +373,10 @@
 
   (function () {
     angular.module("admin.analytics")
-      .controller("adminAnalyticsOutcomeScenarioDetailController", adminAnalyticsOutcomeScenarioDetailControllerFactory);
+      .controller("adminAnalyticsOutcomeScenarioDetailController", AdminAnalyticsOutcomeScenarioDetailController);
 
     //Injection notation needed for proper minification
-    adminAnalyticsOutcomeScenarioDetailControllerFactory.$inject = [
+    AdminAnalyticsOutcomeScenarioDetailController.$inject = [
       "analyticsSvc",
       "analyticsGatewaySvc",
       "$scope",
@@ -385,32 +387,6 @@
       "uiGridConstants",
       "$q"
     ];
-
-    var controller: AdminAnalyticsOutcomeScenarioDetailController;
-
-    function adminAnalyticsOutcomeScenarioDetailControllerFactory(
-      analyticsSvc: AdminAnalyticsService,
-      analyticsGatewaySvc: AnalyticsGatewayService,
-      $scope: ng.IScope,
-      $state: ng.ui.IState,
-      $uibModal: ng.ui.bootstrap.IModalService,
-      $localStorage: LocalStorageService,
-      uiAlertsService,
-      uiGridConstants,
-      $q: IQService
-    ) {
-      return controller ? controller : controller = new AdminAnalyticsOutcomeScenarioDetailController(
-          analyticsSvc,
-          analyticsGatewaySvc,
-          $scope,
-          $state,
-          $uibModal,
-          $localStorage,
-          uiAlertsService,
-          uiGridConstants,
-          $q
-        );
-    }
 
   })();
 

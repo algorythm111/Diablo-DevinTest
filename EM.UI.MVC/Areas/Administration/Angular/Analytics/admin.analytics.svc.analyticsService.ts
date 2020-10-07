@@ -32,7 +32,7 @@ namespace admin.analytics {
             var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
             return promise;
         }
-        getOutcomeScenario(outcomeScenarioId: number): IPromise<OutcomeScenario> {
+        getOutcomeScenario(outcomeScenarioId: number): IPromise<{data: OutcomeScenario}> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             return promise;
         }
