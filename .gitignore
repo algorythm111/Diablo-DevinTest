@@ -206,6 +206,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.participantService.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.contact.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.module.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
 
