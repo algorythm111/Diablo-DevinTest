@@ -9,18 +9,18 @@
     actionList = [
       {
         displayName: 'New Scenario',
-        action: this.newScenario.bind(this),
+        action: () => this.newScenario,
         safeForReadOnly: false
       },
       {
         displayName: 'Fully Diluted Cap Table',
-        action: this.modalFullyDiluted.bind(this),
+        action: () => this.modalFullyDiluted,
         safeForReadOnly: false
       }
     ];
 
     columnDefs = [
-      {field: 'scenarioName', displayName: 'SCENARIO NAME', visible: true},
+      {field: 'name', displayName: 'SCENARIO NAME', visible: true},
       {field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true},
       {field: 'exitDate', displayName: 'EXIT DATE', visible: true},
       {field: 'ceratedBy', displayName: 'CREATED BY', visible: true},

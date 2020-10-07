@@ -14,6 +14,8 @@ namespace EM.Entities.Repositories
         private readonly ReverseLookup _reverseLookup;
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
+        private readonly IUserRepository _userRepository;
+
         //TODO: Remove after implement DB
         private static decimal nextScenarioId = 2;
         private static IList<OutcomeScenario> outcomeScenarios = new List<OutcomeScenario>()
@@ -36,10 +38,14 @@ namespace EM.Entities.Repositories
             }
         };
 
-        public AnalyticsRepository(IOracleContext databaseContext)
+        public AnalyticsRepository(
+            IOracleContext databaseContext,
+            IUserRepository userRepository
+         )
             : base(databaseContext)
         {
             _reverseLookup = new ReverseLookup(databaseContext);
+            _userRepository = userRepository;
         }
 
         #region Outcome Scenario
