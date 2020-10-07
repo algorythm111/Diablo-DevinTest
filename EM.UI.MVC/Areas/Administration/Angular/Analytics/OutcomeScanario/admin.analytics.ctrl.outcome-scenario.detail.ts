@@ -49,7 +49,7 @@
       },
     ];
 
-    scenarioAdjustmentsGridOptions = {
+    scenarioAdjustmentsGridOptions: uiGrid.IGridOptions = {
       showColumnFooter: true,
       columnDefs: [
         {
@@ -122,7 +122,7 @@
     }
 
     private get scenarioAdjustmentList(): ScenarioAdjustment[] {
-      return this.scenarioAdjustmentsGridOptions.data;
+      return this.scenarioAdjustmentsGridOptions.data as any[];
     }
 
     private get outcomeScenarioDto(): OutcomeScenario {
@@ -138,7 +138,7 @@
       private $state,
       private $uibModal,
       private $log,
-      private $localStorage,
+      private $localStorage: LocalStorageService,
       private uiAlertsService,
       private uiGridConstants,
       private $q
@@ -215,7 +215,7 @@
       }
 
       if (valid) {
-        this.scenarioAdjustmentsGridOptions.data.push(val);
+        this.scenarioAdjustmentList.push(val);
         this.scenarioAdjustment = {};
       }
 
@@ -223,9 +223,9 @@
 
     deleteScenarioAdjustment() {
       this.selectedScenarioAdjustments.forEach(i => {
-        const idx = this.scenarioAdjustmentsGridOptions.data.indexOf(i);
+        const idx = this.scenarioAdjustmentList.indexOf(i);
         if (idx > -1) {
-          this.scenarioAdjustmentsGridOptions.data.splice(idx, 1);
+          this.scenarioAdjustmentList.splice(idx, 1);
         }
       });
     }

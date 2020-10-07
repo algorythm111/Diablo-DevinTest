@@ -11,8 +11,8 @@ namespace EM.BusinessLogic.Analytics.Validation
     {
         public OutcomeScenarioValidator(OutcomeScenario scenario)
         {
-            RuleFor(x => x.Name).Length(55)
-                .WithMessage("\"Scenario Name\" maimum length 55 chars");
+            RuleFor(x => x.Name.Length).LessThanOrEqualTo(55)
+                .WithMessage("\"Scenario Name\" length 55 chars");
 
             RuleFor(x => x.ExitDate).Empty()
                 .WithMessage("\"Exit Date\" is required");
