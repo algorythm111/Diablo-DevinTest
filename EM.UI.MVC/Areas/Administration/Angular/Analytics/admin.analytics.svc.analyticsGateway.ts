@@ -14,8 +14,8 @@ namespace admin.analytics {
             return resourse.query().$promise;
         }
 
-        getOutcomeScenario(scenarioId: number): ng.IPromise<OutcomeScenario> {
-            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
+        getOutcomeScenario(scenarioId: number): ng.IPromise<{data: OutcomeScenario}> {
+            var resourse = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/outcomeScenario/${scenarioId}`);
             return resourse.query().$promise;
         }
 
@@ -25,12 +25,12 @@ namespace admin.analytics {
         }
 
         updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number): ng.IPromise<util.interfaces.ISaveResult> {
-            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario', { id: scenarioId });
+            var resourse = this.gatewaySvc.createResource(`/EM/api/analytics/outcomeScenario/${scenarioId}`);
             return resourse.set(outcomeScenario).$promise;
         }
 
         deleteOutcomeScenario(scenarioId: number): ng.IPromise<util.interfaces.ISaveResult> {
-            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
+            var resourse = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/outcomeScenario/${scenarioId}`);
             return resourse.delete().$promise;
         }
         // #endregion

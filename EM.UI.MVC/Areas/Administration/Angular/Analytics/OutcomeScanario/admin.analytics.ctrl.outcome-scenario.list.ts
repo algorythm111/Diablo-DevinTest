@@ -1,6 +1,6 @@
 ﻿namespace admin.analytics {
 
-  class AdminAnalyticsOutcomeScenariosController {
+  class AdminAnalyticsOutcomeScenariosController implements ng.IController {
     isLoaded: boolean = true;
     pageName: string = 'Outcome Scenarios';
     spinnerStatus = {active: true};
@@ -20,32 +20,45 @@
     ];
 
     columnDefs = [
-      {field: 'name', displayName: 'SCENARIO NAME', visible: true},
-      {field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true},
-      {field: 'exitDate', displayName: 'EXIT DATE', visible: true},
-      {field: 'ceratedBy', displayName: 'CREATED BY', visible: true},
-      {field: 'ceratedDate', displayName: 'CREATED DATE', visible: true},
+      { field: 'name', displayName: 'SCENARIO NAME', visible: true },
+      { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
+      { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
+      { field: 'ceratedBy', displayName: 'CREATED BY', visible: true },
+      { field: 'ceratedDate', displayName: 'CREATED DATE', visible: true },
+      { field: 'modifyUser', displayName: 'LAT MOD USER', visible: false },
+      { field: 'modifyDate', displayName: 'LAST MOD DATE', visible: false },
     ];
 
-    datasourcepromise = this.analyticsSvc.getOutcomeScenarios();
+    dataSourcePromise = this.analyticsSvc.getOutcomeScenarios();
+
+    get onclickFunc(){
+      return (scenario: OutcomeScenario) => {
+        this.editScenario(scenario.scenarioId);
+      }
+    }
 
     constructor(
-      private analyticsSvc,
-      private analyticsGatewaySvc,
-      private $scope,
-      private $location,
+      private analyticsSvc: AdminAnalyticsService,
+      private analyticsGatewaySvc: AnalyticsGatewayService,
+      private $scope: ng.IScope,
+      private $location: ng.ILocationService,
       private $uibModal,
       private $log,
-      private $localStorage,
+      private $localStorage: LocalStorageService,
       private uiAlertsService,
-      private $q
+      private $q: ng.IQService
     ) {
 
       uiAlertsService.clearAlerts();
     }
 
+
     newScenario() {
       window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
+    };
+  
+    editScenario(scenarioId) {
+      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
     };
 
     modalFullyDiluted() {
@@ -58,13 +71,13 @@
         keyboard: false,
         size: 'small',
         resolve: {
-          title: function () {
+          title: () => {
             return 'Fully Diluted Capitalization Table - Detail'
           },
-          reportCode: function () {
+          reportCode: () => {
             return 'CapTbl_Details'
           },
-          filterCodes: function () {
+          filterCodes: () => {
             return ['ReportDateRange', 'ReportType'];
           }
         }
