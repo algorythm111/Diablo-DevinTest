@@ -13,7 +13,7 @@
         public columnDefs: uiGrid.IColumnDef[] = [];
         public datasourcepromise: Promise<IEquityDetail[]>;
 
-        public carvOutForm: IFormController;
+        public carveOutForm: IFormController;
         public detailsForm: IFormController;
 
         public actions: uic.types.ICallbackAction[] = [
@@ -147,9 +147,9 @@
          */
         private persistCarveOut(shouldExit: boolean): void {
             this.uiAlertsService.clearAlerts();
-            this.carvOutForm.carveOutName.$validate();
+            this.carveOutForm.carveOutName.$validate();
 
-            if (this.carvOutForm.$invalid) {
+            if (this.carveOutForm.$invalid) {
                 this.uiAlertsService.createErrorAlert('nonono');
                 return;
             }
