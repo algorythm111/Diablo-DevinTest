@@ -15,8 +15,8 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         //TODO: Remove after implement DB
-        private decimal nextScenarioId = 2;
-        private IList<OutcomeScenario> outcomeScenarios = new List<OutcomeScenario>()
+        private static decimal nextScenarioId = 2;
+        private static IList<OutcomeScenario> outcomeScenarios = new List<OutcomeScenario>()
         {
             new OutcomeScenario()
             {

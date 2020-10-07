@@ -25,6 +25,7 @@
     outcomeScenario: OutcomeScenario = {};
     scenarioAdjustment: ScenarioAdjustment = {};
     selectedScenarioAdjustments: ScenarioAdjustment[] = [];
+    spinnerStatus = { active: false }
 
     actionList: any[] = [
       {
@@ -153,32 +154,23 @@
       analyticsSvc.isInitialized.initialized = true;
     }
 
-    private initOutcomeScenario() {
-      if (this.scenarioId) {
-        this.loadData();
-      }
-    }
-
     // #region Actions
-    save() {
-      const valid = this.validateScenario();
-      if (!valid) {
-        return Promise.resolve(false);
+    async save() {
+      const res = await this.saveScenario();
+      if (res && this.scenarioId) {
+        window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
       }
-      return this.scenarioId
-        ? this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId)
-        : this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto)
     }
 
     async saveAndExit() {
-      const result = await this.save();
+      const result = await this.saveScenario();
       if (result) {
         this.exit();
       }
     }
 
     async saveAndExecute() {
-      const result = await this.save();
+      const result = await this.saveScenario();
       if (result) {
         this.exit();
       }
@@ -251,6 +243,41 @@
 
     //#region Methods: Private
 
+    private saveScenario(): Promise<boolean> {
+      let response = false;
+      const valid = this.validateScenario();
+
+      if (!valid) {
+        return Promise.resolve(response);
+      }
+
+      this.uiAlertsService.createSavingAlert();
+
+      const resultProm = this.scenarioId
+        ? this.updateScenario()
+        : this.createScenario()
+
+      return resultProm
+        .then(result => {
+          this.onSaved(result);
+          if (result.createdIds && result.createdIds[0] && !isNaN(+result.createdIds[0])) {
+            this.scenarioId = +result.createdIds[0];
+          }
+          return result.successful;
+        })
+        .catch(e => {
+          console.error(e);
+          this.uiAlertsService.addErrorAlert('Error while saving');
+          return false;
+        });
+    }
+
+    private initOutcomeScenario() {
+      if (this.scenarioId) {
+        this.loadData();
+      }
+    }
+
     private loadData() {
       this.analyticsSvc.isInitialized.initialized = false;
       const dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
@@ -261,7 +288,7 @@
       dataPromise.catch(response => {
         this.uiAlertsService.createErrorAlert(response);
       });
-      dataPromise.finally(_ => {
+      dataPromise.finally(() => {
         this.analyticsSvc.isInitialized.initialized = true;
       });
 
@@ -299,6 +326,35 @@
       }
 
       return valid;
+    }
+
+    private async createScenario() {
+      const result = await this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto);
+      return result;
+    }
+
+    private async updateScenario() {
+      const result = await this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId);
+      return result;
+    }
+
+    private onSaved(result: ISaveResult) {
+
+      this.uiAlertsService.clearAlerts();
+  
+      if (result.successful) {
+        const hasWarns = result.warnings && result.warnings.length;
+        this.uiAlertsService.createSavedAlert(alert);
+  
+        if (hasWarns) {
+          result.warnings.forEach(w => this.uiAlertsService.createWarningAlerts(w));
+        }
+        return;
+      }
+
+      if (result.errors && result.errors.length) {
+        result.warnings.forEach(e => this.uiAlertsService.createErrorAlert(e));
+      }
     }
 
     //#endregion
