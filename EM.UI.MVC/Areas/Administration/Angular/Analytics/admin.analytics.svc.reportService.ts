@@ -135,7 +135,25 @@ namespace admin.analytics {
             // Move Report Type to last
             var reportTypeFilterIndex = _.findIndex(results[0].filters, function (x : any) { return x.filterCode === "ReportType"; });
             if(reportTypeFilterIndex >= 0) {
-              results[0].filters.push(results[0].filters.splice(reportTypeFilterIndex, 1)[0]);
+              var reportTypeFilter = results[0].filters.splice(reportTypeFilterIndex, 1)[0];
+              reportTypeFilter.reportFilterItems = [
+                {
+                  id: 'html',
+                  value: 'Web Report (HTML)',
+                  isSelected: false
+                },
+                {
+                  id: 'xlsx',
+                  value: 'Excel File (XLSX)',
+                  isSelected: false
+                },
+                {
+                  id: 'pdf',
+                  value: 'Pdf File (PDF)',
+                  isSelected: false
+                }
+              ];
+              results[0].filters.push(reportTypeFilter);
             }
 
             if (results[1][0] == "D") {
